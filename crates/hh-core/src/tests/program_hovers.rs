@@ -7,7 +7,7 @@ use super::support::{everything_open, put_ok, var};
 use super::{f, rules};
 use crate::content::{content, panel_texts};
 use crate::fx::Fx;
-use crate::program_hovers::{draft_line, program_line, Fill, Hover, ROWS};
+use crate::program_hovers::{draft_line, program_line, Hover, ROWS};
 use crate::program_text::{parse, parse_line};
 use crate::rules::Rules;
 use crate::state::{Entry, GameState, VarType, VarValue};
@@ -50,24 +50,7 @@ fn research_cheapest_says_what_it_would_buy() {
 
 /// A hover's sentences as text, numbers bare.
 fn words(h: &Hover) -> String {
-    let fill = |v: &Fill| match v {
-        Fill::Text(s) => s.clone(),
-        Fill::Stock(x)
-        | Fill::StockPercent(x)
-        | Fill::Amount(x)
-        | Fill::Percent(x)
-        | Fill::Demand(x)
-        | Fill::Rate(x) => crate::program_text::number(*x),
-    };
-    let one = |s: &crate::program_hovers::Said| {
-        let mut t =
-            panel_texts().iter().find(|p| p.id == s.row).unwrap_or_else(|| panic!("no row {}", s.row)).text.clone();
-        for (k, v) in &s.vars {
-            t = t.replace(&format!("{{{k}}}"), &fill(v));
-        }
-        t
-    };
-    h.said.iter().map(one).collect::<Vec<_>>().join(" | ")
+    h.said.iter().map(crate::said::Said::plain).collect::<Vec<_>>().join(" | ")
 }
 
 /// The hover on `word` (its first place) of a one-line draft: its card and its sentences.
@@ -105,6 +88,23 @@ fn every_row_is_in_the_content_with_its_placeholders() {
     }
     for p in panel_texts().iter().filter(|p| p.id.starts_with("now.")) {
         assert!(ROWS.iter().any(|(id, _)| *id == p.id), "{}: no hover says it", p.id);
+    }
+}
+
+/// (581) The same for what a line or a tab's light says: each row there, filled as the engine
+/// fills it, and no `light.` or `line.` row it doesn't say but the three the page picks.
+#[test]
+fn every_row_a_line_says_is_in_the_content_with_its_placeholders() {
+    use crate::view::LINE_ROWS;
+    for (id, vars) in LINE_ROWS {
+        let row = panel_texts().iter().find(|p| p.id == *id).unwrap_or_else(|| panic!("no row {id}"));
+        let have: BTreeSet<&str> = row.vars.iter().map(String::as_str).collect();
+        assert_eq!(have, vars.iter().copied().collect(), "{id}");
+    }
+    let pages = ["line.done_after_first", "line.load_failed", "line.load_skipped"];
+    for p in panel_texts().iter().filter(|p| p.id.starts_with("light.") || p.id.starts_with("line.")) {
+        let said = LINE_ROWS.iter().any(|(id, _)| *id == p.id) || pages.contains(&p.id.as_str());
+        assert!(said, "{}: no line says it", p.id);
     }
 }
 

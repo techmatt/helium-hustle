@@ -83,19 +83,29 @@ result this pass, the breaks, the tabs' lights and processor counts.
   the last day played, by its runs (430): green, every run in full; yellow, some runs were short, failed
   or skipped; red, nothing useful ran (empty, no runs today, every run failed, or a line
   that doesn't read); yellow too on Program A while its unsaved edits hold the startup program back (549). Its hover says why ("2 processors · 6 of 8 runs in full · Buy
-  Regolith: short on credits"). The engine judges it (the view's `status`, from a per-day
+  Regolith: needed 10 Credits, had 4"). The engine judges it (the view's `status`, from a per-day
   tally of runs); the open tab's "N assigned (M free)" line stays. *Defaults (114):* skipped
   is an output that would pass its cap or `load`/`launch pads` with no pad ready (another verb with its goal
   met is done, in full; so is `load pads above N` with no good over N, 561); a
   failed run is short (no command runs part way); a locked line or a processor not running (Data Centers unpaid)
   makes it yellow too; no runs (also before the first day with processors) is red; an
-  edit keeps the day's tally; the hover names the first line in trouble, in line order. *Default (393, replacing 114's "counts as run"):* every pad line with nothing to load or
+  edit keeps the day's tally; the hover names the first line in trouble, in line order (581: failed or skipped,
+  then locked, then the two below). *Default (393, replacing 114's "counts as run"):* every pad line with nothing to load or
   launch is that skip, the old command lines too (but 561's at its reserve, above). *Matt (561, amendment
   #20569):* a pad line short of energy or propellant is that skip too, not a failure, and the light's hover and
-  the line's result name what was short ("Load Pads: short on energy"), not "no pad ready". *Defaults (561):* no
+  the line's result name what was short ("Load Pads: needed 20 Energy, had 12"; 581, *default:* was "short on
+  energy"), not "no pad ready". *Defaults (561):* no
   note beside a line that only skipped, as with no pad ready; pads left full after a launch that ran are not named.
   *Default (293):* `pick` on a row not reached yet is gray "skipped", counted in full and
   not named as trouble in the hover.
+- **One reason, everywhere (Matt, Dec 30; 581).** Why a line was skipped, locked, failed or fell short is one
+  reason in the same words wherever it shows: the light's hover, the row, its handle, Text's gutter and
+  notes. The engine sends it, and the short form for a place with little room; no place words its own.
+  It says the most specific thing known, naming what is missing and the amounts ("you have 3 pads, and this
+  line asks for 5"). What a line does, when it is done and what the colors mean are unchanged. *Defaults
+  (581, staging questions unanswered):* the light's hover also names a line short of its count, or one a
+  false `if` passed over, though the light stays green; a refusal shared with a panel's notice ("no
+  Mass Driver built") keeps its text in the engine.
 - **Processors on the Programs view's tab row (Matt, Dec 20; 418).** Each Programs-view tab
   ends with the right column's badge (the same ⚙N and styling, one component): "● Program A
   (PhaseB) ⚙1"; a tab with no processors shows none, as on the right. The open tab's "N

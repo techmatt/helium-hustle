@@ -55,7 +55,7 @@ fn a_while_checks_after_each_step_and_goes_round_from_its_bodys_end() {
     assert_eq!(at(&g), (1, 0));
     let s = r.view(&g).programs[0].status.clone().unwrap();
     assert_eq!(s.looping, Some(0));
-    assert!(s.tip.contains("looping: while credits > 1000 (line 1)"), "{}", s.tip);
+    assert!(s.words().contains("looping: while credits > 1000 (line 1)"), "{}", s.words());
     // False after a body line: out at once, past the body, mid-body or not.
     day(&r, &mut g, false);
     assert_eq!(at(&g), (3, 0));

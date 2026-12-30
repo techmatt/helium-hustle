@@ -64,7 +64,7 @@ fn a_restart_is_the_wrap() {
     assert!(at(&g) < 2, "never past the continue");
     write(&r, &mut g, "continue\nbreakpoint");
     r.advance(&mut g, 3);
-    let tip = r.view(&g).programs[0].status.clone().unwrap().tip;
+    let tip = r.view(&g).programs[0].status.clone().unwrap().words();
     assert!(tip.contains("no lines to run"), "{tip}");
 }
 

@@ -29,7 +29,8 @@ import { placeCard } from './helpPlace';
 import { Chip, chipColor, Diamond, NavIcon } from './icons';
 import { planner } from './cortexPlanner';
 import { panelText } from '../panelText';
-import { hoverHelp, nowHover, saidText } from './programHovers';
+import { hoverHelp, nowHover } from './programHovers';
+import { saidText } from '../said';
 
 /** Hover this long before a card opens; moving from one target to the next is instant. */
 const OPEN_MS = 120;
@@ -159,7 +160,7 @@ function LockedLine({ locked }: { locked: string | undefined }) {
   if (!locked) return null;
   return (
     <p class="hc-locked" data-testid="help-card-locked">
-      Locked: {locked}
+      {panelText('programs.card_locked', { why: locked })}
     </p>
   );
 }

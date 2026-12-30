@@ -7,15 +7,17 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 
 use super::breakdown::{short_view, ShortView};
+use super::line_reason::{self, LineNow, LineSays, Trouble};
 use super::numbers::capitalize;
 use super::{names, BuildingView, ResourceView, Shown};
 use crate::content::{content, ResearchEffect};
 use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
+use crate::said::{say, text, whole, within, Said};
 use crate::state::{
-    same_lines, Clause, Condition as When, Declared, Entry, GameState, LineOutcome, LineResult, Op, Program, ProgramAt,
-    Reading, Repeat, ResultKind, VarLife, VarType, VarValue, Verb,
+    same_lines, Clause, Condition as When, Declared, Entry, GameState, How, Idle, LineOutcome, LineResult, Op, Program,
+    ProgramAt, Reading, Repeat, ResultKind, VarLife, VarType, VarValue, Verb,
 };
 
 #[derive(Debug, Clone, Serialize)]
@@ -64,6 +66,9 @@ pub struct ProgramView {
     /// (468) Per line, what else this pass did at it (`LineResults::passed`): a block line's
     /// last check, or `jumped` for a line passed over; for the row's hover where `results` has none.
     pub passed: Vec<Option<LineOutcome>>,
+    /// (581) Per line, what it says of itself wherever it shows: what it did this pass, why not
+    /// what it asks for, and the note beside it; `None` for a note.
+    pub says: Shown<Vec<Option<LineSays>>>,
     /// The tab's light, judged on the last day played; `None` with no
     /// processors assigned.
     pub status: Option<ProgramStatus>,
@@ -97,7 +102,7 @@ pub struct ResultView {
     /// held a `load` back, or (470) why a one-resource `fund` line set nothing, or (569)
     /// why a `set pads` line that did what it could left its good short of N.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub why: Option<String>,
+    pub why: Option<Said>,
     /// A line with several runs this pass (430: a repeated command line's days, or one day's
     /// runs on several processors): its runs that did something, of those had so far and of
     /// those due (`count`: the same once its days are done); `so_far` while the pass is still going.
@@ -110,6 +115,9 @@ pub struct ResultView {
     /// "partial: bought 1 of 3, at cap".
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub at_cap: bool,
+    /// (581) Its runs that were skipped, for its reason.
+    #[serde(skip)]
+    pub skipped: u32,
 }
 
 /// (413) Program `i`'s line `l`'s result `res` (this pass's, or 543 the kept one), from its runs (`state::Runs`, 430: a
@@ -129,6 +137,7 @@ fn result_view(r: &Rules, g: &GameState, (i, l): (usize, usize), p: &Program, re
         count: None,
         so_far: false,
         at_cap: false,
+        skipped: res.runs.skipped,
     };
     // 417: a `buy` line's `done` with a count to run is its resource full (a count of 0 is
     // the other `done`). (487) By its group: what a variable in it holds may have changed since.
@@ -145,8 +154,8 @@ fn result_view(r: &Rules, g: &GameState, (i, l): (usize, usize), p: &Program, re
     if runs.runs > 0 && res.locked.is_none() {
         let left = if p.entry as usize == l && p.step > 0 { days.saturating_sub(p.step) } else { 0 };
         if runs.runs > 1 || left > 0 {
-            v.at_cap = runs.full > 0;
-            v.ran = Some(runs.did());
+            v.at_cap = runs.idle_for(Idle::Full) > 0;
+            v.ran = Some(runs.did);
             v.done = Some(runs.runs);
             v.count = Some(runs.runs.saturating_add(left.saturating_mul(runs.per_day)));
             v.so_far = left > 0;
@@ -176,11 +185,20 @@ pub struct ProgramStatus {
     /// Runs made today (`StepTally::taken`), and of those run in full.
     pub steps: u32,
     pub full: u32,
-    /// The hover: processors, runs, and the first line in trouble.
-    pub tip: String,
+    /// The hover, its parts in order: processors, runs, and the line in most trouble with its
+    /// reason, in the words of its row (581, `line_reason::trouble`).
+    pub tip: Shown<Vec<Said>>,
     /// (311) The last loop line (`while`, `until done`) that went round again that day, if one did:
     /// for tests (the page reads `tip`, which names it).
     pub looping: Option<u32>,
+}
+
+#[cfg(test)]
+impl ProgramStatus {
+    /// The hover as text.
+    pub fn words(&self) -> String {
+        self.tip.iter().map(Said::plain).collect::<Vec<_>>().join(" · ")
+    }
 }
 
 /// A line for the light's hover: a command or building by its display name,
@@ -205,89 +223,33 @@ fn line_name(e: &Entry) -> String {
     capitalize(if e.op.opens_block() { t.trim_end_matches(':') } else { &t })
 }
 
+/// (393) Whether program `i`'s pad line `e`, if done today, was no pad ready: not one whose count is
+/// a variable at 0, nor (561) one whose goods are all at or under its reserve.
+fn unready(g: &GameState, i: usize, e: &Entry) -> bool {
+    let tally = g.run.today.steps.get(&(i as u32)).copied().unwrap_or_default();
+    programs::pads_line(&e.op)
+        && tally.full < tally.taken
+        && !e.var.as_ref().is_some_and(|v| programs::variables::count(g, v) == 0)
+}
+
 /// Program `i`'s light from the day just played (`state::StepTally`, each
-/// line's last outcome and shortfall); `None` without processors.
-fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramStatus> {
+/// line's last outcome and shortfall), `running` of its processors running; `None` without
+/// processors. `results` and `locks`: its lines' (`result_view`, `programs::locked`).
+fn status(
+    r: &Rules,
+    g: &GameState,
+    (i, running): (usize, u32),
+    (results, locks): (&[Option<ResultView>], &[Option<String>]),
+    skip: bool,
+) -> Option<ProgramStatus> {
     let p = &g.run.programs[i];
     if p.processors == 0 {
         return None;
     }
     let tally = g.run.today.steps.get(&(i as u32)).copied().unwrap_or_default();
-    let names = super::names();
-    let mut head = match p.processors {
-        1 => "1 processor".to_string(),
-        n => format!("{n} processors"),
-    };
-    if running < p.processors {
-        head += &format!(" ({running} running)");
-    }
-    let today = g.run.today.lines.get(&(i as u32));
-    // The first line in trouble, in line order: a line that doesn't read,
-    // then one short of an input, failed or skipped.
-    let mut problem = None;
-    let lists = programs::lists::Lists::of(&p.entries);
-    for ((l, e), block) in p.entries.iter().enumerate().zip(programs::blocks(&p.entries)) {
-        if let Op::Unparsed { text } = &e.op {
-            let why = crate::program_text::unparsed_reason(r, g, text, e.depth, &block, (&lists, l));
-            problem = Some(format!("line {} doesn't read: {why}", l + 1));
-            break;
-        }
-    }
-    let errored = problem.is_some();
-    if problem.is_none() {
-        for (l, e) in p.entries.iter().enumerate() {
-            let short = g.run.today.shorts.get(&format!("program:{i}:{l}"));
-            // (395) A `load` held back: the reason noted as the line ran, not the target tab as it is
-            // now (493).
-            let held_back = p.results.get(l).and_then(|x| x.why.clone()).filter(|_| programs::is_load_line(e));
-            let why = match (today.and_then(|t| t.get(&(l as u32))), short) {
-                // A `build` whose price passes its cap (267) needs storage, not stock.
-                (_, Some(s)) if crate::modules::economy::cap(r, g, &s.resource).is_some_and(|c| s.need > c) => {
-                    format!(
-                        "needs more {} storage",
-                        names.get(s.resource.as_str()).copied().unwrap_or(&s.resource).to_lowercase()
-                    )
-                }
-                (_, Some(s)) => format!(
-                    "short on {}",
-                    names.get(s.resource.as_str()).copied().unwrap_or(&s.resource).to_lowercase()
-                ),
-                (Some(LineOutcome::Failed), None) => {
-                    let why = p.results.get(l).and_then(|x| x.why.clone());
-                    why.unwrap_or_else(|| "couldn't run".to_string())
-                }
-                // 293: a `pick` whose row isn't reached yet is no trouble.
-                // (405) Nor a `fund` line waiting for its project to open.
-                (Some(LineOutcome::Skipped), None)
-                    if matches!(programs::variables::named(g, e).op, Op::Act { verb: Verb::Pick | Verb::Fund, .. }) =>
-                {
-                    continue
-                }
-                (Some(LineOutcome::Skipped), None) => "output would pass its cap".to_string(),
-                (Some(LineOutcome::Done), None) if held_back.is_some() => held_back.unwrap_or_default(),
-                // (393) Not a pad line whose count is a variable at 0: done as any command's.
-                // (561) Nor one whose goods are all at or under its reserve: its goal is met.
-                (Some(LineOutcome::Done), None)
-                    if programs::pads_line(&e.op)
-                        && p.results.get(l).is_none_or(|x| x.kind != ResultKind::Success)
-                        && tally.full < tally.taken
-                        && !e.var.as_ref().is_some_and(|v| programs::variables::count(g, v) == 0) =>
-                {
-                    "no pad ready".to_string()
-                }
-                _ => continue,
-            };
-            problem = Some(format!("{}: {why}", line_name(e)));
-            break;
-        }
-    }
-    // A line this run hasn't unlocked is skipped (programs.md, *Locked lines*).
-    let locked =
-        p.entries.iter().find_map(|e| programs::locked(r, g, e).map(|why| format!("{}: locked ({why})", line_name(e))));
-    let skipped = locked.is_some() || running < p.processors;
-    if problem.is_none() {
-        problem = locked;
-    }
+    let errored = p.entries.iter().any(|e| matches!(e.op, Op::Unparsed { .. }));
+    let locked = locks.iter().any(Option::is_some);
+    let skipped = locked || running < p.processors;
     // A `breakpoint` is free like a note (416; 463: `continue` and `break` too): a tab of those
     // alone has no line to run.
     let runnable = p.entries.iter().any(|e| !e.op.is_text() && !e.op.is_free_control());
@@ -303,32 +265,78 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     } else {
         Light::Green
     };
-    let mut parts = vec![head];
-    if p.entries.is_empty() {
-        parts.push("the program is empty".to_string());
-    } else if !runnable {
-        parts.push("no lines to run".to_string());
-    } else if tally.taken == 0 {
-        parts.push("no runs today".to_string());
-    } else {
-        parts.push(format!("{} of {} runs in full", tally.full, tally.taken));
-    }
-    if held {
-        parts.push(programs::load_held_why(i as u32));
-    }
-    if let Some(why) = problem {
-        parts.push(why);
-    }
     // 311: a loop is the player's to judge; the light says it is going round (374: an
     // `until done` going round for another pass too).
     let looping = tally
         .looped
         .filter(|&w| p.entries.get(w as usize).is_some_and(|e| matches!(e.op, Op::While { .. } | Op::UntilDone {})));
-    if let Some(w) = looping {
-        let text = crate::program_text::op_text(&p.entries[w as usize].op);
-        parts.push(format!("looping: {} (line {})", text.trim_end_matches(':'), w + 1));
-    }
-    Some(ProgramStatus { light, steps: tally.taken, full: tally.full, tip: parts.join(" · "), looping })
+    let tip = Shown::new(skip, "programs.status.tip", || {
+        let mut head = match p.processors {
+            1 => say("light.processor", []),
+            n => say("light.processors", [("n", whole(n))]),
+        };
+        if running < p.processors {
+            head = say("light.running", [("processors", within(head)), ("n", whole(running))]);
+        }
+        let today = g.run.today.lines.get(&(i as u32));
+        // The line in most trouble, the first of its kind: one that doesn't read, else one with a run
+        // that failed or was skipped, else one this run hasn't unlocked (skipped: programs.md, *Locked
+        // lines*), else (581) one that fell short of its count, else one a false `if` or `while` jumped.
+        let lists = programs::lists::Lists::of(&p.entries);
+        let unread = p.entries.iter().enumerate().zip(programs::blocks(&p.entries)).find_map(|((l, e), block)| {
+            let Op::Unparsed { text: line } = &e.op else { return None };
+            let why = crate::program_text::unparsed_reason(r, g, line, e.depth, &block, (&lists, l));
+            Some(say("light.unread", [("n", whole(l as i64 + 1)), ("why", text(why))]))
+        });
+        let mut worst: Option<(Trouble, Said)> = None;
+        let named = if unread.is_some() { &[][..] } else { &p.entries[..] };
+        for (l, e) in named.iter().enumerate() {
+            let mut found = None;
+            if let Some(why) = &locks[l] {
+                found = Some((Trouble::Locked, line_reason::locked(why)));
+            }
+            match today.and_then(|t| t.get(&(l as u32))).copied() {
+                Some(LineOutcome::Jumped) if !matches!(e.op, Op::Else {}) && !e.op.is_free_control() => {
+                    let jump = p.results.jump(l).filter(|j| j.how == How::False);
+                    found = found.or_else(|| jump.map(|j| (Trouble::Jumped, line_reason::jumped(p, j))));
+                }
+                Some(outcome) => {
+                    let k = format!("program:{i}:{l}");
+                    let short = g.run.today.shorts.get(&k).map(|s| short_view(r, g, &k, s));
+                    let res =
+                        results.get(l).and_then(Option::as_ref).zip(p.results.get(l)).map(|(v, x)| (v, x.troubled));
+                    found = line_reason::trouble(g, e, outcome, res, short.as_ref(), unready(g, i, e)).or(found);
+                }
+                None => {}
+            }
+            if let Some((how, why)) = found {
+                if worst.as_ref().is_none_or(|(w, _)| how < *w) {
+                    worst = Some((how, say("light.line", [("line", text(line_name(e))), ("why", within(why))])));
+                }
+            }
+        }
+        let problem = unread.or(worst.map(|(_, said)| said));
+        let ran = if p.entries.is_empty() {
+            say("light.empty", [])
+        } else if !runnable {
+            say("light.no_lines", [])
+        } else if tally.taken == 0 {
+            say("light.no_runs", [])
+        } else {
+            say("light.runs", [("full", whole(tally.full)), ("taken", whole(tally.taken))])
+        };
+        let mut tip = vec![head, ran];
+        if held {
+            tip.push(programs::load_held_why(i as u32));
+        }
+        tip.extend(problem);
+        if let Some(w) = looping {
+            let line = crate::program_text::op_text(&p.entries[w as usize].op);
+            tip.push(say("light.looping", [("text", text(line.trim_end_matches(':'))), ("n", whole(w + 1))]));
+        }
+        tip
+    });
+    Some(ProgramStatus { light, steps: tally.taken, full: tally.full, tip, looping })
 }
 
 /// A condition now: whether it holds, and each clause's reading (`None`:
@@ -629,76 +637,105 @@ fn condition_view(r: &Rules, g: &GameState, c: &When) -> ConditionView {
 }
 
 /// Every program as it runs now (`running`: `programs::running(g)`).
-pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<ProgramView> {
+/// `skip`: the sim players' view (`view::Shown`), without what a line or a light says.
+pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32], skip: bool) -> Vec<ProgramView> {
     g.run
         .programs
         .iter()
         .zip(LinesRun::today(g).lines)
         .enumerate()
-        .map(|(i, (p, outcomes))| ProgramView {
-            entries: p.entries.clone(),
-            processors: p.processors,
-            running: running[i],
-            entry: p.entry,
-            step: p.step,
-            outcomes,
-            shorts: (0..p.entries.len())
+        .map(|(i, (p, outcomes))| {
+            let lines = 0..p.entries.len();
+            let shorts: Vec<Option<ShortView>> = lines
+                .clone()
                 .map(|l| {
                     let k = format!("program:{i}:{l}");
                     g.run.today.shorts.get(&k).map(|s| short_view(r, g, &k, s))
                 })
-                .collect(),
-            conditions: p
+                .collect();
+            let locked: Vec<Option<String>> = p.entries.iter().map(|e| programs::locked(r, g, e)).collect();
+            let blocks = programs::blocks(&p.entries);
+            let lists = programs::lists::Lists::of(&p.entries);
+            let errors: Vec<Option<String>> = p
                 .entries
                 .iter()
-                .map(|e| match &e.op {
-                    Op::If { when } | Op::ElseIf { when } | Op::While { when } => Some(condition_view(r, g, when)),
+                .zip(blocks)
+                .enumerate()
+                .map(|(l, (e, block))| match &e.op {
+                    Op::Unparsed { text } => {
+                        Some(crate::program_text::unparsed_reason(r, g, text, e.depth, &block, (&lists, l)))
+                    }
                     _ => None,
                 })
-                .collect(),
-            targets_met: p.entries.iter().map(|e| programs::target_met(r, g, e)).collect(),
-            texts: p
-                .entries
-                .iter()
-                .map(|e| {
-                    // 496: a list too, read-only in Blocks as a line naming a variable is (503:
-                    // not a `load {...}` line whose braces do, nor 509 an `assign processors` line
-                    // of several tabs: their boxes take any text).
-                    let text = match e.op {
-                        Op::List { .. } => true,
-                        Op::Assign { .. } => false,
-                        _ => !e.variables().is_empty(),
-                    };
-                    text.then(|| crate::program_text::entry_text(e))
-                })
-                .collect(),
-            locked: p.entries.iter().map(|e| programs::locked(r, g, e)).collect(),
-            requires: p.entries.iter().map(|e| programs::thing_locked(r, g, e)).collect(),
-            warnings: (0..p.entries.len()).map(|l| programs::warning(g, &p.entries, l)).collect(),
-            errors: {
-                let lists = programs::lists::Lists::of(&p.entries);
-                let lines = p.entries.iter().zip(programs::blocks(&p.entries)).enumerate();
-                lines
-                    .map(|(l, (e, block))| match &e.op {
-                        Op::Unparsed { text } => {
-                            Some(crate::program_text::unparsed_reason(r, g, text, e.depth, &block, (&lists, l)))
-                        }
+                .collect();
+            let results: Vec<Option<ResultView>> =
+                lines.clone().map(|l| p.results.get(l).map(|x| result_view(r, g, (i, l), p, x))).collect();
+            let kept: Vec<Option<ResultView>> = lines
+                .clone()
+                .map(|l| p.results.kept.get(l)?.as_ref().map(|x| result_view(r, g, (i, l), p, x)))
+                .collect();
+            let says = Shown::new(skip, "programs.says", || {
+                let now = |l: usize| LineNow {
+                    result: results[l].as_ref(),
+                    kept: kept[l].as_ref(),
+                    error: errors[l].as_deref(),
+                    locked: locked[l].as_deref(),
+                    last_day: outcomes[l].filter(|_| results[l].is_none()).and_then(|o| {
+                        let e = &p.entries[l];
+                        line_reason::trouble(g, e, o, None, shorts[l].as_ref(), unready(g, i, e)).map(|(_, why)| why)
+                    }),
+                };
+                lines.clone().map(|l| line_reason::says(g, p, l, now(l))).collect()
+            });
+            let status = status(r, g, (i, running[i]), (&results, &locked), skip);
+            ProgramView {
+                entries: p.entries.clone(),
+                processors: p.processors,
+                running: running[i],
+                entry: p.entry,
+                step: p.step,
+                outcomes,
+                shorts,
+                conditions: p
+                    .entries
+                    .iter()
+                    .map(|e| match &e.op {
+                        Op::If { when } | Op::ElseIf { when } | Op::While { when } => Some(condition_view(r, g, when)),
                         _ => None,
                     })
-                    .collect()
-            },
-            repeats: (0..p.entries.len() as u32).map(|l| p.repeats.get(&l).copied()).collect(),
-            results: (0..p.entries.len()).map(|l| p.results.get(l).map(|x| result_view(r, g, (i, l), p, x))).collect(),
-            kept: (0..p.entries.len())
-                .map(|l| p.results.kept.get(l)?.as_ref().map(|x| result_view(r, g, (i, l), p, x)))
-                .collect(),
-            passed: (0..p.entries.len()).map(|l| p.results.passed.get(l).copied().flatten()).collect(),
-            status: status(r, g, i, running[i]),
-            draft: p.draft,
-            source: p.source.filter(|_| !p.entries.is_empty()),
-            unsaved: p.unsaved(),
-            undo_clear: p.cleared.len().checked_sub(1).filter(|_| p.entries.is_empty()).map(|at| at as u32),
-            inline: p.inline && p.source.is_none() && !p.entries.is_empty(),
+                    .collect(),
+                targets_met: p.entries.iter().map(|e| programs::target_met(r, g, e)).collect(),
+                texts: p
+                    .entries
+                    .iter()
+                    .map(|e| {
+                        // 496: a list too, read-only in Blocks as a line naming a variable is (503:
+                        // not a `load {...}` line whose braces do, nor 509 an `assign processors` line
+                        // of several tabs: their boxes take any text).
+                        let text = match e.op {
+                            Op::List { .. } => true,
+                            Op::Assign { .. } => false,
+                            _ => !e.variables().is_empty(),
+                        };
+                        text.then(|| crate::program_text::entry_text(e))
+                    })
+                    .collect(),
+                locked,
+                requires: p.entries.iter().map(|e| programs::thing_locked(r, g, e)).collect(),
+                warnings: (0..p.entries.len()).map(|l| programs::warning(g, &p.entries, l)).collect(),
+                errors,
+                repeats: (0..p.entries.len() as u32).map(|l| p.repeats.get(&l).copied()).collect(),
+                results,
+                kept,
+                passed: (0..p.entries.len()).map(|l| p.results.passed.get(l).copied().flatten()).collect(),
+                says,
+                status,
+                draft: p.draft,
+                source: p.source.filter(|_| !p.entries.is_empty()),
+                unsaved: p.unsaved(),
+                undo_clear: p.cleared.len().checked_sub(1).filter(|_| p.entries.is_empty()).map(|at| at as u32),
+                inline: p.inline && p.source.is_none() && !p.entries.is_empty(),
+            }
         })
         .collect()
 }

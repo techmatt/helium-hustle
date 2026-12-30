@@ -283,6 +283,14 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     LineOutcome::Ran
 }
 
+/// (581) Which output of command `c` has no room now, for a run that was skipped for it.
+pub(super) fn no_room(r: &Rules, g: &GameState, c: &Command) -> Option<Said> {
+    let (_, produces) = flows(r, g, c);
+    let (res, made, room) = crate::modules::economy::overflow(r, g, &produces)?;
+    let room = Fill::Had { had: room, need: made };
+    Some(say("line.no_room", [("made", Fill::Cost(made)), ("resource", resource(res)), ("room", room)]))
+}
+
 /// (525, Matt) Cuts one run's flows to what fits under its products' caps: past a cap, all of
 /// them by the share there is room for. So nothing is lost, and each unit costs the same.
 fn fit(r: &Rules, g: &GameState, costs: &mut BTreeMap<String, Fx>, produces: &mut BTreeMap<String, Fx>) {

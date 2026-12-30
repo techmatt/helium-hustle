@@ -61,6 +61,8 @@ A verb of several targets keeps them in one string through `target_names`, `join
   (`names.rs`), `instructions.rs` and, for several targets, `complete.rs`; `VERBS`
   (`program_highlight.rs`); `verbs` (`view/programs.rs`); `hand_act` (`modules/achievements.rs`), if it
   does what a player could only do by hand.
+- **A reason it didn't act** (581): a `line.<id>` row in `content/panels.json`, listed with its placeholders in
+  `ROWS` (`view/line_reason.rs`), given as the run's `why`; no page words one.
 - **Page** (`web/src`): `Verb` in `engine.ts`; `ui/programWords.ts`, `ui/programEdit.ts`
   (`namesVariable`), and its card in `ui/Instructions.tsx` with a `programs.<id>_help` row in
   `content/panels.json`.

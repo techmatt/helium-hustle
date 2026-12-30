@@ -3,20 +3,22 @@
 // field). Each row's editors are ProgramLogic.tsx's; every edit goes to the engine at once.
 
 import { useState } from 'preact/hooks';
-import type { Above, Entry } from '../engine';
+import type { Above, Entry, Note } from '../engine';
 import { daysPerWake } from '../clock';
 import { capitalize, num, thisTabText } from '../format';
 import { breakLine, type Store } from '../store';
-import { ShortNote, capText, shortText, PanelLine } from './common';
+import { PanelLine } from './common';
 import { RunGutter, freeTitle } from './Gutter';
 import { LogicBody, ProgramLine, VariableLine } from './ProgramLogic';
 import { lineText } from './programWords';
 import { canIndent, chainLine, depthOf, moveLines, removeLine, rowOf, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
-import { Grip, keptNote, loadBreakTip, passSentence } from './lineResult';
+import { Grip, SlotReason, keptNote, loadBreakTip, passSentence } from './lineResult';
 import { panelText } from '../panelText';
 
+/** The slot's color (style.css `.line-status`): amber for a lock, a partial and a need over the cap. */
+const slotTone = (n: Note) => (n.over_cap ? 'over-cap' : n.kind === 'locked' || n.kind === 'partial' ? n.kind : 'why');
 /** Lines that never fail, so in the right column their status slot keeps no width of its own
  * (style.css, `.can-fail`): the checked blocks and a note. A free line (`freeTitle`) never fails either. */
 const NEVER_FAIL = new Set(['if', 'else_if', 'while', 'note']);
@@ -139,19 +141,14 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             'data-depth': depth > 0 ? depth : undefined,
             style: depth > 1 ? `--depth: ${depth}` : undefined,
           };
-          // 468: its last result this pass and why, as its ⠿ handle says, at every speed. A
-          // shortage of the last day the result doesn't hold (after a reload) is added.
-          const lastDay = outcome === 'failed' && !p.results?.[i] && !p.kept?.[i] ? (p.shorts[i] ?? null) : null;
-          const short = lastDay ? panelText('line.last_day', { why: shortText(v, lastDay, true), cap: lastDay.cap != null ? `. ${capText(v, lastDay.resource, lastDay.cap)}` : '' }) : '';
-          const ranText = `${passSentence(v, p, i)}${short}`;
-          // 543: the row's slot keeps the trouble of the line's last run until it runs again, a
-          // partial's (amber) only where it is a shortage; softer once it is from an earlier day.
-          const trouble = locked === null ? keptNote(v, p, i, outcome) : null;
-          const why = trouble && trouble.kind !== 'skipped' ? trouble.result.short : null;
-          // 487: a failure that is no shortage says why on its row (`promote GOOD` while GOOD is
-          // energy).
-          const failedWhy = trouble?.kind === 'failed' && !why ? (trouble.result.why ?? null) : null;
-          const whyTone = `${trouble?.kind === 'partial' ? 'partial' : 'why'}${trouble?.fresh ? '' : ' old-note'}`;
+          // 468: its last result this pass and why, as its ⠿ handle says, at every speed.
+          const ranText = passSentence(p.says[i]);
+          // The row's slot: why the line doesn't read or is locked, else (543) the trouble of its
+          // last run until it runs again, softer once it is from an earlier day.
+          const trouble = keptNote(p, i, outcome);
+          const note = trouble ?? p.says[i]?.note ?? null;
+          const slot = note !== null && note.short.length > 0 ? note : null;
+          const old = trouble && !trouble.fresh ? ' old-note' : '';
           // In or out of the block above (a drag onto a body line does the same; 311: blocks
           // nest, so a line may go one deeper or one out). An `else` stays at its `if`'s depth
           // (438: an `else if` too).
@@ -187,11 +184,9 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           // a variable).
           const varText = e.op === 'if' || e.op === 'else_if' || e.op === 'while' ? null : (p.texts?.[i] ?? null);
           if (e.op !== 'command' || varText !== null) {
-            // 340: a need over its resource's storage cap (waiting never meets it): amber.
-            const over = why?.cap ?? null;
             // A note, an unparsed line (from the text editor) or an else never runs: no outcome.
             const kept = e.op === 'note' ? 'note-line' : e.op === 'unparsed' ? 'unparsed-line' : e.op === 'else' ? 'else-line' : '';
-            const error = e.op === 'unparsed' ? (p.errors?.[i] ?? null) : null;
+            const error = e.op === 'unparsed';
             // 463: a free line (`freeTitle`) has no outcome either: what it does.
             const free = freeTitle(e);
             // 399: a build's or land's "have N" slot is cut at 1280 ("have …"): the hover says it too.
@@ -199,10 +194,9 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               e.op === 'build' ? `. Have ${v.buildings.find((b) => b.id === e.building)?.owned ?? 0}` : e.op === 'buy_land' ? `. Have ${num(v.land_owned)}` : '';
             // 466: what the engine warns of on a line that still runs (a locked one says that).
             const warning = locked === null ? (p.warnings?.[i] ?? null) : null;
-            const tail = error
-              ? panelText('line.invalid_why', { why: error })
-              : locked
-                ? `: ${locked}`
+            const tail =
+              error || locked !== null
+                ? `. ${ranText}.`
                 : kept
                   ? ''
                   : free
@@ -216,13 +210,13 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             const thisText = thisTabText(e, program);
             // 493: a red line's text without its indent and closing colon, before the reason's.
             const typed = varText ?? lineText(v, e);
-            const said = error !== null ? typed.trim().replace(/:$/, '') : typed;
-            const thing = varText === null && error === null ? lineThing(e, !!v.earth_tech) : null;
+            const said = error ? typed.trim().replace(/:$/, '') : typed;
+            const thing = varText === null && !error ? lineThing(e, !!v.earth_tech) : null;
             const card = thing && thingHelp(thing.kind, thing.id, locked ? null : capitalize(tail.slice(2)), cardLocked);
             return (
               <li
                 key={`${i}-${e.op}`}
-                class={`${rowClass} logic ${kept}${NEVER_FAIL.has(e.op) || free !== null ? '' : ' can-fail'}${over !== null ? ' over-cap' : ''}${p.targets_met?.[i] ? ' target-met' : ''}`}
+                class={`${rowClass} logic ${kept}${NEVER_FAIL.has(e.op) || free !== null ? '' : ' can-fail'}${slot?.over_cap ? ' over-cap' : ''}${p.targets_met?.[i] ? ' target-met' : ''}`}
                 data-target-met={p.targets_met?.[i] ? '' : undefined}
                 data-line={i}
                 data-op={e.op}
@@ -232,28 +226,22 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 {...card}
               >
                 {gutter}
-                <Grip v={v} e={e} r={p.results?.[i]} />
+                <Grip result={p.results?.[i]} said={ranText} />
                 {/* 334 (P1; 340: the right column too): a row never changes height for its
                     status: the reason is a compact slot on the row's line (a build's "have N"
                     slot), tinted, the full message in its hover. */}
                 <span class="line-main">
                   {varText !== null ? <VariableLine v={v} at={{ program, line: i }} text={varText} locked={cardLocked} /> : <LogicBody at={{ program, line: i }} v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />}
                   <span
-                    class={`line-status${brk?.line === i && brk.reason || error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ` over-cap${trouble?.fresh ? '' : ' old-note'}` : why || failedWhy !== null ? ` ${whyTone}` : warning !== null ? ' warns' : ''}`}
-                    data-line-why={(brk?.line === i && brk.reason) || error !== null || locked !== null || why || failedWhy !== null || warning !== null ? '' : undefined}
+                    class={`line-status${brk?.line === i && brk.reason ? ' why' : slot ? ` ${slotTone(slot)}${old}` : warning !== null ? ' warns' : ''}`}
+                    data-line-why={(brk?.line === i && brk.reason) || slot || warning !== null ? '' : undefined}
                   >
                     {brk?.line === i && brk.reason ? (
                       <span class={`load-break-why${brk.held ? ' held' : ''}`} data-testid="load-break-why" {...tip(loadBreakTip(brk))}>
                         {brk.reason}
                       </span>
-                    ) : error !== null ? (
-                      panelText('line.invalid')
-                    ) : locked !== null ? (
-                      'locked'
-                    ) : why ? (
-                      <ShortNote v={v} s={why} compact cap={over} />
-                    ) : failedWhy !== null ? (
-                      failedWhy
+                    ) : slot ? (
+                      <SlotReason v={v} note={slot} />
                     ) : warning !== null ? (
                       <span data-line-warning {...tip(warning)}><PanelLine id="line.done_after_first" /></span>
                     ) : e.op === 'build' ? (
@@ -286,10 +274,10 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               outcome={outcome}
               current={current}
               step={p.step}
-              kept={trouble}
               result={p.results?.[i] ?? null}
               locked={locked}
               cardLocked={cardLocked}
+              slot={slot && { note: slot, tone: `${slotTone(slot)}${old}` }}
               ranText={ranText}
               rowClass={rowClass}
               drag={dragProps}

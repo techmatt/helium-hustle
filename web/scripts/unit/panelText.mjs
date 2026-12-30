@@ -22,10 +22,11 @@ import { tally } from './setup.mjs';
     .join('\n');
   // The help cards' rows (302) are named by their kind's prefix and the thing's id
   // (`resource_help.${id}`, helpText.ts and HelpCard.tsx).
-  // 512: the engine names a program hover's `now.` row (`saidText`), and its own test holds the
+  // 512, 581: the engine names a program hover's `now.` row and a line's `line.` and `light.` ones
+  // (`saidText`), and its own test holds the
   // rows to what it says.
   const byPrefix = (id) =>
-    ['resource_help', 'term_help'].some((p) => id.startsWith(`${p}.`) && src.includes(`\`${p}.\${`)) || (id.startsWith('now.') && src.includes('panelText(s.row, vars)'));
+    ['resource_help', 'term_help'].some((p) => id.startsWith(`${p}.`) && src.includes(`\`${p}.\${`)) || (/^(now|line|light)\./.test(id) && src.includes('panelText(s.row, vars)'));
   for (const r of rows) assert.ok(src.includes(`'${r.id}'`) || src.includes(`"${r.id}"`) || byPrefix(r.id), `panels.json ${r.id}: no component names it`);
   // The rows of one prefix stand together, so a screen's are read in one place (530).
   const prefixes = rows.map((r) => r.id.split('.')[0]).filter((p, i, all) => p !== all[i - 1]);

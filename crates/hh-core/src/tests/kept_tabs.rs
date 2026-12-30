@@ -154,7 +154,7 @@ fn the_startup_program_loads_over_a_saved_tab_only() {
     put(&r, &mut g, idles(9)).unwrap();
     assert_eq!(shown_start(&r, &g), 0, "not listed: it will not load");
     retire(&r, &mut g);
-    let light = |g: &GameState| r.view(g).programs[0].status.clone().map(|s| (s.light, s.tip)).unwrap();
+    let light = |g: &GameState| r.view(g).programs[0].status.clone().map(|s| (s.light, s.words())).unwrap();
     assert_eq!((&g.run.programs[0].entries, g.run.programs[0].source), (&idles(9), Some(0)));
     assert_eq!(light(&g), (Light::Yellow, "1 processor · no runs today · Program A has unsaved edits".into()));
     assert_eq!(g.run.programs[1].entries, idles(4));
@@ -189,14 +189,14 @@ fn a_draft_holds_the_startup_program_back() {
     assert!(p.entries == idles(4) && p.draft && p.startup_held);
     assert_eq!(r.view(&g).programs[0].status.as_ref().unwrap().light, Light::Yellow);
     r.apply(&mut g, &Action::SetProgramDraft { program: 0, draft: false }).unwrap();
-    assert!(!r.view(&g).programs[0].status.as_ref().unwrap().tip.contains("unsaved"));
+    assert!(!r.view(&g).programs[0].status.as_ref().unwrap().words().contains("unsaved"));
 
     put(&r, &mut g, vec![act(Verb::LoadProgram, Some("Nowhere"), Some(1), None)]).unwrap();
     retire(&r, &mut g);
     r.advance(&mut g, 1);
     let s = r.view(&g).programs[0].status.clone().unwrap();
-    assert_eq!(s.light, Light::Red, "{}", s.tip);
-    assert!(s.tip.contains("Program A has unsaved edits"), "{}", s.tip);
+    assert_eq!(s.light, Light::Red, "{}", s.words());
+    assert!(s.words().contains("Program A has unsaved edits"), "{}", s.words());
 }
 
 /// Unsaved lines that are the startup program's own are not held back, as a `load` of them is done.
@@ -237,7 +237,7 @@ fn a_tab_holding_a_startup_program_with_variables_is_not_held_back() {
 fn a_draft_over_the_startup_programs_lines_holds_it_until_the_edits_are_gone() {
     let r = rules();
     let why = "Program A has unsaved edits";
-    let tip = |g: &GameState| r.view(g).programs[0].status.clone().unwrap().tip;
+    let tip = |g: &GameState| r.view(g).programs[0].status.clone().unwrap().words();
     let draft = |g: &mut GameState, draft| r.apply(g, &Action::SetProgramDraft { program: 0, draft }).unwrap();
     let mut g = marked(&r);
     r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();

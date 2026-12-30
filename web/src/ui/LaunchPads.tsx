@@ -2,9 +2,9 @@
 // Shows what the view has.
 
 import type { Fx, LineMath, View } from '../engine';
-import { num, small } from '../format';
+import { num, numBelow, small } from '../format';
 import { act, store, type Store } from '../store';
-import { Bar, PanelHeader, PanelLine, ResChip, Section, mathText, name, numBelow } from './common';
+import { Bar, PanelHeader, PanelLine, ResChip, Section, mathText, name } from './common';
 import { padState } from './padState';
 import { Term } from './HelpCard';
 import { tip } from './helpText';

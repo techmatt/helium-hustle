@@ -468,46 +468,50 @@ fn program_tabs_light_by_how_the_last_day_went() {
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 2 }).unwrap();
     program(&r, &mut g, &[]);
     let s = status(&g).unwrap();
-    assert_eq!((s.light, s.tip.as_str()), (Light::Red, "2 processors · the program is empty"));
+    assert_eq!((s.light, s.words().as_str()), (Light::Red, "2 processors · the program is empty"));
     // Idle twice: both runs in full.
     program(&r, &mut g, &[("idle", 1)]);
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
-    assert_eq!((s.light, s.steps, s.full), (Light::Green, 2, 2), "{}", s.tip);
-    assert_eq!(s.tip, "2 processors · 2 of 2 runs in full");
+    assert_eq!((s.light, s.steps, s.full), (Light::Green, 2, 2), "{}", s.words());
+    assert_eq!(s.words(), "2 processors · 2 of 2 runs in full");
     // Buy Regolith with credits for one: the second run fails: some short.
     set(&mut g, "credits", "10");
     program(&r, &mut g, &[("buy_regolith", 1)]);
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
-    assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 2, 1), "{}", s.tip);
-    assert!(s.tip.starts_with("2 processors · 1 of 2 runs in full · Buy Regolith: short on credits"), "{}", s.tip);
+    assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 2, 1), "{}", s.words());
+    assert!(
+        s.words().starts_with("2 processors · 1 of 2 runs in full · Buy Regolith: bought 1 of 2, needed "),
+        "{}",
+        s.words()
+    );
     // Every run fails: red.
     set(&mut g, "credits", "0");
     program(&r, &mut g, &[("buy_regolith", 1)]);
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
-    assert_eq!((s.light, s.steps, s.full), (Light::Red, 2, 0), "{}", s.tip);
+    assert_eq!((s.light, s.steps, s.full), (Light::Red, 2, 0), "{}", s.words());
     // A locked line is skipped free: every run was in full, but yellow, named.
     let load = Entry::command("load_pads", 1);
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![load, Entry::command("idle", 1)] }).unwrap();
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
-    assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 2, 2), "{}", s.tip);
-    assert!(s.tip.ends_with("Load Pads: locked (requires a Launch Pad)"), "{}", s.tip);
+    assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 2, 2), "{}", s.words());
+    assert!(s.words().ends_with("Load Pads: locked (requires a Launch Pad)"), "{}", s.words());
     // Unlocked, with no pad ready (a new pad carries No cargo): a skip, yellow, named; with
     // nothing to do the day's runs end at the first.
     own(&mut g, "launch_pad", 1);
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
-    assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 1, 0), "{}", s.tip);
-    assert!(s.tip.ends_with("Load Pads: no pad ready"), "{}", s.tip);
+    assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 1, 0), "{}", s.words());
+    assert!(s.words().ends_with("Load Pads: no pad ready"), "{}", s.words());
     // A paused Data Center takes its processor off the tab: one processor, green again.
     program(&r, &mut g, &[("idle", 1)]);
     r.apply(&mut g, &Action::SetActive { building: "data_center".into(), active: 1 }).unwrap();
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
-    assert_eq!((s.light, s.tip.as_str()), (Light::Green, "1 processor · 1 of 1 runs in full"));
+    assert_eq!((s.light, s.words().as_str()), (Light::Green, "1 processor · 1 of 1 runs in full"));
 }
 
 #[test]

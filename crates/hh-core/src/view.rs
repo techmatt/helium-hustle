@@ -37,6 +37,7 @@ mod help;
 mod ideology_effects;
 mod keep;
 mod lab;
+mod line_reason;
 mod nav;
 pub(crate) mod numbers;
 // The programs panel; the game's own programs module is `program_rules` here.
@@ -71,6 +72,10 @@ pub use self::fleet_mix::{ColorStrength, ColorView, FleetMixView, MixPartView, S
 pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::{AxisFunding, IdeologyEffect};
 pub use self::lab::{ResearchDiscountView, ResearchView};
+pub(crate) use self::line_reason::read as read_says;
+#[cfg(test)]
+pub(crate) use self::line_reason::ROWS as LINE_ROWS;
+pub use self::line_reason::{LineSays, Note, NoteKind};
 pub use self::nav::NavView;
 pub(crate) use self::programs::{reading_label, unread, variable_lives};
 pub use self::programs::{
@@ -508,7 +513,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         can_buy_land: economy::land_blocker(r, g).is_none(),
         land_owned: economy::land_owned(g),
         commands,
-        programs: programs::programs(r, g, &running),
+        programs: programs::programs(r, g, &running, skip),
         program_logic: program_rules::logic_unlocked(g),
         if_open: program_rules::if_unlocked(g),
         variables: programs::variables(r, g, skip),

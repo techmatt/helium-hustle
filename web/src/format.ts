@@ -36,6 +36,17 @@ export function num(x: Fx | number, digits = 1): string {
   return trim(n.toFixed(digits));
 }
 
+/** `num(x)`, but an `x` under `limit` never reads equal to it ("2,000 / 2,000" for
+ * 1,999.6): floored to two decimals then, or "under" the limit. */
+export function numBelow(x: Fx | number, limit: Fx | number): string {
+  const shown = num(limit);
+  if (Number(x) >= Number(limit) || num(x) !== shown) return signed(x);
+  // Past 10,000 the suffix form stays: "under 20K", not "19,996 / 20K".
+  if (Math.abs(Number(limit)) >= 10_000) return `under ${shown}`;
+  const h = (Math.floor(Number(x) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return h !== shown ? h : `under ${shown}`;
+}
+
 /** `num`, never above `x`: a count toward a threshold ("499K pts", not "500K" a day early). */
 export function numDown(x: number, digits = 1): string {
   const a = Math.abs(x);

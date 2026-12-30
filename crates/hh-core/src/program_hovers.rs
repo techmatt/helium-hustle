@@ -6,8 +6,6 @@
 //! which the client formats as the panels do ([`Fill`]). What the game hasn't shown yet is said so,
 //! with no number ([`unread`]).
 
-use std::collections::BTreeMap;
-
 use serde::Serialize;
 
 use crate::content::{content, CommandEffect, Research};
@@ -17,6 +15,7 @@ use crate::modules::{
 };
 use crate::program_text::{clause_text, entry_text, norm, parse_line, thing_named};
 use crate::rules::Rules;
+use crate::said::{say, text, whole, Fill, Said};
 use crate::state::{
     slot_letter, Above, Amount, Clause, Condition, Entry, GameState, ListKey, Op, Reading, SetValue, ShareAmount, Tab,
     VarValue, Verb, THIS_TAB,
@@ -48,31 +47,6 @@ pub struct Card {
     pub id: String,
     /// A command's repeat count.
     pub count: u32,
-}
-
-/// A sentence: a `content/panels.json` row and what fills its placeholders.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Said {
-    pub row: &'static str,
-    pub vars: BTreeMap<&'static str, Fill>,
-}
-
-/// What fills a placeholder, by how the panels write it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Fill {
-    /// As it is.
-    Text(String),
-    /// A stock on hand, or a fill percent of one (rounded down).
-    Stock(Fx),
-    StockPercent(Fx),
-    /// Any other number.
-    Amount(Fx),
-    Percent(Fx),
-    /// A demand, 1 for 100%.
-    Demand(Fx),
-    /// A change a day.
-    Rate(Fx),
 }
 
 /// Every row a hover may say, with the placeholders it fills: a test holds `content/panels.json`
@@ -121,18 +95,6 @@ pub const ROWS: &[(&str, &[&str])] = &[
 
 /// The most of a list's entries a hover names.
 const LIST_SHOWN: usize = 12;
-
-fn say<const N: usize>(row: &'static str, vars: [(&'static str, Fill); N]) -> Said {
-    Said { row, vars: BTreeMap::from(vars) }
-}
-
-fn text(s: impl Into<String>) -> Fill {
-    Fill::Text(s.into())
-}
-
-fn whole(n: impl Into<i64>) -> Fill {
-    Fill::Amount(Fx::from_int(n.into()))
-}
 
 /// The hovers of line `line` of a draft's `draft` text, as program `program` would run it, from
 /// what the game is now. None for a line that doesn't read, a note or a blank one. The variables are

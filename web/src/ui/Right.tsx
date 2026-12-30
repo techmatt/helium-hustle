@@ -7,7 +7,7 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Activity, SideQuestView, View } from '../engine';
-import { num, runDateText, slotLetter } from '../format';
+import { num, numBelow, runDateText, slotLetter } from '../format';
 import { storageGet, storageSet } from '../save';
 import { ACTIVITY_HIDDEN_KEY as HIDDEN_KEY, COMPACT_PROGRAM_KEY } from '../storageKeys';
 import { eventItems, eventLines, unreadIn, type EventSection } from '../events';
@@ -20,7 +20,7 @@ import {
   type Store,
 } from '../store';
 import { daysPerWake } from '../clock';
-import { PanelLine, Quest, ResChip, Section, name, navShown, numBelow, sideQuestName } from './common';
+import { PanelLine, Quest, ResChip, Section, name, navShown, sideQuestName } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
 import { openPrograms } from './views';
@@ -31,6 +31,7 @@ import { typeName } from './spaceDraw';
 import { waveLine } from './speculatorText';
 import { questHelp, tip } from './helpText';
 import { panelText } from '../panelText';
+import { saidText } from '../said';
 
 export function Right({
   s,
@@ -179,7 +180,7 @@ function Programs({
             data-program={i}
             aria-selected={i === program}
             class={q.processors > 0 ? 'running' : 'idle'}
-            {...tip(q.status?.tip ?? panelText('programs.no_processors', { program: slotLetter(i) }))}
+            {...tip(q.status ? saidText(q.status.tip, ' · ') : panelText('programs.no_processors', { program: slotLetter(i) }))}
             onClick={() => setProgram(i)}
           >
             {/* The light: how yesterday's runs went (the engine's judgment and hover, which

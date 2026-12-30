@@ -25,7 +25,7 @@ fn reds(r: &Rules, g: &GameState, text: &str) -> Vec<Option<String>> {
 }
 
 fn why(g: &GameState, line: usize) -> Option<String> {
-    g.run.programs[0].results.get(line).and_then(|x| x.why.clone())
+    g.run.programs[0].results.get(line).and_then(|x| x.why.as_ref().map(|w| w.plain()))
 }
 
 fn holds(g: &GameState, name: &str) -> VarValue {
@@ -233,7 +233,7 @@ fn the_list_takes_no_day_and_holds_no_until_done() {
     // A tab of lists alone has no line to run.
     write(&r, &mut with, "NUMS = [1, 2]\n");
     r.advance(&mut with, 1);
-    assert!(r.view(&with).programs[0].status.as_ref().is_none_or(|s| s.tip.contains("no lines to run")));
+    assert!(r.view(&with).programs[0].status.as_ref().is_none_or(|s| s.words().contains("no lines to run")));
 }
 
 /// A line red for another list line reads again once an edit in Blocks takes that line away.

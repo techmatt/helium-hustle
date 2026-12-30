@@ -84,7 +84,7 @@ fn a_fund_line_ahead_of_its_unlock_waits_in_the_block() {
     assert_eq!(outcomes(&g)[1], Some(O::Skipped));
     // A wait, not trouble: the tab's light counts the skip in full and names nothing.
     let light = r.view(&g).programs[0].status.clone().unwrap();
-    assert!(light.steps == light.full && !light.tip.contains("cap"), "{}", light.tip);
+    assert!(light.steps == light.full && !light.words().contains("cap"), "{}", light.words());
     g.run.enabled_projects.insert("foundation_grant".into());
     set(&mut g, "energy", "100");
     r.advance(&mut g, 2);
@@ -155,7 +155,7 @@ fn a_failed_line_moves_on_and_keeps_the_block_going() {
     assert_eq!(at(&g), 1, "back to the body's first line, not the block line");
     let s = r.view(&g).programs[0].status.clone().unwrap();
     assert_eq!(s.looping, Some(0));
-    assert!(s.tip.contains("looping: until done (line 1)"), "{}", s.tip);
+    assert!(s.words().contains("looping: until done (line 1)"), "{}", s.words());
     // Circuits now: the Data Center builds, the Solar Panel is done: the block ends.
     day(&mut g, "100");
     assert_eq!(outcomes(&g)[1], Some(O::Ran), "{:?}", g.run.today.shorts);

@@ -11,12 +11,12 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AchievementView, HandStep, SideQuestView, StoryView, View } from '../engine';
-import { daysText, num } from '../format';
+import { daysText, num, numBelow } from '../format';
 import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Store } from '../store';
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand, scenePanel } from './art';
 import { ScopeIcon } from './icons';
-import { MechKey, Mechanics, PanelHeader, PanelLine, ProgressBar, QuestProgress, QuestTitle, HAND_TEXT, handRunText, numBelow } from './common';
+import { MechKey, Mechanics, PanelHeader, PanelLine, ProgressBar, QuestProgress, QuestTitle, HAND_TEXT, handRunText } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
 import { panelText } from '../panelText';

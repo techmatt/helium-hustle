@@ -16,6 +16,7 @@ use crate::content::{content, Command, CommandEffect, ProjectReward, ResearchEff
 use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::rules::Rules;
+use crate::said::{refused, resource, say, text, whole, within, Fill, Said};
 use crate::state::{
     same_lines, slot_letter, Amount, Clause, Cleared, Condition, Entry, GameState, Join, Joined, LineOutcome, ListKey,
     Op, Overclock, Program, Reading, Repeat, Saved, SetValue, Share, ShareAmount, Tab, Verb, FUND,
@@ -112,28 +113,35 @@ pub fn loads_held_today(g: &GameState) -> Vec<(u32, u32, u32)> {
     out
 }
 
+/// Tab `tab` as a line's reason names it ("Program B").
+fn program_name(tab: u32) -> Fill {
+    text(format!("Program {}", slot_letter(tab)))
+}
+
 /// (395) Why a `load` into tab `tab` was held back, as the tab light's hover and (441) the
 /// page's break word it.
-pub fn load_held_why(tab: u32) -> String {
-    format!("Program {} has unsaved edits", slot_letter(tab))
+pub fn load_held_why(tab: u32) -> Said {
+    say("line.load_held", [("program", program_name(tab))])
 }
 
 /// (416) Why `load` line `line` of tab `program` failed today, as the page's notice words it:
-/// [`load_failure`]'s reason as it failed (446); `None` when it gave none.
-pub fn load_failed_why(g: &GameState, program: u32, line: u32) -> Option<String> {
+/// [`load_failure`]'s reason as it failed (446), or that it couldn't run when it gave none.
+pub fn load_failed_why(g: &GameState, program: u32, line: u32) -> Said {
     let failed = &g.run.today.failed_loads.0;
-    failed.iter().find(|&&(p, l, _)| (p, l) == (program, line)).and_then(|(_, _, why)| why.clone())
+    let why = failed.iter().find(|&&(p, l, _)| (p, l) == (program, line)).and_then(|(_, _, why)| why.clone());
+    why.unwrap_or_else(|| say("line.failed", []))
 }
 
 /// (416) Why a `load` line of tab `program` fails now, as the player reads it: no saved program or talent
 /// setup of its name, inline lines that don't read, lines its tab refuses. `None` when it wouldn't
 /// fail (or isn't a `load` line); a locked one never runs (532: `load talents` before the
 /// Cortex opens). Display only: it changes nothing.
-pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option<String> {
+pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option<Said> {
     let Op::Act { verb, target, tab, .. } = &e.op else {
         return None;
     };
     let target = target.as_deref();
+    let name = || ("name", text(target.unwrap_or("").trim()));
     match verb {
         Verb::LoadTalents => {
             let named = crate::modules::cortex::setup_named(g, target);
@@ -141,8 +149,8 @@ pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option
                 return None;
             }
             match named {
-                None => Some(format!("no saved talent setup named \"{}\"", target.unwrap_or("").trim())),
-                Some(at) => crate::modules::cortex::load_blocker(g, at),
+                None => Some(say("line.load_no_talents", [name()])),
+                Some(at) => crate::modules::cortex::load_blocker(g, at).map(|why| refused(&why)),
             }
         }
         Verb::LoadProgram | Verb::LoadInline => {
@@ -153,20 +161,20 @@ pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option
                         return None;
                     }
                     let Some(at) = named else {
-                        return Some(format!("no saved program named \"{}\"", target.unwrap_or("").trim()));
+                        return Some(say("line.load_no_program", [name()]));
                     };
                     g.career.library[at as usize].entries.clone()
                 }
                 _ => match crate::program_text::inline_lines(target.unwrap_or("")) {
                     Ok(lines) => lines,
-                    Err(why) => return Some(format!("its lines don't read ({why})")),
+                    Err(why) => return Some(say("line.load_unread", [("why", text(why))])),
                 },
             };
             let Some(t) = *tab else {
-                return Some("it names no program tab".into());
+                return Some(say("line.load_no_tab", []));
             };
             // On a copy: the variables are read with the lines in their tab.
-            placed(r, &mut g.clone(), t.at(program), &lines, None).err()
+            placed(r, &mut g.clone(), t.at(program), &lines, None).err().map(|why| refused(&why))
         }
         _ => None,
     }
@@ -400,14 +408,13 @@ pub fn shared_out(g: &GameState, shares: &[Share], running: u32) -> Result<(Vec<
 }
 
 /// (509) Runs such a line in tab `running`: done when each named tab already holds its share.
-fn share_processors(g: &mut GameState, shares: &[Share], running: u32, why: &mut Option<String>) -> LineOutcome {
+fn share_processors(g: &mut GameState, shares: &[Share], running: u32, why: &mut Option<Said>) -> LineOutcome {
     let (out, short) = match shared_out(g, shares, running) {
         Ok(x) => x,
-        Err(e) => return interpreter::failed(why, &e),
+        Err(e) => return interpreter::failed(why, refused(&e)),
     };
     if short {
-        *why =
-            Some("the free processors and those on its tabs are fewer than its numbers, so the first tabs it names come first".into());
+        *why = Some(say("line.processors_shared", []));
     }
     let mut moved = false;
     for (t, n) in out {

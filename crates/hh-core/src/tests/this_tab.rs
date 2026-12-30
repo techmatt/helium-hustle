@@ -150,8 +150,8 @@ fn this_is_held_back_and_done_as_its_letter_is() {
     assert_eq!(crate::modules::programs::loads_held_today(&g), [(1, 0, 1)]);
     let v = r.view(&g);
     let p = &v.programs[1];
-    assert!(p.status.as_ref().unwrap().tip.ends_with(": Program B has unsaved edits"));
-    assert_eq!(p.results[0].as_ref().unwrap().why.as_deref(), Some("Program B has unsaved edits"));
+    assert!(p.status.as_ref().unwrap().words().ends_with(": Program B has unsaved edits"));
+    assert_eq!(p.results[0].as_ref().unwrap().why.as_ref().unwrap().plain(), "Program B has unsaved edits");
     // A Library load of the program the tab already holds is done.
     let itself = act_this(Verb::LoadProgram, Some("Self"), None);
     put(&r, &mut g, vec![itself]).unwrap();

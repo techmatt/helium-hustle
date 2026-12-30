@@ -327,6 +327,12 @@ fn skip_shown(v: &mut crate::view::View) {
         b.effects = Shown::Skipped("effects");
         b.sell_blocked = Shown::Skipped("sell_blocked");
     }
+    for p in &mut v.programs {
+        p.says = Shown::Skipped("programs.says");
+        if let Some(s) = p.status.as_mut() {
+            s.tip = Shown::Skipped("programs.status.tip");
+        }
+    }
     for p in &mut v.projects {
         p.ship = Shown::Skipped("ship");
         p.unlock_text = Shown::Skipped("unlock_text");

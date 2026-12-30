@@ -7,13 +7,13 @@
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { engine } from '../engine';
-import type { Above, Amount, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineHover, LineOutcome, Reading, ResultView, VariableKind, Verb, VerbView, View } from '../engine';
+import type { Above, Amount, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineHover, LineOutcome, Note, Reading, ResultView, VariableKind, Verb, VerbView, View } from '../engine';
 import { capitalize, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
-import { Bar, ResChip, ShortNote, commandName, lineCommand, name, PanelLine } from './common';
+import { Bar, ResChip, commandName, lineCommand, name, PanelLine } from './common';
 import { aboveText, clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, otherUnit, readAbove, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
-import { Grip, type KeptNote } from './lineResult';
+import { Grip, SlotReason } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
 import { NO_TAB, act, parseProgramText, programLineHovers, setNotice } from '../store';
 import { LifePick, StartField, TypePick, idOf, kindOf } from './variableFields';
@@ -394,8 +394,9 @@ export function ProgramLine(props: {
   current: boolean;
   /** Runs done of the current line. */
   step: number;
-  /** (543) The trouble of its last run, kept until it runs again: the row's reason. */
-  kept: KeptNote | null;
+  /** The reason in the row's slot, and its color: its lock, or (543) the trouble of its last run,
+   * kept until it runs again. */
+  slot: { note: Note; tone: string } | null;
   /** (413) Its last result this pass: the grip's tint and hover. */
   result: ResultView | null;
   /** Why the line isn't unlocked this run (the view's `locked`), if so. */
@@ -425,32 +426,23 @@ export function ProgramLine(props: {
   remove: () => void;
 }) {
   const at = { program: props.program, line: props.i };
-  const { v, e, i, outcome, current, step, kept, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, setRank, setAbove, bump, remove } = props;
+  const { v, e, i, outcome, current, step, slot, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, setRank, setAbove, bump, remove } = props;
   const frac = current && step > 0 ? step / e.count : outcome ? 1 : 0;
-  // A failed or partial line says what its last run was short of, until it runs again (543); the
-  // tooltip has it in full.
-  const why = kept && kept.kind !== 'skipped' ? kept.result.short : null;
   // 351: a parameterized command's line (Buy, Promote) runs its target's row; the row's id
   // keys its card and the scripts' `data-command`.
   const command = lineCommand(v, e);
   const id = command?.id ?? e.command;
   // 393: a pad line's goods (`set pads`'s, the traded ones), once program logic is open.
   const goods = (command?.pads && v.program_logic && v.verbs.find((x) => x.verb === 'set_pads')?.targets) || null;
-  // A command locked again (used in an earlier run): the view's reason, or, failing
-  // that, a failure with no input short.
-  const lockedWhy = props.locked;
-  const locked = lockedWhy !== null || (outcome === 'failed' && !why && command?.unlocked === false);
-  // 340: a need over its resource's storage cap (waiting never meets it): amber.
-  const over = why?.cap ?? null;
   // 334 (P1): the reason in full, for the row's hover and the name's (its card is the
   // nearest). 344: both hovers are the command's card (`commandHelp`), its costs and gains as
   // the Commands panel draws them, each run and for the line's repeat count.
   // 401: the view's reason ("requires X") is the card's last line, "Locked: requires X".
   // 468: the row's and the name's hover say the same: the line's last result this pass.
-  const said = `${ranText}${locked && !lockedWhy ? panelText('programs.locked_run') : ''}.`;
+  const said = `${ranText}.`;
   return (
     <li
-      class={`${rowClass}${locked && !lockedWhy ? ' is-locked' : ''}${over !== null ? ' over-cap' : ''}${props.targetMet ? ' target-met' : ''}`}
+      class={`${rowClass}${slot?.note.over_cap ? ' over-cap' : ''}${props.targetMet ? ' target-met' : ''}`}
       data-target-met={props.targetMet ? '' : undefined}
       data-line={i}
       data-command={id}
@@ -461,7 +453,7 @@ export function ProgramLine(props: {
       {...nowTip(at, 'thing')}
     >
       {gutter}
-      <Grip v={v} e={e} r={props.result} />
+      <Grip result={props.result} said={ranText} />
       {setCount && (
         <label class="repeat-count" {...tip(panelText('programs.repeat'))}>
           <NumberField
@@ -571,10 +563,10 @@ export function ProgramLine(props: {
         {/* 334 (P1; 340: the right column too): a reason stays on the row's line, compact,
             in its own slot beside the name (the name's ellipsis never cuts it); the hover has
             it whole. */}
-        {(why || locked) && (
-          <span class={`line-status ${why ? `${over !== null ? 'over-cap' : kept?.kind === 'partial' ? 'partial' : 'why'}${kept?.fresh ? '' : ' old-note'}` : 'locked'}`} data-line-why>
+        {slot && (
+          <span class={`line-status ${slot.tone}`} data-line-why>
             {'· '}
-            {why ? <ShortNote v={v} s={why} compact cap={over} /> : 'locked'}
+            <SlotReason v={v} note={slot.note} />
           </span>
         )}
       </span>

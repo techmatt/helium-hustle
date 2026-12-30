@@ -18,7 +18,7 @@ fn game(r: &Rules) -> GameState {
 fn result(r: &Rules, g: &GameState) -> (Option<K>, Option<String>) {
     let v = r.view(g);
     let res = v.programs[0].results[0].as_ref();
-    (res.map(|x| x.kind), res.and_then(|x| x.why.clone()))
+    (res.map(|x| x.kind), res.and_then(|x| x.why.as_ref().map(|w| w.plain())))
 }
 
 #[test]
@@ -30,7 +30,7 @@ fn a_missing_program_fails_with_its_name_and_is_listed_for_that_day_only() {
     assert_eq!(outcomes(&g)[0], Some(O::Failed));
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
     assert_eq!(result(&r, &g), (Some(K::Failed), Some("no saved program named \"missing\"".into())));
-    assert_eq!(programs::load_failed_why(&g, 0, 0).as_deref(), Some("no saved program named \"missing\""));
+    assert_eq!(programs::load_failed_why(&g, 0, 0).plain(), "no saved program named \"missing\"");
     // The next day it fails again: listed again (the page's once-per-line memory is its own).
     r.advance(&mut g, 1);
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
@@ -45,7 +45,7 @@ fn a_missing_talent_setup_says_why() {
     r.advance(&mut g, 1);
     // Run and failed: listed each pass.
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
-    let why = programs::load_failed_why(&g, 0, 0).expect("a reason");
+    let why = programs::load_failed_why(&g, 0, 0).plain();
     assert_eq!(why, "no saved talent setup named \"nope\"");
     r.advance(&mut g, 1);
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)], "again the next pass");
@@ -106,7 +106,7 @@ fn a_held_back_load_is_listed_apart_and_other_failures_not_at_all() {
     assert!(programs::loads_failed_today(&g).is_empty());
     assert_eq!(result(&r, &g), (Some(K::Skipped), Some("Program B has unsaved edits".into())));
     assert_eq!(programs::loads_held_today(&g), [(0, 0, 1)]);
-    assert_eq!(programs::load_held_why(1), "Program B has unsaved edits");
+    assert_eq!(programs::load_held_why(1).plain(), "Program B has unsaved edits");
     assert!(!serde_json::to_string(&g).unwrap().contains("held_loads"));
     set(&mut g, "credits", "0");
     put(&r, &mut g, vec![Entry::new(Op::Build { building: "solar_panel".into(), up_to: None })]).unwrap();
@@ -197,7 +197,7 @@ fn a_tab_loaded_over_the_same_day_keeps_its_speed_failure_and_break() {
     assert!(!g.run.today.replaced.0.contains(&0), "no line to frame");
     let g = loaded_over(&r, vec![act(Verb::LoadProgram, Some("missing"), Some(2), None)]);
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
-    assert_eq!(programs::load_failed_why(&g, 0, 0).as_deref(), Some("no saved program named \"missing\""));
+    assert_eq!(programs::load_failed_why(&g, 0, 0).plain(), "no saved program named \"missing\"");
     assert!(g.run.today.replaced.0.contains(&0));
     let mut g = loaded_over(&r, vec![Entry::new(Op::Breakpoint {}), Entry::command("idle", 1)]);
     assert_eq!(g.run.today.breakpoints.0, [(0, 0)]);

@@ -97,7 +97,7 @@ fn a_repeat_through_a_variable_is_ignored_and_one_written_is_an_error() {
     r.advance(&mut g, 1);
     assert_eq!(g.run.loading_priority, before);
     let res = r.view(&g).programs[0].results[0].clone().unwrap();
-    assert_eq!((res.kind, res.why.as_deref()), (K::Failed, Some("Energy is not a traded good")));
+    assert_eq!((res.kind, res.why.unwrap().plain().as_str()), (K::Failed, "Energy is not a traded good"));
     // Written twice, a good or a variable: red in the editor, refused as an action.
     for (text, name) in [("prioritize titanium, he3, Titanium", "Titanium"), ("prioritize GOOD, GOOD", "GOOD")] {
         assert_eq!(red(&r, &g, text), Some(format!("prioritize: {name} is written twice")), "{text}");

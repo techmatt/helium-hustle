@@ -202,7 +202,7 @@ fn load_program_and_assign_processors_reach_other_tabs() {
         "all spare already"
     );
     // 493: its hover says why it gave none.
-    let why = r.view(&g).programs[0].results[0].as_ref().and_then(|x| x.why.clone());
+    let why = r.view(&g).programs[0].results[0].as_ref().and_then(|x| x.why.as_ref().map(|w| w.plain()));
     assert!(why.is_some_and(|w| w.starts_with("no other processor is free, so Program C keeps ")));
     assert_eq!(programs::assigned(&g) - g.run.programs[2].processors, others, "none taken from the others");
     assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::N(1)))), O::Ran);
@@ -254,8 +254,8 @@ fn a_load_line_never_replaces_a_tabs_unsaved_edits() {
         assert_eq!(outcomes(&g)[0], Some(O::Done));
         assert_eq!(g.run.programs[1].entries, mine, "the unsaved lines stay");
         let s = status(&g);
-        assert_eq!((s.light, s.full), (Light::Yellow, 0), "{}", s.tip);
-        assert!(s.tip.ends_with(": Program B has unsaved edits"), "{}", s.tip);
+        assert_eq!((s.light, s.full), (Light::Yellow, 0), "{}", s.words());
+        assert!(s.words().ends_with(": Program B has unsaved edits"), "{}", s.words());
     }
     // Edited back to the lines as loaded: nothing unsaved, and it holds them already.
     r.apply(&mut g, &Action::EditProgram { program: 1, entries: idle.clone(), from: vec![None] }).unwrap();
@@ -280,7 +280,7 @@ fn a_load_line_never_replaces_a_tabs_unsaved_edits() {
     let own_tab = act(Verb::LoadProgram, Some("Idle"), Some(0), None);
     assert_eq!(run_one(&r, &mut g, own_tab.clone()), O::Done);
     assert_eq!(g.run.programs[0].entries, vec![own_tab]);
-    assert!(status(&g).tip.ends_with(": Program A has unsaved edits"), "{}", status(&g).tip);
+    assert!(status(&g).words().ends_with(": Program A has unsaved edits"), "{}", status(&g).words());
     // The state is saved state: a reloaded game holds it.
     let back: GameState = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
     assert_eq!(back, g);
@@ -312,7 +312,7 @@ fn a_load_line_never_replaces_a_tab_with_an_unapplied_text_draft() {
     assert_eq!(run_one(&r, &mut g, load), O::Done);
     assert_eq!(g.run.programs[1].entries, idle, "the drafted tab's lines stay");
     let s = r.view(&g).programs[0].status.clone().unwrap();
-    assert!(s.tip.ends_with(": Program B has unsaved edits"), "{}", s.tip);
+    assert!(s.words().ends_with(": Program B has unsaved edits"), "{}", s.words());
     // An empty tab with a draft counts too.
     r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![] }).unwrap();
     assert!(g.run.programs[1].unsaved(), "an empty tab's draft is work");
@@ -650,7 +650,7 @@ fn pad_lines_are_one_form_and_repeat() {
     r.advance(&mut zero, 1);
     let light = r.view(&zero).programs[0].status.clone().unwrap();
     assert_eq!(outcomes(&zero)[0], Some(O::Done));
-    assert!(light.steps == light.full && !light.tip.contains("no pad ready"), "{}", light.tip);
+    assert!(light.steps == light.full && !light.words().contains("no pad ready"), "{}", light.words());
     // `load pads helium-3` leaves the titanium pad alone: no He-3 pad, so done.
     assert_eq!(run_one(&r, &mut g, Entry::new(line("load_pads", Some("he3"), 1))), O::Done);
     // Before program logic the plain line is open, a good's waits; no such good is refused.

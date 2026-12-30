@@ -95,6 +95,7 @@ pub enum ResultKind {
 
 /// (413) One line's last result this pass: its kind, the outcome it came from, what it was
 /// short of (a failure, or 561 a skipped pad line, that noted one) and why it is locked (a locked line passed over).
+/// What it says in words: `view::line_reason`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LineResult {
     pub kind: ResultKind,
@@ -102,10 +103,13 @@ pub struct LineResult {
     pub short: Option<Short>,
     pub locked: Option<String>,
     /// (468) Why its last failed run failed, as the player reads it, where the engine has a
-    /// reason besides `short`; for a `load` held back (442), the tab whose edits held it; for a
+    /// reason besides `short`; (581) which output had no room, for a run skipped at its cap; for a
+    /// `load` held back (442), the tab whose edits held it; for a
     /// one-resource `fund` line that is done (470), that an `up to N` had ended the funding;
     /// for a `set pads` line that did what it could (569), why its good is short of N.
-    pub why: Option<String>,
+    pub why: Option<Said>,
+    /// (581) A run of its last day failed or was skipped.
+    pub troubled: bool,
     /// (430) Its runs this pass ([`Runs`]): a line runs once per processor each day it is lit.
     pub runs: Runs,
 }
@@ -117,23 +121,69 @@ pub struct LineResult {
 pub struct Runs {
     /// Runs it had (a line done at its target stops the day's runs there).
     pub runs: u32,
-    /// Of those, the ones in full: ran, or done (`full` included).
-    pub ok: u32,
+    /// Runs that did something, or found the line's target met.
+    pub did: u32,
+    /// Runs in full with nothing to do, and why ([`Idle`]).
+    pub idle: u32,
+    pub idle_why: Option<Idle>,
     pub failed: u32,
     /// Neither: an output past its cap, no pad ready, a `load` held back.
     pub skipped: u32,
-    /// (417) Of `ok`, a `buy`'s with its resource already full: done, nothing bought.
-    pub full: u32,
-    /// (561) Of `ok`, a `load pads ... above` line's at its reserve: done, nothing loaded.
-    pub met: u32,
     /// The runs of its last day (the processors that ran it).
     pub per_day: u32,
 }
 
+/// (581) Why a line's run in full had nothing to do.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Idle {
+    /// (417) A `buy` found its resource already full.
+    Full,
+    /// (561) A `load pads ... above` line found every good at its reserve.
+    AtReserve,
+}
+
+/// (581) How one run went, as the tab's light and the line's result both count it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RunKind {
+    Did,
+    Idle(Idle),
+    Skipped,
+    Failed,
+}
+
 impl Runs {
-    /// Runs that did something: in full, and not a `buy` found full or a load at its reserve.
-    pub fn did(&self) -> u32 {
-        self.ok - self.full - self.met
+    /// Counts one more run.
+    pub fn add(&mut self, run: RunKind) {
+        self.runs += 1;
+        match run {
+            RunKind::Did => self.did += 1,
+            RunKind::Idle(why) => {
+                self.idle += 1;
+                self.idle_why = Some(why);
+            }
+            RunKind::Skipped => self.skipped += 1,
+            RunKind::Failed => self.failed += 1,
+        }
+    }
+
+    /// Adds a day's runs, its last day now.
+    pub fn add_day(&mut self, day: &Runs) {
+        self.runs += day.runs;
+        self.did += day.did;
+        self.idle += day.idle;
+        self.idle_why = day.idle_why.or(self.idle_why);
+        self.failed += day.failed;
+        self.skipped += day.skipped;
+        self.per_day = day.per_day;
+    }
+
+    /// Its idle runs, if they were so for `why`.
+    pub fn idle_for(&self, why: Idle) -> u32 {
+        if self.idle_why == Some(why) {
+            self.idle
+        } else {
+            0
+        }
     }
 
     /// The line's result from its runs: all in full, success (417: a `buy` that bought some
@@ -142,12 +192,12 @@ impl Runs {
     /// failed with any failure, else skipped.
     pub fn kind(&self) -> ResultKind {
         if self.failed == 0 && self.skipped == 0 {
-            if self.full > 0 && self.did() > 0 {
+            if self.idle_for(Idle::Full) > 0 && self.did > 0 {
                 ResultKind::Partial
             } else {
                 ResultKind::Success
             }
-        } else if self.did() > 0 {
+        } else if self.did > 0 {
             ResultKind::Partial
         } else if self.failed > 0 {
             ResultKind::Failed
@@ -155,6 +205,26 @@ impl Runs {
             ResultKind::Skipped
         }
     }
+}
+
+/// (581) What made the program pass over a line, for the line's reason: the line that sent it on
+/// (its index), and how.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Jump {
+    pub by: u32,
+    pub how: How,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum How {
+    /// An `if`, `else if` or `while` that was false.
+    False,
+    /// An `else` or `else if` (`by`, whose body the line is in) after a branch that ran.
+    Taken,
+    /// A `continue` or `break`.
+    Loop,
+    /// A block line not unlocked yet, and why.
+    Locked(String),
 }
 
 /// (413) Display only: per line, its last result since the pointer last wrapped to the top
@@ -169,6 +239,8 @@ pub struct LineResults {
     /// (468) Per line, what else the pass did at it, for the row's hover: a block line's last
     /// check, or [`LineOutcome::Jumped`] for a line passed over and not checked.
     pub passed: Vec<Option<LineOutcome>>,
+    /// (581) Per line that `passed` says was jumped, what jumped it.
+    pub jumps: Vec<Option<Jump>>,
     /// (543) Per line, the trouble of its last run (failed, partial, or skipped as its output
     /// would pass its cap or a `pick` or `fund` waits): the note shown beside it. Unlike
     /// `lines` it outlives the pass: only the line running again or passed over locked
@@ -206,20 +278,37 @@ impl LineResults {
         self.kept[line] = result;
     }
 
-    /// (468) Notes a block line's check, or a jump over a line (never over a check it had).
+    /// (468) Notes a block line's check.
     pub fn pass(&mut self, line: usize, outcome: LineOutcome) {
         if self.passed.len() <= line {
             self.passed.resize(line + 1, None);
         }
-        if outcome != LineOutcome::Jumped || self.passed[line].is_none() {
-            self.passed[line] = Some(outcome);
+        self.passed[line] = Some(outcome);
+    }
+
+    /// (468) Notes a jump over a line (never over a check it had) and what made it.
+    pub fn pass_over(&mut self, line: usize, jump: Jump) {
+        if self.passed.get(line).copied().flatten().is_some_and(|o| o != LineOutcome::Jumped) {
+            return;
         }
+        self.pass(line, LineOutcome::Jumped);
+        if self.jumps.len() <= line {
+            self.jumps.resize(line + 1, None);
+        }
+        self.jumps[line] = Some(jump);
+    }
+
+    /// What made this pass jump line `line`, if it did.
+    pub fn jump(&self, line: usize) -> Option<&Jump> {
+        self.passed.get(line).copied().flatten().filter(|o| *o == LineOutcome::Jumped)?;
+        self.jumps.get(line)?.as_ref()
     }
 
     /// The pass is over: nothing has run in the next one yet. What is `kept` stays.
     pub fn clear(&mut self) {
         self.lines.clear();
         self.passed.clear();
+        self.jumps.clear();
         self.stale = false;
     }
 }

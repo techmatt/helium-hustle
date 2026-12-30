@@ -15,12 +15,13 @@ amber) and its reason is a compact slot on the row's own line, cut short with an
 build's "have N" slot becomes "needs <icon> 154", a command's name is followed by
 "· needs <icon> 154" (in the right column the row's progress bar narrows to nothing before
 the name is cut; 398), an unparsed line says "not valid here", a locked one "locked". The full
-message ("needed 154 Credits, had 100", the engine's lock reason) is in the row's hover.
+message ("needed 154 Credits, had 100", "locked (requires X)") is in the row's hover.
 
-**The last result this pass** (468; `lineResult.tsx` `passSentence`, `passText.ts`) is one sentence
+**The last result this pass** (468; `lineResult.tsx` `passSentence`) is one sentence
 wherever a line's result shows, at every speed: the row's hover, its ⠿ handle's, the gutter dot's
-and Text's notes' ("Failed this pass: no Mass Driver built.", "Not run yet this
-pass."; 543: "Failed on an earlier pass: …"). **A line's visible note** (543; `keptNote`) stays
+and Text's notes' ("Failed this pass: no Mass Driver built."). The engine words it, the notes and
+the slots' short forms (581; [programs-results.md](../rules/programs-results.md), *The reason*).
+**A line's visible note** (543; `keptNote`) stays
 until the line runs again, softer (`.old-note`) from the next day on. The gutter's dots and the row tints still show the last day, or the redraw's days above 10x.
 
 **What hovers in Text** (512; [programs-hovers.md](programs-hovers.md)): every name, reading, condition,

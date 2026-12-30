@@ -3,35 +3,10 @@
 // reads. Text asks for the line under the pointer and Blocks for its row's parts (`nowTip`), so
 // both say the same thing. Every value is the engine's; this only writes numbers as the panels do.
 
-import type { Fill, LineHover, Said } from '../engine';
-import { held, num, perDay, signed } from '../format';
-import { panelText, type TextVars } from '../panelText';
+import type { LineHover } from '../engine';
+import { saidText } from '../said';
 import { programLineHovers } from '../store';
 import { commandHelp, loadoutHelp, resHelp, thingHelp, tip } from './helpText';
-import { demandPercent } from './speculatorText';
-
-/** A filled placeholder, written as the panels write that kind of number. */
-function fillWords(f: Fill): string {
-  if ('text' in f) return f.text;
-  if ('stock' in f) return held(f.stock);
-  if ('stock_percent' in f) return `${held(f.stock_percent)}%`;
-  if ('amount' in f) return signed(f.amount, 2);
-  if ('percent' in f) return `${num(f.percent, 1)}%`;
-  if ('demand' in f) return demandPercent(f.demand);
-  return perDay(f.rate);
-}
-
-/** A hover's sentences, one a line. */
-export function saidText(said: Said[]): string {
-  return said
-    .map((s) => {
-      const vars: TextVars = {};
-      for (const [k, f] of Object.entries(s.vars)) vars[k] = fillWords(f);
-      // The engine names the row: a `now.` one (its test holds them to the content) or `this`'s.
-      return panelText(s.row, vars);
-    })
-    .join('\n');
-}
 
 /** The help card's attributes for a hover: its card with the sentences as its status lines, or
  * the sentences alone. `locked`: the line's "Locked: ..." for its own thing's card.

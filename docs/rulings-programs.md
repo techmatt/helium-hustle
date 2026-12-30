@@ -19,4 +19,4 @@ in its part and its row here.
 | [rulings/programs-tabs.md](rulings/programs-tabs.md) | Tabs kept across runs, unsaved edits and a program's `load`, a tab's source program, Ctrl+S, the letter S, emptied tabs, Clear and its undo |
 | [rulings/programs-lists.md](rulings/programs-lists.md) | Program lists (496): `NAME = [a, b, c]`, free and its program's own, and `X = NAME[key]`; no labels yet |
 | [rulings/programs-panels.md](rulings/programs-panels.md) | Variables, their types, `var` lines, how long a value lasts, the Variables panel, the right column, Save and Load on a Library row, hovers in All instructions |
-| [rulings/programs-status.md](rulings/programs-status.md) | The program tabs' processor counts and status lights, line results this pass, breaks: Break on load failure and the `breakpoint` line |
+| [rulings/programs-status.md](rulings/programs-status.md) | The program tabs' processor counts and status lights, line results this pass, one reason for a line that didn't act wherever it shows (581), breaks: Break on load failure and the `breakpoint` line |

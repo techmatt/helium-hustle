@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type Amounts, type CommandView, type Fx, type HandAct, type HandStep, type LineMath, type ProgressView, type QuestRunView, type QuestView, type SentCredits, type ShortView, type SideQuestView, type View } from '../engine';
-import { boredomAmount, capitalize, held, heldSome, num, percentChange, signed } from '../format';
+import { boredomAmount, capitalize, held, heldSome, num, numBelow, percentChange } from '../format';
 import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved, pauseOffered } from '../store';
@@ -500,37 +500,14 @@ function hadText(s: ShortView): string {
   return numBelow(s.had, s.need);
 }
 
-/** `num(x)`, but an `x` under `limit` never reads equal to it ("2,000 / 2,000" for
- * 1,999.6): floored to two decimals then, or "under" the limit. */
-export function numBelow(x: Fx | number, limit: Fx | number): string {
-  const shown = num(limit);
-  if (Number(x) >= Number(limit) || num(x) !== shown) return signed(x);
-  // Past 10,000 the suffix form stays: "under 20K", not "19,996 / 20K".
-  if (Math.abs(Number(limit)) >= 10_000) return `under ${shown}`;
-  const h = (Math.floor(Number(x) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
-  return h !== shown ? h : `under ${shown}`;
-}
-
 /** A shortfall's short form, "needs ⚡2, had 0" (the chip for the resource). */
-export function ShortNote({ v, s, compact = false, cap = null }: { v: View; s: ShortView; compact?: boolean; cap?: Fx | null }) {
-  // `compact` (334, program rows): "needs <icon> 154", the rest in the hover; `cap` (340, a
-  // need over the resource's storage cap, the engine's `ShortView.cap`): "· cap 100" after it.
-  // 461: the right column's narrow slot keeps the icon and the amount alone (style.css `.short-word`).
+export function ShortNote({ v, s }: { v: View; s: ShortView }) {
   return (
-    <span class="short-note" data-over-cap={cap !== null ? '' : undefined}>
-      <span class="short-word">needs </span>
-      <ResChip v={v} id={s.resource} />
-      {num(s.need)}
-      {compact ? '' : `, had ${hadText(s)}`}
-      {cap !== null && <span class="short-word"> · cap {num(cap)}</span>}
+    <span class="short-note">
+      needs <ResChip v={v} id={s.resource} />
+      {num(s.need)}, had {hadText(s)}
     </span>
   );
-}
-
-/** (340) A need over its resource's storage cap, in words for a hover: waiting never meets
- * it, more storage does. */
-export function capText(v: View, resource: string, cap: Fx): string {
-  return panelText('resources.over_cap', { resource: name(v, resource), cap: num(cap) });
 }
 
 /** The share a short building or line ran at, floored (99.6% must not read 100%), the
@@ -540,12 +517,9 @@ export function ranPercent(ran: Fx): string {
   return p < 1 ? '<1%' : `${p}%`;
 }
 
-/** A shortfall in full words, for tooltips. `own`: on the short line itself (the text
- * editor's note), so without its location label ("Program A, line 2: Buy Titanium"),
- * which cut the reason off, and without "did not run" beside its "failed". */
-export function shortText(v: View, s: ShortView, own = false): string {
+/** A shortfall in full words, for tooltips. */
+export function shortText(v: View, s: ShortView): string {
   const need = panelText('resources.needed', { need: num(s.need), resource: name(v, s.resource), had: hadText(s) });
-  if (own) return Number(s.ran) > 0 ? panelText('resources.ran_at_needed', { share: ranPercent(s.ran), need }) : need;
   const ran = Number(s.ran) > 0 ? panelText('resources.ran_at', { share: ranPercent(s.ran) }) : panelText('resources.did_not_run');
   return `${s.label} ${ran}: ${need}`;
 }

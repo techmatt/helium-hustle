@@ -121,6 +121,7 @@ import {
 import { checkpointsRead, fetchCheckpoint, loadIndex, savedCheckpoints, type SavedCheckpoint } from './checkpoints';
 import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectPages, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
 import { panelText } from './panelText.ts';
+import { saidText } from './said';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
 const MAX_CHUNK = 1_000_000;
 /** What a tab that stood down (another tab plays the career) says when used. */
@@ -1122,13 +1123,13 @@ function runTicks(ticks: number, toQuest = true): void {
     // wins a day with both, then a held back load: they break once, a `breakpoint` every time.
     const failed = r.load_failed;
     if (failed) {
-      broke = { at: [failed.program, failed.line], reason: failed.why ?? panelText('programs.could_not_run'), gone: gone(failed.program) };
+      broke = { at: [failed.program, failed.line], reason: saidText([failed.why]), gone: gone(failed.program) };
       if (!broke.gone) noteBroken(r.state, broke.at);
       break;
     }
     const heldBack = r.load_held;
     if (heldBack) {
-      broke = { at: [heldBack.program, heldBack.line], reason: heldBack.why, held: true, gone: gone(heldBack.program) };
+      broke = { at: [heldBack.program, heldBack.line], reason: saidText([heldBack.why]), held: true, gone: gone(heldBack.program) };
       if (!broke.gone) noteBroken(r.state, broke.at, heldBack.tab);
       break;
     }

@@ -121,7 +121,7 @@ fn an_inline_load_loads_its_lines_as_a_library_load_does() {
     assert_eq!(outcomes(&g)[0], Some(O::Done));
     assert_eq!(g.run.programs[1].entries, mine);
     let s = r.view(&g).programs[0].status.clone().unwrap();
-    assert!(s.tip.ends_with(": Program B has unsaved edits"), "{}", s.tip);
+    assert!(s.words().ends_with(": Program B has unsaved edits"), "{}", s.words());
     // Saved to the Library: a source, not inline; the next pass loads again.
     r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "Mine".into() }).unwrap();
     assert!(!r.view(&g).programs[1].inline);
@@ -184,7 +184,7 @@ fn an_empty_load_clears_the_tab_and_frees_its_processors() {
     r.advance(&mut g, 1);
     assert_eq!(outcomes(&g)[0], Some(O::Done));
     assert_eq!(g.run.programs[1], was);
-    assert!(!r.view(&g).programs[0].status.as_ref().unwrap().tip.contains("unsaved"));
+    assert!(!r.view(&g).programs[0].status.as_ref().unwrap().words().contains("unsaved"));
     let back: GameState = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
     assert_eq!(back, g);
     // The undo brings the lines and their source back, no processors.
@@ -228,7 +228,7 @@ fn an_empty_load_leaves_unsaved_edits_and_their_processors_alone() {
         assert_eq!((&g.run.programs[1].entries, g.run.programs[1].processors), (&entries, 2));
         assert_eq!(programs::loads_held_today(&g), [(0, 0, 1)]);
         assert!(programs::loads_failed_today(&g).is_empty());
-        let tip = r.view(&g).programs[0].status.clone().unwrap().tip;
+        let tip = r.view(&g).programs[0].status.clone().unwrap().words();
         assert!(tip.ends_with(": Program B has unsaved edits"), "{tip}");
     }
 }

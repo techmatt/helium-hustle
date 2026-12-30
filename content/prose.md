@@ -3456,10 +3456,6 @@ A percent of its cap: click for an amount
 
 An amount: click for a percent of its cap
 
-### `panels:programs.locked_run.text` 8fda20ad
-
-. Locked this run
-
 ### `panels:programs.up_to_rank.text` 646886b7
 
 up to rank {rank}
@@ -3612,10 +3608,6 @@ Show every line of every program
 
 Edit Program {program} in the Programs view, with the library
 
-### `panels:programs.could_not_run.text` 73b0844b
-
-it couldn't run
-
 ### `panels:programs.assigned.text` be600508
 
 {count} assigned
@@ -3767,6 +3759,10 @@ doesn't read
 ### `panels:programs.leave_out.text` 35e8000a
 
 Leave {label} out
+
+### `panels:programs.card_locked.text` 7506c036
+
+Locked: {why}
 
 ### `panels:programs.edit_as.text` 0ea26364
 
@@ -6120,10 +6116,6 @@ Short by {unmet} a day; the stock changes {change}
 
 Needs more {resources} storage
 
-### `panels:resources.over_cap.text` bd314583
-
-Over the cap: {resource} storage holds at most {cap}. Build more storage
-
 ### `panels:resources.did_not_run.text` f18f692f
 
 did not run
@@ -6155,10 +6147,6 @@ Insight to next talent point
 ### `panels:resources.needed.text` b0dc312f
 
 needed {need} {resource}, had {had}
-
-### `panels:resources.ran_at_needed.text` fa57e0ad
-
-ran at {share}: {need}
 
 ### `panels:resources.ran_at.text` cf9b1169
 
@@ -7612,26 +7600,6 @@ Var: takes no day; it creates a variable and gives its start value
 
 List: takes no day; the program passes it, and its other lines can read it
 
-### `panels:gutter.invalid.text` 2248cac4
-
-Not valid here
-
-### `panels:gutter.locked.text` e7a88198
-
-Valid, but not unlocked yet this run
-
-### `panels:gutter.invalid_note.text` 615fcac9
-
-not valid here
-
-### `panels:gutter.no_pad.text` 9a26559f
-
-, no pad ready
-
-### `panels:gutter.at_cap.text` c71458ef
-
-at the cap
-
 ### `panels:gutter.earlier.text` 96c9f507
 
 (an earlier pass)
@@ -7640,25 +7608,13 @@ at the cap
 
 , {count} in part
 
-### `panels:gutter.said.text` 6cbbe6a0
-
-{said} this pass{reason}
-
-### `panels:gutter.said_earlier.text` 86bfd9dd
-
-{said} on an earlier pass{reason}
-
-### `panels:gutter.this_pass.text` 20365e5b
-
-{said} this pass
-
 ### `panels:gutter.failed.text` 83c3e101
 
 , {count} failed
 
-### `panels:gutter.skipped.text` 5a0f4ddd
+### `panels:gutter.skipped.text` 56a4b5d2
 
-, {count} skipped{why}
+, {count} skipped
 
 ### `panels:talents.plan_holds.text` 29e93049
 
@@ -7780,81 +7736,221 @@ Press again to save Program {program}'s lines over this one
 
 Save Program {program}'s lines over this one, keeping its name (asks first)
 
-### `panels:line.failed_storage.text` 1c95803d
+### `panels:light.processor.text` 4a9b144d
 
-needs more {resource} storage (it holds at most {cap})
+1 processor
 
-### `panels:line.failed.text` ffa7c19b
+### `panels:light.processors.text` a8e66b7c
 
-couldn't run
+{n} processors
 
-### `panels:line.needs_storage.text` 6e46e306
+### `panels:light.running.text` ba6598d9
 
-, needs more {resource} storage
+{processors} ({n} running)
 
-### `panels:line.partial.text` 6c61928a
+### `panels:light.empty.text` ff8a6514
 
-part of its runs
+the program is empty
 
-### `panels:line.full.text` 064fc8a8
+### `panels:light.no_lines.text` 166e90bd
 
-already full{so_far}
+no lines to run
 
-### `panels:line.no_pad.text` 9a26559f
+### `panels:light.no_runs.text` 9b76faf1
 
-, no pad ready
+no runs today
 
-### `panels:line.skipped_no_pad.text` 0dfe5575
+### `panels:light.runs.text` 591525a6
 
-no pad ready
+{full} of {taken} runs in full
 
-### `panels:line.already_at.text` 6a2b4f05
+### `panels:light.line.text` 96d554d3
 
-already at {target}
+{line}: {why}
 
-### `panels:line.at_reserve.text` 80e4601d
+### `panels:light.unread.text` cefb5539
 
-nothing over the reserve to load
+line {n} doesn't read: {why}
 
-### `panels:line.nothing.text` 86fcff13
+### `panels:light.looping.text` 6fb893fc
 
-nothing to do
+looping: {text} (line {n})
+
+### `panels:line.this_pass.text` 20365e5b
+
+{said} this pass
+
+### `panels:line.earlier_pass.text` bcfc25a8
+
+{said} on an earlier pass
+
+### `panels:line.because.text` f84e7327
+
+{said}: {why}
+
+### `panels:line.said_done.text` 11a6767d
+
+Done
+
+### `panels:line.said_partial.text` 11125655
+
+Done in part
+
+### `panels:line.said_skipped.text` 12698ce1
+
+Skipped
+
+### `panels:line.said_failed.text` 031a8f0f
+
+Failed
+
+### `panels:line.said_waiting.text` 6e293a8c
+
+Waiting
+
+### `panels:line.said_again.text` 864b84c5
+
+Going round again
+
+### `panels:line.said_left.text` 58eb9032
+
+Left
+
+### `panels:line.said_started.text` ecbc89cd
+
+Started
 
 ### `panels:line.not_yet.text` ae0f9e61
 
 Not run yet this pass
 
-### `panels:line.done_part.text` 11125655
+### `panels:line.if_true.text` 5c95b848
 
-Done in part
-
-### `panels:line.waiting.text` 72f8674e
-
-Waiting this pass: {why}
-
-### `panels:line.waiting_earlier.text` e51c16c8
-
-Waiting on an earlier pass: {why}
-
-### `panels:line.jumped.text` 7f1ca300
-
-Skipped this pass: the program passed over it
-
-### `panels:line.again.text` 864b84c5
-
-Going round again
-
-### `panels:line.loop_false.text` b9e5bc33
-
-Last check this pass: false, so the program went on past its lines
+Last check this pass: true
 
 ### `panels:line.if_false.text` 0e2fdb21
 
 Last check this pass: false, so its lines were skipped
 
-### `panels:line.if_true.text` 5c95b848
+### `panels:line.loop_false.text` b9e5bc33
 
-Last check this pass: true
+Last check this pass: false, so the program went on past its lines
+
+### `panels:line.said_invalid.text` 2248cac4
+
+Not valid here
+
+### `panels:line.valid.text` fd65cd7f
+
+Valid, but {why}
+
+### `panels:line.last_day.text` 8d927541
+
+On the last day: {why}
+
+### `panels:line.note_failed.text` 42694207
+
+failed: {why}
+
+### `panels:line.note_partial.text` 72b13a64
+
+partial: {why}
+
+### `panels:line.note_skipped.text` 20e80352
+
+skipped: {why}
+
+### `panels:line.slot_needs.text` f449e3e2
+
+needs {resource}{need}
+
+### `panels:line.slot_cap.text` 9733ebf6
+
+cap {cap}
+
+### `panels:line.slot_locked.text` 14493f5f
+
+locked
+
+### `panels:line.invalid.text` 615fcac9
+
+not valid here
+
+### `panels:line.and.text` b710fdea
+
+{did}, {why}
+
+### `panels:line.so_far.text` 5a916d00
+
+{did} so far
+
+### `panels:line.built.text` 05e84a4a
+
+built {ran} of {count}
+
+### `panels:line.bought.text` 61598bab
+
+bought {ran} of {count}
+
+### `panels:line.sold.text` b2c75ca1
+
+sold {ran} of {count}
+
+### `panels:line.ran.text` 3c2be4ae
+
+ran {ran} of {count}
+
+### `panels:line.partial.text` 6c61928a
+
+part of its runs
+
+### `panels:line.locked.text` 0e377f48
+
+locked ({why})
+
+### `panels:line.refused.text` 1ab9c2eb
+
+{why}
+
+### `panels:line.failed.text` ffa7c19b
+
+couldn't run
+
+### `panels:line.over_storage.text` c4a327ed
+
+needs more storage for {need} {resource} (it holds at most {cap})
+
+### `panels:line.no_room.text` 4af7b9f6
+
+would add {made} {resource}, but storage has room for {room}
+
+### `panels:line.wait_cap.text` 5f4916b7
+
+its output would pass its cap
+
+### `panels:line.at_cap.text` 4223fe27
+
+at cap
+
+### `panels:line.full.text` 00bbe084
+
+already full
+
+### `panels:line.no_pad.text` 0dfe5575
+
+no pad ready
+
+### `panels:line.at_reserve.text` 80e4601d
+
+nothing over the reserve to load
+
+### `panels:line.already_at.text` 6a2b4f05
+
+already at {target}
+
+### `panels:line.nothing.text` 86fcff13
+
+nothing to do
 
 ### `panels:line.wait_row.text` c285bffc
 
@@ -7864,29 +7960,113 @@ its row isn't reached yet
 
 its project isn't open yet
 
-### `panels:line.wait_cap.text` 5f4916b7
+### `panels:line.jump_false.text` 84105ff8
 
-its output would pass its cap
+the {word} on line {n} was false
 
-### `panels:line.last_day.text` 2d831928
+### `panels:line.jump_taken.text` b49394b4
 
-. On the last day it {why}{cap}
+a branch above the {word} on line {n} ran
 
-### `panels:line.invalid_why.text` 6b8d659d
+### `panels:line.jump_loop.text` ba1e348b
 
-: not valid here: {why}
+the {word} on line {n} passed over it
 
-### `panels:line.invalid.text` 615fcac9
+### `panels:line.jump_locked.text` f511ea1d
 
-not valid here
+the {word} on line {n} is {why}
+
+### `panels:line.pads_none.text` bcc63fbd
+
+you have no pads, and this line asks for {n}
+
+### `panels:line.pads_one.text` db4dcc2e
+
+you have 1 pad, and this line asks for {n}
+
+### `panels:line.pads_short.text` d51db1ee
+
+you have {have} pads, and this line asks for {n}
+
+### `panels:line.pads_not_allowed.text` 079bfcc2
+
+the active quest doesn't allow {resource} on a pad
+
+### `panels:line.processors_short.text` 81511139
+
+no other processor is free, so {program} keeps {have}
+
+### `panels:line.processors_shared.text` ca12f64f
+
+the free processors and those on its tabs are fewer than its numbers, so the first tabs it names come first
+
+### `panels:line.funding.text` 2514e147
+
+funding
+
+### `panels:line.funding_of.text` 09def3ba
+
+{resource} funding
+
+### `panels:line.fund_stopped.text` 06017ece
+
+it stopped the {funding} for {project}
+
+### `panels:line.fund_complete.text` 958e4a88
+
+the {nth} {project} is complete, so it stopped the {funding}
+
+### `panels:line.fund_ended.text` f6977c83
+
+{funding} stopped after the {nth} {project}, so this line sets nothing
+
+### `panels:line.fund_ended_zero.text` 2e0262fd
+
+{funding} for {project} was stopped by an up to 0 line, so this line sets nothing
+
+### `panels:line.load_held.text` 85894776
+
+{program} has unsaved edits
+
+### `panels:line.load_no_program.text` e96d7b69
+
+no saved program named "{name}"
+
+### `panels:line.load_no_talents.text` c5fe2ead
+
+no saved talent setup named "{name}"
+
+### `panels:line.load_unread.text` 7202637d
+
+its lines don't read ({why})
+
+### `panels:line.load_no_tab.text` ddc9cf34
+
+it names no program tab
+
+### `panels:line.no_value.text` 563665a1
+
+{reading} has no value yet
+
+### `panels:line.no_list.text` cc182975
+
+this program has no list {list}
+
+### `panels:line.list_ends.text` 39435b36
+
+{list} has {n}, and none is number {at}
+
+### `panels:line.list_ends_key.text` 014102b8
+
+{list} has {n}, and {key} is {at}
+
+### `panels:line.list_ends_round.text` c290e2bb
+
+{list} has {n}, and {key} rounds down to {at}
 
 ### `panels:line.done_after_first.text` 999935ac
 
 ⚠ done after the first one
-
-### `panels:line.so_far.text` 4e93f1dc
-
-so far
 
 ### `panels:line.load_failed.text` 013eec8d
 
@@ -7895,14 +8075,6 @@ Load failed: {reason}
 ### `panels:line.load_skipped.text` c7715c2f
 
 Load skipped: {reason}
-
-### `panels:line.locked.text` 0e377f48
-
-locked ({why})
-
-### `panels:line.at_cap.text` d0e386b9
-
-, at cap
 
 ### `panels:dots.pads_short.text` d3ad1855
 

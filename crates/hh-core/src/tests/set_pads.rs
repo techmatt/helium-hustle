@@ -33,7 +33,7 @@ fn goods(g: &GameState) -> Vec<&str> {
 /// Line `line`'s result this pass, and its reason (a locked line's its lock).
 fn result(r: &Rules, g: &GameState, line: usize) -> (K, Option<String>) {
     let res = r.view(g).programs[0].results[line].clone().expect("it ran this pass");
-    (res.kind, res.locked.or(res.why))
+    (res.kind, res.locked.or(res.why.map(|w| w.plain())))
 }
 
 /// Matt's case: two pads on Helium-3, one part-loaded and one returning.

@@ -159,7 +159,7 @@ steps.B = () => {
       for (let k = 0; k < 4; k++) {
         s = day(s);
         const x = view(s).programs[0];
-        trail.push([padsOf(s).map((q) => q.good ?? '-').join(' '), x.entry, (x.results ?? []).filter(Boolean).map((r) => `${r.kind}${r.why ? `: ${r.why}` : ''}`).join(' | ')]);
+        trail.push([padsOf(s).map((q) => q.good ?? '-').join(' '), x.entry, (x.results ?? []).filter(Boolean).map((r) => `${r.kind}${r.why ? `: ${JSON.stringify(r.why)}` : ''}`).join(' | ')]);
       }
       note('B', text, trail, words(JSON.parse(m.program_line_hovers(s, 0, text.split('\n').findIndex((l) => l.includes('pads'))))));
     } catch (e) {

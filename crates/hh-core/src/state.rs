@@ -14,6 +14,7 @@ use crate::config::Config;
 use crate::fx::Fx;
 use crate::hash::{as_string, fnv1a64, hex};
 use crate::rng::Stream;
+use crate::said::Said;
 
 mod program;
 mod saga;
@@ -327,7 +328,7 @@ pub struct Today {
     /// (446) The `load` lines that ran and failed today, each with why, as `breakpoints`: noted as
     /// they fail, since a later line may load over their tab the same day.
     #[serde(skip)]
-    pub failed_loads: LinesPassed<(u32, u32, Option<String>)>,
+    pub failed_loads: LinesPassed<(u32, u32, Option<Said>)>,
     /// (576) The commands that ran today, by id, once a run: as `breakpoints`, a read only (hh-sim's
     /// market read counts them), never saved.
     #[serde(skip)]

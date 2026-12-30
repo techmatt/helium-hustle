@@ -9,6 +9,7 @@ use crate::content::{content, ResearchEffect};
 use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::rules::Rules;
+use crate::said::{resource, say, whole, Said};
 use crate::state::{Above, GameState, Pad, Short, UpTo};
 
 use super::economy::{CREDITS, ENERGY};
@@ -442,18 +443,18 @@ pub fn point_pads(r: &Rules, g: &mut GameState, good: Option<&str>, n: u32) -> b
 
 /// (569) Why fewer than `n` pads carry `good` once its `set pads` line has done what it can, as the
 /// player reads it; `None` with `n` on it.
-pub fn pads_short(g: &GameState, good: &str, n: u32) -> Option<String> {
+pub fn pads_short(g: &GameState, good: &str, n: u32) -> Option<Said> {
     if pads_on(g, good) >= n {
         return None;
     }
     if !allowed(g, good) {
-        let name = content().resource(good).map_or(good, |x| x.name.as_str());
-        return Some(format!("the active quest doesn't allow {name} on a pad"));
+        return Some(say("line.pads_not_allowed", [("resource", resource(good))]));
     }
+    let n = ("n", whole(n));
     Some(match g.run.pads.len() {
-        0 => format!("you have no pads, and this line asks for {n}"),
-        1 => format!("you have 1 pad, and this line asks for {n}"),
-        have => format!("you have {have} pads, and this line asks for {n}"),
+        0 => say("line.pads_none", [n]),
+        1 => say("line.pads_one", [n]),
+        have => say("line.pads_short", [("have", whole(have as i64)), n]),
     })
 }
 

@@ -5,7 +5,7 @@
 
 use super::*;
 use crate::modules::shipments::PadWork;
-use crate::state::{LineResult, Named, ResultKind, Runs, UpTo, VarType, VarValue};
+use crate::state::{How, Idle, LineResult, Named, ResultKind, RunKind, Runs, UpTo, VarType, VarValue};
 
 /// The career flag that opens every instruction but plain commands.
 pub const LOGIC_FLAG: &str = "program_logic";
@@ -189,22 +189,27 @@ pub fn note_day_net(g: &mut GameState, start: &BTreeMap<String, Fx>) {
 
 /// (468) A line's outcome from the action it takes: refused, it failed, and `why` keeps the
 /// refusal as the row's hover words it (without the "buy Smelter: " an action's error leads with).
-fn outcome_of(res: Result<(), String>, why: &mut Option<String>) -> LineOutcome {
+fn outcome_of(res: Result<(), String>, why: &mut Option<Said>) -> LineOutcome {
     match res {
         Ok(()) => LineOutcome::Ran,
-        Err(e) => failed(why, e.split_once(": ").map_or(e.as_str(), |(_, reason)| reason)),
+        Err(e) => failed(why, refused(e.split_once(": ").map_or(e.as_str(), |(_, reason)| reason))),
     }
 }
 
 /// (468) A failure and its reason.
-pub(super) fn failed(why: &mut Option<String>, reason: &str) -> LineOutcome {
-    *why = Some(reason.to_string());
+pub(super) fn failed(why: &mut Option<Said>, reason: Said) -> LineOutcome {
+    *why = Some(reason);
     LineOutcome::Failed
+}
+
+/// The reason of a line that reads a thing with no value now.
+pub(super) fn no_value(reading: String) -> Said {
+    say("line.no_value", [("reading", text(reading))])
 }
 
 /// Buys one building for a program line: fails as the Buy action is refused,
 /// noting what it was short of.
-fn build(r: &Rules, g: &mut GameState, building: &str, short: &str, why: &mut Option<String>) -> LineOutcome {
+fn build(r: &Rules, g: &mut GameState, building: &str, short: &str, why: &mut Option<Said>) -> LineOutcome {
     let b = content().building(building).expect("set_program checked");
     if crate::modules::economy::unlocked(g, b) && !crate::modules::economy::at_limit(g, b) {
         let land = Fx::from_int(i64::from(b.land));
@@ -370,16 +375,13 @@ pub(super) fn goal_met(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
     }
 }
 
-fn buy_land(r: &Rules, g: &mut GameState, short: &str) -> LineOutcome {
+fn buy_land(r: &Rules, g: &mut GameState, short: &str, why: &mut Option<Said>) -> LineOutcome {
     let needs =
         BTreeMap::from([(crate::modules::economy::CREDITS.to_string(), crate::modules::economy::land_price(r, g))]);
     if let Some(s) = crate::modules::economy::scarcest(g, &needs, Fx::ZERO) {
         g.run.today.shorts.insert(short.to_string(), s);
     }
-    match crate::modules::economy::buy_land(r, g) {
-        Ok(()) => LineOutcome::Ran,
-        Err(_) => LineOutcome::Failed,
-    }
+    outcome_of(crate::modules::economy::buy_land(r, g), why)
 }
 
 /// The first saved program named `name`.
@@ -499,7 +501,7 @@ pub(super) fn held_source(r: &Rules, g: &mut GameState, what: &Loading, t: u32) 
 
 /// (446) Notes a `set speed` line that ran and a `load` line that failed (with why) for the
 /// page (`Today.speeds`, `failed_loads`). Display only.
-fn note_for_page(g: &mut GameState, (program, line): (u32, u32), shown: LineOutcome, op: &Op, why: &Option<String>) {
+fn note_for_page(g: &mut GameState, (program, line): (u32, u32), shown: LineOutcome, op: &Op, why: &Option<Said>) {
     match (shown, op) {
         (LineOutcome::Ran, Op::Act { verb: Verb::SetGameSpeed, amount: Some(Amount::N(s)), .. }) => {
             g.run.today.speeds.0.push((program, line, *s));
@@ -544,11 +546,25 @@ fn pad_line(r: &Rules, g: &mut GameState, c: &Command, work: PadWork, src: &str,
     LineOutcome::Done
 }
 
+/// A project's funding as a line's reason names it: all of it, or one resource's.
+fn funding(res: Option<&str>) -> (&'static str, Fill) {
+    let said = match res {
+        Some(res) => say("line.funding_of", [("resource", resource(res))]),
+        None => say("line.funding", []),
+    };
+    ("funding", within(said))
+}
+
+/// "2nd", for a reason that counts a project's completions.
+fn nth(n: u32) -> (&'static str, Fill) {
+    ("nth", text(crate::program_text::ordinal(n)))
+}
+
 /// Runs one `act` line (docs/rules/programs-verbs.md). `Done`: nothing was
 /// left to do (the step only, like a finished `build ... up to N`). `why`: a failure's reason
 /// (468; a `load` line's is [`super::load_failure`]'s, read by the step), why a one-resource
 /// `fund` line set nothing (470), or why a `set pads` line's good is short of its N (569).
-fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut Option<String>) -> LineOutcome {
+fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut Option<Said>) -> LineOutcome {
     let Op::Act { verb, target, resource, tab, amount, up_to } = op else {
         return LineOutcome::Failed;
     };
@@ -683,7 +699,7 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             if n == now {
                 // 493: short of its count, the line's hover says so.
                 if matches!(amount, Some(Amount::N(k)) if now < k) {
-                    *why = Some(format!("no other processor is free, so Program {} keeps {now}", slot_letter(t)));
+                    *why = Some(say("line.processors_short", [("program", program_name(t)), ("have", whole(now))]));
                 }
                 return LineOutcome::Done;
             }
@@ -731,15 +747,10 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
                 // 478: the row's hover says so on the pass that ended it.
                 if projects::stop(g, p, resource.as_deref()) {
                     // A one-resource line ends that cost's rate alone.
-                    let shown = resource.as_ref().and_then(|x| content().resource(x)).map(|x| x.name.as_str());
-                    let what = shown.map_or("the funding".to_string(), |x| format!("the {x} funding"));
+                    let (what, project) = (funding(resource.as_deref()), ("project", text(&p.name)));
                     *why = Some(match n {
-                        0 => format!("it stopped {what} for {}", p.name),
-                        n => format!(
-                            "the {} {} is complete, so it stopped {what}",
-                            crate::program_text::ordinal(n),
-                            p.name
-                        ),
+                        0 => say("line.fund_stopped", [what, project]),
+                        n => say("line.fund_complete", [what, project, nth(n)]),
                     });
                 }
                 return LineOutcome::Done;
@@ -762,17 +773,13 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
                 // It adjusts funding, never restarts it; the row's hover says why it did nothing.
                 if let Some(n) = projects::ended_at(g, p, res) {
                     // Named when another of the project's costs still has a rate.
-                    let shown = content().resource(res).map_or(res.as_str(), |x| x.name.as_str());
-                    let what = match g.run.project_rates.contains_key(&p.id) {
-                        true => format!("{shown} funding"),
-                        false => "funding".to_string(),
-                    };
-                    let stopped = match n {
+                    let what = funding(g.run.project_rates.contains_key(&p.id).then_some(res.as_str()));
+                    let project = ("project", text(&p.name));
+                    *why = Some(match n {
                         // An `up to N` whose N is a variable at 0.
-                        0 => format!("{what} for {} was stopped by an up to 0 line", p.name),
-                        n => format!("{what} stopped after the {} {}", crate::program_text::ordinal(n), p.name),
-                    };
-                    *why = Some(format!("{stopped}, so this line sets nothing"));
+                        0 => say("line.fund_ended_zero", [what, project]),
+                        n => say("line.fund_ended", [what, project, nth(n)]),
+                    });
                     return LineOutcome::Done;
                 }
                 let want = rate(res);
@@ -820,7 +827,7 @@ fn run_line(
     i: usize,
     (src, short): (&str, &str),
     op: &Op,
-    why: &mut Option<String>,
+    why: &mut Option<Said>,
 ) -> Option<LineOutcome> {
     Some(match op {
         Op::Note { .. }
@@ -840,7 +847,7 @@ fn run_line(
         // 388 for land: done once that much land is owned in all.
         Op::Build { .. } | Op::BuyLand { .. } if held(r, g, op) == Some(true) => LineOutcome::Done,
         Op::Build { building, .. } => build(r, g, building, short, why),
-        Op::BuyLand { .. } => buy_land(r, g, short),
+        Op::BuyLand { .. } => buy_land(r, g, short, why),
         Op::Act { verb: Verb::LoadProgram | Verb::LoadInline, tab: Some(t), .. } if t.at(i as u32) as usize == i => {
             // Loaded into its own tab: the new lines start at the top (their first runs the next day).
             match act(r, g, op, i, short, why) {
@@ -864,7 +871,12 @@ fn run_line(
             if c.pads() {
                 pad_line(r, g, c, PadWork { good: target.as_deref(), above: above.as_ref() }, src, short)
             } else {
-                execute(r, g, c, src, short, PadWork::default())
+                let outcome = execute(r, g, c, src, short, PadWork::default());
+                // 581: a skipped run changed nothing, so what it had no room for reads as it did then.
+                if outcome == LineOutcome::Skipped {
+                    *why = no_room(r, g, c);
+                }
+                outcome
             }
         }
     })
@@ -892,13 +904,14 @@ fn pass_free(
 ) {
     let locked = free.lock.is_some();
     // (413) A locked line fails this pass (a block's body is jumped, no result).
-    if let (Some(why), false) = (free.lock, free.block) {
+    if let (Some(why), false) = (free.lock.clone(), free.block) {
         let result = LineResult {
             kind: ResultKind::Failed,
             outcome: LineOutcome::Failed,
             short: None,
             locked: Some(why),
             why: None,
+            troubled: true,
             runs: Runs::default(),
         };
         g.run.programs[i].results.set(line, result);
@@ -921,11 +934,11 @@ fn pass_free(
         // Locked: the rest of its chain goes with it (438: a locked `else if` too,
         // as the `if` under an `else` it stands for).
         Op::If { .. } | Op::ElseIf { .. } if !free.decided => {
-            let to = jump_chain(g, i, line, depth);
+            let to = jump_chain(g, i, line, depth, free.lock.unwrap_or_default());
             land(r, g, i, line, to, false)
         }
         Op::Else {} | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {} => {
-            let to = jump_body(g, i, line);
+            let to = jump_body(g, i, line, free.lock.map_or(How::Taken, How::Locked));
             land(r, g, i, line, to, false)
         }
         _ => {
@@ -954,7 +967,7 @@ fn note_runs(
     g: &mut GameState,
     (i, line): (usize, usize),
     short: &str,
-    (shown, why): (LineOutcome, Option<String>),
+    (shown, why): (LineOutcome, Option<Said>),
     day: &Runs,
     count: u32,
 ) {
@@ -964,13 +977,7 @@ fn note_runs(
         Some(was) if count > 1 && p.step > 0 && was.locked.is_none() => was.runs,
         _ => Runs::default(),
     };
-    runs.runs += day.runs;
-    runs.ok += day.ok;
-    runs.failed += day.failed;
-    runs.skipped += day.skipped;
-    runs.full += day.full;
-    runs.met += day.met;
-    runs.per_day = day.per_day;
+    runs.add_day(day);
     // (561) A pad line keeps an earlier day's shortage for its pass: no failure says it.
     let earlier = match p.results.get(line) {
         Some(was) if runs.runs > day.runs && pads_line(&p.entries[line].op) => was.short.clone(),
@@ -980,11 +987,13 @@ fn note_runs(
     // What it was short of says more than the refusal's words.
     let why = why.filter(|_| short_of.is_none());
     let kind = runs.kind();
-    let result = LineResult { kind, outcome: shown, short: short_of, locked: None, why, runs };
+    let troubled = day.failed + day.skipped > 0;
+    let result = LineResult { kind, outcome: shown, short: short_of, locked: None, why, troubled, runs };
     // (543) The note beside it, until it runs again: this day's trouble (a repeated line's later
     // day all in full clears an earlier day's), in the words of the pass so far.
+    let full = day.idle_for(Idle::Full);
     let trouble = shown == LineOutcome::Skipped
-        || (matches!(kind, ResultKind::Failed | ResultKind::Partial) && day.failed + day.skipped + day.full > 0);
+        || (matches!(kind, ResultKind::Failed | ResultKind::Partial) && (troubled || full > 0));
     p.results.keep(line, trouble.then(|| result.clone()));
     p.results.set(line, result);
     if count > 1 {
@@ -994,17 +1003,18 @@ fn note_runs(
             *rep = Repeat::default();
         }
         let bit = if rep.done < u8::BITS { 1 << rep.done } else { 0 };
-        if day.did() == 0 && day.failed > 0 {
+        let met = day.idle_for(Idle::AtReserve);
+        if day.did == 0 && day.failed > 0 {
             rep.failed += 1;
             rep.first_fails |= bit;
-        } else if day.did() == 0 && day.met < day.runs {
+        } else if day.did == 0 && met < day.runs {
             // Every run skipped at its cap (417: a `buy`'s done, drawn with the cap's skips).
-            if day.full == day.runs {
+            if full == day.runs {
                 rep.full += 1;
             }
             rep.skipped += 1;
             rep.first_skips |= bit;
-        } else if day.did() + day.met < day.runs {
+        } else if day.did + met < day.runs {
             rep.partial += 1;
             rep.first_partials |= bit;
         }
@@ -1071,30 +1081,40 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         let pick = matches!(op, Op::Act { verb: Verb::Pick | Verb::Fund, .. });
         // (413) Blocks never fail: no result of their own.
         let block = matches!(op, Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {});
-        // Counts one run in the tab's tally and says how it went (413: as the line's result
-        // counts it).
+        // (430) Any line but a block runs once per processor running on the program today.
+        let buy = matches!(&op, Op::Command { count, .. } if *count > 0) && !pads_line(&op);
+        // 431: a Fund line with `up to rank K`: done at its target ends the day's runs, as
+        // an `up to N` line's does.
+        let ranked = matches!(&op, Op::Command { up_to_rank: Some(_), .. });
+        let at_rank = |g: &GameState| ranked && held(r, g, &op) == Some(true);
+        // Why a done run had nothing to do, for a line that counts those apart.
+        let idle = |g: &GameState| match &op {
+            // 417: a `buy` at its cap.
+            _ if buy && !at_rank(g) => Some(Idle::Full),
+            Op::Command { above: Some(_), count: 1.., .. } => Some(Idle::AtReserve),
+            _ => None,
+        };
+        // Counts one run in the tab's tally and says how it went, as the line's result counts it.
         let mark = |g: &mut GameState, o: LineOutcome| {
             let short_of = g.run.today.shorts.contains_key(&short);
             let unready = verb && !at_reserve(r, g, &op);
+            let run = match o {
+                LineOutcome::Failed => RunKind::Failed,
+                LineOutcome::Skipped if pick => RunKind::Did,
+                LineOutcome::Skipped => RunKind::Skipped,
+                LineOutcome::Done if unready => RunKind::Skipped,
+                _ if short_of => RunKind::Skipped,
+                LineOutcome::Done => idle(g).map_or(RunKind::Did, RunKind::Idle),
+                _ => RunKind::Did,
+            };
             let t = g.run.today.steps.entry(i as u32).or_default();
             t.taken += 1;
-            match o {
-                LineOutcome::Failed => {
-                    t.failed += 1;
-                    ResultKind::Failed
-                }
-                LineOutcome::Skipped if pick => {
-                    t.full += 1;
-                    ResultKind::Success
-                }
-                LineOutcome::Skipped => ResultKind::Skipped,
-                LineOutcome::Done if unready => ResultKind::Skipped,
-                _ if !short_of => {
-                    t.full += 1;
-                    ResultKind::Success
-                }
-                _ => ResultKind::Skipped,
+            match run {
+                RunKind::Did | RunKind::Idle(_) => t.full += 1,
+                RunKind::Failed => t.failed += 1,
+                RunKind::Skipped => {}
             }
+            run
         };
         // Free, never run, no outcome: notes, unparsed lines and lines this
         // run hasn't unlocked (programs.md, *Locked lines*). A locked `if` or
@@ -1134,11 +1154,6 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             p.results.stale |= to == top;
             return;
         }
-        // (430) Any other line runs once per processor running on the program today.
-        let buy = matches!(&op, Op::Command { count, .. } if *count > 0) && !pads_line(&op);
-        // 431: a Fund line with `up to rank K`: done at its target ends the day's runs, as
-        // an `up to N` line's does.
-        let ranked = matches!(&op, Op::Command { up_to_rank: Some(_), .. });
         let mut day = Runs::default();
         let (mut any_ran, mut any_failed, mut any_skipped) = (false, false, false);
         let mut last = LineOutcome::Done;
@@ -1150,7 +1165,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // the new count.
         while day.runs < k.min(g.run.programs[i].processors) {
             let ran = match &unfit {
-                Some(reason) => Some(failed(&mut why, reason)),
+                Some(reason) => Some(failed(&mut why, refused(reason))),
                 None => run_line(r, g, i, (src, &short), &op, &mut why),
             };
             let Some(outcome) = ran else {
@@ -1163,8 +1178,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             // Nothing left to do: the day's runs end here, a later one unmarked (the line
             // did what there was). 417: a `buy` found full is counted, each run.
             let spent = outcome == LineOutcome::Failed && unfit.is_some();
-            let at_rank = ranked && outcome == LineOutcome::Done && held(r, g, &op) == Some(true);
-            let ends = (outcome == LineOutcome::Done && (!buy || at_rank)) || spent;
+            let ends = (outcome == LineOutcome::Done && (!buy || at_rank(g))) || spent;
             if ends && day.runs > 0 {
                 // 561: a Load short of energy after one that ran is a run skipped, and counted;
                 // pads left full by a Launch that ran are not named, as with one processor.
@@ -1177,22 +1191,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
                     break;
                 }
             }
-            let kind = mark(g, outcome);
-            day.runs += 1;
-            match kind {
-                ResultKind::Failed => day.failed += 1,
-                ResultKind::Skipped => day.skipped += 1,
-                ResultKind::Success | ResultKind::Partial => {
-                    day.ok += 1;
-                    // 417: a `buy` at its cap (done, nothing bought).
-                    if buy && outcome == LineOutcome::Done && !at_rank {
-                        day.full += 1;
-                    }
-                    if outcome == LineOutcome::Done && matches!(&op, Op::Command { above: Some(_), count: 1.., .. }) {
-                        day.met += 1;
-                    }
-                }
-            }
+            day.add(mark(g, outcome));
             any_ran |= outcome == LineOutcome::Ran;
             any_failed |= outcome == LineOutcome::Failed;
             any_skipped |= outcome == LineOutcome::Skipped;
@@ -1236,7 +1235,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             _ => 1,
         };
         // 431: at its rank the line is through, whatever days its count has left.
-        let at_rank = ranked && held(r, g, &op) == Some(true);
+        let at_rank = at_rank(g);
         note_runs(g, (i, line), &short, (shown, why), &day, count);
         let p = &mut g.run.programs[i];
         p.step += 1;
@@ -1319,7 +1318,7 @@ fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
 /// (328, 487) An `X = value` line: a number variable takes a number, a reading's value now (a
 /// resource alone: its amount), or itself plus or minus a number; any other takes a name
 /// ([`variables::name_given`]). A reading that reads nothing leaves it as it was: failed.
-fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue, why: &mut Option<String>) -> LineOutcome {
+fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue, why: &mut Option<Said>) -> LineOutcome {
     if variables::kind(g, var).is_some_and(|k| k != VarType::Number) {
         let Some(new) = variables::name_given(g, var, value) else {
             return LineOutcome::Failed;
@@ -1332,7 +1331,7 @@ fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue, why: &mut
         SetValue::Number(v) => *v,
         SetValue::Reading(w) => match reading(r, g, w) {
             Some(v) => v,
-            None => return failed(why, &format!("{} has no value yet", crate::program_text::reading_text(w))),
+            None => return failed(why, no_value(crate::program_text::reading_text(w))),
         },
         SetValue::Add(v) => now.saturating_add(*v),
         SetValue::Sub(v) => now.saturating_sub(*v),

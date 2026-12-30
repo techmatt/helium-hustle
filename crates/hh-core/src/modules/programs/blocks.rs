@@ -4,6 +4,7 @@
 //! What a line does, and the day's step that calls these: `interpreter.rs`.
 
 use super::*;
+use crate::state::{How, Jump};
 
 /// The end of `line`'s body, not wrapping: the first line below it no deeper than
 /// it (or the program's length).
@@ -313,21 +314,21 @@ fn note_left(g: &mut GameState, i: usize, w: usize) {
 /// Jumps the body of program `i`'s block line at `line` (a false `if` or `while`, a
 /// passed `else`, a locked block): marks its lines [`LineOutcome::Jumped`] (one that
 /// ran earlier today keeps that outcome; notes and unparsed lines never have one) and
-/// returns the line after it.
-pub(super) fn jump_body(g: &mut GameState, i: usize, line: usize) -> usize {
+/// returns the line after it. `how`: why, for their reason.
+pub(super) fn jump_body(g: &mut GameState, i: usize, line: usize, how: How) -> usize {
     let end = body_end(&g.run.programs[i], line);
-    jump_lines(g, i, line + 1..end);
+    jump_lines(g, i, line + 1..end, Jump { by: line as u32, how });
     g.run.programs[i].wrap(end)
 }
 
 /// Marks program `i`'s `lines` [`LineOutcome::Jumped`], as [`jump_body`] says.
-fn jump_lines(g: &mut GameState, i: usize, lines: std::ops::Range<usize>) {
+fn jump_lines(g: &mut GameState, i: usize, lines: std::ops::Range<usize>, jump: Jump) {
     for l in lines {
         if g.run.programs[i].entries[l].op.is_text() {
             continue;
         }
         g.run.today.lines.entry(i as u32).or_default().entry(l as u32).or_insert(LineOutcome::Jumped);
-        g.run.programs[i].results.pass(l, LineOutcome::Jumped);
+        g.run.programs[i].results.pass_over(l, jump.clone());
     }
 }
 
@@ -339,14 +340,15 @@ fn jump_lines(g: &mut GameState, i: usize, lines: std::ops::Range<usize>) {
 pub(super) fn jump_loop(r: &Rules, g: &mut GameState, i: usize, line: usize, leave: bool) -> usize {
     let p = &g.run.programs[i];
     let n = p.entries.len();
+    let jump = Jump { by: line as u32, how: How::Loop };
     let mut around = loops_around(&p.entries, line);
     let Some(&w) = around.first() else {
-        jump_lines(g, i, line + 1..n);
+        jump_lines(g, i, line + 1..n, jump);
         return g.run.programs[i].top();
     };
     let end = body_end(p, w);
     let until = matches!(p.entries[w].op, Op::UntilDone {});
-    jump_lines(g, i, line + 1..end);
+    jump_lines(g, i, line + 1..end, jump);
     let unfinished = &mut g.run.programs[i].unfinished;
     if leave {
         unfinished.remove(&(w as u32));
@@ -372,12 +374,19 @@ fn is_else_if(g: &GameState, i: usize, line: usize, depth: u8) -> bool {
 /// (438) Jumps the body of program `i`'s `if` or `else if` at `line` and every branch of
 /// its chain after it (each `else if` and the `else` at `depth`, with their bodies): a
 /// locked branch takes the rest of its chain with it. Returns the line after the chain.
-pub(super) fn jump_chain(g: &mut GameState, i: usize, line: usize, depth: u8) -> usize {
+pub(super) fn jump_chain(g: &mut GameState, i: usize, line: usize, depth: u8, lock: String) -> usize {
     let n = g.run.programs[i].entries.len();
-    let mut past = jump_body(g, i, line);
+    // Every one of them is passed over for the branch that is locked.
+    let jump = Jump { by: line as u32, how: How::Locked(lock) };
+    let body = |g: &mut GameState, at: usize| {
+        let end = body_end(&g.run.programs[i], at);
+        jump_lines(g, i, at + 1..end, jump.clone());
+        g.run.programs[i].wrap(end)
+    };
+    let mut past = body(g, line);
     // `past` wraps to the top at the program's end, where no chain line stands.
     while past > line && past < n && (is_else(g, i, past, depth) || is_else_if(g, i, past, depth)) {
-        past = jump_body(g, i, past);
+        past = body(g, past);
     }
     past
 }
@@ -387,7 +396,7 @@ pub(super) fn jump_chain(g: &mut GameState, i: usize, line: usize, depth: u8) ->
 /// `else`'s body, or past the body when the chain ends there (456: no branch ran, so the
 /// goals under them all are read, [`note_skipped`]).
 fn false_branch(r: &Rules, g: &mut GameState, i: usize, line: usize, depth: u8) -> (usize, Option<u32>) {
-    let past = jump_body(g, i, line);
+    let past = jump_body(g, i, line, How::False);
     if is_else(g, i, past, depth) {
         (g.run.programs[i].wrap(past + 1), None)
     } else if is_else_if(g, i, past, depth) {
@@ -417,7 +426,7 @@ pub(super) fn check_block(
         }),
         // 311: true, into the body (an empty one: the pointer stays, a wait); false, past it.
         Op::While { when } => Some(if !holds(r, g, when) {
-            (LineOutcome::False, jump_body(g, i, line), None)
+            (LineOutcome::False, jump_body(g, i, line, How::False), None)
         } else if body_end(&g.run.programs[i], line) == line + 1 {
             // A wait is a loop too: the light's hover says so.
             g.run.today.steps.entry(i as u32).or_default().looped = Some(line as u32);

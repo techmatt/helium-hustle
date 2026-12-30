@@ -52,7 +52,7 @@ fn buy_titanium_at_its_cap_ends_the_block_and_short_of_credits_loops() {
     assert_eq!(result(&r, &g, 1), Some((K::Success, true)), "success: already full");
     // The tab's light counts it in full (Matt: green).
     let light = r.view(&g).programs[0].status.clone().unwrap();
-    assert_eq!(light.steps, light.full, "{}", light.tip);
+    assert_eq!(light.steps, light.full, "{}", light.words());
 }
 
 /// Cap and credits both on one step: the cap wins (done). An energy shortage too.

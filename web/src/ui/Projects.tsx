@@ -4,10 +4,10 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { ProjectView, View } from '../engine';
-import { daysText, num } from '../format';
+import { daysText, num, numBelow } from '../format';
 import { act, justMoved, seen, store, type Store } from '../store';
 import { HIDE_COMPLETED_PROJECTS_KEY } from '../storageKeys';
-import { Bar, PanelHeader, PanelLine, ResChip, Section, freshClass, name, numBelow, useHideCompleted } from './common';
+import { Bar, PanelHeader, PanelLine, ResChip, Section, freshClass, name, useHideCompleted } from './common';
 import { EffectGroups } from './effectLines';
 import { panelEntries } from './resourceOrder';
 import { projectArt } from './cardArt';

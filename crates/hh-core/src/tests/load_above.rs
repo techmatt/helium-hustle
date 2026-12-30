@@ -140,7 +140,7 @@ fn nothing_over_the_line_is_done() {
     assert_eq!(h.run.resources, bare.run.resources, "no costs, no boredom");
     assert_eq!(at(&h), 1, "its day");
     let light = r.view(&h).programs[0].status.clone().unwrap();
-    assert!(light.steps == light.full && !light.tip.contains("no pad ready"), "{}", light.tip);
+    assert!(light.steps == light.full && !light.words().contains("no pad ready"), "{}", light.words());
     assert_eq!(h.run.programs[0].results.get(0).unwrap().kind, K::Success);
 
     let mut u = g.clone();
@@ -161,7 +161,7 @@ fn nothing_over_the_line_is_done() {
     }
     assert_eq!(day(&r, &mut g, "load pads above 100"), O::Done);
     let light = r.view(&g).programs[0].status.clone().unwrap();
-    assert!(light.tip.contains("no pad ready"), "{}", light.tip);
+    assert!(light.words().contains("no pad ready"), "{}", light.words());
     assert_eq!(g.run.programs[0].results.get(0).unwrap().kind, K::Skipped);
 }
 
@@ -228,7 +228,13 @@ fn a_pad_line_short_of_energy_is_a_skip_that_says_so() {
     assert_eq!(day(&r, &mut h, "load pads\nidle"), O::Done);
     assert_eq!((&h.run.resources, at(&h)), (&bare.run.resources, 1), "its day, nothing else");
     let s = light(&h);
-    assert!(s.light == crate::view::Light::Yellow && s.tip.ends_with("Load Pads: short on energy"), "{}", s.tip);
+    assert!(
+        s.light == crate::view::Light::Yellow
+            && s.words().contains("Load Pads: needed ")
+            && s.words().ends_with(" Energy, had 0"),
+        "{}",
+        s.words()
+    );
     let x = r.view(&h).programs[0].results[0].clone().unwrap();
     assert_eq!((x.kind, x.short.unwrap().resource.as_str()), (K::Skipped, "energy"));
 
@@ -242,7 +248,11 @@ fn a_pad_line_short_of_energy_is_a_skip_that_says_so() {
     r.advance(&mut h, 1);
     let x = r.view(&h).programs[0].results[0].clone().unwrap();
     assert_eq!((x.kind, x.ran, x.count), (K::Partial, Some(1), Some(2)));
-    assert!(light(&h).tip.ends_with("Load Pads: short on energy"), "{}", light(&h).tip);
+    assert!(
+        light(&h).words().contains("Load Pads: ran 1 of 2, needed ") && light(&h).words().contains(" Energy, had "),
+        "{}",
+        light(&h).words()
+    );
 
     // Two days on the line, the first short: the pass keeps saying of what.
     let mut h = g.clone();
@@ -259,17 +269,25 @@ fn a_pad_line_short_of_energy_is_a_skip_that_says_so() {
     // A full pad short of propellant, or of a launch's energy: named, not "no pad ready".
     let mut h = full(&g);
     assert_eq!(day(&r, &mut h, "launch pads"), O::Done);
-    assert!(light(&h).tip.ends_with("Launch Pads: short on propellant"), "{}", light(&h).tip);
+    assert!(
+        light(&h).words().contains("Launch Pads: needed ") && light(&h).words().contains(" Propellant, had "),
+        "{}",
+        light(&h).words()
+    );
     let mut h = full(&g);
     set(&mut h, "propellant", "500");
     set(&mut h, "energy", "0");
     assert_eq!(day(&r, &mut h, "launch pads"), O::Done);
-    assert!(light(&h).tip.ends_with("Launch Pads: short on energy"), "{}", light(&h).tip);
+    assert!(
+        light(&h).words().contains("Launch Pads: needed ") && light(&h).words().ends_with(" Energy, had 0"),
+        "{}",
+        light(&h).words()
+    );
     // A paused one waits on neither.
     let mut h = full(&g);
     h.run.pads[0].paused = true;
     assert_eq!(day(&r, &mut h, "launch pads"), O::Done);
-    assert!(light(&h).tip.ends_with("Launch Pads: no pad ready"), "{}", light(&h).tip);
+    assert!(light(&h).words().ends_with("Launch Pads: no pad ready"), "{}", light(&h).words());
 }
 
 /// A variable for the number, beside one for the count; `LOW%` too.

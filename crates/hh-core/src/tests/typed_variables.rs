@@ -369,9 +369,10 @@ fn a_value_the_line_cant_take_fails_as_it_runs() {
         assert_eq!(outcomes(&g)[0], Some(O::Failed), "{line}");
         let v = r.view(&g);
         let res = v.programs[0].results[0].as_ref().unwrap();
-        assert!(res.why.as_deref().is_some_and(|w| w.contains(says)), "{line}: {:?}", res.why);
+        let why = res.why.as_ref().map(|w| w.plain());
+        assert!(why.as_deref().is_some_and(|w| w.contains(says)), "{line}: {why:?}");
         // 493: the reason alone, not the line's verb again.
-        let lead = res.why.as_deref().and_then(|w| w.split_once(": ")).map(|(lead, _)| lead);
+        let lead = why.as_deref().and_then(|w| w.split_once(": ")).map(|(lead, _)| lead);
         assert!(lead.is_none_or(|l| l.ends_with("is built once")), "{line}: {lead:?}");
         assert!(g.amount("credits") >= credits, "{line} cost nothing");
         assert_eq!(g.run.today.steps[&0].taken, 1, "{line}: once a day, whatever the processors");

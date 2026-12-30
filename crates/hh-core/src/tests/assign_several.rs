@@ -36,7 +36,7 @@ fn run(r: &Rules, g: &mut GameState, text: &str) -> O {
 }
 
 fn why(r: &Rules, g: &GameState) -> Option<String> {
-    r.view(g).programs[0].results[0].as_ref().and_then(|x| x.why.clone())
+    r.view(g).programs[0].results[0].as_ref().and_then(|x| x.why.as_ref().map(|w| w.plain()))
 }
 
 /// Matt's example: the same split on the first pass and every one after, whichever way the tabs

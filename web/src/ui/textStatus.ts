@@ -2,7 +2,7 @@
 
 import type { Entry, ParsedText, ProgramView, View } from '../engine';
 import type { Store } from '../store';
-import { DOT_TITLE, entryStatus, flaggedStatus, freeTitle, newLineStatus, noteStatus, type LineStatus } from './Gutter';
+import { entryStatus, freeTitle, noteStatus, readStatus, type LineStatus } from './Gutter';
 import { linesKey, MOST_PAIRS } from './programEdit';
 
 /** Each text line's status: red and amber from the parse; an ok line takes the outcome of
@@ -19,17 +19,16 @@ export function lineStatuses(v: View, s: Store, program: number, p: ProgramView,
     // An `else`, `continue`, `break` or `breakpoint` line never runs: free, like a note.
     const free = l.status === 'ok' && l.entry !== null ? freeTitle(r.entries[l.entry]) : null;
     if (l.status === 'note' || free !== null) {
-      out.push(noteStatus(free ?? DOT_TITLE.note));
+      out.push(noteStatus(free ?? undefined));
       continue;
     }
     if (l.status === 'red' || l.status === 'amber') {
-      // An empty reason counts as none.
-      out.push(flaggedStatus(l.status, l.reason || null));
+      out.push(readStatus(l.status, l.says));
       continue;
     }
     // The program line it is (the Blocks mode's status for it), or a new line not run yet.
     const j = l.entry === null ? null : map[l.entry];
-    out.push(j === null || j === undefined ? newLineStatus() : entryStatus(v, s, program, j));
+    out.push(j === null || j === undefined ? readStatus('none', l.says) : entryStatus(v, s, program, j));
   }
   return out;
 }

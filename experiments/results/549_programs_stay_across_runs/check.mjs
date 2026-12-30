@@ -32,6 +32,8 @@ const { evaluate } = b;
 const { click, speed, clearModals, waitFor, panel, exists } = page;
 const AREA = '[data-testid="text-editor-area"]';
 const REASON = 'Program A has unsaved edits';
+// 581: a light's hover is rows and what fills them.
+const held = (status) => JSON.stringify(status?.tip ?? '').includes('"line.load_held","vars":{"program":{"text":"Program A"}');
 
 const START = 'idle\nsell cloud compute';
 const SIDE = '2x idle\nsell cloud compute';
@@ -121,7 +123,7 @@ try {
   await page.programTab(0);
   await page.saveProgram('Mine');
   const saved = await tab(0);
-  check(!saved.unsaved && !JSON.stringify(saved.status).includes(REASON) && (await hovers()).length === 0, `B: saved, the reason goes: ${JSON.stringify(saved)}`);
+  check(!saved.unsaved && !held(saved.status) && (await hovers()).length === 0, `B: saved, the reason goes: ${JSON.stringify(saved)}`);
   await retire();
   const s = await tab(0);
   const sb = await tab(1);
@@ -146,7 +148,7 @@ try {
   const c = await tab(0);
   say(`     typed ${JSON.stringify(typed)}, the tab now ${JSON.stringify(c)}`);
   check((await area(0)).trim() === typed.trim() && typed.startsWith('4x'), `C: the draft is still in the box: ${JSON.stringify(await area(0))}`);
-  check(c.unsaved && c.source === 'Start' && c.status.light === 'yellow' && c.status.tip.includes(REASON), 'C: the startup did not load over it, a yellow light giving the reason');
+  check(c.unsaved && c.source === 'Start' && c.status.light === 'yellow' && held(c.status), 'C: the startup did not load over it, a yellow light giving the reason');
   await capture(b, resolve(out, 'C-forced.png'));
 
   // C: a fall
@@ -161,7 +163,7 @@ try {
   for (let i = 0; i < 4 && (await evaluate(`!!window.hhDebug.screens().fall`)); i++) await clearModals();
   await speed(0);
   const f = await tab(0);
-  check(f.unsaved && f.source === 'Start' && f.status.light === 'yellow' && f.status.tip.includes(REASON), `C: after the fall, a yellow light giving the reason: ${JSON.stringify(f)}`);
+  check(f.unsaved && f.source === 'Start' && f.status.light === 'yellow' && held(f.status), `C: after the fall, a yellow light giving the reason: ${JSON.stringify(f)}`);
   check((await area(0)).trim() === DRAFT, `C: the draft is still in the box after the fall: ${JSON.stringify(await area(0))}`);
   await capture(b, resolve(out, 'C-fall.png'));
 } catch (e) {

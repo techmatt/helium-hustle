@@ -158,8 +158,11 @@ fn up_to_n_still_ends_every_rate() {
             assert!(!rated(&g, CUTTER), "looping: {looping}");
             day(&r, &mut g);
             let v = r.view(&g);
-            said |=
-                v.programs[0].results.iter().flatten().any(|x| x.outcome == O::Done && x.why.as_deref() == Some(why));
+            said |= v.programs[0]
+                .results
+                .iter()
+                .flatten()
+                .any(|x| x.outcome == O::Done && x.why.as_ref().is_some_and(|w| w.plain() == why));
         }
         assert!(said, "looping: {looping}");
         // Funded again by hand, the line sets its rate again; each resource its own.
@@ -227,7 +230,7 @@ fn an_up_to_line_says_what_it_stopped() {
         by_hand(&r, &mut g, "propellant");
         write(&r, &mut g, line);
         day(&r, &mut g);
-        let why = r.view(&g).programs[0].results[0].as_ref().and_then(|x| x.why.clone());
+        let why = r.view(&g).programs[0].results[0].as_ref().and_then(|x| x.why.as_ref().map(|w| w.plain()));
         assert_eq!(why.as_deref(), Some(want), "{line}");
         assert_eq!(rate(&g, CUTTER, "propellant") > Fx::ZERO, line.contains("credits"), "{line}");
     }
@@ -251,7 +254,7 @@ fn each_rate_has_its_own_end() {
         assert_eq!((rate(&g, CUTTER, "credits"), rate(&g, CUTTER, "propellant")), (Fx::ZERO, f("5")));
     }
     // The propellant still funded, the hover names the cost that stopped.
-    let why = r.view(&g).programs[0].results[0].as_ref().and_then(|x| x.why.clone());
+    let why = r.view(&g).programs[0].results[0].as_ref().and_then(|x| x.why.as_ref().map(|w| w.plain()));
     assert_eq!(why.as_deref(), Some("Credits funding stopped after the 1st Cutter, so this line sets nothing"));
     // Setting the other cost's rate lifts nothing, nor does its own `up to` at its N, which ends
     // the rate still set.

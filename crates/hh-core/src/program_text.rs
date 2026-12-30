@@ -16,6 +16,7 @@ use crate::state::{
     same_lines, Above, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, ListKey, Op, Reading, SetValue,
     Share, ShareAmount, Tab, UpTo, VarValue, Verb, FUND, THIS_TAB,
 };
+use crate::view::LineSays;
 
 mod complete;
 mod instructions;
@@ -1259,6 +1260,9 @@ pub struct TextLine {
     pub requires: Option<String>,
     /// (466) What to warn of on a line that reads and runs (`programs::warning`).
     pub warning: Option<&'static str>,
+    /// (581) What it says until a program runs it, as a program's line does
+    /// (`view::line_reason`): why it doesn't read or is locked, or that it hasn't run.
+    pub says: Option<LineSays>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -1338,7 +1342,14 @@ pub fn read_text(r: &Rules, g: &GameState, text: &str) -> Parsed {
         let body = raw.trim();
         if body.is_empty() {
             gap = gap.saturating_add(1);
-            lines.push(TextLine { entry: None, status: "blank", reason: None, requires: None, warning: None });
+            lines.push(TextLine {
+                entry: None,
+                status: "blank",
+                reason: None,
+                requires: None,
+                warning: None,
+                says: None,
+            });
             continue;
         }
         // The depth the indent writes, and the most of it the line can hold here.
@@ -1380,7 +1391,7 @@ pub fn read_text(r: &Rules, g: &GameState, text: &str) -> Parsed {
         // 437: a `fund` line too, which its project never turns amber (405: it waits).
         let fund = matches!(e.op, Op::Act { verb: Verb::Fund, .. });
         let requires = (status == "amber" || fund).then(|| programs::thing_locked(r, g, &e)).flatten();
-        lines.push(TextLine { entry: Some(entries.len()), status, reason, requires, warning: None });
+        lines.push(TextLine { entry: Some(entries.len()), status, reason, requires, warning: None, says: None });
         block = block.after(&e);
         entries.push(e);
         if let Some(l) = lines.last_mut() {
@@ -1400,7 +1411,14 @@ pub fn read_text(r: &Rules, g: &GameState, text: &str) -> Parsed {
         } else if let Some(why) = lists.error(g, e, &entries[e]) {
             let op = Op::Unparsed { text: kept(raw.trim()) };
             entries[e] = Entry { gap: entries[e].gap, ..Entry::at(op, entries[e].depth) };
-            *l = TextLine { entry: Some(e), status: "red", reason: Some(why), requires: None, warning: None };
+            *l = TextLine {
+                entry: Some(e),
+                status: "red",
+                reason: Some(why),
+                requires: None,
+                warning: None,
+                says: None,
+            };
         }
     }
     // Lines past the most a program holds: red (set_program refuses the whole).
@@ -1408,6 +1426,9 @@ pub fn read_text(r: &Rules, g: &GameState, text: &str) -> Parsed {
     for l in lines.iter_mut().filter(|l| l.entry.is_some_and(|e| e >= most)) {
         l.status = "red";
         l.reason = Some(format!("at most {most} lines in a program"));
+    }
+    for l in &mut lines {
+        l.says = crate::view::read_says(l.status, l.reason.as_deref());
     }
     Parsed { entries, lines }
 }

@@ -90,7 +90,7 @@ fn a_locked_last_line_stays_red_through_the_wrap() {
     put(&r, &mut g, vec![Entry::new(Op::Breakpoint {}), note]).unwrap();
     r.advance(&mut g, 1);
     let status = crate::view::build(&r, &g).programs[0].status.clone().expect("a tab with a processor has a light");
-    assert!(status.tip.contains("no lines to run"), "{}", status.tip);
+    assert!(status.words().contains("no lines to run"), "{}", status.words());
 }
 
 fn notes(r: &Rules, g: &GameState) -> Vec<Option<K>> {

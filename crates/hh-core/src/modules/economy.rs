@@ -138,7 +138,16 @@ impl Params {
 /// Whether making `products` would put any capped one over its cap (held +
 /// output > cap): a command so is skipped (commands.md).
 pub fn would_overflow(r: &Rules, g: &GameState, products: &Amounts) -> bool {
-    products.iter().any(|(res, &v)| v > Fx::ZERO && cap(r, g, res).is_some_and(|c| g.amount(res).saturating_add(v) > c))
+    overflow(r, g, products).is_some()
+}
+
+/// (581) The first of `products` that would go over its cap so, how much of it would be made and how much
+/// there is room for.
+pub fn overflow<'a>(r: &Rules, g: &GameState, products: &'a Amounts) -> Option<(&'a str, Fx, Fx)> {
+    products.iter().filter(|(_, &v)| v > Fx::ZERO).find_map(|(res, &v)| {
+        let (cap, held) = (cap(r, g, res)?, g.amount(res));
+        (held.saturating_add(v) > cap).then(|| (res.as_str(), v, (cap - held).max(Fx::ZERO)))
+    })
 }
 
 /// (513) Whether some capped one of `products` is at or over its cap: no room for any of it.

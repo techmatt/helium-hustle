@@ -99,7 +99,7 @@ async function draft(b, d) {
   const held = await prog(1);
   const aNow = await prog(0);
   check('draft: the looping load never replaced B under the draft', JSON.stringify(held.entries).includes('"count":3'), JSON.stringify(held.entries));
-  check('draft: A\'s light names B\'s unsaved edits', /Program B has unsaved edits/.test(aNow?.status?.tip ?? ''), aNow?.status?.tip ?? '(no status)');
+  check('draft: A\'s light names B\'s unsaved edits', /"line\.load_held","vars":\{"program":\{"text":"Program B"/.test(JSON.stringify(aNow?.status?.tip ?? '')), JSON.stringify(aNow?.status?.tip ?? '(no status)'));
   const textNow = await evaluate(`document.querySelector(${q(AREA)}).value`);
   check('draft: the draft text is still there', textNow === '5x idle', textNow);
   await shot(b, 'draft-held-1280');

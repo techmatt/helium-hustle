@@ -8,6 +8,7 @@
 
 use std::cell::RefCell;
 
+use hh_core::said::Said;
 use hh_core::{Action, Config, GameState, Record, Rules, Scenario};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
@@ -174,7 +175,7 @@ struct Watch {
 struct LoadFailed {
     program: u32,
     line: u32,
-    why: Option<String>,
+    why: Said,
 }
 
 /// (441) A watched `load` line held back: where, the tab whose unsaved edits held it, and why
@@ -184,7 +185,7 @@ struct LoadHeld {
     program: u32,
     line: u32,
     tab: u32,
-    why: String,
+    why: Said,
 }
 
 /// [`advance_run`], with a [`Recorder`] watching each tick: its new record lines come

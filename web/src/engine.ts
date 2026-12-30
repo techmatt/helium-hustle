@@ -491,7 +491,7 @@ export interface ResultView {
   locked: string | null;
   /** (468) Why it failed, where the engine has a reason besides `short` ("no Mass Driver built");
    * (569) why a `set pads` line that did what it could left its good short of N; (442) a `load` held back: "Program B has unsaved edits". */
-  why?: string;
+  why?: Said;
   /** A line with several runs this pass (430: a repeated command line's days, or one day's
    * runs on several processors): the runs that did something, those had so far, those due. */
   ran: number | null;
@@ -578,6 +578,8 @@ export interface ProgramView {
   /** (468) Per line, what else this pass did at it: a block line's last check, or `jumped` for
    * a line passed over. The row's hover where `results` has none. */
   passed: (LineOutcome | null)[];
+  /** (581) Per line, what it says of itself wherever it shows; null for a note. */
+  says: (LineSays | null)[];
   /** The tab's status light, judged on the last day played; null with no processors. */
   status: ProgramStatus | null;
   /** (398) The engine holds that this page has a Text draft of the tab not applied yet
@@ -596,12 +598,28 @@ export interface ProgramView {
   undo_clear: number | null;
 }
 
+/** (581) What a program line says (hh-core `view::LineSays`): its hover's sentences, their full
+ * stops left out (what it did this pass, and why not what it asks for), and the note beside it. */
+export interface LineSays {
+  pass: Said[];
+  note?: Note;
+}
+
+/** The note beside a line: `text` in Text's column, `short` in its row's slot (none: the slot
+ * keeps what it had); `over_cap`: it needs more than the resource's storage holds. */
+export interface Note {
+  kind: 'invalid' | 'locked' | 'failed' | 'partial' | 'skipped';
+  text: Said;
+  short: Said[];
+  over_cap?: boolean;
+}
+
 /** A program tab's light: green every run was in full, yellow some were short or
  * skipped, red nothing useful ran.
- * `tip` is the hover, written by the engine. */
+ * `tip` is the hover, its parts in order. */
 export interface ProgramStatus {
   light: 'green' | 'yellow' | 'red';
-  tip: string;
+  tip: Said[];
 }
 
 /** A repeated line's pass by day: days done, failed, and bit k set when day k (of the first 8) failed. */
@@ -638,8 +656,9 @@ export type TextLineStatus = 'ok' | 'amber' | 'red' | 'note' | 'blank';
 export interface ParsedText {
   entries: Entry[];
   /** `requires` (401): an amber line's thing's own wait, its name token's card's Locked line.
-   * `warning` (466): what to warn of on a line that reads and runs. */
-  lines: { entry: number | null; status: TextLineStatus; reason: string | null; requires: string | null; warning: string | null }[];
+   * `warning` (466): what to warn of on a line that reads and runs. `says` (581): as a
+   * program's line says it, before any program runs it. */
+  lines: { entry: number | null; status: TextLineStatus; reason: string | null; requires: string | null; warning: string | null; says: LineSays | null }[];
 }
 
 /** (387) One colored span of a program text line (`program_highlight::Token`), in the line's
@@ -651,9 +670,10 @@ export interface CodeToken {
   resource?: string;
 }
 
-/** (512) What fills a hover sentence's placeholder (`program_hovers::Fill`), by how the panels
+/** (512) What fills a hover sentence's placeholder (`said::Fill`), by how the panels
  * write that kind of number. */
-export type Fill = { text: string } | { stock: Fx } | { stock_percent: Fx } | { amount: Fx } | { percent: Fx } | { demand: Fx } | { rate: Fx };
+export type Fill = { text: string } | { stock: Fx } | { stock_percent: Fx } | { amount: Fx } | { percent: Fx } | { demand: Fx } | { rate: Fx }
+  | { cost: Fx } | { had: { had: Fx; need: Fx } } | { resource: { id: string; name: string } } | { said: Said };
 
 /** (512) A hover's sentence: a `content/panels.json` row and what fills it. */
 export interface Said {
@@ -2106,10 +2126,10 @@ export interface Advanced {
    * said on a tick that stopped it for another reason too). */
   speed?: number;
   /** (416) A watched `load` line failed on the last tick, and why: the chunk stopped there. */
-  load_failed?: { program: number; line: number; why: string | null };
+  load_failed?: { program: number; line: number; why: Said };
   /** (441) A watched `load` line held back on the last tick by the unsaved edits of `tab`, and
    * why: the chunk stopped there. */
-  load_held?: { program: number; line: number; tab: number; why: string };
+  load_held?: { program: number; line: number; tab: number; why: Said };
   /** (416) A `breakpoint` line a pointer passed on the last tick (watched): the chunk stopped there. */
   break_at?: [number, number];
   /** (446) The programs loaded over that day after one of those lines ran: its number names

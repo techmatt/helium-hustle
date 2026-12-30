@@ -239,7 +239,7 @@ fn pick_on_a_row_not_reached_is_skipped_and_no_trouble() {
     let tally = g.run.today.steps[&0];
     assert_eq!((tally.taken, tally.full), (1, 1), "in full, as the tab's light counts it");
     let view = r.view(&g);
-    let tip = &view.programs[0].status.as_ref().unwrap().tip;
+    let tip = &view.programs[0].status.as_ref().unwrap().words();
     assert!(!tip.contains("Pick"), "{tip}");
 }
 

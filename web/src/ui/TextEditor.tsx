@@ -796,7 +796,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               const e = at != null ? result?.entries[at] : undefined;
               const c = e?.op === 'command' ? lineCommand(v, e) : undefined;
               // 468: a line that runs says its last result this pass, as its Blocks row does.
-              const said = st?.pass ?? st?.note;
+              const said = st?.pass;
               const hover = e?.op === 'command' && c ? commandHelp(c.id, e.count, said) : tip(said);
               // 466: a warning on a line that runs takes the note's place, its hover both.
               const warning = lineWarning(result, k);

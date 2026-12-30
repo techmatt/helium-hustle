@@ -14,7 +14,7 @@ pads`, `BATCH x load pads`). Each run is the command's row, its costs and boredo
 ([commands.md](commands.md)); with no pad that would take cargo, or none that would launch,
 the line is **done**: its day, no costs, no boredom (for the tab's light a skip, "no pad
 ready"). Short of energy for the Load, or with a full pad short of a launch's propellant or energy, it
-is done the same way, the skip naming what was short ("short on energy"; Matt, 561). So a pad line never
+is done the same way, the skip naming what was short ("needed 20 Energy, had 12"; Matt, 561; 581). So a pad line never
 fails but for a variable's value it can't take, nor holds an `until done:`. The plain line is open as its command is, before program logic; a line naming a
 good, or with `above`, needs program logic.
 

@@ -24,6 +24,7 @@ pub mod program_text;
 pub mod record;
 pub mod rng;
 pub mod rules;
+pub mod said;
 pub mod scenario;
 pub mod state;
 pub mod view;

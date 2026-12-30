@@ -2,6 +2,7 @@
 //! carried along), cleared and undone, its draft mark, Restart (docs/rules/programs.md).
 
 use super::*;
+use crate::state::Jump;
 
 pub(super) fn program_mut(g: &mut GameState, program: u32) -> Result<&mut Program, String> {
     let n = g.run.programs.len();
@@ -368,11 +369,16 @@ pub fn edit_program(
             }
         }
     }
-    let old = std::mem::take(&mut results.passed);
+    let (old, mut jumps) = (std::mem::take(&mut results.passed), std::mem::take(&mut results.jumps));
     for (k, o) in old.into_iter().enumerate() {
         if let (Some(o), Some(&j)) = (o, to.get(&(k as u32))) {
             if bare(&p.entries[k]) == bare(&entries[j as usize]) {
-                results.pass(j as usize, o);
+                // (581) What jumped it, where that line went; a line whose block is gone says no more.
+                let jump = jumps.get_mut(k).and_then(Option::take);
+                match jump.and_then(|x| Some(Jump { by: *to.get(&x.by)?, ..x })) {
+                    Some(jump) if o == LineOutcome::Jumped => results.pass_over(j as usize, jump),
+                    _ => results.pass(j as usize, o),
+                }
             }
         }
     }

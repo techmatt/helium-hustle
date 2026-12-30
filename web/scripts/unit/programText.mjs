@@ -1,6 +1,5 @@
 // Text mode's keys and typing, the instruction panel's list, a line's last result. A part of scripts/unit.mjs.
 import assert from 'node:assert/strict';
-import { panelText } from '../../src/panelText.ts';
 import { rowsFor } from '../../src/ui/instructionRows.ts';
 import { multiValues, toggleMulti, toggleOrdered } from '../../src/ui/multiTarget.ts';
 import { backspaceKey, enterKey, indentText, insertLine, linesPutIn, numberHalfTyped, withColons } from '../../src/ui/programEdit.ts';
@@ -162,26 +161,13 @@ tally.n += 8;
   tally.n += 10;
 }
 
-// 468: a line's last result this pass, as its row, handle, gutter and Text note say it.
+// 581: the engine's sentence for a line, filled: a sentence in a sentence, a resource by its name,
+// a cost as the panels write it, and what there was never reading as what was needed.
 {
-  const { NOT_YET, passedText, thisPass } = await import('../../src/ui/passText.ts');
-  assert.equal(
-    thisPass({ said: 'failed', reason: 'no Mass Driver built' }),
-    'Failed this pass: no Mass Driver built',
-  );
-  assert.equal(thisPass({ said: 'success', reason: '' }), 'Done this pass');
-  assert.equal(thisPass({ said: 'waiting', reason: "its project isn't open yet" }), "Waiting this pass: its project isn't open yet");
-  assert.equal(thisPass({ said: 'failed', reason: panelText('line.locked', { why: 'needs X' }) }), 'Failed this pass: locked (needs X)');
-  assert.equal(thisPass({ said: 'partial', reason: 'sold 1 of 3' }), 'Done in part this pass: sold 1 of 3');
-  // 543: a reason kept from an earlier pass never reads as this one's.
-  assert.equal(thisPass({ said: 'failed', reason: 'needed 20 Titanium, had 19.5' }, true), 'Failed on an earlier pass: needed 20 Titanium, had 19.5');
-  assert.equal(thisPass({ said: 'waiting', reason: "its row isn't reached yet" }, true), "Waiting on an earlier pass: its row isn't reached yet");
-  const row = { op: 'if' };
-  assert.equal(passedText(row, null), NOT_YET());
-  assert.equal(passedText(row, 'true'), 'Last check this pass: true');
-  assert.match(passedText({ op: 'if' }, 'false'), /its lines were skipped/);
-  assert.doesNotMatch(passedText({ op: 'while' }, 'false'), /skipped/, 'its body may have run');
-  assert.equal(passedText({ op: 'until_done' }, 'done'), 'Done this pass');
-  assert.equal(passedText({ op: 'until_done' }, 'false'), 'Left this pass', 'a break');
-  assert.equal(passedText({ op: 'command' }, 'jumped'), 'Skipped this pass: the program passed over it');
+  const { saidText } = await import('../../src/said.ts');
+  const said = (row, vars = {}) => ({ row, vars });
+  const needed = said('resources.needed', { need: { cost: '150' }, resource: { resource: { id: 'titanium', name: 'Titanium' } }, had: { had: { had: '149.996', need: '150' } } });
+  const failed = said('line.this_pass', { said: { said: said('line.said_failed') } });
+  assert.equal(saidText([said('line.because', { said: { said: failed }, why: { said: needed } })]), 'Failed this pass: needed 150 Titanium, had 149.99');
+  assert.equal(saidText([said('line.not_yet'), said('line.last_day', { why: { said: needed } })], '. '), 'Not run yet this pass. On the last day: needed 150 Titanium, had 149.99');
 }
