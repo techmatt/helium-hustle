@@ -19,8 +19,8 @@ Split from [ui.md](ui.md) (219) at its size margin; the UI's own rulings stay th
 - **The last copied pictures and off-color icons (Matt, Dec 29; 583, picker `placeholders_r1`).**
   The Orbital Drydock's picture is a tower with a hull in each of two bays and a small Earth
   (`slips`); the Science Institute Grant's a modern glass campus with a pool (`campus`). Priority
-  Scheduling's glyph is one big arrow trailing speed lines (`streak`), also on the 200x speed
-  button *(default, 583: beside the number; 50x's button stays text)*. The ship classes'
+  Scheduling's glyph is one big arrow trailing speed lines (`streak`), on its research card and the retirement
+  page's list; the speed buttons are text only, all alike (Matt, Dec 30; 587). The ship classes'
   code-drawn silhouettes wear their track's hue (`outline`: Industry orange, Aerospace blue,
   Society green), a light ship a dim hull with a bright outline, a heavy one solid. AEGIS's and the
   swarm's silhouettes, and every painted ship sprite, keep their looks.

@@ -136,7 +136,7 @@ buys `1 / rate(L)` days, so in the escalation the same cap buys `e` times fewer 
 year, and the cap for a run of `k × L0` is `Bor(k × L0)`: geometric in `k`.
 
 **Flat relief `ρ` a day** (Dream's
-`(relief + gardens) × t(Humanist) × dream_relief_mult` an execution; Theorize's negative `boredom` × `theorize_relief_mult`, flat at any rank (522),
+`(relief + gardens) × t(Humanist) × dream_relief_mult` an execution, `gardens` at their effectiveness (587); Theorize's negative `boredom` × `theorize_relief_mult`, flat at any rank (522),
 an execution; each working Dome's `boredom_relief` × t(Nationalist) a day; with its talent (497), each full
 pad launch's `pad_launch_boredom_cut`, at most once a pad every `launch_cooldown` × `pad_return_mult` days (Rapid Cycling halves it); so `ρ` = executions a day ×
 relief + the domes' cut + the launches'): boredom floors at zero, so nothing accrues while `rate(d) ≤ ρ`. With `d*` the first

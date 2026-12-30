@@ -470,6 +470,10 @@ pub struct Run {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub paid: BTreeMap<String, BTreeMap<String, Fx>>,
     pub land_bought: u32,
+    /// (587) What the Meditation Gardens' shared effectiveness has lost of 100%
+    /// (`dream::effectiveness`): 0 as a run starts. Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub garden_lost: Fx,
     pub programs: Vec<Program>,
     /// (328) The program variables' current values, shared by every tab: each takes its start value
     /// when it first appears (524), and an `X = value` line changes it. One no program declares any
@@ -935,7 +939,8 @@ impl GameState {
     }
 
     /// Active copies whose upkeep the last building pass paid: the count a
-    /// building's effects (not its production, which the pass scales) come from.
+    /// building's effects (not its production, which the pass scales) come from. (A Meditation
+    /// Garden's follows `dream::effectiveness` instead, 587.)
     pub fn working(&self, building: &str) -> u32 {
         self.run.buildings.get(building).map_or(0, |h| h.active.saturating_sub(h.unpaid))
     }

@@ -373,7 +373,7 @@ impl Generalist {
         let a_day = Pace::read(v).credits;
         let growth = end_growth(v).max(Fx::ONE);
         let left = (v.boredom.cap.unwrap_or(Fx::ZERO) - v.boredom.amount).max(Fx::ZERO) / growth;
-        let relief = daily_relief(v, b.id) + dream_relief(b.id) * dreams_a_day(v);
+        let relief = daily_relief(v, b.id) + dream_relief_now(b) * dreams_a_day(v);
         (cap + relief * left) / growth * a_day
     }
 

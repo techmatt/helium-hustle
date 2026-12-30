@@ -140,8 +140,12 @@ export interface BuildingView {
   ideology: string | null;
   owned: number;
   active: number;
-  /** Active copies whose upkeep the last pass paid: the ones giving effects. */
+  /** Active copies whose upkeep the last pass paid: the ones giving effects (a Garden's: `effectiveness`). */
   working: number;
+  /** (587) The Meditation Garden's: the effectiveness all its copies share, 0 to 1; null for the rest. */
+  effectiveness: Fx | null;
+  /** (587) Below 100%, that in words and which way it is moving; null at 100%. */
+  effectiveness_note: string | null;
   bonus: number;
   max_count: number | null;
   cost: Amounts;

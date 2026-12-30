@@ -35,7 +35,7 @@ impl Generalist {
             }
         }
         // A Meditation Garden (277): its relief on each Dream a day, boredom priced.
-        let relief = dream_relief(b.id);
+        let relief = dream_relief_now(b);
         if relief > Fx::ZERO {
             g += relief * dreams_a_day(v) * boredom_price(v);
         }

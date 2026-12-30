@@ -94,7 +94,7 @@
     },
     "dream": {
       "variant": "flat",
-      "params": { "relief": "1" }
+      "params": { "relief": "1", "garden_step": "0.1", "garden_snap": "0.02" }
     },
     "projects": {
       "variant": "drain",

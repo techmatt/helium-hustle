@@ -326,6 +326,7 @@ fn skip_shown(v: &mut crate::view::View) {
         b.lines = Shown::Skipped("lines");
         b.effects = Shown::Skipped("effects");
         b.sell_blocked = Shown::Skipped("sell_blocked");
+        b.effectiveness_note = Shown::Skipped("effectiveness_note");
     }
     for p in &mut v.programs {
         p.says = Shown::Skipped("programs.says");

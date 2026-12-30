@@ -30,7 +30,8 @@ returns, quest, event and timeline grants. Energy and boredom keep a hard cap
 `remove_speculators`) come from its *working* copies: the active ones whose upkeep the last
 building pass paid. A type run at `frac` in the partial pass leaves `active −
 floor(active × frac)` copies unpaid until a later day's pass pays them, so a Data Center short
-of energy costs its processor from the next day (production is scaled by `frac` the same day).
+of energy costs its processor from the next day (production is scaled by `frac` the same day). A
+Meditation Garden's effect goes by its effectiveness instead ([buildings.md](buildings.md)).
 
 **Processors** are derived: after any building change (buy, sell, set active, a new run, a
 pass that changes how many are unpaid) the processors resource is set to the sum of working

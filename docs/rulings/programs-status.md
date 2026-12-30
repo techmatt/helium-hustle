@@ -102,9 +102,11 @@ result this pass, the breaks, the tabs' lights and processor counts.
   reason in the same words wherever it shows: the light's hover, the row, its handle, Text's gutter and
   notes. The engine sends it, and the short form for a place with little room; no place words its own.
   It says the most specific thing known, naming what is missing and the amounts ("you have 3 pads, and this
-  line asks for 5"). What a line does, when it is done and what the colors mean are unchanged. *Defaults
-  (581, staging questions unanswered):* the light's hover also names a line short of its count, or one a
-  false `if` passed over, though the light stays green; a refusal shared with a panel's notice ("no
+  line asks for 5"). What a line does, when it is done and what the colors mean are unchanged. *Matt, Dec 30
+  (587):* the light's hover never names a line skipped by an `if` (or an `else`, `while`, `continue` or `break`), since
+  that is a program working as written; the row, its handle and Text still say why it was skipped. *Defaults
+  (581, staging questions unanswered):* the light's hover also names a line short of its count, though the light
+  stays green; a refusal shared with a panel's notice ("no
   Mass Driver built") keeps its text in the engine.
 - **Processors on the Programs view's tab row (Matt, Dec 20; 418).** Each Programs-view tab
   ends with the right column's badge (the same ⚙N and styling, one component): "● Program A

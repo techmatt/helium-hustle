@@ -286,6 +286,7 @@ export function Card({ v, b, fresh, readOnly = false }: { v: View; b: BuildingVi
             <EffectLines v={v} b={b} />
           </div>
           <EffectGroups v={v} groups={b.effects} />
+          {b.effectiveness_note && <p class="desc" data-testid="effectiveness">{b.effectiveness_note}</p>}
           {/* The status row's space is always kept, so a card never jumps as a stall comes and goes. */}
           <div class="card-status" data-card-status {...tip(b.starved ? shortText(v, b.starved) : noFuel > 0 ? shortOfFuelText(noFuel) : undefined)}>
             {noFuel > 0 && !b.starved ? (
@@ -297,8 +298,9 @@ export function Card({ v, b, fresh, readOnly = false }: { v: View; b: BuildingVi
                 {Number(b.starved.ran) > 0 ? panelText('buildings.running_at', { share: ranPercent(b.starved.ran) }) : panelText('buildings.not_running')} · <ResChip v={v} id={b.starved.resource} /> short
                 {/* Effects (a processor, a pad, decay) come only from the copies paid for; a
                     producer's output is already scaled by the share paid, so only an
-                    effect-only building says how many work. */}
-                {b.working < b.active && Object.keys(b.produces).length === 0 && ` ${panelText('buildings.working', { working: b.working, active: b.active })}`}
+                    effect-only building says how many work. A Garden's effect goes by its
+                    effectiveness instead (587), in its own line above. */}
+                {b.effectiveness === null && b.working < b.active && Object.keys(b.produces).length === 0 && ` ${panelText('buildings.working', { working: b.working, active: b.active })}`}
               </span>
             ) : b.stall === 'input_starved' ? (
               <span class="stall stall-input_starved"><PanelLine id="buildings.short_inputs" /></span>

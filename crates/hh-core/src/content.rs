@@ -251,8 +251,8 @@ pub enum BuildingEffect {
     StoreAs { building: String, times: Fx },
     /// Each working one removes speculators from every market a day (speculators.md).
     RemoveSpeculators,
-    /// Each working one adds `amount` to every Dream's relief, before its factors (271: the
-    /// Meditation Garden, `dream::relief`).
+    /// Each one owned adds `amount` × the Gardens' effectiveness to every Dream's relief, before
+    /// its factors (271: the Meditation Garden; 587: `dream::gardens`).
     DreamRelief { amount: Fx },
     /// Each working one takes `amount` × its axis's boredom-tool factor off boredom every day, not
     /// below zero (361: the Recreation Dome's small daily cut, `boredom::building_relief`).
@@ -669,9 +669,17 @@ pub struct Message {
     pub text: String,
 }
 
-/// The messages the view reads: the run summary's line on why the run ended, and why a
-/// building's last copy can't be sold.
-pub const MESSAGES: &[&str] = &["forced_retirement", "retired", "act1_end", "last_unsellable"];
+/// The messages the view reads: the run summary's line on why the run ended, why a
+/// building's last copy can't be sold, and the Gardens' effectiveness below 100% (587).
+pub const MESSAGES: &[&str] = &[
+    "forced_retirement",
+    "retired",
+    "act1_end",
+    "last_unsellable",
+    "gardens_rising",
+    "gardens_falling",
+    "gardens_steady",
+];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Content {

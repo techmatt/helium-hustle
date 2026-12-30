@@ -38,7 +38,14 @@ pub(super) fn programmed(v: &View, id: &str) -> Fx {
     })
 }
 
-/// What a copy of building `id` adds to each Dream's relief (the Meditation Garden's).
+/// What a copy of `b` adds to each Dream's relief now: [`dream_relief`] at the Gardens'
+/// effectiveness (587).
+pub(super) fn dream_relief_now(b: &BuildingView) -> Fx {
+    dream_relief(b.id) * b.effectiveness.unwrap_or(Fx::ONE)
+}
+
+/// What a copy of building `id` adds to each Dream's relief at full effectiveness (the
+/// Meditation Garden's).
 pub(super) fn dream_relief(id: &str) -> Fx {
     content().building(id).map_or(Fx::ZERO, |b| {
         b.effects

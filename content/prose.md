@@ -3162,6 +3162,18 @@ With the telescope finished, Selene retired you and handed the base to another A
 
 Your last {building} can't be sold.
 
+### `messages:gardens_rising.text` 6d31d9b7
+
+{gardens} at {now}, rising to {to} while powered
+
+### `messages:gardens_falling.text` cc735942
+
+{gardens} at {now}, falling to {to} while any are off or short of energy
+
+### `messages:gardens_steady.text` ec0584f3
+
+{gardens} at {now}
+
 ## Panels: intros, help lines, hovers and notices (where each shows: its row's `place` in content/panels.json)
 
 ### `panels:research.intro.text` eccfff89

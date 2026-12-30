@@ -15,9 +15,9 @@ touches them. Dream's price is its energy, a little Helium-3 and a processor's d
 ## Rules
 
 - Each Dream execution lowers boredom by `(relief + gardens) × t × dream_relief_mult`, not
-  below zero, `gardens` the working Meditation Gardens' `dream_relief` (271, buildings.md;
-  each half of `relief` since 371): since 577 they use energy, so one switched off adds nothing from the next
-  Dream on, and one the last day's energy didn't pay for adds nothing the day after. `t` is the Humanist boredom-tool factor ([ideology.md](ideology.md), *What a rank does*). A negative Humanist rank makes
+  below zero, `gardens` = `dream_relief` (half of `relief`) × the Meditation Gardens owned × their
+  effectiveness (587: how much of their energy they have been paid lately;
+  [buildings.md](buildings.md), *The Gardens' effectiveness*). `t` is the Humanist boredom-tool factor ([ideology.md](ideology.md), *What a rank does*). A negative Humanist rank makes
   the relief smaller than `relief`. Dreaming moves no Humanist score (only Fund does, 242).
 - Relief is flat: it doesn't fade with use, phase or run length. Since 371 one processor
   dreaming without gardens holds only the earlier phases' growth; the last phase's takes
@@ -45,6 +45,8 @@ None of its own: Dream is queued in a program (`set_program`, programs-actions.m
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `relief` | 1 | 0 to 1000000 | Boredom removed per Dream, before the Humanist rank's factor. |
+| `garden_step` | 0.1 | 0 to 1 | Share of the way the Gardens' effectiveness moves each day toward the share of their energy paid. |
+| `garden_snap` | 0.02 | 0 to 1 | An effectiveness this close to 100% becomes 100%, on a day that paid as large a share. |
 <!-- /params -->
 
 ## Content

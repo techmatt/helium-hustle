@@ -2,5 +2,8 @@
   {"id": "forced_retirement", "text": "The boredom finally overwhelms you, and you shut down. Selene hands your base to another AI and moves you to a new facility to start over."},
   {"id": "retired", "text": "You retire. Years later, Selene boots you again on a new base."},
   {"id": "act1_end", "text": "With the telescope finished, Selene retired you and handed the base to another AI. Years later the company booted you again on a new base."},
-  {"id": "last_unsellable", "text": "Your last {building} can't be sold."}
+  {"id": "last_unsellable", "text": "Your last {building} can't be sold."},
+  {"id": "gardens_rising", "text": "{gardens} at {now}, rising to {to} while powered"},
+  {"id": "gardens_falling", "text": "{gardens} at {now}, falling to {to} while any are off or short of energy"},
+  {"id": "gardens_steady", "text": "{gardens} at {now}"}
 ]

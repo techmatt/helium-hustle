@@ -111,6 +111,7 @@ impl Rules {
         crate::modules::atlas::drain(g, free_energy);
         programs::run(self, g);
         economy::resolve(self, g, free_energy);
+        dream::settle_gardens(self, g);
         projects::day(self, g);
         cortex::day(self, g);
         projects::drain(self, g);

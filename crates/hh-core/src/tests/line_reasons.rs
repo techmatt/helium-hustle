@@ -101,14 +101,17 @@ fn a_line_short_of_its_count() {
     assert_eq!(r.view(&g).programs[0].status.as_ref().unwrap().light, Light::Green);
 }
 
-/// Passed over by an `if`: the line that sent the program on is named, by its number.
+/// Passed over by an `if`: the line that sent the program on is named, by its number, where the line
+/// is; the light says nothing of it (587, Matt: that is a program working as written).
 #[test]
 fn a_line_an_if_passed_over() {
     let r = rules();
     let mut g = all_lines_open(&r);
     let text = "idle\nif credits >= 1000:\n  buy ice\nelse:\n  idle\nidle";
     run(&r, &mut g, text, 2, short_of_credits);
-    agree(&r, &g, 2, "the if on line 2 was false", None);
+    let (light, pass, _) = said(&r, &g, 2);
+    assert!(pass.ends_with("the if on line 2 was false"), "{pass}");
+    assert_eq!(light, "1 processor · 1 of 1 runs in full");
     assert_eq!(r.view(&g).programs[0].status.as_ref().unwrap().light, Light::Green);
     // The other branch: the if ran, so its else didn't. No fault, so the light doesn't name it.
     let mut g = all_lines_open(&r);

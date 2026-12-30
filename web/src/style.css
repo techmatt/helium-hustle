@@ -513,6 +513,33 @@ ul.plain {
   /* About the size it had in the narrower left column: a taller one loses its sky. */
   max-height: 210px;
 }
+/* 587 (Matt): while the program is Compact the picture at the foot is small and whole, giving its
+   height to Recent Activity, and gives way further in a short window: gone once under 56px. */
+.col-right:has(.prog-window.is-compact) > .horizon {
+  flex: 0 1 128px;
+  margin-top: 0;
+  padding-top: 0;
+  justify-content: center;
+  container-type: size;
+}
+/* Show all makes the column scroll, so the picture keeps its place at the foot. */
+.col-right:has(.prog-window.is-compact):has(.events.show-all) > .horizon {
+  flex-shrink: 0;
+}
+.col-right:has(.prog-window.is-compact) > .horizon img {
+  width: auto;
+  max-width: 100%;
+  /* The gap over it, given up with it. */
+  height: calc(100% - 8px);
+}
+@container (max-height: 63px) {
+  .col-right:has(.prog-window.is-compact) > .horizon img {
+    display: none;
+  }
+}
+.col-right:has(.prog-window.is-compact) > .events:not(.show-all) .activity {
+  min-height: 7em;
+}
 .status {
   grid-column: 1 / -1;
   display: flex;
@@ -1382,9 +1409,8 @@ ul.plain {
   gap: 4px;
   flex-wrap: wrap;
 }
-/* Six buttons on one line, even in the narrowest column (`--left`) beside its scrollbar: a
-   second line would push a late career's column into scrolling. Even, but for 200x's
-   room for its glyph (583). */
+/* Six even buttons on one line, even in the narrowest column (`--left`) beside its scrollbar: a
+   second line would push a late career's column into scrolling. */
 .speeds button {
   flex: 1 1 0;
   min-width: 0;
@@ -1397,14 +1423,6 @@ ul.plain {
 }
 .speeds:has(> :nth-child(6)) button {
   font-size: 12px;
-}
-.speeds button:has(.speed-glyph) {
-  flex-grow: 1.6;
-  white-space: nowrap;
-}
-.speed-glyph {
-  margin-right: 3px;
-  vertical-align: -2px;
 }
 .speeds button[aria-pressed='true'],
 .speeds button[aria-pressed='true']:hover,

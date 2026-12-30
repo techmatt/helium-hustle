@@ -44,7 +44,7 @@ Titanium, but storage has room for 2"). A line of several runs leads with how ma
 passed over names the line that sent the program on ("the if on line 3 was false"; `state::Jump`).
 
 The light names one line: the first that failed or was skipped, else a locked one, else one short of its
-count, else one a false `if`, `else if` or `while` passed over. The last two don't change its color.
+count, which doesn't change its color. It never names a line passed over (587).
 After a reload only today's shortages are left to name, in the same words, by the light and the line alike;
 any other trouble reads as its general sentence.
 

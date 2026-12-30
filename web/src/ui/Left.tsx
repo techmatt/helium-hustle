@@ -11,7 +11,7 @@ import { Breakdown } from './Breakdown';
 import { Section, navShown, risingIsBad, PanelLine } from './common';
 import { RateCell, isCapped, surplusUsed } from './rates';
 import { AdversaryTracker } from './adversaries';
-import { Chip, NavIcon, SpeedGlyph } from './icons';
+import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
 import { DOT_TEXT, shortOfFuelText, tileFlags } from './padState';
 import { resHelp, tip, buttonTip } from './helpText';
@@ -132,7 +132,6 @@ export function Left({
               {...buttonTip(speedTip(v.game_speeds, sp))}
               onClick={() => playerSetSpeed(sp)}
             >
-              <SpeedGlyph speed={sp} />
               {sp === 0 ? '❚❚' : `${sp}x`}
             </button>
           ))}

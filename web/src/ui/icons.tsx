@@ -105,16 +105,6 @@ export function ResearchChip({ id, category, title, size = 22 }: { id: string; c
   return <ChipSvg id={id} fill={CATEGORY_COLORS[category] ?? '#999999'} glyph={glyph} title={title} size={size} />;
 }
 
-/** The research whose glyph a game speed's button wears beside its number (583). */
-const SPEED_RESEARCH: Record<number, string> = { 200: 'priority_scheduling' };
-
-/** A game speed's glyph, in the text's color; nothing for a speed without one. */
-export function SpeedGlyph({ speed }: { speed: number }) {
-  const glyph = RESEARCH_GLYPHS[SPEED_RESEARCH[speed]];
-  if (!glyph) return null;
-  return <svg class="speed-glyph" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: glyph }} />;
-}
-
 /** A filled diamond in the text's color, sized to the text: drawn, not the ◆ glyph, which
  * IBM Plex lacks (the browser's first search of the system fonts for it cost the Projects
  * panel's first open ~0.9 s). */

@@ -57,6 +57,16 @@
         "why": "a definition, not a tunable: ATLAS's strength shown as a percent (477)"
       },
       {
+        "file": "crates/hh-core/src/view/stock.rs",
+        "literal": "100",
+        "why": "a definition, not a tunable: the Gardens' effectiveness shown as a percent (587)"
+      },
+      {
+        "file": "crates/hh-core/src/view/stock.rs",
+        "literal": "99",
+        "why": "a rounding, not a tunable: an effectiveness below 100% never reads as 100% (587)"
+      },
+      {
         "file": "crates/hh-core/src/view/projects.rs",
         "literal": "100",
         "why": "a definition, not a tunable: Earth's Armada's fleet share shown as a percent (258)"

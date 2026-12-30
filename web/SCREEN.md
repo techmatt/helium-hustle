@@ -8,7 +8,7 @@ Three columns, a status bar:
 
 - **Left** (`Left.tsx`): the title, the nav grid (`content/nav.json`, by `navSlots.ts`; a dot marks a tile new this run or
   its panel holding something new; Launch Pads' green while a pad is ready, red while one
-  has No cargo, yellow while one is full but short of propellant), the speed buttons (200x's with Priority Scheduling's glyph), Resources (amount / cap and the rate a day; "+9 CAP"
+  has No cargo, yellow while one is full but short of propellant), the speed buttons, Resources (amount / cap and the rate a day; "+9 CAP"
   muted, "−7 SHORT" red; a click opens the last day's sources and sinks), the ideology
   ranks once Ideologies is unlocked, then the Adversaries tracker (`adversaries.tsx`).
 - **Middle:** a starry sky, then the active panel. Buildings (`Buildings.tsx`): the Land bar,
@@ -34,7 +34,7 @@ Three columns, a status bar:
   each line shows its outcome over them (`advance_run`'s `lines`). Below the program:
   Events (each one-off and project completion this run, `events.ts` `eventLines`, a click
   reopening its popup) and Recent Activity, each fold with an unread count (docs/rulings/story-popups.md, *Right panel*); at the foot the quest picture (else
-  the horizon), Recent Activity filling the height above it (Show all).
+  the horizon; small while the program is Compact), Recent Activity filling the height above it (Show all).
 - **Bottom:** the calendar line ("Timeline 4 · 2124 · Run 2 · Uptime: 9 years, 113 days", the full
   date and the uptime in days in its hover; before the reveal "Year 2 · Run 1 · Uptime: …"; years until arrival only in Space and the Timeline view, 258), Boredom and Energy with their rates
   (in Act 1 boredom is a plain number with its daily rate; from Act 2 a bar against its cap,

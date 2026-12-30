@@ -35,7 +35,7 @@ later prune folds it here.
 Guards that cover them: hh-core's tests, `npm run unit`, e2e, contrast.mjs, 398's `storage_check.mjs`, qa's checks (its header
 lists them; `HH_NEW` adds *battle* and *rows*) and the hunts' `hunt.mjs` scripts ([web/QA-HUNTS.md](../web/QA-HUNTS.md)).
 
-New fixed rows go in a table here (the next is 552): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 553): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -73,6 +73,7 @@ New fixed rows go in a table here (the next is 552): `| # | Finding | Fix | Guar
 | 549 | "Goal:" and "Reward:" (578) asked for a weight of Plex Sans the game doesn't ship, so the browser smeared one | 600, the boldest shipped | qa's *font not bundled* |
 | 550 | A line passed over read "the  on line 6 passed over it" once the `if` above it was changed to another instruction (581) | The reason goes with the line that gave it | `random_programs_say_one_whole_reason` |
 | 551 | qa's last autopilot, started under an open quest popup, was refused, and the pass "never reached the ending" | qa reads the popup first | qa's *ending* |
+| 552 | Meditation Gardens switched on, dreamed with and switched off by three programs in one day gave full relief for no energy (584) | They help by the energy they were paid (587, revision 257) | `on_dream_off_loses_a_tenth_of_the_effect_a_day` |
 
 Also fixed, rows 536-539 (552), wording and rare cases: an endless wave "until your fleet was gone" with ships left;
 Aerospace's description naming ship tech; "0 ship points" for a retirement's last 1 or 2 credits, and "1 credits";

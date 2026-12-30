@@ -51,9 +51,18 @@ rules themselves in [rules/boredom.md](../rules/boredom.md) and [rules/dream.md]
   with a reasonable number of Gardens. **A Garden costs 400 credits and 60 regolith, ×1.5 a copy, and uses 2
   energy a day (Matt, Dec 29; 577; was 200 and 30, ×1.3, no upkeep).** Why: it was too cheap for a lasting
   boost to every Dream, nothing slowed the early copies, and ×1.5 is the usual growth. The upkeep has no
-  special case: it switches off like any building with one, energy discounts reach it, only working ones
-  add relief, and running Gardens only on days a program Dreams is fine. The Recreation Dome keeps no upkeep. Efficient Dreaming (behind Daydreaming) cuts Dream's energy;
+  special case: it switches off like any building with one, and energy discounts reach it. The Recreation Dome keeps no upkeep. Efficient Dreaming (behind Daydreaming) cuts Dream's energy;
   Humanist rank 10 halves its Helium-3.
+- **Gardens help in proportion to the energy they were paid (Matt, Dec 30; 587; replaces 577's "only working
+  ones add relief").** All Gardens share one effectiveness, 100% as a run starts. Once a day, when upkeep is settled, it
+  moves 10% of the way toward the share of their energy that was paid (the exact fraction, out of what all owned
+  would need), never what was on when a program ran. A Dream gains the amount × Gardens owned × it. One share for
+  all, so building one shows no warm-up; it snaps to 100% once close, so it never sits at 99%; no special case for programs,
+  shortages or switching off by hand. Shown only below 100%, with which way it moves: the Garden's card, its
+  per-Garden Dream line and Dream's relief breakdown. Why: all on, Dream, all off in three programs paid no
+  energy for full relief; over time a Garden gives what it was paid for; dreaming in bursts with Gardens off
+  in between gains nothing much; short power cuts hurt less; and "powered yesterday" was simpler but
+  let a player pay every other day.
 - **The Abstract Theorems (Matt, 361), open to every ideology,** no rank touching them (515).
   - Research tiers Class D, C, B, A and S only (Matt, #13560: S*, S** and S*** and their costs are an
     Act 3+ question), bought again each run like all research (at half price from a later run of the

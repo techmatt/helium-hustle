@@ -16,7 +16,7 @@ use crate::modules::*;
 use crate::rules::Rules;
 use crate::said::{say, text, whole, within, Said};
 use crate::state::{
-    same_lines, Clause, Condition as When, Declared, Entry, GameState, How, Idle, LineOutcome, LineResult, Op, Program,
+    same_lines, Clause, Condition as When, Declared, Entry, GameState, Idle, LineOutcome, LineResult, Op, Program,
     ProgramAt, Reading, Repeat, ResultKind, VarLife, VarType, VarValue, Verb,
 };
 
@@ -281,7 +281,8 @@ fn status(
         let today = g.run.today.lines.get(&(i as u32));
         // The line in most trouble, the first of its kind: one that doesn't read, else one with a run
         // that failed or was skipped, else one this run hasn't unlocked (skipped: programs.md, *Locked
-        // lines*), else (581) one that fell short of its count, else one a false `if` or `while` jumped.
+        // lines*), else (581) one that fell short of its count. A line an `if`, a `while`, a `continue`
+        // or a `break` passed over is a program working as written: never named (587, Matt).
         let lists = programs::lists::Lists::of(&p.entries);
         let unread = p.entries.iter().enumerate().zip(programs::blocks(&p.entries)).find_map(|((l, e), block)| {
             let Op::Unparsed { text: line } = &e.op else { return None };
@@ -296,10 +297,7 @@ fn status(
                 found = Some((Trouble::Locked, line_reason::locked(why)));
             }
             match today.and_then(|t| t.get(&(l as u32))).copied() {
-                Some(LineOutcome::Jumped) if !matches!(e.op, Op::Else {}) && !e.op.is_free_control() => {
-                    let jump = p.results.jump(l).filter(|j| j.how == How::False);
-                    found = found.or_else(|| jump.map(|j| (Trouble::Jumped, line_reason::jumped(p, j))));
-                }
+                Some(LineOutcome::Jumped) | None => {}
                 Some(outcome) => {
                     let k = format!("program:{i}:{l}");
                     let short = g.run.today.shorts.get(&k).map(|s| short_view(r, g, &k, s));
@@ -307,7 +305,6 @@ fn status(
                         results.get(l).and_then(Option::as_ref).zip(p.results.get(l)).map(|(v, x)| (v, x.troubled));
                     found = line_reason::trouble(g, e, outcome, res, short.as_ref(), unready(g, i, e)).or(found);
                 }
-                None => {}
             }
             if let Some((how, why)) = found {
                 if worst.as_ref().is_none_or(|(w, _)| how < *w) {

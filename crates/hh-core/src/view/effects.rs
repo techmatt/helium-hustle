@@ -957,17 +957,22 @@ pub fn talent(e: &TalentEffect) -> Vec<EffectGroup> {
 /// A building's lines beside its production and stores (`BuildingView::lines`): what one
 /// working copy does to a command or a system, at its current value with the player's bonuses
 /// in (the math on hover), and what owning one opens.
-pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
+pub fn building(r: &Rules, g: &GameState, next: Option<&GameState>, b: &Building) -> Vec<EffectGroup> {
     let mut out = Vec::new();
     for e in &b.effects {
         match e {
             BuildingEffect::DreamRelief { amount } => {
                 // Dream's relief is `(relief + gardens)` × the Humanist rank × `dream_relief_mult`
-                // (`dream::relief`): one copy's part is its amount times those factors.
+                // (`dream::relief`): one copy's part is its amount times those factors, and the
+                // Gardens' effectiveness while it is below 100% (587).
                 let m = crate::modules::ideology::tool_factor(r, g, crate::content::HUMANIST);
                 let mut factors = Vec::from_iter(super::stock::tool_factor(r, g, crate::content::HUMANIST));
                 factors.extend(super::stock::key_factors(r, g, &["dream_relief_mult"]));
-                let value = *amount * m * crate::modifiers::modifier(r, g, "dream_relief_mult");
+                let e = crate::modules::dream::effectiveness(g);
+                if let Some(label) = super::stock::card_note(g, next, b) {
+                    factors.push(super::Factor { label, value: e, add: false });
+                }
+                let value = *amount * m * crate::modifiers::modifier(r, g, "dream_relief_mult") * e;
                 let mut item = EffectItem::new(Some("boredom"), Form::Add, -value, res_name("boredom"), true);
                 item.digits = digits(value).min(2);
                 item.math = Some(LineMath { base: -*amount, factors, value: -value });
@@ -1034,6 +1039,6 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
 }
 
 /// A building's name as "per …" reads it: its last word, lowercase ("garden", "engine").
-fn short_name(b: &Building) -> String {
+pub(super) fn short_name(b: &Building) -> String {
     b.name.rsplit(' ').next().unwrap_or(&b.name).to_lowercase()
 }

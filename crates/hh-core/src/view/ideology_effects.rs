@@ -60,7 +60,7 @@ fn row(axis: Option<Text>, kind: Text, subject: Option<String>, value: Fx, rank:
 /// The effects in force now, in axis order, then the ones of no axis. Only what the
 /// player has seen is named: an output not yet shown and a tool never unlocked in the career
 /// (522) are left out (ui.md, nothing upcoming telegraphed), as are Insight before the Cortex and Earth Tech before Act 2.
-pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
+pub(super) fn effects(r: &Rules, g: &GameState, next: Option<&GameState>) -> Vec<IdeologyEffect> {
     let c = content();
     let p = &r.p.ideology;
     let mut v = Vec::new();
@@ -118,7 +118,7 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
                 continue;
             }
             let (kind, math) = if scales == economy::BOREDOM {
-                ("relief", super::commands::relief_math(r, g, cmd))
+                ("relief", super::commands::relief_math(r, g, next, cmd))
             } else {
                 ("science", super::commands::science_math(r, g, cmd, &programs::flows(r, g, cmd).1))
             };

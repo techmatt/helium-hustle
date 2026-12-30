@@ -193,11 +193,11 @@ fn check(r: &Rules, g: &GameState, what: &dyn Fn() -> String, bad: &mut Vec<Stri
                 }
             }
         }
-        // The light names a line by its own words (a jump aside: a line that ran before an edit sent the
-        // pointer round again says what it did).
-        if let Some((_, why)) = light
-            .rsplit_once(": ")
-            .filter(|_| !light.contains("doesn't read") && !light.contains("looping") && !light.contains(" was false"))
+        // The light names a line by its own words, and never one an `if`, a `while`, a `continue` or a
+        // `break` passed over (587).
+        expect(!light.contains(" was false") && !light.contains("passed over it"), format!("the light {light:?}"));
+        if let Some((_, why)) =
+            light.rsplit_once(": ").filter(|_| !light.contains("doesn't read") && !light.contains("looping"))
         {
             let said = p.says.iter().flatten().any(|s| words(&s.pass).contains(why));
             expect(said, format!("the light {light:?} says what no line does: {}", what()));

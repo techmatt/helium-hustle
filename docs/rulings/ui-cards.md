@@ -15,7 +15,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   description the lines make redundant goes. Prose stays only for what lines can't say: conditions and story (the cards still carrying
   it are listed in 289's report). A building's per-copy item is its current value, bonuses
   in, with the math on hover; the target's own card shows its total with every upgrade in,
-  each source on hover (Dream's relief counts the working Gardens).
+  each source on hover (Dream's: the Gardens too).
 - **No duplicate effect sentences (Matt, Dec 20; 421).** Wording:
   [text-rules.md](../text-rules.md), rules 12 (descriptions only: Matt, Dec 26; 504) and 13. *Default (421):* where part of a sentence is
   unprinted, that part stays, unless every such card could say it (the Axiom upgrades' "lasts until the timeline ends" went: Matt, Dec 26; 510).

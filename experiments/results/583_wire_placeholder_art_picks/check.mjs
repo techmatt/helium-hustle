@@ -1,5 +1,5 @@
 // 583's browser check, against a `vite preview` (HH_URL): the picked project pictures (cards,
-// completion popups, the retirement page), the 200x glyph (research card, speed button) and the
+// completion popups, the retirement page), the 200x glyph (research card) and the
 // ship silhouettes in an arrival battle's strip, in both themes. Shots go to
 // out/583_wire_placeholder_art_picks/shots. Run from the repo root:
 //   HH_URL=http://localhost:55765/ node experiments/results/583_wire_placeholder_art_picks/check.mjs
@@ -93,8 +93,8 @@ async function panels({ evaluate, d, both, size }) {
     await size(w, h);
     const r = await evaluate(`[...document.querySelectorAll('#speeds button')].map((e) => {
       const range = document.createRange(); range.selectNodeContents(e); const c = range.getBoundingClientRect(); const x = e.getBoundingClientRect();
-      return { sp: e.dataset.speed, top: Math.round(x.top), w: Math.round(x.width), left: Math.round((c.left - x.left) * 10) / 10, right: Math.round((x.right - c.right) * 10) / 10, glyph: !!e.querySelector('.speed-glyph path') }; })`);
-    check(`the speed row at ${w}`, r.length === 6 && new Set(r.map((x) => x.top)).size === 1 && r.every((x) => x.left >= 1 && x.right >= 1 && x.glyph === (x.sp === '200')), r.map((x) => `${x.sp}: ${x.w} (${x.left}, ${x.right})`));
+      return { sp: e.dataset.speed, top: Math.round(x.top), w: Math.round(x.width), left: Math.round((c.left - x.left) * 10) / 10, right: Math.round((x.right - c.right) * 10) / 10, glyph: !!e.querySelector('svg') }; })`);
+    check(`the speed row at ${w}`, r.length === 6 && new Set(r.map((x) => x.top)).size === 1 && r.every((x) => x.left >= 1 && x.right >= 1 && !x.glyph) && Math.max(...r.map((x) => x.w)) - Math.min(...r.map((x) => x.w)) <= 1, r.map((x) => `${x.sp}: ${x.w} (${x.left}, ${x.right})`));
     if (w === 1280) {
       await both('speeds-1280', '.speed', 3);
       await both('left-1280', '.col-left');

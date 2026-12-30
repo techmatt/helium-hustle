@@ -77,7 +77,7 @@ pub(super) fn known(g: &GameState, cmd: &crate::content::Command) -> bool {
 }
 
 /// Every command, in content order.
-pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView> {
+pub(super) fn commands(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> Vec<CommandView> {
     content()
         .commands
         .iter()
@@ -115,7 +115,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 science_math: science,
                 flow_math,
                 promote_math: super::Shown::new(skip, "promote_math", || promote_math(r, g, cmd)),
-                boredom_math: super::Shown::new(skip, "boredom_math", || relief_math(r, g, cmd)),
+                boredom_math: super::Shown::new(skip, "boredom_math", || relief_math(r, g, next, cmd)),
                 ideology: cmd.ideology.as_deref(),
                 tool_scales: program_rules::tool_scales(cmd).map(|x| x.1),
             }
@@ -288,10 +288,15 @@ fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Opti
 
 /// A boredom tool's relief as its math (289; negative: boredom removed). Dream's
 /// (`dream::relief`): the base relief, each building adding to every Dream (the Meditation
-/// Gardens, those working), the Humanist rank and `dream_relief_mult`'s sources, = the
-/// total. Theorize's (499; `programs::flat_boredom`): its row's and its `boredom` factor's
+/// Gardens owned, at their effectiveness: 587, its direction read from the day ahead, `next`),
+/// the Humanist rank and `dream_relief_mult`'s sources, = the total. Theorize's (499; `programs::flat_boredom`): its row's and its `boredom` factor's
 /// sources, no rank (522). None for a command that relieves none, or whose relief nothing scales.
-pub(super) fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
+pub(super) fn relief_math(
+    r: &Rules,
+    g: &GameState,
+    next: Option<&GameState>,
+    cmd: &crate::content::Command,
+) -> Option<super::LineMath> {
     use super::Factor;
     if !matches!(cmd.effect, Some(CommandEffect::Dream)) {
         let value = program_rules::flat_boredom(r, g, cmd);
@@ -301,14 +306,12 @@ pub(super) fn relief_math(r: &Rules, g: &GameState, cmd: &crate::content::Comman
     }
     let mut factors = Vec::new();
     for b in &content().buildings {
-        for e in &b.effects {
-            if let crate::content::BuildingEffect::DreamRelief { amount } = e {
-                let n = g.working(&b.id);
-                if n > 0 {
-                    let label = if n == 1 { format!("1 {}", b.name) } else { format!("{n} {}s", b.name) };
-                    factors.push(Factor { label, value: -amount.mul_int(i64::from(n)), add: true });
-                }
-            }
+        let n = g.owned(&b.id);
+        if let Some(amount) = dream::garden_amount(b).filter(|_| n > 0) {
+            let count = if n == 1 { format!("1 {}", b.name) } else { format!("{n} {}s", b.name) };
+            let value = -(amount.mul_int(i64::from(n)) * dream::effectiveness(g));
+            let label = super::stock::gardens_note(g, next, &count).unwrap_or(count);
+            factors.push(Factor { label, value, add: true });
         }
     }
     factors.extend(super::stock::tool_factor(r, g, crate::content::HUMANIST));

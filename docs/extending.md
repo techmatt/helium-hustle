@@ -22,6 +22,9 @@ them), `content/events.rs` (`Condition`), `content/check.rs` (`condition_ok`), `
 pursues it: the compiler can't name this one), and the tables in `docs/rules/events.md` and
 `events-conditions.md`.
 
+**A new view field no sim player reads** is a `Shown` (`view.rs`), so it also needs its line in `skip_shown`
+(`tests/view.rs`), and its place in `web/src/engine.ts`.
+
 **A new content file** is a top-level array, one row per line (`parse`; `python
 scripts/format_content.py` lays a file out so, `--check` lists files that aren't; no header row, so a
 file-wide label such as "placeholder" goes on each row). It touches `content.rs` (`FILES`, the `Content` field, `Content::load`,

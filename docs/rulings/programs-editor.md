@@ -110,6 +110,9 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   Compact on scrolls to the running line (the top if none is); after that it stays put and never follows the
   line. Rows work as in Full, a drag scrolling the list at its edges, and scrolling past the list's end
   carries on to the panel. The Programs view has none of it. *Default (578):* a page load counts as a tab switch.
+  **The picture gives way (Matt, Dec 30; 587):** while Compact is on, the picture at the panel's foot shrinks, whole and in
+  proportion, and goes where there is no sensible room, so Recent Activity gets clearly more than its two-line
+  minimum and nothing at the foot runs off the window. Full keeps the picture as it is.
 - **The program panel and Commands (Matt, Dec 12; 348).** The right column's panel: −/+ sit
   next to "⚙ N assigned (M free)" as part of it; Reset, Compact (578) and Editor stay on the right as the
   program's own actions. No Add row there: existing `if`/`while` lines stay editable in it

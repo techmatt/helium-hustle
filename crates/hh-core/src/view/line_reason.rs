@@ -458,6 +458,4 @@ pub(super) enum Trouble {
     Real,
     Locked,
     FellShort,
-    /// Jumped by a false `if`, `else if` or `while`.
-    Jumped,
 }

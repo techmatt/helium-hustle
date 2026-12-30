@@ -32,6 +32,9 @@ FIELDS = {
     'messages:retired': "run summary: why the run ended",
     'messages:act1_end': "run summary: why the run ended",
     'messages:last_unsellable': "Buildings, the Sell button's hover",
+    'messages:gardens_rising': "the Meditation Garden's card and Dream's relief hover, below 100%",
+    'messages:gardens_falling': "the Meditation Garden's card and Dream's relief hover, below 100%",
+    'messages:gardens_steady': "the Meditation Garden's card and Dream's relief hover, below 100%",
 }
 # A panels.json group whose id already names its screen in other words than its rows' `place` does.
 ALIAS = {

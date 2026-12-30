@@ -2,7 +2,8 @@
 // wherever it shows. An example each of a line that is locked, short of a resource, short of its count,
 // passed over by an `if`, and failed; for each, the text of the tab light's hover, the right column's row
 // and its handle, Blocks' row and its handle, Text's dot and Text's note, each of which must hold the
-// engine's reason word for word. A row's hover that is a card is read by hovering it.
+// engine's reason word for word. A row's hover that is a card is read by hovering it. (587: the light
+// never names a line an `if` passed over, so that example's reason is read off the row.)
 // Run from web/: HH_URL=http://localhost:<port>/ node ../experiments/results/581_one_reason_for_a_skipped_line/check.mjs
 // Output: out/581_one_reason_for_a_skipped_line/check/. About a minute; CASES=locked+short runs those alone,
 // beside another with its own PORT_BASE.
@@ -68,7 +69,7 @@ const places = async (l) => {
 
 let name = '';
 /** Plays `text` a day at a time until line `l` says `why`, then reads every place. */
-const example = async ({ id, scenario, text, line, why, note = true, before }) => {
+const example = async ({ id, scenario, text, line, why, note = true, quiet = false, before }) => {
   name = id;
   await page.startScenario(scenario);
   await page.ownKept();
@@ -85,8 +86,10 @@ const example = async ({ id, scenario, text, line, why, note = true, before }) =
   say(`\n${id}: ${JSON.stringify(text)}, line ${line + 1}`);
   for (const [k, v] of Object.entries(seen)) say(`     ${k}: ${v}`);
   // The reason as the light words it, which every other place must hold.
-  const reason = seen.light?.match(/ · [^·]*?: (.+)$/)?.[1] ?? '';
-  check(reason !== '', `${id}: the light names the line and why: "${reason}"`);
+  const lit = seen.light?.match(/ · [^·]*?: (.+)$/)?.[1] ?? '';
+  const reason = quiet ? (seen['right row']?.match(/this pass: ([^.]+)/)?.[1] ?? '') : lit;
+  if (quiet) check(lit === '' && /runs in full$/.test(seen.light ?? ''), `${id}: the light names no line: "${seen.light}"`);
+  else check(reason !== '', `${id}: the light names the line and why: "${reason}"`);
   for (const [k, v] of Object.entries(seen)) {
     if (k === 'light' || k === 'Blocks slot' || (!note && k === 'Text note')) continue;
     // A locked building's card says its lock on its own line, "Locked: requires X" (Matt, 401).
@@ -100,7 +103,7 @@ const EXAMPLES = [
   { id: 'locked', scenario: 'golden_start', text: 'idle\ndream', line: 1, why: '/line.locked/' },
   { id: 'short', scenario: 'golden_start', text: 'build solar panel\nidle', line: 0, why: '/resources.needed|over_storage/' },
   { id: 'count', scenario: 'pad_loading', text: 'set pads titanium 9\nidle', line: 0, why: '/pads_short|pads_one/', note: false },
-  { id: 'if', scenario: 'golden_start', text: 'if credits >= 900000:\n  buy ice\nidle', line: 1, why: '/jump_false/', note: false },
+  { id: 'if', scenario: 'golden_start', text: 'if credits >= 900000:\n  buy ice\nidle', line: 1, why: '/jump_false/', note: false, quiet: true },
   { id: 'failed', scenario: 'pad_loading', text: 'load "gone" into B\nidle', line: 0, why: '/line.load_no_program/' },
   // Besides the five: a locked row whose hover is its building's card, and a line that doesn't read.
   { id: 'locked_card', scenario: 'golden_start', text: 'build excavator\nidle', line: 0, why: '/line.locked/' },

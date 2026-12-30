@@ -475,8 +475,10 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         Some(next) => stock::resources(r, g, next, same_run),
         None => stock::resources_played(r, g),
     };
-    let buildings = stock::buildings(r, g, skip);
-    let commands = commands::commands(r, g, skip);
+    // The day ahead in this run: which way the Gardens' effectiveness is moving (587).
+    let ahead = next.as_ref().filter(|_| same_run);
+    let buildings = stock::buildings(r, g, ahead, skip);
+    let commands = commands::commands(r, g, ahead, skip);
     let markets = trade::markets(r, g, skip);
     let quest = quests::quest(r, g);
     let side_quests = quests::side_quests(r, g);
@@ -560,7 +562,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         overclocks: overclock_views(r, g),
         modifiers: Shown::new(skip, "modifiers", || MODIFIER_KEYS.iter().map(|&k| (k, modifier(r, g, k))).collect()),
         active_modifiers: Shown::new(skip, "active_modifiers", || effects::active_modifiers(r, g)),
-        ideology_effects: Shown::new(skip, "ideology_effects", || ideology_effects::effects(r, g)),
+        ideology_effects: Shown::new(skip, "ideology_effects", || ideology_effects::effects(r, g, ahead)),
         ideology_funding: Shown::new(skip, "ideology_funding", || ideology_effects::funding(r, g)),
         career: stats::career(r, g),
         timeline_runs: Shown::new(skip, "timeline_runs", || stats::timeline_runs(g)),

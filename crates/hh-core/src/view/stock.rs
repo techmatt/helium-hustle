@@ -91,6 +91,12 @@ pub struct BuildingView {
     pub active: u32,
     /// Active copies whose upkeep the last pass paid: the ones giving effects.
     pub working: u32,
+    /// (587) The Meditation Garden's: the effectiveness all its copies share, 0 to 1
+    /// (`dream::effectiveness`); none for the rest.
+    pub effectiveness: Option<Fx>,
+    /// (587) Below 100%, that in words, with which way it is moving ("Gardens at 62%, rising to
+    /// 100% while powered"); none at 100%.
+    pub effectiveness_note: Shown<Option<String>>,
     pub bonus: u32,
     pub max_count: Option<u32>,
     /// Price of the next one (`Fx::MAX` past the number range).
@@ -470,8 +476,36 @@ pub(super) fn land_math(r: &Rules, g: &GameState) -> LineMath {
     LineMath { base: r.p.economy.land_base_cost, factors, value: economy::land_price(r, g) }
 }
 
-/// Every building, in content order.
-pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingView> {
+/// The Gardens' effectiveness below 100% in words (587, Matt), `gardens` naming them ("4 Meditation
+/// Gardens"): the percentage and which way the day ahead (`next`) moves it. None at 100%.
+/// Below 100% it never reads as 100%.
+pub(super) fn gardens_note(g: &GameState, next: Option<&GameState>, gardens: &str) -> Option<String> {
+    let percent = |x: Fx| if x == Fx::ONE { 100 } else { x.mul_int(100).round_whole().floor_int().min(99) };
+    let e = dream::effectiveness(g);
+    if e == Fx::ONE {
+        return None;
+    }
+    let now = percent(e);
+    // A run's last day has no day ahead: the Gardens on now, at the fraction the last day paid.
+    let to = next.and_then(dream::paid_share).or_else(|| dream::paid_share(g)).map_or(now, percent);
+    let id = match to.cmp(&now) {
+        std::cmp::Ordering::Greater => "gardens_rising",
+        std::cmp::Ordering::Less => "gardens_falling",
+        std::cmp::Ordering::Equal => "gardens_steady",
+    };
+    let text = content().message(id).replace("{gardens}", gardens);
+    Some(text.replace("{now}", &format!("{now}%")).replace("{to}", &format!("{to}%")))
+}
+
+/// [`gardens_note`] for the card of `b` ("Gardens at 62%, ..."); none for a building that adds
+/// nothing to a Dream.
+pub(super) fn card_note(g: &GameState, next: Option<&GameState>, b: &Building) -> Option<String> {
+    dream::garden_amount(b)?;
+    gardens_note(g, next, &format!("{}s", capitalize(&super::effects::short_name(b))))
+}
+
+/// Every building, in content order; `next`: the day ahead, in this run.
+pub(super) fn buildings(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> Vec<BuildingView> {
     content()
         .buildings
         .iter()
@@ -502,7 +536,7 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
             BuildingView {
                 cost_math: Shown::new(skip, "cost_math", || cost_math(r, g, b, &cost)),
                 lines: Shown::new(skip, "lines", || lines(r, g, b)),
-                effects: Shown::new(skip, "effects", || super::effects::building(r, g, b)),
+                effects: Shown::new(skip, "effects", || super::effects::building(r, g, next, b)),
                 id: &b.id,
                 name: &b.name,
                 description: &b.description,
@@ -511,6 +545,8 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 owned: h.owned,
                 active: h.active,
                 working: g.working(&b.id),
+                effectiveness: dream::garden_amount(b).map(|_| dream::effectiveness(g)),
+                effectiveness_note: Shown::new(skip, "effectiveness_note", || card_note(g, next, b)),
                 bonus: h.bonus,
                 max_count: b.max_count,
                 cost,

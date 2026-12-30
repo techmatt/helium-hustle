@@ -96,7 +96,16 @@ Numbers: [costs.md](costs.md). **Regolith Electrolysis** makes titanium and prop
 from regolith. **Cryo Data Center** gives 3 processors for ice and energy.
 **Fusion Plant** makes energy from Helium-3; the energy in its price is the ignition.
 **Mass Driver**: a segment of one launcher, no upkeep ([shipments.md](shipments.md), *The Mass
-Driver*). **Meditation Garden** (its row's pick, the Meditation Garden part): each working one adds `dream_relief` to every Dream's relief
-([dream.md](dream.md)); its upkeep is energy, so one switched off or short of energy adds nothing.
+Driver*). **Meditation Garden** (its row's pick, the Meditation Garden part): each one owned adds `dream_relief` ×
+the Gardens' effectiveness (below) to every Dream's relief ([dream.md](dream.md)); its upkeep is energy.
 **Fuel Cell Array** (Electrochemistry's pick, its Fuel Cell Array part) makes energy from propellant;
 Rich Fuel Mix research makes both ×1.5 ([research.md](research.md)).
+
+**The Gardens' effectiveness** (Matt, Dec 30; 587; `dream::settle_gardens`). All Meditation Gardens share
+one effectiveness, 0% to 100%, 100% as every run starts. Once a day, right after buildings have paid their
+upkeep, it moves `garden_step` of the way toward the share of their energy that was paid: the Gardens on ×
+the fraction of their upkeep the day paid, over the Gardens owned (3 of the 6 energy three need is 50%).
+On a day whose share is within `garden_snap` of 100%, it becomes 100% once that close too. It doesn't move while none
+is owned, and buying or selling one leaves it as it is. A Dream reads the percentage as it runs, so the one
+settled the day before, and counts every Garden owned, on or off. Below 100% the Garden's card, its line of what one adds to a
+Dream and Dream's relief hover show the percentage and which way the day ahead moves it; at 100% none does.
