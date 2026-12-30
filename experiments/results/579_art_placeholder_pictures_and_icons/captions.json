@@ -1,0 +1,53 @@
+{
+ "title": "The last placeholder pictures and icons",
+ "intro": "Replacements for the art still borrowed or recolored from something else. The first option in each row is what the game shows today. Card pictures are shown large, then at the card's 96 px on the dark and light themes. Nothing is wired into the game yet.",
+ "rows": [
+  {
+   "id": "drydock",
+   "label": "Orbital Drydock (project card)",
+   "note": "\"You build a drydock in orbit for Earth's shipwrights.\"",
+   "options": {
+    "current": "today: a copy of the Tender",
+    "cage": "a box-shaped scaffold, robot arms welding a hull (no Earth)",
+    "earth": "a U-shaped yard with cranes, Earth behind",
+    "rings": "a tunnel of open hoops round a hull (no Earth)",
+    "slips": "a tower with a hull in each of two bays, a small Earth"
+   }
+  },
+  {
+   "id": "institute",
+   "label": "Science Institute Grant (project card)",
+   "note": "\"You fund a new institute on Earth.\"",
+   "options": {
+    "current": "today: the Fringe Institute, recolored",
+    "campus": "a modern glass campus with a pool",
+    "hilltop": "an observatory on a green hill",
+    "hall": "a brick university hall with a bell tower",
+    "tower": "a glass research tower with planted terraces"
+   }
+  },
+  {
+   "id": "speed_200",
+   "label": "Priority Scheduling (research chip)",
+   "note": "\"You can run the game at 200x speed.\" Each image shows it beside Accelerated Scheduling's chip (50x): large, at 44 px, and at the research card's 22 px on the dark and light themes.",
+   "options": {
+    "current": "today: the 50x arrows and a bar",
+    "rows": "the 50x arrows, two rows of them",
+    "growing": "three arrows, each bigger than the last",
+    "streak": "one big arrow trailing speed lines",
+    "disc": "the 50x arrows cut out of a solid disc"
+   }
+  },
+  {
+   "id": "ship_icons",
+   "label": "Ship class icons (the battle's fleet strip)",
+   "note": "Each option is the whole set. Left column light ships (Tender, Hornet, Cutter), right column heavy (Dreadnought, Ranger, Carrier), large; then at the strip's 22 px beside the track marks on the dark and light themes. The icon's black tile is the same on both themes. Only the colors change.",
+   "options": {
+    "current": "today: colors that don't follow the tracks",
+    "deep": "light ships bright, heavy ships a deep shade",
+    "pale": "light ships a pale tint, heavy ships the full color",
+    "outline": "light ships dim with a bright outline, heavy ships solid"
+   }
+  }
+ ]
+}
