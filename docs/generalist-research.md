@@ -16,6 +16,9 @@ off its content row at each look, never a list of names:
 - blueprints of a building that raises boredom's cap: the first four copies' added days, less their
   price; the engines': the most part of what the speculators take;
 - Dream, Promote, a better credit command: what its steps earn past the usual command's;
+  Trade Promotion seldom passes, and bought every run it left the fleets of timelines 2 and 3 weaker: its science comes out of
+  Earth Tech. The estimate errs both ways, but one with its costs and days put right bought it most runs and played no better
+  ([574](../experiments/results/574_sim_players_promote_again/README.md));
 - Thought Experiments: the science Theorize makes, and the Theorems behind it that pay.
 
 The days left are the boredom left over the mean of its growth now and at the run's end, less the

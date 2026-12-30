@@ -85,7 +85,7 @@ paired by `python scripts/farm_pair.py --mean 2-4 --keys strength BASE=F ARM=F .
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
 timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator-measuring.md](simulator-measuring.md)),
-`runs_land` and `atlas`; an arm off is `--set module.key=value`, or a config copy (`--config F`). A
+`runs_land` and `atlas` (`credits_earned` is gross: take off `ship_funding.command_spend`, what commands cost, 574); an arm off is `--set module.key=value`, or a config copy (`--config F`). A
 generalist career of 8 timelines takes ~1 min on one thread (48 `--player strong` careers
 through `farm-seeds`, one browser worker beside the main box: 7-9 min, 371; the main box
 alone, 6 slots: 9-10 min, 378; 385: 6.5 min with the laptop, 11 alone on a loaded box. A

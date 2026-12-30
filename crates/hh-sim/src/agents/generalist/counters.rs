@@ -48,32 +48,29 @@ impl Generalist {
         out
     }
 
-    /// What one more Arbitrage Engine than the `owned` wins back a day, in credits (310;
-    /// strategy): the run's launch credits a day, shared evenly over the goods shipped, times
-    /// how much more of its demand each good would keep, on average over the next
-    /// `engine_days` with no new wave. (484: weighed against the waves to come it bought more
-    /// engines and held a weaker fleet.)
-    pub(super) fn engine_gain(&self, v: &View, r: &Rules, owned: u32) -> Fx {
-        use hh_core::modules::speculators;
-        // The mean share of demand kept as `engines` clear a market of `n`.
-        let mean_kept = |mut n: Fx, engines: u32| {
-            let mut sum = Fx::ZERO;
-            for _ in 0..self.engine_days {
-                n = speculators::after_a_day(r, n, self.engine_removal.mul_int(engines.into()));
-                sum += speculators::kept(r, n);
-            }
-            sum / Fx::from_int(self.engine_days)
-        };
+    /// What one more Arbitrage Engine wins back a day, in credits (310, 574; strategy): the run's
+    /// launch credits a day, shared evenly over the goods shipped, times how much more of its demand
+    /// each good would keep. The waves keep coming, so a crowd settles where what leaves makes up what
+    /// lands: the engine holds it lower by its day's removal over the share that leaves by itself.
+    /// Read off today's crowd, which an engine takes months to bring down: one bought soon after another
+    /// is priced as if the first did nothing yet. (Until 574 an engine was priced as if no further wave
+    /// came, and almost none was built.)
+    pub(super) fn engine_gain(&self, v: &View, r: &Rules) -> Fx {
+        use hh_core::modules::speculators::kept;
         let goods = Self::shipped(v);
         if goods.is_empty() || v.day == 0 {
             return Fx::ZERO;
         }
+        let leave = r.config.module("speculators").map_or(Fx::ONE, |m| m.fx("daily_leave"));
+        // (With none leaving by itself, an engine clears the crowd in the end.)
+        let fewer = if leave > Fx::ZERO { self.engine_removal.checked_div(leave) } else { None };
         let per_good = v.run_stats.trade_credits / Fx::from_int(v.day as i64) / Fx::from_int(goods.len() as i64);
         let mut gain = Fx::ZERO;
         for m in v.markets.iter().filter(|m| goods.contains(&m.good.as_str())) {
-            let n = m.speculators.unwrap_or(Fx::ZERO);
-            let now = mean_kept(n, owned);
-            gain += per_good * ((mean_kept(n, owned + 1) - now) / now);
+            let crowd = m.speculators.unwrap_or(Fx::ZERO);
+            let now = kept(r, crowd);
+            let then = (crowd - fewer.unwrap_or(crowd)).max(Fx::ZERO);
+            gain += per_good * ((kept(r, then) - now) / now);
         }
         gain
     }
@@ -93,7 +90,7 @@ impl Generalist {
                 })
         })?;
         let upkeep = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO).mul_int(ENERGY_VALUE);
-        let net = self.engine_gain(v, r, b.active) - upkeep;
+        let net = self.engine_gain(v, r) - upkeep;
         if net <= Fx::ZERO || Self::worth(v, b) / net > Fx::from_int(self.payback as i64) {
             return None;
         }

@@ -47,8 +47,7 @@ default lives and holds the generalist's other groups.
 **Adversaries**
 
 - `appease` (100): the percent of new Insight that goes to ATLAS, 0 to 100, set at each look.
-- `engines` (310, on): buys Arbitrage Engines when they pay back.
-- `engine_days` (310): days of an engine's work an engine is valued over.
+- `engines` (310, on): buys Arbitrage Engines when they pay back, the waves still to come counted (574).
 - `style`, `style_at` (551, off; a read's arm): in timeline T's Rth run (`style_at=TR`) the processors go mostly on the credit commands (`style=1`) or on Loads (`style=2`).
 - `promote` (310, on): in Act 2 one processor on its own tab promotes each good shipped in turn (484); off, it also never buys Trade Promotion or Speculator Analysis (433).
 

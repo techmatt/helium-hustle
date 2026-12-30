@@ -18,7 +18,7 @@ share of a pad it fills) and compared on the days its sales take to pay that bac
 What a building makes and eats is read as its card shows it, this run's research, talents and ranks
 counted (519; the rows' plain numbers before, and still where the cheapest maker of an input is picked). A maker of what the programs keep buying (propellant, a
 ship's titanium) is also worth what it saves (`save`). The processor steps a good's Loads take are not
-priced (one Load fills one pad since 513): skilled gives them seats of their own instead (`quay`, only while something is promoted, seldom now: 551;
+priced (one Load fills one pad since 513): skilled gives them seats of their own instead (`quay`, only while something is promoted, seldom: 574;
 [generalist-programs.md](generalist-programs.md)).
 
 - A purchase within `grow` days comes before everything but the quest's building when it can
@@ -79,8 +79,7 @@ waited on circuits the pads flew off (+104, SE 14). Since 551 so do those of eve
 class beside the first once credits pile up (`beside`, 519: it held over half its credits; +252, SE 10).
 
 **Tried and dropped** (seeds 6657-6680, timelines 2-4; arms:
-[484's write-up](../experiments/results/484_overnight_sim_players_and_balance/README.md)): engines
-bought ahead of the waves to come, credits paced over the days left, resting a good with cargoes
+[484's write-up](../experiments/results/484_overnight_sim_players_and_balance/README.md)): credits paced over the days left, resting a good with cargoes
 to spare, holding every buy while a full pad waits on energy, a reserve for a run's first days,
 goods saved for the best class, the Dome's blueprints as a `Grow` row, growing on purchases of
 up to 100 or 150 days, Dreams priced at a launch's energy, switching any pad that has begun to load (`resteer` does it only for one filling too slowly),

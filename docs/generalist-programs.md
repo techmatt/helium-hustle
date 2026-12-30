@@ -33,7 +33,8 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   credits pass what is held, a last run where most of it fits (513), and with `grid` (519) a tab of its own, slot 3, buys the day's
   shortfall every day beside it; a tab (slot 4) runs a Promote for each good
   shipped in turn, on one processor, or for skilled (`quay`, 519) on three, with a launch and the loads between Promotes: the
-  main tab's pass takes a month, and each pad flew once in it; and Introspect waits while the run is too poor to launch.
+  main tab's pass takes a month, and each pad flew once in it (the slot is seldom filled: few runs buy Trade Promotion,
+  [generalist-research.md](generalist-research.md)); and Introspect waits while the run is too poor to launch.
 - **Prices:** a pad good's price is what the engine pays for a unit launched now
   (`shipments::pay`), read at every look. A credit command's step is the engine's figure
   now (its card's).

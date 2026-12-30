@@ -76,9 +76,12 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   their research (Market Awareness, Trade Promotion, Speculator Analysis, bought again each run)
   when it returns its price, as any other in Act 2 (498); an Arbitrage Engine, under any aim, while it pays back within
   `payback` days: the run's launch credits a day per good shipped × how much more of its demand
-  the good would keep without the speculators the engine removes in `engine_days`, less its
-  upkeep's energy; in Act 2 one processor on a tab of its own (once main,
-  Fund and the boredom tool have theirs) promotes the goods shipped, turn by turn. Engines bought ahead of the waves to come read level (484).
+  the good would keep with the smaller crowd the engine holds it to, less its
+  upkeep's energy. The waves keep coming, so a crowd settles where what leaves makes up what lands: an engine keeps it
+  lower by what it removes a day over the share that leaves by itself (574; priced as if no further wave came, almost none was
+  built; 484's try at the same read level or worse on the rules of its day); in Act 2 one processor on a tab of its own (once main,
+  Fund and the boredom tool have theirs) promotes the goods shipped, turn by turn, in the few runs that buy Trade Promotion
+  ([generalist-research.md](generalist-research.md)).
 - **Appeases ATLAS**: once the share of new Insight he gets can be set,
   it sets it at each look to `appease`% (0 to 100; 100 unless a knob says otherwise).
 - **Idles a glutted maker:** one eating a material into goods all at their cap, with

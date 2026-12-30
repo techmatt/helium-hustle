@@ -24,7 +24,6 @@ pub const KNOBS: &[&str] = &[
     "appease",
     "engines",
     "promote",
-    "engine_days",
     "introspect_share",
     "act2_rank",
     "alert",
@@ -374,8 +373,6 @@ pub struct Generalist {
     /// for each good shipped, a Promote for each pad carrying it.
     pub(super) engines: bool,
     pub(super) promote: bool,
-    /// Days of an engine's work an engine is valued over ([`Self::engine_gain`], 310).
-    pub(super) engine_days: i64,
     /// What one Arbitrage Engine removes from each good's speculators a day, set at every look.
     pub(super) engine_removal: Fx,
     /// `grow=N` (484; 60 by default, 0 off): in Act 2 the export line, its inputs, energy and
@@ -529,7 +526,6 @@ impl Generalist {
             no_peek: k.get("no_peek", 0) > 0,
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
-            engine_days: k.get("engine_days", 90).clamp(1, 10_000),
             engine_removal: Fx::ZERO,
             grow: k.get("grow", 60).clamp(0, 100_000),
             steer: k.get("steer", 1) > 0,

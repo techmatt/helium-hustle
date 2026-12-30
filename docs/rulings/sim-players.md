@@ -75,7 +75,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   research; Market Awareness only outside Act 2, *default, 498*), the simple ship rule (the shortest
   color's ship, 542; no late-run rules). **Medium:** casual plus Promote, Arbitrage Engines
   and ATLAS appeasement (since 477 every tier pays him: 100% is the engine's default); both take the simple talent order (449: no War Footing).
-  (Medium and skilled know Promote but seldom run it: they judge Trade Promotion's price a run not worth it; 551.) **Skilled:** everything (strong stays skilled). The tiers' measure:
+  (Medium and skilled know Promote but seldom run it: bought every run, Trade Promotion's science left their fleets of timelines 2 and 3 weaker, engines built; 574.) **Skilled:** everything (strong stays skilled). The tiers' measure:
   fleet battle strength held at the arrival, timelines 2-4, paired seeds, casual < medium <
   skilled, each step clear of one SE. *Defaults (433):* the knobs are
   `agents::CASUAL_KNOBS` and `MEDIUM_KNOBS` ([sim-knobs.md](sim-knobs.md), *Tiers*); the
@@ -95,12 +95,13 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   *Default (545):* from timeline 2 every tier committed to the Nationalist plays for its rank 3 early in each run until the alert bar is full (`alert`): it is
   the plan any player is told, and a casual that knew it over a medium that didn't would cross the tiers. *Default (537):* of the timeline's own projects that pay, skilled funds
   all at once, medium two, casual one, and each the Foundation Grant first, before any of them, until all of its costs are paid (Matt, 538, 540) ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
-  and launches seats of their own (`quay`, only while something is promoted, which is seldom now: 551) and puts its best
+  and launches seats of their own (`quay`, only while something is promoted, which is seldom: 574) and puts its best
   class's goods first (`lead`; since 551 `owed` does it for every ship and project already paid into, in every tier:
   [../generalist-growth.md](../generalist-growth.md)); skilled and medium buy power
   daily, weigh a maker by what it saves (`grid`, `save`) and play a Humanist's free runs to rank 3 and a
-  Rationalist's to rank 5 (`act2_rank`); every tier prices growth and energy at its buildings' real rates. Buying engines ahead of waves and resting a good, which 484's
-  prompt expected of skilled, read level or worse, so no tier does either. The **simple** player
+  Rationalist's to rank 5 (`act2_rank`); every tier prices growth and energy at its buildings' real rates. Medium and skilled price an
+  Arbitrage Engine with the waves still to come counted (Matt, Dec 29; 574). Resting a good, which 484's prompt expected of
+  skilled, read level or worse, so no tier does. The **simple** player
   (`agents::SIMPLE_KNOBS`: two Helium-3 pads, one processor on Promote, no engines) is a measuring
   player for `hh-sim`, not a tier and not in the live autoplayer.
 - **Programs in the current language (Matt, 2026-12-21; 433).** The players write programs
