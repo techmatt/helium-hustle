@@ -38,10 +38,11 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   The bonus is a straight line in `L`, so it keeps growing with the economy (550).
 - **Fire.** A ship's hull a year on a lone scout: `D = 365 · S.fight_seconds_per_day · cs ·
   d̄`, `cs` the combat strength (× ship tech, 250, and Aerospace's track passive, 270), `d̄` the ships' mean attack strength over targets
-  (a scout is neutral, so color changes nothing).
+  (a scout is neutral, so color changes nothing). The read of scouts alone, fixed fleets, main against a branch
+  (596, ~1 min): `fleets_read` in hh-core's `tests/scouts.rs`.
 - **A wave** of `k` scouts coming at `a` splits the fleet `k` ways; by `a + T` each has taken
   `η · D · r · ((a+T)² − a²) / (2 · k · m)`, `η` the share of days ships sit on it (trips
-  take the rest), `m = S.intel_rank_mult^rank`. With `h = H / (D · r)` (`H`
+  from Earth take the rest: a week or so of a life of a year or more since 596, so `η ≈ 1`), `m = S.intel_rank_mult^rank`. With `h = H / (D · r)` (`H`
   the row's hull, ship-years²), a scout escapes iff it lives `E = S.escape_years`.
 - **The targets** (Matt, 225; timeline 1): wave 1 (`a = 0`, the bar at `f(0)`, `k = 1`) most likely escapes: `η·(E − b − 1/r)² / (2·m) < h` bounds it even
   at a full bar from the start; wave 2 (`a` = 7 to 9 years) falls in about 5:

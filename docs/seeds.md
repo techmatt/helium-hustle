@@ -75,5 +75,7 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 6657-6680 | 576 | 252 | tuning | T3 | medium and skilled, about 30 `--set`, `--content-set` and knob arms, and casual |
 | 7495-7542 | 576 | 252 | fresh | T3 | today's Promote against the recommended one and those either side |
 | 7447-7470 | 576 | 252 | waves | as 574's waves | the recommended Promote, paired with 574's |
+| 1-40 | 596 | 262 | tuning | `fleets_read` (hh-core `tests/scouts.rs`) | scouts alone, fleets 1-16: main fdc51a3e against three fire rates |
+| 7543-7742 | 596 | 262 | fresh | the same | main against the shipped 0.0032; `read` too on 7543-7582 |
 
-Next free: 7543
+Next free: 7743

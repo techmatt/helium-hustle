@@ -16,7 +16,7 @@ import { tally } from './setup.mjs';
   assert.throws(() => fillText('a {x}', {}), /no value for \{x\}/);
   assert.throws(() => rowById([{ id: 'a.b', place: 'p', text: 't' }], 'a.c'), /no row a\.c/);
   const rows = content('panels.json');
-  const src = ['../../src/', '../../src/ui/']
+  const src = ['../../src/', '../../src/ui/', '../../src/ui/flock/']
     .map((d) => new URL(d, import.meta.url))
     .flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(new URL(f, d), 'utf8')))
     .join('\n');
@@ -58,7 +58,7 @@ import { tally } from './setup.mjs';
   };
   assert.equal(loadReads('a.ts', "const a = [1].map(() => ({ x: panelText('a.b') }));").length, 1);
   assert.equal(loadReads('a.ts', "const a = { get x() { return panelText('a.b'); } }; const f = () => panelText('a.b');").length, 0);
-  for (const d of ['../../src/', '../../src/ui/'].map((x) => new URL(x, import.meta.url))) {
+  for (const d of ['../../src/', '../../src/ui/', '../../src/ui/flock/'].map((x) => new URL(x, import.meta.url))) {
     for (const f of readdirSync(d).filter((x) => /\.tsx?$/.test(x))) {
       assert.deepEqual(loadReads(f, readFileSync(new URL(f, d), 'utf8')), [], `${f}: text read before the engine loads`);
     }

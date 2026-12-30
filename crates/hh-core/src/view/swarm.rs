@@ -205,6 +205,8 @@ pub struct KeelView {
     pub cost: Fx,
     pub per_day: Fx,
     pub eta_days: Option<u64>,
+    /// (596) It takes longer than its full draw a day would: output is short of the draws.
+    pub slowed: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -230,7 +232,7 @@ pub struct ScoutView {
     pub depart: u64,
     pub land: u64,
     pub leave: u64,
-    /// Warships after it now, those fighting it (at rest at its point, it landed), and
+    /// Warships after it now, those fighting it (their trip to it over), and
     /// the hull they take off it a day (after intel).
     pub hunters: u32,
     pub ships_here: u32,
@@ -287,6 +289,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             cost: cfg.ship(&k.kind).map_or(Fx::ZERO, |s| s.class.cost),
             per_day,
             eta_days,
+            slowed: battle::fleet::full_draw_days(cfg, k).is_some_and(|full| eta_days.is_none_or(|d| d > full)),
         })
         .collect();
     let concern_label = |t: scouts::ConcernTerm| match t {

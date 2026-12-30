@@ -810,9 +810,9 @@ You find Dr. Quinn on the forums again. She remains skeptical about your tempora
 
 First Contact
 
-### `scenes:scouts_first.slides.sc_1.text` ddbfd654
+### `scenes:scouts_first.slides.sc_1.text` ca452d74
 
-Forty years before your date, a ship of living-looking crystal drops out of empty space above Earth. It is small, and it is early: not the arrival you predicted, but something sent ahead of it.
+Forty years before your date, a ship that looks grown from crystal drops out of empty space above Earth. It is small, and it is early: not the arrival you predicted, but something sent ahead of it.
 
 ### `scenes:scouts_first.slides.sc_2.text` 7481d646
 
@@ -5604,6 +5604,10 @@ ship points a year
 
 Full output of {points} a year, times the alert level.
 
+### `panels:space.alert_is_full.text` ce16ca63
+
+The alert level is full, so the shipyards run at full output.
+
 ### `panels:space.full_output_total.text` 29d644f0
 
 Full output a year
@@ -5640,9 +5644,17 @@ Your last credits gave the shipyards {total} {ship_points} this timeline, with {
 
 {count} {ships} mending after the last wave.
 
-### `panels:space.ships_fight.text` f9d9e1f1
+### `panels:space.ships_fight.text` 582a662a
 
-The ships pick their targets themselves and fight only where they are.
+The ships pick their scouts themselves, and each stays on its scout until it is destroyed or teleports away.
+
+### `panels:space.slowed.text` c82b86df
+
+Slowed: the yards can't fund it at full speed.
+
+### `panels:space.wings.text` e05e1790
+
+Each light ship flies as a wing of several craft.
 
 ### `panels:space.none_launched.text` 7eaec4d0
 
@@ -5704,6 +5716,14 @@ Wave {wave} ≈ {strength}
 
 Wave {wave}: ?
 
+### `panels:space.scout_label.text` 6cc98636
+
+{name} #{number} · {hull}
+
+### `panels:space.scout_hull.text` 42f07e8d
+
+hull {percent} · {hull} / {max}
+
 ### `panels:space.on_the_way.text` 7a79db37
 
 {count} on the way
@@ -5763,6 +5783,14 @@ Strength matchup
 ### `panels:space.our_fleet.text` 62be2671
 
 Our fleet {strength}
+
+### `panels:space.our_fleet_building.text` 7b63487d
+
+Our fleet {strength}, {total} with ships being built
+
+### `panels:space.uneven.text` 8b11ca12
+
+Uneven colors lower the total.
 
 ### `panels:space.intel_title.text` 18c13e2c
 

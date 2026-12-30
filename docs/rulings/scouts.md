@@ -15,8 +15,12 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   each scout alive raises it a day (no arrival lump); each rank makes swarm ships about 1.1x
   stronger against human ships; a fall resets it; shown on the battle screen and adversary
   panel. **Movement** (241: random points, below, replaced 225's named sites): a scout dwells
-  a few months at one point, then darts to another; Earth ships fight only where they are and
-  travel by ship speed; targeting is automatic, the player never directs ships. **Escape:** a scout not destroyed within 7
+  a few months at one point, then darts to another; targeting is automatic, the player never
+  directs ships. **A ship that reaches a scout stays on it (Matt, Dec 30; 596; replaces 225's and
+  241's "fight only where they are"):** its trip takes days, by ship speed (about a week for a
+  typical distance), and ends wherever the scout is; it then fires every day until the scout is
+  destroyed or teleports away, going with it when it darts; then another scout or home, by one
+  trip. Scouts live as long as before: a day's fire was lowered to match. **Escape:** a scout not destroyed within 7
   years teleports away. **First contact:** timeline 1's first scout gets story slides (story only: it
   fires nothing, and every ship that comes near goes dark; humanity calls it hostile
   and starts building warships) and opens the battle screen; every later scout, any
@@ -51,14 +55,14 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   A18141, replacing 327's 10 years beside the Telescope); the Telescope and the scouts go on
   filling the bar through a retirement's gap, like the rest of the calendar.
 - **The Space view and random points (Matt, 2026-12-04; 241; design doc, Storyline tab;
-  replaces 225's named sites).** One fixed, close framing, but for a staged fight, which the camera follows
+  replaces 225's named sites).** One fixed, close framing, but for a scout fight, which the camera follows
   (Matt, Dec 12; 339, [ui-views.md](ui-views.md)); no big empty starfield; Earth fills a large part of the frame, the Moon off to one side, every
   place a scout can go inside the frame. Ships big and real, the picked sprites (`space_art`;
   the swarm's from `swarm_art`, since 261 crystal: [art.md](art.md)), each type readable at a glance. Nothing extra unless useful:
   no labeled places (L1-L5, high and low orbit) or rings. **Scouts move to random points:** a
   scout drifts slowly round a random point near Earth for a few months, visibly not still, then
-  darts swiftly to a new point away from it; Earth's ships hunt it wherever it goes, still
-  travel and fight only where they are, so several scouts still split the fleet. What looks
+  darts swiftly to a new point away from it; Earth's ships hunt it wherever it goes (596, above),
+  and several scouts split the fleet. What looks
   good beats exact parameters. The side panel became 250's column of cards with dropdowns
   ([ui-views.md](ui-views.md), *The Space screen*). Bars: 225's scout timing and 239's counts still hold.
   *(defaults, 241)* A ship with no scout to hunt goes home to Earth and parks in an orbit

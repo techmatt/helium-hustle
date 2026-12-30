@@ -2,11 +2,12 @@
 // as a flock of small craft (or one big ship), with momentum, banking, engine trails,
 // weapons, impacts and debris. Display only: where a unit is, its hull, who fires at whom and
 // who dies all come from the driver (an arrival wave's replay, `wave.ts`; the Space field's
-// calendar and its staged scout fights, `space.ts`); nothing here decides a fight.
+// calendar and its scout fights, `space.ts`); nothing here decides a fight.
 // Spec: docs/ui/battle-view.md, *The arrival's picture*.
 
 import { DEFS, FIELD, LOOK, defIndex, styleOf, type AbilityKind, type Def, type Style } from '../battleData';
 import { drawBackdrop, drawUnit } from '../battleDraw';
+import { earthGlobe } from '../earthGlobe';
 import { SPACE_ART } from '../spaceDraw';
 
 /** The flocks' look, fixed (Matt, Dec 11: no slider, no effects-quality setting). Craft a
@@ -251,6 +252,8 @@ export class World {
   camX = 0;
   camY = 0;
   lastDraw = 0;
+  /** The turning Earth's clock, and the battle's time it was last moved at. */
+  private globe = { t: 0, clock: 0 };
   /** Blasts still to come (a big ship's chain). */
   later: { at: number; x: number; y: number; vx: number; vy: number; s: number; human: boolean; last: boolean }[] = [];
   /** Drawn over the Space field (`space.ts`): no camera, backdrop or Earth of its own, in
@@ -758,6 +761,13 @@ export class World {
       }
       let dx = (tx - c.x) * 2.2 + g.avx;
       let dy = (ty - c.y) * 2.2 + g.avy;
+      // Over the Space field, a craft left behind by a scout's dart flies as fast and turns as hard
+      // as it takes to be back on it in a second or two (596), a big ship too, and never coasts after it.
+      let chase = 1;
+      if (this.overlay) {
+        maxSp = Math.max(maxSp, Math.hypot(dx, dy));
+        chase += Math.min(3, Math.hypot(tx - c.x, ty - c.y) / 200);
+      }
       // Cohesion (to the flock's center) and separation (from its neighbors).
       if (g.style !== 'single') {
         const co = g.style === 'cloud' ? 1.2 : 0.4;
@@ -778,12 +788,12 @@ export class World {
         }
       }
       // A big ship lumbers; a scout darts (its own agility: it outflies the hunters).
-      if (g.style === 'single') maxSp = g.def.scout ? 1600 : Math.max(30, Math.hypot(g.avx, g.avy) * 1.3 + 25);
+      if (g.style === 'single') maxSp = g.def.scout ? 1600 : Math.max(30, Math.hypot(g.avx, g.avy) * 1.3 + 25, chase > 1.5 ? Math.hypot(tx - c.x, ty - c.y) * 1.2 : 0);
       if (g.def.scout) {
         dx = (tx - c.x) * 7 + g.avx;
         dy = (ty - c.y) * 7 + g.avy;
       }
-      this.move(c, dx, dy, maxSp, dt, g.def.scout ? 4 : g.style === 'single' ? 0.35 : g.style === 'cloud' ? 1.5 : 1, g);
+      this.move(c, dx, dy, maxSp, dt, g.def.scout ? 4 : g.style === 'single' ? (chase > 1.5 ? 1.6 : 0.35) * chase : g.style === 'cloud' ? 1.5 : chase, g);
     }
   }
 
@@ -922,7 +932,9 @@ export class World {
 
     // Earth and the Moon (the Space view's art).
     const er = FIELD.earth_radius * 1.25;
-    const earth = sprite('earth');
+    // It stands still with the battle (paused: `t` doesn't move).
+    if (this.t !== this.globe.t) this.globe = { t: this.t, clock: now };
+    const earth = earthGlobe(ctx, er * 2, this.globe.clock) ?? sprite('earth');
     if (earth) ctx.drawImage(earth, -er, -er, er * 2, er * 2);
     else {
       ctx.fillStyle = '#2a6fb8';
@@ -1118,7 +1130,7 @@ export class World {
       ctx.fillStyle = side(g.human).lance;
       ctx.fillRect(c.x - bw / 2, y, bw * g.share, 3 * u);
     }
-    // Labels (the Space field's staged scout fight), above their unit.
+    // Labels (a fought scout on the Space field), above their unit.
     if (this.labels.size > 0) {
       ctx.font = `${12 * u}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
@@ -1146,7 +1158,7 @@ export class World {
     this.groups.delete(id);
   }
 
-  /** Every craft of one side, where it is now (the staged scout dodges Earth's). */
+  /** Every craft of one side, where it is now (a fought scout dodges Earth's). */
   craftOf(human: boolean): { x: number; y: number }[] {
     const out: { x: number; y: number }[] = [];
     for (const g of this.groups.values()) if (g.human === human) for (const c of g.craft) out.push(c);

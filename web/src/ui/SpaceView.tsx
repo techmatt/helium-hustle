@@ -17,7 +17,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import type { Part, ScoutView, SwarmView, View } from '../engine';
+import type { FleetMixView, Part, ScoutView, SwarmView, View } from '../engine';
 import { alertPercent, heldSome, mult, num, signedSmall, small, span, yearOf } from '../format';
 import { arrivalBattleDone, clickingThrough, playerPaused, type Store } from '../store';
 import { Bar, PanelLine, navShown, shipPoints } from './common';
@@ -30,7 +30,9 @@ import type { Takeover } from './Takeover';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { fitCanvas } from './battleDraw';
-import { FleetMix, WaveMix } from './FleetMix';
+import { FleetColors, WaveMix } from './FleetMix';
+import { DEFS, defIndex, styleOf } from './battleData';
+import { hullPercent } from './spacePlace';
 import { BattleAheadView } from './BattleAhead';
 import { panelText } from '../panelText';
 
@@ -323,6 +325,8 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
 }
 
 function Production({ sw }: { sw: SwarmView }) {
+  // 596: at full alert the output is the full output, said once.
+  const full = Number(sw.concern) >= Number(sw.concern_max);
   return (
     <Card
       id="production"
@@ -332,15 +336,15 @@ function Production({ sw }: { sw: SwarmView }) {
       big={<span data-testid="space-output">{num(sw.output_per_year, 0)}</span>}
       unit={panelText('space.points_a_year')}
       sentence={
-        <><PanelLine id="space.full_output" vars={{ points: <b data-testid="space-production">{num(sw.points_per_year, 0)}</b> }} /></>
+        full ? <PanelLine id="space.alert_is_full" /> : <PanelLine id="space.full_output" vars={{ points: <b data-testid="space-production">{num(sw.points_per_year, 0)}</b> }} />
       }
       more={
         <>
           <Parts parts={sw.production_parts} fmt={(x) => num(x, 0)} />
           {sw.production_mult_parts.length > 0 && <Parts parts={sw.production_mult_parts} fmt={mult} />}
-          <Parts parts={[]} fmt={mult} total={[panelText('space.full_output_total'),num(sw.points_per_year, 0)]} />
+          {!full && <Parts parts={[]} fmt={mult} total={[panelText('space.full_output_total'),num(sw.points_per_year, 0)]} />}
           <div class="muted" data-testid="space-production-growth"><PanelLine id="space.output_grows" vars={{ production_growth_per_year: <b>{num(sw.production_growth_per_year, 1)}</b> }} /></div>
-          <div class="muted"><PanelLine id="space.output_now" vars={{ alert: alertPercent(sw.concern_fill), output: num(sw.output_per_year, 0) }} /></div>
+          {!full && <div class="muted"><PanelLine id="space.output_now" vars={{ alert: alertPercent(sw.concern_fill), output: num(sw.output_per_year, 0) }} /></div>}
         </>
       }
     />
@@ -384,6 +388,11 @@ function Shipyards({ sw }: { sw: SwarmView }) {
               <span class="space-keel-name">{typeName(k.kind)}</span>
               <Bar frac={Number(k.done) / Number(k.cost)} tone="blue" />
               <span class="space-keel-eta">{k.eta_days === null ? 'waiting' : span(k.eta_days, sw.days_per_year)}</span>
+              {k.slowed && (
+                <span class="space-keel-slowed" data-testid="space-keel-slowed">
+                  <PanelLine id="space.slowed" />
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -404,12 +413,15 @@ function Shipyards({ sw }: { sw: SwarmView }) {
         ) : (
           <div class="muted small"><PanelLine id="space.none_launched" /></div>
         )}
+        {fleet.some(([id]) => styleOf(DEFS[defIndex(id)]) === 'wing') && (
+          <div class="muted small" data-testid="space-wings"><PanelLine id="space.wings" /></div>
+        )}
       </div>
     </Card>
   );
 }
 
-function Matchup({ sw }: { sw: SwarmView }) {
+function Matchup({ sw, mix }: { sw: SwarmView; mix: FleetMixView | null }) {
   const rankStart = Number(sw.rank_at);
   const intelFrac = Number(sw.next_rank_at) > rankStart ? (Number(sw.intel) - rankStart) / (Number(sw.next_rank_at) - rankStart) : 0;
   const n = sw.scouts.length;
@@ -423,9 +435,15 @@ function Matchup({ sw }: { sw: SwarmView }) {
       term="fleet"
       big={
         // 258: the fleet strength estimate (each ship's √(hull × fire) at the hull it has now, 344,
-        // combined over the fleet's three colors, 555) against the next wave at today's intel.
+        // combined over the fleet's three colors, 555) against the next wave at today's intel; 596:
+        // with the ships being built too, so the screen gives the fleet's strength in one place.
         <span {...tip(panelText('space.strength_help'))}>
-          <span class="space-earth-text" data-testid="space-fleet-strength"><PanelLine id="space.our_fleet" vars={{ strength: num(sw.fleet_strength, 0) }} />
+          <span class="space-earth-text" data-testid="space-fleet-strength">
+            {mix && mix.building > 0 ? (
+              <PanelLine id="space.our_fleet_building" vars={{ strength: num(sw.fleet_strength, 0), total: num(mix.strength, 0) }} />
+            ) : (
+              <PanelLine id="space.our_fleet" vars={{ strength: num(sw.fleet_strength, 0) }} />
+            )}
           </span>
           {sw.next_wave > 0 && (
             <>
@@ -452,7 +470,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
           ) : (
             <div class="muted"><PanelLine id="space.no_ship_tech" /></div>
           )}
-          {sw.battle.makeup.filter((w) => w.wave !== sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} />)}
+          {sw.battle.makeup.filter((w) => w.wave !== sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} head />)}
           <div class="space-swarm-text"><PanelLine id="space.intel_title" /></div>
           <Parts
             parts={[
@@ -466,7 +484,8 @@ function Matchup({ sw }: { sw: SwarmView }) {
         </>
       }
     >
-      {sw.battle.makeup.filter((w) => w.wave === sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} />)}
+      <FleetColors m={mix} />
+      {sw.battle.makeup.filter((w) => w.wave === sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} head={false} />)}
       <Bar frac={intelFrac} tone="red" label={panelText('space.intel_bar', { intel: num(sw.intel, 0), next_rank_at: num(sw.next_rank_at, 0), rank: sw.rank + 1 })} />
     </Card>
   );
@@ -474,7 +493,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
 
 function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
   const darting = s.land > sw.day;
-  const status = darting ? 'darting' : s.ships_here > 0 ? panelText('space.ships_fighting', { ships: s.ships_here }) : s.hunters > 0 ? panelText('space.on_the_way', { count: s.hunters }) : 'unopposed';
+  const status = s.ships_here > 0 ? panelText('space.ships_fighting', { ships: s.ships_here }) : s.hunters > 0 ? panelText('space.on_the_way', { count: s.hunters }) : darting ? 'darting' : 'unopposed';
   const hover = [
     `Flight ${s.wave}.`,
     s.ships_here > 0 ? panelText('space.fighting', { count: s.ships_here, warships: s.ships_here === 1 ? 'warship' : 'warships', damage: small(s.damage_per_day, 2) }) : panelText('space.nobody_fighting'),
@@ -489,7 +508,7 @@ function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
           </b>
           <span class="space-where">{status}</span>
         </div>
-        <Bar frac={Number(s.hull) / Number(s.max_hull)} tone="red" label={`hull ${num(s.hull, 0)} / ${num(s.max_hull, 0)}`} />
+        <Bar frac={Number(s.hull) / Number(s.max_hull)} tone="red" label={panelText('space.scout_hull', { percent: hullPercent(s), hull: num(s.hull, 0), max: num(s.max_hull, 0) })} />
         <div class="space-scout-leaves"><PanelLine id="space.teleports" vars={{ time: span(Math.max(0, s.escapes - sw.day), sw.days_per_year) }} /></div>
       </div>
     </div>
@@ -567,11 +586,12 @@ export function SpaceView({ s }: { s: Store }) {
   return (
     <div class="space" data-testid="space-view">
       <div class="space-cards">
-        <FleetMix m={v.fleet_mix} />
-        <Production sw={sw} />
-        <Shipyards sw={sw} />
-        <Matchup sw={sw} />
-        <Scouts sw={sw} v={v} />
+        {/* 596: the scouts first while any is here. Keyed, so its open breakdown moves with it. */}
+        {sw.scouts.length > 0 && <Scouts key="scouts" sw={sw} v={v} />}
+        <Production key="production" sw={sw} />
+        <Shipyards key="shipyards" sw={sw} />
+        <Matchup key="matchup" sw={sw} mix={v.fleet_mix} />
+        {sw.scouts.length === 0 && <Scouts key="scouts" sw={sw} v={v} />}
       </div>
       <div class="space-right">
         {ahead && (

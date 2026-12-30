@@ -6,9 +6,9 @@
 //! production (ship points a year by the calendar, 255) times the fill of Earth
 //! concern's bar (226), which runs from every timeline's first day (timeline 1's: the
 //! reveal, 325), starts at `concern_start`, rises a day (more with scouts here) and never
-//! falls; the points are spent on ships, an equal part on each open type (542). Ships go after scouts automatically and
-//! fire only where they are, at their scout's point; with no scout here they go home to
-//! Earth. Every scout alive raises the swarm's intel each day; each intel rank makes the
+//! falls; the points are spent on ships, an equal part on each open type (542). Ships go after scouts automatically: each
+//! flies to its scout in one trip, then stays on it, firing every day, until it is destroyed or
+//! teleports away (596); with no scout here they go home to Earth. Every scout alive raises the swarm's intel each day; each intel rank makes the
 //! swarm stronger against human ships. The unit types are rows of the battle config
 //! (`battle::shipped`), converted to the calendar by
 //! `fight_seconds_per_day` and `travel_per_speed`. The timeline holds it all: a
@@ -92,7 +92,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("production_growth", K::Fx, Some(("0", "1000000000")), "ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline)"),
             param("launches_per_percent", K::Fx, Some(("0.0001", "1000000")), "shipments raise shipyard output (270, 550): 1% for every this many of the timeline's launches (each weighted by how full it was), with no ceiling"),
             param("last_credits_points", K::Fx, Some(("0", "1000000")), "ship points each credit left at a retirement gives Earth's shipyards (526; 528: about three quarters of what a credit's worth buys as the player's own ships, AEGIS aside)"),
-            param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
+            param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a day a warship is on a scout is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
             param("travel_per_speed", K::Fx, Some(("0.000001", "1000000")), "field units a calendar day per unit of a unit's battle speed"),
         ],
         rng: &[SCOUTS],
@@ -369,7 +369,7 @@ pub fn wave_strength_at(r: &Rules, wave: usize, rank: u32) -> Fx {
     sum * w.threat * arrival_strength(r, rank)
 }
 
-/// A warship's damage a calendar day to a scout where they meet, before intel: the
+/// A warship's damage a calendar day to the scout it is on, before intel: the
 /// battle's fire at a coarse step (232, `battle::coarse_hit`): `fight_seconds_per_day` of
 /// its attacks on one target in reach, at combat strength `strength` (`combat_strength`:
 /// the config's times ship tech), with the ship's color's multiplier on the
@@ -378,13 +378,21 @@ fn ship_damage(r: &Rules, kind: &str, scout: &str, strength: Fx) -> Fx {
     battle::coarse_hit(battle::shipped(), kind, scout, strength, r.p.scouts.fight_seconds_per_day)
 }
 
-/// The warships fighting scout `s` on day `d`: those after it, at rest at its point, with
-/// it landed there (none while it darts).
+/// The warships fighting scout `s` on day `d`: those after it whose trip has ended (596: they
+/// stay on it from then on, through its darts).
 pub fn hunters_here<'a>(ships: &'a [Warship], s: &Scout, d: u64) -> Vec<&'a Warship> {
-    if s.land > d {
-        return Vec::new();
+    ships.iter().filter(|w| w.target == Some(s.number) && w.land <= d).collect()
+}
+
+/// Where warship `w` is on day `d`: at `at` once its trip is over (one on a darting scout counts as
+/// at the dart's end already), or its share of the way there.
+fn place(w: &Warship, d: u64) -> Point {
+    if d >= w.land {
+        return w.at;
     }
-    ships.iter().filter(|w| w.target == Some(s.number) && w.land <= d && w.at == s.at).collect()
+    let (gone, trip) = ((d - w.depart) as i64, (w.land - w.depart) as i64);
+    let part = |a: Fx, b: Fx| a + (b - a).mul_ratio(gone, trip);
+    Point { x: part(w.from.x, w.at.x), y: part(w.from.y, w.at.y) }
 }
 
 /// The warships `here`'s damage a calendar day to a scout of type `scout`, before intel.
@@ -524,8 +532,8 @@ pub fn send_last_credits(r: &Rules, g: &mut GameState) -> Option<SentCredits> {
 /// The calendar's day `d` for the swarm (`timeline::tick` after the calendar moves, and
 /// each day of a retirement's gap): scouts past `escape_years` teleport away (first, so a
 /// wave that day keeps clear of none of them); a wave if one is due before the arrival;
-/// production; scouts dart; warships pick targets and move; warships fire on their scout
-/// where they meet it; then intel
+/// production; scouts dart, their hunters with them; warships pick targets and set off; those
+/// on their scout fire; then intel
 /// rises by each scout alive, and Earth concern by its day's growth (`in_gap`: a
 /// retirement's day, when rank adds none and the talents' `gap_concern_growth_mult` applies).
 pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
@@ -579,10 +587,11 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
         sw.ships.push(new_ship(id, d, false));
     }
     // Scouts: one whose dwell is up darts to a new point, away from its last and the
-    // other scouts'.
+    // other scouts'. The ships on it go with it, and those on their way still arrive on the
+    // day their trip ends (596).
     for i in 0..sw.scouts.len() {
         let s = &sw.scouts[i];
-        if s.land > d || d < s.leave {
+        if d < s.leave {
             continue;
         }
         let (from, number) = (s.at, s.number);
@@ -593,11 +602,13 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
         let leave = land + dwell(r, g);
         let s = &mut sw.scouts[i];
         (s.from, s.at, s.depart, s.land, s.leave) = (from, to, d, land, leave);
+        for w in sw.ships.iter_mut().filter(|w| w.target == Some(number)) {
+            w.at = to;
+        }
     }
     // Warships: a ship keeps its scout while it lives; a free one takes the live scout
-    // with the fewest ships (the earliest on a tie). A ship at rest away from its scout's
-    // point (where it is, or is headed) sets off, and one with no scout to hunt goes home
-    // to Earth; one under way finishes its leg first.
+    // with the fewest ships (the earliest on a tie) and sets off for it from where it is, in
+    // one trip; with no scout to hunt it goes home to Earth.
     let alive: Vec<u32> = sw.scouts.iter().map(|s| s.number).collect();
     let mut count: BTreeMap<u32, u32> = alive.iter().map(|n| (*n, 0)).collect();
     for w in &mut sw.ships {
@@ -608,34 +619,28 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
             *count.get_mut(&n).expect("alive") += 1;
         }
     }
-    for i in 0..sw.ships.len() {
-        if sw.ships[i].target.is_none() {
-            if let Some((&n, _)) = count.iter().min_by(|a, b| a.1.cmp(b.1).then(a.0.cmp(b.0))) {
-                sw.ships[i].target = Some(n);
+    for w in sw.ships.iter_mut().filter(|w| w.target.is_none()) {
+        let goal = match count.iter().min_by(|a, b| a.1.cmp(b.1).then(a.0.cmp(b.0))) {
+            Some((&n, _)) => {
+                w.target = Some(n);
                 *count.get_mut(&n).expect("alive") += 1;
+                sw.scouts.iter().find(|s| s.number == n).expect("alive").at
             }
-        }
-        let w = &sw.ships[i];
-        let goal = w.target.and_then(|n| sw.scouts.iter().find(|s| s.number == n)).map_or(HOME, |s| s.at);
-        if w.land > d || w.at == goal {
-            continue;
-        }
+            // Home already, or on its way there.
+            None if w.at == HOME => continue,
+            None => HOME,
+        };
+        let from = place(w, d);
         let speed = cfg.ship(&w.kind).map(|s| s.class.speed).unwrap_or(Fx::ONE);
-        let land = d + travel_days(r, w.at, goal, speed);
-        let w = &mut sw.ships[i];
-        (w.from, w.at, w.depart, w.land) = (w.at, goal, d, land);
+        (w.from, w.at, w.depart, w.land) = (from, goal, d, d + travel_days(r, from, goal, speed));
     }
-    // Fire: every warship at rest at its landed scout's point hits it, at Earth's combat
+    // Fire: every warship on its scout hits it, at Earth's combat
     // strength (ship tech, 250), divided by the swarm's strength at its intel rank.
     let swarm = strength(r, rank(r, sw.intel));
     let ours = combat_strength(r, g);
     let mut kept = Vec::with_capacity(sw.scouts.len());
     for mut s in std::mem::take(&mut sw.scouts) {
-        if s.land <= d {
-            let here = hunters_here(&sw.ships, &s, d);
-            let hit = hunters_hit(r, &here, &s.kind, ours);
-            s.hull -= hit / swarm;
-        }
+        s.hull -= hunters_hit(r, &hunters_here(&sw.ships, &s, d), &s.kind, ours) / swarm;
         if s.hull > Fx::ZERO {
             kept.push(s);
             continue;

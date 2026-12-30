@@ -6571,9 +6571,6 @@ button.big.popup-pause {
   border-radius: 6px;
   background: var(--card);
 }
-.space-cards .fleet-mix {
-  margin-bottom: 0;
-}
 .fleet-mix-head {
   display: flex;
   flex-wrap: wrap;
@@ -6634,12 +6631,21 @@ button.big.popup-pause {
   display: grid;
   grid-template-columns: 36px 84px 1fr 64px;
   align-items: center;
-  gap: 6px;
+  gap: 0 6px;
   font-size: 12px;
 }
 .space-keel-eta {
   text-align: right;
   color: var(--muted);
+}
+.space-keel-slowed {
+  grid-column: 2 / -1;
+  font-size: 11px;
+  color: var(--muted);
+}
+/* "short of Industry": a line of its own here, after the strip's heading elsewhere. */
+.space-cards .fleet-mix-head > span::first-letter {
+  text-transform: uppercase;
 }
 .space-fleet {
   border-top: 1px solid var(--line);

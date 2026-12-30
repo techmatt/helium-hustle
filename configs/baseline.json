@@ -223,8 +223,8 @@
         "production_growth": "24",
         "launches_per_percent": "8",
         "last_credits_points": "0.04",
-        "fight_seconds_per_day": "0.0045",
-        "travel_per_speed": "0.35"
+        "fight_seconds_per_day": "0.0032",
+        "travel_per_speed": "1.1"
       }
     },
     "arrival": {

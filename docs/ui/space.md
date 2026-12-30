@@ -16,17 +16,25 @@ cut by `experiments/results/241_space_view_rework/cut_sprites.py`, then 261's `c
 crystal swarm, the Scout, Surveyor, Drone and Lancer, and AEGIS, the phoenix, drawn twice a
 Dreadnought's length; the Resonator keeps 241's sprite); it draws the engine's
 `swarm` view tweened by a fractional day (display only): scouts drifting round their points
-and darting with a trail. Earth's warships fly as flocks (338, `flock/space.ts`; the look:
+and darting with a trail. A scout with no ship on it scans Earth now and then: a faint beam from
+its crystals that sweeps over the disc and fades (596, `drawScan`). Earth's warships fly as flocks (338, `flock/space.ts`; the look:
 [battle-view.md](battle-view.md), *The arrival's picture*): in a slow orbit round Earth between fights,
-flying out, and at a scout in a **staged fight**: the hunters ring it and make runs, each
-weapon firing at its own period, while the scout darts often and fast to new points away
-from them, labeled "staged" with its hull (the calendar's rules unchanged: scouts.md,
-*Fire*). A scout destroyed bursts; one gone on its day warps out. **The camera follows a
-staged fight** (Matt, Dec 12; 339): it eases in on the bounds of every fight (each scout's
+flying out on their one trip, landing on its day, and **on a scout** until it is gone (596;
+scouts.md, *Targeting*): the hunters ring it and make runs, each
+weapon firing at its own period, and chase it through the calendar's darts and the small dodges
+the picture adds. Its label is its card's name, number and hull ("Scout #2 · 79%"). A fast game's trips are drawn no
+faster than `FASTEST`, so they still cross the field. A scout destroyed bursts; one gone on its day warps out. **The camera follows a
+scout fight** (Matt, Dec 12; 339): it eases in on the bounds of every fight (each scout's
 darts and its hunters' ring, a margin round them; at most 2.5× the field's framing, never
 past its edge), and back out to the whole field once none is fought (`SpaceFleet.follow`;
 `drawSpace`'s `cam`). The flocks (a fought scout too) keep their screen size; Earth, the
 Moon and the other scouts zoom with the field.
+
+**The Earth turns** (Matt, Dec 30; 596; `earthGlobe.ts`): a painted world map
+(`src/assets/globe/earth_map.webp`) on a sphere drawn by WebGL, one turn in 7 minutes of real time at
+every game speed, still while paused. The sun, the night side and the rim stay put; the Moon too.
+The arrival's battle draws the same Earth. While the map loads, or without WebGL, both draw the
+still painting (`src/assets/space/earth.webp`).
 
 **The overlay** (Matt, Dec 13; 355: dramatic but restrained; `Overlay`): over the field, the
 **countdown** top left in large type ("76.2 years until arrival · 2200"; once begun, the time
@@ -40,8 +48,8 @@ day, what built it and its fill); Esc, a click outside or a second click closes 
 
 ## The cards
 
-**The fleet strip** (Matt, Dec 28; 542, 555; `FleetMix.tsx`), at the top of the cards and of the
-Projects page's Ships group: the combined strength ("with ships being built" while there are some), one bar in the three tracks'
+**The fleet strip** (Matt, Dec 28; 542, 555; `FleetMix.tsx`), at the top of the
+Projects page's Ships group (596: on this screen its bar is in the Strength matchup card): the combined strength ("with ships being built" while there are some), one bar in the three tracks'
 colors, each part with its color's mark and strength, and the colors it has least of (none named when level). From
 the engine's `fleet_mix`: Earth's ships and yours, those under construction included. Its hover: each
 color's strength split into Earth's and yours, how they combine, and what Earth lays down next. **Ship cards**
@@ -53,17 +61,18 @@ column left of the field, each a big headline, one sentence and a **Breakdown** 
 Earth's blue, the Swarm's red. Top down (355: the countdown and alert level moved to the
 overlay): **Shipyard output** (output a
 year; dropdown, 255: the base, the years' growth since 2100, the level multiplier's rows, the
-total, then the growth a year now), **Shipyards** (each keel:
-type, progress, ETA at today's output, so small and big ships show different ETAs; the
-sentence lists each open type's build time; the fleet as art by type; dropdown: the open
-types, the next keel, the ship points retired runs' last credits gave, those unspent and that they top up the ships under construction, 526, 528), **Strength matchup** ("Our fleet N · Wave K ≈ M", the strength estimates of
+total unless the alert level is full and the headline has it, then the growth a year now), **Shipyards** (each keel:
+type, progress, ETA at today's output, so small and big ships show different ETAs, and a line when
+that is longer than its build time because output is short of its draw (596, the engine's `slowed`); the
+sentence lists each open type's build time; the fleet as art by type, with a line on wings where it has light ships; dropdown: the open
+types, the next keel, the ship points retired runs' last credits gave, those unspent and that they top up the ships under construction, 526, 528), **Strength matchup** ("Our fleet N, T with ships being built · Wave K ≈ M", `T` the strip's total and only while some are; the fleet's color bar and, when uneven, "Uneven colors lower the total."; the strength estimates of
 [rules/arrival.md](../rules/arrival.md); Matt, Dec 12, 344: the fleet at the hull it has now, as
 a battle summary counts it, and the next wave to come, none once the last is beaten; a wave after the first that was never fought is "Wave K: ?", 555; Busy Skies'
 measure is the same fleet estimate (348) against wave 1; intel's rank, its bar and "+N a day
-from K scouts"; the next wave's makeup by the three types, each in the color that beats it (542);
+from K scouts"; the next wave's makeup by the three types, each in the color that beats it (542), the wave's name and strength left to the headline;
 dropdown: the makeup of the other waves already fought, how the estimate counts, our combat strength ×A, the swarm's at the arrival
 (its scale times intel rank's, the multiplier Wave 1's estimate uses, 329), ship tech's rows
-and intel's sources) and **Scouts here** (hull,
+and intel's sources) and **Scouts here**, first in the column while any is here (596; hull and its percent,
 status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an
 action. **Key beats** (`Beats.tsx`): a scout flight's coming (355: "flight" for scouts, "wave" for the arrival's), a flight closing, a launch and a
 battle starting show a banner across the top of every view (about 6 s, three at most;

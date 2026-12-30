@@ -81,7 +81,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   - **Flock fights follow the action (Matt, Dec 12; 339), replacing 213's held frame.**
     Arrival waves, their replays (the fall's last wave too) and scout fights take 336's
     prototype follow camera: a wave's frames Earth and every craft, eased; the Space field
-    eases in on a staged scout fight's bounds and back out after. *(default, 339)* The
+    eases in on a scout fight's bounds and back out after. *(default, 339)* The
     1.25× craft scale dropped: craft are drawn in screen pixels, so no zoom shrinks them,
     and the prototype Matt approved drew them at 1×.
 - **The Space screen (Matt, Dec 4; 250; spec [ui/space.md](../ui/space.md)).** Gravitas: important beats can't be missed, things feel big, details sit in
@@ -99,7 +99,11 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   output and its sources); shipyards (each ship under construction with type, progress and
   ETA; the fleet as ship icons by type); the strength matchup ("Our fleet N · Wave K ≈ M" since 344,
   intel's rank, its bar to the next and "+N a day from K scouts"; each source); the scouts
-  here, each with its time until it teleports away. **Key beats:** a scout's arrival, a wave
+  here, each with its time until it teleports away. **Clearer cards (Matt, Dec 30; 596):** the
+  scouts' card goes first while any is here; the fleet's strength stands in one place, the
+  matchup's headline ("Our fleet 8, 16 with ships being built"), with 542's color bar under it (its strip
+  stays on Projects only) and "Uneven colors lower the total." while they are; a ship output
+  can't fund at full speed says so; a line explains a light ship's wing; no number is said twice. **Key beats:** a scout's arrival, a wave
   closing, a ship launched and a battle starting show a banner across the top of every view;
   the Space tile pulses while scouts are here; first-of-kind beats keep their modals.
   **Battle here:** an arrival wave is fought on the Space screen, not a separate panel: on its
@@ -125,9 +129,14 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   full speed or makes runs (rules may change for it if the strongest player's median first
   fall stays about where it was; 338's pace-until-contact moved it about a timeline earlier,
   so the picture does it: [ui/battle-view.md](../ui/battle-view.md)). Between fights Earth's flocks hold a
-  slow orbit round Earth. **The scout fight stays staged**, labeled, the scout darting often
-  and fast to new points away from the hunters (display only; the calendar's rules
-  unchanged). **A wave plays at a fixed watchable speed** whatever the game speed, with
+  slow orbit round Earth. **The scout fight is the calendar's (Matt, Dec 30; 596; replaces 338's
+  "staged" fight and its label):** a ship on its way flies out from Earth fast, hunters on a
+  scout always chase and fire, however it darts, and nothing drifts toward a scout. Its label is
+  the scout's name, number and hull, as on its card ("Scout #2 · 79%"). Its small dodges away
+  from the hunters stay display only. **A scout with no ship on it scans Earth**, a restrained
+  sweep that must not read as an attack. **The Earth turns** very slowly, at one real-time pace at every
+  game speed, like a globe on its axis: its lit side, night and rim stay put, and so does the Moon
+  (Matt, Dec 30; 596; he may take it back). *(default, 596)* It stands still while the game is paused. **A wave plays at a fixed watchable speed** whatever the game speed, with
   Skip; **the game doesn't pause.** No effects-quality setting. The prototype page deleted
   once shipped. *(defaults, 338)* Earth azure, the swarm orange-red (Matt to adjust); 8 craft
   an Earth wing; the prototype's follow camera (Matt, Dec 12; 339, above); a beaten

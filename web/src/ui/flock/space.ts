@@ -1,28 +1,38 @@
-// Earth's warships on the Space field as flocks (338), over `drawSpace`'s scene. Where each
-// ship is comes from the calendar (`shipsAt`: parked in a slow orbit round Earth, under way,
-// or at the scout it hunts); the rest is staged for the picture (Matt, Dec 11): a scout under
-// fire darts often and fast to new points, away from the hunters, while their wings make
-// runs at it and fire at their weapons' own pace. A scout fight has no tick battle in the
-// rules (its hull falls a little each day, docs/rules/scouts.md, *Fire*), so nothing drawn
-// here is a rule: the scout's hull and its end (destroyed, or gone on its day) are the view's.
+// Earth's warships on the Space field as flocks (338), over `drawSpace`'s scene. The calendar
+// says what each is doing (docs/rules/scouts.md): parked in a slow orbit round Earth, on its
+// one trip to a scout, or on that scout until it is gone (596). This flies the picture there:
+// a ship lands when its trip ends, a fast game's ships and scouts still cross the field in a
+// visible instant, and a scout under fire darts often and fast from its hunters, which stay
+// round it wherever it goes, their wings making runs at it and firing at their weapons' own
+// pace. A scout's hull and its end (destroyed, or gone on its day) are the view's.
 // While a scout is fought the camera eases in on the fight, and back out to the whole field
 // after (Matt, Dec 12; 339: flock fights follow the action).
 
 import type { ScoutView, SwarmView } from '../../engine';
 import { DEFS, TICKS_PER_SECOND, defIndex } from '../battleData';
 import { drawSpace } from '../spaceDraw';
-import { ease, frameOf, scoutAt, shipsAt, type Cam, type Drawn, type Frame } from '../spacePlace';
+import { ease, fly, frameOf, homeSlot, hullPercent, scoutAt, shipAt, type Cam, type Frame } from '../spacePlace';
+import { panelText } from '../../panelText';
+import type { Pt } from '../battleDraw';
 import { World, rnd, type DeathIn, type ShotIn, type UnitIn } from './world';
 
-/** The staging (display only): a dart's reach round the scout's point and its pace, in the
+/** The fight's picture (display only): a dodge's reach round the scout's place and its pace, in the
  * field's picker pixels (`Frame.unit`) and seconds; the hunters' ring round the scout. */
 const DART_MIN = 70;
-const DART_MAX = 170;
+const DART_MAX = 140;
 const DART_EVERY: [number, number] = [0.6, 1.3];
 const DART_PACE = 380;
-const RING = 120;
+const RING = 80;
 /** A ring's turn, radians a second. */
 const RING_TURN = 0.35;
+/** How fast the ring follows its scout (a share of the way a second), so the hunters chase a dart
+ * and never teleport with it. */
+const CHASE = 7;
+/** The fastest anything is drawn crossing the field, field units a second: what a fast game's trip of
+ * a frame or two is slowed to. */
+const FASTEST = 1500;
+/** Seconds of a scout's way kept for its trail. */
+const TRAIL_S = 0.45;
 /** Sprites this many times their battle size: the Space field is framed closer. */
 const SIZE_K = 1.2;
 /** The camera on a scout fight (Matt, Dec 12; 339: flock fights follow the action): picker
@@ -36,16 +46,28 @@ const SCOUT_ID = 1_000_000;
 
 type Dart = { fx: number; fy: number; tx: number; ty: number; t: number; dur: number; next: number };
 
+/** The field as last drawn (read by `hhDebug.field()` for the browser checks, display only). */
+export type FieldFrame = { day: number; labels: string[]; scouts: (Pt & { number: number })[]; ships: { target: number | null; firing: boolean; craft: Pt[] }[] };
+let lastField: FieldFrame | null = null;
+export const fieldFrame = (): FieldFrame | null => lastField;
+
 export class SpaceFleet {
   private world = new World();
   private darts = new Map<number, Dart>();
-  /** Each hunter's weapons: time to the next shot, as a share of its period. */
-  private guns = new Map<number, number[]>();
+  /** Each hunter that has been drawn reaching its scout, and is on it still: which scout, and its
+   * weapons' time to the next shot, as a share of the period. */
+  private guns = new Map<number, { on: number; next: number[] }>();
   /** Each ship's id by fleet place (its kind with it: a new ship there is a new flock). */
   private ids: { key: string; id: number }[] = [];
   private nextId = 1;
   private scouts = new Map<number, ScoutView>();
   private last = 0;
+  private lastDay = 0;
+  /** Where each scout is drawn, with the way it just came (its trail); each fight's ring's center;
+   * each ship's drawn place, by its id. */
+  private paths = new Map<number, (Pt & { t: number })[]>();
+  private rings = new Map<number, Pt>();
+  private places = new Map<number, Pt>();
   /** The camera now, eased toward the fights' bounds (the whole field when none). */
   private cam: Cam = { x: 0, y: 0, z: 1 };
   constructor() {
@@ -66,18 +88,30 @@ export class SpaceFleet {
     const f0 = frameOf(sw, w, h);
     // 357: craft kept in the field's frame, steered back from its edges.
     this.world.bounds = { x0: -f0.hw, x1: f0.hw, y0: -f0.hh, y1: f0.hh };
-    const ships = shipsAt(f0, sw, day, now);
-    const flocked = new Set<number>();
-    for (const d of ships) if (d.fighting) flocked.add(d.fighting.number);
     const dt = this.last ? Math.min(0.1, Math.max(0, (now - this.last) / 1000)) : 0;
     const first = !this.last;
-    // The camera follows a staged scout fight and goes back to the whole field after; the
+    const most = first ? Infinity : FASTEST * dt;
+    // Every ship on a scout, by scout, in fleet order: the calendar's fights.
+    const fights = new Map<number, number[]>();
+    const scouts = new Map(sw.scouts.map((s) => [s.number, s]));
+    sw.ships.forEach((w, i) => {
+      if (w.target !== null && scouts.has(w.target) && day >= w.land) fights.set(w.target, [...(fights.get(w.target) ?? []), i]);
+    });
+    const flocked = new Set(fights.keys());
+    for (const n of [...this.paths.keys()]) if (!scouts.has(n)) this.paths.delete(n);
+    for (const s of sw.scouts) {
+      const to = scoutAt(f0, s, day, now);
+      const path = this.paths.get(s.number) ?? [{ ...to, t: now }];
+      const at = fly(f0, path[path.length - 1], to, 1, most, true);
+      this.paths.set(s.number, [...path.filter((q) => q.t < now && now - q.t < TRAIL_S * 1000), { ...at, t: now }]);
+    }
+    // The camera follows a scout fight and goes back to the whole field after; the
     // first frame snaps to its target.
-    const to = this.follow(f0, sw, ships, flocked);
+    const to = this.follow(f0, fights);
     const k = first ? 1 : Math.min(1, dt * CAM_EASE);
     this.cam = { x: this.cam.x + (to.x - this.cam.x) * k, y: this.cam.y + (to.y - this.cam.y) * k, z: this.cam.z + (to.z - this.cam.z) * k };
     this.last = Math.max(1, now);
-    const f = drawSpace(ctx, w, h, sw, day, now, flocked, this.cam);
+    const f = drawSpace(ctx, w, h, sw, now, flocked, this.paths, this.cam);
 
     // Ids by kind in fleet order: survivors keep their order, so the old list is matched as a
     // subsequence and a ship gone (lost in an arrival wave, drawn there) leaves quietly.
@@ -97,43 +131,47 @@ export class SpaceFleet {
     for (const id of was) {
       this.world.drop(id);
       this.guns.delete(id);
+      this.places.delete(id);
     }
     const units: UnitIn[] = [];
     const deaths: DeathIn[] = [];
     const shots: ShotIn[] = [];
-    // Each scout's hunters, in fleet order: their places round it.
-    const rings = new Map<number, number[]>();
-    ships.forEach((d, i) => {
-      if (d.fighting) rings.set(d.fighting.number, [...(rings.get(d.fighting.number) ?? []), i]);
-    });
-    const scoutPos = new Map<number, { x: number; y: number }>();
+    const scoutPos = new Map<number, Pt>();
+    for (const n of [...this.rings.keys()]) if (!flocked.has(n)) this.rings.delete(n);
     for (const s of sw.scouts) {
       if (!flocked.has(s.number)) continue;
-      scoutPos.set(s.number, this.dart(f, s, dt));
+      const p = this.dart(f, s, dt);
+      scoutPos.set(s.number, p);
+      const c = this.rings.get(s.number) ?? this.base(s.number);
+      this.rings.set(s.number, fly(f, c, p, first ? 1 : dt * CHASE, most, true));
     }
     const t = now / 1000;
-    ships.forEach((d, i) => {
-      const w = sw.ships[i];
+    // The share of what is left of a trip flown since the last frame: a ship lands on its day.
+    const flown = (land: number) => (day >= land ? 1 : first ? 0 : Math.max(0, day - this.lastDay) / Math.max(1e-6, land - Math.min(this.lastDay, day)));
+    sw.ships.forEach((w, i) => {
       const id = this.ids[i].id;
-      let p = d.p;
-      const s = d.fighting;
-      const sp = s ? scoutPos.get(s.number) : undefined;
-      if (s && sp) {
-        // The hunters' ring round the darting scout, turning on the page's clock (the
-        // calendar's would spin it at 200x).
-        const ring = rings.get(s.number) ?? [i];
+      const s = w.target !== null ? scouts.get(w.target) : undefined;
+      let goal = homeSlot(f, i, sw.ships.length, now);
+      if (s) {
+        // The hunters' ring round the scout, turning on the page's clock (the calendar's would
+        // spin it at 200x); one still on its way heads for the scout itself.
+        const ring = fights.get(s.number) ?? [];
         const k = ring.indexOf(i);
-        const r = (RING + 12 * ring.length) * f.unit;
-        const a = (2 * Math.PI * k) / ring.length + t * RING_TURN + s.number;
-        const base = scoutAt(f, s, s.land);
-        p = { x: base.x + Math.cos(a) * r, y: base.y + Math.sin(a) * r };
-        // Their fire: each weapon at its own period (seconds at 1x), a share of a period off.
+        const c = this.rings.get(s.number) ?? this.base(s.number);
+        const r = k < 0 ? 0 : (RING + 12 * ring.length) * f.unit;
+        const a = (2 * Math.PI * k) / Math.max(1, ring.length) + t * RING_TURN + s.number;
+        goal = { x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r };
+      }
+      const old = this.places.get(id);
+      const p = old ? fly(f, old, goal, flown(w.land), most, !!s || day < w.land) : shipAt(w, goal, day);
+      this.places.set(id, p);
+      const sp = s && scoutPos.get(s.number);
+      const on = this.guns.get(id)?.on === w.target;
+      if (s && sp && day >= w.land && (on || Math.hypot(p.x - goal.x, p.y - goal.y) < RING * f.unit)) {
+        // Their fire, from there on (596): each weapon at its own period (seconds at 1x), a share of a period off.
         const def = DEFS[defIndex(w.kind)];
-        let g = this.guns.get(id);
-        if (!g) {
-          g = def.abilities.map(() => Math.random());
-          this.guns.set(id, g);
-        }
+        if (!on) this.guns.set(id, { on: s.number, next: def.abilities.map(() => Math.random()) });
+        const g = this.guns.get(id)!.next;
         def.abilities.forEach((ab, j) => {
           if (ab.kind === 'repair') return;
           g[j] -= dt / Math.max(0.2, ab.period / TICKS_PER_SECOND);
@@ -146,6 +184,7 @@ export class SpaceFleet {
       const share = Number(w.max_hull) > 0 ? Number(w.hull) / Number(w.max_hull) : 1;
       units.push({ id, def: defIndex(w.kind), x: p.x, y: p.y, share });
     });
+    this.lastDay = day;
     for (const s of sw.scouts) {
       const p = scoutPos.get(s.number);
       if (!p) continue;
@@ -168,22 +207,31 @@ export class SpaceFleet {
     }
     this.world.labels.clear();
     for (const s of sw.scouts)
-      if (flocked.has(s.number)) this.world.labels.set(SCOUT_ID + s.number, `${s.name}: hull ${Math.round((100 * Number(s.hull)) / Math.max(1e-9, Number(s.max_hull)))}% · staged`);
+      if (flocked.has(s.number)) this.world.labels.set(SCOUT_ID + s.number, panelText('space.scout_label', { name: s.name, number: s.number, hull: hullPercent(s) }));
+    lastField = {
+      day,
+      labels: [...this.world.labels.values()],
+      scouts: sw.scouts.map((s) => ({ number: s.number, ...(scoutPos.get(s.number) ?? this.base(s.number)) })),
+      ships: sw.ships.map((w, i) => ({ target: w.target, firing: this.guns.has(this.ids[i].id), craft: (this.world.groups.get(this.ids[i].id)?.craft ?? []).map((c) => ({ x: c.x, y: c.y })) })),
+    };
     this.world.update(units, shots, deaths, dt, false);
     this.world.drawOver(ctx, f.scale);
     ctx.restore();
   }
 
-  /** The camera's target: the bounds of every staged scout fight (each scout's point with its
-   * darts' reach, its hunters' ring and a margin), zoomed in on the field's framing up to
+  /** Where scout `n` is drawn, its dodges under fire aside. */
+  private base(n: number): Pt {
+    return this.paths.get(n)?.at(-1) ?? { x: 0, y: 0 };
+  }
+
+  /** The camera's target: the bounds of every scout fight (each scout's place with its
+   * dodges' reach, its hunters' ring and a margin), zoomed in on the field's framing up to
    * `CAM_ZOOM_MAX` and kept inside it; the whole field (no zoom) when none is fought. */
-  private follow(f: Frame, sw: SwarmView, ships: Drawn[], flocked: Set<number>): Cam {
+  private follow(f: Frame, fights: Map<number, number[]>): Cam {
     let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
-    for (const s of sw.scouts) {
-      if (!flocked.has(s.number)) continue;
-      const n = ships.filter((d) => d.fighting?.number === s.number).length;
-      const p = scoutAt(f, s, s.land);
-      const r = (RING + 12 * n + DART_MAX + CAM_PAD) * f.unit;
+    for (const [number, ships] of fights) {
+      const p = this.base(number);
+      const r = (RING + 12 * ships.length + DART_MAX + CAM_PAD) * f.unit;
       x0 = Math.min(x0, p.x - r);
       x1 = Math.max(x1, p.x + r);
       y0 = Math.min(y0, p.y - r);
@@ -197,11 +245,10 @@ export class SpaceFleet {
     return { x: Math.max(-mx, Math.min(mx, (x0 + x1) / 2)), y: Math.max(-my, Math.min(my, (y0 + y1) / 2)), z };
   }
 
-  /** Where a fought scout is drawn: darting from point to point round its calendar point,
+  /** Where a fought scout is drawn: dodging from point to point round its place on the field,
    * each new point the one of a few tried farthest from Earth's craft. */
   private dart(f: Frame, s: ScoutView, dt: number): { x: number; y: number } {
-    // Its point as it landed (the calendar's slow drift would spin at 200x): the darts move it.
-    const base = scoutAt(f, s, s.land);
+    const base = this.base(s.number);
     let d = this.darts.get(s.number);
     if (!d) {
       d = { fx: 0, fy: 0, tx: 0, ty: 0, t: 1, dur: 1, next: rnd(...DART_EVERY) * 0.5 };

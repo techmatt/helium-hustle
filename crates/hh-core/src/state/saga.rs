@@ -310,8 +310,9 @@ pub struct ScoutGone {
     pub outcome: String,
 }
 
-/// One of Earth's warships: at point `at` from day `land` (on its way from `from` since
-/// `depart` before that), after scout `target`; with none, home at Earth (the origin).
+/// One of Earth's warships: on scout `target` from day `land` (on its way from `from` since
+/// `depart` before that), wherever the scout is: `at` is its point, moved with it (596). With no
+/// target, home at Earth (the origin) from `land`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Warship {

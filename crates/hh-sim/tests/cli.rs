@@ -336,7 +336,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "5a2d08d0c13e7df7";
+const HANDSOFF_PIN: &str = "8f2f11c037a14d81";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]

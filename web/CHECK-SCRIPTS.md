@@ -60,6 +60,10 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
 - **A Cortex talent bought while paused is a draft** (376): play a day before reading
   `view().processors`. Click the shape drawn at the node's center: the `[data-node]` group itself takes no clicks (577). A forced retirement can stop on a story page: to reach the next run,
   retire by hand through `[data-testid="retire"]` (436).
+- **The Space screen on a state of your own** (596's `states.mjs` and `page.mjs`): a checkpoint's state edited
+  in Node (scouts, warships, keels, alert level) and served as `mid_act2`. `window.hhDebug.field()` gives what the
+  field drew last (labels, each scout's place, each ship's craft). One `evaluate` may wait 30 s at most, so record
+  into a `window` variable and poll it; the career's first scout destroyed opens a story page, which holds the clock.
 - **The Space screen's card dropdowns** are `<details data-testid="space-more-<id>">`: a
   check script opens one by setting its `open`.
 - Edge needs an **absolute** `--user-data-dir` (the script resolves it).

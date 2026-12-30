@@ -45,7 +45,7 @@ reads it: there a mix is the damage table's own work, and this is a closed form 
 strength in two colors was worth 74 to 87 (shown 82), in one color 56 to 73 (shown 58), Pickets 62:
 [555's results](../../experiments/results/555_fleet_strength_and_battle_view/README.md).
 
-**The strip** (`view::fleet_mix`; Projects' Ships group, Space) counts Earth's ships and the
+**The strip** (`view::fleet_mix`; Projects' Ships group, and Space's Strength matchup card) counts Earth's ships and the
 player's, and the ones Earth's yards have under construction, at their full strength. It names the
 colors with the least strength, none when the fleet is even or every color has as much.
 

@@ -1,0 +1,21 @@
+{
+  "_note": "596: a flat, evenly lit world map to wrap round the Space screen's Earth, so it can turn. make_refs.py writes the refs; build_map.py makes the shipped texture from the picked draw.",
+  "shape": "Image shape: wide landscape, 3:2 (1536 by 1024). The map fills the whole frame edge to edge: no border, no margin, no frame, no globe, no curved edge.",
+  "preamble": "A texture for a sci-fi game: a flat world map that will be wrapped round a sphere to make a painted planet Earth.",
+  "painterly": "Style: hand-painted, exactly like the painted Earth in the second attached picture: the same rich deep-blue oceans with soft brushed variation and lighter turquoise shallows along the coasts, the same olive and moss greens, warm ochre deserts and brown brushed mountain relief, the same painted cream-white cloud streaks and swirls. Visible brush texture, crisp coastlines, high detail. Never a photograph, never satellite imagery, never a clean vector map.",
+  "layout": "Layout: paint over the first attached picture. Every continent, island and sea stays exactly where it is there, with the same outline, size and proportions, from the left edge (180 degrees west) to the right edge (180 degrees east) and from the North Pole along the whole top edge to the South Pole along the whole bottom edge. Do not move, crop, bend, zoom or re-project anything.",
+  "light": "Light: perfectly even, flat daylight everywhere. No sun, no sun glint on the water, no golden sunset glow, no night side, no shadow gradient, no vignette, no atmosphere glow, no darker corners: the left, middle and right of the map are equally bright. The game adds the light itself.",
+  "clouds": "Clouds: scattered painted streaks and a few swirls, mostly over the oceans, covering about a sixth of the map, leaving the continents' shapes easy to recognize. The left and right edges must match, so keep clouds away from both edges.",
+  "puffy": "Clouds: exactly the kind painted in the second attached picture: thick, billowy, cream-white cloud banks with lumpy cauliflower edges, soft grey-blue shading underneath and torn wisps at their ends, in long curving bands and a few big swirling storms, over the oceans and trailing across parts of the continents. They cover about a quarter of the map, in many sizes. The left and right edges must match, so keep clouds away from both edges.",
+  "paint": "Paint handling: soft blended digital painting, smooth deep-blue oceans with gentle broad tone changes, never fine parallel streaks, hatching or a repeated stroke texture. Land in the second picture's own colors: muted olive and moss green with darker forest patches, ochre and sienna deserts, brown sculpted mountain ranges with lit and shaded slopes. No bright outline round the coasts: only a soft, thin strip of slightly lighter water.",
+  "no_text": "No text, letters, numbers, labels, borders between countries, grid lines, compass or legend anywhere in the picture.",
+  "body": ["shape", "preamble", "<refs>", "painterly", "<parts>", "<subject>"],
+  "refs": {
+    "layout": ["layout.png", "the flat world map to paint over: it fixes where everything is"],
+    "earth": ["earth.png", "the game's painted Earth: it fixes the painting style and the colors only, not the lighting, the round shape or the black background"]
+  },
+  "draws": {
+    "map-1": { "refs": ["layout", "earth"], "parts": ["layout", "light", "clouds", "no_text"], "subject": "The picture: the whole Earth as one flat painted map." },
+    "map-2": { "refs": ["layout", "earth"], "parts": ["layout", "light", "puffy", "paint", "no_text"], "subject": "The picture: the whole Earth as one flat painted map, looking as if the second picture's planet had been unrolled." }
+  }
+}

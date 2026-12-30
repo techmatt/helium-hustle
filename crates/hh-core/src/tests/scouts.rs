@@ -80,6 +80,63 @@ fn read() {
     }
 }
 
+/// The scouts alone (596): timeline 1's flights on seeds 1 to 40 (`SEEDS` for others) against
+/// fixed fleets of light ships, there from the first scout on, with nothing built and no Earth Tech
+/// growing: the days each scout destroyed lasted and the share that teleported away. The flights
+/// still here at the arrival are left out. A read, on request only, as [`read`]:
+/// `HH_SCOUTS_READ=1 cargo test -p hh-core --release scouts::fleets_read -- --ignored --nocapture`
+#[test]
+#[ignore = "a read, on request: HH_SCOUTS_READ=1 (its doc)"]
+fn fleets_read() {
+    if std::env::var_os("HH_SCOUTS_READ").is_none() {
+        return;
+    }
+    let zero = || serde_json::json!("0");
+    let mut edits = vec![
+        ("scouts", "production_base", zero()),
+        ("scouts", "production_growth", zero()),
+        ("earth_tech", "passive_per_day", zero()),
+    ];
+    // `HH_SCOUTS_SET=fight_seconds_per_day=0.0032,travel_per_speed=1.1`: other values for the params.
+    let set = std::env::var("HH_SCOUTS_SET").unwrap_or_default();
+    edits.extend(set.split(',').filter_map(|x| x.split_once('=')).map(|(k, v)| ("scouts", k, serde_json::json!(v))));
+    let r = Rules::new(&super::baseline_with(&edits)).unwrap();
+    let seeds: Vec<u64> = std::env::var("SEEDS")
+        .map(|s| s.split(',').map(|x| x.trim().parse().unwrap()).collect())
+        .unwrap_or_else(|_| (1..=40).collect());
+    let kinds = ["tender", "hornet", "cutter"];
+    let line = |what: &str, days: &mut Vec<u64>, escaped: usize| {
+        days.sort();
+        let n = days.len() + escaped;
+        let median = days.get(days.len() / 2).copied().unwrap_or(0);
+        println!("{what}: {n} scouts, median {median} days, {:.1}% teleported away", 100.0 * escaped as f64 / n as f64);
+    };
+    let (mut all, mut all_escaped) = (Vec::new(), 0);
+    for fleet in [1, 2, 3, 4, 6, 8, 12, 16] {
+        let (mut days, mut escaped) = (Vec::new(), 0);
+        for &seed in &seeds {
+            let mut g = revealed(&r, seed);
+            calendar_to(&r, &mut g, timeline::day_of_year(&r, r.p.scouts.first_year) - 1);
+            let t = g.saga.timeline.as_mut().unwrap();
+            t.swarm.ships = (0..fleet).map(|i| scouts::new_ship(kinds[i % 3].into(), t.day, false)).collect();
+            let arrival = t.arrival;
+            calendar_to(&r, &mut g, arrival - 1);
+            let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+            assert_eq!(sw.ships.len(), fleet, "nothing built");
+            for s in &sw.gone {
+                match s.outcome.as_str() {
+                    "destroyed" => days.push(s.left - s.arrived),
+                    _ => escaped += 1,
+                }
+            }
+        }
+        all.extend(&days);
+        all_escaped += escaped;
+        line(&format!("fleet {fleet}"), &mut days, escaped);
+    }
+    line("all", &mut all, all_escaped);
+}
+
 #[test]
 fn the_first_scout_comes_in_2160_and_the_bar_runs_from_the_reveal() {
     let r = rules();
@@ -128,6 +185,121 @@ fn the_first_scouts_escape_and_a_later_one_falls() {
     // ships come later and hit harder: here wave 2's escape and wave 3's falls in 1.16).
     assert!((1.0..=7.0).contains(&years(&r, later)), "about 5 years: {later:?}");
     assert!(g.saga.history[0].intel_rank > 0, "intel rose");
+}
+
+/// Two scouts and two Cutters (596), the yards idle: the calendar on the scouts' first day.
+fn two_on_two() -> (Rules, GameState) {
+    let none = || serde_json::json!("0");
+    let config =
+        super::baseline_with(&[("scouts", "production_base", none()), ("scouts", "production_growth", none())]);
+    let r = Rules::new(&config).unwrap();
+    let mut g = revealed(&r, 3);
+    let first = timeline::day_of_year(&r, r.p.scouts.first_year);
+    calendar_to(&r, &mut g, first);
+    let sw = &mut g.saga.timeline.as_mut().unwrap().swarm;
+    let mut two = sw.scouts[0].clone();
+    two.number = 2;
+    two.at.x = -two.at.x;
+    two.from = two.at;
+    two.leave += 9;
+    // Tougher, so the two fall on different days.
+    (two.hull, two.max_hull) = (two.hull.mul_ratio(3, 2), two.max_hull.mul_ratio(3, 2));
+    sw.scouts.push(two);
+    sw.arrived = 2;
+    sw.ships = (0..2).map(|_| scouts::new_ship("cutter".into(), first, false)).collect();
+    (r, g)
+}
+
+/// Done-when (596): each ship flies one trip of under two weeks to its own scout, whose hull then
+/// falls every day, through its darts, until it is destroyed; the ship then sets off once for the
+/// scout left.
+#[test]
+fn a_ship_that_reaches_a_scout_stays_on_it() {
+    let (r, mut g) = two_on_two();
+    let swarm = |g: &GameState| g.saga.timeline.as_ref().unwrap().swarm.clone();
+    let day = |g: &GameState| g.saga.timeline.as_ref().unwrap().day;
+    timeline::tick(&r, &mut g);
+    let start = swarm(&g);
+    let set_off = day(&g);
+    let targets: Vec<_> = start.ships.iter().map(|w| w.target).collect();
+    assert_eq!(targets, [Some(1), Some(2)], "they split");
+    assert!(start.ships.iter().all(|w| w.depart == set_off && w.land <= set_off + 14), "{:?}", start.ships);
+    let (mut darts, mut on_the_way) = (0, 0);
+    while swarm(&g).scouts.len() == 2 {
+        let before = swarm(&g);
+        timeline::tick(&r, &mut g);
+        let (now, d) = (swarm(&g), day(&g));
+        for s in &now.scouts {
+            let old = before.scouts.iter().find(|o| o.number == s.number).unwrap();
+            let w = now.ships.iter().zip(&start.ships).find(|(w, _)| w.target == Some(s.number)).unwrap();
+            assert_eq!(w.0.land, w.1.land, "one trip, whatever the scout does");
+            assert_eq!(w.0.at, s.at, "headed where it is");
+            assert_eq!(s.hull < old.hull, d >= w.0.land, "day {d}: it falls every day from the trip's end");
+            darts += u32::from(d >= w.0.land && d < s.land);
+            on_the_way += u32::from(d < w.0.land);
+        }
+        assert!(now.escaped == 0, "destroyed in time");
+    }
+    assert!(darts > 0 && on_the_way > 0, "hit while darting too: {darts}, {on_the_way}");
+    let gone = day(&g);
+    timeline::tick(&r, &mut g);
+    let sw = swarm(&g);
+    let left = sw.scouts[0].number;
+    assert!(sw.ships.iter().all(|w| w.target == Some(left)));
+    assert_eq!(sw.ships.iter().filter(|w| w.depart == gone + 1).count(), 1, "the freed ship alone sets off");
+}
+
+/// 596: a ship whose scout goes while it is on its way sets off again that day from where it is,
+/// for another scout or for home.
+#[test]
+fn a_ship_under_way_turns_at_once() {
+    let (r, mut g) = two_on_two();
+    timeline::tick(&r, &mut g);
+    timeline::tick(&r, &mut g);
+    let sw = &mut g.saga.timeline.as_mut().unwrap().swarm;
+    let w = sw.ships[0].clone();
+    assert!(w.depart < w.land && w.target == Some(1));
+    sw.scouts.remove(0);
+    timeline::tick(&r, &mut g);
+    let sw = &mut g.saga.timeline.as_mut().unwrap().swarm;
+    let (d, now) = (w.depart + 2, sw.ships[0].clone());
+    assert_eq!((now.target, now.depart, now.at), (Some(2), d, sw.scouts[0].at));
+    let share = |from: Fx, at: Fx| from + (at - from).mul_ratio(2, (w.land - w.depart) as i64);
+    assert_eq!((now.from.x, now.from.y), (share(w.from.x, w.at.x), share(w.from.y, w.at.y)), "from where it was");
+    sw.scouts.clear();
+    timeline::tick(&r, &mut g);
+    let home = g.saga.timeline.as_ref().unwrap().swarm.ships.clone();
+    assert!(home.iter().all(|w| w.target.is_none() && w.at == scouts::HOME && w.depart == d + 1 && w.land > d + 1));
+    let last = home.iter().map(|w| w.land).max().unwrap();
+    calendar_to(&r, &mut g, last + 5);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.ships, home, "home, and there it stays");
+}
+
+/// 596: a ship being built is `slowed` while output is short of its draw, and not once it covers it.
+#[test]
+fn a_keel_output_cant_fund_is_slowed() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    calendar_to(&r, &mut g, timeline::day_of_year(&r, r.p.scouts.first_year));
+    let cfg = &battle::shipped().cfg;
+    let cost = cfg.ship("cutter").unwrap().class.cost;
+    let max = r.p.scouts.concern_max;
+    let sw = &mut g.saga.timeline.as_mut().unwrap().swarm;
+    sw.points = Fx::ZERO;
+    sw.sent = None;
+    sw.building = vec![crate::state::Keel { kind: "cutter".into(), laid: 0, done: cost.mul_ratio(1, 2) }];
+    let mut at = |fill: Fx| {
+        g.saga.timeline.as_mut().unwrap().swarm.concern = max * fill;
+        let v = r.view(&g).swarm.into_inner().unwrap();
+        (v.building[0].slowed, v.building[0].eta_days, v.output_per_year)
+    };
+    let need = battle::fleet::keel_rate(cfg, "cutter").mul_int(r.p.economy.days_per_year);
+    let full = at(Fx::ONE).2;
+    let (slowed, eta, _) = at(need / full * f("0.5"));
+    assert!(slowed && eta.unwrap() > 900, "half its draw: {eta:?}");
+    assert!(!at(need / full * f("1.01")).0, "covered");
+    assert_eq!(at(need / full * f("1.01")).1, Some(500), "half its build time left");
+    assert_eq!((at(Fx::ZERO).0, at(Fx::ZERO).1), (true, None), "no output at all");
 }
 
 #[test]

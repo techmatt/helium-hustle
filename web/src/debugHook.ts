@@ -7,6 +7,8 @@ import { engine, type Action, type AutopilotTarget, type Entry } from './engine'
 import { newAct } from './ui/ProgramLogic';
 import { editProgram } from './ui/programStore';
 import { act, jumpAhead, pilotStatus, runAutopilot, stopAutopilot, store } from './store';
+import { earthTurn } from './ui/earthGlobe';
+import { fieldFrame } from './ui/flock/space';
 import { flockFrame } from './ui/flock/world';
 
 /** The autopilot's budget in days. */
@@ -60,6 +62,9 @@ export function installDebugHook(): void {
     },
     /** The arrival picture's last framed frame (341): craft drawn, those outside the canvas. */
     flock: () => flockFrame(),
+    field: () => fieldFrame(),
+    /** Turns the Earth has made since the page opened (596). */
+    earth: () => earthTurn(),
     /** The engine's view as the page holds it (read only; 381's driver reads `known`, the Cortex draft). */
     view: () => store.view ?? null,
     /** (435) The startup mark as the page keeps it (read only; `store.startupMark`). */

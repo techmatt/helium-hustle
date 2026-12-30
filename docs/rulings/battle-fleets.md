@@ -30,7 +30,7 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
     is 40,500 credits before the ship price multiplier (3.4 since 551, so 137,700), with goods worth what the old Tender's were; a
     heavy is three times that and 3.6 as strong (Matt's answer #19889, a start; kept by 545: one open from timeline 2's first day adds nothing to
     the arrival's fleet strength and takes nothing, so Focus on one track and on two come out about even). The Picket is noticeably worse value.
-  - **The screen:** a mix strip, each ship card and each wave in the colors, always with a name or
+  - **The screen:** a mix strip (Projects; its bar on Space's matchup card, 596), each ship card and each wave in the colors, always with a name or
     an emblem beside a color, never color alone.
   - *(defaults, 542)* Every attack reaches as far (600; AEGIS's
     three too, from 280, 560 and 140) and a ship's one weapon is a beam, so a

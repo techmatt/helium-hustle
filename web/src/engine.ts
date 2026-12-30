@@ -2277,6 +2277,8 @@ export interface KeelView extends Keel {
   cost: Fx;
   per_day: Fx;
   eta_days: number | null;
+  /** (596) It takes longer than its full draw a day would: output is short of the draws. */
+  slowed: boolean;
 }
 
 /** A point round Earth in the battle field's units, Earth at the origin (241). */
@@ -2468,7 +2470,7 @@ export interface ScoutView {
   depart: number;
   land: number;
   leave: number;
-  /** Warships after it, and those fighting it now (at rest at its point, it landed). */
+  /** Warships after it, and those fighting it now (their trip to it over). */
   hunters: number;
   ships_here: number;
   damage_per_day: Fx;

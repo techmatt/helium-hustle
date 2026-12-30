@@ -36,8 +36,9 @@ scout's; after 64 draws it settles for the first that kept clear of Earth and of
 point, else the first clear of Earth.
 
 **Movement.** A scout stays at its point for a drawn `dwell_min_days` to `dwell_max_days`,
-then darts to a new one. A trip takes the distance over `speed × travel_per_speed` days (its
-row's battle speed), rounded up, at least one; under way, a scout can't be hit. A scout still
+then darts to a new one. A trip, a scout's or a ship's, takes the distance over `speed ×
+travel_per_speed` days (its row's battle speed), rounded up, at least one: about a week for a
+light ship's from Earth. A scout still
 here `escape_years` after it came **teleports away** (first thing in the day). The screen
 draws a dwelling scout drifting slowly round its point (display only).
 
@@ -65,11 +66,14 @@ builds, how fast, and how hard its ships hit) are their own page, [production.md
 
 **Targeting** is automatic; the player never directs a ship. A ship keeps its scout while it
 lives; a free ship takes the scout here with the fewest ships (the earliest on a tie), so a
-wave splits the fleet. A ship at rest away from its scout's point (where it is, or heads)
-sets off, by its own speed as above; one with no scout here goes home; a ship under way
-finishes its leg first.
+wave splits the fleet. **A ship makes one trip to its scout** (596, Matt), as long as its own
+speed takes to the scout's point when it sets off (where the scout is, or heads). A scout that darts
+doesn't lengthen it: when the trip ends the ship is on its scout, wherever that is, and it
+stays on it, through every dart, until the scout is destroyed or teleports away. Then the ship
+takes another scout, or goes home, by one trip from there (the dart's end, if the scout goes mid-dart); one still under way when its scout
+goes turns at once, from the place it had reached (a straight line's share of the way).
 
-**Fire.** Each warship at rest at its landed scout's point takes off its hull a day: its attacks'
+**Fire.** Each warship on a scout takes hull off it every day, a dart's days included: its attacks'
 strength over their targets (a second's fire on one target), times Earth's combat strength (ship tech's, [production.md](production.md))
 and `fight_seconds_per_day` (every color does normal damage to a scout), divided by the swarm's
 strength (`battle::coarse_hit`, the battle's own numbers at a coarse step). A scout at 0 is
@@ -146,8 +150,8 @@ None: scouts, production and targeting run on their own.
 | `production_growth` | 24 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline). |
 | `launches_per_percent` | 8 | 0.0001 to 1000000 | Shipments raise shipyard output (270, 550): 1% for every this many of the timeline's launches (each weighted by how full it was), with no ceiling. |
 | `last_credits_points` | 0.04 | 0 to 1000000 | Ship points each credit left at a retirement gives Earth's shipyards (526; 528: about three quarters of what a credit's worth buys as the player's own ships, AEGIS aside). |
-| `fight_seconds_per_day` | 0.0045 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
-| `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
+| `fight_seconds_per_day` | 0.0032 | 0 to 86400 | A day a warship is on a scout is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
+| `travel_per_speed` | 1.1 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
 <!-- /params -->
 
 ## Content

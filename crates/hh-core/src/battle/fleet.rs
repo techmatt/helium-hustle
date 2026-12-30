@@ -245,6 +245,13 @@ pub fn keel_etas(cfg: &BattleConfig, building: &[Keel], bank: Fx, per_day: Fx) -
     out
 }
 
+/// (596) A keel's days to finish at its full draw a day; one whose [`keel_etas`] says more is
+/// slowed by output short of the draws. None for an unknown type.
+pub fn full_draw_days(cfg: &BattleConfig, keel: &Keel) -> Option<u64> {
+    let (left, rate) = ((cost_of(cfg, &keel.kind) - keel.done).steps(), keel_rate(cfg, &keel.kind).steps());
+    (rate > 0).then(|| u64::try_from((left + rate - 1) / rate).unwrap_or(0))
+}
+
 /// The longest build time of any type.
 fn longest_build(cfg: &BattleConfig) -> u32 {
     cfg.ships.iter().map(|s| s.class.build_days).max().unwrap_or(1)

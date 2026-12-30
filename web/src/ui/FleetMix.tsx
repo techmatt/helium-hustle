@@ -1,5 +1,5 @@
-// Earth's fleet by color (542): the mix strip on the Projects panel's Ships group and the Space
-// screen, a ship card's color line, and a wave's makeup. A color is an Earth Tech track's, always
+// Earth's fleet by color (542): the mix strip on the Projects panel's Ships group, its bar on the
+// Space screen's strength card (596), a ship card's color line, and a wave's makeup. A color is an Earth Tech track's, always
 // drawn with its emblem and name. The engine computes every number (hh-core `view::fleet_mix`,
 // `view::swarm`'s makeup); this only words them. Rules: docs/rules/arrival-fleets.md.
 // Spec: docs/ui/space.md, *The cards*.
@@ -49,27 +49,61 @@ function Cut({ segs }: { segs: Seg[] }) {
   );
 }
 
+/** What the strip and Space's bar say on hover. */
+function mixHover(m: FleetMixView): string {
+  const split = m.parts.map((p) => panelText('fleet.split', { color: p.color.name, earth: num(p.earth, 0), yours: num(p.yours, 0) }));
+  return [
+    panelText('fleet.rule'),
+    ...(m.plain ? [panelText('fleet.rule_no_color', { percent: percent(m.neutral_strength) })] : []),
+    ...(m.building > 0 ? [panelText('fleet.built')] : []),
+    '',
+    ...(Number(m.strength) > 0 ? [...split, ''] : []),
+    ...(m.next_ship ? [panelText('fleet.next', { ship: typeName(m.next_ship) })] : []),
+  ].join('\n');
+}
+
+/** The fleet's strength in each color, a bar and its key. */
+function Colors({ m, hover }: { m: FleetMixView; hover: string }) {
+  return <Cut segs={m.parts.map((p) => ({ key: p.color.id, id: p.color.id, label: p.color.name, share: p.strength, value: num(p.strength, 0), hover }))} />;
+}
+
+const Short = ({ m }: { m: FleetMixView }) => <span data-testid="fleet-short">{panelText('fleet.short', { colors: colorNames(m.short) })}</span>;
+
+/** The fleet's colors on Space's strength card (596), whose headline has the combined strength. */
+export function FleetColors({ m }: { m: FleetMixView | null }) {
+  if (!m || Number(m.strength) <= 0) return null;
+  const hover = mixHover(m);
+  const uneven = m.short.length > 0;
+  return (
+    <div class="fleet-wave" data-testid="space-fleet-colors" data-short={m.short.map((c) => c.id).join(',')} {...tip(hover)}>
+      {uneven && (
+        <div class="fleet-mix-head">
+          <Short m={m} />
+        </div>
+      )}
+      <Colors m={m} hover={hover} />
+      {uneven && (
+        <div class="muted small" data-testid="space-uneven">
+          {panelText('space.uneven')}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** The strip: the fleet's combined strength, the color it is short of, and its strength in each
  * color (Earth's ships and yours, those under construction included). */
 export function FleetMix({ m }: { m: FleetMixView | null }) {
   if (!m) return null;
   const any = Number(m.strength) > 0;
-  const split = m.parts.map((p) => panelText('fleet.split', { color: p.color.name, earth: num(p.earth, 0), yours: num(p.yours, 0) }));
-  const hover = [
-    panelText('fleet.rule'),
-    ...(m.plain ? [panelText('fleet.rule_no_color', { percent: percent(m.neutral_strength) })] : []),
-    ...(m.building > 0 ? [panelText('fleet.built')] : []),
-    '',
-    ...(any ? [...split, ''] : []),
-    ...(m.next_ship ? [panelText('fleet.next', { ship: typeName(m.next_ship) })] : []),
-  ].join('\n');
+  const hover = mixHover(m);
   return (
     <div class="fleet-mix" data-testid="fleet-mix" data-strength={m.strength} data-short={m.short.map((c) => c.id).join(',')} {...tip(hover)}>
       <div class="fleet-mix-head">
         <b>{!any ? panelText('fleet.none') : m.building > 0 ? panelText('fleet.strength_building', { strength: num(m.strength, 0) }) : panelText('fleet.strength', { strength: num(m.strength, 0) })}</b>
-        {m.short.length > 0 && <span data-testid="fleet-short">{panelText('fleet.short', { colors: colorNames(m.short) })}</span>}
+        {m.short.length > 0 && <Short m={m} />}
       </div>
-      <Cut segs={m.parts.map((p) => ({ key: p.color.id, id: p.color.id, label: p.color.name, share: p.strength, value: num(p.strength, 0), hover }))} />
+      <Colors m={m} hover={hover} />
     </div>
   );
 }
@@ -97,8 +131,9 @@ export function ShipColor({ ship, short }: { ship: ShipCardView; short: ColorVie
 }
 
 /** A wave's makeup by type, each type in the color that beats it; the rest (the Resonator) plain.
- * A type with no strength of its own (a scout) is left out. */
-export function WaveMix({ w }: { w: WaveMakeup }) {
+ * A type with no strength of its own (a scout) is left out. `head`: its name and strength over it,
+ * for a wave the card's headline doesn't give. */
+export function WaveMix({ w, head }: { w: WaveMakeup; head: boolean }) {
   const segs = w.units
     .filter((u) => Number(u.share) > 0)
     .map((u) => ({
@@ -111,9 +146,11 @@ export function WaveMix({ w }: { w: WaveMakeup }) {
     }));
   return (
     <div class="fleet-wave" data-testid={`wave-makeup-${w.wave}`}>
-      <div class="fleet-mix-head">
-        <b>{panelText('battle.wave_row', { wave: w.wave })}</b> <span>{num(w.strength, 0)}</span>
-      </div>
+      {head && (
+        <div class="fleet-mix-head">
+          <b>{panelText('battle.wave_row', { wave: w.wave })}</b> <span>{num(w.strength, 0)}</span>
+        </div>
+      )}
       <Cut segs={segs} />
     </div>
   );
