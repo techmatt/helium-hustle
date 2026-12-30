@@ -54,7 +54,8 @@ pub struct QuestView {
 /// (564) Whether this run counts for a `hands_free_run` quest (`events::RunStanding`).
 #[derive(Debug, Clone, Serialize)]
 pub struct QuestRunView {
-    /// `counts`, `not_yet` (on its first day, when it still can), or why it can't: `locked` (no Metaprogramming),
+    /// `counts`, `not_yet` (on its first day, when it still can), or why it can't: `before_quest` (595: it
+    /// began before the quest opened; told before any other), `locked` (no Metaprogramming),
     /// `no_startup`, `not_loaded` or `by_hand`.
     pub standing: &'static str,
     /// What the player did by hand, and when, on `by_hand`.
@@ -64,17 +65,18 @@ pub struct QuestRunView {
     pub needs: Option<&'static str>,
 }
 
-fn quest_run(r: &Rules, g: &GameState) -> QuestRunView {
+fn quest_run(r: &Rules, g: &GameState, quest: &str) -> QuestRunView {
     use events::RunStanding as S;
-    let (standing, ended) = match events::run_standing(g) {
+    let (standing, ended) = match events::run_standing(g, quest) {
         S::Counts => ("counts", None),
+        S::BeforeQuest => ("before_quest", None),
         S::Locked => ("locked", None),
         S::NotYet => ("not_yet", None),
         S::NoStartup => ("no_startup", None),
         S::NotLoaded => ("not_loaded", None),
         S::ByHand(step) => ("by_hand", Some(step)),
     };
-    QuestRunView { standing, ended, needs: events::run_needs(r, g) }
+    QuestRunView { standing, ended, needs: events::run_needs(r, g, quest) }
 }
 
 /// A side quest started (its trigger happened) or completed, for Story's timeline.
@@ -172,7 +174,7 @@ pub(super) fn quest(r: &Rules, g: &GameState) -> Option<QuestView> {
                 })
                 .collect(),
             Condition::HandsFreeRun { parts } => {
-                let counts = events::run_standing(g) == events::RunStanding::Counts;
+                let counts = events::run_standing(g, &q.id) == events::RunStanding::Counts;
                 parts
                     .iter()
                     .map(|s| SubObjectiveView {
@@ -185,7 +187,7 @@ pub(super) fn quest(r: &Rules, g: &GameState) -> Option<QuestView> {
             }
             _ => Vec::new(),
         },
-        run: matches!(q.condition, Condition::HandsFreeRun { .. }).then(|| quest_run(r, g)),
+        run: matches!(q.condition, Condition::HandsFreeRun { .. }).then(|| quest_run(r, g, &q.id)),
         beat: q.beat.as_deref(),
         act: c.act_of(&q.id),
         more: c.events.iter().filter(|e| e.is_chain()).skip_while(|e| e.id != q.id).nth(1).is_some(),

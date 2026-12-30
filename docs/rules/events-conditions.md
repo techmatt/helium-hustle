@@ -36,7 +36,7 @@ same conditions through `events::holds`.
 | `ship_built` | (299) a Ships-group project has completed this timeline (2.d A Ship of Your Own) |
 | `earth_builds` | (299) Earth's yards build the warship class `ship` this timeline: each a held Earth Tech `ship` effect opens, or the battle config's starting one while none is (`earth_tech::open_ships`) |
 | `programs_same_day` | (564) today, at least `count` programs each ran a line that takes its program's day, a line that failed included; a note or another free line doesn't count, nor a program with no processor (Parallel Processing) |
-| `hands_free_run` | (564) every condition in `parts` holds now and the run counts (*A run that counts*, below); nothing latched (Letting Go, The Base Runs Itself) |
+| `hands_free_run` | (564) every condition in `parts` holds now and the run counts, having begun after the quest opened (595; *A run that counts*, below); nothing latched (Letting Go, The Base Runs Itself) |
 | `credits_made` | (564) at least `amount` credits made this run (`stats.credits_earned`: before spending, a run's starting credits aside) |
 | `buildings_total` | (564) at least `count` buildings owned now, every kind, free starting ones included |
 | `full_pads` | (564) at least `count` full pads launched this run, every good's (the Mass Driver's launches aside) |
@@ -47,10 +47,12 @@ same conditions through `events::holds`.
 | `scene_come` | (582, 594) the scene `scene` has come in this career, now or before (`timeline::scene_come`): an act's once its first quest opened, ATLAS's once he is met, a `year` or `scouts` one from its first occasion on, every later timeline past it (the moment stays on the scene row). The new systems' cards |
 | `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |
 
-**A run that counts** (564; `events::run_standing`): it began on the startup program
+**A run that counts** (564; `events::run_standing`): it began with the quest already open (Matt, 595;
+`Run.quest_at_start`, set as every run starts: the run a quest opens in never counts for it, nor does a run
+saved before 595), began on the startup program
 ([programs-startup.md](programs-startup.md)) and is still hands-free, as the achievements mean it
 ([achievements.md](achievements.md)). When it doesn't, the quest gives the reason, the first that
-fits: Metaprogramming isn't owned; it is the run's first day, so it still can (573: `needs` is then the step that does it from where the player stands,
+fits: it began before the quest opened (595; no `needs` then); Metaprogramming isn't owned; it is the run's first day, so it still can (573: `needs` is then the step that does it from where the player stands,
 `programs::first_day_step`, never one already done); no startup program is set; it didn't load this run; what the
 player did by hand, and when. The view carries it as the quest's `run`, with each part's progress and, once it can't count, what the next run needs
 besides (`needs`: a startup program, or Program A's unsaved edits saved or cleared).

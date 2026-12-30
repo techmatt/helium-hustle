@@ -206,7 +206,7 @@ pub enum Condition {
         count: u32,
     },
     /// (564) Every part holds now, in this run, begun on the startup program and still
-    /// hands-free (`events::run_standing`). Nothing latches: parts met in two runs don't add up.
+    /// hands-free (`events::run_standing`), having begun after the quest opened (595). Nothing latches: parts met in two runs don't add up.
     HandsFreeRun {
         parts: Vec<SubObjective>,
     },

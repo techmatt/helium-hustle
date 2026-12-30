@@ -422,6 +422,7 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     if let Some(l) = ledger {
         l.note(g, Origin::QueuedTalents);
     }
+    super::events::run_start(g);
     crate::chronicle::run_start(r, g);
 }
 

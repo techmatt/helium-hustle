@@ -100,7 +100,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   **Silence the Resonator** (destroy the mothership; ends Act 2). *Feed the Shipyards (Matt, Dec 29;
   582; was Feed the Yards, before Letting Go):* a player can reach it around 2151 in timeline 1, when
   almost nobody believes the date, so its story is freighters and stations short of metal and fuel,
-  not a fleet. Letting Go first, since it usually costs a retirement: the calendar is then nearer the
+  not a fleet. Letting Go first, since it always needs a new run (595): the calendar is then nearer the
   first scouts, and Busy Skies follows on the yards being supplied. Never locked to a year: a fast player would have no main quest for years. *Busy Skies (Matt,
   Dec 30; 590; was Earth's Armada, renamed; id `qearths_armada`):* it can open around 2110 in timeline 2 or
   decades later, so its story and payoff must be true in any year and any timeline: shipyards and space expansion

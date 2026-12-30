@@ -587,6 +587,10 @@ pub struct Run {
     /// the player left it there on the first day (`programs::settle_start`). Absent while not.
     #[serde(default, skip_serializing_if = "is_default")]
     pub startup_loaded: bool,
+    /// (595) The `hands_free_run` quest that was open as the run began: the run can count for no
+    /// other (`events::run_standing`). Absent when none was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quest_at_start: Option<String>,
 }
 
 /// One scope's projects: progress toward the next completion, and how many

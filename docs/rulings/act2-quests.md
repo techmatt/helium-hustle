@@ -17,8 +17,15 @@ Thyself and A Ship of Your Own. The rules as built: [rules/events.md](../rules/e
   fits what its quest teaches, and three different rewards are more interesting than one
   repeated (they gave nothing in 564). **Letting Go comes before Feed the Shipyards** (582:
   [act2.md](act2.md), *Act 2's main quest line*). All of a goal holds in one run, hands-free as the
-  achievements mean it; goals already met count, a run that ended before the quest opened doesn't;
-  once met the player may take over again. The last opens in timeline 1 and holds nothing back: a won
+  achievements mean it; once met the player may take over again. **For Letting Go and The Base Runs
+  Itself that run starts after the quest opens (Matt, Dec 30; 595; was: goals already met count):** the run
+  the quest opens in never counts, whatever it has done; any later one can, after a retirement of any kind or
+  in a new timeline. *Why:* in Matt's own play Letting Go opened and finished on the same day, since he
+  was already playing hands-free: he never got to play it, and it cost no retirement, as it was meant to.
+  That run's status is "This run started before the quest opened.", ahead of any other reason, so the player
+  isn't sent to fix a run that can't count. *(default, 595)* It stands alone, naming no step for the next run;
+  a career already at the quest when 595 landed has its run in progress not count. Parallel Processing
+  still counts programs already running. The last opens in timeline 1 and holds nothing back: a won
   wave 1 skips it. Wherever the goal shows, the quest says whether the run still counts or why
   not, in the hands-free marker's words. **Any step on the run's first day that leaves
   Program A holding the saved startup program lets the run count (Matt, Dec 29; 573):** saving the

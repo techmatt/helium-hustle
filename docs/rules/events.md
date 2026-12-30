@@ -37,7 +37,7 @@ complete-quest cheat completes the waiting quest). Each check:
 2. If the active quest's condition holds, it completes: recorded in the career, fired
    (below) and logged. The next quest becomes active and is checked at once, so several
    can complete the same day. A `hands_free_run` (564) latches nothing: its parts
-   hold together, in this run, while the run counts ([events-conditions.md](events-conditions.md)).
+   hold together, in one run begun after it opened (595), while the run counts ([events-conditions.md](events-conditions.md)).
 3. **A skip** (299, rare). If the active quest's condition doesn't hold but a later chain
    quest of the same act marked `skips_earlier` is not completed, its condition holds and,
    if its trigger is `fell`, any timeline has ended (its `after` quest aside; any other

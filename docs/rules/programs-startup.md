@@ -10,7 +10,7 @@ the run's start, or, on the run's first day (day 0), any step by hand left Progr
 draft over it (Matt, 573; `programs::settle_start`): its edits saved over it or undone, a Load (a "New game from…" start's
 is one), a new Startup mark. An emptied Program A holds nothing. Only a load into Program A or a changed mark that leaves it
 not holding the program takes that back; an edit or a load into another tab (570) doesn't. A program's own `load` line is no
-step by hand. From day two on nothing changes it. The quests Letting Go and The Base Runs Itself ask for it ([events-conditions.md](events-conditions.md)).
+step by hand. From day two on nothing changes it. The quests Letting Go and The Base Runs Itself ask for it, in a run begun after they open (595; [events-conditions.md](events-conditions.md)).
 
 With Metaprogramming researched, the player may mark one saved program as **startup**
 (`Career.startup`, a library slot; absent while none; action `set_startup {loadout}`, null

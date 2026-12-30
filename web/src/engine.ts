@@ -1101,7 +1101,7 @@ export interface QuestView {
 
 /** (564) Whether this run counts for such a quest, or why it can't. */
 export interface QuestRunView {
-  standing: 'counts' | 'locked' | 'not_yet' | 'no_startup' | 'not_loaded' | 'by_hand';
+  standing: 'counts' | 'before_quest' | 'locked' | 'not_yet' | 'no_startup' | 'not_loaded' | 'by_hand';
   /** What the player did by hand, on `by_hand`. */
   ended: HandStep | null;
   /** What it takes besides: on `not_yet` the step that lets this run count (573), else what the

@@ -97,6 +97,8 @@ const at = (quest, more = () => {}) =>
     for (const p of g.run.programs) Object.assign(p, { entries: [], entry: 0, step: 0 });
     for (const x of MAIN.slice(0, i)) done.add(x);
     g.career.completed_quests = [...done].sort();
+    // 595: the run counts for a quest that was open as it began.
+    if (['qletting_go', 'qbase_runs_itself'].includes(quest)) g.run.quest_at_start = quest;
     const run = g.run;
     run.buildings = { ...run.buildings, data_center: own(5), solar_panel: own(20), battery: own(10), storage_depot: own(10), launch_pad: own(5), smelter: own(1) };
     run.pads = [

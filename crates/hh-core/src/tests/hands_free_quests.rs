@@ -52,12 +52,17 @@ fn at(r: &Rules, id: &str, opening: Vec<Entry>) -> GameState {
     g
 }
 
+/// The run began on the startup program and nothing was done by hand since its first day.
+fn hands_free_from_startup(g: &GameState) -> bool {
+    g.run.startup_loaded && g.run.hand.is_none()
+}
+
 /// [`at`] a run later, so the run began on the startup program, a day played.
 fn started(r: &Rules, id: &str) -> GameState {
     let mut g = at(r, id, idles(1));
     retire(r, &mut g);
     r.advance(&mut g, 1);
-    assert_eq!((active(&g), run_standing(&g)), (id, RunStanding::Counts));
+    assert_eq!((active(&g), hands_free_from_startup(&g)), (id, true));
     g
 }
 
@@ -133,21 +138,76 @@ fn letting_go_wants_both_parts_in_one_run() {
     assert_eq!(active(&g), FEED);
 }
 
-/// A run already past the numbers completes Letting Go as it opens; one that ended before doesn't.
+/// 595 (Matt): the run Letting Go opens in never counts, whatever it has done, and says so before
+/// any other reason.
 #[test]
-fn letting_go_counts_the_run_it_opens_in_and_none_before() {
+fn letting_go_never_counts_the_run_it_opens_in() {
     let r = rules();
     let mut g = started(&r, PARALLEL);
     pass_letting_go(&mut g);
-    r.advance(&mut g, 1);
-    let mut ended = g.clone();
     force_complete(&r, &mut g).unwrap();
-    r.advance(&mut g, 1);
-    assert!(done(&g, LETTING_GO), "as it opens");
-    retire(&r, &mut ended);
-    force_complete(&r, &mut ended).unwrap();
-    r.advance(&mut ended, 1);
-    assert_eq!(active(&ended), LETTING_GO, "that run is over");
+    r.advance(&mut g, 3);
+    assert_eq!(active(&g), LETTING_GO, "past both numbers");
+    assert_eq!(shown(&r, &g), ("before_quest", vec![false, false]));
+    // Nothing the player does or lacks changes the reason, and it names no step.
+    let mut by_hand = g.clone();
+    by_hand.run.hand = Some(HandStep { what: HandAct::Building, run: g.career.run_number, day: 2 });
+    r.apply(&mut by_hand, &Action::SetProgram { program: 0, entries: idles(9) }).unwrap();
+    assert_eq!(told(&r, &by_hand), ("before_quest", None), "by hand, Program A edited");
+    r.apply(&mut by_hand, &Action::SetStartup { loadout: None }).unwrap();
+    assert_eq!(told(&r, &by_hand), ("before_quest", None), "no startup program");
+    let mut locked = revealed(&r, 3);
+    complete_chain_before(&mut locked, LETTING_GO);
+    assert_eq!(told(&r, &locked), ("before_quest", None), "no Metaprogramming");
+    // A retirement by hand checks the goals once more: they still don't count.
+    retire(&r, &mut g);
+    assert_eq!((active(&g), shown(&r, &g).0), (LETTING_GO, "counts"));
+}
+
+/// 595: any later run counts, however the one before it ended; the quest finishes in it.
+#[test]
+fn a_run_begun_after_letting_go_opens_counts_however_the_last_one_ended() {
+    let r = rules();
+    let mut open = started(&r, PARALLEL);
+    force_complete(&r, &mut open).unwrap();
+    assert_eq!(told(&r, &open).0, "before_quest");
+    type End = fn(&Rules, &mut GameState);
+    let ends: [(&str, End); 4] = [
+        ("by hand", |r, g| retire(r, g)),
+        ("forced", |r, g| career::retire(r, g, true)),
+        ("by program", |r, g| {
+            g.run.enabled_panels.insert("retirement".into());
+            let run = g.career.run_number;
+            g.run.retire_asked = true;
+            r.advance(g, 1);
+            assert_eq!(g.career.run_number, run + 1);
+        }),
+        ("a fall", |r, g| fall(r, g)),
+    ];
+    for (how, end) in ends {
+        let mut g = open.clone();
+        end(&r, &mut g);
+        assert_eq!((active(&g), told(&r, &g).0), (LETTING_GO, "counts"), "{how}");
+        pass_letting_go(&mut g);
+        r.advance(&mut g, 1);
+        assert!(done(&g, LETTING_GO), "{how}");
+    }
+}
+
+/// 595: a save from before the rule, the quest already open, says nothing of when its run began:
+/// that run doesn't count, the next does.
+#[test]
+fn a_run_saved_before_the_rule_does_not_count() {
+    let r = rules();
+    for id in [LETTING_GO, BASE_RUNS] {
+        let mut g = started(&r, id);
+        let mut json = serde_json::to_value(&g).unwrap();
+        assert_eq!(json["run"].as_object_mut().unwrap().remove("quest_at_start"), Some(id.into()));
+        g = serde_json::from_value(json).unwrap();
+        assert_eq!(told(&r, &g), ("before_quest", None), "{id}");
+        retire(&r, &mut g);
+        assert_eq!(told(&r, &g), ("counts", None), "{id}");
+    }
 }
 
 /// Each reason a run can't count, and what lifts it.
@@ -156,12 +216,18 @@ fn a_run_says_why_it_cannot_count() {
     let r = rules();
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, LETTING_GO);
+    retire(&r, &mut g);
+    r.advance(&mut g, 1);
     assert_eq!(shown(&r, &g).0, "locked", "no Metaprogramming");
     open_meta(&mut g);
     assert_eq!(shown(&r, &g).0, "no_startup");
     let needs = |g: &GameState| r.view(g).quest.unwrap().run.unwrap().needs;
     assert_eq!(needs(&g), None);
     let mut g = at(&r, LETTING_GO, idles(1));
+    r.apply(&mut g, &Action::SetStartup { loadout: None }).unwrap();
+    retire(&r, &mut g);
+    r.advance(&mut g, 1);
+    r.apply(&mut g, &Action::SetStartup { loadout: Some(0) }).unwrap();
     // Both goals met in a run that can't count complete nothing.
     pass_letting_go(&mut g);
     r.advance(&mut g, 1);
@@ -376,17 +442,26 @@ fn an_action_by_hand_ends_a_run_for_letting_go_and_is_named() {
 }
 
 /// The Base Runs Itself opens in timeline 1 as Busy Skies completes, its three parts hold in one
-/// run, and First Encounter follows it once Earth has fallen.
+/// later run (595), even where the run it opened in counted for Letting Go, and First Encounter follows it once Earth has fallen.
 #[test]
 fn the_base_runs_itself_opens_in_timeline_1_and_first_encounter_follows() {
     let r = rules();
-    let mut g = started(&r, "qearths_armada");
-    force_complete(&r, &mut g).unwrap();
+    let mut g = started(&r, LETTING_GO);
+    for _ in [LETTING_GO, FEED, "qearths_armada"] {
+        force_complete(&r, &mut g).unwrap();
+    }
     assert_eq!((active(&g), falls(&g)), (BASE_RUNS, 0), "in timeline 1");
-    g.run.stats.full_pads.insert("he3".into(), 6);
-    g.run.stats.full_pads.insert("titanium".into(), 4);
-    own(&mut g, "solar_panel", 30);
-    g.run.stats.research_completed = 4;
+    let pass = |g: &mut GameState, research| {
+        g.run.stats.full_pads.insert("he3".into(), 6);
+        g.run.stats.full_pads.insert("titanium".into(), 4);
+        own(g, "solar_panel", 30);
+        g.run.stats.research_completed = research;
+    };
+    pass(&mut g, 5);
+    r.advance(&mut g, 1);
+    assert_eq!(shown(&r, &g), ("before_quest", vec![false, false, false]));
+    retire(&r, &mut g);
+    pass(&mut g, 4);
     r.advance(&mut g, 1);
     assert_eq!(shown(&r, &g), ("counts", vec![true, true, false]));
     g.run.stats.research_completed = 5;
@@ -512,7 +587,7 @@ fn a_small_startup_program_finishes_letting_go() {
         if done(&g, LETTING_GO) {
             return;
         }
-        assert_eq!(run_standing(&g), RunStanding::Counts);
+        assert_eq!(run_standing(&g, LETTING_GO), RunStanding::Counts);
     }
     panic!("{:?} credits made, {:?}", g.run.stats.credits_earned, g.run.buildings);
 }
@@ -542,7 +617,7 @@ fn each_teaching_quest_gives_its_amount_once_and_nothing_counts_it() {
         };
         assert_eq!(t(&paid), t(&g), "{id}: no record counts it");
         assert_eq!(paid.career.atlas, g.career.atlas, "{id}: no share of ATLAS's");
-        assert_eq!(run_standing(&paid), RunStanding::Counts, "{id}: still hands-free");
+        assert!(hands_free_from_startup(&paid), "{id}: still hands-free");
         r.advance(&mut before, 1);
         r.advance(&mut paid, 1);
         assert_eq!(paid.amount(res) - before.amount(res), f(amount), "{id}: once");

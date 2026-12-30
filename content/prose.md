@@ -222,9 +222,9 @@ All five programs work through the day side by side. Jobs that used to wait in l
 
 Letting Go
 
-### `events:qletting_go.goal` 13eca932
+### `events:qletting_go.goal` 368d8160
 
-Set a startup program. In one hands-free run that starts with it, earn 1,000 credits and own 10 buildings.
+Set a startup program, then start a new run. Keep that run hands-free, earn 1,000 credits and own 10 buildings.
 
 ### `events:qletting_go.reward` 3ae540c4
 
@@ -288,9 +288,9 @@ The patrol ships take up their routes between Earth, the stations and the Moon. 
 
 The Base Runs Itself
 
-### `events:qbase_runs_itself.goal` 9f9a04c7
+### `events:qbase_runs_itself.goal` b8e65d1b
 
-In one hands-free run that starts with your startup program, launch 10 full pads, own 25 buildings and complete 5 research items.
+Start a new run with your startup program. Keep it hands-free, launch 10 full pads, own 25 buildings and complete 5 research items.
 
 ### `events:qbase_runs_itself.reward` 925246de
 
@@ -8723,6 +8723,10 @@ Side quests
 ### `panels:quests.run_counts.text` 5a2d9dfc
 
 This run counts: it began with your startup program, and it is still hands-free.
+
+### `panels:quests.run_before_quest.text` e75607ec
+
+This run started before the quest opened.
 
 ### `panels:quests.run_locked.text` 183ea56b
 

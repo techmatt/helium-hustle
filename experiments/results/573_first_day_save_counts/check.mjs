@@ -39,6 +39,8 @@ const at = (quest, library) =>
     const done = new Set(g.career.completed_quests.filter((x) => !MAIN.includes(x)));
     for (const x of MAIN.slice(0, MAIN.indexOf(quest))) done.add(x);
     g.career.completed_quests = [...done].sort();
+    // 595: the run counts for a quest that was open as it began.
+    if (['qletting_go', 'qbase_runs_itself'].includes(quest)) g.run.quest_at_start = quest;
     for (const p of g.run.programs) {
       Object.assign(p, { entries: [], entry: 0, step: 0 });
       delete p.source;

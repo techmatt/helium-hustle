@@ -123,6 +123,8 @@ first day. A forced retirement and a program's `retire` follow the day's own che
     loaded into Program A unless it has unsaved edits (549, [programs-startup.md](programs-startup.md)).
 14. The Cortex: every active start-of-run talent pays (`cortex::run_start`), then waiting
     additions start (`cortex::promote`, [cortex.md](cortex.md)).
+15. (595) The hands-free quest open now, if one is, is the one this run can count for
+    (`Run.quest_at_start`, [events-conditions.md](events-conditions.md)).
 
 A timeline's end (at the arrival: the fall, or the win after wave 3; the temporal reset) hard-resets the career itself
 to run 1, keeping less than a retirement does: [timeline.md](timeline.md).

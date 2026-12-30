@@ -247,6 +247,7 @@ export function handRunText(step: HandStep): string {
 /** Each standing of a run toward such a quest, but `by_hand`, as a `panels.json` row's id. */
 const RUN_TEXT: Record<Exclude<QuestRunView['standing'], 'by_hand'>, string> = {
   counts: 'quests.run_counts',
+  before_quest: 'quests.run_before_quest',
   locked: 'quests.run_locked',
   not_yet: 'quests.run_not_yet',
   no_startup: 'quests.run_no_startup',
@@ -265,7 +266,7 @@ const NEEDS_TEXT: Record<NonNullable<QuestRunView['needs']>, string> = {
 };
 
 /** (564) Under a quest done in one hands-free run on the startup program: whether this run
- * counts, or why it can't and that a later one can. */
+ * counts, or why it can't and that a later one can; `before_quest`'s sentence stands alone (595). */
 function QuestRun({ run }: { run: QuestRunView }) {
   const text = run.standing === 'by_hand' ? handRunText(run.ended!) : panelText(RUN_TEXT[run.standing]);
   return (

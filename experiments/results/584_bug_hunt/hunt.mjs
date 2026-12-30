@@ -131,6 +131,8 @@ const at = (quest, more = () => {}) =>
     for (const p of g.run.programs) Object.assign(p, { entries: [], entry: 0, step: 0 });
     for (const x of MAIN.slice(0, i)) done.add(x);
     g.career.completed_quests = [...done].sort();
+    // 595: the run counts for a quest that was open as it began.
+    if (['qletting_go', 'qbase_runs_itself'].includes(quest)) g.run.quest_at_start = quest;
     g.run.buildings = { ...g.run.buildings, data_center: own(8), solar_panel: own(40), battery: own(10), storage_depot: own(20), excavator: own(10), refinery: own(2), smelter: own(2) };
     g.run.research = [...new Set([...g.run.research, 'dream_protocols'])].sort();
     Object.assign(g.run.resources, { energy: '400.000000', credits: '5000.000000', processors: '8.000000', science: '3000.000000', regolith: '500.000000', he3: '100.000000' });

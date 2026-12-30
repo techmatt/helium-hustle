@@ -155,7 +155,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::ShipBuilt => super::projects::ships_built(g) > 0,
         Condition::ProgramsSameDay { count } => programs_today(g) >= *count,
         Condition::HandsFreeRun { parts } => {
-            run_standing(g) == RunStanding::Counts && parts.iter().all(|s| holds(r, g, quest, &s.condition))
+            run_standing(g, quest) == RunStanding::Counts && parts.iter().all(|s| holds(r, g, quest, &s.condition))
         }
         Condition::BoredomRelieved { amount } => g.run.stats.boredom_relief >= *amount,
         Condition::CreditsMade { amount } => g.run.stats.credits_earned >= *amount,
@@ -165,13 +165,14 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
     }
 }
 
-/// (564) What a run that doesn't count needs, beyond its own reason: (573) on its first day the step
+/// (564) What a run that doesn't count for `quest` needs, beyond its own reason: nothing where it
+/// began before the quest opened (595), Matt's sentence standing alone; (573) on its first day the step
 /// that lets it count (`programs::first_day_step`); once it can't, what stands before the next run,
 /// no startup program (`startup`) or edits in Program A it won't load over (`save`).
-pub fn run_needs(r: &Rules, g: &GameState) -> Option<&'static str> {
+pub fn run_needs(r: &Rules, g: &GameState, quest: &str) -> Option<&'static str> {
     use RunStanding as S;
-    let standing = run_standing(g);
-    if matches!(standing, S::Counts | S::Locked) {
+    let standing = run_standing(g, quest);
+    if matches!(standing, S::Counts | S::BeforeQuest | S::Locked) {
         None
     } else if standing == S::NotYet {
         Some(super::programs::first_day_step(r, g))
@@ -203,6 +204,8 @@ fn full_pads(g: &GameState) -> u64 {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RunStanding {
     Counts,
+    /// (595) The run began before the quest opened, whatever it has done.
+    BeforeQuest,
     /// Metaprogramming, which opens the startup program, isn't owned.
     Locked,
     /// On the run's first day, with Program A not holding the saved startup program: it still can.
@@ -215,10 +218,13 @@ pub enum RunStanding {
     ByHand(crate::state::HandStep),
 }
 
-/// The run's [`RunStanding`]: it counts while it began on the startup program
-/// (`Run::startup_loaded`) and is still hands-free (`achievements::run_hands_free`).
-pub fn run_standing(g: &GameState) -> RunStanding {
-    if g.run.startup_loaded {
+/// The run's [`RunStanding`] for `quest`: it counts while it began with the quest already open
+/// (595, `Run::quest_at_start`) and on the startup program (`Run::startup_loaded`), and is still
+/// hands-free (`achievements::run_hands_free`).
+pub fn run_standing(g: &GameState, quest: &str) -> RunStanding {
+    if g.run.quest_at_start.as_deref() != Some(quest) {
+        RunStanding::BeforeQuest
+    } else if g.run.startup_loaded {
         g.run.hand.map_or(RunStanding::Counts, RunStanding::ByHand)
     } else if !super::programs::meta_open(g) {
         RunStanding::Locked
@@ -229,6 +235,12 @@ pub fn run_standing(g: &GameState) -> RunStanding {
     } else {
         RunStanding::NotLoaded
     }
+}
+
+/// (595) As a run starts: the `hands_free_run` quest open then, the only one the run can count for.
+pub(super) fn run_start(g: &mut GameState) {
+    g.run.quest_at_start =
+        active_quest(g).filter(|q| matches!(q.condition, Condition::HandsFreeRun { .. })).map(|q| q.id.clone());
 }
 
 /// How far along a countable condition is: `(now, target)` (display only;
