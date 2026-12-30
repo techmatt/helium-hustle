@@ -1,7 +1,7 @@
 //! Earth Tech (docs/rules/earth_tech.md; Matt's rulings of 2026-12-03, 224): always on in
 //! Act 2, the funnel, Proving Grounds, tracks and their upgrades, and what carries.
 
-use super::support::{hold, near, rewards_told};
+use super::support::{assign, hold, near, rewards_told};
 use super::{f, later, rules, set, th};
 use crate::action::Action;
 use crate::modules::{earth_tech, timeline};
@@ -280,7 +280,7 @@ fn the_fund_talents_earth_tech_is_in_the_tracks_rate() {
     hold(&mut g, "rhetoric-fund", None);
     g.run.research.insert("geopolitical_intelligence".into());
     g.run.programs[0].entries = crate::program_text::parse(&r, &g, "fund humanists").entries;
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 1);
     set(&mut g, "energy", "90");
     set(&mut g, "credits", "100");
     let v = r.view(&g).earth_tech.unwrap();

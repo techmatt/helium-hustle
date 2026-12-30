@@ -403,11 +403,22 @@ fn upkeep_factor_in(m: &mut Memo, resource: &str) -> Fx {
 /// The multiplier `b`'s overclock puts on its upkeep of `resource`: a material rises as its
 /// output does, Energy never (577, Matt: the energy saved is much of the reason to overclock).
 pub fn upkeep_overclock(r: &Rules, g: &GameState, b: &Building, resource: &str) -> Fx {
-    if resource == ENERGY {
-        Fx::ONE
-    } else {
+    if overclock_raises_upkeep(resource) {
         super::programs::overclock_factor(r, g, &b.category)
+    } else {
+        Fx::ONE
     }
+}
+
+/// Whether an overclock raises what buildings use of `resource` ([`upkeep_overclock`]).
+pub fn overclock_raises_upkeep(resource: &str) -> bool {
+    resource != ENERGY
+}
+
+/// What a copy of `b` uses of `resource` a day now, from its row's `base`: its flat cuts, then every
+/// multiplier (`resolve_stage` takes the copies in before the multipliers, for the rounding).
+pub fn upkeep_each(r: &Rules, g: &GameState, ch: &BaseChanges, b: &Building, resource: &str, base: Fx) -> Fx {
+    base_upkeep(ch, b, resource, base) * upkeep_factor(r, g, resource) * upkeep_overclock(r, g, b, resource)
 }
 
 /// One live flat change to a copy's rate of `resource`, before every factor: more made
@@ -527,6 +538,7 @@ pub fn resolve(r: &Rules, g: &mut GameState, free_energy: Fx) {
     for h in g.run.buildings.values_mut() {
         h.unpaid = 0;
     }
+    super::programs::note_overclocks(r, g);
     let paid_energy = resolve_stage(r, g, false);
     // 377: Grid disruption drains every energy source's output, the paid ones' too.
     super::atlas::drain(g, paid_energy);

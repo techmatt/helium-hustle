@@ -3,6 +3,10 @@
 //! last step. The setup helpers
 //! (`baseline`, `rules`, `revealed`, `logic_open`, ...) live in `tests/mod.rs`.
 //!
+//! Counting days: a program runs one line a day, once per processor on it, and an `if`, `while` or
+//! `until done` takes a day of its own, false ones too (docs/rules/programs.md, *Instructions*, names the
+//! free lines).
+//!
 //! What a new game holds shut, and what opens it in a test ([`play_ready`] opens all of it): the
 //! Excavator by `g.career.completed_quests` `qpower_boot_sequence`; the Smelter, Launch Pad and more by
 //! `g.run.research` `basic_blueprints` (the Refinery by it and `qfirst_shipment`); the first research rows by `g.run.events`
@@ -12,7 +16,7 @@
 use crate::action::Cheat;
 use crate::content::{content, Scope};
 use crate::modules::{economy, projects};
-use crate::state::{Amount, Condition, Entry, Holding, Op, Tab, VarValue, Verb};
+use crate::state::{Amount, Condition, Entry, Holding, LineOutcome, Op, Tab, VarValue, Verb};
 use crate::{Action, Fx, GameState, Rules};
 
 /// The baseline with four Data Centers at every run's start: four processors that a fall and
@@ -53,6 +57,17 @@ pub(crate) fn play_ready(g: &mut GameState) {
         g.career.completed_quests.insert(q.into());
     }
     own(g, "storage_depot", 4);
+}
+
+/// Puts `n` processors on program `program`, which must take them.
+pub(crate) fn assign(r: &Rules, g: &mut GameState, program: u32, n: u32) {
+    r.apply(g, &Action::SetProcessors { program, processors: n }).unwrap();
+}
+
+/// Runs command `id` once, now, as a line of program 0: no day passes.
+pub(crate) fn execute(r: &Rules, g: &mut GameState, id: &str) -> LineOutcome {
+    let c = content().command(id).unwrap();
+    crate::modules::programs::execute(r, g, c, "program:0", "program:0:0", Default::default())
 }
 
 pub(crate) fn program(r: &Rules, g: &mut GameState, cmds: &[(&str, u32)]) {

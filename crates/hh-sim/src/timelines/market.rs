@@ -29,6 +29,9 @@ pub struct MarketRead {
     pub credits: Fx,
     pub launch_credits: Fx,
     pub command_credits: Fx,
+    /// (585) Credits the commands cost, over the whole timeline (`ShipFunding::command_spend` is
+    /// its part from the first day a ship class is on sale): what `credits` is gross of.
+    pub command_costs: Fx,
     /// The command credits by command (`RunStats::command_credits`), and every other credit
     /// by its flow source (a building `building:<id>`, a project's sale, `launch`, the Mass
     /// Driver...), programs' aside.
@@ -155,6 +158,7 @@ impl Tracker {
             for (src, f) in by {
                 if src.starts_with("program:") {
                     r.command_credits += f.produced;
+                    r.command_costs += f.consumed;
                 } else if f.produced > Fx::ZERO {
                     *r.by_source.entry(src.clone()).or_default() += f.produced;
                 }

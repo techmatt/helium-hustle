@@ -7,7 +7,8 @@
 use super::*;
 use hh_core::content::ResearchEffect;
 
-/// Credits a unit of energy is worth when research saves or makes it (strategy).
+/// Credits a unit of energy is worth when research saves or makes it (strategy). Everything else the
+/// player buys prices it at `numbers::ENERGY_VALUE`, which is lower.
 const ENERGY_WORTH: i64 = 3;
 /// What Trade Promotion counts as returning under `trade=2` (576), past anything else on sale.
 const TRADE_ALWAYS: i64 = 100_000_000;
@@ -107,6 +108,25 @@ pub(super) fn days_left(v: &View) -> Fx {
 }
 
 impl Generalist {
+    /// Research the player would buy now: shown (the view hides a row until its
+    /// prerequisite is done this run, 281), not done, and not a flag-only row.
+    pub(super) fn researchable(&self, r: &hh_core::view::ResearchView) -> bool {
+        r.visible && !r.done && crate::agents::buys_research(r.id) && !self.unknown(r.id)
+    }
+
+    /// Whether the player does not know this research (433, `promote=0`): Promote's own (Trade
+    /// Promotion; with `trade=0` it alone, 576) and the one that makes engines remove more speculators (Speculator Analysis).
+    /// Market Awareness, which also opens the Arbitrage Engine, reveals demand; in Act 2 it is bought
+    /// for what it opens (498).
+    fn unknown(&self, id: &str) -> bool {
+        (!self.promote && roles::engine_booster() == Some(id))
+            || ((!self.promote || self.trade == 0)
+                && content().commands.iter().any(|c| {
+                    matches!(c.effect, Some(hh_core::content::CommandEffect::Promote { .. }))
+                        && roles::research_of(&c.id) == Some(id)
+                }))
+    }
+
     /// Credits `extra` more copies' worth of what building `id` makes would cost: what research that
     /// raises its output saves, at the next copy's price; for a good the pads sell, at most what the
     /// extra sells for over `days`.
@@ -321,7 +341,7 @@ impl Generalist {
         };
         let enough =
             |c: &Choice| c.worth > Fx::ZERO && c.worth.mul_int(100) >= (c.science * unit).mul_int(self.return_at);
-        for r in v.research.iter().filter(|r| researchable(r) && Some(r.id) != theorizes) {
+        for r in v.research.iter().filter(|r| self.researchable(r) && Some(r.id) != theorizes) {
             let Some(item) = content().research.iter().find(|x| x.id == r.id) else { continue };
             let mut worth = self.opens_worth(v, r.id, days);
             for e in item.effect.iter() {
@@ -341,7 +361,7 @@ impl Generalist {
             }
         }
         // Thought Experiments: the science its command makes for the rest, and the Theorems it leads to.
-        if let Some(r) = v.research.iter().find(|r| Some(r.id) == theorizes && researchable(r)) {
+        if let Some(r) = v.research.iter().find(|r| Some(r.id) == theorizes && self.researchable(r)) {
             let (mut science, mut led) = (r.cost, Fx::ZERO);
             for id in roles::escalation_research() {
                 let Some(item) = content().research.iter().find(|x| x.id == id) else { break };
@@ -440,7 +460,7 @@ impl Generalist {
         // `alert` (545): the Fund command that raises the alert level.
         if self.alerting.is_some() {
             let fund = roles::research_of(roles::fund(self.axis));
-            if let Some(f) = fund.filter(|f| v.research.iter().any(|r| r.id == *f && researchable(r))) {
+            if let Some(f) = fund.filter(|f| v.research.iter().any(|r| r.id == *f && self.researchable(r))) {
                 return Some(f);
             }
         }
@@ -463,7 +483,7 @@ impl Generalist {
     /// by return the focus alone (nothing when none returns its price), else the one the objective
     /// needs (the focus) while it is open, then the table's ([`cases::research`]), else the cheapest.
     pub(super) fn next_research(&self, v: &View) -> Option<(&'static str, Fx)> {
-        let open = || v.research.iter().filter(|r| researchable(r));
+        let open = || v.research.iter().filter(|r| self.researchable(r));
         let cheapest = open().min_by_key(|r| r.cost)?;
         let focus = self.focus(v);
         let asked = open().find(|r| Some(r.id) == focus);

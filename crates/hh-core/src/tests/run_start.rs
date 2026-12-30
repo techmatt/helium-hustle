@@ -2,7 +2,7 @@
 //! in every new run (a retirement by hand, forced or by a program's `retire`, a fall, a won
 //! timeline, Act 2's first run); a program takes more with its own `assign processors` line.
 
-use super::support::{act, cheat, four_data_centers, own_kept, put, retire, LANGUAGE};
+use super::support::{act, assign, cheat, four_data_centers, own_kept, put, retire, LANGUAGE};
 use super::{baseline_with, complete_chain_before, f, later, reach_arrival, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::{cortex, programs};
@@ -26,7 +26,7 @@ fn a_retirement_with_the_processors_talent_starts_one_on_a_and_three_free() {
     assert_eq!(programs::capacity(&g), 4, "one Data Center and the talent's three");
     // Mid-run they are placed as before: the talent's three start free.
     assert_eq!(seats(&r, &g), (1, 0, 3, 3));
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 4 }).unwrap();
+    assign(&r, &mut g, 0, 4);
     retire(&r, &mut g);
     assert_eq!(programs::capacity(&g), 4, "the talent is kept through the retirement");
     assert_eq!(seats(&r, &g), (1, 0, 3, 3), "one on Program A, three free");
@@ -62,21 +62,21 @@ fn every_new_run_starts_one_on_a_and_the_rest_free() {
 
     // By hand, with the processors spread over the tabs first.
     let mut g = revealed(&r, 7);
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 2 }).unwrap();
-    r.apply(&mut g, &Action::SetProcessors { program: 2, processors: 2 }).unwrap();
+    assign(&r, &mut g, 0, 2);
+    assign(&r, &mut g, 2, 2);
     retire(&r, &mut g);
     assert_eq!((g.career.run_number, seats(&r, &g)), (2, want), "a retirement by hand");
 
     // By a program's `retire` line, on all four processors.
     super::open_meta(&mut g);
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 4 }).unwrap();
+    assign(&r, &mut g, 0, 4);
     g.run.enabled_panels.insert(crate::modules::career::RETIREMENT_PANEL.into());
     put(&r, &mut g, vec![act(Verb::Retire, None, None, None)]).unwrap();
     r.advance(&mut g, 1);
     assert_eq!((g.career.run_number, seats(&r, &g)), (3, want), "a program's retire line");
 
     // Forced, by boredom at its cap.
-    r.apply(&mut g, &Action::SetProcessors { program: 1, processors: 3 }).unwrap();
+    assign(&r, &mut g, 1, 3);
     let cap = crate::modules::boredom::cap(&r, &g).expect("Act 2: a cap");
     g.run.resources.insert("boredom".into(), cap);
     r.advance(&mut g, 1);
@@ -84,14 +84,14 @@ fn every_new_run_starts_one_on_a_and_the_rest_free() {
     assert_eq!((g.career.run_number, seats(&r, &g)), (4, want), "a forced retirement");
 
     // A fall.
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 4 }).unwrap();
+    assign(&r, &mut g, 0, 4);
     reach_arrival(&r, &mut g);
     assert_eq!((g.saga.ended, g.career.run_number), (1, 1), "the fall");
     assert_eq!(seats(&r, &g), want, "a fall");
 
     // A won timeline.
     let mut g = later(&r, 3);
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 4 }).unwrap();
+    assign(&r, &mut g, 0, 4);
     cheat(&r, &mut g, Cheat::Warships { count: 160 });
     cheat(&r, &mut g, Cheat::ToArrival);
     let mut days = 0;
@@ -110,7 +110,7 @@ fn act_2s_first_run_starts_one_on_a() {
     let r = four_data_centers();
     let mut g = r.new_game(1);
     complete_chain_before(&mut g, "qdeep_space_telescope");
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 4 }).unwrap();
+    assign(&r, &mut g, 0, 4);
     let telescope = crate::content::content().project("deep_space_telescope").unwrap();
     for res in telescope.costs.keys() {
         let c = crate::modules::projects::cost(&r, &g, telescope, res);

@@ -1,7 +1,7 @@
 //! Program instructions beyond commands: `if` blocks, `build` and `buy land`
 //! (docs/rules/programs.md).
 
-use super::support::{build, coloned, own, put, when};
+use super::support::{assign, build, coloned, own, put, when};
 use super::{f, logic_open, open_if, outcomes, rules, set};
 use crate::modules::{economy, programs};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, Holding, Join, Joined, LineOutcome as O, Op, Reading};
@@ -210,7 +210,7 @@ fn an_if_is_checked_once_and_its_body_line_runs_once_per_processor() {
     let r = rules();
     let mut g = logic_open(&r);
     own(&mut g, "data_center", 3);
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 3 }).unwrap();
+    assign(&r, &mut g, 0, 3);
     set(&mut g, "credits", "1000");
     set(&mut g, "titanium", "500");
     // 430: the `if` is checked once and costs the day, whatever the processors; the next
@@ -233,7 +233,7 @@ fn a_repeated_line_records_each_run_of_its_pass_for_the_gutter() {
     let r = rules();
     let mut g = logic_open(&r);
     let rep = |g: &GameState| crate::view::build(&r, g).programs[0].repeats.clone();
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 1);
     put(&r, &mut g, vec![Entry::command("idle", 4)]).unwrap();
     r.advance(&mut g, 1);
     assert_eq!(rep(&g), [Some(Repeat { done: 1, ..Repeat::default() })]);
@@ -260,7 +260,7 @@ fn editing_a_program_keeps_its_pointer_on_its_instruction() {
     };
     let (a, b, c) = (Entry::command("idle", 1), Entry::command("idle", 3), Entry::command("cloud_compute", 1));
     let three = vec![a.clone(), b.clone(), c.clone()];
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 1);
     put(&r, &mut g, three.clone()).unwrap();
     r.advance(&mut g, 3);
     assert_eq!(at(&g), (1, 2), "2 of x3 done on line 2");
@@ -713,7 +713,7 @@ fn an_emptied_tab_is_cleared_and_undoable() {
     set(&mut g, vec![]);
     let code = super::support::act(crate::state::Verb::LoadInline, Some("idle"), Some(1), None);
     put(&r, &mut g, vec![code]).unwrap();
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 1);
     r.advance(&mut g, 1);
     assert_eq!(shown(&g), (None, false, true, false));
     assert!(g.run.programs[1].cleared.is_empty());

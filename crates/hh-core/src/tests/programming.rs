@@ -103,7 +103,7 @@ fn a_new_game_earns_through_its_program_without_programming() {
     assert!(!career::flag_set(&g, FLAG));
     let entries = vec![Entry::command("cloud_compute", 1)];
     r.apply(&mut g, &Action::SetProgram { program: 0, entries }).unwrap();
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    super::support::assign(&r, &mut g, 0, 1);
     let credits = g.amount("credits");
     r.advance(&mut g, 50);
     assert!(g.amount("credits") > credits, "the program sold compute");

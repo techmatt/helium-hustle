@@ -3,7 +3,7 @@
 //! fails and keeps the block going. A program moves one line a day (430), so each `advance`
 //! below is one line.
 
-use super::support::{at, put_ok as put, until};
+use super::support::{at, execute, put_ok as put, until};
 use super::{logic_open, outcomes, rules, set};
 use crate::fx::Fx;
 use crate::state::{Entry, GameState, LineOutcome as O, ResultKind as K};
@@ -71,16 +71,9 @@ fn the_cap_wins_over_a_shortage_of_credits_or_energy() {
     set(&mut g, "titanium", &full);
     set(&mut g, "credits", "0");
     set(&mut g, "energy", "0");
-    let c = crate::content::content().command("buy_titanium").unwrap();
-    assert_eq!(
-        crate::modules::programs::execute(&r, &mut g, c, "program:0", "program:0:1", Default::default()),
-        O::Done
-    );
+    assert_eq!(execute(&r, &mut g, "buy_titanium"), O::Done);
     set(&mut g, "titanium", "0");
-    assert_eq!(
-        crate::modules::programs::execute(&r, &mut g, c, "program:0", "program:0:1", Default::default()),
-        O::Failed
-    );
+    assert_eq!(execute(&r, &mut g, "buy_titanium"), O::Failed);
 }
 
 /// `3x buy titanium` with room for one: buys one, then finds Titanium full: partial ("bought

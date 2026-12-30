@@ -1,7 +1,7 @@
 //! The economy: buying and selling, the day's resolution in passes, upkeep, caps,
 //! commands and programs running, and the resource breakdown.
 
-use super::support::{buy, own, program};
+use super::support::{assign, buy, own, program};
 use super::{baseline, f, rules, set};
 use crate::driver::{play, Policy};
 use crate::state::{Entry, Stall};
@@ -429,7 +429,7 @@ fn processors_repeat_a_line_and_failed_lines_advance() {
     let r = rules();
     let mut g = r.new_game(1);
     own(&mut g, "data_center", 2);
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 2 }).unwrap();
+    assign(&r, &mut g, 0, 2);
     // buy_regolith fails twice (no credits) but still advances, a line a day (430).
     program(&r, &mut g, &[("buy_regolith", 1), ("idle", 2)]);
     r.advance(&mut g, 1);
@@ -465,7 +465,7 @@ fn program_tabs_light_by_how_the_last_day_went() {
     own(&mut g, "solar_panel", 2);
     let status = |g: &GameState| r.view(g).programs[0].status.clone();
     assert!(r.view(&g).programs[1].status.is_none(), "no processors, no light");
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 2 }).unwrap();
+    assign(&r, &mut g, 0, 2);
     program(&r, &mut g, &[]);
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.words().as_str()), (Light::Red, "2 processors · the program is empty"));
@@ -530,7 +530,7 @@ fn programs_run_and_show_their_lines_in_queue_order_day_after_day() {
         // Power for the Data Centers' upkeep over the 20 days (no brownout idles a line).
         own(&mut g, "solar_panel", 2);
         set(&mut g, "energy", "100");
-        r.apply(&mut g, &Action::SetProcessors { program: 0, processors: procs }).unwrap();
+        assign(&r, &mut g, 0, procs);
         program(&r, &mut g, &queue);
         let names: Vec<_> = queue.iter().map(|&(c, n)| Entry::command(c, n)).collect();
         let mut span = LinesRun::default();

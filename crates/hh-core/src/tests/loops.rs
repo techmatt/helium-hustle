@@ -2,7 +2,7 @@
 //! A program moves one line a day whatever its processors (430), so each `advance` below is one
 //! line.
 
-use super::support::{at_step as at, coloned, put_ok as put};
+use super::support::{assign, at_step as at, coloned, put_ok as put};
 use super::{f, logic_open, outcomes, rules, set};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading};
 use crate::{Action, Rules};
@@ -238,7 +238,7 @@ fn several_processors_move_through_a_while_a_line_a_day() {
     let r = rules();
     let mut g = logic_open(&r);
     super::support::own(&mut g, "data_center", 3);
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 3 }).unwrap();
+    assign(&r, &mut g, 0, 3);
     put(&r, &mut g, vec![wh(rich()), idle(1).indent(), idle(1).indent(), idle(1)]);
     // 430: the while is checked once and costs the day, whatever the processors.
     set(&mut g, "credits", "1000000");

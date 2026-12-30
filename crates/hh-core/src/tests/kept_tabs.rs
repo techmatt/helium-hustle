@@ -1,7 +1,7 @@
 //! Program tabs across runs (549, Matt): a new run keeps every tab as it is, whatever ended the
 //! last one, and the startup program never loads over Program A's unsaved edits.
 
-use super::support::{act, cheat, four_data_centers, lines, put, retire, write};
+use super::support::{act, assign, cheat, four_data_centers, lines, put, retire, write};
 use super::{act_2_lines_open, complete_chain_before, f, later, open_meta, reach_arrival, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::programs::variables::value;
@@ -24,8 +24,8 @@ fn fill(r: &Rules, g: &mut GameState) {
     r.apply(g, &Action::SetProgram { program: 2, entries: idles(5) }).unwrap();
     r.apply(g, &Action::SetProgramDraft { program: 3, draft: true }).unwrap();
     r.apply(g, &Action::SetProgram { program: 4, entries: vec![Entry::command("dream", 1)] }).unwrap();
-    r.apply(g, &Action::SetProcessors { program: 0, processors: 2 }).unwrap();
-    r.apply(g, &Action::SetProcessors { program: 1, processors: 1 }).unwrap();
+    assign(r, g, 0, 2);
+    assign(r, g, 1, 1);
 }
 
 /// `g`'s new run holds the tabs [`fill`] made, each at its top with nothing done or noted, one

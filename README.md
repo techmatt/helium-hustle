@@ -66,7 +66,7 @@ cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
 cargo build-fast                             # a sim player's edit loop: target/fast/hh-sim.exe, ~5 s an edit, 2-9 s in a fresh worktree (release: 50-100 s); never for a committed read
 node web/scripts/build-wasm.mjs              # -> web/src/wasm, the check build: ~10 s after an engine edit, <1 s unchanged, ~70 s cold; HH_WASM_PROFILE=release ~2 min
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
-python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity, the effect audit and balance (~40 s once built; --help)
+python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity, the effect audit and balance (~40 s once built, over a minute right after a Rust commit: start it detached; --help)
 cd web && npm ci && npm run wasm             # a fresh worktree, once: node_modules, then web/src/wasm (tsc and `npm test` need it)
 cd web && npm test                           # the web fast lane, ~3 s: tsc and every unit check, side by side
 cd web && npm run dev                        # the browser UI (web/README.md)

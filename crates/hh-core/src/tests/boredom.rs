@@ -2,7 +2,7 @@
 //! move no score, 242; what the ranks do besides: `ideology_ranks.rs`), the yearly escalation, refunds from the price paid, and the
 //! run's boredom by source.
 
-use super::support::{buy, own};
+use super::support::{buy, execute, own};
 use super::{f, rules, set};
 use crate::content::content;
 use crate::modules::{boredom, ideology, programs};
@@ -15,11 +15,6 @@ fn burnt(r: &Rules) -> GameState {
     g.career.flags.insert(boredom::BURNOUT_FLAG.into());
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     g
-}
-
-fn run(r: &Rules, g: &mut GameState, id: &str) {
-    let c = content().commands.iter().find(|c| c.id == id).unwrap();
-    programs::execute(r, g, c, "program:0", "program:0:0", Default::default());
 }
 
 #[test]
@@ -198,13 +193,13 @@ fn dream_relieves_by_its_axis_and_theorize_the_same_at_any_rank() {
     set(&mut g, "he3", "10");
     set(&mut g, "science", "0");
     g.run.ideology.insert("humanist".into(), f("50"));
-    run(&r, &mut g, "dream");
+    execute(&r, &mut g, "dream");
     assert_eq!(g.amount("boredom"), f("98.9"), "1 × 1.1 (371)");
     assert_eq!(g.amount("energy"), f("95"), "5 energy a Dream (367)");
     assert_eq!(g.amount("he3"), f("9.75"), "0.25 Helium-3 a Dream (367)");
     assert_eq!(ideology::score(&g, "humanist"), f("50"));
     g.run.ideology.insert("rationalist".into(), f("120"));
-    run(&r, &mut g, "theorize");
+    execute(&r, &mut g, "theorize");
     assert_eq!(g.amount("boredom"), f("98.7"), "a flat 0.2 (522)");
     assert_eq!(g.amount("science"), f("0.636"), "0.5 × 1.2 as a boredom tool (522) × 1.06, the output line (515)");
     assert_eq!(ideology::score(&g, "rationalist"), f("120"));

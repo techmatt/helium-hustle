@@ -2,9 +2,8 @@
 //! more materials and no more energy, a shortage takes the raised upkeep, the talent's share stays
 //! with the runs made under it, and the card and the breakdown show it all.
 
-use super::support::{hold, own, program};
+use super::support::{execute, hold, own, program};
 use super::{f, rules, set, with_tech};
-use crate::content::content;
 use crate::modules::programs;
 use crate::view::LineMath;
 use crate::{Fx, GameState, Rules};
@@ -22,12 +21,6 @@ fn ready(r: &Rules) -> GameState {
     set(&mut g, "science", "1000");
     set(&mut g, "regolith", "1000");
     g
-}
-
-/// Runs command `id` once, now.
-fn run(r: &Rules, g: &mut GameState, id: &str) {
-    let c = content().command(id).unwrap();
-    programs::execute(r, g, c, "program:0", "program:0:0", Default::default());
 }
 
 fn day(r: &Rules, g: &mut GameState) {
@@ -82,7 +75,7 @@ fn factories_use_more_materials_and_no_more_energy() {
     set(&mut g, "he3", "0");
     let mut h = g.clone();
     for _ in 0..3 {
-        run(&r, &mut h, FACTORIES);
+        execute(&r, &mut h, FACTORIES);
     }
     let up = programs::overclock_factor(&r, &h, "processing");
     assert_eq!(up, f("1.157625"));
@@ -117,7 +110,7 @@ fn an_overclock_reaches_its_own_buildings_alone() {
     }
     set(&mut g, "circuits", "50");
     let mut h = g.clone();
-    run(&r, &mut h, MINING);
+    execute(&r, &mut h, MINING);
     day(&r, &mut g);
     day(&r, &mut h);
     assert_eq!(flow(&h, "excavator", "regolith").0, flow(&g, "excavator", "regolith").0 * f("1.05"));
@@ -133,7 +126,7 @@ fn a_shortage_takes_the_raised_upkeep() {
     let mut g = ready(&r);
     own(&mut g, "refinery", 1);
     for _ in 0..8 {
-        run(&r, &mut g, FACTORIES);
+        execute(&r, &mut g, FACTORIES);
     }
     let need = line(&r, &g, "refinery", "upkeep", "regolith").value;
     let makes = line(&r, &g, "refinery", "produces", "he3").value;
@@ -160,16 +153,44 @@ fn the_talent_makes_each_run_worth_ten_percent() {
     let factories =
         |p: &str| format!("Your processing buildings make {p} more and use {p} more materials for 10 days. {limit}");
     assert_eq!(says(&g, FACTORIES), factories("5%"));
-    run(&r, &mut g, FACTORIES);
+    execute(&r, &mut g, FACTORIES);
     hold(&mut g, "logistics-overclock", None);
     assert_eq!(says(&g, FACTORIES), factories("10%"));
     assert_eq!(programs::overclock_factor(&r, &g, "processing"), f("1.05"), "made before the talent");
     for want in ["1.1", "1.21", "1.3"] {
-        run(&r, &mut g, MINING);
+        execute(&r, &mut g, MINING);
         assert_eq!(programs::overclock_factor(&r, &g, "extraction"), f(want));
     }
     g.career.cortex.ranks.clear();
     assert_eq!(programs::overclock_factor(&r, &g, "extraction"), f("1.3"), "kept once the talent is dropped");
+}
+
+/// The breakdown's overclock notes on `res`: each one's name, multiplier and whether on its use.
+fn notes(r: &Rules, g: &GameState, res: &str) -> Vec<(String, Fx, bool)> {
+    let v = r.view(g);
+    let b = v.breakdown.iter().find(|b| b.resource == res).unwrap();
+    b.overclocks.iter().map(|o| (o.label.clone(), o.value, o.used)).collect()
+}
+
+/// Overclock Boost bought while paused raises the next day's limit, not what the breakdown says of
+/// the day already played (585).
+#[test]
+fn a_limit_raised_while_paused_leaves_the_last_days_breakdown() {
+    let r = rules();
+    let mut g = ready(&r);
+    own(&mut g, "refinery", 1);
+    for _ in 0..8 {
+        execute(&r, &mut g, FACTORIES);
+    }
+    day(&r, &mut g);
+    let said = |g: &GameState| notes(&r, g, "regolith")[0].1;
+    assert_eq!(said(&g), f("1.3"));
+    g.run.research.insert("overclock_boost".into());
+    assert_eq!(said(&g), f("1.3"), "the day played had the old limit");
+    day(&r, &mut g);
+    let now = said(&g);
+    assert!(now > f("1.3"), "{now:?}");
+    assert_eq!(flow(&g, "refinery", "regolith").1, f("5") * now);
 }
 
 /// The breakdown names the overclock behind the last day's flows, that run's last day too.
@@ -178,12 +199,8 @@ fn the_breakdown_names_the_overclock_until_its_last_day() {
     let r = rules();
     let mut g = ready(&r);
     own(&mut g, "refinery", 1);
-    let notes = |g: &GameState, res: &str| -> Vec<(String, Fx, bool)> {
-        let v = r.view(g);
-        let b = v.breakdown.iter().find(|b| b.resource == res).unwrap();
-        b.overclocks.iter().map(|o| (o.label.clone(), o.value, o.used)).collect()
-    };
-    run(&r, &mut g, FACTORIES);
+    let notes = |g: &GameState, res: &str| notes(&r, g, res);
+    execute(&r, &mut g, FACTORIES);
     let name = || "Overclock Factories".to_string();
     for k in 1..=11 {
         day(&r, &mut g);

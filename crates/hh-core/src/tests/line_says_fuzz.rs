@@ -2,7 +2,7 @@
 //! days: every sentence whole, the light, the row and the note giving one reason, and none that the
 //! line above it can't have given (docs/rules/programs-results.md, *The reason*).
 
-use super::support::{own, put, Rand};
+use super::support::{assign, own, put, Rand};
 use super::{act_2_lines_open, rules, set};
 use crate::program_text::{parse, to_text};
 use crate::said::{Fill, Said};
@@ -219,7 +219,7 @@ fn play(seeds: std::ops::Range<u64>) {
         if entries.len() > 60 || put(&r, &mut g, entries).is_err() {
             continue;
         }
-        r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 + rng.below(3) as u32 }).unwrap();
+        assign(&r, &mut g, 0, 1 + rng.below(3) as u32);
         for day in 0..30 {
             set(&mut g, "credits", ["5", "30", "60", "300"][rng.below(4) as usize]);
             set(&mut g, "energy", ["1", "20", "60"][rng.below(3) as usize]);

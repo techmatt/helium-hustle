@@ -2,7 +2,7 @@
 //! line keeps the name and reads it as it runs, and the `load` line counts as naming it.
 
 use super::blank_lines::game;
-use super::support::{lines, put, red, reds, var, write};
+use super::support::{assign, lines, put, red, reds, var, write};
 use super::{f, outcomes, rules};
 use crate::modules::programs::variables;
 use crate::program_text::{entry_text, parse};
@@ -62,10 +62,10 @@ fn a_loaded_line_reads_its_variable_as_it_runs() {
     let r = rules();
     let mut g = with_table(&r);
     write(&r, &mut g, "load {MODE = MODE + BATCH} into B");
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 1);
     r.advance(&mut g, 1);
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 0 }).unwrap();
-    r.apply(&mut g, &Action::SetProcessors { program: 1, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 0);
+    assign(&r, &mut g, 1, 1);
     let before = variables::value(&g, "MODE");
     r.advance(&mut g, 1);
     assert_eq!(variables::value(&g, "MODE"), before + f("2"));

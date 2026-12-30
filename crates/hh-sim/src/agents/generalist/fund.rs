@@ -90,7 +90,7 @@ impl Generalist {
         let science_hold = if first_takes_all || self.starved(v, aim).is_some() {
             Fx::ZERO
         } else {
-            let least = v.research.iter().filter(|r| researchable(r)).map(|r| r.cost).min();
+            let least = v.research.iter().filter(|r| self.researchable(r)).map(|r| r.cost).min();
             if self.grows(v) {
                 // (498: what its next research costs.)
                 self.next_research(v).map_or(Fx::ZERO, |x| x.1)

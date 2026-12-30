@@ -336,6 +336,10 @@ pub struct Today {
     /// (576) Each launch today: its good's level and the market's demand as it launched. As `ran`.
     #[serde(skip)]
     pub sold_at: LinesPassed<(Fx, Fx)>,
+    /// (585) Each overclocked category's multiplier in today's building pass, for a view of the day's
+    /// flows. As `ran`: a loaded game has none until a day passes.
+    #[serde(skip)]
+    pub overclocked: LinesPassed<(String, Fx)>,
     /// (446) The `set speed` lines that ran today, each with its speed, as `failed_loads`.
     #[serde(skip)]
     pub speeds: LinesPassed<(u32, u32, u32)>,

@@ -2,13 +2,13 @@
 //! [not] complete` and `<repeatable project> completed <cmp> N` (docs/rules/programs-readings.md).
 
 use super::fund_up_to::{game, CUTTER};
-use super::support::{coloned, put, var, write};
+use super::support::{assign, coloned, put, var, write};
 use super::{f, logic_open, rules};
 use crate::content::content;
 use crate::modules::programs;
 use crate::program_text::{complete, instructions, op_text, parse, parse_op, to_text};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading};
-use crate::{Action, Fx, Rules};
+use crate::{Fx, Rules};
 
 const CLASS_D: &str = "abstract_theorems_d";
 
@@ -32,7 +32,7 @@ fn a_program_restarts_until_its_research_is_bought() {
     let text = "idle\nif class d theorems not researched\n  continue\n2x sell cloud compute\n";
     write(&r, &mut g, text);
     assert_eq!(to_text(&g.run.programs[0].entries), coloned(text));
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 1);
     for _ in 0..10 {
         r.advance(&mut g, 1);
         assert_ne!(g.run.programs[0].entry, 3, "never past the restart");
@@ -165,7 +165,7 @@ fn completions_are_a_number() {
     write(&r, &mut g, "if cutter completed < SHIPS\n  idle\nSHIPS = cutter completed");
     let text = to_text(&g.run.programs[0].entries);
     assert!(text.contains("if cutter completed < SHIPS") && text.contains("SHIPS = cutter completed"), "{text}");
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 1);
     g.career.projects.completions.insert(CUTTER.into(), 5);
     r.advance(&mut g, 1);
     assert_eq!(g.run.programs[0].results.passed[0], Some(O::False));

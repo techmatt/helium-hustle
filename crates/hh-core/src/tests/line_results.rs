@@ -2,7 +2,7 @@
 //! editor's grip tint. Display only: never saved, never in a fingerprint. A program moves
 //! one line a day (430), so each `advance` below is one line.
 
-use super::support::{put, var};
+use super::support::{assign, put, var};
 use super::{all_lines_open, logic_open, rules, set};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, Op, Reading, ResultKind as K};
 use crate::{Action, Rules};
@@ -12,7 +12,7 @@ fn kinds(r: &Rules, g: &GameState) -> Vec<Option<K>> {
 }
 
 fn one_processor(r: &Rules, g: &mut GameState) {
-    r.apply(g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(r, g, 0, 1);
 }
 
 /// The brief's case: a Build it can't afford fails (red), a Sell that runs succeeds (green);

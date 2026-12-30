@@ -21,26 +21,6 @@ pub(super) fn aim(v: &View) -> Aim {
     }
 }
 
-/// Research the generalist would buy now: shown (the view hides a row until its
-/// prerequisite is done this run, 281), not done, and not a flag-only row.
-pub(super) fn researchable(r: &hh_core::view::ResearchView) -> bool {
-    r.visible && !r.done && crate::agents::buys_research(r.id) && !unknown(r.id)
-}
-
-/// Whether the player does not know this research (433, `promote=0`): Promote's own (Trade
-/// Promotion; with `trade=0` it alone, 576) and the one that makes engines remove more speculators (Speculator Analysis).
-/// Market Awareness, which also opens the Arbitrage Engine, reveals demand; in Act 2 it is bought
-/// for what it opens (498).
-fn unknown(id: &str) -> bool {
-    let (no_booster, no_trade) = NO_PROMOTE.with(std::cell::Cell::get);
-    (no_booster && roles::engine_booster() == Some(id))
-        || (no_trade
-            && content().commands.iter().any(|c| {
-                matches!(c.effect, Some(hh_core::content::CommandEffect::Promote { .. }))
-                    && roles::research_of(&c.id) == Some(id)
-            }))
-}
-
 /// Whether the target costs more energy than is on hand, within the energy cap (335's
 /// `energy_hold`: a cost past the cap never gathers, and the hold would last the run).
 pub(super) fn energy_short(v: &View, target: Option<&str>) -> bool {
@@ -622,19 +602,11 @@ pub(super) fn earner_at(v: &View, no_energy: bool) -> Option<&'static str> {
 thread_local! {
     /// The processors whose steps [`flows`] counts as eating energy (484). Set at each look.
     static FED: std::cell::Cell<u32> = const { std::cell::Cell::new(u32::MAX) };
-    /// Whether Speculator Analysis (`promote=0`, 433) and Trade Promotion (that or `trade=0`, 576) are not
-    /// [`researchable`]. Set at each look.
-    static NO_PROMOTE: std::cell::Cell<(bool, bool)> = const { std::cell::Cell::new((false, false)) };
 }
 
 /// Sets how many processors' steps [`flows`] counts as eating energy (484).
 pub(super) fn set_fed_steps(n: u32) {
     FED.with(|x| x.set(n));
-}
-
-/// Sets whether the player leaves Speculator Analysis and Trade Promotion alone ([`researchable`]).
-pub(super) fn set_no_promote(booster: bool, trade: bool) {
-    NO_PROMOTE.with(|x| x.set((booster, trade)));
 }
 
 /// The maker of an input an unlocked credit command (as [`earner`] reads one) lacks.

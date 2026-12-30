@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use super::support::{coloned, everything_open, own, put, put_ok, red, reds};
+use super::support::{assign, coloned, everything_open, own, put, put_ok, red, reds};
 use super::{f, outcomes, rules, set};
 use crate::content::{content, AXES};
 use crate::modules::programs::{self, variables};
@@ -281,7 +281,7 @@ fn a_line_does_what_the_same_line_with_the_name_does() {
                 assert!(p.lines.iter().all(|l| l.status == "ok"), "{text}: {:?}", p.lines);
                 let status: Vec<_> = p.lines.iter().map(|l| (l.status, l.reason.clone())).collect();
                 put_ok(&r, &mut g, p.entries);
-                r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 2 }).unwrap();
+                assign(&r, &mut g, 0, 2);
                 let mut days = Vec::new();
                 for _ in 0..8 {
                     for (res, v) in [("credits", "20000"), ("energy", "300"), ("propellant", "60")] {
@@ -363,7 +363,7 @@ fn a_value_the_line_cant_take_fails_as_it_runs() {
         let p = parse(&r, &g, line);
         assert_eq!(p.lines[0].status, "ok", "{line}");
         put_ok(&r, &mut g, p.entries);
-        r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 2 }).unwrap();
+        assign(&r, &mut g, 0, 2);
         let credits = g.amount("credits");
         r.advance(&mut g, 1);
         assert_eq!(outcomes(&g)[0], Some(O::Failed), "{line}");

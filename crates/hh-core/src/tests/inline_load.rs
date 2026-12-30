@@ -2,7 +2,7 @@
 //! (docs/rules/programs-verbs.md, its `load {...}` row).
 
 use super::blank_lines::game;
-use super::support::{act, put, write};
+use super::support::{act, assign, put, write};
 use super::{outcomes, rules};
 use crate::modules::programs;
 use crate::program_text::{inline_lines, op_text, parse, parse_op};
@@ -164,7 +164,7 @@ fn clearing(r: &Rules, line: &str) -> GameState {
 }
 
 fn set_processors(r: &Rules, g: &mut GameState, program: u32, processors: u32) {
-    r.apply(g, &Action::SetProcessors { program, processors }).unwrap();
+    assign(r, g, program, processors);
 }
 
 /// (491) `load {}` clears a tab as an emptied one (443) and frees its processors; on the empty

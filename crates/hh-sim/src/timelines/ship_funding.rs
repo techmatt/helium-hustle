@@ -33,7 +33,8 @@ pub struct ShipFunding {
     /// The player's note at each look while a class was open (what it worked toward), less
     /// any side note: looks by note.
     pub looks: BTreeMap<String, u32>,
-    /// Over the open days: credits earned, and what the days' commands spent (earned less
+    /// Over the open days alone (the whole timeline's: `MarketRead::command_costs`): credits
+    /// earned, and what the days' commands spent (earned less
     /// the rise in credits on hand less the projects' credits; a look's purchases are
     /// between ticks, not in it, and a day a retirement fell in is left out).
     pub earned: Fx,

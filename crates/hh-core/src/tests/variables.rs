@@ -1,7 +1,7 @@
 //! (328) Program variables (docs/rules/programs-variables.md): `X = value`, a variable where a
 //! number goes, the unlock and the text form. What declares them: `var_lines.rs`.
 
-use super::support::{coloned, lines, own, put, var};
+use super::support::{assign, coloned, lines, own, put, var};
 use super::{all_lines_open, f, logic_open, outcomes, rules, set};
 use crate::modules::programs::variables;
 use crate::program_text::{entry_text, parse, parse_line};
@@ -106,8 +106,8 @@ fn one_tab_steers_another_through_a_shared_variable() {
     let b = lines(&r, &g, "if MODE = 1\n  SEEN = SEEN + 1\nidle");
     put(&r, &mut g, a).unwrap();
     r.apply(&mut g, &Action::SetProgram { program: 1, entries: b }).unwrap();
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
-    r.apply(&mut g, &Action::SetProcessors { program: 1, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 1);
+    assign(&r, &mut g, 1, 1);
     for _ in 0..12 {
         set(&mut g, "credits", "1000");
         set(&mut g, "energy", "100");

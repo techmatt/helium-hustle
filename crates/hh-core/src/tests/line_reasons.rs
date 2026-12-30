@@ -2,16 +2,16 @@
 //! row, its handle and its dot in Text) and the note beside it give it in the same words
 //! (docs/rules/programs-results.md, *The reason*).
 
-use super::support::{act, own, put_ok, write};
+use super::support::{act, assign, own, put_ok, write};
 use super::{all_lines_open, rules, set};
 use crate::said::Said;
 use crate::state::{GameState, Pad, Verb};
 use crate::view::{Light, NoteKind};
-use crate::{Action, Rules};
+use crate::Rules;
 
 /// Program A's lines, on one processor, `days` run; `keep` sets the stocks before each.
 fn run(r: &Rules, g: &mut GameState, text: &str, days: u32, keep: impl Fn(&mut GameState)) {
-    r.apply(g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(r, g, 0, 1);
     write(r, g, text);
     for _ in 0..days {
         keep(g);

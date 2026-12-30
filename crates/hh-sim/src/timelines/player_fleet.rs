@@ -17,7 +17,9 @@ use serde::Serialize;
 /// The fleet at the arrival's day, split by who made it.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct FleetRead {
-    /// Earth's fleet strength estimate (`production::fleet_strength`).
+    /// Earth's fleet strength estimate (`production::fleet_strength`) as the arrival's day began: what
+    /// `player_made` and `earth_own` split. The fleet that met wave 1, that day's changes in, is
+    /// `end.fleet_strength`, the one to compare reads by.
     pub strength: Fx,
     pub ship_tech: Fx,
     /// Unit strengths summed, before the mix: the player's own ships, and the yards'.

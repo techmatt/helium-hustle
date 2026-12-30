@@ -1,7 +1,7 @@
 //! (523) `research cheapest below N`: the cheapest research on sale, if it costs less than N
 //! science now (docs/rules/programs-readings.md).
 
-use super::support::{act, everything_open, put, var, write};
+use super::support::{act, assign, everything_open, put, var, write};
 use super::{f, open_meta, outcomes, rules, set};
 use crate::modules::programs::{self, CHEAPEST};
 use crate::modules::research;
@@ -36,7 +36,7 @@ fn prices(r: &Rules, g: &GameState) -> [i64; 2] {
 /// The outcome of `e` alone in program A, run once.
 fn run_one(r: &Rules, g: &mut GameState, e: Entry) -> O {
     put(r, g, vec![e]).unwrap();
-    r.apply(g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(r, g, 0, 1);
     r.advance(g, 1);
     outcomes(g)[0].expect("ran")
 }
@@ -95,7 +95,7 @@ fn until_done_ends_with_the_dearer_left() {
     let [near, dear] = prices(&r, &g);
     set(&mut g, "science", &(near + dear).to_string());
     write(&r, &mut g, &format!("until done:\n  research cheapest below {dear}\nidle"));
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 1);
     for _ in 0..6 {
         r.advance(&mut g, 1);
     }
@@ -177,7 +177,7 @@ fn skipped_it_has_no_goal() {
     let r = rules();
     let mut g = game(&r);
     write(&r, &mut g, "until done:\n  if credits < 0\n    research cheapest below 500\nidle");
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(&r, &mut g, 0, 1);
     for _ in 0..3 {
         r.advance(&mut g, 1);
     }

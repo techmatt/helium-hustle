@@ -1,7 +1,7 @@
 //! (496) A program's lists (docs/rules/programs-lists.md): the line that writes one, free, and the
 //! line that reads one.
 
-use super::support::{everything_open, own, put_ok, var, write};
+use super::support::{assign, everything_open, own, put_ok, var, write};
 use super::{f, outcomes, rules};
 use crate::program_highlight::tokens;
 use crate::program_text::{complete, entry_text, inline_lines, instructions, parse, parse_line, to_text};
@@ -278,8 +278,8 @@ fn a_saved_program_carries_its_list_and_a_later_edit_is_read_next() {
     r.apply(&mut other, &Action::ImportLibrary { library: serde_json::from_str(&saved).unwrap() }).unwrap();
     r.apply(&mut other, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
     assert_eq!(to_text(&other.run.programs[1].entries), TWO);
-    r.apply(&mut other, &Action::SetProcessors { program: 0, processors: 0 }).unwrap();
-    r.apply(&mut other, &Action::SetProcessors { program: 1, processors: 1 }).unwrap();
+    assign(&r, &mut other, 0, 0);
+    assign(&r, &mut other, 1, 1);
     r.advance(&mut other, 1);
     assert_eq!(holds(&other, "ACTIVE"), VarValue::named(VarType::Project, "foundation_grant").unwrap());
     // Where the list's name is a variable's, both lines load red.

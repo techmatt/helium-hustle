@@ -2,7 +2,7 @@
 //! buys; Theorize's science takes the Rationalist rank twice, as a boredom tool and as science, and
 //! its relief never (522); the cards show it.
 
-use super::support::{hold, near};
+use super::support::{execute, hold, near};
 use super::{f, rules, set, set_rank};
 use crate::content::content;
 use crate::modules::{cortex, economy, programs, projects};
@@ -135,14 +135,7 @@ fn no_bonus_reaches_a_buy_command() {
     set(&mut g, "credits", "1000");
     set(&mut g, "energy", "100");
     set(&mut g, "science", "0");
-    programs::execute(
-        &r,
-        &mut g,
-        content().command("buy_science").unwrap(),
-        "program:0",
-        "program:0:0",
-        Default::default(),
-    );
+    execute(&r, &mut g, "buy_science");
     assert_eq!(g.amount("science"), Fx::ONE);
 }
 

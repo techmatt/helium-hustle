@@ -79,13 +79,13 @@ a commit that changes Rust, `content/` or `configs/` waits for its builds
 ([farming.md](farming.md), *Plan around the bundle build*): farm a batch of reads after one commit; a read
 under a minute locally loses then.
 **A tier's fleet** (433): `timelines --timelines 4 --player TIER --ideology AXIS --json --lean`,
-the fleet that met each arrival in `falls[].end.fleet_strength` (its timeline `end.number`),
+the fleet that met each arrival in `falls[].end.fleet_strength` (its timeline `end.number`; `fleet.strength` is that morning's, for the split by maker, and can differ),
 paired by `python scripts/farm_pair.py --mean 2-4 --keys strength BASE=F ARM=F ...`: 24 seeds farmed ~45-60 s,
 48 seeds ~90 s (a commit's first farm job ~2 min more; 484's grown careers: 24 seeds 75-210 s).
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
 timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator-measuring.md](simulator-measuring.md)),
-`runs_land` and `atlas` (`credits_earned` is gross: take off `ship_funding.command_spend`, what commands cost, 574); an arm off is `--set module.key=value`, or a config copy (`--config F`). A
+`runs_land` and `atlas` (`credits_earned` is gross: take off `market.command_costs`; `farm_pair.py`'s `net credits`, 585); an arm off is `--set module.key=value`, or a config copy (`--config F`). A
 generalist career of 8 timelines takes ~1 min on one thread (48 `--player strong` careers
 through `farm-seeds`, one browser worker beside the main box: 7-9 min, 371; the main box
 alone, 6 slots: 9-10 min, 378; 385: 6.5 min with the laptop, 11 alone on a loaded box. A

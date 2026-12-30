@@ -2,7 +2,7 @@
 //! programs-fund.md): Tech level, the readings a panel opens, the removed Days since a
 //! purchase, the reading list's titles and `fund <axis> up to rank K`.
 
-use super::support::{own, put};
+use super::support::{assign, own, put};
 use super::{f, logic_open, outcomes, revealed, rules, set, set_rank, th};
 use crate::modules::{earth_tech, ideology, programs};
 use crate::program_text::{op_text, parse_op};
@@ -280,7 +280,7 @@ fn funding(r: &Rules, n: u32) -> GameState {
     own(&mut g, "solar_panel", 10);
     set(&mut g, "energy", "100");
     set(&mut g, "credits", "1000");
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: n }).unwrap();
+    assign(r, &mut g, 0, n);
     g
 }
 

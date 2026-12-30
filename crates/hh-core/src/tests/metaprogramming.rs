@@ -2,7 +2,7 @@
 //! `retire`, `focus`, `pick`, `send science`, the run number and timeline readings, `%`, the
 //! startup program; and what of it waits in Act 1 (563).
 
-use super::support::{act, cheat, own_kept, research_cost, retire, LANGUAGE};
+use super::support::{act, cheat, execute, own_kept, research_cost, retire, LANGUAGE};
 use super::{f, reach_arrival, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::{cortex, earth_tech, programs, research, timeline};
@@ -267,7 +267,7 @@ fn fringe_row_4_gives_theorize_insight_as_soon_as_it_is_reached() {
     g.run.resources.insert("energy".into(), f("10"));
     g.run.resources.insert("science".into(), crate::fx::Fx::ZERO);
     let had = g.amount("insight");
-    programs::execute(&r, &mut g, theorize, "program:0", "program:0:0", Default::default());
+    execute(&r, &mut g, "theorize");
     assert_eq!((g.amount("science"), g.amount("insight") - had), (f("0.5"), f("0.1")));
 }
 

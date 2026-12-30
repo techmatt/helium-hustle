@@ -17,7 +17,8 @@ timeline (after `--stop-won` they are fewer each time: the `careers` row).
                  timeline's day its first copy finished, over the pairs in which both sides finished it)
 
 `win` prints the first timeline won (the Resonator beaten): the median, the 10th to 90th percentile, how
-many never won, the count by timeline, and the first timeline whose wave 1 was won.
+many never won, the count by timeline, the first timelines whose waves 1 and 2 were won, and how many
+careers first won both in one timeline (of those that won wave 1).
 
 The measures are `MEASURES`, each read off one record of `falls` (hh-sim's `timelines::Fall`), so it is
 also the list of where a number sits in that JSON. Both end with a line for each
@@ -60,6 +61,8 @@ def drydocks(f):
 
 MEASURES = {
     "credits k": lambda f: float(f["end"]["credits_earned"]) / 1000,
+    # (Less what commands cost, over the whole timeline: 585's record on.)
+    "net credits k": lambda f: (float(f["end"]["credits_earned"]) - float(f["market"]["command_costs"])) / 1000,
     "Promotes": lambda f: f["market"]["promotes"],
     "command credits k": lambda f: float(f["market"]["command_credits"]) / 1000,
     "launches": lambda f: float(f["end"]["launches"]),
@@ -216,8 +219,8 @@ def compare(base, arm, columns, wanted):
 
 
 def wins(sides):
-    print("| Read | careers | first win, median | 10th to 90th | never | by timeline | wave 1 first won, median |")
-    print("|" + "---|" * 7)
+    print("| Read | careers | first win, median | 10th to 90th | never | by timeline | wave 1 first won, median | wave 2, median | both at once |")
+    print("|" + "---|" * 9)
 
     def show(t):
         return "never" if t > NEVER / 2 else f"{t:g}"
@@ -229,17 +232,19 @@ def wins(sides):
         return f"{low} to never" if low < NEVER == high else show(median(ts))
 
     for name, cs in sides:
-        won, wave1 = [], []
+        won, waves = [], {1: [], 2: []}
         for c in cs.values():
             falls = [c[t] for t in sorted(c)]
             won.append(first_fall((f["end"]["number"], f["end"]["outcome"]) for f in falls) or NEVER)
-            wave1.append(next((f["end"]["number"] for f in falls for b in f["end"]["battles"]
-                               if b["wave"] == 1 and b["outcome"] == "won"), NEVER))
+            for wave, firsts in waves.items():
+                firsts.append(next((f["end"]["number"] for f in falls for b in f["end"]["battles"]
+                                    if b["wave"] == wave and b["outcome"] == "won"), NEVER))
         won.sort()
         ends = [won[min(len(won) - 1, int(p * len(won)))] for p in (0.1, 0.9)]
         by = ", ".join(f"t{t}: {won.count(t)}" for t in sorted(set(won)) if t != NEVER)
+        both = sum(a == b != NEVER for a, b in zip(waves[1], waves[2]))
         print(f"| {name} | {len(won)} | {middle(won)} | {show(ends[0])} to {show(ends[1])} | {won.count(NEVER)} | {by} | "
-              f"{middle(wave1)} |")
+              f"{middle(waves[1])} | {middle(waves[2])} | {both} of {len(won) - waves[1].count(NEVER)} |")
 
 
 def main():

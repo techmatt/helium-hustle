@@ -3,7 +3,7 @@
 
 use super::complete::tab_at;
 use super::program_hovers::said;
-use super::support::{at, own, put, var, write};
+use super::support::{assign, at, own, put, var, write};
 use super::{all_lines_open, f, outcomes, rules, set};
 use crate::modules::{economy, programs};
 use crate::program_text::{instructions, op_text, parse, parse_op, to_text};
@@ -31,7 +31,7 @@ fn cargo(g: &GameState) -> Vec<Fx> {
 /// One day of `text`, by one processor.
 fn day(r: &Rules, g: &mut GameState, text: &str) -> O {
     write(r, g, text);
-    r.apply(g, &crate::Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(r, g, 0, 1);
     r.advance(g, 1);
     outcomes(g)[0].expect("ran")
 }
@@ -244,7 +244,7 @@ fn a_pad_line_short_of_energy_is_a_skip_that_says_so() {
     set(&mut h, "energy", &cost.to_string());
     own(&mut h, "data_center", 2);
     write(&r, &mut h, "load pads\nidle");
-    r.apply(&mut h, &crate::Action::SetProcessors { program: 0, processors: 2 }).unwrap();
+    assign(&r, &mut h, 0, 2);
     r.advance(&mut h, 1);
     let x = r.view(&h).programs[0].results[0].clone().unwrap();
     assert_eq!((x.kind, x.ran, x.count), (K::Partial, Some(1), Some(2)));

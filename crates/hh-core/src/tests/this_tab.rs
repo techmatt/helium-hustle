@@ -1,7 +1,7 @@
 //! (442) `this` as a line's tab: the tab the line is running in, read when it runs, the line
 //! itself never rewritten (docs/rules/programs-verbs.md, *`this`*).
 
-use super::support::{act_this, coloned, lines, own, put};
+use super::support::{act_this, assign, coloned, lines, own, put};
 use super::{all_lines_open, f, outcomes, rules, set};
 use crate::program_highlight::tokens;
 use crate::program_text::{op_text, parse_op, to_text};
@@ -19,7 +19,7 @@ fn game(r: &Rules) -> GameState {
     set(&mut g, "energy", "100");
     g.run.enabled_panels.insert(crate::modules::ideology::PANEL.into());
     for program in 0..4 {
-        r.apply(&mut g, &Action::SetProcessors { program, processors: 1 }).unwrap();
+        assign(r, &mut g, program, 1);
     }
     g
 }

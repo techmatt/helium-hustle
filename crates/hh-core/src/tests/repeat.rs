@@ -2,7 +2,7 @@
 //! program's pointer moves at most one costed line a day, and that line runs once per
 //! processor running on the program.
 
-use super::support::{at_step as at, build, own, put, var};
+use super::support::{assign, at_step as at, build, own, put, var};
 use super::{all_lines_open, f, outcomes, rules, set};
 use crate::modules::economy;
 use crate::state::{
@@ -17,7 +17,7 @@ fn game(r: &Rules, n: u32) -> GameState {
     own(&mut g, "data_center", n);
     own(&mut g, "solar_panel", 10);
     set(&mut g, "energy", "100");
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: n }).unwrap();
+    assign(r, &mut g, 0, n);
     g
 }
 

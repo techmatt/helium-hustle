@@ -2,7 +2,7 @@
 //! entry missing, rows reveal, entries count only from Act 2, what ends a hands-free run and
 //! timeline, the conditions, and the kinds of row reward.
 
-use super::support::{act, cheat, write};
+use super::support::{act, assign, cheat, write};
 use super::{f, open_meta, rules, set, set_rank};
 use crate::action::{Action, Cheat};
 use crate::content::{content, AchievementCondition as C, HandsFree};
@@ -164,7 +164,7 @@ fn a_hand_action_a_program_could_do_ends_a_hands_free_run() {
     // The first day is setup, for the run and for the timeline.
     let mut first = g.clone();
     first.run.day = 0;
-    r.apply(&mut first, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    assign(&r, &mut first, 0, 1);
     assert!(achievements::run_hands_free(&first) && achievements::timeline_hands_free(&first));
     // Refused, it changes nothing.
     assert!(r.apply(&mut g, &Action::Launch { pad: 9 }).is_err());
@@ -185,7 +185,7 @@ fn a_hand_action_a_program_could_do_ends_a_hands_free_run() {
     let step = HandStep { what: HandAct::Building, run: g.career.run_number, day: 2 };
     assert_eq!((g.run.hand, g.saga.timeline.as_ref().unwrap().hand), (Some(step), Some(step)));
     // The first one stands.
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 0 }).unwrap();
+    assign(&r, &mut g, 0, 0);
     assert_eq!(g.run.hand, Some(step));
     // 566: the timeline's shows with its row, by either way the row does, never with Metaprogramming.
     open_meta(&mut g);

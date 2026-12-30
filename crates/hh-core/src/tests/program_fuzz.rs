@@ -3,7 +3,7 @@
 //! lines back, and a game reloaded from its JSON, or edited to the lines it already has, goes on
 //! as it would have.
 
-use super::support::{own, put, Rand};
+use super::support::{assign, own, put, Rand};
 use super::{f, logic_open, rules, set};
 use crate::program_text::{parse, to_text};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading};
@@ -112,7 +112,7 @@ fn game(r: &Rules, processors: u32, lines: &[Entry]) -> GameState {
     let mut g = logic_open(r);
     own(&mut g, "data_center", processors);
     put(r, &mut g, lines.to_vec()).unwrap();
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors }).unwrap();
+    assign(r, &mut g, 0, processors);
     g
 }
 

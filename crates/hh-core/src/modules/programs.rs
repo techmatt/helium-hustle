@@ -8,7 +8,7 @@
 //! the pointer in `programs/blocks.rs`.
 
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
@@ -453,10 +453,20 @@ pub fn overclock_factor(r: &Rules, g: &GameState, category: &str) -> Fx {
     overclocked(r, g, category, g.run.day)
 }
 
-/// [`overclock_factor`] as the last played day had it, for a view of that day's flows: the runs
-/// that ended with it are still held ([`expire_overclocks`] drops them as the next day starts).
+/// Notes today's [`overclock_factor`] of each overclocked category, as the building pass is about to
+/// use it, for [`overclock_factor_played`].
+pub fn note_overclocks(r: &Rules, g: &mut GameState) {
+    let targets: BTreeSet<&str> = g.run.overclocks.iter().map(|o| o.target.as_str()).collect();
+    let noted = targets.into_iter().map(|t| (t.to_string(), overclock_factor(r, g, t))).collect();
+    g.run.today.overclocked.0 = noted;
+}
+
+/// [`overclock_factor`] as the last played day had it, for a view of that day's flows, whatever
+/// was bought since. In a game just loaded, which holds no note, read from the runs: those
+/// that ended with the day are still held ([`expire_overclocks`] drops them as the next day starts).
 pub fn overclock_factor_played(r: &Rules, g: &GameState, category: &str) -> Fx {
-    overclocked(r, g, category, 0)
+    let noted = g.run.today.overclocked.0.iter().find(|(t, _)| t == category);
+    noted.map_or_else(|| overclocked(r, g, category, 0), |(_, f)| *f)
 }
 
 /// The overclocks on `category` that last past `day`, multiplied together, up to the cap.

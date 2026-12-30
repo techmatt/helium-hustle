@@ -2,7 +2,7 @@
 //! back) on the day just played, and why (docs/rules/programs-verbs.md, *Load failures*). Display only: nothing here changes
 //! play.
 
-use super::support::{act, put};
+use super::support::{act, assign, put};
 use super::{all_lines_open, outcomes, rules, set};
 use crate::modules::{economy, programs};
 use crate::state::{Entry, GameState, LineOutcome as O, Op, ResultKind as K, Verb};
@@ -178,8 +178,8 @@ fn loaded_over(r: &Rules, lines: Vec<Entry>) -> GameState {
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Asks".into() }).unwrap();
     let load = act(Verb::LoadProgram, Some("Next"), Some(0), None);
     r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![load] }).unwrap();
-    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
-    r.apply(&mut g, &Action::SetProcessors { program: 1, processors: 1 }).unwrap();
+    assign(r, &mut g, 0, 1);
+    assign(r, &mut g, 1, 1);
     r.advance(&mut g, 1);
     assert_eq!(g.run.programs[0].entries, [Entry::command("idle", 2)], "B loaded over A");
     g

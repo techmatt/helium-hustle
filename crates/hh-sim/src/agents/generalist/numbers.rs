@@ -16,7 +16,8 @@ pub(super) const LATE_AT: i64 = 85;
 pub(super) const MARKET: u32 = 4;
 /// Repeats of the credit command's line, so a cycle mostly earns.
 pub(super) const EARN_COUNT: u32 = 10;
-/// Credits a unit of energy is worth to the payback order (strategy).
+/// Credits a unit of energy is worth to the payback order, engines and boredom (strategy). Act 2's
+/// research prices it higher, `research::ENERGY_WORTH`; this one at 3 for the engines played worse (574).
 pub(super) const ENERGY_VALUE: i64 = 1;
 /// Processors a rank objective buys toward whatever they cost (strategy; the `rank_procs`
 /// knob's default since 378).

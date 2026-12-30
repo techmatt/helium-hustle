@@ -39,7 +39,7 @@ indexes, linked here. A new page elsewhere under `docs/` gets its line in this l
 - [simulator.md](simulator.md): `hh-sim`'s commands; [simulator-measuring.md](simulator-measuring.md) reading balance, [simulator-humans.md](simulator-humans.md) human play logs.
 - [experiments.md](experiments.md): grid reads, specs and measures; [experiments-costs.md](experiments-costs.md) and [experiments-costs-battle.md](experiments-costs-battle.md) what a read costs and its recipe; [experiments-baseline.md](experiments-baseline.md) before/after reads.
 - [farming.md](farming.md): many careers on remote workers.
-- [seeds.md](seeds.md): the ledger of spent seeds; older: [seeds-4595-5290.md](seeds-4595-5290.md), [seeds-0-4594.md](seeds-0-4594.md).
+- [seeds.md](seeds.md): the ledger of spent seeds; older: [seeds-5291-6548.md](seeds-5291-6548.md), [seeds-4595-5290.md](seeds-4595-5290.md), [seeds-0-4594.md](seeds-0-4594.md).
 
 **The sim players**
 - [agents.md](agents.md): the roster and how each looks.

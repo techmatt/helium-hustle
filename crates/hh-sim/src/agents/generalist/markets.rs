@@ -56,16 +56,8 @@ fn rates(r: &Rules, g: &hh_core::GameState) -> BTreeMap<&'static str, (Amounts, 
                 (res.to_string(), economy::as_produced(r, g, res, economy::base_output(&changes, b, res, x)))
             })
             .collect();
-        let eaten = b
-            .upkeep
-            .iter()
-            .map(|(res, x)| {
-                let x = economy::base_upkeep(&changes, b, res, *x)
-                    * economy::upkeep_factor(r, g, res)
-                    * economy::upkeep_overclock(r, g, b, res);
-                (res.clone(), x)
-            })
-            .collect();
+        let eaten =
+            b.upkeep.iter().map(|(res, x)| (res.clone(), economy::upkeep_each(r, g, &changes, b, res, *x))).collect();
         (b.id.as_str(), (made, eaten))
     };
     content().buildings.iter().map(row).collect()

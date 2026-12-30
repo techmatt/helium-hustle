@@ -1,7 +1,7 @@
 //! (524) `var` lines (docs/rules/programs-variables.md): what they declare, which programs count,
 //! when a variable starts, and the Variables panel's edits of them.
 
-use super::support::{lines, own, put_ok, red, reds, write, Rand};
+use super::support::{assign, lines, own, put_ok, red, reds, write, Rand};
 use super::{all_lines_open, f, outcomes, rules, set};
 use crate::modules::career::new_run;
 use crate::modules::programs::variables::{self, value};
@@ -125,8 +125,8 @@ fn a_load_that_makes_its_programs_var_line_read_loses_no_day() {
         load(&r, &mut g, 1, 0);
         r.apply(&mut g, &Action::SetProgram { program: 1, entries: stored(&r, second) }).unwrap();
         assert_eq!(reds(&r, &g, 1).len(), 1, "the first program's type stands");
-        r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 0 }).unwrap();
-        r.apply(&mut g, &Action::SetProcessors { program: 1, processors: 1 }).unwrap();
+        assign(&r, &mut g, 0, 0);
+        assign(&r, &mut g, 1, 1);
         g
     };
     let mut g = clash("var AXIS = titanium\nload \"Other\" into A\nidle");
@@ -160,9 +160,9 @@ fn var_lines_take_no_step_and_no_day() {
     let play = |vars: &str| {
         let mut g = library(&r, &[("Self", &format!("{vars}{body}"))]);
         own(&mut g, "data_center", 4);
-        r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 0 }).unwrap();
+        assign(&r, &mut g, 0, 0);
         load(&r, &mut g, 0, 0);
-        r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 3 }).unwrap();
+        assign(&r, &mut g, 0, 3);
         let n = g.run.programs[0].top();
         let mut days = Vec::new();
         for day in 0..60 {

@@ -2,12 +2,12 @@
 //! Processing, Letting Go, The Base Runs Itself, the side quest 2.i Electric Sheep),
 //! and the skip past them.
 
-use super::support::{buy, cheat, lines, own, retire};
+use super::support::{assign, buy, cheat, execute, lines, own, retire};
 use super::{act_2_lines_open, complete_chain_before, f, fall, later, open_meta, revealed, rules, set};
 use crate::action::{Action, Cheat};
 use crate::content::content;
 use crate::modules::events::{active_quest, complete_for_sim, falls, force_complete, run_standing, RunStanding};
-use crate::modules::{boredom, career, programs, projects};
+use crate::modules::{boredom, career, projects};
 use crate::state::{Entry, HandAct, HandStep, Loadout};
 use crate::{Fx, GameState, Rules};
 
@@ -32,7 +32,7 @@ fn idles(n: u32) -> Vec<Entry> {
 /// Sets `program`'s lines and its processors.
 fn run_tab(r: &Rules, g: &mut GameState, program: u32, entries: Vec<Entry>, processors: u32) {
     r.apply(g, &Action::SetProgram { program, entries }).unwrap();
-    r.apply(g, &Action::SetProcessors { program, processors }).unwrap();
+    assign(r, g, program, processors);
 }
 
 /// Data centers for five programs and more, with the energy to run them.
@@ -446,8 +446,7 @@ fn electric_sheep_opens_at_a_retirement_in_act_2_and_keeps_its_cap() {
     set(&mut g, "energy", "100");
     set(&mut g, "he3", "10");
     let was = relief(&g);
-    let dream = content().commands.iter().find(|c| c.id == "dream").unwrap();
-    programs::execute(&r, &mut g, dream, "program:0", "program:0:0", Default::default());
+    execute(&r, &mut g, "dream");
     assert_eq!((relief(&g) - was, g.amount("boredom")), (f("0.4"), Fx::ZERO));
     g.run.stats.boredom_relief = f("999");
     r.advance(&mut g, 1);

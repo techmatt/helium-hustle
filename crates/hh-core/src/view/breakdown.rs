@@ -81,7 +81,7 @@ fn overclock_notes(r: &Rules, g: &GameState, resource: &str, rows: &[FlowRow]) -
         if flowed(|x| x.produced) {
             note(false);
         }
-        if resource != economy::ENERGY && flowed(|x| x.consumed) {
+        if economy::overclock_raises_upkeep(resource) && flowed(|x| x.consumed) {
             note(true);
         }
     }

@@ -342,10 +342,8 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
         let mut factors: Vec<Factor> = adds.cuts_to(b, res).map(|c| flat(c, -c.value)).collect();
         factors.extend(scale_factors(&adds, b));
         factors.extend(key_factors(r, g, keys));
-        let used = economy::upkeep_overclock(r, g, b, res);
-        factors.extend(overclock(used));
-        let value = economy::base_upkeep(&adds, b, res, base) * economy::upkeep_factor(r, g, res) * used;
-        line("upkeep", res, base, factors, value);
+        factors.extend(overclock(economy::upkeep_overclock(r, g, b, res)));
+        line("upkeep", res, base, factors, economy::upkeep_each(r, g, &adds, b, res, base));
     }
     for e in &b.effects {
         if let BuildingEffect::Store { resource, amount } = e {
