@@ -212,7 +212,7 @@
         "escape_years": 7,
         "intel_per_scout_day": "1",
         "intel_per_rank": "5475",
-        "intel_rank_mult": "1.1",
+        "intel_rank_mult": "1.14",
         "jammer_intel_per_day": "6",
         "concern_max": "10000",
         "concern_start": "0",
@@ -232,8 +232,6 @@
       "params": {
         "repair_days": 3650,
         "wave_gap_repairs": "0.1",
-        "intel_extra": { "drone": "1.44", "lancer": "0.33", "monolith": "0.17" },
-        "intel_extra_ranks": 4,
         "left_power": "2.4",
         "looks_clear": "1.25",
         "looks_lost": "0.95"

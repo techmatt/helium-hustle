@@ -188,8 +188,9 @@ pub struct BattleStart {
     /// The one wave this battle plays (232: each arrival wave is its own battle, the
     /// `arrival` module), 1-based; 0 (tests): every wave in turn.
     pub wave: u32,
-    /// Units the swarm's intel adds to each wave it plays (232).
-    pub extra: Vec<config::WaveUnits>,
+    /// Units intel added to a wave before 599: read from an older save's fights and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub extra: (),
     /// (299) Timeline 1's wave 1 (one-wave battles only): each time the wave is wiped out it
     /// comes again, `gap_ticks` later, until humanity's ships are all gone (the first fall
     /// is certain). Its repeats enter no estimate.
@@ -197,9 +198,13 @@ pub struct BattleStart {
     pub endless: bool,
 }
 
+fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
+    serde::de::IgnoredAny::deserialize(d).map(|_| ())
+}
+
 impl BattleStart {
     /// A start outside the game (`hh-sim battle` and `odds`, tests): every ship whole, the swarm
-    /// at strength 1, every wave in turn, no intel extras. The game's own start
+    /// at strength 1, every wave in turn. The game's own start
     /// (`arrival`) sets every field itself; others override fields with `..`.
     pub fn mock(ships: Vec<String>, combat_strength: Fx, seed: u64) -> Self {
         BattleStart {
@@ -209,7 +214,7 @@ impl BattleStart {
             swarm_strength: Fx::ONE,
             seed,
             wave: 0,
-            extra: Vec::new(),
+            extra: (),
             endless: false,
         }
     }
@@ -341,9 +346,6 @@ pub fn new_battle(rules: &Rules, start: &BattleStart) -> Result<Battle, String> 
     }
     if !start.hull.is_empty() && start.hull.len() != defs.len() {
         return Err("battle: hull needs one value a ship, or none".into());
-    }
-    if start.extra.iter().any(|u| rules.def_index(&u.unit).is_none_or(|d| rules.defs[d].human)) {
-        return Err("battle: extra names an unknown enemy".into());
     }
     let mut b = Battle {
         start: start.clone(),
@@ -527,10 +529,9 @@ fn spawn_wave(rules: &Rules, b: &mut Battle) {
             math::on_circle(cfg.field.entry_radius, turn)
         })
         .collect();
-    let units: Vec<config::WaveUnits> = w.units.iter().chain(&b.start.extra).cloned().collect();
-    let total: u32 = units.iter().map(|u| u.count).sum();
+    let total: u32 = w.units.iter().map(|u| u.count).sum();
     let mut k = 0u32;
-    for wu in &units {
+    for wu in &w.units {
         let def = rules.def_index(&wu.unit).expect("checked at load");
         for _ in 0..wu.count {
             let e = k % w.entries;

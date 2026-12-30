@@ -37,8 +37,7 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
   count, each enemy's start staggered. The next wave comes a short gap after the last is
   cleared, or after a cap (then it lands on top of the survivors). The last brings the
   mothership. An arrival battle (`BattleStart.wave`) is that one wave, won once it is
-  cleared, its ships starting at their recorded hulls (`hull`) and intel's units added
-  (`extra`).
+  cleared, its ships starting at their recorded hulls (`hull`).
 - **Abilities** fire on their period; each target takes `strength × period / (10 × targets)`
   a shot (a ship's strength is damage a second, split over its targets), times combat
   strength for humanity (the swarm: its intel strength; no hidden fortune since 281). Damage is instant and simultaneous; no ability fires on a target
@@ -115,8 +114,7 @@ The readouts, the arrival's picture, the Space screen and the battle summary: [b
 ## Integration (Matt's to decide, but where 216 and 225 set it)
 
 The rules fight each arrival wave ([rules/arrival.md](../rules/arrival.md)) with the
-timeline's own warships (each at its hull) against the swarm at its intel's strength, plus
-intel's extra units, and keep its start and result (`WaveFight`, `TimelineEnd.battles`;
+timeline's own warships (each at its hull) against the swarm at its intel's strength, and keep its start and result (`WaveFight`, `TimelineEnd.battles`;
 `hh-sim timelines` reports them). Enemy hull and fire are multiplied by that strength;
 `configs/battle.json`'s `warships` block sets combat strength and the start's type.
 

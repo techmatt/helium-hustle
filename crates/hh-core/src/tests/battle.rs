@@ -594,22 +594,18 @@ fn colors_are_checked() {
 }
 
 /// 542 (Matt): every wave is about a third Drones, a third Lancers and a third heavies by
-/// strength, intel's extra units included.
+/// strength.
 #[test]
 fn every_wave_is_a_third_of_each_type() {
     let r = rules();
-    let game = super::rules();
     for w in &r.cfg.waves.list {
-        for rank in [0, 2, 4, 9] {
-            let extra = crate::modules::arrival::extra(&game, rank);
-            let of = |kind: &str| {
-                let n: u32 = w.units.iter().chain(&extra).filter(|u| u.unit == kind).map(|u| u.count).sum();
-                unit_strength(&r, kind).mul_int(i64::from(n)).to_f64()
-            };
-            let by = ["drone", "lancer", "monolith"].map(of);
-            let total: f64 = by.iter().sum();
-            assert!(by.iter().all(|x| (x / total - 1.0 / 3.0).abs() < 0.06), "rank {rank}: {by:?}");
-        }
+        let of = |kind: &str| {
+            let n: u32 = w.units.iter().filter(|u| u.unit == kind).map(|u| u.count).sum();
+            unit_strength(&r, kind).mul_int(i64::from(n)).to_f64()
+        };
+        let by = ["drone", "lancer", "monolith"].map(of);
+        let total: f64 = by.iter().sum();
+        assert!(by.iter().all(|x| (x / total - 1.0 / 3.0).abs() < 0.06), "{by:?}");
     }
 }
 
@@ -643,8 +639,8 @@ fn same_with_and_without_grid(r: &Rules, b: crate::battle::Battle, what: &str) -
 }
 
 /// The grid (262) narrows where a unit looks and nothing else: battles of every size and
-/// mix, hurt or whole, at several strengths, every wave and single waves with intel's
-/// extras, play tick for tick as the scan over every unit plays them.
+/// mix, hurt or whole, at several strengths, every wave and single waves,
+/// play tick for tick as the scan over every unit plays them.
 #[test]
 fn the_grid_plays_as_the_scan() {
     let r = rules();
@@ -674,16 +670,10 @@ fn the_grid_plays_as_the_scan() {
             .map(|(k, t)| crate::battle::full_hull(&r, t, Fx::from_int(cs)).mul_ratio(1 + (k as i64 % 3) * 3, 10))
             .map(|h| if seed % 2 == 0 { h } else { Fx::from_int(1_000_000) })
             .collect();
-        let extra = if wave > 0 {
-            vec![crate::battle::config::WaveUnits { unit: "lancer".into(), count: 4 }]
-        } else {
-            Vec::new()
-        };
         let s = BattleStart {
             hull,
             swarm_strength: Fx::from_int(ss),
             wave,
-            extra,
             ..BattleStart::mock(ships, Fx::from_int(cs), seed)
         };
         ticks += same_with_and_without_grid(&r, new_battle(&r, &s).unwrap(), &format!("{n} ships, seed {seed}"));

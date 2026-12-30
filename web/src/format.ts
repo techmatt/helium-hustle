@@ -218,6 +218,11 @@ export function mult(x: Fx | number): string {
   return `×${trim(n.toFixed(3))}`;
 }
 
+/** The swarm's intel multiplier, one way everywhere it shows (599): two places, "1.30". */
+export function intelMult(x: Fx | number): string {
+  return Number(x).toFixed(2);
+}
+
 /** A value's change from an earlier one, rounded to `places` (the row's display precision:
  * credits 0, multipliers 2); null when unknown or when it rounds to zero, so a change too
  * small to read is neither shown nor colored. */

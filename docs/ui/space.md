@@ -67,11 +67,11 @@ that is longer than its build time because output is short of its draw (596, the
 sentence lists each open type's build time; the fleet as art by type, with a line on wings where it has light ships; dropdown: the open
 types, the next keel, the ship points retired runs' last credits gave, those unspent and that they top up the ships under construction, 526, 528), **Strength matchup** ("Our fleet N, T with ships being built · Wave K ≈ M", `T` the strip's total and only while some are; the fleet's color bar and, when uneven, "Uneven colors lower the total."; the strength estimates of
 [rules/arrival.md](../rules/arrival.md); Matt, Dec 12, 344: the fleet at the hull it has now, as
-a battle summary counts it, and the next wave to come, none once the last is beaten; a wave after the first that was never fought is "Wave K: ?", 555; Busy Skies'
+a battle summary counts it, and the next wave to come, none once the last is beaten; a wave after the first that was never fought is "Wave K: ?", 555; one intel has raised says how, "Wave 1 ≈ 114 (100 × 1.14 from intel)", its brackets whole on the line below where there is no room, 599 (`FromIntel`, on every wave's strength here, in the battle ahead, on the fight's Strength card and under Busy Skies' bar); Busy Skies'
 measure is the same fleet estimate (348) against wave 1; intel's rank, its bar and "+N a day
 from K scouts"; the next wave's makeup by the three types, each in the color that beats it (542), the wave's name and strength left to the headline;
-dropdown: the makeup of the other waves already fought, how the estimate counts, our combat strength ×A, the swarm's at the arrival
-(its scale times intel rank's, the multiplier Wave 1's estimate uses, 329), ship tech's rows
+dropdown: the makeup of the other waves already fought, how the estimate counts, our combat strength ×A, the swarm's from
+intel's rank, what a rank does, ship tech's rows
 and intel's sources) and **Scouts here**, first in the column while any is here (596; hull and its percent,
 status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an
 action. **Key beats** (`Beats.tsx`): a scout flight's coming (355: "flight" for scouts, "wave" for the arrival's), a flight closing, a launch and a
@@ -87,7 +87,7 @@ the cards stay. In timeline 1 there are no buttons, since its wave can't be won.
 
 - **Your fleet, if the swarm came today:** the ships at Earth now, a line saying that the ones under construction aren't
   counted, a bar for each color and one for the combined strength.
-- **A row for each wave.** Met in any timeline: its strength at today's intel, how much of it is intel's, the word (clear
+- **A row for each wave.** Met in any timeline: its strength at today's intel, how intel raised it, the word (clear
   win, too close to call, likely lost) and the strength the fleet would have left if it won; the next row starts from that,
   mended. Past a wave it isn't expected to survive: "Your fleet isn't expected to get this far." Never met: "?",
   and no estimate past it.

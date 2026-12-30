@@ -9,7 +9,7 @@ import { BattleSummaryPanel } from './BattleSummary';
 import { num } from '../format';
 import { DEFS, TICKS_PER_SECOND } from './battleData';
 import { ColorMark } from './FleetMix';
-import { Bar, PanelLine } from './common';
+import { Bar, PanelLine, FromIntel } from './common';
 import { AFTER_END_TICKS, Arrival, Ending, Readouts, TypeIcon, replayFailed } from './BattleView';
 import { tip } from './helpText';
 import { WaveReplay } from './flock/wave';
@@ -48,7 +48,7 @@ function WatchControls({ skip, ending }: { skip: (() => void) | null; ending: bo
 
 /** One wave of the battle at Act 2's arrival (216, 232): it takes over the screen the day
  * the wave was fought, joined at once. It replays the rules' own record of that wave (its
- * start: the fleet with its hulls, the swarm's strength, intel's extra units and the seed,
+ * start: the fleet with its hulls, the swarm's strength and the seed,
  * through wasm), so it ends as the rules' did. Continue, live from the start (398), goes on: after a wave beaten, back
  * to the calendar; after a fall or the mothership destroyed, to the timeline's end.
  * `auto` (the autoplayer's Click through, 219): Continue presses itself once it's over. */
@@ -268,6 +268,7 @@ export function ArrivalBattle({
                     <span class="space-vs"> vs </span>
                     <span class="space-swarm-text">{num(summary.swarm.total)}</span>
                   </div>
+                  <div class="space-swarm-text"><FromIntel base={summary.swarm.rows.find((x) => x.key === 'wave')?.points ?? 0} mult={summary.swarm.swarm_strength} /></div>
                   <div class="space-card-sentence"><PanelLine id="arrival.strength" /></div>
                 </>
               )}

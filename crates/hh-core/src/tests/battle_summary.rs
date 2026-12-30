@@ -35,11 +35,10 @@ fn lost_fight(r: &Rules, ships: u32) -> crate::state::WaveFight {
     f
 }
 
-/// `f` at intel rank `rank`, its extra units with it.
+/// `f` at intel rank `rank`.
 fn at_rank(r: &Rules, f: &crate::state::WaveFight, rank: u32) -> crate::state::WaveFight {
     let mut f = f.clone();
     f.start.swarm_strength = crate::modules::scouts::arrival_strength(r, rank);
-    f.start.extra = arrival::extra(r, rank);
     f
 }
 
@@ -113,7 +112,7 @@ fn a_losss_reason_is_what_decided_it() {
     let s = sum(&at_rank(&r, &even, 4));
     assert_eq!((s.why, s.even_without_intel), (Some("intel"), true));
     assert_eq!(row(&s.swarm.rows, "wave"), 100, "wave 1 at intel rank 0 reads 100");
-    let intel = row(&s.swarm.rows, "intel_units") + row(&s.swarm.rows, "intel_rank");
+    let intel = row(&s.swarm.rows, "intel_rank");
     let help = |s: &crate::view::BattleSummary, key: &str| s.helps.iter().find(|h| h.key == key).cloned();
     assert_eq!(help(&s, "intel").map(|h| h.points), Some(intel));
     assert!(!sum(&at_rank(&r, &at_ratio(&r, &fight, "1.2"), 4)).even_without_intel, "well ahead without it");
@@ -162,9 +161,9 @@ fn a_losss_reason_is_what_decided_it() {
     endless.start.endless = true;
     let s = sum(&endless);
     assert_eq!((s.why, s.looks, s.left, s.short, s.helps.len()), (Some("endless"), None, Fx::ZERO, 0, 0));
-    // The wave's own ships and intel's are listed apart.
-    assert_eq!(s.swarm.extra_by_type.values().sum::<u32>(), s.swarm.extra_units);
-    assert_eq!(s.swarm.by_type.values().sum::<u32>() + s.swarm.extra_units, s.swarm.units);
+    // The same ships at any rank.
+    assert_eq!(s.swarm.by_type, sum(&at_rank(&r, &endless, 0)).swarm.by_type);
+    assert_eq!(s.swarm.by_type.values().sum::<u32>(), s.swarm.units);
     // Any strength at all: the rows still add up.
     for i in 1..200 {
         let mut x = at_rank(&r, &hurt, i % 7);
@@ -240,21 +239,23 @@ fn the_battle_ahead_shows_the_waves_met_and_no_other() {
     assert_eq!((a.ships, a.strength), (12, scouts::fleet_strength(&r, &g)));
     let w1 = &a.waves[0];
     assert_eq!(
-        (w1.strength, w1.intel, w1.fleet),
-        (Some(scouts::wave_strength(&r, &g, 1)), Some(Fx::ZERO), Some(a.strength))
+        (w1.strength, w1.base, w1.fleet),
+        (Some(scouts::wave_strength(&r, &g, 1)), w1.strength, Some(a.strength))
     );
     assert_eq!(w1.left, Some(arrival::strength_left(&r, a.strength, w1.strength.unwrap())));
     for w in &a.waves[1..] {
-        assert_eq!((w.strength, w.intel, w.fleet, w.left, w.looks), (None, None, None, None, None));
+        assert_eq!((w.strength, w.base, w.fleet, w.left, w.looks), (None, None, None, None, None));
     }
     let sw = swarm(&g);
     assert_eq!(sw.battle.makeup.iter().map(|m| m.wave).collect::<Vec<_>>(), [1], "nor does the matchup tell of them");
-    // Intel makes the wave shown stronger, and says by how much.
+    // Intel makes the wave shown stronger, and says by how much (599: the matchup card alike).
     let mut known = g.clone();
     known.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
     let w = &ahead(&known).waves[0];
-    assert_eq!(w.strength.unwrap() - w.intel.unwrap(), w1.strength.unwrap());
-    assert!(w.intel.unwrap() > Fx::ZERO);
+    assert_eq!(w.base, w1.strength);
+    let sw = swarm(&known);
+    assert_eq!((Some(sw.battle.makeup[0].base), sw.next_wave_strength), (w.base, w.strength));
+    assert!(super::support::near(w.strength.unwrap(), w.base.unwrap() * sw.strength, f_("0.01")));
     // Every wave met in an earlier timeline: each meets what the last left, repaired.
     let history = std::sync::Arc::make_mut(&mut g.saga.history);
     for wave in [2, 3] {

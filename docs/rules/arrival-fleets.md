@@ -22,7 +22,7 @@ A color does normal damage to the third type, and a colorless ship to every type
 first, then its kind's own order ([../ui/battle.md](../ui/battle.md)). The swarm's fire has no
 color. The mothership, the Scout and the Surveyor are neutral: every color does normal damage.
 
-**Every wave is about a third of each type** by strength, intel's extra units included
+**Every wave is about a third of each type** by strength, at any intel rank
 ([arrival.md](arrival.md), *Patterns*), so each color meets one type it beats and one it is weak to.
 
 ## Strength by color (Matt, 542, 555; `battle::Mix`)
@@ -71,7 +71,8 @@ launch in the gap aren't counted.
 
 **In words** (`arrival::looks`), by `F / W`: a **clear win** from `looks_clear` (1.25), **likely lost** under
 `looks_lost` (0.95), **too close to call** between. On the waves before 559, of 296 fleets tried, even or not, every one that read a clear win won
-all of its fights with no intel; at intel ranks 2 and 5 the least sure won 13 in 16. Display only: no rule reads the estimate or its word.
+all of its fights with no intel. A given ratio means the same at any intel rank, though a rank raises `W` and so can change a fleet's word
+(599: the even point at ranks 2 and 4 within 0.1% of rank 0's). Display only: no rule reads the estimate or its word.
 
 **Why the estimate is not exact.** A fight is decided by its start (fleet, hulls, seed; no hidden luck,
 281), and the ratio misses which colors the fleet holds (each is worth a little more or less than the others), hurt

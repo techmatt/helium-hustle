@@ -14,7 +14,7 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
     and strength, so no ship is best by itself; color and size are the only differences, with no
     special abilities. A color deals double damage to one swarm type and half to another. The Picket and
     AEGIS have no color and deal normal damage. Seven ships and AEGIS: the Ark is gone.
-  - **The swarm** is always diverse: every wave, intel's extra units included, is about a third
+  - **The swarm** is always diverse: every wave, at any intel rank, is about a third
     Drones, Lancers and heavies by strength. The mothership and the scouts are neutral. The heavy's
     name, look and size are a placeholder (the Monolith).
   - **Strength by color (Matt, Dec 29; 555; replaces 542's mix rule, "every 2% short costs 1%").** A

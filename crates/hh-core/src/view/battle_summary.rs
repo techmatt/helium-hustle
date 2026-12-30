@@ -7,7 +7,7 @@
 //! Earth's strength is its ships' `s · √q` combined over the three colors (555, `battle::Mix`), times
 //! its combat strength: `s` a ship's [`battle::unit_strength`] and `q` the share of its full hull it began with (a unit's
 //! strength is `√(hull × fire)`, so a hull at `q` gives `√q` of it). The swarm's is its wave's
-//! units and intel's extra ones, times the wave's threat, the waves' `swarm_scale` and intel's
+//! units, times the wave's threat, the waves' `swarm_scale` and intel's
 //! strength. Each multiplier's row is what it adds to the rows above it.
 
 use serde::Serialize;
@@ -110,14 +110,12 @@ pub struct Built {
 pub struct SwarmSide {
     /// Combined strength as the wave began (intel's strength included).
     pub strength: Fx,
-    /// It as shown, and its rows: `wave`, `intel_units` (intel's extra ones) and `intel_rank`.
+    /// It as shown, and its rows: `wave` and `intel_rank`.
     pub total: i64,
     pub rows: Vec<Row>,
     pub units: u32,
-    /// The wave's own units by type id, alphabetical, and intel's extra ones.
+    /// Its units by type id, alphabetical.
     pub by_type: BTreeMap<String, u32>,
-    pub extra_by_type: BTreeMap<String, u32>,
-    pub extra_units: u32,
     /// The swarm's strength from intel (the start's over `swarm_scale`), and the intel rank
     /// that gives it (`None` if no rank does, a record from other rules, or a rank
     /// multiplier of 1 makes them all alike).
@@ -197,19 +195,15 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         ship_tech: ratio(s.combat_strength, config),
         built: f.levers.as_ref().map(|l| built(r, l)),
     };
-    // The swarm: the wave's own units, then intel's extra ones.
+    // The swarm: the wave's units.
     let mut units: BTreeMap<String, u32> = BTreeMap::new();
-    let mut extra_by_type: BTreeMap<String, u32> = BTreeMap::new();
-    let sum = |list: &[battle::config::WaveUnits], units: &mut BTreeMap<String, u32>| {
-        list.iter().fold((Fx::ZERO, 0u32), |(x, n), u| {
-            *units.entry(u.unit.clone()).or_insert(0) += u.count;
-            (x + battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count)), n + u.count)
-        })
-    };
     let own = f.wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i as usize));
     let threat = battle::wave_threat(rules, f.wave as usize);
-    let (wave_base, wave_n) = own.map_or((Fx::ZERO, 0), |w| sum(&w.units, &mut units));
-    let (extra, extra_n) = sum(&s.extra, &mut extra_by_type);
+    let mut wave_base = Fx::ZERO;
+    for u in own.iter().flat_map(|w| &w.units) {
+        *units.entry(u.unit.clone()).or_insert(0) += u.count;
+        wave_base += battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count));
+    }
     let ss = s.swarm_strength;
     // A rank multiplier of 1 gives every rank the same strength: no rank to read back.
     // Above 1 the strength rises with the rank (to `Fx::MAX`), so the walk ends at the
@@ -227,10 +221,9 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     };
     // The threat and the scale are the wave's own size: both sit inside its points.
     let intel = intel_rank.map_or_else(|| ss / scale, |k| scouts::strength(r, k));
-    let (wave_base, extra) = (wave_base * threat * scale, extra * threat * scale);
-    let swarm_strength = (wave_base + extra) * intel;
-    let (swarm_rows, swarm_total) =
-        rows(&[("wave", wave_base), ("intel_units", wave_base + extra), ("intel_rank", swarm_strength)]);
+    let wave_base = wave_base * threat * scale;
+    let swarm_strength = wave_base * intel;
+    let (swarm_rows, swarm_total) = rows(&[("wave", wave_base), ("intel_rank", swarm_strength)]);
     let intel_points = swarm_total - whole(wave_base);
     let day = f.levers.as_ref().map(|l| &l.day);
     let mut intel_ways = Vec::new();
@@ -242,10 +235,8 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         strength: swarm_strength,
         total: swarm_total,
         rows: swarm_rows,
-        units: wave_n + extra_n,
+        units: units.values().sum(),
         by_type: units,
-        extra_by_type,
-        extra_units: extra_n,
         swarm_strength: intel,
         intel_rank,
         intel_ways,

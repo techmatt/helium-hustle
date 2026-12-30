@@ -32,8 +32,8 @@ pub struct WaveAhead {
     pub state: &'static str,
     /// Its strength at today's intel, for a wave ahead.
     pub strength: Option<Fx>,
-    /// How much of that is the swarm's intel's: its rank's strength and its extra ships.
-    pub intel: Option<Fx>,
+    /// What it is with no intel: the swarm's intel multiplies it (`SwarmView::strength`).
+    pub base: Option<Fx>,
     /// The fleet's strength as it would meet the wave: today's for the next one, then what the
     /// wave before left, the gap's repair in it. None where it wouldn't get this far.
     pub fleet: Option<Fx>,
@@ -54,7 +54,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<BattleAhead> {
         .map(|n| {
             let wave = n as u32;
             let blank =
-                WaveAhead { wave, state: "beaten", strength: None, intel: None, fleet: None, left: None, looks: None };
+                WaveAhead { wave, state: "beaten", strength: None, base: None, fleet: None, left: None, looks: None };
             if n <= beaten {
                 return blank;
             }
@@ -69,7 +69,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<BattleAhead> {
             WaveAhead {
                 state: "ahead",
                 strength: Some(theirs),
-                intel: Some(theirs - scouts::wave_strength_at(r, n, 0)),
+                base: Some(scouts::wave_strength_at(r, n, 0)),
                 fleet: ours,
                 left,
                 looks: ours.map(|f| arrival::looks(r, f, theirs)),

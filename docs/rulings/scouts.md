@@ -12,8 +12,9 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   2160) and the heavier Surveyor (from about the 2180s). They come in **waves of 1 to 4 every
   7 to 9 years** from 2160 until the arrival, count and gap seeded; a wave's scouts take
   different places, so they split the fleet; arrival waves may carry a scout or two. **Intel:**
-  each scout alive raises it a day (no arrival lump); each rank makes swarm ships about 1.1x
-  stronger against human ships; a fall resets it; shown on the battle screen and adversary
+  each scout alive raises it a day (no arrival lump); each rank makes the swarm 1.14
+  times as strong against human ships, every wave and every rank alike, and does nothing else (Matt, Dec 30; 599,
+  replacing 225's 1.1; the faster growth at high ranks and scouts taking slightly longer to kill are accepted); a fall resets it; shown on the battle screen and adversary
   panel. **Movement** (241: random points, below, replaced 225's named sites): a scout dwells
   a few months at one point, then darts to another; targeting is automatic, the player never
   directs ships. **A ship that reaches a scout stays on it (Matt, Dec 30; 596; replaces 225's and

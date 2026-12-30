@@ -18,8 +18,8 @@ and the ended timeline's (`saga.last_end.battle_summaries`). The engine computes
   chance. No line on timeline 1's endless wave.
 - **Two columns of points, each adding up to its total.** A row is the rounded running total
   less the one before it, so what shows always adds up; a row at 0 doesn't show. Yours: the
-  ships at full hull, damaged hulls (below zero), what an uneven fleet costs (below zero, 542; its hover the colors it was short of and the percent it fought at), ship tech. The swarm's: the wave, intel's
-  extra ships, intel's rank. The wave's threat and the swarm's own scale are inside the wave's
+  ships at full hull, damaged hulls (below zero), what an uneven fleet costs (below zero, 542; its hover the colors it was short of and the percent it fought at), ship tech. The swarm's: the wave, then intel's
+  rank with its multiplier ("Intel rank 2: ×1.30", 599). The wave's threat and the swarm's own scale are inside the wave's
   points. Hovers: the ships by class, the multipliers and where ship tech comes from.
 
 After a loss, also:

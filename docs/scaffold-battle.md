@@ -60,8 +60,8 @@ A ship mends `H / R.repair_days` a day, `H` its full hull, so between waves it g
 `R.wave_gap_repairs · H` (339: a small share, so a wave's damage carries into the next). The fleet a wave meets is
 the last one's survivors plus `K·f·W / 365 / c` new ships. Intel at rank `n` makes the swarm
 `σ · S.intel_rank_mult^n` strong (`σ` = `waves.swarm_scale`, 327: every wave's units, hull and
-fire, and their estimate `W_i`, so the estimate below holds) and adds `min(n, R.intel_extra_ranks) · R.intel_extra` of each type a
-wave, a third of the added strength each (542). Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
+fire, and their estimate `W_i`, so the estimate below holds), with the same
+units at every `n` (599), so `W_i` is its rank 0 value times `S.intel_rank_mult^n` and `T_i` holds at any rank. Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
 falls in wave 1; a fleet of every type a few times its size wins (from timeline 2: in timeline
 1, wave 1 respawns in the same battle after every clear, the battle's `gap_ticks` on, until
 the fleet is gone, so `P = 0` there

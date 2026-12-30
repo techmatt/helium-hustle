@@ -135,7 +135,7 @@ pub struct WaveFight {
     pub wave: u32,
     pub day: u64,
     /// Everything that decides it: the fleet (each ship's hull), both sides' strengths,
-    /// the intel's extra units, the seed.
+    /// the seed.
     pub start: crate::battle::BattleStart,
     /// `won` (wiped out, or the mothership destroyed), `lost` (Earth's fleet wiped out) or
     /// `unfinished` (undecided at the battle's tick limit: Earth falls all the same).

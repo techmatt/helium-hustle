@@ -41,6 +41,8 @@ pub struct QuestView {
     pub sub_objectives: Vec<SubObjectiveView>,
     /// (564) A `hands_free_run` quest's: whether this run counts for it.
     pub run: Option<QuestRunView>,
+    /// (599) A `fleet_share` quest's: how today's intel raises the target, if it does.
+    pub intel: Option<QuestIntelView>,
     /// Its number (`1.5`, from the chain), if it carries one.
     pub beat: Option<Text>,
     /// The act it belongs to (`content/acts.json`).
@@ -49,6 +51,20 @@ pub struct QuestView {
     pub more: bool,
     /// Its picture's file stem (display only; the UI's `src/assets/quests/`), if it has one.
     pub picture: Option<Text>,
+}
+
+/// (599) A `fleet_share` quest's target with no intel, and the swarm's multiplier at today's.
+#[derive(Debug, Clone, Serialize)]
+pub struct QuestIntelView {
+    pub base: Fx,
+    pub mult: Fx,
+}
+
+fn quest_intel(r: &Rules, g: &GameState, c: &Condition) -> Option<QuestIntelView> {
+    let Condition::FleetShare { share } = c else { return None };
+    let rank = g.saga.timeline.as_ref().map_or(0, |t| scouts::rank(r, t.swarm.intel));
+    (rank > 0)
+        .then(|| QuestIntelView { base: scouts::wave_strength_at(r, 1, 0) * *share, mult: scouts::strength(r, rank) })
 }
 
 /// (564) Whether this run counts for a `hands_free_run` quest (`events::RunStanding`).
@@ -188,6 +204,7 @@ pub(super) fn quest(r: &Rules, g: &GameState) -> Option<QuestView> {
             _ => Vec::new(),
         },
         run: matches!(q.condition, Condition::HandsFreeRun { .. }).then(|| quest_run(r, g, &q.id)),
+        intel: quest_intel(r, g, &q.condition),
         beat: q.beat.as_deref(),
         act: c.act_of(&q.id),
         more: c.events.iter().filter(|e| e.is_chain()).skip_while(|e| e.id != q.id).nth(1).is_some(),

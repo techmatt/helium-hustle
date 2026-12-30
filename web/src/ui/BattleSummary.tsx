@@ -9,7 +9,7 @@
 
 import type { ComponentChildren } from 'preact';
 import type { BattleHelp, BattleRow, BattleSummary, Fx, Part, SwarmView, WaveFight } from '../engine';
-import { alertPercent, held, mixPercent, mult, num, small } from '../format';
+import { alertPercent, held, intelMult, mixPercent, mult, num, small } from '../format';
 import { panelText } from '../panelText';
 import type { Store } from '../store';
 import { DEFS } from './battleData';
@@ -147,8 +147,10 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
     return { label: `${e.ships} ${shipsWord(e.ships)}`, hover: typesText(e.by_type) };
   };
   const swarmRow = (x: BattleRow): { label: string; hover?: string } => {
-    if (x.key === 'intel_units') return { label: panelText('battle.intel_extra', { count: w.extra_units, ships: shipsWord(w.extra_units) }), hover: typesText(w.extra_by_type) };
-    if (x.key === 'intel_rank') return { label: w.intel_rank == null ? panelText('battle.intel_strength') : panelText('battle.intel_rank', { rank: w.intel_rank }), hover: panelText('battle.intel_rank_help', { mult: mult(w.swarm_strength) }) };
+    if (x.key === 'intel_rank') {
+      const by = `×${intelMult(w.swarm_strength)}`;
+      return { label: w.intel_rank == null ? panelText('battle.intel_strength', { mult: by }) : panelText('battle.intel_rank', { rank: w.intel_rank, mult: by }), hover: panelText('battle.intel_rank_help', { mult: by }) };
+    }
     return { label: panelText('battle.wave_row', { wave: s.wave }), hover: typesText(w.by_type) };
   };
   return (

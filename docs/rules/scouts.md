@@ -89,8 +89,7 @@ multiplies the swarm's hull and every ability's strength.
 
 **The arrival** (232): the fleet fights the swarm's three waves, each a tick battle of the
 battle rows, and production and the calendar's repair go on between them
-([arrival.md](arrival.md)). Intel's strength scales the waves' hull and fire, and its rank adds
-units. The timeline's record keeps its waves, the warships that met the arrival, intel rank,
+([arrival.md](arrival.md)). Intel's strength scales the waves' hull and fire and nothing else. The timeline's record keeps its waves, the warships that met the arrival, intel rank,
 swarm strength and scouts (each one's outcome, `here` for those left). Arrival waves 1 and 2 carry a
 Scout and wave 3 a Surveyor (`configs/battle.json`).
 
@@ -139,7 +138,7 @@ None: scouts, production and targeting run on their own.
 | `escape_years` | 7 | 1 to 1000 | A scout not destroyed this many years after it came teleports away. |
 | `intel_per_scout_day` | 1 | 0 to 1000000 | Intel each scout alive adds a day. |
 | `intel_per_rank` | 5475 | 0.000001 to 1000000000 | Intel per rank: the rank is intel over this, rounded down. |
-| `intel_rank_mult` | 1.1 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |
+| `intel_rank_mult` | 1.14 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |
 | `jammer_intel_per_day` | 6 | 0 to 1000000 | Intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0. |
 | `concern_max` | 10000 | 0.000001 to 1000000000 | The alert level's bar when full: warship output is shipyard output times the alert level over this. |
 | `concern_start` | 0 | 0 to 1 | The fraction of the bar the alert level starts at, on a timeline's first day (timeline 1's: the reveal). |

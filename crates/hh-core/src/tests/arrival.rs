@@ -131,36 +131,64 @@ fn a_wave_record_replays_exactly() {
     assert_eq!((res.outcome, res.fingerprint, res.ticks), (w.outcome, w.fingerprint, w.ticks));
 }
 
-/// Intel adds units to each wave: `intel_extra` a rank, to the nearest unit, for the first
-/// `intel_extra_ranks` ranks.
+/// 599 (Matt): intel is one multiplier. A wave fought at any rank brings the same units, each with
+/// the rank's strength more hull, and its shown strength is its own times the same number.
 #[test]
-fn intel_adds_a_few_units_up_to_a_cap() {
+fn intel_makes_a_wave_stronger_and_no_larger() {
+    use crate::battle::{new_battle, shipped, step};
+    use crate::modules::scouts;
     let r = rules();
-    assert!(arrival::extra(&r, 0).is_empty());
-    let p = &r.p.arrival;
-    let of = |rank: u32| arrival::extra(&r, rank).iter().map(|u| (u.unit.clone(), u.count)).collect::<Vec<_>>();
-    let ranks = u32::try_from(p.intel_extra_ranks).unwrap();
-    for (unit, n) in of(ranks) {
-        let want = p.intel_extra[&unit].mul_int(i64::from(ranks)).round_whole();
-        assert_eq!(Fx::from_int(i64::from(n)), want, "{unit}");
+    let at = |rank: i64| {
+        let mut g = later(&r, 3);
+        cheat(&r, &mut g, Cheat::Warships { count: STRONG });
+        cheat(&r, &mut g, Cheat::ToArrival);
+        g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(rank);
+        r.advance(&mut g, 1);
+        let start = g.saga.timeline.as_ref().unwrap().battle.fights[0].start.clone();
+        let mut b = new_battle(shipped(), &start).unwrap();
+        while !b.units.iter().any(|u| !u.human) {
+            step(shipped(), &mut b);
+        }
+        b.units.iter().filter(|u| !u.human).map(|u| (u.def, u.max_hp)).collect::<Vec<_>>()
+    };
+    let base = at(0);
+    for rank in [1, 4, 6] {
+        let mult = scouts::strength(&r, rank as u32);
+        let now = at(rank);
+        assert_eq!(now.len(), base.len(), "rank {rank}");
+        for (a, b) in now.iter().zip(&base) {
+            assert_eq!(a.0, b.0, "rank {rank}: the same units");
+            assert!(
+                super::support::near(a.1, b.1 * mult, Fx::ONE.mul_ratio(1, 100)),
+                "rank {rank}: {:?} {:?}",
+                a.1,
+                b.1
+            );
+        }
     }
-    assert!(of(1).len() < of(ranks).len(), "a rank adds too little of some type to make one");
-    assert_eq!(of(1000), of(ranks), "no more past the last rank");
+    let shown = |rank: u32| scouts::wave_strength_at(&r, 1, rank).round_whole().floor_int();
+    assert_eq!([0, 1, 2, 4].map(shown), [100, 114, 130, 169], "wave 1 as shown (Matt)");
+    for wave in 1..=3 {
+        let own = scouts::wave_strength_at(&r, wave, 0);
+        for rank in 1..9 {
+            let want = own * scouts::strength(&r, rank);
+            let got = scouts::wave_strength_at(&r, wave, rank);
+            assert!(
+                super::support::near(got, want, Fx::ONE.mul_ratio(1, 100)),
+                "wave {wave}, rank {rank}: {got} {want}"
+            );
+        }
+    }
 }
 
-/// A fought wave carries the intel rank's extra units.
+/// A save from before 599 lists the units intel added to a wave; the list is read and dropped.
 #[test]
-fn a_wave_at_an_intel_rank_carries_its_extra_units() {
-    let r = rules();
-    let mut g = later(&r, 3);
-    cheat(&r, &mut g, Cheat::Warships { count: STRONG });
-    cheat(&r, &mut g, Cheat::ToArrival);
-    g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
-    r.advance(&mut g, 1);
-    let t = g.saga.timeline.as_ref().unwrap();
-    let start = &t.battle.fights[0].start;
-    assert!(!start.extra.is_empty());
-    assert_eq!(start.extra, arrival::extra(&r, 2));
+fn an_older_fights_added_units_are_dropped() {
+    let start = crate::battle::BattleStart::mock(vec!["picket".into()], Fx::ONE, 1);
+    let mut v = serde_json::to_value(&start).unwrap();
+    assert!(v.get("extra").is_none(), "never written");
+    v["extra"] = serde_json::json!([{"unit": "drone", "count": 3}]);
+    assert_eq!(serde_json::from_value::<crate::battle::BattleStart>(v).unwrap(), start);
 }
 
 /// Earth's production runs between waves: ships built in the gap join wave 2 at full hull.
@@ -219,7 +247,7 @@ fn the_waves_come_in_three_patterns() {
 }
 
 /// The fleet strength estimate (258): each unit's √(hull × fire a second), summed, times its
-/// side's strength; wave 1's at today's intel with intel's extra units, times its threat (278).
+/// side's strength; wave 1's at today's intel, times its threat (278).
 #[test]
 fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     use crate::battle::{shipped, unit_strength};
@@ -279,7 +307,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
         "no wave fought: wave 1 next"
     );
     g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
-    assert!(scouts::wave_strength(&r, &g, 1) > w1, "intel's extra units and strength raise it");
+    assert!(scouts::wave_strength(&r, &g, 1) > w1, "intel raises it");
     // Busy Skies holds at its share of wave 1's.
     let armada = crate::content::content().event("qearths_armada").unwrap();
     let Condition::FleetShare { share } = armada.condition else { panic!("2.6 reads the estimate") };
@@ -292,6 +320,15 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
         let (now, target) = bar(&g);
         assert_eq!(target, (scouts::wave_strength(&r, &g, 1) * share).round_whole(), "intel rank {rank}");
         assert_eq!(now >= target, events::holds(&r, &g, &armada.id, &armada.condition), "intel rank {rank}");
+        // 599: and says what intel did to it, nothing at rank 0.
+        let mut open = g.clone();
+        complete_chain_before(&mut open, "qearths_armada");
+        let intel = r.view(&open).quest.as_ref().expect("Busy Skies is open").intel.clone();
+        assert_eq!(intel.is_some(), rank > 0, "intel rank {rank}");
+        if let Some(i) = intel {
+            assert_eq!(i.base, scouts::wave_strength_at(&r, 1, 0) * share);
+            assert_eq!(i.mult, scouts::strength(&r, rank as u32));
+        }
     }
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
     assert!(events::holds(&r, &g, &armada.id, &armada.condition), "a strong fleet passes wave 1");

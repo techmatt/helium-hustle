@@ -46,15 +46,14 @@ fn waves(r: &Rules, g: &mut GameState) -> Vec<String> {
         let full: Vec<Fx> = w.start.ships.iter().map(|k| arrival::full_hull(k)).collect();
         let hurt = w.start.hull.iter().zip(&full).filter(|(h, f)| h < f).count();
         out.push(format!(
-            "w{} {} ships {}->{} hurt-at-start {} ticks {} strength {} extra {}",
+            "w{} {} ships {}->{} hurt-at-start {} ticks {} strength {}",
             w.wave,
             w.outcome,
             w.start.ships.len(),
             w.ships_left,
             hurt,
             w.ticks,
-            w.start.swarm_strength,
-            w.start.extra.iter().map(|u| u.count).sum::<u32>()
+            w.start.swarm_strength
         ));
     }
     out

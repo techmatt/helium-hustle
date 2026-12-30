@@ -12,7 +12,8 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   `battle_won`. Earth falls only when its fleet is wiped out; no forced loss. Waves 2
   and 3 come after a gap (a year); between waves the calendar runs production and a little
   repair. Patterns: one point, spread evenly round the field, or 2 to 3 vectors. Intel
-  scales the swarm's hull and damage per rank and may add a few ships per wave, up to a cap.
+  scales the swarm's hull and damage by one multiplier a rank and never adds ships: a wave has the same ones at any
+  rank (Matt, Dec 30; 599: two parts, one stopping at rank 4, were too much for something this simple).
   Ship types open on Earth Tech tracks, a light and a heavy each on Industry, Aerospace and
   Society, Fringe none (542: [battle-fleets.md](battle-fleets.md)). No ship type is mandatory.
   Scouts and the arrival share one set of rules and rows. No retirement from 2200 (a retired AI is brought back online).
@@ -25,8 +26,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   gap mends only a small share of hull, roughly 10-20% (*(default, 339)* 10%, the gap still
   a year: at 15% a wave 1 won at twice its strength was mended almost whole), and the strongest player enters wave 2
   measurably weaker than wave 1 in most careers. *(defaults, 232)* wave sizes sized so timeline 1's own fleet falls in wave 1
-  (since 239 a third of 232's, each unit three times as strong); intel adds units a rank, a
-  third of the strength of each type, for the first few ranks (542); a
+  (since 239 a third of 232's, each unit three times as strong); a
   forced retirement after the arrival has no gap (overriding the one-gap ruling of
   2026-11-24 for this case, [retirement.md](retirement.md)); a wave unfinished at the battle's
   tick limit counts as lost (none seen in reads); the unlock thresholds.
@@ -90,12 +90,17 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   repair between waves adds half the hull share it mends.
 - **The battle ahead (Matt, Dec 29; 555; [ui/space.md](../ui/space.md), *The battle ahead*).** A second
   view inside Space, not a left-nav entry, from timeline 1's fall: the fleet "if the swarm came today" by color
-  and combined; each wave fought in any timeline at today's intel, with the strength left after it carried
+  and combined; each wave fought in any timeline at today's intel, how intel raised it beside it (below), with the strength left after it carried
   through the repairs into the next; a wave never fought is "?", with nothing estimated past it. Timeline 1's
   endless wave is never shown as winnable. Plain and small: numbers and simple bars. *(defaults, 555)* Ships under
   construction aren't counted, and it says so; during the arrival, beaten waves read "Beaten" and the rest
   are estimated from the fleet as it stands; Space's matchup card gives a never-fought wave after the first
   no strength either.
+- **A wave's strength says what intel did (Matt, Dec 30; 599).** Wherever a wave's strength at today's intel shows: "Wave 1 ≈
+  114 (100 × 1.14 from intel)", each wave with its own base, just the number at rank 0; the brackets go on the line below
+  where there is no room, never into a hover alone. Every other place that shows intel's effect gives the same one
+  multiplier. Pinning wave 1 at 100 was considered and dropped: the fleet's number would fall with no ship lost.
+  *(default, 599)* The waves' fixed `swarm_scale` shows nowhere: it is inside wave 1's 100.
 - **The battle overhaul (Matt, Dec 9; 319; [rules/arrival.md](../rules/arrival.md)).**
   **Clear progression:** timeline 1's wave 1 never won (299's endless wave keeps it
   certain); the first wave-1 win in timeline 2 or 3; the mothership's fall as above; the expert (author+planner) progresses visibly slower than the

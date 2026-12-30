@@ -6425,6 +6425,14 @@ button.big.popup-pause {
 .space-card-sentence {
   font-size: 13px;
 }
+/* 599: how intel raised a wave's strength, one piece: beside the number, or on the line below. */
+.from-intel {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--font-body, inherit);
+  font-size: 13px;
+  font-weight: 400;
+}
 .space-earth-text {
   color: var(--space-earth);
 }

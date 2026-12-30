@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type Amounts, type CommandView, type Fx, type HandAct, type HandStep, type LineMath, type ProgressView, type QuestRunView, type QuestView, type SentCredits, type ShortView, type SideQuestView, type View } from '../engine';
-import { boredomAmount, capitalize, held, heldSome, num, numBelow, percentChange } from '../format';
+import { boredomAmount, capitalize, held, heldSome, intelMult, num, numBelow, percentChange } from '../format';
 import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved, pauseOffered } from '../store';
@@ -277,14 +277,34 @@ function QuestRun({ run }: { run: QuestRunView }) {
   );
 }
 
+/** After a wave's strength, how intel raised it (599, Matt): "(100 × 1.14 from intel)", kept whole, so
+ * it goes to the line below where there is no room. Nothing at rank 0. */
+export function FromIntel({ base, mult }: { base: Fx | number; mult: Fx }) {
+  if (Number(mult) <= 1) return null;
+  return (
+    <>
+      {' '}
+      <span class="from-intel" data-testid="from-intel">
+        {panelText('space.from_intel', { base: num(base, 0), mult: intelMult(mult) })}
+      </span>
+    </>
+  );
+}
+
 /** The main-story quest's progress: its bar, or its sub-objectives, and whether this run counts
- * where the goal takes a hands-free one (564). */
+ * where the goal takes a hands-free one (564). Busy Skies' target says what intel did to it (599). */
 export function QuestProgress({ q }: { q: QuestView }) {
   const subs = q.sub_objectives;
   return (
     <>
       {q.progress && subs.length === 0 && (
         <ProgressBar p={q.progress} />
+      )}
+      {q.progress && q.intel && (
+        <p class="small muted" data-testid="quest-intel">
+          {panelText('battle.wave_row', { wave: 1 })} ≈ {num(q.progress.target)}
+          <FromIntel base={q.intel.base} mult={q.intel.mult} />
+        </p>
       )}
       {subs.map((x) => (
         <div key={x.id} class={`sub ${x.done ? 'done' : ''}`}>

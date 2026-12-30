@@ -28,10 +28,8 @@ pub struct SwarmView {
     pub intel: Fx,
     pub rank: u32,
     pub strength: Fx,
-    /// Its strength in an arrival battle (`scouts::arrival_strength`: the waves' swarm scale
-    /// times `strength`), the multiplier the wave estimates use (329: the Space card showed
-    /// intel's alone under a Wave 1 estimate 1.9 times it).
-    pub arrival_strength: Fx,
+    /// What one rank multiplies that strength by (`intel_rank_mult`).
+    pub rank_mult: Fx,
     /// The intel the current rank started at (the intel bar's left end).
     pub rank_at: Fx,
     pub next_rank_at: Fx,
@@ -138,8 +136,10 @@ pub struct ArrivalView {
 #[derive(Debug, Clone, Serialize)]
 pub struct WaveMakeup {
     pub wave: u32,
-    /// Its strength (`scouts::wave_strength`).
+    /// Its strength (`scouts::wave_strength`), and what that is with no intel: intel's
+    /// multiplier (`SwarmView::strength`) is the whole difference (599).
     pub strength: Fx,
+    pub base: Fx,
     pub units: Vec<WaveUnitView>,
 }
 
@@ -161,11 +161,10 @@ fn known(g: &GameState, wave: u32) -> bool {
 }
 
 /// Wave `wave` (1-based) at today's intel.
-fn makeup(r: &Rules, g: &GameState, wave: usize, rank: u32) -> WaveMakeup {
+fn makeup(r: &Rules, g: &GameState, wave: usize) -> WaveMakeup {
     let rules = battle::shipped();
     let mut count: BTreeMap<&str, u32> = BTreeMap::new();
-    let extra = arrival::extra(r, rank);
-    for u in rules.cfg.waves.list[wave - 1].units.iter().chain(&extra) {
+    for u in &rules.cfg.waves.list[wave - 1].units {
         *count.entry(u.unit.as_str()).or_insert(0) += u.count;
     }
     let part = |id: &str, n: u32| battle::unit_strength(rules, id).mul_int(i64::from(n));
@@ -184,7 +183,12 @@ fn makeup(r: &Rules, g: &GameState, wave: usize, rank: u32) -> WaveMakeup {
         })
         .collect();
     units.sort_by_key(|u| u.beaten_by.is_none());
-    WaveMakeup { wave: wave as u32, strength: scouts::wave_strength(r, g, wave), units }
+    WaveMakeup {
+        wave: wave as u32,
+        strength: scouts::wave_strength(r, g, wave),
+        base: scouts::wave_strength_at(r, wave, 0),
+        units,
+    }
 }
 
 /// One line of a breakdown: its label and amount.
@@ -377,7 +381,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         intel: sw.intel,
         rank,
         strength,
-        arrival_strength: scouts::arrival_strength(r, rank),
+        rank_mult: p.intel_rank_mult,
         rank_at: p.intel_per_rank.mul_int(i64::from(rank)),
         next_rank_at: p.intel_per_rank.mul_int(i64::from(rank) + 1),
         intel_per_day: crate::modules::scouts::intel_per_scout(r, g).mul_int(sw.scouts.len() as i64),
@@ -440,7 +444,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             begun: t.battle.begun,
             next: t.battle.next,
             waves: cfg.waves.list.len() as u32,
-            makeup: (1..=cfg.waves.list.len()).filter(|&w| known(g, w as u32)).map(|w| makeup(r, g, w, rank)).collect(),
+            makeup: (1..=cfg.waves.list.len()).filter(|&w| known(g, w as u32)).map(|w| makeup(r, g, w)).collect(),
             ahead: super::battle_ahead::build(r, g),
             repair_days: r.p.arrival.repair_days,
             gap_days: arrival::gap_days(r),

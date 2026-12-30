@@ -5296,9 +5296,9 @@ See who has noticed you and what you can do about it.
 
 The swarm's scouts
 
-### `panels:adversaries.intel_rank.text` 103f3670
+### `panels:adversaries.intel_rank.text` 7f97d976
 
-{intel} rank {rank}: swarm ships {strength} against human ships
+{intel} rank {rank}: swarm ships are {strength} as strong against human ships
 
 ### `panels:adversaries.scout_flights.text` 4fd1be68
 
@@ -5692,9 +5692,9 @@ None launched yet.
 
 An estimate from each ship's fire and the hull it has now, combined over the three colors
 
-### `panels:space.intel_rank.text` b73eb2f8
+### `panels:space.intel_rank.text` d1b4fb89
 
-Swarm intel rank {rank}: {net} a day from {count} {scouts}{jammer}.
+Swarm intel rank {rank} ({strength} strength): {net} a day from {count} {scouts}{jammer}.
 
 ### `panels:space.intel_jammer.text` 33beef24
 
@@ -5708,9 +5708,9 @@ Strength is an estimate from each ship's hull and fire, combined over the fleet'
 
 Our ships: combat strength {strength}, Earth's base times ship tech (Aerospace track) {tech}
 
-### `panels:space.swarm_strength.text` 1547011b
+### `panels:space.swarm_strength.text` 2cef15a0
 
-Swarm ships: {arrival} at the arrival, its own strength times intel rank {rank}'s {strength}
+Swarm ships: {strength} strength from intel rank {rank}
 
 ### `panels:space.ship_tech.text` da62eb02
 
@@ -5720,9 +5720,9 @@ Ship tech, on hull and fire
 
 No ship tech yet: each row the Aerospace track reaches raises it.
 
-### `panels:space.intel_more.text` 9bac38d9
+### `panels:space.intel_more.text` 7c9f8ea5
 
-{intel} Each intel rank multiplies the swarm's hull and fire against our ships; ship tech multiplies ours.
+{intel} Each intel rank makes every swarm ship {each} as strong against ours. It adds no ships.
 
 ### `panels:space.intel_bar.text` 3a685b13
 
@@ -5739,6 +5739,10 @@ Battle ahead
 ### `panels:space.wave_known.text` 4b32f784
 
 Wave {wave} ≈ {strength}
+
+### `panels:space.from_intel.text` 29f475e3
+
+({base} × {mult} from intel)
 
 ### `panels:space.wave_unknown.text` a44795df
 
@@ -5868,13 +5872,9 @@ The arrival's waves
 
 These are estimates. Each wave has the strength the swarm's intel gives it today.
 
-### `panels:ahead.no_intel.text` 7d1d89f8
+### `panels:ahead.strength.text` 7d1d89f8
 
 Strength {strength}
-
-### `panels:ahead.intel.text` bad7a7b6
-
-Strength {strength}, {intel} of it from intel
 
 ### `panels:ahead.unknown.text` dcda47ce
 
@@ -7304,9 +7304,9 @@ Damaged hulls
 
 Your ships began this wave at {hull} of their full strength, after the last one.
 
-### `panels:battle.intel_rank_help.text` 631bca2c
+### `panels:battle.intel_rank_help.text` 741857fa
 
-The swarm's intel makes every ship of its wave stronger: {mult}.
+The swarm's intel makes every ship of its wave {mult} as strong.
 
 ### `panels:battle.looked_clear.text` e773bced
 
@@ -7452,17 +7452,13 @@ Full shipyard output a year
 
 Ship tech
 
-### `panels:battle.intel_extra.text` f62d174f
+### `panels:battle.intel_strength.text` b4bba1c3
 
-{count} extra {ships} from intel
+Intel: {mult}
 
-### `panels:battle.intel_strength.text` 73a696ce
+### `panels:battle.intel_rank.text` b11cf742
 
-Intel: stronger
-
-### `panels:battle.intel_rank.text` af26522c
-
-Intel rank {rank}: stronger
+Intel rank {rank}: {mult}
 
 ### `panels:battle.flak.text` 2b020cad
 

@@ -2,7 +2,7 @@
 //! docs/rules/arrival.md). On the arrival's day the battle config's first wave comes; each
 //! wave is a tick battle of that one wave (`battle::play_out`) against Earth's warships as
 //! they are (the `scouts` module's fleet, each ship's hull), the swarm made stronger by its
-//! intel (hull and fire by its rank's strength, a few extra units a rank, up to a cap). A
+//! intel (hull and fire by its rank's strength; the same units at every rank). A
 //! wave ends when one side is wiped out (or the mothership falls). Earth's fleet wiped out:
 //! Earth falls (`timeline` ends it, `fell`). A wave beaten: the calendar runs on
 //! (production, and repair: every ship mends a share of its hull a day) and the next comes
@@ -13,10 +13,9 @@
 //! number is a placeholder.
 
 use serde::Serialize;
-use std::collections::BTreeMap;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
-use crate::battle::{self, config::WaveUnits, BattleStart, Outcome};
+use crate::battle::{self, BattleStart, Outcome};
 use crate::config::ModuleConfig;
 use crate::fx::Fx;
 use crate::rules::Rules;
@@ -33,8 +32,6 @@ pub static DEF: ModuleDef = ModuleDef {
         params: &[
             param("repair_days", K::Int, Some(("1", "100000")), "calendar days a warship takes to mend from no hull to full after an arrival wave (every ship at once)"),
             param("wave_gap_repairs", K::Fx, Some(("0", "100")), "the gap from one arrival wave to the next, in full repairs (repair_days): 0.1 mends a tenth of a hull by the next wave, at least a day"),
-            param("intel_extra", K::FxMap, Some(("0", "1000")), "units of each named enemy type each intel rank adds to every arrival wave (a rank's total rounded to whole units; sized to add as much strength of each)"),
-            param("intel_extra_ranks", K::Int, Some(("0", "1000")), "the most intel ranks that add units to an arrival wave"),
             param("left_power", K::Fx, Some(("1", "10")), "the power of the estimate of a fleet's strength left after an arrival wave: (fleet^power - wave^power)^(1/power); display only, the battle never reads it"),
             param("looks_clear", K::Fx, Some(("1", "10")), "a wave shows as a clear win from this many times its strength up"),
             param("looks_lost", K::Fx, Some(("0", "1")), "a wave shows as likely lost below this many times its strength"),
@@ -47,8 +44,6 @@ pub static DEF: ModuleDef = ModuleDef {
 pub struct Params {
     pub repair_days: i64,
     pub wave_gap_repairs: Fx,
-    pub intel_extra: BTreeMap<String, Fx>,
-    pub intel_extra_ranks: i64,
     pub left_power: Fx,
     pub looks_clear: Fx,
     pub looks_lost: Fx,
@@ -56,22 +51,13 @@ pub struct Params {
 
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
-        let p = Params {
+        Ok(Params {
             repair_days: mc.int("repair_days"),
             wave_gap_repairs: mc.fx("wave_gap_repairs"),
-            intel_extra: mc.fx_map("intel_extra"),
-            intel_extra_ranks: mc.int("intel_extra_ranks"),
             left_power: mc.fx("left_power"),
             looks_clear: mc.fx("looks_clear"),
             looks_lost: mc.fx("looks_lost"),
-        };
-        let cfg = &battle::shipped().cfg;
-        if p.intel_extra.keys().any(|k| !cfg.enemy(k).is_some_and(|e| !e.boss)) {
-            return Err(
-                "config: arrival: intel_extra must name enemy rows of configs/battle.json, not the mothership".into()
-            );
-        }
-        Ok(p)
+        })
     }
 }
 
@@ -85,18 +71,6 @@ pub fn arrived(g: &GameState) -> bool {
 pub fn gap_days(r: &Rules) -> u64 {
     let p = &r.p.arrival;
     (p.wave_gap_repairs.mul_int(p.repair_days)).round_whole().floor_int().max(1) as u64
-}
-
-/// The units intel adds to a wave at `rank`: of each named type (in name order), its
-/// `intel_extra` times the rank, at most `intel_extra_ranks`, rounded.
-pub fn extra(r: &Rules, rank: u32) -> Vec<WaveUnits> {
-    let p = &r.p.arrival;
-    let ranks = i64::from(rank).min(p.intel_extra_ranks);
-    p.intel_extra
-        .iter()
-        .map(|(unit, per)| WaveUnits { unit: unit.clone(), count: per.mul_int(ranks).round_whole().floor_int() as u32 })
-        .filter(|u| u.count > 0)
-        .collect()
 }
 
 /// A warship's full hull: its row's, at the warships' combat strength.
@@ -227,7 +201,7 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
         swarm_strength: super::scouts::arrival_strength(r, rank),
         seed,
         wave,
-        extra: extra(r, rank),
+        extra: (),
     };
     let b = battle::play_out(rules, &start).expect("the game's warships are battle rows");
     let won = b.outcome == Some(Outcome::Won);

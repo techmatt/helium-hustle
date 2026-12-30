@@ -4,10 +4,10 @@
 // Rules: docs/rules/arrival-fleets.md. Spec: docs/ui/space.md, *The battle ahead*.
 
 import type { ComponentChildren } from 'preact';
-import type { BattleAhead, WaveAhead } from '../engine';
+import type { BattleAhead, Fx, WaveAhead } from '../engine';
 import { num } from '../format';
 import { panelText } from '../panelText';
-import { PanelLine } from './common';
+import { PanelLine, FromIntel } from './common';
 import { color } from './EarthTechNode';
 import { ColorMark } from './FleetMix';
 import { tip } from './helpText';
@@ -36,14 +36,12 @@ function Line({ label, value, children, total = false, id }: { label: ComponentC
 /** The word for how a wave looks. */
 const LOOKS = { clear: 'ahead.clear', close: 'ahead.close', lost: 'ahead.lost' } as const;
 
-/** `carried`: the wave before it is still ahead too, so its fleet is what that one leaves, mended. */
-function Wave({ w, most, carried }: { w: WaveAhead; most: number; carried: boolean }) {
+/** `carried`: the wave before it is still ahead too, so its fleet is what that one leaves, mended. `mult`: intel's. */
+function Wave({ w, most, carried, mult }: { w: WaveAhead; most: number; carried: boolean; mult: Fx }) {
   const theirs = Number(w.strength ?? 0);
-  const intel = Number(w.intel ?? 0);
-  // Intel's part as the strength shown less the wave's own, both whole, so the three agree.
-  const extra = Math.round(theirs) - Math.round(theirs - intel);
+  const base = Number(w.base ?? 0);
   const head =
-    w.state === 'unknown' ? '?' : w.state === 'beaten' ? panelText('ahead.beaten') : extra > 0 ? panelText('ahead.intel', { strength: num(theirs, 0), intel: num(extra) }) : panelText('ahead.no_intel', { strength: num(theirs, 0) });
+    w.state === 'unknown' ? '?' : w.state === 'beaten' ? panelText('ahead.beaten') : <>{panelText('ahead.strength', { strength: num(theirs, 0) })}<FromIntel base={base} mult={mult} /></>;
   const left = Number(w.left ?? 0);
   return (
     <div class="ahead-wave" data-testid={`ahead-wave-${w.wave}`} data-state={w.state} data-looks={w.looks ?? ''}>
@@ -54,7 +52,7 @@ function Wave({ w, most, carried }: { w: WaveAhead; most: number; carried: boole
       {w.state === 'unknown' && <div class="muted small"><PanelLine id="ahead.unknown" /></div>}
       {w.state === 'ahead' && (
         <>
-          <Track most={most} parts={[{ at: theirs - intel, class: 'ahead-swarm' }, { at: intel, class: 'ahead-intel' }]} />
+          <Track most={most} parts={[{ at: base, class: 'ahead-swarm' }, { at: theirs - base, class: 'ahead-intel' }]} />
           {w.fleet === null ? (
             <div class="muted small"><PanelLine id="ahead.not_reached" /></div>
           ) : Number(w.fleet) > 0 && (
@@ -71,7 +69,7 @@ function Wave({ w, most, carried }: { w: WaveAhead; most: number; carried: boole
   );
 }
 
-export function BattleAheadView({ a, begun }: { a: BattleAhead; begun: boolean }) {
+export function BattleAheadView({ a, begun, intel }: { a: BattleAhead; begun: boolean; intel: Fx }) {
   // One scale for every bar, so a color, the fleet and a wave compare by eye.
   const most = Math.max(Number(a.strength), ...a.colors.map((c) => Number(c.strength)), ...a.waves.map((w) => Number(w.strength ?? 0)));
   return (
@@ -97,7 +95,7 @@ export function BattleAheadView({ a, begun }: { a: BattleAhead; begun: boolean }
         <h3><PanelLine id="ahead.waves" /></h3>
         <div class="muted small"><PanelLine id="ahead.estimate" /></div>
         {a.waves.map((w, i) => (
-          <Wave key={w.wave} w={w} most={most} carried={a.waves[i - 1]?.state === 'ahead'} />
+          <Wave key={w.wave} w={w} most={most} carried={a.waves[i - 1]?.state === 'ahead'} mult={intel} />
         ))}
       </section>
     </div>

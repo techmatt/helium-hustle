@@ -18,9 +18,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { FleetMixView, Part, ScoutView, SwarmView, View } from '../engine';
-import { alertPercent, heldSome, mult, num, signedSmall, small, span, yearOf } from '../format';
+import { alertPercent, heldSome, intelMult, mult, num, signedSmall, small, span, yearOf } from '../format';
 import { arrivalBattleDone, clickingThrough, playerPaused, type Store } from '../store';
-import { Bar, PanelLine, navShown, shipPoints } from './common';
+import { Bar, PanelLine, navShown, shipPoints, FromIntel } from './common';
 import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
 import { WaveBattle } from './WaveBattle';
@@ -427,6 +427,7 @@ function Matchup({ sw, mix }: { sw: SwarmView; mix: FleetMixView | null }) {
   const n = sw.scouts.length;
   // The engine's: the Jammer's take stops at 0 (252: "-6 a day" showed with intel at 0).
   const net = Number(sw.intel_change_per_day);
+  const next = sw.battle.makeup.find((w) => w.wave === sw.next_wave);
   return (
     <Card
       id="matchup"
@@ -450,27 +451,28 @@ function Matchup({ sw, mix }: { sw: SwarmView; mix: FleetMixView | null }) {
               <span class="space-vs"> · </span>
               <span class="space-swarm-text" data-testid="space-next-wave-strength">
                 {sw.next_wave_strength === null ? panelText('space.wave_unknown', { wave: sw.next_wave }) : panelText('space.wave_known', { wave: sw.next_wave, strength: num(sw.next_wave_strength, 0) })}
+                {next && <FromIntel base={next.base} mult={sw.strength} />}
               </span>
             </>
           )}
         </span>
       }
       sentence={
-        <><PanelLine id="space.intel_rank" vars={{ rank: <b data-testid="space-intel-rank">{sw.rank}</b>, net: signedSmall(net), count: n, scouts: n === 1 ? 'scout' : 'scouts', jammer: Number(sw.jammer_per_day) > 0 ? ` ${panelText('space.intel_jammer')}` : '' }} /></>
+        <><PanelLine id="space.intel_rank" vars={{ rank: <b data-testid="space-intel-rank">{sw.rank}</b>, strength: `×${intelMult(sw.strength)}`, net: signedSmall(net), count: n, scouts: n === 1 ? 'scout' : 'scouts', jammer: Number(sw.jammer_per_day) > 0 ? ` ${panelText('space.intel_jammer')}` : '' }} /></>
       }
       more={
         <>
           <div class="muted"><PanelLine id="space.strength_estimate" /></div>
           <div class="space-earth-text" data-testid="space-ship-tech"><PanelLine id="space.our_strength" vars={{ strength: mult(sw.combat_strength), tech: mult(sw.ship_tech) }} />
           </div>
-          <div class="space-swarm-text"><PanelLine id="space.swarm_strength" vars={{ arrival: mult(sw.arrival_strength), rank: sw.rank, strength: mult(sw.strength) }} />
+          <div class="space-swarm-text"><PanelLine id="space.swarm_strength" vars={{ rank: sw.rank, strength: `×${intelMult(sw.strength)}` }} />
           </div>
           {sw.ship_tech_parts.length > 0 ? (
             <Parts parts={sw.ship_tech_parts} fmt={mult} total={[panelText('space.ship_tech'), mult(sw.ship_tech)]} />
           ) : (
             <div class="muted"><PanelLine id="space.no_ship_tech" /></div>
           )}
-          {sw.battle.makeup.filter((w) => w.wave !== sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} head />)}
+          {sw.battle.makeup.filter((w) => w.wave !== sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} head intel={sw.strength} />)}
           <div class="space-swarm-text"><PanelLine id="space.intel_title" /></div>
           <Parts
             parts={[
@@ -480,12 +482,12 @@ function Matchup({ sw, mix }: { sw: SwarmView; mix: FleetMixView | null }) {
             fmt={(x) => `${signedSmall(x)} a day`}
           />
           <div class="muted">
-            <PanelLine id="space.intel_more" vars={{ intel: <PanelLine id="space.intel" vars={{ amount: small(sw.intel_per_scout, 2) }} /> }} /></div>
+            <PanelLine id="space.intel_more" vars={{ intel: <PanelLine id="space.intel" vars={{ amount: small(sw.intel_per_scout, 2) }} />, each: `×${intelMult(sw.rank_mult)}` }} /></div>
         </>
       }
     >
       <FleetColors m={mix} />
-      {sw.battle.makeup.filter((w) => w.wave === sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} head={false} />)}
+      {sw.battle.makeup.filter((w) => w.wave === sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} head={false} intel={sw.strength} />)}
       <Bar frac={intelFrac} tone="red" label={panelText('space.intel_bar', { intel: num(sw.intel, 0), next_rank_at: num(sw.next_rank_at, 0), rank: sw.rank + 1 })} />
     </Card>
   );
@@ -604,7 +606,7 @@ export function SpaceView({ s }: { s: Store }) {
           </div>
         )}
         {showAhead ? (
-          <BattleAheadView a={ahead} begun={sw.battle.begun} />
+          <BattleAheadView a={ahead} begun={sw.battle.begun} intel={sw.strength} />
         ) : (
           <div class="space-main">
             <Field sw={sw} />

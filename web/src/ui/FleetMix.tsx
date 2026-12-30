@@ -4,10 +4,11 @@
 // `view::swarm`'s makeup); this only words them. Rules: docs/rules/arrival-fleets.md.
 // Spec: docs/ui/space.md, *The cards*.
 
-import type { ColorView, FleetMixView, ShipCardView, WaveMakeup } from '../engine';
+import type { ColorView, FleetMixView, Fx, ShipCardView, WaveMakeup } from '../engine';
 import { mult, num } from '../format';
 import { panelText } from '../panelText';
 import { typeName } from './spaceDraw';
+import { FromIntel } from './common';
 import { color, emblem } from './EarthTechNode';
 import { tip } from './helpText';
 
@@ -132,8 +133,8 @@ export function ShipColor({ ship, short }: { ship: ShipCardView; short: ColorVie
 
 /** A wave's makeup by type, each type in the color that beats it; the rest (the Resonator) plain.
  * A type with no strength of its own (a scout) is left out. `head`: its name and strength over it,
- * for a wave the card's headline doesn't give. */
-export function WaveMix({ w, head }: { w: WaveMakeup; head: boolean }) {
+ * for a wave the card's headline doesn't give. `intel`: the swarm's multiplier. */
+export function WaveMix({ w, head, intel }: { w: WaveMakeup; head: boolean; intel: Fx }) {
   const segs = w.units
     .filter((u) => Number(u.share) > 0)
     .map((u) => ({
@@ -148,7 +149,7 @@ export function WaveMix({ w, head }: { w: WaveMakeup; head: boolean }) {
     <div class="fleet-wave" data-testid={`wave-makeup-${w.wave}`}>
       {head && (
         <div class="fleet-mix-head">
-          <b>{panelText('battle.wave_row', { wave: w.wave })}</b> <span>{num(w.strength, 0)}</span>
+          <b>{panelText('battle.wave_row', { wave: w.wave })}</b> <span>≈ {num(w.strength, 0)}<FromIntel base={w.base} mult={intel} /></span>
         </div>
       )}
       <Cut segs={segs} />

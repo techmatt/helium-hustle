@@ -21,9 +21,8 @@ times ship tech ([production.md](production.md), *Earth ship tech*; each hull go
 comes back divided by it). The swarm's strength
 from intel ([scouts.md](scouts.md), *Intel*) times its own, `waves.swarm_scale` (327: one
 knob for every wave's difficulty, as `warships.combat_strength` is Earth's; the scouts on the
-calendar untouched), multiplies its hull and fire, and each intel rank
-adds `intel_extra` units of each named type to the wave, for at most `intel_extra_ranks` ranks (a third of
-each type by strength, as the waves are).
+calendar untouched), multiplies its hull and fire. That is all intel does to a wave: it brings the same
+units at every rank (Matt, 599).
 Its seed is drawn from the game's seed, the timeline's number and the wave's (no hidden
 fortune since 281: [arrival-fleets.md](arrival-fleets.md), *Strength left after a wave*). The battle ends
 when one side is wiped out (the mothership's fall ends its wave); one not over by the battle's
@@ -43,7 +42,7 @@ still have the mothership's measure. **The Monolith** (542), the swarm's heavy, 
 **Scale (239).** Matt's budget ([../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Scale*): about
 40 Earth ships and 150 swarm units a battle at most. Each ship and each Drone and Lancer stands
 for three of 238's: three times the hull and fire, a third as many (the one-off mothership,
-Scout and Surveyor as they were). Intel's extra units are whole: each type's count at a rank rounds.
+Scout and Surveyor as they were).
 **Fewer, stronger ships (337;** [../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Scale*): Earth's
 side alone again by k = 3, the hands-free set's median ships at wave 3 of its first fall on 336's
 rules (45) over Matt's 15: each ship's hull, fire and `cost` × 3, and the Ships projects' prices × 3. The battle draws most types as flocks of craft (338).
@@ -77,7 +76,7 @@ timeline starts in Act 3.
 (278: every target an attack can take, as against a swarm; 258 divided each by its targets;
 `battle::unit_strength`; repair none; colors and reach ignored), times one display
 scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers; 355, Matt: wave 1's
-base strength, at intel rank 0, reads 100, so rising intel shows as wave 1 above 100, and it is refit when `swarm_scale` moves; it moves no ratio or
+base strength, at intel rank 0, reads 100, so rising intel shows as wave 1 above 100, beside how: "(100 × 1.14 from intel)", 599; and it is refit when `swarm_scale` moves; it moves no ratio or
 outcome; estimates are kept unrounded), times its side's strength: Earth's combat strength
 (ship tech included) or the swarm's at its intel rank (`swarm_scale` times intel's,
 `scouts::arrival_strength`). A
@@ -85,7 +84,7 @@ side's is its units' summed: Earth's fleet now (`scouts::fleet_strength`, one es
 the rules and the Space screen since 348: each ship weighed by √ of its hull share now, as the
 battle summary weighs each by the share it began the wave with), combined over its three colors
 ([arrival-fleets.md](arrival-fleets.md), *Strength by color*; 542, 555), a wave's its
-units plus intel's extra ones at today's rank, times the wave's **threat**
+units at the swarm's strength today, times the wave's **threat**
 (`scouts::wave_strength`; 278, each wave row's `threat`: how it comes in and its numbers'
 worth past its units' strength, calibrated on played fights so an even ratio is an even
 fight for an evenly mixed fleet: refit in 542, waves 2 and 3 again in 559,
@@ -98,7 +97,7 @@ the fleet's strength as it met wave 1 (`TimelineEnd.fleet_strength`).
 starts a new run, with no gap: the calendar doesn't move ([career.md](career.md)).
 
 **The record.** Each wave fought is kept (`Timeline.battle.fights`, then the timeline's
-history entry, `battles`): its number, day, start (fleet, hulls, strengths, extra units,
+history entry, `battles`): its number, day, start (fleet, hulls, strengths,
 seed), outcome, ships left, ticks, fingerprint and (278) Earth's production-side
 levers that day (`FightLevers`: the alert level's fill, shipyard output's level multiplier
 and ship tech, each with the most the timeline could still reach: `scouts::levers`). The
@@ -120,8 +119,6 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 |---|---|---|---|
 | `repair_days` | 3650 | 1 to 100000 | Calendar days a warship takes to mend from no hull to full after an arrival wave (every ship at once). |
 | `wave_gap_repairs` | 0.1 | 0 to 100 | The gap from one arrival wave to the next, in full repairs (repair_days): 0.1 mends a tenth of a hull by the next wave, at least a day. |
-| `intel_extra` | drone 1.44, lancer 0.33, monolith 0.17 | 0 to 1000 | Units of each named enemy type each intel rank adds to every arrival wave (a rank's total rounded to whole units; sized to add as much strength of each). |
-| `intel_extra_ranks` | 4 | 0 to 1000 | The most intel ranks that add units to an arrival wave. |
 | `left_power` | 2.4 | 1 to 10 | The power of the estimate of a fleet's strength left after an arrival wave: (fleet^power - wave^power)^(1/power); display only, the battle never reads it. |
 | `looks_clear` | 1.25 | 1 to 10 | A wave shows as a clear win from this many times its strength up. |
 | `looks_lost` | 0.95 | 0 to 1 | A wave shows as likely lost below this many times its strength. |

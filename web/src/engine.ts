@@ -992,9 +992,9 @@ export interface WaveAhead {
   wave: number;
   /** `unknown`: never fought in any timeline, everything below null; `beaten`: in this one. */
   state: 'unknown' | 'beaten' | 'ahead';
-  /** Its strength at today's intel, and how much of that is intel's. */
+  /** Its strength at today's intel, and what that is with none (`SwarmView.strength` multiplies it). */
   strength: Fx | null;
-  intel: Fx | null;
+  base: Fx | null;
   /** The fleet's strength as it would meet the wave (null: it wouldn't get this far), what it
    * would have left, and how the fight looks. */
   fleet: Fx | null;
@@ -1013,10 +1013,11 @@ export interface ShipCardView {
   weak_damage: Fx;
 }
 
-/** One arrival wave at today's intel (542): its strength, and its types with the color that beats each. */
+/** One arrival wave at today's intel (542): its strength, that with no intel, and its types with the color that beats each. */
 export interface WaveMakeup {
   wave: number;
   strength: Fx;
+  base: Fx;
   units: { kind: string; name: string; count: number; share: Fx; beaten_by: ColorView | null }[];
 }
 
@@ -1089,6 +1090,8 @@ export interface QuestView {
   sub_objectives: { id: string; label: string; done: boolean; progress: ProgressView | null }[];
   /** (564) A quest done in one hands-free run on the startup program: whether this run counts. */
   run: QuestRunView | null;
+  /** (599) Busy Skies: its target with no intel and the swarm's multiplier, once intel raises it. */
+  intel: { base: Fx; mult: Fx } | null;
   /** The design doc's beat id (`1.6`), if it carries one. */
   beat: string | null;
   /** The act it belongs to. */
@@ -2250,8 +2253,6 @@ export interface BattleStart {
   seed: number;
   /** The one wave it plays (232, an arrival wave), 1-based; absent or 0: every wave in turn. */
   wave?: number;
-  /** Units the swarm's intel adds to the wave (232). */
-  extra?: { unit: string; count: number }[];
 }
 
 /** `hh_core::state::WaveFight` (232): one arrival wave fought, its start (the view replays it). */
@@ -2307,8 +2308,8 @@ export interface SwarmView {
   intel: Fx;
   rank: number;
   strength: Fx;
-  /** Its strength in an arrival battle: the waves' swarm scale times `strength` (329). */
-  arrival_strength: Fx;
+  /** What one intel rank multiplies that strength by. */
+  rank_mult: Fx;
   /** The intel the current rank started at (the intel bar's left end). */
   rank_at: Fx;
   next_rank_at: Fx;
@@ -2424,13 +2425,10 @@ export interface BattleSummary {
   swarm: {
     strength: Fx;
     total: number;
-    /** `wave`, `intel_units` (its extra ships), `intel_rank`. */
+    /** `wave`, `intel_rank`. */
     rows: BattleRow[];
     units: number;
-    /** The wave's own, and intel's extra ones. */
     by_type: Record<string, number>;
-    extra_by_type: Record<string, number>;
-    extra_units: number;
     swarm_strength: Fx;
     intel_rank: number | null;
     /** Ways to lower intel the player has met and wasn't using. */
@@ -2453,7 +2451,7 @@ export interface BattleSummary {
 
 /** One row of a side's column; never 0. */
 export interface BattleRow {
-  key: 'ships' | 'hull' | 'mix' | 'ship_tech' | 'wave' | 'intel_units' | 'intel_rank';
+  key: 'ships' | 'hull' | 'mix' | 'ship_tech' | 'wave' | 'intel_rank';
   points: number;
 }
 
