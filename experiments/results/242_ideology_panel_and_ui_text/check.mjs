@@ -2,7 +2,7 @@
 // Matt's intro, one card a faction with its effect line (a positive, a negative and a zero
 // rank: the scores are set in the autosave, then the page reloads it), no doubled faction
 // name, and the Details checkbox (off by default) reveals the effect list, each line with
-// its formula on hover. Projects shows its new intro. Shots here and in the Drive folder.
+// its formula on hover. Projects shows its new intro. Shots to its out/ folder and the Drive folder.
 //   HH_URL=http://localhost:<port>/ node experiments/results/242_ideology_panel_and_ui_text/check.mjs
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,8 +10,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 
 const url = pageUrl('check');
 const OUT = 'out/242_ideology_panel_and_ui_text';
-const SHOTS = resolve(process.env.SHOTS ?? 'experiments/results/242_ideology_panel_and_ui_text');
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const SHOTS = resolve(process.env.SHOTS ?? `${OUT}/shots`);
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(SHOTS, { recursive: true });
 const b = await launch({ width: 1440, height: 1000, profileRoot: resolve(`${OUT}/profile`) });
 const { evaluate } = b;

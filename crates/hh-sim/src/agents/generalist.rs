@@ -62,10 +62,6 @@ use ships::*;
 pub use view::unit_price;
 use view::*;
 
-/// The `style` read's two (551).
-const COMMANDS: i64 = 1;
-const LOADS: i64 = 2;
-
 /// What the main quest asks for, read from its content condition.
 #[derive(Debug, Clone, PartialEq)]
 enum Aim {
@@ -74,8 +70,8 @@ enum Aim {
     Trade,
     /// A rank: Act 1's quest ask, and in Act 2 the run's own goal with nothing else asked (`act2_rank`, whose look swaps
     /// this in for [`Aim::Free`]). What it switches on in Act 2: the rank's processors in the pick (`pick.rs`), science
-    /// buying held back and seats on Fund (`programs.rs`), the worth of Fund's research (`research.rs`). With
-    /// `by_return=0` also the lab branch and the focus order. `alert` plays for a rank beside the aim instead, with the
+    /// buying held back and seats on Fund (`programs.rs`), the worth of Fund's research (`research.rs`).
+    /// `alert` plays for a rank beside the aim instead, with the
     /// Fund command's research and seats alone (545).
     Rank,
     Project(String),
@@ -151,18 +147,6 @@ impl Agent for Generalist {
             self.engine_removal = hh_core::modules::speculators::engine_removal(r, g);
             self.markets = Markets::read(r, g);
         }
-        self.styled = {
-            // (The run under way is in the list once it has a mark of its own, else one past it.)
-            let at = p.session().state.saga.timeline.as_ref().map_or(0, |t| {
-                let ended = t.chronicle.runs.iter().filter(|x| x.end.is_some()).count() as i64;
-                i64::from(t.number) * 10 + ended + 1
-            });
-            if at > 0 && at == self.style_at {
-                self.style
-            } else {
-                0
-            }
-        };
         let grows = self.grows(p.view());
         set_fed_steps(if grows { growth::FED_STEPS } else { u32::MAX });
         if self.broke(p.view()) {
@@ -208,20 +192,14 @@ impl Agent for Generalist {
             self.judge(v, r, g)
         };
         self.earth_tech(p, &aim);
-        // (484: the Charter waits for growth's research, and for the first launch.)
-        // (By return (498) the Charter is the quest's alone: no Proving Grounds are built otherwise.)
-        let charter =
-            self.charter && !self.by_return(p.view()) && !self.opening(p.view()) && self.grow_focus(p.view()).is_none();
-        self.research(p, charter);
+        self.research(p);
         self.late = {
             let v = p.view();
-            // (484: under the growth rule by the boredom left, not the day.)
-            let end = if self.grows(v) {
-                v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(100) >= c.mul_int(LATE_AT))
-            } else {
-                v.day >= self.ship_day
-            };
-            Self::act2(v) && ships_open(v) && self.ship_day > 0 && end
+            // (484: by the boredom left, not the day.)
+            Self::act2(v)
+                && ships_open(v)
+                && self.ship_day
+                && v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(100) >= c.mul_int(LATE_AT))
         };
         self.growing = {
             let v = p.view();

@@ -4,7 +4,7 @@ Full-screen panels for the two act scenes (Act 1's opening: `a1_card`, `a1_1` to
 end of Act 1: `a1_end1` to `a1_end4`, `a2_card`), three candidates per slide, for Matt to pick
 in the picker `scene_panels_r1` (`art/pickers/scene_panels_r1/manifest.json`, in the shared,
 uncommitted `art/` folder). The game ships Matt's pick for each slide (`picks.json`, 173) as
-`web/src/assets/scenes/<slide>.webp`. [overview.png](overview.png) shows every candidate.
+`web/src/assets/scenes/<slide>.webp`. overview.png shows every candidate.
 
 ## Recipe
 

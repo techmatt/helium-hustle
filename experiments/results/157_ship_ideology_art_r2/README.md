@@ -7,7 +7,7 @@ current, Humanist not in the round. Only `web/src/assets/ideology/nationalist.we
   4:5, resized to 320x400, WebP quality 88 (119's recipe). 32 KB.
 - `check.mjs` (against `vite preview`, `HH_URL`): all three emblems load at 320x400 and the
   Nationalist one is the new picture (dark sky at the top, red plume in the middle); shots of
-  the cards in both themes: [light](157_ideologies_light.png), [dark](157_ideologies_dark.png).
+  the cards in both themes: light, dark.
 
 ## The darker panel against the card
 

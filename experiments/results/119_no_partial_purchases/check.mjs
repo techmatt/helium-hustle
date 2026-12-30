@@ -12,7 +12,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const url = pageUrl('check');
 const OUT = 'out/119_no_partial_purchases';
 const SHOTS = resolve(process.env.SHOTS ?? `${OUT}/shots`);
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(SHOTS, { recursive: true });
 const b = await launch({ width: 1600, height: 900, profileRoot: resolve(`${OUT}/profile`) });
 const { evaluate } = b;

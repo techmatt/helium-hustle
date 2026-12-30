@@ -3,7 +3,7 @@
 // a retirement moves it 5 years (1,825 days) plus the day. Drives headless Edge or Chrome
 // over the DevTools protocol (web/scripts/cdp.mjs) against a served static build.
 //   HH_URL  the page, required (a `vite preview`, web/README.md)
-//   OUT     where the PNGs go (default experiments/results/085_swarm_clock_and_retirement_gap/shots)
+//   OUT     where the PNGs go (default out/085_swarm_clock_and_retirement_gap/shots)
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('shots', 'node experiments/results/085_swarm_clock_and_retirement_gap/shots.mjs');
-const OUT = resolve(process.env.OUT ?? resolve(here, 'shots'));
+const OUT = resolve(process.env.OUT ?? resolve(here, '../../../out/085_swarm_clock_and_retirement_gap/shots'));
 mkdirSync(OUT, { recursive: true });
 const b = await launch({ width: 1280, height: 800, emulate: true, profileRoot: resolve(here, '../../../out/085_swarm_clock_and_retirement_gap/profile') });
 const { evaluate } = b;

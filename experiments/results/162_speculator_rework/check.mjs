@@ -3,7 +3,7 @@
 // cargo (He-3, Titanium, Circuits, Propellant) and Market Awareness, then reloaded and run
 // until the first speculator burst; the Launch Pads' Markets table is shot before the burst
 // and the day after, with the Adversaries card and Recent Activity. Shots to SHOTS (default
-// this results folder) and the Drive folder.
+// out/162_speculator_rework/shots) and the Drive folder.
 //   HH_URL=http://localhost:<port>/ node experiments/results/162_speculator_rework/check.mjs
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -11,8 +11,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 
 const url = pageUrl('check');
 const OUT = 'out/162_speculator_rework';
-const SHOTS = resolve(process.env.SHOTS ?? 'experiments/results/162_speculator_rework');
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const SHOTS = resolve(process.env.SHOTS ?? `${OUT}/shots`);
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(SHOTS, { recursive: true });
 mkdirSync(OUT, { recursive: true });
 const b = await launch({ width: 1440, height: 900, profileRoot: resolve(`${OUT}/profile`) });

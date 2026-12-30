@@ -33,10 +33,10 @@ time, with no page errors:
   2140, though the script didn't log the year before),
   quinn_first_fall at the first fall, quinn_forum_again at 2140 in timeline 2, and
   quinn_forum_short at 2140 in timeline 3.
-- At each fall the battle took over ([216_battle_1.png](216_battle_1.png)). It was lost
-  ([216_battle_1_lost.png](216_battle_1_lost.png)), and then the timeline summary showed
-  ([216_timeline_summary_1.png](216_timeline_summary_1.png), `_2`, `_3`).
-- The Timeline view after the first fall is [216_timeline_view.png](216_timeline_view.png),
+- At each fall the battle took over (216_battle_1.png). It was lost
+  (216_battle_1_lost.png), and then the timeline summary showed
+  (216_timeline_summary_1.png, `_2`, `_3`).
+- The Timeline view after the first fall is 216_timeline_view.png,
   with the records strip.
 
 Rerun:

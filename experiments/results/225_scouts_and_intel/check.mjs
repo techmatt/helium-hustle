@@ -6,7 +6,7 @@
 //   2. Three years on: the Space screen with Earth's first warships hunting the scouts.
 //   3. The next wave: its modal (one per wave), then the Space screen again.
 //   4. The Adversaries panel's Swarm card.
-// Shots (HH_SHOTS, default this folder's shots/), copied to the shared screenshots folder as
+// Shots (HH_SHOTS, default out/225_scouts_and_intel/shots/), copied to the shared screenshots folder as
 // 225_<name>.png. Run from web/: HH_URL=http://localhost:55805/ node ../experiments/results/225_scouts_and_intel/check.mjs
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -16,8 +16,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/225_scouts_and_intel');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
-const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/225_scouts_and_intel/shots');
+const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate } = b;

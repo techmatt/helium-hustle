@@ -24,6 +24,6 @@ Every row's box (334 px wide; 31, 55 and 31 px tall) and every grip's (14 px) me
 same on days 0 to 4: no reflow, no width change. The grip's hover card read the failure
 reason; the Programs view's Blocks mode showed the same tints.
 
-Shots (the right column, 2×): [rows-0-none.png](rows-0-none.png) (before any line ran),
-[rows-1-red-green.png](rows-1-red-green.png) (day 3), [rows-2-cleared.png](rows-2-cleared.png)
+Shots (the right column, 2×): rows-0-none.png (before any line ran),
+rows-1-red-green.png (day 3), rows-2-cleared.png
 (day 4).

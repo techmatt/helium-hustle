@@ -59,7 +59,7 @@ impl Generalist {
         let sells = |g: &str| self.goods(v).iter().any(|x| x == g);
         // (498: a project's science too, the labs' alone to make: switched off, Artificial Cognition
         // waited for its 2,000 all timeline.)
-        let science = self.next_research(v).is_some() || (self.by_return(v) && self.science_wanted(v) > Fx::ZERO);
+        let science = self.next_research(v).is_some() || (self.grows(v) && self.science_wanted(v) > Fx::ZERO);
         let next = self.target.as_deref().and_then(|t| v.building(t));
         let stocked = |r: &str| {
             // (Not a good, nor what the next building is short of.)

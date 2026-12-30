@@ -45,10 +45,9 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
     below; was 0.5) from every good's crowd, 25% more with Speculator Analysis, its cost and upkeep as they were.
   - *The one exception:* a Rhetoric talent has each Promote remove 0.2 from its good. What raises a
     Promote's lift (Market Cornering, the Broadcast Tower's add-on) never raises that.
-  - *Expected at 485's own numbers (the planner's rough model, in place of 483's bars):* launch pay kept once settled, years
-    4 to 6, within about 7 points: two Helium-3 pads with one Promote a day about 54%, 83% with four
-    engines; eight pads with 4 Promotes a day and no engines about 33% on one good, 48% across four.
-    What the rules give: [485's write-up](../../experiments/results/485_promote_engines_split/README.md).
+  - *What engines and Promotes keep of launch pay,* by pads and goods, as measured:
+    [485's write-up](../../experiments/results/485_promote_engines_split/README.md), at its numbers (before 525);
+    `hh-sim market` reads it at today's.
   - *Kept from 483's bars:* ten pads of a good need about five times two pads' Promotes to hold one
     demand level.
   - *Default (485):* the speculators' card lists Promote among its counters only while the talent is

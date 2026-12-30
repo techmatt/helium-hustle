@@ -8,7 +8,7 @@ A cold build of the lanes is ~2.5 min at `-j 6` on a quiet box (459: 148 s) and 
 whatever else runs: 453's ~12 min was a box at 99% CPU, another project's work, conductor and
 Defender beside it. Most of it is hh-core and hh-sim at the test profile's `opt-level = 2`,
 lib and test harness each; third-party crates are the first ~10 s of it on a warm disk. rust-lld links no
-faster than the default linker here, and sccache can't cache incremental units or test harnesses (320).
+faster than the default linker here, sccache can't cache incremental units or test harnesses, and a shared target dir doesn't help (320).
 
 - **LTO is off in the `test` and `fast` profiles** (459). At rustc's default, thin LTO between a
   crate's own codegen units re-optimized most of them after any edit that changed code: 22 s
@@ -74,13 +74,27 @@ described it as another player's).
 
 The main checkout's `target/` is only the wasm build cache (`npm run game` serves `web/src/wasm/`, not `target/`), and cargo keeps each superseded dependency hash beside the new one, so it doubles after a compiler update or a profile change. `python experiments/results/531_disk_cleanup/stale_units.py "<YYYY-MM-DD HH:MM>"` lists the units older than that time whose crate has a newer copy, and `--do` deletes them (it refuses while a cargo runs); the game server's next build stays warm. Deleting all of `target/` costs one cold wasm build. Other link-safe scripts: `experiments/results/169_disk_cleanup/`.
 
-Git: `git gc --keep-largest-pack`, not a full `git gc`, while the big pack is hardlinked into another clone (`fsutil hardlink list <pack>`; 571: a full one writes a second 206 MB pack). Spent art rounds: `python experiments/results/571_disk_cleanup/archive_art.py <path under art/>` lists what it would move to the Drive archive, `--do` moves it. 427's `unreferenced_shots.py` needs a full checkout (`git sparse-checkout disable`). Sizes by folder at the last pass: [571's write-up](../experiments/results/571_disk_cleanup/README.md).
+Git: `git gc --keep-largest-pack`, not a full `git gc`, while the big pack is hardlinked into another clone (`fsutil hardlink list <pack>`; 571: a full one writes a second 206 MB pack). Spent art rounds: `python experiments/results/571_disk_cleanup/archive_art.py <path under art/>` lists what it would move to the Drive archive, `--do` moves it. Sizes by folder at the last pass: [571's write-up](../experiments/results/571_disk_cleanup/README.md).
 
 ## How the test lanes run
 
 When to run which lane: CLAUDE.md, *Working rules*; the commands and their times: README,
 *Build and test*.
 
+- **Slow lane:** a test over ~2 s is marked `#[ignore = "slow lane: ..."]`. A long seeded check splits its
+  cases, a sample fast and the rest slow in parts that run side by side (`keel_etas`, the `*_fuzz.rs`).
+  **Time a new test before it joins the fast lane:** three fuzz tests had doubled it by 459.
+- **Reads:** `#[ignore = "a read, on request: HH_X=1 ..."]` marks a read no lane plays: it returns at
+  once unless its variable is set.
+- **Keep a test short:** a career test stops once all it asserts is settled (260, 346), a grid's
+  player that never ends Act 1's run plays only as long as the test needs (346), a game several
+  tests read is played once (`golden_session`, hh-core's `script_game`, hh-sim's `standing_order`),
+  and a late start is a saved checkpoint, not a career's lead-in (547: 24 s to under 1).
+- **The aliases** (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test --tests` does,
+  then runs every test binary at once (`test-all`: its slow lane apart, first), each printed whole as it
+  ends, then their times. A red binary's panics sit above the times: don't tail the log short.
+- **Waiting on a lane:** for `^EXIT` (a guessed done-line may never print) and the pid. A wait on the
+  pid alone can outlast the tests by many minutes, the linker's `vctip.exe` still running (369).
 - **Timing single tests:** run the test binary (`<exe> --list`, `<exe> --exact <name>`), under
   `target/debug/build/<crate>/<hash>/out/`, from its crate's folder. Per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z
   unstable-options --report-time`; set on `cargo` instead, the variable rebuilds everything.

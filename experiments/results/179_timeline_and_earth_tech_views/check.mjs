@@ -8,7 +8,7 @@
 //      (names seen before), nothing checked (the hint), an unlock fired (feed line, popup).
 //   4. Act 1: both tiles hidden; the open view closes.
 //   5. 1280 x 800, dark: the two views again.
-// Shots (HH_SHOTS, default this folder's shots/).
+// Shots (HH_SHOTS, default out/179_timeline_and_earth_tech_views/shots/).
 // Run from web/: HH_URL=http://localhost:56041/ node ../experiments/results/179_timeline_and_earth_tech_views/check.mjs
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -18,7 +18,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/179_timeline_and_earth_tech_views');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/179_timeline_and_earth_tech_views/shots');
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate, send } = b;

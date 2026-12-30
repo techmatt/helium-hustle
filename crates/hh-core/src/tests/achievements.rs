@@ -488,6 +488,34 @@ fn a_run_length_entry_is_earned_the_day_its_bar_fills() {
     assert!(earned(&g, &a.id), "and the entry is earned");
 }
 
+/// 580: a launch by hand between days settles a run-length entry on the days played, not on the
+/// one to come; a program's launch, inside a day, counts that day.
+#[test]
+fn a_launch_by_hand_does_not_count_the_day_to_come() {
+    let r = rules();
+    let a = entry("long_haul");
+    let C::RunDays { days } = a.condition else { panic!("a run length") };
+    let ready = || {
+        let mut g = act2(&r);
+        let good = crate::modules::shipments::goods(&r)[0].clone();
+        super::support::own(&mut g, "launch_pad", 1);
+        g.run.pads = vec![crate::state::Pad { good: Some(good), paused: false, cargo: Fx::ONE, cooldown: 0 }];
+        set(&mut g, "propellant", "1000");
+        set(&mut g, "energy", "1000");
+        g.run.day = days - 1;
+        g
+    };
+    let mut g = ready();
+    r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
+    assert_eq!(g.run.stats.shipments, 1);
+    assert!(!earned(&g, &a.id), "a day short");
+    r.advance(&mut g, 1);
+    assert!(earned(&g, &a.id), "earned by the day itself");
+    let mut g = ready();
+    crate::modules::shipments::launch(&r, &mut g, 0, true);
+    assert!(earned(&g, &a.id), "a program's launch is in the day it counts");
+}
+
 /// 321: Powerhouse counts program commands' energy only.
 #[test]
 fn powerhouse_counts_only_program_commands_energy() {
@@ -573,9 +601,9 @@ fn first_profit_counts_a_circuit_launch_only() {
     let r = rules();
     let mut g = act2(&r);
     let C::ShipmentRevenue { at_least, .. } = entry("first_profit").condition else { panic!() };
-    achievements::on_shipment(&r, &mut g, "he3", at_least * Fx::from_int(2));
+    achievements::on_shipment(&r, &mut g, "he3", at_least * Fx::from_int(2), true);
     assert!(!earned(&g, "first_profit"), "Helium-3 is no circuit board");
-    achievements::on_shipment(&r, &mut g, "circuits", at_least);
+    achievements::on_shipment(&r, &mut g, "circuits", at_least, true);
     assert!(earned(&g, "first_profit"));
 }
 

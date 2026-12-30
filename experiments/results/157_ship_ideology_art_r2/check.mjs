@@ -1,7 +1,7 @@
 // 157's browser check against a `vite preview` build (HH_URL): the Ideologies view shows the
 // new Nationalist emblem (interceptors) beside the unchanged Humanist and Rationalist ones, in
 // both themes, and shoots the cards so the red name and the 2 px edge rule can be judged
-// against the darker panel. Shots to SHOTS (default this results folder) and the Drive folder.
+// against the darker panel. Shots to SHOTS (default out/157_ship_ideology_art_r2/shots) and the Drive folder.
 //   HH_URL=http://localhost:<port>/ node experiments/results/157_ship_ideology_art_r2/check.mjs
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -9,8 +9,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 
 const url = pageUrl('check');
 const OUT = 'out/157_ship_ideology_art_r2';
-const SHOTS = resolve(process.env.SHOTS ?? 'experiments/results/157_ship_ideology_art_r2');
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const SHOTS = resolve(process.env.SHOTS ?? `${OUT}/shots`);
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(SHOTS, { recursive: true });
 const b = await launch({ width: 1440, height: 900, profileRoot: resolve(`${OUT}/profile`) });
 const { evaluate } = b;

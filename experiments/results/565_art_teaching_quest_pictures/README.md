@@ -9,7 +9,7 @@ Matt's picks.
 
 From the repo root (Node 24, Python with Pillow and numpy, Codex CLI on Matt's ChatGPT login):
 
-1. `python experiments/results/565_art_teaching_quest_pictures/copy_refs.py`: `quests/refs/` gets
+1. `python experiments/results/565_art_teaching_quest_pictures/copy_refs.py`: `art/act2_pictures_r3/refs/` gets
    301's two style pictures, the shipped `cortex.webp` for HELIOS's server rack, and sheets of the
    shipped building cards each draw needs.
 2. `node scripts/art/gen.mjs --recipe=experiments/results/565_art_teaching_quest_pictures/quests --round=act2_pictures_r3 --pool=3`:

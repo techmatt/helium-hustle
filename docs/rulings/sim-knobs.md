@@ -44,15 +44,15 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 
 **Building and growth**
 
-- `grow` (484, 60): in Act 2, purchases are ranked by the days their sales take to pay back, those within this many days ahead of nearly everything; Fund (but `alert`'s) and every ship but skilled's best class wait for them unless credits pile up ([../generalist-growth.md](../generalist-growth.md)); 0 off.
+- `grow` (484, 60): in Act 2, purchases are ranked by the days their sales take to pay back, those within this many days ahead of nearly everything; Fund (but `alert`'s) and every ship but skilled's best class wait for them unless credits pile up ([../generalist-growth.md](../generalist-growth.md)); at least 1.
 - `grid` (519, on; casual and the simple player 0): Buy Power, once open, is a daily source of energy with a tab of its own, for the makers that earn more than it costs; growth prices energy at it when that is cheapest.
 - `save` (519, on; casual and the simple player 0): growth counts what a maker saves on goods the programs keep buying, at their buy price.
 - `payback`: under a rank, the bit of everything buys only buildings paying back within this many days; also bounds an Arbitrage Engine's payback.
 - `patience`: days of income it counts on when deciding a rank's processors are still within reach.
 - `stale_days`: retires once nothing has moved (buildings, research, projects, scores, science, Earth Tech sent) for this many days.
 - `cap_at` (365): boredom at this percent of its cap or past buys a building that raises the cap (the Dome).
-- `pg_run` (332; 0 since 484): up to this many Proving Grounds in every Act 2 run. Off, one is built only when the quest asks; more than that needs `by_return=0`, which buys their Charter.
-- `shipper` (335, on): in Act 2 the export line (a pad, then its good's maker) right after the bottleneck's maker, and pad fuel bought whenever a pad holds cargo.
+- `pg_run` (332; 0 since 484): up to this many Proving Grounds in every Act 2 run. At 0, one is built only when the quest asks.
+- `shipper` (335, on): in Act 2, pad fuel is bought whenever a pad holds cargo.
 - `energy_hold` (335, on): in Act 2, while the target costs more energy than is on hand, the lines that eat energy pause.
 
 **Projects, ranks and the table**
@@ -66,7 +66,6 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 
 **Research and science in Act 2** (498; [../generalist-research.md](../generalist-research.md))
 
-- `by_return` (498, on): research is chosen by what it returns over the run's days left; 0, the table's order.
 - `return_at` (498, 50): the percent of its science's price an item must return to be bought.
 - `cheap` (498, 30): science an item may cost to be bought before any more growth.
 - `opening` (498, 20): science an item may cost to be bought before a run's first launch.
@@ -82,5 +81,3 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 - `dream_any` (370, on): Dream as another axis's tool while it pays; off, a Nationalist or Rationalist without `dream_tool` never Dreams.
 - `boredom_value` (378, 300): the boredom price (the run's credits a day over the day's boredom) in percent, wherever a point is priced (Dream as another axis's tool, the credit command, a Dome's cut, a Garden).
 - `dream_procs` (378, 8): in Act 2, with the boredom tool running, processors up to this many whatever they cost, so the tool's seats come on top of main's and Fund's; 0 off.
-- `theorems` (366; on since 367): with `by_return=0`, the Abstract Theorems' tiers are Act 2's first focus research once the table's rows are bought.
-- `theorem_max` (378): the dearest tier, in science, `theorems` makes the focus (its price now: Class A and S only with discounts, 462, 497; 515: no rank cuts it).

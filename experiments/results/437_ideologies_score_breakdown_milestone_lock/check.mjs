@@ -63,7 +63,7 @@ const column = (axis) =>
   evaluate(`(() => {
     const c = document.querySelector('[data-testid="ideology-col-${axis}"]');
     return {
-      heads: [...c.querySelectorAll('.ideo-col-rank, .ideo-col-head')].map((x) => x.textContent.replace(/\\s+/g, ' ').trim()),
+      heads: [...c.querySelectorAll('.ideo-col-score, .ideo-col-head')].map((x) => x.textContent.replace(/\\s+/g, ' ').trim()),
       rows: [...c.querySelectorAll('.ideo-moves li')].map((x) => x.textContent.replace(/\\s+/g, ' ').trim()),
       rates: c.querySelectorAll('.ideo-rate').length,
       formulas: c.querySelectorAll('.ideo-formula').length,

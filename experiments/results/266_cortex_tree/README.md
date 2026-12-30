@@ -40,7 +40,7 @@ whole in that order, then the bridges. Seeds 2 and 3 open the Cortex only in tim
 
 ## The view
 
-[cortex-1920.png](cortex-1920.png) shows a path bought in each sector:
+cortex-1920.png shows a path bought in each sector:
 
 - The ring runs clockwise from the top: Serenity, Logistics, Logic, Rhetoric, Vigilance.
 - Serenity is a loop, Logistics a supply line with Head start and Steady supply rejoining in

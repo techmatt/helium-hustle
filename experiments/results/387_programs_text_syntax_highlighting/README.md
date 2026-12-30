@@ -22,4 +22,4 @@ both themes; an unreadable line stays plain; the All instructions list in the sa
   Variables panel's names take the variable color.
 
 Shots (the `everything` scenario, one program with every kind and three red lines):
-[light.png](light.png), [dark.png](dark.png).
+light.png, dark.png.

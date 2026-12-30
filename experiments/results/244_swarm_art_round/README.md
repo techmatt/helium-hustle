@@ -8,7 +8,8 @@ empty. Images only: nothing is wired into the view.
 
 240's pipeline, from the repo root:
 
-1. `refs/panel_icons.png` is 240's style ref, copied (`240_space_art_round/make_refs.py` rebuilds it).
+1. `art/swarm_art/refs/panel_icons.png` is 240's style ref, copied (`240_space_art_round/make_refs.py` rebuilds
+   it in `art/space_art/refs/`).
 2. `python experiments/results/244_swarm_art_round/make_prompts.py`: `prompts.json` and
    `labels.json`. Edit the script, not the JSON.
 3. `node scripts/art/gen.mjs --recipe=experiments/results/244_swarm_art_round --round=swarm_art`:

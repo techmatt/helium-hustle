@@ -1,4 +1,4 @@
-"""301: copies the round's reference pictures into each recipe's refs/.
+"""301: copies the round's reference pictures into art/act2_pictures_r1/refs/, which both recipes read.
 
 Run from the repo root: python experiments/results/301_art_act2_pictures/copy_refs.py
 Sources are the shipped web/src/assets/ files, docs/art/ and one shared art/ original. Sprites go
@@ -12,8 +12,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 WEB = REPO / "web" / "src" / "assets"
-Q = HERE / "quests" / "refs"
-S = HERE / "scenes" / "refs"
+REFS = REPO / "art" / "act2_pictures_r1" / "refs"
 
 
 def load(src):
@@ -64,24 +63,23 @@ for k in ("a1_2", "a1_3", "a2_end2", "s2_5"):
     assert (WEB / "scenes" / f"{k}.webp").exists(), k
 
 # quests
-save(load(SRC["quest_style"]), Q / "quest_style.jpg")
-save(load(SRC["quest_style2"]), Q / "quest_style2.jpg")
-save(load(SRC["proving"]), Q / "proving_grounds.jpg", 768)
-save(load(SRC["telescope"]), Q / "telescope.jpg")
+save(load(SRC["quest_style"]), REFS / "quest_style.jpg")
+save(load(SRC["quest_style2"]), REFS / "quest_style2.jpg")
+save(load(SRC["proving"]), REFS / "proving_grounds.jpg", 768)
+save(load(SRC["telescope"]), REFS / "telescope.jpg")
 fleet_srcs = [WEB / "space" / f"{k}.webp" for k in ("dreadnought", "carrier", "picket", "cutter", "hornet")]
-save(sheet(fleet_srcs), Q / "fleet.png", 1600)
-save(load(WEB / "space" / "dreadnought.webp"), Q / "dreadnought.png")
-save(load(WEB / "space" / "picket.webp"), Q / "picket.png")
-save(load(WEB / "space" / "mothership.webp"), Q / "resonator.png")
-save(sheet([WEB / "space" / f"{k}.webp" for k in ("drone", "lancer", "scout")], 160), Q / "swarm.png", 1600)
+save(sheet(fleet_srcs), REFS / "fleet.png", 1600)
+save(load(WEB / "space" / "dreadnought.webp"), REFS / "dreadnought.png")
+save(load(WEB / "space" / "picket.webp"), REFS / "picket.png")
+save(load(WEB / "space" / "mothership.webp"), REFS / "resonator.png")
+save(sheet([WEB / "space" / f"{k}.webp" for k in ("drone", "lancer", "scout")], 160), REFS / "swarm.png", 1600)
 
 # scenes
 for k in ("a1_2", "a1_3", "a2_end2", "s2_5"):
-    save(load(WEB / "scenes" / f"{k}.webp"), S / f"{k}.jpg")
-save(load(SRC["telescope"]), S / "telescope.jpg")
-save(load(SRC["quinn"]), S / "quinn.jpg", 1024)
-save(load(WEB / "space" / "mothership.webp"), S / "resonator.png")
+    save(load(WEB / "scenes" / f"{k}.webp"), REFS / f"{k}.jpg")
+save(load(SRC["telescope"]), REFS / "telescope.jpg")
+save(load(SRC["quinn"]), REFS / "quinn.jpg", 1024)
+save(load(WEB / "space" / "mothership.webp"), REFS / "resonator.png")
 
-for d in (Q, S):
-    for f in sorted(d.iterdir()):
-        print(f.relative_to(REPO), Image.open(f).size, f.stat().st_size // 1024, "KB")
+for f in sorted(REFS.iterdir()):
+    print(f.relative_to(REPO), Image.open(f).size, f.stat().st_size // 1024, "KB")

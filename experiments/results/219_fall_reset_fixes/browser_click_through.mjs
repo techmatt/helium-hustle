@@ -25,7 +25,7 @@ const BATTLE_MS = 180_000;
 const b = await launch({ width: 1440, height: 900, emulate: true, profileRoot: resolve(here, '../../../out/219_fall_reset_fixes/profile') });
 const page = driver(b, { url });
 const { evaluate } = b;
-const shot = (name) => capture(b, resolve(here, `219_${name}.png`));
+const shot = (name) => capture(b, resolve(here, '../../../out/219_fall_reset_fixes', `219_${name}.png`));
 const log = [];
 const say = (s) => {
   const line = `${new Date().toLocaleTimeString()} ${s}`;

@@ -31,13 +31,13 @@ the control 182×19 on its line, right of Restart) measured the same before and 
 count change. The page has a least width, so the tab row never drops under 889px and five
 plain tabs always fit; with tab A saved as "LongSourceNameA" at that width the tabs wrap to
 two lines (57px) while Restart and the control keep one
-([long-names.png](long-names.png)).
+(long-names.png).
 
 **Adversaries** (the `act2_timeline4` checkpoint): as loaded the cards read swarm Away,
 ATLAS Away, speculators Away, in the standing order. After buying land until ATLAS noticed:
-ATLAS Active, swarm Away, speculators Away ([adversaries-reordered.png](adversaries-reordered.png));
+ATLAS Active, swarm Away, speculators Away (adversaries-reordered.png);
 the old fixed order kept the swarm first. Not seen in the run: two Active cards at once, or
 an Active speculators card (the code sorts them the same way; only the ATLAS case was
 driven).
 
-Shots: [blocks-start.png](blocks-start.png) (the tab row as loaded).
+Shots: blocks-start.png (the tab row as loaded).

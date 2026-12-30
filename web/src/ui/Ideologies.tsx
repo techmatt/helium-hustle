@@ -111,7 +111,7 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
       <h3 class={`ideo-col-name axis-${a.axis}`}>
         <Chip id={a.axis} title="" /> {who}
       </h3>
-      <div class="ideo-col-rank" data-testid={`ideology-col-rank-${a.axis}`}><PanelLine id="ideologies.rank_score" vars={{ rank: signed(a.rank), score: signed(a.score) }} />
+      <div class="ideo-col-score" data-testid={`ideology-col-score-${a.axis}`}><PanelLine id="ideologies.rank_score" vars={{ rank: signed(a.rank), score: signed(a.score) }} />
       </div>
       {f && (
         <>

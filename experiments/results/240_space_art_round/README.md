@@ -8,7 +8,7 @@ types 3 each. Rows start empty. Images only: nothing is wired into the view.
 
 From the repo root (Node, Codex CLI on Matt's login, Python with Pillow, numpy, scipy):
 
-1. `python experiments/results/240_space_art_round/make_refs.py`: `refs/panel_icons.png`, four
+1. `python experiments/results/240_space_art_round/make_refs.py`: `art/space_art/refs/panel_icons.png`, four
    nav panel icons (`web/src/assets/nav/`) upscaled side by side, the style ref every draw attaches.
 2. `python …/make_prompts.py`: `prompts.json` (gen.mjs's recipe) and `labels.json` (row and
    option labels) from its subject and treatment tables. Edit the script, not the JSON.

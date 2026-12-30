@@ -7,8 +7,8 @@ option per kept candidate (process.py's art/act2_card_r1/web/a2_card-<n>.webp), 
 Each option image shows the two places the card appears: on top a 1280x720 mock of the card
 slide (the 16:9 panel, the act title across the center as the game draws it), under it a mock
 of Story's act band (the same painting cropped 3:1 at its center, "ACT 2" and the act's name
-at the left). The title is read from content/acts.json. Also writes overview.png in this
-folder: a contact sheet of every option, small. Run after process.py.
+at the left). The title is read from content/acts.json. Also writes overview.png in
+out/176_act2_card_round_and_story_bands/: a contact sheet of every option, small. Run after process.py.
 """
 
 import json
@@ -120,7 +120,8 @@ def main() -> None:
         x, y = pad + (i % cols) * (tw + pad), pad + (i // cols) * (th + 22)
         ov.paste(Image.open(src).convert("RGB").resize((tw, th), Image.LANCZOS), (x, y))
         d.text((x, y + th + 2), f"a2_card-{key}", font=f, fill="#a39e96")
-    ov.save(HERE / "overview.png", optimize=True)
+    (REPO / "out" / "176_act2_card_round_and_story_bands").mkdir(parents=True, exist_ok=True)
+    ov.save(REPO / "out" / "176_act2_card_round_and_story_bands" / "overview.png", optimize=True)
     print("picker: overview.png")
 
 

@@ -33,7 +33,7 @@ seed moves only the waves (sizes, gaps, types, sites, dwells).
 
 [check.mjs](check.mjs), against `vite preview` (from `web/`:
 `HH_URL=http://localhost:55805/ node ../experiments/results/225_scouts_and_intel/check.mjs`):
-1.6's checkpoint, the calendar jumped to the first wave. Shots in [shots/](shots/), also in the
+1.6's checkpoint, the calendar jumped to the first wave. Shots in shots/, also in the
 shared folder as `225_*.png`:
 
 - `first_contact_slide`: First Contact's first slide (draft text, no painting yet).

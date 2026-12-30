@@ -1,5 +1,5 @@
 // `node shots.mjs <url> [sizes|final|banner]` (banner: 1.b's completion banner, below): 080's screenshots of Act 1's quest pictures in the
-// running game (a `vite preview` of a static build at <url>), into this folder's shots/ (PNG).
+// running game (a `vite preview` of a static build at <url>), into out/080_ship_act1_quest_pictures/shots/ (PNG).
 //   sizes  the thumbnail-size comparison: scenario story_acts (every Act 1 quest and side
 //          quest done), Story scrolled to the Act 1 band, with the thumbnail forced to 48x32
 //          (078), 60x40 and 72x48 (079) by an injected style (a done side quest's at 3/4),
@@ -14,7 +14,7 @@ import { capture, driver, launch, sleep } from '../../../web/scripts/cdp.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..', '..');
-const OUT = path.join(HERE, 'shots');
+const OUT = path.join(HERE, '../../../out/080_ship_act1_quest_pictures/shots');
 mkdirSync(OUT, { recursive: true });
 const url = process.argv[2];
 const mode = process.argv[3] ?? 'final';

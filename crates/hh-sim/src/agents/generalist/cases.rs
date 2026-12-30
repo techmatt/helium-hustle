@@ -16,12 +16,9 @@ pub enum Case {
     /// be a quest's ask).
     Skip { building: &'static str, why: &'static str },
     /// Research `id` next once the objective's own research is done (or there is none),
-    /// ahead of cheaper ones: from science made, bought only when it is cheap. The open rows
+    /// ahead of cheaper ones (Act 1): from science made, bought only when it is cheap. The open rows
     /// are taken in content order, not this table's (222: table order played worse).
     Research { id: &'static str, why: &'static str },
-    /// Act 2 (the `grow` rule, 484): once a run has launched, research `id` next, in table order,
-    /// its science bought.
-    Grow { id: &'static str, why: &'static str },
     /// Fund project `id` from what is past the target's needs whenever it is open, ahead of
     /// the main objective (of the target building too with `table_hold=0`); a rank's Fund waits for it.
     Project { id: &'static str, why: &'static str },
@@ -59,33 +56,26 @@ pub const CASES: &[Case] = &[
     Case::MakeOnceShipping { res: "propellant", why: "every launch burns propellant, which no building's upkeep shows: get it made early" },
     Case::Stock { res: "ice", at_least: 16, why: "a Fabricator or an Electrolysis asks for ice before anything makes it: buy 16 early" },
     Case::Skip { building: "arbitrage_engine", why: "not for the bit of everything: bought by its own rule, when what it wins back from the speculators pays it back (310)" },
-    Case::Skip { building: "fuel_cell", why: "eats propellant, every launch's fuel: not for the bit of everything (248: bought for its energy it starved shipping), only as energy's maker when cheapest per unit with its propellant priced (277)" },
+    Case::Skip { building: "fuel_cell", why: "eats propellant, every launch's fuel: bought only as energy's cheapest maker with its propellant priced (248, 277)" },
     Case::Research { id: "recreation_dome_blueprints", why: "the Recreation Dome raises the boredom cap, so a run lasts long enough for a rank" },
-    Case::Grow { id: "panel_efficiency", why: "every Solar Panel owned makes 1 more energy a day, and energy is what an Act 2 run is short of: its science costs two panels' price" },
-    Case::Grow { id: "regolith_processing", why: "half as much regolith again from the Excavators owned, whose sixth copy costs more than the science" },
-    Case::Grow { id: "dream_protocols", why: "a Dream a day holds a run's boredom level for its last thousand days, where a retirement costs 8 years with nobody playing" },
-    Case::Grow { id: "precision_lithography", why: "half as many Circuit Boards again, the good that pays most" },
-    Case::Grow { id: "shipping_efficiency", why: "5 cargo a Load, not 4: a pad full in 20 of the program's days, not 25, and 10 less energy for it" },
-    Case::Grow { id: "rapid_cycling", why: "launches pay 20% more and pads are back in 10 days, not 20, once Aerospace opens it" },
-    Case::Grow { id: "momentum_tether", why: "half the propellant and half the energy a launch, once Aerospace opens it" },
-    Case::Earner { command: "run_simulations", why: "the expert's credits: no boredom a step where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },
-    Case::Research { id: "propellant_synthesis", why: "opens the Ice Extractor, Run Simulations' ice; shown from the start of every run once the career has seen the propellant discovery (401), bought each run" },
+    Case::Earner { command: "run_simulations", why: "adds no boredom where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },
+    Case::Research { id: "propellant_synthesis", why: "opens the Ice Extractor, Run Simulations' ice; bought each run" },
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
-    Case::Rule { rule: Rule::NoExportForRankOrProject, why: "Act 1's rank and Telescope runs sell compute and never ship: a pad, its goods' makers, fuel and land cost more than they pay back in one run (310: Act 2 ships under every aim: launches pay far more there)" },
-    Case::Introspect { command: "introspect", share: 80, why: "Insight is kept across retirements and earns talent points: four fifths of the earning steps, the rest still earn. A credit step earns little beside a run's launches (519, seeds 6657-6680: against two thirds +63 fleet, SE 17; a half -157; 90% level)" },
-    Case::Cortex { simple: false, path: &["logic-root", "vigilance-footing", "serenity-cap", "rhetoric-income", "rhetoric-prices", "logistics-steady", "logistics-cold", "logistics-power#1", "logistics-stock#0", "logistics-exchange", "logistics-x"], why: "skilled's (449, 484): processors, then War Footing, as a warship's price waits on what a project takes a day; the boredom cap, the two credits talents, then what makers give and eat through Logistics to its capstone, the propellant pick on the way (498: every class of ship waits on propellant; +63 fleet, SE 14, over Overclock): a grown run is short of goods, not of ranks or credits" },
-    Case::Cortex { simple: true, path: &["logic-root", "logistics-head", "serenity-cap", "rhetoric-income", "rhetoric-prices", "rhetoric-fund", "rhetoric-ranks#1", "rhetoric-exchange", "rhetoric-x", "rhetoric-cloud"], why: "medium's and casual's (449, `simple_talents`): what a player sees at once: processors, starting goods, a longer run, then credits, one branch to its end; without War Footing, whose worth shows only once ships are being paid for" },
-    Case::Pick { upgrade: "electrochemistry", part: "building_energy_cut", why: "every building asks 20% less energy, where the Fuel Cell Array eats propellant the generalist keeps for launches (its Skip row)" },
-    Case::Pick { upgrade: "meditation_garden_tech", part: "meditation_garden_build", why: "the Garden adds to every Dream's relief, the generalist's Act 2 boredom tool, where ideology gain +15% adds little to a rank's few Funds" },
+    Case::Rule { rule: Rule::NoExportForRankOrProject, why: "in Act 1 a pad, its goods' makers, fuel and land cost more than they pay back in one run (310: Act 2 ships under every aim)" },
+    Case::Introspect { command: "introspect", share: 80, why: "Insight is kept across retirements and earns talent points, and a credit step earns little beside a run's launches (519: 80 read best of a half, two thirds and this)" },
+    Case::Cortex { simple: false, path: &["logic-root", "vigilance-footing", "serenity-cap", "rhetoric-income", "rhetoric-prices", "logistics-steady", "logistics-cold", "logistics-power#1", "logistics-stock#0", "logistics-exchange", "logistics-x"], why: "skilled's (449, 484, 498): processors, War Footing (a warship's price waits on what a project takes a day), the boredom cap, the credits talents, then Logistics to its capstone, as a grown run is short of goods" },
+    Case::Cortex { simple: true, path: &["logic-root", "logistics-head", "serenity-cap", "rhetoric-income", "rhetoric-prices", "rhetoric-fund", "rhetoric-ranks#1", "rhetoric-exchange", "rhetoric-x", "rhetoric-cloud"], why: "medium's and casual's (449): what a player sees at once: processors, starting goods, a longer run, then credits, one branch to its end" },
+    Case::Pick { upgrade: "electrochemistry", part: "building_energy_cut", why: "every building asks 20% less energy, where the Fuel Cell Array eats launches' propellant" },
+    Case::Pick { upgrade: "meditation_garden_tech", part: "meditation_garden_build", why: "the Garden adds to every Dream's relief; ideology gain +15% adds little to a rank's few Funds" },
     Case::Pick { upgrade: "fringe_first", part: "fringe_dividends", why: "credits +10% at once, where the Fringe Institute is a project still to be paid for" },
-    Case::Pick { upgrade: "space_launch", part: "heavy_lift", why: "a Load places twice the cargo, and so does each Mass Driver segment: loading is the step launches wait on (513), where launch pay is 20% more" },
+    Case::Pick { upgrade: "space_launch", part: "heavy_lift", why: "a Load places twice the cargo, and loading is the step launches wait on (513)" },
     Case::TrackFirst { upgrade: "fringe_first", why: "Fringe grows only while ticked, and its first row (credits +10%) is the cheapest row in the grid" },
     Case::TrackFirst { upgrade: "artificial_cognition_tech", why: "opens Artificial Cognition, the quest's project, whose completion opens the Cortex" },
-    Case::TrackFirst { upgrade: "mass_driver_tech", why: "opens the Mass Driver, an outlet for goods with no pad, propellant or Load; on the way there Aerospace gives Momentum Tether and Heavy Lift, which launches wait on (519: +19 to +44 fleet at every tier and axis over Industry first, 7-25 SE each)" },
-    Case::TrackFirst { upgrade: "total_mobilization", why: "Industry to its capstone, then Aerospace to AEGIS: 296's winning set focuses those two, and every timeline that completed AEGIS won" },
+    Case::TrackFirst { upgrade: "mass_driver_tech", why: "opens the Mass Driver, an outlet with no pad, propellant or Load; Momentum Tether and Heavy Lift come on the way (519: beat Industry first at every tier and axis)" },
+    Case::TrackFirst { upgrade: "total_mobilization", why: "Industry to its capstone, then Aerospace to AEGIS: 296's winning set focuses those two" },
     Case::TrackFirst { upgrade: "aegis_program", why: "see the row above" },
-    Case::Project { id: "aegis", why: "the supership AEGIS, Aerospace's last row's project: in 296's read every timeline that completed it won its battle" },
-    Case::Build { building: "proving_grounds", upto: 12, why: "Earth Tech's own maker in Act 2 (2 a day each): 296's winning set made 10-15x the generalist's Earth Tech from them, where the bit of everything, judging by credits, never buys one" },
+    Case::Project { id: "aegis", why: "Aerospace's last row's supership: every timeline that completed it won its battle (296)" },
+    Case::Build { building: "proving_grounds", upto: 12, why: "Earth Tech's own maker in Act 2, which the bit of everything, judging by credits, never buys (296)" },
 ];
 
 /// The stocks the table keeps: (resource, at least).
@@ -108,14 +98,6 @@ pub fn make_once_shipping() -> impl Iterator<Item = &'static str> {
 pub fn research() -> impl Iterator<Item = &'static str> {
     CASES.iter().filter_map(|c| match c {
         Case::Research { id, .. } => Some(*id),
-        _ => None,
-    })
-}
-
-/// The research the growth rule buys, in table order (484).
-pub fn grow_research() -> impl Iterator<Item = &'static str> {
-    CASES.iter().filter_map(|c| match c {
-        Case::Grow { id, .. } => Some(*id),
         _ => None,
     })
 }
@@ -242,7 +224,6 @@ pub fn table() -> String {
             Case::MakeOnceShipping { res, why } => format!("make {res} once shipping: {why}"),
             Case::Skip { building, why } => format!("skip {building}: {why}"),
             Case::Research { id, why } => format!("research {id} early: {why}"),
-            Case::Grow { id, why } => format!("research {id} once an Act 2 run ships: {why}"),
             Case::Project { id, why } => format!("fund {id} first: {why}"),
             Case::Earner { command, why } => format!("earn by {command}: {why}"),
             Case::Rule { rule, why } => format!("rule {rule:?}: {why}"),
@@ -325,7 +306,7 @@ mod tests {
                 super::Case::Skip { building, .. } | super::Case::Build { building, .. } => {
                     assert!(c.building(building).is_some(), "{building}")
                 }
-                super::Case::Research { id, .. } | super::Case::Grow { id, .. } => {
+                super::Case::Research { id, .. } => {
                     assert!(c.research.iter().any(|r| r.id == *id), "{id}")
                 }
                 super::Case::Project { id, .. } => {

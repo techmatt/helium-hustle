@@ -2,7 +2,7 @@
 // scenario `everything` (cheats on), the save is given 1 speculator fund at 1,000 pressure
 // (155's patch), then reloaded: the Speculators card and the left column's tracker show the
 // shipped portrait (no placeholder) and the speculators' gold (name, Active status, pressure
-// fill, tracker count), in the dark theme and then the light one. Shots to this folder and
+// fill, tracker count), in the dark theme and then the light one. Shots to its out/ folder and
 // the Drive folder.
 //   HH_URL=http://localhost:<port>/ node experiments/results/160_ship_speculator_art_and_palette/check.mjs
 import { copyFileSync, mkdirSync } from 'node:fs';
@@ -11,8 +11,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 
 const url = pageUrl('check');
 const OUT = 'out/160_ship_speculator_art_and_palette';
-const SHOTS = resolve('experiments/results/160_ship_speculator_art_and_palette');
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const SHOTS = resolve(`${OUT}/shots`);
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(SHOTS, { recursive: true });
 const b = await launch({ width: 1440, height: 900, profileRoot: resolve(`${OUT}/profile`) });
 const { evaluate } = b;

@@ -1,7 +1,7 @@
 // 135's browser check against a `vite preview` build (HH_URL): completing 1.1 Online (no
 // payoff now) opens no page of its own; 1.2 First Shipment's story follows, one page a
 // panel, its last page ending with 1.1's Reward line, 20 propellant included. Shot
-// 135_quest_1_2_reward.png here and in the Drive screenshots folder.
+// out/135_play_records_story_format/135_quest_1_2_reward.png.
 //   HH_URL=http://localhost:<port>/ node experiments/results/135_play_records_story_format/check_reward.mjs
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -11,7 +11,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const url = pageUrl('check');
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = 'out/135_play_records_story_format/helper';
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(OUT, { recursive: true });
 const b = await launch({ width: 1600, height: 900, profileRoot: resolve(`${OUT}/profile`) });
 const { evaluate } = b;
@@ -52,7 +52,7 @@ try {
     const last = await evaluate(`document.querySelector('[data-testid="story-next"]').textContent`);
     if (last !== 'Continue') {
       await sleep(300);
-      const file = resolve(here, '135_quest_1_2_reward.png');
+      const file = resolve(here, '../../../out/135_play_records_story_format', '135_quest_1_2_reward.png');
       await capture(b, file);
       try {
         if (DRIVE) copyFileSync(file, `${DRIVE}/135_quest_1_2_reward.png`);

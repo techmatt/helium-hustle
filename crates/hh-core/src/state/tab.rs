@@ -75,9 +75,6 @@ pub struct Cleared {
     pub source: Option<u32>,
     #[serde(default, skip_serializing_if = "is_default")]
     pub inline: bool,
-    /// (524) A key saves held up to rules revision 222, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub variables: (),
 }
 
 /// (413) A line's result this pass, in the editor's grip tint.

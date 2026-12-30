@@ -125,13 +125,6 @@ pub fn maker(res: &str) -> &'static str {
     building(|b| b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)).unwrap_or("")
 }
 
-/// The research the Earth Tech maker (the building that makes Earth Tech points, today's
-/// Proving Grounds) requires: its charter (248); "" when it needs none.
-pub fn earth_tech_charter() -> &'static str {
-    let maker = maker(hh_core::modules::earth_tech::EARTH_TECH_POINTS);
-    content().building(maker).and_then(|b| b.requires.research()).unwrap_or("")
-}
-
 /// The command that is an axis's boredom tool: tagged with the axis, and it dreams or
 /// relieves boredom.
 pub fn tool_command(axis: &str) -> Option<&'static str> {
@@ -244,7 +237,6 @@ mod tests {
             ]
         );
         assert_eq!((maker("science"), maker("he3")), ("research_lab", "refinery"));
-        assert_eq!(earth_tech_charter(), "proving_grounds_charter");
         assert_eq!(
             (tool_command("humanist"), tool_command("rationalist"), tool_command("nationalist")),
             (Some("dream"), Some("theorize"), None)

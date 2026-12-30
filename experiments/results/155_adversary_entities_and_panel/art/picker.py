@@ -1,7 +1,7 @@
 """Writes the picker art/pickers/adversary_art_r1/manifest.json over compose.py's sheets: one
 row (the Speculators' card portrait, kind "many"), the placeholder the game ships first as
 `current`, then the kept draws in captions.json in order, keyed 1, 2, ..., each labeled with
-its one-line caption. Nothing selected, no default. Also writes overview.png in this folder:
+its one-line caption. Nothing selected, no default. Also writes overview.png in out/155_adversary_entities_and_panel/:
 every option at the 128x128 slot size in one strip. Run from the repo root last; stops if a
 sheet is missing.
 """
@@ -47,5 +47,6 @@ for c, o in enumerate(opts):
     ov.paste(Image.open(PICK / o["image"]).convert("RGB").crop((32, 42, 160, 170)), (x, 30))
     d.text((x, 12), o["key"] if o["key"] == "current" else f"{o['key']}: {o['image'][:-4]}",
            font=f, fill="#a39e96")
-ov.save(HERE / "overview.png", optimize=True)
+(REPO / "out" / "155_adversary_entities_and_panel").mkdir(parents=True, exist_ok=True)
+ov.save(REPO / "out" / "155_adversary_entities_and_panel" / "overview.png", optimize=True)
 print("picker: overview.png")

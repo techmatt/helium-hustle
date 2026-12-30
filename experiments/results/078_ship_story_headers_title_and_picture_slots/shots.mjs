@@ -10,7 +10,7 @@
 //   acts       scenario story_acts (Acts 1-3 done): Story scrolled to each act band (middle
 //              column)
 //   title      the left column's top at 2x pixels
-// Shots go to this folder's shots/ (PNG).
+// Shots go to out/078_ship_story_headers_title_and_picture_slots/shots/ (PNG).
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ import { capture, driver, launch, sleep } from '../../../web/scripts/cdp.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..', '..');
-const OUT = path.join(HERE, 'shots');
+const OUT = path.join(HERE, '../../../out/078_ship_story_headers_title_and_picture_slots/shots');
 mkdirSync(OUT, { recursive: true });
 const url = process.argv[2];
 if (!url) throw new Error('shots: give the preview url');

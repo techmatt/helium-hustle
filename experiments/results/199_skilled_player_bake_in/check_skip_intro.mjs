@@ -15,7 +15,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/199_skilled_player_bake_in');
-const shots = resolve(here, 'shots');
+const shots = resolve(here, '../../../out/199_skilled_player_bake_in/shots');
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile-skip') });
 const { evaluate } = b;

@@ -122,7 +122,7 @@ the set's hypervisor each run: set `career.startup` to null before a generalist 
 with the states under `experiments/results/<item>/farm/` ([farming.md](farming.md)). The generalist's knobs that play one boredom
 tool hard, to measure it: Domes `cap_at=0`; Dream (any axis, its Gardens bought as the Dome is, once
 Dream is open) `dream_tool=1,tool_at=0,tool_procs=8`; Theorize (Rationalist) `dream_tool=0,tool_at=0,tool_procs=8`;
-no Abstract Theorems `theorems=0`; no tool at all `dream_any=0,theorems=0,dream_tool=0,cap_at=100,tool_at=100`.
+no tool at all `dream_any=0,dream_tool=0,cap_at=100,tool_at=100` (the Abstract Theorems are bought by their return; no knob drops them).
 A content arm farms with `farm-seeds --at` on a commit made and reverted. Example arms:
 `experiments/results/370_break_boredom_tools_overnight/`. Any read's arms table, paired by
 seed against its first file: `python scripts/tab.py careers BASE.jsonl ARM.jsonl …` (370's

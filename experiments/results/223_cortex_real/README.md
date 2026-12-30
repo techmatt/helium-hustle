@@ -51,7 +51,7 @@ up.
 [check.mjs](check.mjs) (scenario `cortex`, 25 checks, all ok): Resources' meter, the button, 22
 points from 1,500 Insight, buy / partial / full rank / children open, a refused removal with its
 reason, a right-click refund, a locked node's tip, a split's part, two end nodes → two Axioms →
-a Theorem, the yield in the bar, respec, Esc. Shots in [shots/](shots/) (also
+a Theorem, the yield in the bar, respec, Esc. Shots in shots/ (also
 `gdrive-sync/.../screenshots/223_*.png`).
 
-![built](shots/cortex_built_1280_dark.png)
+(Picture: built.)

@@ -5,7 +5,7 @@
 //   chase: a scout fought (warships at rest on it) while other warships are still under way
 //          (two or more scouts here preferred, the fleet split);
 //   calm:  no scout here, the fleet built and every ship home in its parking orbit.
-// Shots go in HH_SHOTS, default this folder's shots/ (never the shared screenshots folder:
+// Shots go in HH_SHOTS, default out/241_space_view_rework/shots/ (never the shared screenshots folder:
 // docs/rulings/ui.md, Screenshots). Run from web/:
 //   HH_URL=http://localhost:57927/ node ../experiments/results/241_space_view_rework/shots.mjs
 import { mkdirSync } from 'node:fs';
@@ -16,7 +16,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('shots');
 const out = resolve(here, '../../../out/241_space_view_rework');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/241_space_view_rework/shots');
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate } = b;

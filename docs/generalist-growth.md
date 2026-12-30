@@ -1,7 +1,6 @@
 # The generalist's growth in Act 2
 
-How the generalist ([generalist.md](generalist.md)) grows an Act 2 run (`grow`, 60 by default;
-0 plays Act 2 as Act 1). Before 484 its Act 2 runs kept one Helium-3 pad and earned 20-30
+How the generalist ([generalist.md](generalist.md)) grows an Act 2 run (`grow`, 60 by default). Before 484 its Act 2 runs kept one Helium-3 pad and earned 20-30
 thousand credits; with these rules and [498's research](generalist-research.md) a skilled run earns about ten times that (551). The code:
 `agents/generalist/growth.rs` (what to buy), `energy.rs` (what runs), `markets.rs` (prices and rates) and `steer.rs` (the pads). Numbers are strategy, not rules; the knobs:
 [rulings/sim-knobs.md](rulings/sim-knobs.md) and [rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md).

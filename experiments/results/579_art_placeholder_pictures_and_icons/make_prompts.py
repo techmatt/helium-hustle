@@ -1,4 +1,4 @@
-"""579: writes cards/prompts.json and copies its reference pictures into cards/refs/.
+"""579: writes cards/prompts.json and copies its reference pictures into art/placeholders_r1/refs/.
 
 Run from the repo root: python experiments/results/579_art_placeholder_pictures_and_icons/make_prompts.py
 The style parts are 274's card recipe (read from its prompts.json), with new parts for a yard in
@@ -68,8 +68,9 @@ p["draws"] = {k: {"refs": r, "parts": parts, "subject": s} for k, (r, parts, s) 
 
 for f in REFS.values():
     assert f.exists(), f
-(CARDS / "refs").mkdir(parents=True, exist_ok=True)
+OUT = REPO / "art" / "placeholders_r1" / "refs"
+OUT.mkdir(parents=True, exist_ok=True)
 for name, f in REFS.items():
-    shutil.copy(f, CARDS / "refs" / name)
+    shutil.copy(f, OUT / name)
 (CARDS / "prompts.json").write_bytes((json.dumps(p, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
 print(len(DRAWS), "draws,", len(REFS), "refs ->", CARDS)

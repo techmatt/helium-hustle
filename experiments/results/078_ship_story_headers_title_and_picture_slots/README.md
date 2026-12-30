@@ -15,7 +15,7 @@ the left column's own lunar-base scene, which stays the fallback.
   `web/src/assets/quests/lunar_base.webp`. A new quest picture is a file
   `web/src/assets/quests/<stem>.webp` and `"picture": "<stem>"` on its row in
   `content/events.json` (a stem the client has no file for shows nothing).
-- `node shots.mjs <preview url>`: the shots in `shots/` (PNG there, committed as JPEG; the PNGs
+- `node shots.mjs <preview url>`: the shots (the PNGs
   are in the shared screenshots folder as `078_*.png`), 1280x800 light and 1920x1080 dark: a
   new game's 1.1 modal (`intro`), Story on 1.1 (`story11`: 1.1's thumbnail on the active
   beat) and after it (`act1`), each act band from the new

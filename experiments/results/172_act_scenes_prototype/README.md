@@ -21,7 +21,7 @@ Matt's ruling is in [docs/rulings/story-ui.md](../../../docs/rulings/story-ui.md
   saved as `seenScenes`, and Story's **Scenes** row replays the ones played.
 - **Panels:** 9 slides, 3 candidates each. Candidate 1 of each ships in
   `web/src/assets/scenes/`. The recipe and notes on the draws are in [art/README.md](art/README.md),
-  and every candidate is in [art/overview.png](art/overview.png). The picker is
+  and every candidate is in art/overview.png. The picker is
   `art/pickers/scene_panels_r1/manifest.json` in the shared `art/` folder.
 
 ## Draft text (end of Act 1)

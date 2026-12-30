@@ -48,7 +48,7 @@ later scouts escaping is main's too (239's fewer, dearer ships).
 ## Screenshots
 
 `shots.mjs` (a `vite preview`, cheats on, from 2.1's checkpoint to First Contact, then small
-steps reading `hhDebug.swarm()`): [shots/calm.png](shots/calm.png) (no scout, the fleet parked
-round Earth), [shots/chase.png](shots/chase.png) (two scouts: one fought, one darting with its
-hunter on the way), [shots/first_scout.png](shots/first_scout.png). Copied to the shared
+steps reading `hhDebug.swarm()`): shots/calm.png (no scout, the fleet parked
+round Earth), shots/chase.png (two scouts: one fought, one darting with its
+hunter on the way), shots/first_scout.png. Copied to the shared
 screenshots folder as `241_*.png`.

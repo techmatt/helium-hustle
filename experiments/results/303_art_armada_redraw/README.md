@@ -14,7 +14,7 @@ of different classes at different depths and headings.
 
 From the repo root (Node 24, Python with Pillow, Codex CLI on Matt's ChatGPT login):
 
-1. `python experiments/results/303_art_armada_redraw/copy_refs.py`: `quests/refs/` gets 301's
+1. `python experiments/results/303_art_armada_redraw/copy_refs.py`: `art/act2_pictures_r2/refs/` gets 301's
    style picture (`heavy.webp`) and Dreadnought ref, and a Carrier ref cut from the shipped
    sprite. 301's five-class fleet sheet is left out on purpose: a sheet of classes side by side
    is what invites a row of ships.

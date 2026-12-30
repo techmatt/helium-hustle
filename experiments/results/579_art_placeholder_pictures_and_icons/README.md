@@ -9,7 +9,7 @@ wired: a later item ships Matt's picks.
 From the repo root (Node 24, Python with Pillow, Codex CLI on Matt's ChatGPT login, Edge or Chrome):
 
 1. `python experiments/results/579_art_placeholder_pictures_and_icons/make_prompts.py`: writes
-   `cards/prompts.json` and copies its reference pictures into `cards/refs/`. The
+   `cards/prompts.json` and copies its reference pictures into `art/placeholders_r1/refs/`. The
    style parts are 274's card recipe, plus parts for a yard in orbit and a building on Earth.
 2. `node scripts/art/gen.mjs --recipe=experiments/results/579_art_placeholder_pictures_and_icons/cards --round=placeholders_r1`:
    originals into `art/placeholders_r1/raw/<row>-<key>.png`.

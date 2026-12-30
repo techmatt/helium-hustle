@@ -94,7 +94,6 @@ fn clearing(g: &GameState, program: u32, entries: &[Entry]) -> Option<Cleared> {
         saved: p.saved.clone(),
         source: p.source,
         inline: p.inline,
-        variables: (),
     })
 }
 

@@ -16,5 +16,5 @@
 
 `check.mjs` (against `vite preview`): with one fund patched into the save, the card and the
 tracker show the portrait, and the name, status and count read the gold token in both themes.
-Shots: [card dark](160_card_dark.png), [card light](160_card_light.png),
-[tracker dark](160_tracker_dark.png), [tracker light](160_tracker_light.png).
+Shots: card dark, card light,
+tracker dark, tracker light.

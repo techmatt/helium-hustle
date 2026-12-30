@@ -622,11 +622,6 @@ pub struct LogEntry {
     pub id: String,
 }
 
-/// A key the state no longer holds, while the most recent saves do (docs/rules-changes.md).
-fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
-    serde::de::IgnoredAny::deserialize(d).map(|_| ())
-}
-
 /// Everything that persists across retirements.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -679,9 +674,6 @@ pub struct Career {
     /// while empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub talents: Vec<TalentSetup>,
-    /// (524) A key saves held up to rules revision 222, so those still load: read and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub variables: (),
     /// The startup program (293; Metaprogramming's): the library slot that loads into the first
     /// tab at every run's start, unless the tab has unsaved edits (549). Kept across retirements and timelines; absent while none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -844,15 +836,11 @@ pub struct Loadout {
     pub name: String,
     #[serde(deserialize_with = "program::stored")]
     pub entries: Vec<Entry>,
-    /// (524) A key saved programs held up to rules revision 222, so those still load: read and
-    /// dropped.
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub variables: (),
 }
 
 impl Loadout {
     pub fn new(name: impl Into<String>, entries: Vec<Entry>) -> Loadout {
-        Loadout { name: name.into(), entries, variables: () }
+        Loadout { name: name.into(), entries }
     }
 }
 

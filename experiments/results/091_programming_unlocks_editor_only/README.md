@@ -37,4 +37,4 @@ Program 2 there (processor −/+, two adds, line −/+, ×, drag to reorder):
 Only typed counts, notes and the text form need the Programs view; none is needed for
 1.1-1.8, so no control was added.
 
-Shot: [day1-program.png](day1-program.png) (e2e, a new game's Commands panel and program).
+Shot: day1-program.png (e2e, a new game's Commands panel and program).

@@ -2,8 +2,8 @@
 
 What the generalist ([generalist.md](generalist.md)) researches in an Act 2 run and where the
 science comes from (498; every tier). The code: `agents/generalist/research.rs`. Numbers are
-strategy, not rules; the knobs: [rulings/sim-knobs.md](rulings/sim-knobs.md). In Act 1, or with
-`by_return=0`, it follows the table's order as before.
+strategy, not rules; the knobs: [rulings/sim-knobs.md](rulings/sim-knobs.md). In Act 1 it
+follows the table's order.
 
 **What an item is worth** (`choices`): the credits it returns over the days the run has left, read
 off its content row at each look, never a list of names:

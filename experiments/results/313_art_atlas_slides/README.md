@@ -10,7 +10,7 @@ item ships Matt's picks (and his final text, which replaces the draft in `conten
 From the repo root (Node 24, Python with Pillow, Codex CLI on Matt's ChatGPT login):
 
 1. `python experiments/results/313_art_atlas_slides/copy_refs.py`: the shipped slides `a1_2`
-   (HELIOS's base) and `a1_3` (HELIOS's first rack) into `slides/refs/`.
+   (HELIOS's base) and `a1_3` (HELIOS's first rack) into `art/atlas_slides_r1/refs/`.
 2. `node scripts/art/gen.mjs --recipe=experiments/results/313_art_atlas_slides/slides --round=atlas_slides_r1 --pool=4`:
    originals into `art/atlas_slides_r1/raw/<row>-<key>.png` (1536x1024). With no ids it also
    draws the cut `atlas_2-bridge` (kept in `prompts.json` as the record of the cut); the round

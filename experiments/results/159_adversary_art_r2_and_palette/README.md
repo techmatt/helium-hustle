@@ -5,8 +5,8 @@ Two things for Matt to rule on; nothing in the game changes here.
 1. Picker `adversary_art_r2` (`art/pickers/adversary_art_r2/manifest.json`, in the shared,
    uncommitted `art/` folder): one row, the Speculators' card portrait (kind `many`), what the
    slot shows today first as `current`, then 9 draws keyed 1 to 9, each captioned, nothing
-   selected. [overview.png](overview.png) shows every option at the 128 px slot size.
-2. The adversary palette proposal, below, with [palette.png](palette.png).
+   selected. overview.png shows every option at the 128 px slot size.
+2. The adversary palette proposal, below, with palette.png.
 
 ## Round 2's direction
 
@@ -79,8 +79,8 @@ themes, and a text color per theme that clears 4.5:1 on its theme's card.
 | Rivals | violet | `#9a3fbf` | `#7b2d9e` | `#d29bf0` |
 | Swarm | cyan/teal | `#00a3ad` | `#00727a` | `#4fd6dc` |
 
-![Proposed adversary swatches beside the ideology, resource and rival chips, dark then light
-theme](palette.png)
+(Picture: Proposed adversary swatches beside the ideology, resource and rival chips, dark then light
+theme.)
 
 How far each value sits from its nearest neighbors against the ideology values, the resource, rival and
 research-category chips and the theme's accent, gold and `--neg` tokens (CIEDE2000; about 2

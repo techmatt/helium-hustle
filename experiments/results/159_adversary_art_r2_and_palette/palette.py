@@ -212,5 +212,6 @@ yy = 0
 for p in panels:
     out.paste(p, (0, yy))
     yy += p.height
-out.save(HERE / "palette.png", optimize=True)
+(REPO / "out" / "159_adversary_art_r2_and_palette").mkdir(parents=True, exist_ok=True)
+out.save(REPO / "out" / "159_adversary_art_r2_and_palette" / "palette.png", optimize=True)
 print("palette: palette.png")

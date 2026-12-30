@@ -9,7 +9,7 @@ import { capture, driver, launch, sleep } from '../../../web/scripts/cdp.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = process.argv[2] ?? 'http://localhost:5173/';
-const out = resolve(here, 'shots');
+const out = resolve(here, '../../../out/075_story_view_and_achievements_tile/shots');
 mkdirSync(out, { recursive: true });
 const b = await launch({ width: 1600, height: 900, profileRoot: resolve(here, '../../../out/075_story_view_and_achievements_tile/shots-profile') });
 const { evaluate } = b;

@@ -321,7 +321,7 @@ pub fn on(g: &GameState, i: usize, only: Option<&str>) -> bool {
 pub fn launch_full(r: &Rules, g: &mut GameState, only: Option<&str>) {
     for i in 0..g.run.pads.len() {
         if launches(r, g, i, only) {
-            launch(r, g, i);
+            launch(r, g, i, true);
         }
     }
 }
@@ -504,8 +504,9 @@ fn pay_at(r: &Rules, g: &GameState, good: &str, cargo: Fx, demand: Fx) -> Fx {
 
 /// Launches pad `i` (checked by the caller): burns fuel, draws its energy (405), pays `base
 /// value × demand × cargo × shipment_credit_mult`, lowers the good's demand level and starts its
-/// return timer (403). A full pad's also eases boredom ([`ease_boredom`]).
-pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
+/// return timer (403). A full pad's also eases boredom ([`ease_boredom`]). `running`: a day is being
+/// played (a program's launch), not a launch by hand between days.
+pub fn launch(r: &Rules, g: &mut GameState, i: usize, running: bool) {
     let fuel = fuel(r, g);
     g.consume("launch", PROPELLANT, fuel);
     g.consume("launch", ENERGY, launch_energy(r, g));
@@ -516,7 +517,7 @@ pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
     let p = &mut g.run.pads[i];
     p.cargo = Fx::ZERO;
     p.cooldown = back;
-    record_launch(r, g, "launch", &good, cargo, cap);
+    record_launch(r, g, "launch", &good, cargo, cap, running);
     if cargo >= cap {
         ease_boredom(g);
     }
@@ -547,7 +548,7 @@ fn ease_boredom(g: &mut GameState) {
 /// timeline: cheats.md, *Sandbox*), raises the run's bests, lowers the good's demand level and
 /// checks the shipment achievements. Every mark reads the credits paid: the pay times the
 /// credit factor (the credit record, Fringe Dividends; 297), taken before they land.
-fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx, cap: Fx) {
+fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx, cap: Fx, running: bool) {
     let whole = cargo >= cap;
     let pay = if whole { full_pay(r, g, good, cargo) } else { pay(r, g, good, cargo) };
     let paid = pay * super::income::credit_factor(r, g);
@@ -594,7 +595,7 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     }
     g.activity("shipment", good, Some(paid), Some(cargo));
     super::demand::on_launch(r, g, good, paid);
-    super::achievements::on_shipment(r, g, good, paid);
+    super::achievements::on_shipment(r, g, good, paid, running);
 }
 
 /// The good the Mass Driver loads and launches: its good, none while the player has it on No
@@ -644,7 +645,7 @@ pub fn driver_day(r: &Rules, g: &mut GameState) {
     if driver_ready(r, g) && energy_on_hand(r, g) >= pulse {
         g.consume(MASS_DRIVER, ENERGY, pulse);
         let cargo = std::mem::take(&mut g.run.driver.cargo);
-        record_launch(r, g, MASS_DRIVER, &good, cargo, cap);
+        record_launch(r, g, MASS_DRIVER, &good, cargo, cap, true);
     }
 }
 
@@ -717,7 +718,7 @@ pub fn launch_action(r: &Rules, g: &mut GameState, pad: u32) -> Result<(), Strin
             pad + 1
         ));
     }
-    launch(r, g, i);
+    launch(r, g, i, false);
     Ok(())
 }
 

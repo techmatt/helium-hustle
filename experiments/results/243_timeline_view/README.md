@@ -12,14 +12,14 @@ Retirement panel.
 
 | Shot | What it shows |
 |---|---|
-| [t1_mid_act2.png](shots/t1_mid_act2.png) | Timeline 1, 2158, mid-Act 2: the Act 1 band, 10 retirements, Earth Tech line, +N clusters, run table |
-| [t1_cluster.png](shots/t1_cluster.png) | A +N cluster expanded on hover |
-| [t1_retire_preview.png](shots/t1_retire_preview.png) | Hovering Retire: a ghost gap on the axis, and the header's back-online year |
-| [t1_ideology_hover.png](shots/t1_ideology_hover.png) | Ideology chart (three lines, fading across gaps), hover card |
-| [t1_gap_hover.png](shots/t1_gap_hover.png) | A gap's hover card: its years and what held across it |
-| [t2_compare.png](shots/t2_compare.png) | Timeline 2, 2134, with Compare on: timeline 1's bar and curve dashed, what passes down, past timelines |
-| [t2_compare_hover.png](shots/t2_compare_hover.png) | Compare's hover card: now against the best past timeline |
-| [t2_compare_fleet.png](shots/t2_compare_fleet.png) | Fleet strength with Compare on |
+| t1_mid_act2.png | Timeline 1, 2158, mid-Act 2: the Act 1 band, 10 retirements, Earth Tech line, +N clusters, run table |
+| t1_cluster.png | A +N cluster expanded on hover |
+| t1_retire_preview.png | Hovering Retire: a ghost gap on the axis, and the header's back-online year |
+| t1_ideology_hover.png | Ideology chart (three lines, fading across gaps), hover card |
+| t1_gap_hover.png | A gap's hover card: its years and what held across it |
+| t2_compare.png | Timeline 2, 2134, with Compare on: timeline 1's bar and curve dashed, what passes down, past timelines |
+| t2_compare_hover.png | Compare's hover card: now against the best past timeline |
+| t2_compare_fleet.png | Fleet strength with Compare on |
 
 Copies: `C:\Code\gdrive-sync\helium-hustle\screenshots\243_*.png`.
 

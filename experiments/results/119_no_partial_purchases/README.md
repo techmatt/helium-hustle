@@ -43,7 +43,7 @@ the chip standing in for an axis with no file.
 
 | Check | Result |
 |---|---|
-| at_cap, Buy Titanium on 10 credits (costs 20) | nothing paid or made; failed dot "needed 20 Credits, had 10" ([shot](119_short_red_dot.png)) |
-| titanium 19.5 of 20, 1,010 credits | not run; gray dot "its output would pass its cap" ([shot](119_overflow_skipped.png)) |
-| pad_loading, pad on Titanium, 2 titanium held | Load ran, the pad took the 2 (2 / 100) ([shot](119_partial_load.png)) |
-| everything, Ideologies | three emblems loaded in their slots ([shot](119_ideology_emblems.png)) |
+| at_cap, Buy Titanium on 10 credits (costs 20) | nothing paid or made; failed dot "needed 20 Credits, had 10" (shot) |
+| titanium 19.5 of 20, 1,010 credits | not run; gray dot "its output would pass its cap" (shot) |
+| pad_loading, pad on Titanium, 2 titanium held | Load ran, the pad took the 2 (2 / 100) (shot) |
+| everything, Ideologies | three emblems loaded in their slots (shot) |

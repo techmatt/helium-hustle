@@ -1,6 +1,6 @@
 //! What the generalist researches and where the science comes from (498; docs/generalist-research.md).
 //!
-//! In Act 2 (`by_return`) an item is worth what it returns over the days the run has left, in
+//! In Act 2 an item is worth what it returns over the days the run has left, in
 //! credits, read off its content row: what it opens or the number it changes. It is bought while
 //! that is more than its science costs, the best return for its price first.
 
@@ -107,11 +107,6 @@ pub(super) fn days_left(v: &View) -> Fx {
 }
 
 impl Generalist {
-    /// Whether research is chosen by what it returns (`by_return`, Act 2).
-    pub(super) fn by_return(&self, v: &View) -> bool {
-        self.by_return && self.grows(v)
-    }
-
     /// Credits `extra` more copies' worth of what building `id` makes would cost: what research that
     /// raises its output saves, at the next copy's price; for a good the pads sell, at most what the
     /// extra sells for over `days`.
@@ -371,25 +366,18 @@ impl Generalist {
 
     /// Reads [`Self::choices`] for this look.
     pub(super) fn weigh_research(&mut self, v: &View) {
-        self.choices = if self.by_return(v) && !self.opening(v) { self.choices(v) } else { Vec::new() };
+        self.choices = if self.grows(v) && !self.opening(v) { self.choices(v) } else { Vec::new() };
     }
 
-    /// Research worth its science is left (`by_return`), or the growth table's.
-    pub(super) fn wants_research(&self, v: &View) -> bool {
-        if self.by_return(v) {
-            !self.choices.is_empty()
-        } else {
-            self.grow_focus(v).is_some()
-        }
+    /// Research worth its science is left (Act 2).
+    pub(super) fn wants_research(&self) -> bool {
+        !self.choices.is_empty()
     }
 
     /// Whether one more lab's science would be used: by return, while the labs owned make less than
     /// what is wanted within half the days the run has left.
     pub(super) fn lab_wanted(&self, v: &View) -> bool {
-        if !self.by_return(v) {
-            return self.grow_focus(v).is_some();
-        }
-        made_a_day(v, "science") * days_left(v) / Fx::from_int(2) < self.science_wanted(v)
+        self.grows(v) && made_a_day(v, "science") * days_left(v) / Fx::from_int(2) < self.science_wanted(v)
     }
 
     /// Science the items worth buying still ask for, past what is on hand.
@@ -411,7 +399,7 @@ impl Generalist {
             .fold(Fx::ZERO, |a, x| a + owed(x, "science"))
     }
 
-    /// The item the run's credits are held for now (`by_return`): the best, while it returns well past
+    /// The item the run's credits are held for now: the best, while it returns well past
     /// its price; none late in a run.
     pub(super) fn saving_for(&self, v: &View) -> Option<Choice> {
         let c = self.choices.first().copied().filter(|_| !self.late)?;
@@ -420,9 +408,9 @@ impl Generalist {
     }
 
     /// The cheap item (at most `cheap` science) the run buys before growing on, once it has launched
-    /// (`by_return`): a blueprint, whose buildings the rest waits on.
+    /// (Act 2): a blueprint, whose buildings the rest waits on.
     pub(super) fn cheap_first(&self, v: &View) -> Option<Fx> {
-        let on = self.by_return(v) && !self.opening(v);
+        let on = self.grows(v) && !self.opening(v);
         let (_, cost) = self.next_research(v).filter(|_| on)?;
         (cost <= Fx::from_int(self.cheap)).then_some(cost)
     }
@@ -456,32 +444,9 @@ impl Generalist {
                 return Some(f);
             }
         }
-        // `by_return` (498): what returns most for its price.
-        if self.by_return(v) {
+        // (498) In Act 2 what returns most for its price.
+        if self.grows(v) {
             return self.choices.first().map(|c| c.id);
-        }
-        // `grow` (484): once the run ships, the table's growth research.
-        if let Some(r) = self.grow_focus(v) {
-            return Some(r);
-        }
-        // `theorems` (366; on since 367): the escalation research first, once open and once the
-        // table's rows (the Dome's blueprints among them) are bought: ahead of those, the
-        // Rationalist's runs lost the Dome and ran ~300 days shorter. No tier past `THEOREM_MAX`.
-        let table_open = || cases::research().any(|x| v.research.iter().any(|r| r.id == x && researchable(r)));
-        if self.theorems && Self::act2(v) && !table_open() {
-            let tier = |id: &str| {
-                v.research.iter().any(|r| r.id == id && researchable(r) && r.cost <= Fx::from_int(self.theorem_max))
-            };
-            if let Some(r) = roles::escalation_research().find(|id| tier(id)) {
-                return Some(r);
-            }
-        }
-        // The speculators' counters' research (310), once they are met and a good ships. (484: past
-        // the engine's own, only once the table's rows are bought: Promote's, twice the price of the
-        // Dome's blueprints, left most runs of timeline 2 without a Dome.)
-        let engine = |r: &&'static str| Self::engine_research() == Some(*r);
-        if let Some(r) = self.counter_research(v).filter(|r| engine(r) || !table_open()) {
-            return Some(r);
         }
         if self.aim != Aim::Rank {
             return None;
@@ -504,7 +469,7 @@ impl Generalist {
         let asked = open().find(|r| Some(r.id) == focus);
         let pick = if cheapest.cost <= Fx::from_int(self.cheap) {
             Some(cheapest)
-        } else if self.by_return(v) {
+        } else if self.grows(v) {
             // (Before the first launch nothing is priced: only what the quest asks for.)
             asked
         } else {
@@ -522,23 +487,13 @@ impl Generalist {
             .then(|| short * science_price(v))
     }
 
-    /// Buys the next research ([`Self::next_research`]) while it can; with `charter` (248: `hh-sim
-    /// timelines --earth-tech`'s player; on by default since 272; strategy, not a rule),
-    /// the Earth Tech maker's charter first while it shows and a science maker is owned,
-    /// saving for it (before one, saving starves the science that pays for it).
-    pub(super) fn research(&mut self, p: &mut Player, charter: bool) -> bool {
+    /// Buys the next research ([`Self::next_research`]) while it can.
+    pub(super) fn research(&mut self, p: &mut Player) -> bool {
         let mut any = false;
-        let (lab, wanted) = (roles::maker("science"), roles::earth_tech_charter());
         loop {
             let v = p.view();
             self.weigh_research(v);
-            let labs = v.building(lab).is_some_and(|b| b.owned > 0);
-            let first = if charter && labs {
-                v.research.iter().find(|r| r.id == wanted && r.visible && !r.done).map(|r| (wanted, r.cost))
-            } else {
-                None
-            };
-            let pick = first.or_else(|| self.next_research(v)).filter(|(_, c)| amount(v, "science") >= *c);
+            let pick = self.next_research(v).filter(|(_, c)| amount(v, "science") >= *c);
             let Some((research, _)) = pick else { return any };
             if p.apply(&Action::Research { research: research.to_string() }).is_err() {
                 return any;

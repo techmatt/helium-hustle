@@ -18,8 +18,7 @@ is logged too (`achievement_row`). An entry id not in the content counts for not
 **Checks.** Every condition a standing settles is checked at the day's step 13 ([the
 day](day.md)), after the clamp and the events, and again after
 every launch (by a program's Launch command or the Launch action), and once more at a retirement asked
-for between days, where `run_days` counts only the days played ([career.md](career.md), *Goals at a
-retirement*). A launch's own pay is read
+for between days ([career.md](career.md), *Goals at a retirement*). A launch's own pay is read
 at the launch; a run-year's speculator share at the run-year's last day's step 13; an arrival
 wave's conditions when the wave is fought.
 
@@ -37,7 +36,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `research_in_run` | research completed this run reaches `at_least`; with `by_day`, on or before that day of the run, the first day being day 1 (the run's `day` + 1; 322) |
 | `full_pads_of_each_good_in_run` | full pads launched this run reach `at_least` for each traded good (a part-full launch and the Mass Driver's don't count) |
 | `project_in_run` | any one of `projects` was begun and completed in this run: one an earlier run paid anything toward doesn't count, excess production sent to it included (`RunStats.projects_begun`; 536) |
-| `run_days` | this run has lasted `days` days, the day being run counted (the check comes before the day's increment) |
+| `run_days` | this run has lasted `days` days. A check during a day counts that day (it comes before the day's increment); one between days, at a launch by hand or a retirement, counts only the days played (580) |
 | `buildings_by_day` | buildings owned, each counted once and the granted copies (the Foundation Grant's) included, reach `at_least` on or before the run's day `by_day` |
 | `produced_in_run` | `resource` made this run (before caps, as the run's `produced` counts it) reaches `at_least` (on or before `by_day`, if given): credits, science (less the funnel's share), Insight (less what ATLAS takes), Earth Tech (the funnel's points and Proving Grounds', before the track multipliers) |
 | `dream_relief_in_run` | boredom Dream relieved this run reaches `at_least` |

@@ -389,7 +389,6 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         library: c.library,
         // 360: saved talent setups, kept as the library is (the setup working is wiped).
         talents: c.talents,
-        variables: (),
         startup: c.startup,
         // A super timeline keeps every project, progress and completions. Any other end keeps
         // only the `forever` ones' completions: no project is funded across timelines (558).

@@ -5,7 +5,7 @@ uncommitted `art/` folder): one row, the Speculators' card portrait (kind `many`
 placeholder first as `current` and 7 drawn options keyed 1 to 7, each captioned, nothing
 selected (`current` is a plain tile with a red-orange falling chart arrow, standing for no
 portrait). Nothing goes into the game here: until Matt picks, the card's slot shows the
-Adversaries nav painting (`web/src/ui/adversaries.tsx`, `Portrait`). [overview.png](overview.png) shows every
+Adversaries nav painting (`web/src/ui/adversaries.tsx`, `Portrait`). overview.png shows every
 option at the 128x128 slot size.
 
 ## Recipe

@@ -16,7 +16,7 @@ import { capture, driver, launch, pageUrl, sleep, READY } from '../../../web/scr
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/193_quest_checkpoints');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/193_quest_checkpoints/shots');
 const PLAY_MS = Number(process.env.PLAY_MS ?? 20000);
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });

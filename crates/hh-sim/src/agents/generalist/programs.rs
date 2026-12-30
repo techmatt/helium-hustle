@@ -22,7 +22,7 @@ impl Generalist {
     /// objective's, when it is cheap ([`research_first`]), or when what is short costs at most
     /// a quarter of the credits on hand.
     pub(super) fn buys_science_for(&self, v: &View, aim: &Aim, cost: Fx) -> bool {
-        if *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis)) && !self.wants_research(v) {
+        if *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis)) && !self.wants_research() {
             return false;
         }
         // (484: before the first launch only what costs next to nothing, a blueprint's.)
@@ -89,9 +89,7 @@ impl Generalist {
         // The axis's tool command (245), on seats past one for main and Fund's.
         let on_tool = self.tool_seats(v, aim, total.saturating_sub(on_fund + 1));
         // `grow` (484): one seat promotes the goods shipped, turn by turn, all day.
-        let promoted: Vec<Entry> = if self.styled == COMMANDS {
-            credit_command(v).map(|c| Entry::command(c, 1)).into_iter().collect()
-        } else if self.grows(v) && self.promote && !hold && total > on_fund + on_tool + 1 {
+        let mut promoted: Vec<Entry> = if self.grows(v) && self.promote && !hold && total > on_fund + on_tool + 1 {
             Self::shipped(v)
                 .into_iter()
                 .map(roles::promote)
@@ -101,10 +99,7 @@ impl Generalist {
         } else {
             Vec::new()
         };
-        let mut promoted = promoted;
-        // (The Loads read's tab works the pads whether or not anything is promoted.)
-        let docks = self.styled == LOADS && !hold && total > on_fund + on_tool + 1;
-        if docks || (self.quay > 0 && self.styled != COMMANDS && !promoted.is_empty()) {
+        if self.quay > 0 && !promoted.is_empty() {
             // (519: the pads' work between the main tab's passes, which last weeks.)
             let kept = self.kept_goods(v, target);
             promoted.push(Entry::command(roles::launch(), 1));
@@ -119,11 +114,7 @@ impl Generalist {
                 );
             }
         }
-        let quay = match self.styled {
-            COMMANDS => total * 2 / 3,
-            LOADS => self.quay.max(total / 2),
-            _ => self.quay.max(1),
-        };
+        let quay = self.quay.max(1);
         let on_market = u32::from(!promoted.is_empty()) * quay.min(total.saturating_sub(on_fund + on_tool + 1));
         let (on_grid, grid) = self.grid_tab(v, total.saturating_sub(on_fund + on_tool + on_market + 1));
         // Main's processors (at least one: a line's days are counted as if it had one).
@@ -136,8 +127,7 @@ impl Generalist {
         let full = days(i64::from(EARN_COUNT));
         // (498: the science command in the credit command's place while research worth buying lacks
         // science: a step of it saves what the science would cost.)
-        let makes =
-            science_command(v).filter(|_| self.by_return(v) && !self.broke(v) && self.science_wanted(v) > Fx::ZERO);
+        let makes = science_command(v).filter(|_| self.grows(v) && !self.broke(v) && self.science_wanted(v) > Fx::ZERO);
         // (498: with the energy out and the project's credits paid, a step that eats energy waits.)
         let out = self.starved(v, aim).is_some();
         let pick = if hold || out { earner_at(v, true) } else { makes.or_else(|| earner(v)) };
@@ -152,9 +142,7 @@ impl Generalist {
         // The table's Introspect share against the earner's days (rounded down, at least one).
         let introspect = cases::introspect().map(|(c, s)| (c, if self.introspect > 0 { self.introspect } else { s }));
         // (Not under `energy_hold`: 2 energy a step.)
-        if let Some((cmd, share)) =
-            introspect.filter(|(c, _)| !hold && self.styled == 0 && !self.broke(v) && command_unlocked(v, c))
-        {
+        if let Some((cmd, share)) = introspect.filter(|(c, _)| !hold && !self.broke(v) && command_unlocked(v, c)) {
             let n = (i64::from(earn) * share / (100 - share).max(1)).max(1) as u32;
             lines.push(Entry::command(cmd, n));
         }
@@ -417,7 +405,7 @@ impl Generalist {
             let budget = if self.fuel_line && Self::act2(v) && res == fuel { room * unit_price(res) } else { budget };
             let unit = if res == "science" { science_price(v) } else { unit_price(res) };
             // (498: made by the science command while it is open; bought too only once credits pile up.)
-            if res == "science" && self.by_return(v) {
+            if res == "science" && self.grows(v) {
                 if let Some(make) = science_command(v) {
                     let runs = (room / science_made(v, make)).ceil_int();
                     lines.push(Entry::command(make, days(runs).min(THEORIZE_DAYS)));

@@ -2,7 +2,7 @@
 // Edge or Chrome over the DevTools protocol (web/scripts/cdp.mjs, the e2e's harness)
 // against a served static build.
 //   HH_URL  the page, required (a `vite preview`, web/README.md)
-//   OUT     where the PNGs go (default experiments/results/027_art_in_game/shots)
+//   OUT     where the PNGs go (default out/027_art_in_game/shots)
 // Native tooltips (an SVG <title>) never paint in a screenshot: the tooltip shot draws a
 // stand-in box holding the chip's <title> text, marked as such in the README.
 import { mkdirSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { READY, capture, driver, launch, pageUrl, q, sleep } from '../../../web/
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('shots', 'node experiments/results/027_art_in_game/shots.mjs');
-const OUT = resolve(process.env.OUT ?? resolve(here, 'shots'));
+const OUT = resolve(process.env.OUT ?? resolve(here, '../../../out/027_art_in_game/shots'));
 mkdirSync(OUT, { recursive: true });
 const b = await launch({ width: 1280, height: 800, emulate: true, profileRoot: resolve(here, '../../../out/027_art_in_game/profile') });
 const { evaluate } = b;

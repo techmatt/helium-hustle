@@ -12,8 +12,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/237_earth_tech_sources_pacing');
-const shots = resolve(here, 'shots');
-const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const shots = resolve(here, '../../../out/237_earth_tech_sources_pacing/shots');
+const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate } = b;

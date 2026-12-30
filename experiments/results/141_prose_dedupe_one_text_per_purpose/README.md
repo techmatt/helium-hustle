@@ -33,9 +33,9 @@ message added (one text in place of four). Amendment #4248 adds three side-quest
 ## Checks
 
 `check.mjs` (against `vite preview`, HH_URL): Burnout's popup in `pad_loading` is both story
-panels, with the Effect on the last ([page 1](141_burnout_page1.png),
-[page 2](141_burnout_page2.png)). 1.a's Story card in `story_acts` shows its story, then its
-payoff, with its Reward under it ([shot](141_side_1a_card_payoff.png)). The live completion
+panels, with the Effect on the last (page 1,
+page 2). 1.a's Story card in `story_acts` shows its story, then its
+payoff, with its Reward under it (shot). The live completion
 modal for 1.a (payoff above Reward) is checked in `web/scripts/unit.mjs` through `tellPages`
 and in `tests::story::one_text_per_purpose` on the view. A browser run can't reach 1.a's live
 completion without a 1,000-credit launch.

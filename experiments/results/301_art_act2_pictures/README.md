@@ -9,7 +9,7 @@ Nothing is wired: a later item ships Matt's picks.
 From the repo root (Node 24, Python with Pillow, Codex CLI on Matt's ChatGPT login):
 
 1. `python experiments/results/301_art_act2_pictures/copy_refs.py`: the reference pictures into
-   `quests/refs/` and `scenes/refs/` (two shipped quest pictures as style refs, the Proving
+   `art/act2_pictures_r1/refs/` (two shipped quest pictures as style refs, the Proving
    Grounds' picked card painting, the canonical Telescope and Dr. Quinn, the shipped sprites:
    Earth's warships and the swarm as one sheet each, the Picket, Dreadnought and Resonator alone,
    and the slides `a1_2`, `a1_3`, `a2_end2`, `s2_5`).

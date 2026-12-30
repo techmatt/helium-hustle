@@ -5,7 +5,7 @@ the panel the game ships until Matt picks. Each option image is a 1280x720 mock 
 as the game shows it: the 16:9 panel, a dark fade band at its foot with the slide's text in a
 light sans font, or for a card the act title across the center. Slide text is read from
 content/scenes.json (and the quest story it points into), so it tracks the content. Also writes
-overview.png in this folder: a contact sheet of every candidate, small. Run after process.py.
+overview.png in out/172_act_scenes_prototype/: a contact sheet of every candidate, small. Run after process.py.
 """
 
 import json
@@ -145,7 +145,8 @@ def main() -> None:
             x = 110 + c * (tw + pad)
             ov.paste(Image.open(src).convert("RGB").resize((tw, th), Image.LANCZOS), (x, y))
             d.text((x, y + th + 2), stem, font=f, fill="#a39e96")
-    ov.save(HERE / "overview.png", optimize=True)
+    (REPO / "out" / "172_act_scenes_prototype").mkdir(parents=True, exist_ok=True)
+    ov.save(REPO / "out" / "172_act_scenes_prototype" / "overview.png", optimize=True)
     print("picker: overview.png")
 
 

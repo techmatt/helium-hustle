@@ -73,8 +73,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
 - **Focus's share, Earth Tech control (Matt, 2026-12-04; 246; "Focus" to the player, Dec 26, 510; Long
   arc tab, Planning timelines).** Each timeline is a plan to push one record. The share has two sources:
   the institutes (above) and a timeline record (the best Earth Tech made in a timeline sets a base, a
-  closed form, growing timeline to timeline); no ideology rank gives it (Matt, 515). An ordinary timeline 1
-  ends near 1-2% control. Focus at about 10-15% by the end of Act 2 is okay: tentative, to be
+  closed form, growing timeline to timeline); no ideology rank gives it (Matt, 515).
+  Focus at about 10-15% by the end of Act 2 is okay: tentative, to be
   judged by how it feels in play (Matt, Dec 22; 451). Shown on the Timeline records and the Focus tile.
 - **The Cortex Theorem's bonus per positive rank (448; Matt, 515)** multiplies the points
   Focus redirects as well as what the player sends, never the part of Earth's research left

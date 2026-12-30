@@ -95,10 +95,9 @@ impl Generalist {
     /// `projects` of them. First, whatever they return and beside that count, come the `want_project` knob's, from
     /// its year on (the Grant too, asked for by it), then [`ALWAYS`].
     pub(super) fn judge(&self, v: &View, r: &Rules, g: &hh_core::GameState) -> Vec<Judged> {
-        if !Self::act2(v) || !self.grows(v) {
+        if !Self::act2(v) {
             // (Act 1's own, Lunar Cartography, only when the read's arm asks.)
-            let asked =
-                v.projects.iter().filter(|x| !Self::act2(v) && crate::agents::fundable(x) && self.wants(v, x.id));
+            let asked = v.projects.iter().filter(|x| crate::agents::fundable(x) && self.wants(v, x.id));
             let id = asked.filter_map(|x| content().project(x.id)).map(|p| p.id.as_str());
             return id.map(|id| Judged { id, worth: Fx::ONE, price: Fx::ONE }).collect();
         }

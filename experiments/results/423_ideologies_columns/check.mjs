@@ -30,7 +30,7 @@ const column = (axis) =>
     if (!c) return null;
     const row = (li) => ({ text: li.textContent.replace(/\\s+/g, ' ').trim(), moved: li.dataset.moved ?? null, perFund: li.dataset.perFund ?? null });
     return {
-      rank: c.querySelector('[data-testid="ideology-col-rank-${axis}"]').textContent.trim(),
+      rank: c.querySelector('[data-testid="ideology-col-score-${axis}"]').textContent.trim(),
       change: c.querySelector('[data-testid="ideology-change-${axis}"]').textContent.trim(),
       rows: [...c.querySelectorAll('.ideo-moves li')].map(row),
       effects: [...c.querySelectorAll('[data-testid="axis-effect-${axis}"] li')].map((li) => li.textContent.trim()),

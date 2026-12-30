@@ -7,5 +7,7 @@
   {"id": "panels:notice.tab_lost.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: one says the game moved to another tab, the other that it was there already."},
   {"id": "panels:cortex_tip.removing.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: the talent's card, and the message once you remove it."},
   {"id": "panels:resources.row.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: a screen reader's text for the hover it repeats."},
-  {"id": "panels:library.startup.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: the same toggle's hover, on and off."}
+  {"id": "panels:library.startup.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: the same toggle's hover, on and off."},
+  {"id": "panels:programs.lookup_help.text", "rule": 22, "why": "Accepted by Matt (580): one help line's later version and its Act 1 one, never both on screen."},
+  {"id": "panels:variables.life.text", "rule": 22, "why": "Accepted by Matt (580): one hover's later version and its Act 1 one, never both on screen."}
 ]

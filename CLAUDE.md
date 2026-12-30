@@ -66,7 +66,9 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
 ## Docs rules
 
 - **Docs state the current game.** Edit the text in place: no per-item history sections, no
-  archive files. History is git and the item's write-up under `experiments/results/<item>/`.
+  archive files. History is git and the item's write-up under `experiments/results/<item>/`. Exempt, as
+  ledgers looked up by number: the older parts of the rules history (`docs/rules-history-*.md`), the
+  seeds (`docs/seeds-*.md`) and the QA findings (`docs/qa-findings-older.md`).
 - **Each doc stays under 14,336 B** (`wc -c` it before adding): README, CLAUDE.md, every
   `web/*.md` and every page under `docs/`. If it is full,
   first cut what the code or a generated table already says, or split a whole topic into a
@@ -107,7 +109,7 @@ test*.
     `python scripts/design_tables.py`. Never edit the [docs/tables/](docs/tables/README.md) it
     writes by hand, or copy a list from them into another doc.
   - Time a new test before it joins the fast lane; one over ~2 s moves to the slow lane, never
-    deleted (README, *Test lanes*).
+    deleted (docs/build-machine.md, *How the test lanes run*).
   - Leave `cargo clippy --workspace --all-targets` and `cargo fmt --all -- --check` clean.
 - **Background any step over ~30 seconds** (builds, tests, sims, servers) and wait on the real
   process (the `cargo`, `node` or test binary), never on a launcher that returns before the work
@@ -168,8 +170,8 @@ test*.
 - **Times are local, 12-hour clock** (2:45pm), in reports, docs and progress lines.
 - **American English everywhere:** content, docs, UI, comments and names.
 - **Scratch and run output go in `out/<item>/`** (git-ignored), never `%TEMP%`. So do your own
-  screenshots, taken only when needed; commit only those a write-up needs, to the item's
-  results folder (docs/rulings/ui.md).
+  screenshots, taken only when needed. **Git holds no screenshot or result image**: a test fails on
+  one outside the shipped art and `docs/art/` (docs/rulings/ui.md, *Screenshots stay out of git*).
 
 ## Report
 

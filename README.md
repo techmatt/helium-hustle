@@ -26,7 +26,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `configs/` | Game configs: modules, variants and every tunable number. `configs/sim/`: the simulator's data. |
 | `content/` | Game data, embedded in `hh-core` (`include_str!`: rebuild `hh-sim` after an edit, before a read); `prose.md` is `scripts/prose.py`'s export of every player-facing string. [docs/text-rules.md](docs/text-rules.md) is what every string follows; [docs/text-pass.md](docs/text-pass.md) is how a text pass is run, its tools with it. |
 | `scenarios/` | Named starting states for the sim and the web Developer section (`?dev`), embedded in `hh-core` ([docs/scenarios.md](docs/scenarios.md)). |
-| `experiments/` | Experiment specs; `results/<item>/` holds an item's write-up and working papers ([docs/experiments.md](docs/experiments.md)). |
+| `experiments/` | Experiment specs; `results/<item>/` holds an item's write-up and working papers, no images ([docs/experiments.md](docs/experiments.md)). |
 | `scripts/` | Python and node helpers; each one's usage is its `--help` or docstring. Named where they are used: below, CLAUDE.md and `docs/`. |
 | `docs/` | The rules, Matt's rulings, the pacing relations, the screens, the tools and the sim players: every page in a line, [docs/README.md](docs/README.md). |
 | `reference/` | The Godot snapshot. Never edited. |
@@ -81,25 +81,12 @@ compiled into hh-core (`battle::SHIPPED_JSON`), and `strategies.json`, `handsoff
 blocks map one to one onto `battle/config.rs` structs with `deny_unknown_fields`: removing a
 block means removing its struct and field too.
 
-**Test lanes.** The default, bare `cargo test`, runs the fast lane's tests; when to run which: CLAUDE.md, *Working rules*. A test over ~2 s is marked
-`#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)
-runs it; a long seeded check splits its cases, a sample fast and the rest slow in parts that
-run side by side (`keel_etas`, the `*_fuzz.rs`). **Time a new test before it joins the fast
-lane:** three fuzz tests had doubled it by 459. A second form, `#[ignore = "a
-read, on request: HH_X=1 ..."]`, marks a read no lane plays: it returns at once unless its
-variable is set. A career test stops once all it
-asserts is settled (260, 346), a grid's player that never ends Act 1's run plays only as long
-as the test needs (346), and a game several tests read is played once (`golden_session`,
-hh-core's `script_game`, hh-sim's `standing_order`); a late start is a saved checkpoint, not a
-career's lead-in (547: 24 s to under 1).
-The aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test --tests` does, then
-runs every test binary at once (`test-all`: its slow lane apart, first), each printed whole as it ends, then their times (a red
-binary's panics sit above the times: don't tail the log short). A bare word filters:
-`cargo test-all -p hh-core golden`. Backgrounded, end the command `; echo EXIT $?` and wait
-for `^EXIT` (a guessed done-line may never print) with the pid beside it: a wait on the pid
-alone can outlast the tests by many minutes, the linker's `vctip.exe` still running (369). Timing single
-tests, how the lanes' binaries run, and why a cold build takes what it does (sccache, rust-lld
-and a shared target dir don't help): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (when a rules change runs e2e: web/TESTING.md; an item's own script: web/CHECK-SCRIPTS.md); qa, the bug
+**Test lanes.** Bare `cargo test` runs the fast lane's tests; `cargo test-all` adds the slow lane's
+(`cargo test-slow`: those alone), the ones over ~2 s. When to run which: CLAUDE.md, *Working rules*. A bare word
+filters: `cargo test-all -p hh-core golden`. Backgrounded, end the command `; echo EXIT $?` and wait
+for `^EXIT` with the pid beside it. How a test joins a lane, what the lanes do, timing single tests
+and why a cold build takes what it does: [docs/build-machine.md](docs/build-machine.md), *How the test
+lanes run*. In `web/`, e2e and qa are the browser lanes, on request only (when a rules change runs e2e: web/TESTING.md; an item's own script: web/CHECK-SCRIPTS.md); qa, the bug
 hunts' checker (`HH_NEW=1` adds ATLAS, `while`, program rows, the battle, variables and the fall), is [web/QA.md](web/QA.md).
 
 **A second target dir** (a parallel helper) is set absolute:

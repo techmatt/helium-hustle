@@ -15,7 +15,7 @@ REPO = pathlib.Path(__file__).resolve().parents[3]
 SHOTS = REPO / "out" / "077_story_title_art_r2" / "shots"
 PICK = REPO / "art" / "pickers" / "story_title_art_r2"
 PICK.mkdir(parents=True, exist_ok=True)
-SHOTS_OUT = pathlib.Path(__file__).resolve().parent / "shots"
+SHOTS_OUT = REPO / "out" / "077_story_title_art_r2" / "sheets"
 DRIVE = pathlib.Path(os.environ["HH_SHARED_SHOTS"]) if os.environ.get("HH_SHARED_SHOTS") else None  # 253: opt-in
 GAP = 16
 GROUND = (138, 133, 124)
@@ -42,7 +42,7 @@ for name, tags in sorted(shots.items()):
     sheet.save(PICK / f"{name}.png", optimize=True)
     print(f"compose: {name}.png {sheet.size}")
     # The whole-window pages are the item's screenshots (docs/rulings/ui.md, Screenshots): a
-    # JPEG in the results folder (committed, kept small) and the PNG in the shared folder.
+    # small JPEG in out/ and the PNG in the shared folder.
     if name.startswith("page_"):
         SHOTS_OUT.mkdir(exist_ok=True)
         sheet.save(SHOTS_OUT / f"{name}.jpg", quality=84)

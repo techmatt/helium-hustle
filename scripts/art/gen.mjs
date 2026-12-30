@@ -4,7 +4,7 @@
 // (a valued flag also takes its value as the next argument: --round <name>)
 //
 // --dry prints each draw's attached files and prompt and stops: no Codex call.
-// --recipe: the folder holding prompts.json and refs/ (default: the current directory).
+// --recipe: the folder holding prompts.json (default: the current directory).
 // --round: originals go to the shared, uncommitted <repo>/art/<name>/raw/<id>.png (art/ is Matt's
 //   Drive, linked into every worktree); an earlier draw of the same id is kept as <id>.try<n>.png;
 //   one line per attempt in log.jsonl beside them.
@@ -13,7 +13,7 @@
 // started. Codex runs read-only in <repo>/out/art-codex/<round>/.
 //
 // prompts.json:
-//   refs:  { <key>: [<file in refs/>, <what the picture is>] }   fixed reference images
+//   refs:  { <key>: [<file in art/<round>/refs/>, <what the picture is>] }   fixed reference images
 //   draws: { <id>: { refs: [<ref key or another draw's id>, …], parts: [<top-level key>, …],
 //                    subject: <the picture> } }
 //   shape: one line on the image's shape, sent first (optional)
@@ -62,6 +62,7 @@ if (!round) {
 }
 const RECIPE = path.resolve(flag('recipe') ?? process.cwd());
 const RAW = path.join(REPO, 'art', round, 'raw');
+const REFS = path.join(REPO, 'art', round, 'refs');
 const WORKDIR = path.join(REPO, 'out', 'art-codex', round);
 const pool = Number(flag('pool') ?? 3);
 if (!Number.isInteger(pool) || pool < 1) {
@@ -87,7 +88,7 @@ function check(id) {
   }
   for (const r of d.refs) {
     if (p.refs[r]) {
-      const f = path.join(RECIPE, 'refs', p.refs[r][0]);
+      const f = path.join(REFS, p.refs[r][0]);
       if (!existsSync(f)) throw new Error(`gen: ${id}: missing ref ${f}`);
     } else if (!p.draws[r]) {
       throw new Error(`gen: ${id}: ref ${r} is neither a prompts.json ref nor a draw id`);
@@ -106,7 +107,7 @@ function job(id) {
   d.refs.forEach((r, n) => {
     const ord = ORDINALS[n];
     if (p.refs[r]) {
-      files.push(path.join(RECIPE, 'refs', p.refs[r][0]));
+      files.push(path.join(REFS, p.refs[r][0]));
       notes.push(`The ${ord} attached picture: ${p.refs[r][1]}.`);
     } else {
       if (!existsSync(rawPng(r))) throw new Error(`gen: ${id}: its base draw ${r} is missing (${rawPng(r)})`);

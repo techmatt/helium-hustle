@@ -9,7 +9,7 @@ shown as the game's 16:9 center crop. The shipped image is untouched; nothing is
 From the repo root (Node 24, Python with Pillow, Codex CLI on Matt's ChatGPT login):
 
 1. `python experiments/results/356_first_fall_swarm_art_r1/copy_refs.py`: the shipped slide's
-   original, `art/quinn_scenes_r1/raw/s2_2-1.png` (215's pick), into `slides/refs/s2_2.jpg`.
+   original, `art/quinn_scenes_r1/raw/s2_2-1.png` (215's pick), into `art/first_fall_swarm_r1/refs/s2_2.jpg`.
 2. `node scripts/art/gen.mjs --recipe=experiments/results/356_first_fall_swarm_art_r1/slides --round=first_fall_swarm_r1 --pool=4`:
    originals into `art/first_fall_swarm_r1/raw/s2_2-<key>.png` (1536x1024).
 3. `python scripts/art/picker.py --round first_fall_swarm_r1 --captions experiments/results/356_first_fall_swarm_art_r1/slides/captions.json --width 1200`.

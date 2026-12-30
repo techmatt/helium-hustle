@@ -1,6 +1,6 @@
 // 141's browser check against a `vite preview` build (HH_URL): Burnout's popup is both its
 // story panels (its `body` is gone), the Effect on the last; 1.a Big Launch's payoff shows on
-// its Story card once done (story_acts), after its story. Shots here and in the Drive folder.
+// its Story card once done (story_acts), after its story. Shots in out/141_prose_dedupe_one_text_per_purpose/.
 //   HH_URL=http://localhost:<port>/ node experiments/results/141_prose_dedupe_one_text_per_purpose/check.mjs
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -10,7 +10,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const url = pageUrl('check');
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = 'out/141_prose_dedupe_one_text_per_purpose/browser';
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(OUT, { recursive: true });
 const events = JSON.parse(readFileSync(resolve(here, '../../../content/events.json'), 'utf8'));
 const bites = events.find((e) => e.id === 'boredom_bites');
@@ -34,7 +34,7 @@ const modal = () =>
   })()`);
 const shot = async (name) => {
   await sleep(300);
-  const file = resolve(here, `141_${name}.png`);
+  const file = resolve(here, '../../../out/141_prose_dedupe_one_text_per_purpose', `141_${name}.png`);
   await capture(b, file);
   try {
     if (DRIVE) copyFileSync(file, `${DRIVE}/141_${name}.png`);

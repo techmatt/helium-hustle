@@ -9,7 +9,8 @@ and slide with no art of its own or borrowing another's, by kind, with counts (i
 ## A round
 
 1. **A recipe folder** in the item's `experiments/results/<item>/` (committed, so the next round
-   can start from it): `prompts.json`, `refs/` with its reference pictures, and `captions.json`.
+   can start from it): `prompts.json` and `captions.json`, and a script that puts the round's reference
+   pictures in `art/<name>/refs/` (git holds no images outside what ships; 580).
    The schemas are in the scripts' header comments; `example/prompts.json` is round
    `quinn_scenes_r3`'s (item 218).
 2. **Draw:** `node scripts/art/gen.mjs --recipe=<folder> --round=<name> [<id> …] [--pool=N]`.
@@ -54,7 +55,7 @@ wrinkled" (212), and never with a cane (Matt).
 
 ## The example's refs
 
-Not copied here (6 MB). For `example/prompts.json`, `refs/` holds:
+Not copied here (6 MB). `example/prompts.json` reads these from its round's `art/<name>/refs/`:
 
 - `pick.png`: `art/quinn_scenes_r1/raw/s2_3-1.png` (Matt's round 1 pick),
 - `quinn.png`: `art/quinn_young_r1/raw/lab.png` (her character reference),

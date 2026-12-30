@@ -13,3 +13,18 @@ node_modules/
 /web/src/wasm/
 *.stackdump
 __pycache__/
+# Images: nowhere but the folders un-ignored below (580). `git add -f` elsewhere fails hh-core's
+# `no_image_is_tracked_outside_its_folders`, unless scripts/image_exceptions.json names the file.
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.avif
+*.bmp
+*.tif
+*.tiff
+*.ico
+*.svg
+!/web/src/assets/**
+!/docs/art/**

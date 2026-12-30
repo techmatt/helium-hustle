@@ -20,7 +20,7 @@ The Smelter's −2 Regolith/day upkeep and the Ice Extractor's +1 Ice/day are un
 it. With two Excavators bought, the credits price (79) hovers `35 base` / `× 2.25 (×1.5 per
 copy, 2 bought)` / `= 79 (rounded to whole units)`.
 
-![before](145_excavator_before.png) ![after](145_excavator_after.png)
+(Picture: before.) (Picture: after.)
 
 ## Modifier audit
 

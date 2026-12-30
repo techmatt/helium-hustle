@@ -82,7 +82,7 @@ fn the_pads_table_multiplies_to_a_launchs_pay() {
         let accord = p.bonuses.iter().any(|b| b.label == "Fusion Accord");
         assert_eq!(accord, good == "he3", "a project's bonus on one good");
         let had = g.amount("credits");
-        shipments::launch(&r, &mut g, i);
+        shipments::launch(&r, &mut g, i, true);
         assert!(nearly(g.amount("credits") - had, p.unit * r.p.shipments.pad_cargo_capacity), "{good}");
     }
     // The exact demand waits for Market Awareness.

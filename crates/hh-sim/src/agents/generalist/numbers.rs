@@ -29,9 +29,6 @@ pub(super) const QUAY: i64 = 3;
 /// the `cheap` knob's default). In science since 498: as 300 credits it covered half as much once
 /// Buy Science doubled, and Advanced Blueprints (20) waited for years.
 pub(super) const RESEARCH_FIRST: i64 = 30;
-/// The dearest Abstract Theorems tier `theorems` makes the focus with `by_return=0` (367), by its price now:
-/// Class A and S only once discounts bring them under this (462, 497; 515: no rank does).
-pub(super) const THEOREM_MAX: i64 = 10_000; // the `theorem_max` knob's default since 378
 /// A material it makes is valued at this percent of its buy price (strategy).
 pub(super) const MADE_SHARE: i64 = 25;
 /// What a resource no command buys is valued at, in credits a unit, when pricing a

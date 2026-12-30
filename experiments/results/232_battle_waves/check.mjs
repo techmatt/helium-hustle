@@ -7,7 +7,7 @@
 //   2. A year on, wave 2 (a spread), beaten; a year on, wave 3 down three vectors with the
 //      mothership: destroyed, the timeline summary says so, timeline 2 begins.
 //   3. Timeline 2: 4 warships to the arrival: wiped out in wave 1, Earth falls.
-// Shots (HH_SHOTS, default this folder's shots/), copied to the shared screenshots folder as
+// Shots (HH_SHOTS, default out/232_battle_waves/shots/), copied to the shared screenshots folder as
 // 232_<name>.png. Run from web/: HH_URL=http://localhost:52493/ node ../experiments/results/232_battle_waves/check.mjs
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -17,8 +17,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/232_battle_waves');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
-const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/232_battle_waves/shots');
+const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate } = b;

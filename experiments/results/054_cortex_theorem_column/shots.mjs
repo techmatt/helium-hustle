@@ -6,7 +6,7 @@
 // PNGs of the whole window per theme at 1600 x 1000, and one per theme at 1280 x 720.
 // Drives headless Edge or Chrome over web/scripts/cdp.mjs against a served static build.
 //   HH_URL  the page, required (a `vite preview`, web/README.md)
-//   OUT     where the PNGs go (default: this folder)
+//   OUT     where the PNGs go (default: out/054_cortex_theorem_column)
 //   COPY    a second folder to copy them to, as 054_<name>.png (optional)
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -15,7 +15,7 @@ import { capture, driver, launch, pageUrl, q, sleep } from '../../../web/scripts
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('shots', 'node experiments/results/054_cortex_theorem_column/shots.mjs');
-const OUT = resolve(process.env.OUT ?? here);
+const OUT = resolve(process.env.OUT ?? resolve(here, '../../../out/054_cortex_theorem_column'));
 mkdirSync(OUT, { recursive: true });
 const W = 1600;
 const H = 1000;

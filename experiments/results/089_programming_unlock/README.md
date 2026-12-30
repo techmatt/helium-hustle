@@ -2,7 +2,7 @@
 
 A new game shows Commands only: each Commands card runs by hand (Run), and there is no
 Programs tile, right-column program, Add to Program or loadout buttons
-([commands-only.png](commands-only.png)). **Programming** (research, 200 science, on sale
+(commands-only.png). **Programming** (research, 200 science, on sale
 once 1.4 Full Load completes) sets the career flag `programming` for good. It opens all of
 those and is never sold again.
 

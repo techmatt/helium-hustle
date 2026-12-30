@@ -6,7 +6,7 @@ skips it, `idle_pads` counts it, `set pads <good> up to N` switches it. `set_pad
 `null` to return a pad to No cargo (its cargo returns as on any switch). Old saves keep their
 pads' goods (a bare good reads as the pad's choice). Quest 1.2's text teaches it.
 
-![A scenario's pad at No cargo: the card's status and choice, the red dot on the Launch Pads tile](pad-no-cargo.png)
+(Picture: A scenario's pad at No cargo: the card's status and choice, the red dot on the Launch Pads tile.)
 
 ## Ladder read: main (43b18f7, rules 21) against this branch (rules 22)
 

@@ -128,4 +128,5 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   ([rulings/engine.md](rulings/engine.md#saves), *No compatibility code*): edit the repo's own uses
   once. A player's saved line that names it loads as red text, to retype. A state field removed
   makes every save holding it unreadable (`deny_unknown_fields`), so its key may be read and
-  dropped, one line, while the most recent saves hold it (`state.rs`'s `dropped`).
+  dropped, one line, while the most recent saves hold it (`deserialize_with` a function that reads
+  `serde::de::IgnoredAny`).

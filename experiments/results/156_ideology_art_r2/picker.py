@@ -2,7 +2,7 @@
 per redrawn axis (Nationalist, Rationalist), the shipped emblem first as `current`, then the
 kept draws in captions.json, each labeled with its one-line caption. Humanist keeps its emblem
 (Matt, 2026-11-28) and appears in every sheet for reference, not as a row. Rows start with
-nothing selected. Also writes overview.png in this folder: every option of both axes as a
+nothing selected. Also writes overview.png in out/156_ideology_art_r2/: every option of both axes as a
 160x200 card slot, one axis per line, to judge the pair apart at a glance. Run from the repo
 root last; stops if a sheet is missing or an axis has no candidate.
 """
@@ -64,5 +64,6 @@ for r, line in enumerate(lines):
         ov.paste(Image.open(p).crop((290, 30, 450, 230)), (x, y))
         d.text((x, y - 16), p.stem.split("-", 1)[0 if p.stem.startswith("current") else 1],
                font=f, fill="#a39e96")
-ov.save(HERE / "overview.png", optimize=True)
+(REPO / "out" / "156_ideology_art_r2").mkdir(parents=True, exist_ok=True)
+ov.save(REPO / "out" / "156_ideology_art_r2" / "overview.png", optimize=True)
 print("picker: overview.png")

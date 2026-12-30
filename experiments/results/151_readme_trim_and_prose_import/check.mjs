@@ -1,7 +1,7 @@
 // 151's browser check against a `vite preview` build (HH_URL), at 1440x900 (a laptop): in
 // the `rich` scenario the Buildings rows' headers (Core and Capacity in one row), each card's
 // width, and which cards' bottom rows (costs, hint, Sell 1 / Sell All) or effect lines wrap;
-// then a shot of each main panel. Shots here and in the Drive folder.
+// then a shot of each main panel. Shots in out/151_readme_trim_and_prose_import/.
 //   HH_URL=http://localhost:<port>/ node experiments/results/151_readme_trim_and_prose_import/check.mjs [tag]
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -12,7 +12,7 @@ const url = pageUrl('check');
 const tag = process.argv[2] ?? 'after';
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = 'out/151_readme_trim_and_prose_import/browser';
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(OUT, { recursive: true });
 // HH_W: another window width (the card minimum's columns at a wider screen).
 const b = await launch({ width: Number(process.env.HH_W ?? 1440), height: 900, profileRoot: resolve(`${OUT}/profile`) });
@@ -21,7 +21,7 @@ const d = driver(b, { url, settle: 500 });
 const { click, setValue, load, debugMenu, readStory, speed, panel } = d;
 const shot = async (name, keep = true) => {
   await sleep(300);
-  const file = keep ? resolve(here, `151_${name}.png`) : resolve(OUT, `151_${name}.png`);
+  const file = keep ? resolve(here, '../../../out/151_readme_trim_and_prose_import', `151_${name}.png`) : resolve(OUT, `151_${name}.png`);
   await capture(b, file);
   if (!keep) return;
   try {

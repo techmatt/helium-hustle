@@ -2,7 +2,7 @@
 // opens its completion modal (title marked complete, its conclusion, its Reward line),
 // then 1.2 First Shipment's intro as its own modal, ending on its Goal with no Reward line;
 // 1.6's completion (Story's Replay in the story_acts scenario: the same pages a live
-// completion shows) has no Reward line. Shots here and in the Drive screenshots folder.
+// completion shows) has no Reward line. Shots in out/139_quest_completion_and_intro_modals/.
 //   HH_URL=http://localhost:<port>/ node experiments/results/139_quest_completion_and_intro_modals/shots.mjs
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -12,7 +12,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const url = pageUrl('check');
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = 'out/139_quest_completion_and_intro_modals/helper';
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(OUT, { recursive: true });
 const b = await launch({ width: 1600, height: 900, profileRoot: resolve(`${OUT}/profile`) });
 const { evaluate } = b;
@@ -34,7 +34,7 @@ const modal = () =>
   })()`);
 const shot = async (name) => {
   await sleep(300);
-  const file = resolve(here, `139_${name}.png`);
+  const file = resolve(here, '../../../out/139_quest_completion_and_intro_modals', `139_${name}.png`);
   await capture(b, file);
   try {
     if (DRIVE) copyFileSync(file, `${DRIVE}/139_${name}.png`);

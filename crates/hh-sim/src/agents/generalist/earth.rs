@@ -129,18 +129,9 @@ impl Generalist {
             matches!(aim, Aim::Project(id) if owes_science(id)) || self.granting.is_some_and(owes_science);
         // `funnel_day` (331; 600 by default since 332): from that run day on, from timeline 2,
         // waiting research no longer holds the funnel shut (the hands-free set's `send science
-        // 100%`), unless (`charter_wait`, 335) the run's Proving Grounds Charter still shows
-        // undone: a run that reached the day without it sent its science to Earth and built
-        // no Proving Grounds (332's seed 4908).
-        let charter_due = self.charter_wait
-            && !self.by_return(v)
-            && v.research.iter().any(|r| r.id == roles::earth_tech_charter() && r.visible && !r.done);
-        let late =
-            self.funnel_day > 0 && number >= 2 && v.day >= self.funnel_day && !charter_due && self.choices.is_empty();
-        // (And from timeline 2 the Charter undone shuts the funnel whatever research waits:
-        // with no lab, or with Fund open, nothing else held it shut.)
-        let percent =
-            if (research_waits && !late) || project_science || (charter_due && number >= 2) { 0 } else { 100 };
+        // 100%`).
+        let late = self.funnel_day > 0 && number >= 2 && v.day >= self.funnel_day && self.choices.is_empty();
+        let percent = if (research_waits && !late) || project_science { 0 } else { 100 };
         let funnel = (et.funnel != percent).then_some(Action::SetEarthTechFunnel { percent });
         for a in ticks.into_iter().chain(funnel) {
             let _ = p.apply(&a);

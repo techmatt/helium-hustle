@@ -1,7 +1,7 @@
-"""303: copies the round's reference pictures into quests/refs/.
+"""303: copies the round's reference pictures into art/act2_pictures_r2/refs/.
 
 Run from the repo root: python experiments/results/303_art_armada_redraw/copy_refs.py
-The style picture and the Dreadnought come from 301's committed refs; the Carrier is cut from the
+The style picture and the Dreadnought come from 301's refs (its copy_refs.py); the Carrier is cut from the
 shipped sprite the same way (on black, as the game shows it in space). No fleet sheet: a sheet of
 five classes side by side invites rows of ships, which this round must not draw.
 """
@@ -12,8 +12,8 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-R301 = REPO / "experiments" / "results" / "301_art_act2_pictures" / "quests" / "refs"
-Q = HERE / "quests" / "refs"
+R301 = REPO / "art" / "act2_pictures_r1" / "refs"
+Q = REPO / "art" / "act2_pictures_r2" / "refs"
 Q.mkdir(parents=True, exist_ok=True)
 
 for name in ("quest_style.jpg", "dreadnought.png"):

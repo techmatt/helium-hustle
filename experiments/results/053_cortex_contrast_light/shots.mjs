@@ -8,7 +8,7 @@
 // PNGs of the whole window per theme: the view, and one with a tooltip on a dim fan part.
 // Drives headless Edge or Chrome over web/scripts/cdp.mjs against a served static build.
 //   HH_URL  the page, required (a `vite preview`, web/README.md)
-//   OUT     where the PNGs go (default: this folder)
+//   OUT     where the PNGs go (default: out/053_cortex_contrast_light)
 //   COPY    a second folder to copy them to, as 053_<name>.png (optional)
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -17,7 +17,7 @@ import { capture, driver, launch, pageUrl, q, sleep } from '../../../web/scripts
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('shots', 'node experiments/results/053_cortex_contrast_light/shots.mjs');
-const OUT = resolve(process.env.OUT ?? here);
+const OUT = resolve(process.env.OUT ?? resolve(here, '../../../out/053_cortex_contrast_light'));
 mkdirSync(OUT, { recursive: true });
 const W = 1600;
 const H = 1000;

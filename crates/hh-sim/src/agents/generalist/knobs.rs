@@ -18,7 +18,6 @@ pub const KNOBS: &[&str] = &[
     "tool_at",
     "tool_procs",
     "acts",
-    "charter",
     "et",
     "bar",
     "appease",
@@ -35,7 +34,6 @@ pub const KNOBS: &[&str] = &[
     "idle_ships",
     "funnel_day",
     "pg_run",
-    "charter_wait",
     "shipper",
     "ship_finish",
     "energy_hold",
@@ -43,11 +41,8 @@ pub const KNOBS: &[&str] = &[
     "fuel_line",
     "cap_at",
     "dream_tool",
-    "theorems",
     "dream_any",
     "ship_reach",
-    "theorem_max",
-    "by_return",
     "ship_goods",
     "grid",
     "quay",
@@ -57,8 +52,6 @@ pub const KNOBS: &[&str] = &[
     "goal_goods",
     "owed",
     "yards",
-    "style",
-    "style_at",
     "returns",
     "return_at",
     "cheap",
@@ -112,9 +105,6 @@ pub struct Generalist {
     pub(super) tool_at: i64,
     /// The most processors the tool command takes.
     pub(super) tool_procs: u32,
-    /// Saves science for the Proving Grounds Charter first (`charter=1`, 248; on by default
-    /// since 272, `charter=0` off); since 498 with `by_return=0` alone.
-    pub(super) charter: bool,
     /// Sets the Earth Tech funnel and ticks itself (`et=1`, the default, 272); `et=0` only
     /// takes the picks and leaves the funnel and ticks to the caller (`timelines --earth-tech`).
     pub(super) et: bool,
@@ -178,33 +168,22 @@ pub struct Generalist {
     /// quest's building, a bottleneck, the boredom cap or a rank's or project's processors,
     /// which come first) (`pg_run=N`, 332; 0, none, by default since 484): the hands-free
     /// set's few a run, where the table's own row, behind the project aim, bought about one
-    /// and a half a run. Growth goes first. With `by_return` on, only in a run whose Charter the
+    /// and a half a run. Growth goes first. Only in a run whose Charter the
     /// quest bought: nothing else buys it (498). Strategy, not a rule; its reads:
     /// experiments/results/332_skilled_earth_tech_and_set_rebase, 335_skilled_launches_and_fleet_funding.
     pub(super) pg_run: u32,
-    /// From timeline 2 the funnel stays shut while the run's Proving Grounds Charter shows
-    /// undone, `funnel_day` too (`charter_wait`, 335; on by default, `charter_wait=0` off):
-    /// with the funnel forced open first, the run's science (bought science too) went to
-    /// Earth, the Charter never came and the run built no Proving Grounds (Matt, Dec 11).
-    /// Strategy, not a rule; its read: experiments/results/335_skilled_launches_and_fleet_funding.
-    pub(super) charter_wait: bool,
-    /// In Act 2 the export line (a pad, then its good's maker) comes right after a
-    /// bottleneck's maker in [`Self::pick`], ahead of the boredom cap and a rank's processors
-    /// and labs, and the pads' fuel is bought whenever a pad holds cargo, not only once half
-    /// full (`shipper`, 335; `shipper=0` off): the hands-free set's economy builds its He-3
-    /// pad first and its shipper keeps a launch's propellant on hand. Launches are bounded by
-    /// the cargo made, and under a rank the pad used to come after the processors and labs.
-    /// The early export line waits for makers of the pad's own materials (the Smelter's
-    /// titanium): before them a pad and its Refinery ate the energy the titanium's buys needed
-    /// and runs stalled. Strategy, not a rule; its read: experiments/results/335_skilled_launches_and_fleet_funding.
+    /// In Act 2 the pads' fuel is bought whenever a pad holds cargo, not only once half full
+    /// (`shipper`, 335; `shipper=0` off): the hands-free set's shipper keeps a launch's propellant
+    /// on hand. Strategy, not a rule; its read:
+    /// experiments/results/335_skilled_launches_and_fleet_funding.
     pub(super) shipper: bool,
     /// A ship class already paid into is funded until done before another
     /// ([`started_ship`]; `ship_finish`, 335; `ship_finish=0` off): the pick used to move on
     /// as classes opened and leave the others part paid. Strategy, not a rule; its read:
     /// experiments/results/335_skilled_launches_and_fleet_funding.
     pub(super) ship_finish: bool,
-    /// `ship_day=N` (340; 1200 by default, 0 off): in Act 2, once boredom is at `LATE_AT`% of its
-    /// cap (484; with `grow=0` from run day N) and a Ships-group class is open, the pick skips a bottleneck's maker and stops after the boredom cap's
+    /// `ship_day` (340, on; `ship_day=0` off): in Act 2, once boredom is at `LATE_AT`% of its
+    /// cap (484) and a Ships-group class is open, the pick skips a bottleneck's maker and stops after the boredom cap's
     /// building, `pg_run`'s Proving Grounds excepted (the picks ahead of the cap's, the export
     /// line's among them, stand), so the credits gather: the ship takes its cap from what is on
     /// hand (the excess over the gap), and the idle credits past [`IDLE_RESERVE`] go to Earth
@@ -212,7 +191,7 @@ pub struct Generalist {
     /// building and the ship got the rest; the hands-free set funds its Cutters at the cap once
     /// its economy is built. Strategy, not a rule; its read:
     /// experiments/results/340_skilled_spending_and_launches.
-    pub(super) ship_day: u64,
+    pub(super) ship_day: bool,
     /// This look is late in the run (`ship_day`) with a class open.
     pub(super) late: bool,
     /// `dream_tool` (366; on for the Humanist since 367, the Rationalist since 498): Dream is the tool command for any
@@ -221,10 +200,6 @@ pub struct Generalist {
     /// (its base already Dreams, 277). The Rationalist on Theorize held a third less than on Dream
     /// (498), which still Theorizes for science. Its read: experiments/results/367_dream_and_theorems_boost.
     pub(super) dream: bool,
-    /// `theorems` (366; on since 367): the escalation research (the Abstract Theorems'
-    /// tiers to `THEOREM_MAX`) is, with `by_return=0`, the focus research once the table's rows are
-    /// bought, science bought for it. Its read: experiments/results/367_dream_and_theorems_boost.
-    pub(super) theorems: bool,
     /// `dream_any` (370, on): Dream as another axis's tool while it pays (277); off, a
     /// Nationalist or Rationalist without `dream_tool` never Dreams (370's no-tool base). The
     /// Humanist's own tool is Dream, so it still Dreams on the plain tool seat (245) unless
@@ -269,12 +244,6 @@ pub struct Generalist {
     /// pick moved to late (a Dreadnought, the one least built) sat part paid at the arrival:
     /// 28% of the ship credits in the 378 baseline. Strategy, not a rule.
     pub(super) ship_reach: i64,
-    /// `theorem_max=N` (378; [`THEOREM_MAX`] by default): the dearest Abstract Theorems tier
-    /// `theorems` makes the focus research, in science.
-    pub(super) theorem_max: i64,
-    /// `by_return=1` (498, on): in Act 2 research is chosen by what it returns over the days the run
-    /// has left ([`super::research`]), in place of the table's order.
-    pub(super) by_return: bool,
     /// `return_at=N` (498; 50): the percent of its price an item must return to be bought.
     pub(super) return_at: i64,
     /// `returns=N` (498): a purchase must earn its price this many times over the days the run has left; 0
@@ -310,13 +279,6 @@ pub struct Generalist {
     /// `yards=N` (551; [`projects::PAYS_AT`], 0 never): the percent of its price a project raising shipyard output
     /// must return to be paid for. Strategy.
     pub(super) yards: i64,
-    /// A read's arm (551), not strategy: in run `style_at=TR` alone (timeline T's Rth run; 0 none) the processors go
-    /// mostly on one income: `style=1` the credit commands (two thirds of them on the market tab, the rest at the player's
-    /// own programs), `style=2` Loads (half of them on the market tab's loads and launches). Neither Introspects.
-    pub(super) style: i64,
-    pub(super) style_at: i64,
-    /// The style this look plays, 0 the player's own.
-    pub(super) styled: i64,
     /// Energy a day the yard buys, set at each look.
     pub(super) bought: Fx,
     /// `goal_goods=1` (498): in Act 2 a maker of the objective project's slowest good comes first once its
@@ -329,7 +291,7 @@ pub struct Generalist {
     pub(super) cheap: i64,
     /// `opening=N` (498; 20): science a research may cost to have it bought before a run's first launch.
     pub(super) opening_science: i64,
-    /// The items worth their science at this look, best first (`by_return`).
+    /// The items worth their science at this look, best first (Act 2).
     pub(super) choices: Vec<super::research::Choice>,
     /// `rank_procs=N` (378; [`RANK_PROCESSORS`] by default): the processors a rank objective
     /// buys toward whatever they cost; past them, only within `patience`.
@@ -387,7 +349,7 @@ pub struct Generalist {
     pub(super) command_energy: bool,
     /// What one Arbitrage Engine removes from each good's speculators a day, set at every look.
     pub(super) engine_removal: Fx,
-    /// `grow=N` (484; 60 by default, 0 off): in Act 2 the export line, its inputs, energy and
+    /// `grow=N` (484; 60 by default, at least 1): in Act 2 the export line, its inputs, energy and
     /// pads are bought by payback ([`Generalist::growth`]), ahead of everything but the quest's
     /// building and a bottleneck while a purchase pays back within N days; Fund (but `alert`'s), the
     /// timeline's own projects and every ship but the best class wait for it unless credits pile up. Strategy, not
@@ -451,7 +413,6 @@ impl Generalist {
             cap_at: k.get("cap_at", 20).clamp(0, 100),
             tool_at: k.get("tool_at", 33).clamp(0, 100),
             tool_procs: k.get("tool_procs", 1).clamp(0, 64) as u32,
-            charter: k.get("charter", 1) > 0,
             et: k.get("et", 1) > 0,
             bar: usize::try_from(k.get("bar", 0) - 1)
                 .ok()
@@ -469,16 +430,14 @@ impl Generalist {
             idle_ships: k.get("idle_ships", 1) > 0,
             funnel_day: k.get("funnel_day", 600).max(0) as u64,
             pg_run: k.get("pg_run", 0).clamp(0, 1000) as u32,
-            charter_wait: k.get("charter_wait", 1) > 0,
             shipper: k.get("shipper", 1) > 0,
             ship_finish: k.get("ship_finish", 1) > 0,
-            ship_day: ship_knob("ship_day", 1200, 0).clamp(0, 1_000_000) as u64,
+            ship_day: ship_knob("ship_day", 1, 0) > 0,
             late: false,
             dream: k.get(
                 "dream_tool",
                 i64::from(matches!(axis_knob(k.get("commit", 1)), Some("humanist" | "rationalist"))),
             ) > 0,
-            theorems: k.get("theorems", 1) > 0,
             dream_any: k.get("dream_any", 1) > 0,
             fuel_line: k.get("fuel_line", 1) > 0,
             energy_hold: k.get("energy_hold", 1) > 0,
@@ -499,8 +458,6 @@ impl Generalist {
             judged: Vec::new(),
             rank_goal: None,
             ship_reach: k.get("ship_reach", 50).clamp(0, 10_000),
-            theorem_max: k.get("theorem_max", THEOREM_MAX).clamp(0, 1_000_000_000),
-            by_return: k.get("by_return", 1) > 0,
             returns: k.get("returns", 4).clamp(0, 100),
             ship_goods: k.get("ship_goods", 1) != 0,
             grid: k.get("grid", 1) != 0,
@@ -512,9 +469,6 @@ impl Generalist {
             goods_first: Vec::new(),
             owed: k.get("owed", 1) != 0,
             yards: k.get("yards", projects::PAYS_AT).clamp(0, 10_000),
-            style: k.get("style", 0).clamp(0, 2),
-            style_at: k.get("style_at", 0),
-            styled: 0,
             bought: Fx::ZERO,
             goal_goods: k.get("goal_goods", 1) != 0,
             fleet: Vec::new(),
@@ -542,7 +496,7 @@ impl Generalist {
             promote_costs: k.get("promote_costs", 0) > 0,
             command_energy: k.get("command_energy", 0) > 0,
             engine_removal: Fx::ZERO,
-            grow: k.get("grow", 60).clamp(0, 100_000),
+            grow: k.get("grow", 60).clamp(1, 100_000),
             steer: k.get("steer", 1) > 0,
             resteer: k.get("resteer", 1) > 0,
             pads: k.get("pads", 0).clamp(0, 1000),

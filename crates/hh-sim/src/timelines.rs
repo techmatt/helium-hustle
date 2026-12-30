@@ -1087,9 +1087,9 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
         None => live::spec(&player, &ideology).map_err(Fail::Usage)?,
     };
     if send.is_some() && spec.starts_with("generalist") {
-        // The sending player saves for the Proving Grounds Charter first (248), and leaves
-        // the funnel and ticks to `--earth-tech` (`et=0`, 272: it sets its own otherwise).
-        crate::agents::add_knobs(&mut spec, "charter=1,et=0");
+        // The sending player leaves the funnel and ticks to `--earth-tech` (`et=0`, 272: it sets
+        // its own otherwise).
+        crate::agents::add_knobs(&mut spec, "et=0");
     }
     if let Some(k) = knobs {
         crate::agents::add_knobs(&mut spec, &k);

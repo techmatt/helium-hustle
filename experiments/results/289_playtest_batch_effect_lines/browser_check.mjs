@@ -3,7 +3,7 @@
 // track hidden with cheats off; cheats on revealing Earth Tech and ideology entries.
 import { launch, driver, capture, sleep } from '../../../web/scripts/cdp.mjs';
 
-const OUT = new URL('./', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
+const OUT = new URL('../../../out/289_playtest_batch_effect_lines/', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
 const url = 'http://127.0.0.1:60821/';
 const b = await launch({ width: 1600, height: 1000, profileRoot: `${OUT}profiles` });
 const d = driver(b, { url });

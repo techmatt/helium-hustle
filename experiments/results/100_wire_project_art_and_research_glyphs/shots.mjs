@@ -10,7 +10,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('shots', 'node shots.mjs');
-const outDir = resolve(process.argv[2] ?? here);
+const outDir = resolve(process.argv[2] ?? resolve(here, '../../../out/100_wire_project_art_and_research_glyphs'));
 mkdirSync(outDir, { recursive: true });
 const b = await launch({ width: 1600, height: 1000, profileRoot: resolve(here, '../../../out/100_wire_project_art_and_research_glyphs/profile') });
 const { evaluate } = b;

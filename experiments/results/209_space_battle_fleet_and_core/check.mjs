@@ -6,7 +6,7 @@
 //   4. The view's result equals hh-sim's for the same inputs (HH_PARITY: a JSON file of
 //      `hh-sim battle play --json` results this script compares against, if given).
 //   5. Close: the game resumes at its speed.
-// Shots (HH_SHOTS, default this folder's shots/). Run from web/:
+// Shots (HH_SHOTS, default out/209_space_battle_fleet_and_core/shots/). Run from web/:
 //   HH_URL=http://localhost:54932/ node ../experiments/results/209_space_battle_fleet_and_core/check.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -16,7 +16,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/209_space_battle_fleet_and_core');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/209_space_battle_fleet_and_core/shots');
 const only = process.env.HH_ONLY ?? '';
 mkdirSync(shots, { recursive: true });
 const width = Number(process.env.HH_W ?? 1920);

@@ -7,8 +7,8 @@
 //      end-of-Act-1 slides and the Act 2 card, then the objective modal (2.1's goal). A
 //      reload replays nothing; Scenes lists it (a scenario start is a new career, so not
 //      Act 1's: 2 replays that one) and replays it.
-// Shots (HH_SHOTS, default out/172_act_scenes_prototype/shots/) at each slide worth seeing;
-// five are kept in this folder's shots/, all of them in the Drive screenshots folder.
+// Shots (HH_SHOTS, default out/172_act_scenes_prototype/shots/) at each slide worth seeing,
+// and in the Drive screenshots folder.
 // Run from web/: HH_URL=http://localhost:62808/ node ../experiments/results/172_act_scenes_prototype/check.mjs
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';

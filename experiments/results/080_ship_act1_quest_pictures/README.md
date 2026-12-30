@@ -13,8 +13,8 @@ without a picture, which is every quest past Act 1).
   the same file name), scaled to 768x512 and saved as `web/src/assets/quests/<row>_<key>.webp`
   (43-83 KB, 0.9 MB in all), and `"picture": "<row>_<key>"` on the quest's row in
   `content/events.json`.
-- `node shots.mjs <preview url> sizes|final|banner`: the shots in `shots/` (PNG there,
-  committed as JPEG; the PNGs are in the shared screenshots folder as `080_*.png`), 1280x800
+- `node shots.mjs <preview url> sizes|final|banner`: the shots (the PNGs are in the
+  shared screenshots folder as `080_*.png`), 1280x800
   light and 1920x1080 dark.
 
 ## Decisions

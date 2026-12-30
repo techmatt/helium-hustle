@@ -42,4 +42,4 @@ else
   idle 2
 ```
 
-![the block view after the days at 1x](program-else.png)
+(Picture: the block view after the days at 1x.)

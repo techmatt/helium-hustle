@@ -21,7 +21,7 @@ const LIMIT_MS = 45 * 60_000;
 const b = await launch({ width: 1440, height: 900, emulate: true, profileRoot: resolve(here, '../../../out/216_act2_phase1_calendar_reset/profile') });
 const page = driver(b, { url });
 const { evaluate } = b;
-const shot = (name) => capture(b, resolve(here, `216_${name}.png`));
+const shot = (name) => capture(b, resolve(here, '../../../out/216_act2_phase1_calendar_reset', `216_${name}.png`));
 const log = [];
 const say = (s) => {
   const line = `${new Date().toLocaleTimeString()} ${s}`;

@@ -5,7 +5,7 @@
 //   2. A battle played from Cheats (the Act 2 fleet, seed 1, to the end at 4x): the field
 //      canvas's size and Earth's size on it, sampled from the join to the ending, never
 //      change (the frame holds; the ships move).
-// Shots (HH_SHOTS, default this folder's shots/). Run from web/:
+// Shots (HH_SHOTS, default out/213_cheats_cleanup_battle_frame/shots/). Run from web/:
 //   HH_URL=http://localhost:55912/ node ../experiments/results/213_cheats_cleanup_battle_frame/check.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -15,7 +15,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/213_cheats_cleanup_battle_frame');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/213_cheats_cleanup_battle_frame/shots');
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate } = b;

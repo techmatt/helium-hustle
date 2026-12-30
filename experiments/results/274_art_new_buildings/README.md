@@ -2,7 +2,7 @@
 
 Picker: `art/pickers/new_buildings_art_r1/manifest.json` (the shared, uncommitted `art/` folder),
 50 rows, 151 options, nothing selected. Nothing is wired into the game: a later item ships
-Matt's picks. [overview.jpg](overview.jpg) shows every card option at the card's 96 px.
+Matt's picks. overview.jpg shows every card option at the card's 96 px.
 
 ## What had no art
 
@@ -29,7 +29,7 @@ not asset files, so a new look there is a UI item rather than an art round.
 From the repo root (Node 24, Python with Pillow, Codex CLI on Matt's ChatGPT login):
 
 1. `python experiments/results/274_art_new_buildings/copy_refs.py`: the reference pictures into
-   each recipe's `refs/` (shipped building and project cut-outs, two painted nav tiles, the
+   `art/new_buildings_art_r1/refs/` (shipped building and project cut-outs, two painted nav tiles, the
    AEGIS, scout, drone and Resonator sprites, the Speculators portrait, two story slides and the
    Act 1 and 2 cards).
 2. `node scripts/art/gen.mjs --recipe=experiments/results/274_art_new_buildings/<cards|nav|portrait|scenes> --round=new_buildings_art_r1`:

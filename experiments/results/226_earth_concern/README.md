@@ -40,7 +40,7 @@ size, which shifts every later draw of the stream.
 
 [check.mjs](check.mjs), against `vite preview` (from `web/`:
 `HH_URL=http://localhost:57121/ node ../experiments/results/226_earth_concern/check.mjs`).
-Shots in [shots/](shots/), also in the shared folder as `226_*.png`. All checks pass:
+Shots in shots/, also in the shared folder as `226_*.png`. All checks pass:
 
 - `t1_first_scout`: 2160, the lone first scout; the bar at 1,051 / 10K (five days in), Earth
   industry 1,428 ship points a year (150 at its concern).

@@ -7,7 +7,7 @@
 //   063_block_editor_<theme>.png  the block editor: a note, an unparsed and a locked row
 // Drives headless Edge or Chrome over web/scripts/cdp.mjs against a served static build.
 //   HH_URL  the page, required (a `vite preview`, web/README.md)
-//   OUT     where the PNGs go (default: this folder)
+//   OUT     where the PNGs go (default: out/063_program_text_editor)
 //   COPY    a second folder to copy them to (optional)
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -16,7 +16,7 @@ import { capture, driver, launch, pageUrl, q, sleep } from '../../../web/scripts
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('shots', 'node experiments/results/063_program_text_editor/shots.mjs');
-const OUT = resolve(process.env.OUT ?? here);
+const OUT = resolve(process.env.OUT ?? resolve(here, '../../../out/063_program_text_editor'));
 mkdirSync(OUT, { recursive: true });
 const W = 1600;
 const H = 1000;

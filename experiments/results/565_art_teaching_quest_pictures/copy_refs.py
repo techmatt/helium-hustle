@@ -1,4 +1,4 @@
-"""565: builds the round's reference pictures into quests/refs/ from the shipped art.
+"""565: builds the round's reference pictures into art/act2_pictures_r3/refs/ from the shipped art.
 
 Run from the repo root: python experiments/results/565_art_teaching_quest_pictures/copy_refs.py
 Style: two shipped quest pictures (301's pair) and `cortex` for HELIOS's server rack. Buildings: the
@@ -12,7 +12,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 WEB = REPO / "web" / "src" / "assets"
-Q = HERE / "quests" / "refs"
+Q = REPO / "art" / "act2_pictures_r3" / "refs"
 CELL = 384
 
 STYLES = {"quest_style": "heavy", "quest_style2": "build", "rack": "cortex"}

@@ -3,7 +3,7 @@
 // the DevTools protocol (027's shots.mjs, no packages) against a served static build, and
 // checks what each shot is for (exit 1 if not).
 //   HH_URL  the page (default http://localhost:52085/)
-//   OUT     where the PNGs go (default experiments/results/029_energy_priority_breakdown/shots)
+//   OUT     where the PNGs go (default out/029_energy_priority_breakdown/shots)
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = process.env.HH_URL ?? 'http://localhost:52085/';
-const OUT = resolve(process.env.OUT ?? resolve(here, 'shots'));
+const OUT = resolve(process.env.OUT ?? resolve(here, '../../../out/029_energy_priority_breakdown/shots'));
 mkdirSync(OUT, { recursive: true });
 const exe = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',

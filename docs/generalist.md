@@ -32,10 +32,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   each input it lacks (Dream's He-3); a building that raises boredom's cap once boredom is
   at `cap_at`% of it; the objective's line (a pad and its good's maker for a cargo; for a rank,
   processors and labs while its Fund research is locked; for a project, a second processor);
-  the export line (Act 1: not under a rank or a project aim; Act 2: under every aim, as
-  launches pay far more there; with `shipper`, in Act 2 right after the
-  bottleneck's maker, once the pad's materials are made); in Act 2 the table's `Build` counts
-  up to `pg_run` Proving Grounds in a run that has their Charter (with `by_return`, only once the quest
+  the export line (Act 1's, and not under a rank or a project aim: in Act 2 the pads and their
+  goods' makers come from [growth](generalist-growth.md)); in Act 2 the table's `Build` counts
+  up to `pg_run` Proving Grounds in a run that has their Charter (only once the quest
   asks for one), a project too (0 by default since 484: at 2 Earth Tech
   a day each they cost the fleet more than they gave it); pads and makers that keep goods
   moving (another pad for a good at its cap with no pad loading it, not while a full pad on

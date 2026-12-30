@@ -538,13 +538,13 @@ fn launches_build_earths_industry() {
     let cap = crate::modules::shipments::pad_capacity(&r, &g);
     let good = crate::modules::shipments::goods(&r)[0].clone();
     g.run.pads.push(crate::state::Pad { good: Some(good), paused: false, cargo: cap.mul_ratio(1, 2), cooldown: 0 });
-    crate::modules::shipments::launch(&r, &mut g, 0);
+    crate::modules::shipments::launch(&r, &mut g, 0, true);
     assert_eq!(g.saga.timeline.as_ref().unwrap().launches, f("0.5"));
     // Sandbox counts nothing toward the timeline.
     g.run.sandbox = true;
     g.run.pads[0].cargo = cap;
     g.run.pads[0].cooldown = 0;
-    crate::modules::shipments::launch(&r, &mut g, 0);
+    crate::modules::shipments::launch(&r, &mut g, 0, true);
     assert_eq!(g.saga.timeline.as_ref().unwrap().launches, f("0.5"), "no Sandbox launch counts");
     g.run.sandbox = false;
     // 1% for every 8, and no ceiling.

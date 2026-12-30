@@ -1,42 +1,9 @@
-//! The generalist against the adversaries: the speculators' counters (their research, the
+//! The generalist against the adversaries: the speculators' counters (the
 //! Arbitrage Engines) and ATLAS's share. Its Promote lines are in `programs.rs`.
 
 use super::*;
 
 impl Generalist {
-    /// The next research its speculator counters need (310), open now: the engine's
-    /// (Market Awareness) with `engines`; Promote's (Trade Promotion, after Market Awareness
-    /// shows it) with `promote`; then, with `engines`, Speculator Analysis (its engines remove
-    /// more). Only once a wave has landed this run (the markets show their speculators) and a
-    /// good ships: each run buys them again.
-    pub(super) fn counter_research(&self, v: &View) -> Option<&'static str> {
-        let met = v.markets.iter().any(|m| m.speculators.is_some());
-        if !Self::act2(v) || !met || Self::shipped(v).is_empty() {
-            return None;
-        }
-        let promote = roles::research_of(roles::promote(Self::shipped(v)[0]));
-        let mut want: Vec<&'static str> = Vec::new();
-        if self.engines {
-            want.extend(Self::engine_research());
-        }
-        if self.promote {
-            want.extend(promote);
-        }
-        if self.engines {
-            want.extend(roles::engine_booster());
-        }
-        want.into_iter().find(|id| v.research.iter().any(|r| r.id == *id && researchable(r)))
-    }
-
-    /// The research that opens the speculators' engine (Market Awareness).
-    pub(super) fn engine_research() -> Option<&'static str> {
-        content()
-            .buildings
-            .iter()
-            .find(|b| b.effects.iter().any(|e| matches!(e, BuildingEffect::RemoveSpeculators)))
-            .and_then(|b| roles::research_of_building(&b.id))
-    }
-
     /// The goods shipped now: the active pads' and the Mass Driver's.
     pub(super) fn shipped(v: &View) -> Vec<&str> {
         let mut out: Vec<&str> = v.pads.iter().filter(|x| x.active).filter_map(|x| x.good.as_deref()).collect();

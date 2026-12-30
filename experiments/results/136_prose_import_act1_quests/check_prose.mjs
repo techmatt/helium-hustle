@@ -1,7 +1,7 @@
 // 136's browser check against a `vite preview` build (HH_URL), the item's done-when rows:
 // 1.1's story opens with "You are HELIOS-1"; completing 1.1 shows 1.2's panels, the last
 // ending with 1.1's Reward line; the quest box reads "Friends in High Places" at 1.5 (the
-// debug autopilot's quest steps). Shots here and in the Drive screenshots folder.
+// debug autopilot's quest steps). Shots to its out/ folder and the Drive screenshots folder.
 //   HH_URL=http://localhost:<port>/ node experiments/results/136_prose_import_act1_quests/check_prose.mjs
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -11,7 +11,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const url = pageUrl('check');
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = 'out/136_prose_import_act1_quests/helper';
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(OUT, { recursive: true });
 const b = await launch({ width: 1600, height: 900, profileRoot: resolve(`${OUT}/profile`) });
 const { evaluate } = b;
@@ -24,7 +24,7 @@ const check = (ok, what) => {
 };
 const shot = async (name) => {
   await sleep(300);
-  const file = resolve(here, name);
+  const file = resolve(here, '../../../out/136_prose_import_act1_quests', name);
   await capture(b, file);
   try {
     if (DRIVE) copyFileSync(file, `${DRIVE}/${name}`);

@@ -27,7 +27,7 @@ being watched), `gen.mjs`, `process.py`, `picker.py`, `captions.json`, `cut.json
    `web/src/assets/scenes/<slide>.webp` (a `picks.json` here, once Matt picks, overrides it).
 3. `python …/art/picker.py`: the picker `art/pickers/scene_panels_r2/manifest.json` (mocks
    with the slide's text band or the card title), nothing selected, and
-   [overview.png](art/overview.png).
+   overview.png.
 
 What came back: no candidate shows a void or dark patch. The transit motif shows only where
 the prompt asked for it and stays small: `a1_end2-1` (five faint stars ringed by tiny amber
@@ -42,4 +42,4 @@ base launching a canister toward Earth, and the base and a dish under the Milky 
 `check.mjs` (from `web/`, `HH_URL` a `vite preview`): Set current quest to 2.1, 1.6's replay
 in Story reaches its completion with the one-paragraph payoff, then the Act 2 band plays
 a1_end1-a1_end4 with the new text, each on its own panel, the Act 2 card and 2.1's objective
-modal with the new story. Shots in [shots/](shots/).
+modal with the new story. Shots in shots/.

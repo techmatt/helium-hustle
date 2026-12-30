@@ -392,21 +392,19 @@ fn editing_a_var_line_is_a_program_edit() {
     }
 }
 
-/// An old saved program: its lines red, saying what to add, and its old key dropped.
+/// A saved program with no `var` line: its lines red, saying what to add.
 #[test]
-fn an_old_saved_program_loads_with_its_variable_lines_red() {
+fn a_saved_program_loads_with_its_undeclared_variable_lines_red() {
     let r = rules();
     let g = all_lines_open(&r);
     let mut json = serde_json::to_value(&g).unwrap();
     json["career"]["library"] = serde_json::json!([{
-        "name": "Old",
+        "name": "Saved",
         "entries": [
             {"op": "set", "variable": "STAGE", "value": {"number": "2.000000"}},
             {"op": "command", "command": "idle", "count": 1}
-        ],
-        "variables": {"STAGE": "5.000000"}
+        ]
     }]);
-    json["career"]["variables"] = serde_json::json!({"STAGE": "5.000000"});
     let mut g: GameState = serde_json::from_value(json).unwrap();
     load(&r, &mut g, 0, 0);
     assert_eq!(reds(&r, &g, 0), [(0, "no variable STAGE: add var STAGE = <value> at the top of this program".into())]);
@@ -414,9 +412,6 @@ fn an_old_saved_program_loads_with_its_variable_lines_red() {
     fixed.extend(g.run.programs[0].entries.clone());
     put_ok(&r, &mut g, fixed);
     assert_eq!(reds(&r, &g, 0), []);
-    let back = serde_json::to_value(&g).unwrap();
-    assert!(back["career"].get("variables").is_none() && back["career"]["library"][0].get("variables").is_none());
-    assert_eq!(serde_json::from_value::<GameState>(back).unwrap(), g);
 }
 
 #[test]

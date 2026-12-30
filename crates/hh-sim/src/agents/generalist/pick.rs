@@ -195,7 +195,7 @@ impl Generalist {
         // (498: a project whose credits are all paid waits on goods alone: a maker of the slowest.)
         if let Aim::Project(id) = aim {
             let paid = |x: &hh_core::view::ProjectView| x.id == id && owed(x, "credits") <= Fx::ZERO;
-            if self.goal_goods && self.by_return(v) && !self.late && v.projects.iter().any(paid) {
+            if self.goal_goods && grows && !self.late && v.projects.iter().any(paid) {
                 if let Some(m) = self.slowest_cost_maker(v, id).filter(|m| payable(m)) {
                     return Some((m, "the project's slowest cost"));
                 }
@@ -203,7 +203,7 @@ impl Generalist {
         }
         // `grow` (484): what pays back soonest, while that is soon.
         let growth = if grows && !self.late { self.growth(v) } else { None };
-        // `by_return` (498): research that pays its science back sooner goes first: its credits gather.
+        // (498) Research that pays its science back sooner goes first: its credits gather.
         if self.research_credits(v) > Fx::ZERO {
             let sooner = |c: Choice| growth.as_ref().is_none_or(|x| c.days < x.days);
             // (A purchase the credits past the research's cover goes ahead.)
@@ -228,17 +228,6 @@ impl Generalist {
                     return Some((m, "the quest's research"));
                 }
             }
-        }
-        // `shipper` (335): in Act 2 the export line right after a bottleneck's maker, ahead of
-        // the boredom cap and a rank's or project's processors and labs: the hands-free set's
-        // economy builds its He-3 pad in a run's first days.
-        // (Once the pad's own materials are made: before the Smelter, a pad and its Refinery
-        // ate the energy its titanium's buys needed, and seed 4908's runs stalled.)
-        let pad_made = v
-            .building(roles::pad())
-            .is_some_and(|b| b.cost.keys().filter(|r| *r != "credits" && *r != "energy").all(|r| owns_maker(v, r)));
-        if let Some(x) = export_line(v).filter(|_| self.shipper && Self::act2(v) && pad_made && !grows) {
-            return Some(x);
         }
         // The axis's tool command, once open (not under a project, as [`Self::tool_seats`]):
         // a maker of each input it lacks (245: Dream's He-3), ahead of the cap's building
@@ -287,7 +276,7 @@ impl Generalist {
                 return Some((b.id.to_string(), "boredom's cap"));
             }
         }
-        // `ship_day` (340): past that run day, with a ship class open, nothing after the
+        // `ship_day` (340): late in a run, with a ship class open, nothing after the
         // boredom cap's building but `pg_run`'s Proving Grounds (Earth Tech's, not the run's):
         // the run's last days pay a new copy back too little.
         if self.late {
@@ -310,15 +299,10 @@ impl Generalist {
                 if let Some(x) = self.rank_processors(v, 2) {
                     return Some(x);
                 }
-                if !self.by_return(v) && !command_unlocked(v, roles::fund(self.axis)) {
+                if !grows && !command_unlocked(v, roles::fund(self.axis)) {
                     if let Some(m) = chain_maker(v, "science") {
                         let reach = self.income.rate.mul_int(self.patience as i64) + amount(v, "credits");
-                        let enough = grows && v.building(&m).is_some_and(|b| b.owned >= growth::LABS);
-                        if enough {
-                            // (484: a few labs do; the rest is bought.)
-                        } else if !owns_maker(v, "science")
-                            || v.building(&m).is_some_and(|b| Self::worth(v, b) <= reach)
-                        {
+                        if !owns_maker(v, "science") || v.building(&m).is_some_and(|b| Self::worth(v, b) <= reach) {
                             return Some((m, "the rank's research"));
                         }
                     }
@@ -337,6 +321,7 @@ impl Generalist {
         }
         // The export line, the run's credit engine: a pad, and a maker of what pads carry.
         // (Not under a rank or a project when the table says so: the processors earn.)
+        // Act 1's line: in Act 2 growth buys the pads and what they carry.
         let ships = shipping(aim, Self::act2(v));
         if let Some(x) = export_line(v).filter(|_| ships && !grows) {
             return Some(x);
@@ -463,7 +448,7 @@ impl Generalist {
     /// credits pile up.
     pub(super) fn slowest_cost_maker(&self, v: &View, id: &str) -> Option<String> {
         let x = v.projects.iter().find(|x| x.id == id)?;
-        let paid = self.goal_goods && self.by_return(v) && owed(x, "credits") <= Fx::ZERO;
+        let paid = self.goal_goods && self.grows(v) && owed(x, "credits") <= Fx::ZERO;
         if Self::act2(v) && !self.rich(v) && !paid {
             return None;
         }

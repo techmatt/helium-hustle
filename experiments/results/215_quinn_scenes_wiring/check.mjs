@@ -4,7 +4,7 @@
 //      amendment #6794 for the first fall's wake), slide by slide; the later falls' beat is
 //      one normal modal with its painting.
 //   3. Story's Scenes lists every played beat, survives a reload, and a click replays one.
-// Shots (HH_SHOTS, default this folder's shots/). Run from web/:
+// Shots (HH_SHOTS, default out/215_quinn_scenes_wiring/shots/). Run from web/:
 //   HH_URL=http://localhost:50508/ node ../experiments/results/215_quinn_scenes_wiring/check.mjs
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -14,7 +14,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/215_quinn_scenes_wiring');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/215_quinn_scenes_wiring/shots');
 mkdirSync(shots, { recursive: true });
 
 // The prompt's text, word for word; each slide's painting stem.

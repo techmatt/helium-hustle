@@ -7,8 +7,8 @@
   `events:qdeep_space_telescope.story` carries Matt's new first paragraph and the rest of the
   story as it stood. Every one of the 72 ids existed (none merged by 141); all 72 changed.
 - `check.mjs`: the browser check (story_acts): 1.4 Supply Line's replayed intro opens
-  "Selene's board is pleased with the Helium-3" ([shot](142_supply_line_intro.png)); after
-  buying Daydreaming, Dream reads "Let your mind wander." ([shot](142_dream_command.png), where
+  "Selene's board is pleased with the Helium-3" (shot); after
+  buying Daydreaming, Dream reads "Let your mind wander." (shot, where
   the Events feed also shows Speculators by its title alone).
 
 ## Feed summaries dropped (near-repeat their popup text)

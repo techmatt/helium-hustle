@@ -10,7 +10,7 @@
 //   4. An emblem toggles its category; picking a part clears the green dot and the next node
 //      moves on; a later timeline arrives with Space's 1,200 branch waiting.
 //   5. 1280 x 800, dark.
-// Shots (HH_SHOTS, default this folder's shots/).
+// Shots (HH_SHOTS, default out/220_earth_tech_mock_r2/shots/).
 // Run from web/: HH_URL=http://localhost:52782/ node ../experiments/results/220_earth_tech_mock_r2/check.mjs
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -20,7 +20,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/220_earth_tech_mock_r2');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/220_earth_tech_mock_r2/shots');
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate, send } = b;

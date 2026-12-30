@@ -7,7 +7,7 @@
 //   3. Three years on: the bar full, the output the whole industry.
 //   4. On to the arrival: its battle, the fall, the timeline summary clicked through.
 //   5. Timeline 2 in 2100: the bar there at 10% before any scout; fifteen years on, warships.
-// Shots (HH_SHOTS, default this folder's shots/), copied to the shared screenshots folder as
+// Shots (HH_SHOTS, default out/226_earth_concern/shots/), copied to the shared screenshots folder as
 // 226_<name>.png. Run from web/: HH_URL=http://localhost:57121/ node ../experiments/results/226_earth_concern/check.mjs
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -17,8 +17,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/226_earth_concern');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
-const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/226_earth_concern/shots');
+const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate } = b;

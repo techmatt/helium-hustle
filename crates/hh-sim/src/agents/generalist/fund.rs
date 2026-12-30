@@ -90,14 +90,12 @@ impl Generalist {
         let science_hold = if first_takes_all || self.starved(v, aim).is_some() {
             Fx::ZERO
         } else {
-            // (484: under the growth rule, what its next research costs.)
-            let grown = self.grow_focus(v).and_then(|id| v.research.iter().find(|r| r.id == id)).map(|r| r.cost);
             let least = v.research.iter().filter(|r| researchable(r)).map(|r| r.cost).min();
-            if self.by_return(v) {
+            if self.grows(v) {
                 // (498: what its next research costs.)
                 self.next_research(v).map_or(Fx::ZERO, |x| x.1)
             } else {
-                grown.or(least).unwrap_or(Fx::ZERO)
+                least.unwrap_or(Fx::ZERO)
             }
         };
         // (484) The pads' own fuel is not the ship's: a launch for each active pad stays.

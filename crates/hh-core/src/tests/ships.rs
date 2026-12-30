@@ -205,7 +205,7 @@ fn feed_the_yards_turns_launches_into_shipyard_output_for_good() {
     let launch = |g: &mut GameState, cargo: Fx| {
         g.run.pads[0].cargo = cargo;
         g.run.pads[0].cooldown = 0;
-        crate::modules::shipments::launch(&r, g, 0);
+        crate::modules::shipments::launch(&r, g, 0, true);
     };
     // Twice the target before the quest opens (Artificial Cognition still active): none count.
     complete_chain_before(&mut g, "qartificial_cognition");

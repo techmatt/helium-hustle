@@ -7,7 +7,7 @@
 //      online", then the finished run's summary pins with Continue; Continue closes the view.
 //   4. Retire from elsewhere (the mock state strip in Options): the Timeline opens and plays it.
 //   5. 1280 x 800, dark: the Timeline again, no sideways scroll.
-// Shots (HH_SHOTS, default this folder's shots/).
+// Shots (HH_SHOTS, default out/181_timeline_view_pass_2/shots/).
 // Run from web/: HH_URL=http://localhost:49918/ node ../experiments/results/181_timeline_view_pass_2/check.mjs
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -17,7 +17,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/181_timeline_view_pass_2');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/181_timeline_view_pass_2/shots');
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate, send } = b;

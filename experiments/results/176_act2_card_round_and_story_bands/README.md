@@ -20,7 +20,7 @@ and `act2.webp` stay as the fallback but no longer show. Ruling updated in
 
 `check.mjs` (from `web/`, `HH_URL` a `vite preview`): with Cheats on, the Act 1 band's
 background is `a1_card`, the Act 2 band's `a2_card`, and the Act 2 scene's card slide shows the
-same built file as its band. Shots in [shots/](shots/).
+same built file as its band. Shots in shots/.
 
 ## Picker `act2_card_r1`
 
@@ -41,7 +41,7 @@ shipped r2 pick) first, then candidates 1-4 (briefing room) and 5-10 (the telesc
 `process.py` now skips `a2_card` (`OWNED_LATER`), so a rerun of it never undoes this round's
 pick. Each
 option shows the card slide with its title and, under it, the Story band crop (3:1, centered)
-of the same painting. [overview.png](art/overview.png) is a contact sheet.
+of the same painting. overview.png is a contact sheet.
 
 What came back: no Swarm, ships, void or alarm in any. The briefing rooms are warm,
 lamplit and calm; light curves show small dips. 1 has a painting of Earth on the back wall; 3 has a Capitol-like dome in the window (a

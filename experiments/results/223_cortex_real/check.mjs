@@ -7,7 +7,7 @@
 //      right-click takes one back; a locked node's tooltip says why; a split's part is taken.
 //   4. Grants (cheat) and the Logic path to its end node: an Axiom; a second end, a Theorem.
 //   5. Respec: every point free again. 1280 x 800, light and dark.
-// Shots (HH_SHOTS, default this folder's shots/).
+// Shots (HH_SHOTS, default out/223_cortex_real/shots/).
 // Run from web/: HH_URL=http://localhost:60824/ node ../experiments/results/223_cortex_real/check.mjs
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -17,7 +17,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/223_cortex_real');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/223_cortex_real/shots');
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate, send } = b;

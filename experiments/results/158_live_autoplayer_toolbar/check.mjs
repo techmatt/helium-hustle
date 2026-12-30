@@ -4,7 +4,7 @@
 // by the script as Matt would. (2) Scenario `everything` twice, Nationalist then Humanist:
 // the ideology changes what it funds (this run's ideology scores and project rates). (3)
 // Off saves a named checkpoint; Load reloads the page to that spot (tick, day, actions).
-// Shots to SHOTS (default this results folder) and the Drive folder.
+// Shots to SHOTS (default out/158_live_autoplayer_toolbar/shots) and the Drive folder.
 //   HH_URL=http://localhost:<port>/ node experiments/results/158_live_autoplayer_toolbar/check.mjs
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -12,8 +12,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 
 const url = pageUrl('check');
 const OUT = 'out/158_live_autoplayer_toolbar';
-const SHOTS = resolve(process.env.SHOTS ?? 'experiments/results/158_live_autoplayer_toolbar');
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const SHOTS = resolve(process.env.SHOTS ?? `${OUT}/shots`);
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 const PLAY_S = Number(process.env.PLAY_S ?? 60);
 mkdirSync(SHOTS, { recursive: true });
 const b = await launch({ width: 1440, height: 900, profileRoot: resolve(`${OUT}/profile`) });
@@ -134,7 +134,7 @@ try {
 } catch (e) {
   check(false, `the check ran through: ${e.message}`);
 } finally {
-  writeFileSync(resolve(SHOTS, 'check.txt'), results.join('\n') + '\n');
+  writeFileSync(`${OUT}/check.txt`, results.join('\n') + '\n');
   await b.close();
 }
 process.exit(results.every((r) => r.startsWith('PASS')) ? 0 : 1);

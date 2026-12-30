@@ -5,7 +5,7 @@
 // Disrupt Speculators lowers it by one; with the program cleared and no launches, a jump
 // ahead lets the pressure fall and the count returns to 0 (the card stays, at 0). The right
 // panel: the scene art at its foot, Recent Activity above it cut off with "Show all".
-// Shots to SHOTS (default this results folder) and the Drive folder.
+// Shots to SHOTS (default out/155_adversary_entities_and_panel/shots) and the Drive folder.
 //   HH_URL=http://localhost:<port>/ node experiments/results/155_adversary_entities_and_panel/check.mjs
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -13,8 +13,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 
 const url = pageUrl('check');
 const OUT = 'out/155_adversary_entities_and_panel';
-const SHOTS = resolve(process.env.SHOTS ?? 'experiments/results/155_adversary_entities_and_panel');
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const SHOTS = resolve(process.env.SHOTS ?? `${OUT}/shots`);
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(SHOTS, { recursive: true });
 const b = await launch({ width: 1440, height: 900, profileRoot: resolve(`${OUT}/profile`) });
 const { evaluate } = b;

@@ -18,8 +18,6 @@ const CLEAR_DAYS: i64 = 200;
 const RICH: i64 = 2500;
 const RICH_STEP: i64 = 15;
 const RICH_PAYBACK: i64 = 400;
-/// Labs a growing run builds for its research (strategy).
-pub(super) const LABS: u32 = 3;
 /// Credits a unit of energy is worth while goods wait on it to be sold, and days ahead a pad's
 /// return is planned for (strategy).
 const WAITING_VALUE: i64 = 30;
@@ -36,9 +34,9 @@ pub(super) struct Growth {
 }
 
 impl Generalist {
-    /// Whether the growth rule plays now: Act 2 with `grow` on.
+    /// Whether the growth rule plays now: in Act 2.
     pub(super) fn grows(&self, v: &View) -> bool {
-        self.grow > 0 && Self::act2(v)
+        Self::act2(v)
     }
 
     /// The goods this player sells: with `steer=0` the loading order's first only.
@@ -109,7 +107,7 @@ impl Generalist {
     /// The days a purchase may take to pay back so that it earns its price `returns` times over the
     /// days the run has left (498); 0 with the knob off.
     fn run_payback(&self, v: &View) -> i64 {
-        if self.returns > 0 && self.by_return(v) {
+        if self.returns > 0 && self.grows(v) {
             days_left(v).floor_int() / self.returns
         } else {
             0
@@ -126,7 +124,7 @@ impl Generalist {
     }
 
     /// The first science maker, once the run has launched or can pay for it many times over:
-    /// owning one is what shows most research, the growth table's too.
+    /// owning one is what shows most research.
     pub(super) fn first_lab(&self, v: &View) -> Option<&'static str> {
         let b = v.building(roles::maker("science"))?;
         let ready = self.grows(v) && (!self.opening(v) || self.rich(v));
@@ -137,14 +135,6 @@ impl Generalist {
     /// is not paid for. Every step earns then, whatever it bores.
     pub(super) fn broke(&self, v: &View) -> bool {
         self.opening(v) || self.fuel_due(v) > amount(v, "credits")
-    }
-
-    /// The growth table's next research, once the run has launched ([`cases::grow_research`]).
-    pub(super) fn grow_focus(&self, v: &View) -> Option<&'static str> {
-        if !self.grows(v) || self.opening(v) {
-            return None;
-        }
-        cases::grow_research().find(|id| v.research.iter().any(|r| r.id == *id && researchable(r)))
     }
 
     /// Promotes a day each good shipped gets (the market tab's one seat, shared).

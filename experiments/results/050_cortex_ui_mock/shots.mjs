@@ -3,7 +3,7 @@
 // Logistics, learn their pair Theorem, then respec. Light and dark PNGs of the view.
 // Drives headless Edge or Chrome over web/scripts/cdp.mjs against a served static build.
 //   HH_URL  the page, required (a `vite preview`, web/README.md)
-//   OUT     where the PNGs go (default: this folder)
+//   OUT     where the PNGs go (default: out/050_cortex_ui_mock)
 //   COPY    a second folder to copy them to (optional)
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -12,7 +12,7 @@ import { capture, driver, launch, pageUrl, q } from '../../../web/scripts/cdp.mj
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('shots', 'node experiments/results/050_cortex_ui_mock/shots.mjs');
-const OUT = resolve(process.env.OUT ?? here);
+const OUT = resolve(process.env.OUT ?? resolve(here, '../../../out/050_cortex_ui_mock'));
 mkdirSync(OUT, { recursive: true });
 const b = await launch({ width: 1440, height: 1000, emulate: true, profileRoot: resolve(here, '../../../out/050_cortex_ui_mock/profile') });
 const { evaluate } = b;

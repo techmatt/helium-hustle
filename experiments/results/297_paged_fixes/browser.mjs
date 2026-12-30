@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { capture, driver, launch, sleep } from '../../../web/scripts/cdp.mjs';
 
-const out = resolve(import.meta.dirname, 'shots');
+const out = resolve(import.meta.dirname, '../../../out/297_paged_fixes/shots');
 mkdirSync(out, { recursive: true });
 const u = new URL(process.env.HH_URL);
 u.searchParams.set('seed', '1');

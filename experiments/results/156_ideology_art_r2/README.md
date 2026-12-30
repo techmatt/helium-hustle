@@ -4,7 +4,7 @@ Picker `ideology_art_r2` (`art/pickers/ideology_art_r2/manifest.json`, in the sh
 uncommitted `art/` folder): a Nationalist row (current + 9) and a Rationalist row (current +
 8), each option captioned, nothing selected. Humanist keeps its garden dome (Matt, 2026-11-28)
 and sits in every sheet as a reference, not as a row. Nothing goes into the game here; a later
-item ships the picks into `web/src/assets/ideology/`. [overview.png](overview.png) shows every
+item ships the picks into `web/src/assets/ideology/`. overview.png shows every
 option at the card's 160x200 slot size, one axis per line.
 
 ## Recipe

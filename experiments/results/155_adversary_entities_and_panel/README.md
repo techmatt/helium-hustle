@@ -70,9 +70,9 @@ Six of the nine plans came back identical. Three moved, as summed days on the se
 6. In a 1300 px window the column needs no scroll: the list grows into the height left
    (about 515 px, still cut off) and its filter sits just above the art.
 
-Shots: [155_adversaries_card.png](155_adversaries_card.png),
-[155_left_tracker.png](155_left_tracker.png), [155_right_panel.png](155_right_panel.png),
-[155_right_panel_tall.png](155_right_panel_tall.png)
+Shots: 155_adversaries_card.png,
+155_left_tracker.png, 155_right_panel.png,
+155_right_panel_tall.png
 (also in the Drive screenshots folder).
 
 ## Art

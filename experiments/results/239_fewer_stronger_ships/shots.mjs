@@ -2,7 +2,7 @@
 // timeline with fewer, stronger units (232's check.mjs, trimmed). Cheats on. From 1.6's saved
 // checkpoint, its quest completed: HH_SHIPS warships (the warships cheat, every type; default
 // 40), the calendar to the arrival; each wave shot mid-fight at a few moments, wave 3's the
-// done-when shot. Shots (HH_SHOTS, default this folder's shots/), copied to the shared
+// done-when shot. Shots (HH_SHOTS, default out/239_fewer_stronger_ships/shots/), copied to the shared
 // screenshots folder as 239_<name>.png.
 // Run from web/: HH_URL=http://localhost:49467/ node ../experiments/results/239_fewer_stronger_ships/shots.mjs
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -13,8 +13,8 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('shots');
 const out = resolve(here, '../../../out/239_fewer_stronger_ships');
-const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
-const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const shots = process.env.HH_SHOTS ?? resolve(here, '../../../out/239_fewer_stronger_ships/shots');
+const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 const ships = Number(process.env.HH_SHIPS ?? 40);
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });

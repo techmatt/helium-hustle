@@ -400,7 +400,7 @@ fn may_earn(g: &GameState, a: &Achievement) -> bool {
 }
 
 /// A condition the day's end (or a launch) settles holds now; `running`: a day is being
-/// played (or a launch belongs to one), so it counts.
+/// played, so it counts toward `run_days`.
 fn holds(r: &Rules, g: &GameState, a: &Achievement, running: bool) -> bool {
     // The cheap gates first (305): a standing may read every track.
     if !may_earn(g, a) || !window_open(r, g, &a.condition) {
@@ -476,8 +476,9 @@ fn check_some(r: &Rules, g: &mut GameState, running: bool) {
 }
 
 /// At a launch of `good`: its pay, then every other condition a standing settles (a launch moves the
-/// day's shipped cargo, the run's shipments and credits).
-pub fn on_shipment(r: &Rules, g: &mut GameState, good: &str, revenue: Fx) {
+/// day's shipped cargo, the run's shipments and credits). `running`: a day is being played; at a
+/// launch by hand between days none is (580).
+pub fn on_shipment(r: &Rules, g: &mut GameState, good: &str, revenue: Fx, running: bool) {
     for a in &content().achievements {
         if g.career.achievements.contains(&a.id) || !may_earn(g, a) {
             continue;
@@ -488,7 +489,7 @@ pub fn on_shipment(r: &Rules, g: &mut GameState, good: &str, revenue: Fx) {
             }
         }
     }
-    check_some(r, g, true);
+    check_some(r, g, running);
 }
 
 /// What a fleet of these ship types cost in ship points (the battle config's `cost`).

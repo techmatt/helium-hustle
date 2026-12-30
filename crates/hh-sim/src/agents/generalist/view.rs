@@ -69,8 +69,8 @@ pub(super) fn export_line(v: &View) -> Option<(String, &'static str)> {
     None
 }
 
-/// Whether the run builds an export line under `aim` ([`cases::Rule::NoExportForRankOrProject`],
-/// Act 1 only: in Act 2 launches pay far more, so it ships under every aim).
+/// Whether the run ships under `aim` ([`cases::Rule::NoExportForRankOrProject`], Act 1 only: in
+/// Act 2 launches pay far more, so it ships under every aim).
 pub(super) fn shipping(aim: &Aim, act2: bool) -> bool {
     act2 || !(cases::rule(cases::Rule::NoExportForRankOrProject) && matches!(aim, Aim::Rank | Aim::Project(_)))
 }
@@ -594,15 +594,6 @@ pub(super) fn earner_cmd(v: &View) -> Option<&'static hh_core::content::Command>
 /// a step less its non-energy costs at their prices.
 pub(super) fn earner(v: &View) -> Option<&'static str> {
     earner_at(v, false)
-}
-
-/// The credit command that pays most a step, of those open whose inputs the base makes (551's `style` read:
-/// [`earner`] with no price on boredom).
-pub(super) fn credit_command(v: &View) -> Option<&'static str> {
-    let pays = |c: &hh_core::content::Command| c.produces.get("credits").copied().unwrap_or(Fx::ZERO);
-    let fed = |c: &hh_core::content::Command| c.costs.keys().all(|r| r == "energy" || owns_maker(v, r));
-    let open = content().commands.iter().filter(|c| c.effect.is_none() && c.produces.len() == 1 && pays(c) > Fx::ZERO);
-    open.filter(|c| command_unlocked(v, &c.id) && fed(c)).max_by_key(|c| pays(c)).map(|c| c.id.as_str())
 }
 
 /// [`earner`], with `no_energy` only one that eats no energy (`energy_hold`, 335).

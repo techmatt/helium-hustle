@@ -15,7 +15,7 @@ Rules revision 50 → 51 (Matt's parked edits P1 and P2, 2026-11-28).
   5 runs, the run after ships and buys): no re-tune needed.
 
 Browser check: [check.mjs](check.mjs), against `vite preview`; the screenshot
-[143_last_solar_panel_unsellable.png](143_last_solar_panel_unsellable.png) shows a new game at
+143_last_solar_panel_unsellable.png shows a new game at
 20 energy with both cards' Sell buttons disabled. Its output:
 
 ```

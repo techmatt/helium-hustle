@@ -11,7 +11,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const url = pageUrl('check');
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = 'out/142_prose_import_pass2_act1/browser';
-const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; else shots stay in out/ (docs/rulings/ui.md)
 mkdirSync(OUT, { recursive: true });
 const b = await launch({ width: 1600, height: 900, profileRoot: resolve(`${OUT}/profile`) });
 const { evaluate } = b;
@@ -24,7 +24,7 @@ const check = (ok, what) => {
 };
 const shot = async (name) => {
   await sleep(300);
-  const file = resolve(here, `142_${name}.png`);
+  const file = resolve(here, '../../../out/142_prose_import_pass2_act1', `142_${name}.png`);
   await capture(b, file);
   try {
     if (DRIVE) copyFileSync(file, `${DRIVE}/142_${name}.png`);
