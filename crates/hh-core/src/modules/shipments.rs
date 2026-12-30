@@ -344,36 +344,117 @@ pub fn pads_on(g: &GameState, good: &str) -> u32 {
     (0..g.run.pads.len()).filter(|&i| on(g, i, Some(good))).count() as u32
 }
 
-/// `set pads <good> up to N` (468): while fewer than `n` pads carry `good`, others switch to it
-/// as by hand ([`set_pad_good`]: cargo back to its stockpile, the return timer and the pause
-/// kept), No cargo first, then empty, then returning, then loaded, least cargo first, ties in
-/// pad order. `Err`: still fewer than `n` once every pad that can has switched, and why, as the
-/// player reads it.
-pub fn point_pads(r: &Rules, g: &mut GameState, good: &str, n: u32) -> Result<(), String> {
-    let short = n.saturating_sub(pads_on(g, good)) as usize;
-    if short == 0 {
-        return Ok(());
-    }
-    if !allowed(g, good) {
-        let name = content().resource(good).map_or(good, |x| x.name.as_str());
-        return Err(format!("the active quest doesn't allow {name} on a pad"));
-    }
-    let mut others: Vec<usize> = (0..g.run.pads.len()).filter(|&i| !on(g, i, Some(good))).collect();
+/// Every pad, in the order a `set pads` line switches them (468): No cargo first, then empty, then
+/// returning, then loaded, least cargo first, ties in pad order.
+fn switch_order(g: &GameState) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..g.run.pads.len()).collect();
     // `false` sorts first, and the sort is stable: ties stay in pad order.
-    others.sort_by_key(|&i| {
+    order.sort_by_key(|&i| {
         let p = &g.run.pads[i];
         let set = p.good.is_some();
         (set, set && !idle(g, i), set && !returning(g, i), p.cargo)
     });
-    for &i in others.iter().take(short) {
-        set_pad_good(r, g, i as u32, Some(good))?;
+    order
+}
+
+/// (569) How `set pads all N` splits the pads: in rounds, one pad to each good a pad may take now
+/// ([`allowed`]), in the loading priority's order, until every good has `n` or the pads run out.
+/// Goods with none are left out.
+pub fn pad_split(g: &GameState, n: u32) -> Vec<(String, u32)> {
+    let mut goods: Vec<(String, u32)> =
+        g.run.loading_priority.iter().filter(|x| allowed(g, x)).map(|x| (x.clone(), 0)).collect();
+    let mut left = g.run.pads.len();
+    'rounds: for _ in 0..n {
+        for (_, count) in &mut goods {
+            if left == 0 {
+                break 'rounds;
+            }
+            left -= 1;
+            *count += 1;
+        }
+        if goods.is_empty() {
+            break;
+        }
     }
-    match g.run.pads.len() {
-        have if have >= n as usize => Ok(()),
-        0 => Err(format!("you have no pads, and this line needs {n}")),
-        1 => Err(format!("you have 1 pad, and this line needs {n}")),
-        have => Err(format!("you have {have} pads, and this line needs {n}")),
+    goods.retain(|(_, count)| *count > 0);
+    goods
+}
+
+/// (569) What `set pads <good> N`, or with no good `set pads all N` ([`pad_split`]), would switch
+/// now: each pad and its new good (`None`: No cargo). Too few on a good: others go to it, in
+/// [`switch_order`]; too many: the extras to No cargo, in the same order. A good the active quest
+/// doesn't allow gets no more. Empty: the line has nothing to do, its goal met.
+pub fn pad_switches(g: &GameState, good: Option<&str>, n: u32) -> Vec<(usize, Option<String>)> {
+    let order = switch_order(g);
+    if let Some(good) = good {
+        let have = pads_on(g, good);
+        let others = order.iter().filter(|&&i| on(g, i, Some(good)) == (have > n));
+        return if have > n {
+            others.take((have - n) as usize).map(|&i| (i, None)).collect()
+        } else if allowed(g, good) {
+            others.take((n - have) as usize).map(|&i| (i, Some(good.to_string()))).collect()
+        } else {
+            Vec::new()
+        };
     }
+    let split = pad_split(g, n);
+    // Pads past their good's share, which must switch anyway, go to the goods short of theirs
+    // first, then the No-cargo ones: the fewest pads switch.
+    let mut seen: BTreeMap<&str, u32> = BTreeMap::new();
+    let mut extra = Vec::new();
+    let mut bare = Vec::new();
+    for i in order {
+        let Some(good) = pad_good(g, i) else {
+            bare.push(i);
+            continue;
+        };
+        let share = split.iter().find(|(x, _)| x == good).map_or(0, |(_, k)| *k);
+        let past = seen.entry(good).or_insert(0);
+        if *past < pads_on(g, good).saturating_sub(share) {
+            *past += 1;
+            extra.push(i);
+        }
+    }
+    let must = extra.len();
+    let mut short = split
+        .iter()
+        .flat_map(|(good, share)| std::iter::repeat_n(good.clone(), share.saturating_sub(pads_on(g, good)) as usize));
+    extra
+        .into_iter()
+        .chain(bare)
+        .enumerate()
+        .map(|(k, i)| (k, i, short.next()))
+        .filter(|(k, _, good)| *k < must || good.is_some())
+        .map(|(_, i, good)| (i, good))
+        .collect()
+}
+
+/// `set pads <good> N` or, with no good, `set pads all N` (569): makes [`pad_switches`]' switches,
+/// each as by hand ([`set_pad_good`]: cargo back to its stockpile, the return timer and the pause
+/// kept). `false`: no pad had to change.
+pub fn point_pads(r: &Rules, g: &mut GameState, good: Option<&str>, n: u32) -> bool {
+    let switches = pad_switches(g, good, n);
+    for (i, to) in &switches {
+        set_pad_good(r, g, *i as u32, to.as_deref()).expect("a traded good the quest allows, or No cargo");
+    }
+    !switches.is_empty()
+}
+
+/// (569) Why fewer than `n` pads carry `good` once its `set pads` line has done what it can, as the
+/// player reads it; `None` with `n` on it.
+pub fn pads_short(g: &GameState, good: &str, n: u32) -> Option<String> {
+    if pads_on(g, good) >= n {
+        return None;
+    }
+    if !allowed(g, good) {
+        let name = content().resource(good).map_or(good, |x| x.name.as_str());
+        return Some(format!("the active quest doesn't allow {name} on a pad"));
+    }
+    Some(match g.run.pads.len() {
+        0 => format!("you have no pads, and this line asks for {n}"),
+        1 => format!("you have 1 pad, and this line asks for {n}"),
+        have => format!("you have {have} pads, and this line asks for {n}"),
+    })
 }
 
 /// The credits a pad's cargo fetches now.

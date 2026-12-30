@@ -104,7 +104,7 @@ likewise). Until the Launch Pads command opens (Full Load done), every player ha
 holding a `launch_cargo` quest's amount (`agents::hand_launch`; so Full Load, a full pad of He-3,
 always needs a Refinery and a hand look), and a pad it empties takes
 its cargo pick in the same look (else the standing cycle reloads the old good). The hands-off loadout
-sets `set pads he3 up to 1`.
+sets `set pads he3 1`.
 
 ## The generalist (`generalist.rs`)
 

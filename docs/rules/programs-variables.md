@@ -86,7 +86,7 @@ line's JSON holds a variable where the id would go (`"target": "GOOD"`).
   (`run day % CYCLE = 0`, the clause's `modulo_var`), whole, rounded down, a value below 1
   reading nothing (the clause is false), as `% 0` does;
 - for a line's own number (`Entry.var`): a command's repeat count (its days), `build`'s and `buy land`'s `up to`, a
-  verb's amount (`assign processors`, `run`, `set pads ... up to`, `fund`, `send science`,
+  verb's amount (`assign processors`, `run`, `set pads`, `fund`, `send science`,
   `pay atlas`), but not `all`, or the step of `X = X + STEP`;
 - for each tab's number on an `assign processors` line of several tabs (509; the share's `var`);
 - for a `fund` line's `up to` (466; the line's `up_to`), beside its amount: `fund cutter RATE up to
@@ -100,7 +100,7 @@ science`'s amount is also rounded down to the funnel's step, at most 100; `pay a
 most 100.
 
 **Where a name goes** (487, Matt), a variable of its type may: in a line's target (`fund AXIS up
-to rank 5`, `promote GOOD`, `buy GOOD`, `launch pads GOOD`, `load pads GOOD`, `set pads GOOD up to 4`,
+to rank 5`, `promote GOOD`, `buy GOOD`, `launch pads GOOD`, `load pads GOOD`, `set pads GOOD 4`,
 `set mass driver GOOD`, `prioritize GOOD, titanium`, `fund SHIP 10 up to 2`, `fund SHIP GOOD 5`) and in a reading (`GOOD
 demand`, `AXIS rank`, `GOOD per day`, `GOOD speculators`, `wave target GOOD`, `SHIP complete`, `SHIP completed`; `GOOD`
 alone is its stock, `GOOD%` its fill). **One rule:** the line does exactly what the same line

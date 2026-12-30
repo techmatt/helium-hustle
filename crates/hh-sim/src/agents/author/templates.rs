@@ -284,7 +284,8 @@ pub(super) fn when(first: Clause, and: Option<Clause>) -> Entry {
 
 /// The main program with conditions, written from the view: its numbers are
 /// percents of the caps now and its pad lines read the pads now, so the text
-/// changes (and is rewritten) when a cap or the pad count does. Every `if`
+/// changes (and is rewritten) when a cap or the pad count does, or a good goes between
+/// one pad and several. Every `if`
 /// costs its tab a day (rev 19), so it guards only what a bare line would waste:
 /// with no pad it is the filler alone. Once a pad stands, fuel while
 /// propellant is under a launch's worth and a pad holds cargo or is returning
@@ -292,9 +293,12 @@ pub(super) fn when(first: Clause, and: Option<Clause>) -> Entry {
 /// during its return, ready for its next launch); `launch pads` bare (done when none is full: the day a guard
 /// would take); `ship_loads` loads once He-3 holds that many
 /// (at most its cap now): one `if` a batch, not one a load. With two pads or
-/// more, `set pads he3 up to 1` bare (done while one carries it) and an idle
+/// more, `set pads he3 1` bare (done while one carries it) and an idle
 /// pad pointed at a good (dearest first, He-3 aside) at its cap while two are
-/// idle (it may take the He-3 pad, which the He-3 line then takes back). Then
+/// idle (it may take the He-3 pad, which the He-3 line then takes back). (569) A `set pads` line's
+/// count is exact, so a good on more than one pad now, as the hand sets spare pads, has no line: it
+/// would clear the others. While He-3 has none, the other goods' lines may take its last pad: the
+/// next look, finding it on one pad or none, writes its line again. Then
 /// the filler × `fill` (days). (430) Each line runs once per processor (`procs`) a day and
 /// every `if` costs the tab a day: the batch is that many loads in `load pads` lines of
 /// `procs` loads each, rounded up.
@@ -326,9 +330,13 @@ pub(super) fn ship_cycle(
         lines.extend((0..super::days(loads, procs)).map(|_| pad_line(false).indent()));
     }
     if pads > 1 {
-        // He-3 keeps a pad: one switches back, an idle one first (done when one carries it).
-        lines.push(act(Verb::SetPads, Some("he3"), Some(Amount::N(1))));
-        for good in dearest.iter().map(String::as_str).filter(|&g| g != "he3") {
+        // 569: a line would take the pads past its one off the good.
+        let several = |good: &str| v.pads.iter().filter(|p| p.good.as_deref() == Some(good)).count() > 1;
+        // He-3 on one pad or none: one switches back, an idle one first (done when one carries it).
+        if !several("he3") {
+            lines.push(act(Verb::SetPads, Some("he3"), Some(Amount::N(1))));
+        }
+        for good in dearest.iter().map(String::as_str).filter(|&g| g != "he3" && !several(g)) {
             lines.push(when(pct(good, Cmp::Gt, 99), Some(idle(Cmp::Gt, 1))));
             lines.push(act(Verb::SetPads, Some(good), Some(Amount::N(1))).indent());
         }

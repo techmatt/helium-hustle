@@ -286,10 +286,11 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         pads.push(shape(&format!("{} [good]{end}", norm(&c.name)), help, things));
     }
     if !pads.is_empty() {
-        let things =
-            goods.iter().map(|(id, name)| (name.clone(), act(Verb::SetPads, Some(id), None, n), None, true)).collect();
-        // Shorthand (Matt, #13476): the label needn't match the line; it inserts `up to 2`.
-        pads.push(shape("set pads <good> [up to N]", Some("set_pads"), things));
+        // 569: every good (`all`) or one, exactly N; the entry inserts the first good's line.
+        let things = std::iter::once(("all".to_string(), act(Verb::SetPads, None, None, n), None, false))
+            .chain(goods.iter().map(|(id, name)| (name.clone(), act(Verb::SetPads, Some(id), None, n), None, true)))
+            .collect();
+        pads.push(shape("set pads <good | all> N", Some("set_pads"), things));
         // 560: the loading priority, one good or (a longer form) several.
         let line = |ids: &[&String]| {
             let target = crate::state::join_target(ids);

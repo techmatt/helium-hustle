@@ -49,8 +49,8 @@ tab a day (rev 19; 430) and a bare line that can't act costs the same day, so th
 a bare line would waste: `ship` (1, its numbers percents of the caps when written; with
 no pad, the filler alone; once one stands, fuel while Propellant is under a launch's worth
 and a pad holds cargo or is returning, `launch pads` bare, `ship_loads` loads in `load pads` lines of one
-load a processor once Helium-3 holds that many loads; with two pads or more, `set pads he3 up to 1` bare and the same
-`up to 1` for a good `> 99%` while two are idle; then the filler × `fill`; a hand plan
+load a processor once Helium-3 holds that many loads; with two pads or more, `set pads he3 1` bare and the same
+for a good `> 99%` while two are idle, none for a good on several pads now, which its exact count would clear (569); then the filler × `fill`; a hand plan
 replaces it while the target waits on a bought input), `dream watch` (2: dream past
 `dream_at`, else the filler × `dream_fill`), `fund`, `market`, and `build order` (5: the last run's
 purchases as bare `build X up to N`, one line a building in the order first bought (no count

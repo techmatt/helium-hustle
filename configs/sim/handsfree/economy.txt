@@ -40,7 +40,7 @@ while OPENED = 0
   if launch_pad owned = 0 and titanium < 20
     3x buy titanium
   build launch_pad up to 1
-  set pads he3 up to 1
+  set pads he3 1
   build solar_panel up to 4
   if returning pads > 0 or credits > OPEN_CREDITS
     OPENED = 1
@@ -74,9 +74,9 @@ if energy per day > 2 or energy > 60%
   build research_lab up to 2
   build launch_pad up to 3
   if launch_pad owned > 1
-    set pads circuits up to 1
+    set pads circuits 1
   if launch_pad owned > 2
-    set pads he3 up to 2
+    set pads he3 2
   build fabricator up to 2
   build smelter up to 3
   build refinery up to 8

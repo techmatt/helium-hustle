@@ -355,8 +355,8 @@ export interface VerbView {
   targets: { value: string; label: string; unavailable?: boolean; up_to?: boolean; costs?: string[]; below?: boolean }[] | null;
   /** It takes a program tab. */
   tab: boolean;
-  /** `percent`: send science's funnel step (293); `speed`: one of `speeds` (359). */
-  amount: 'none' | 'n_or_all' | 'up_to' | 'percent' | 'speed';
+  /** `count`: `set pads`' exact N, 0 or more (569); `percent`: send science's funnel step (293); `speed`: one of `speeds` (359). */
+  amount: 'none' | 'n_or_all' | 'count' | 'percent' | 'speed';
   /** `set speed`'s choices (359): the speeds the player has, `value` the amount (0: pause). */
   speeds?: { value: string; label: string }[];
   /** (420) The target names one or more of `targets` (`focus`): their values, `,` between. */
@@ -487,8 +487,8 @@ export interface ResultView {
   short: ShortView | null;
   /** A locked line passed over: why. */
   locked: string | null;
-  /** (468) Why it failed, where the engine has a reason besides `short` ("you have 2 pads, and
-   * this line needs 3"); (442) a `load` held back: "Program B has unsaved edits". */
+  /** (468) Why it failed, where the engine has a reason besides `short` ("no Mass Driver built");
+   * (569) why a `set pads` line that did what it could left its good short of N; (442) a `load` held back: "Program B has unsaved edits". */
   why?: string;
   /** A line with several runs this pass (430: a repeated command line's days, or one day's
    * runs on several processors): the runs that did something, those had so far, those due. */

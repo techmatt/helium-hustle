@@ -20,7 +20,7 @@ group never split between them.
 - **One entry per instruction shape**, so the list's length doesn't grow with buildings,
   research or projects, an optional part in brackets on its one entry (359):
   `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good] [above N | N%]` (561), `launch pads [good]` (393: each inserts the plain line, every pad),
-  `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `prioritize <good>` (560; form: `prioritize <good>, <good>`), `run <building> <N | all>`, `set mass driver <good | no cargo>`,
+  `set pads <good | all> N` (569: inserts 2), `prioritize <good>` (560; form: `prioritize <good>, <good>`), `run <building> <N | all>`, `set mass driver <good | no cargo>`,
   `focus <track>` (form: `focus <track>, <track>`), `pick <part>`, `send science N%`, `pay atlas [N%]`,
   `research <research>` (forms: `research cheapest`; `research cheapest below N`, 523: inserts 500),
   `fund <project>` (inserts the plain line; forms: `fund <project> <N | max> [up to N]`, which inserts `max`, 466: `up to N` on a project that can be built again, and `fund <project> <resource> <N | max> [up to N]`, 470: a choice per project and cost), `load "<program>" into <tab>` (inserts Program A; `this` is typed or picked;

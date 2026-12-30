@@ -19,7 +19,7 @@ message ("needed 154 Credits, had 100", the engine's lock reason) is in the row'
 
 **The last result this pass** (468; `lineResult.tsx` `passSentence`, `passText.ts`) is one sentence
 wherever a line's result shows, at every speed: the row's hover, its ⠿ handle's, the gutter dot's
-and Text's notes' ("Failed this pass: you have 2 pads, and this line needs 3.", "Not run yet this
+and Text's notes' ("Failed this pass: no Mass Driver built.", "Not run yet this
 pass."; 543: "Failed on an earlier pass: …"). **A line's visible note** (543; `keptNote`) stays
 until the line runs again, softer (`.old-note`) from the next day on. The gutter's dots and the row tints still show the last day, or the redraw's days above 10x.
 
@@ -50,7 +50,7 @@ ticked one stays, since the line names at least one. A Prioritize row's (560; th
 ticked goods come first, in the line's order: a click adds a good last, or takes a ticked one out.
 
 In Blocks (388) an `up to` line whose target is held now (`build ... up to N`, `buy land up
-to N`, `set pads ... up to N`, a Fund row's "up to rank" box, 431, a `fund` row's project complete, or `up to N` times, 466; the view's `targets_met`, the test `until done` uses) has its
+to N`, a `set pads` line that would switch no pad (569), a Fund row's "up to rank" box, 431, a `fund` row's project complete, or `up to N` times, 466; the view's `targets_met`, the test `until done` uses) has its
 editor box tinted light green, in an `until done` block or not; other lines never are (their
 done is per pass). Buy Land's row has Build's "up to" field (empty: buy every pass) and a
 "have N" slot, the land owned in all. An `if` or `while` clause's state now is a small filled

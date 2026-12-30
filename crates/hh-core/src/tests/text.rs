@@ -84,6 +84,8 @@ fn every_verb_round_trips() {
         Op::command("launch_pads", Some("he3"), 1),
         Op::command("load_pads", None, 3),
         act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(2))),
+        act(Verb::SetPads, Some("he3"), None, Some(Amount::N(0))),
+        act(Verb::SetPads, None, None, Some(Amount::N(5))),
         act(Verb::Run, Some("smelter"), None, Some(Amount::All)),
         act(Verb::Run, Some("data_center"), None, Some(Amount::N(0))),
         act(Verb::SetMassDriver, Some("he3"), None, None),
@@ -159,7 +161,7 @@ fn shorter_forms_read_as_the_canonical_form() {
         ("3 x buy ice", "3x buy ice"),
         ("3X Buy Ice", "3x buy ice"),
         ("3× buy ice", "3x buy ice"),
-        ("set pads he3 2", "set pads helium-3 up to 2"),
+        ("set pads he3 2", "set pads helium-3 2"),
         ("load \"builder\" into tab 2", "load \"builder\" into B"),
         ("load \"builder\" into p2", "load \"builder\" into 2"),
         ("assign processors tab b all", "assign processors B all"),
@@ -564,7 +566,7 @@ fn the_instruction_panel_lists_only_the_short_forms() {
     let labels = |name: &str| group(name).items.iter().map(|i| i.label.as_str()).collect::<Vec<_>>();
     assert_eq!(
         labels("Pads"),
-        ["load pads [good] [above N | N%]", "launch pads [good]", "set pads <good> [up to N]", "prioritize <good>"]
+        ["load pads [good] [above N | N%]", "launch pads [good]", "set pads <good | all> N", "prioritize <good>"]
     );
     let load = &group("Pads").items[0];
     assert_eq!((load.text.as_str(), load.card.as_deref()), ("load pads", Some("help:load_pads")));
@@ -591,7 +593,7 @@ fn the_instruction_panel_lists_only_the_short_forms() {
     // No old form anywhere in the list, and every line reads.
     for item in groups.iter().flat_map(|x| x.all()) {
         for text in [&item.label, &item.text].into_iter().chain(item.choices.iter().map(|c| &c.text)) {
-            for old in ["launch full", "load launch", "game speed", "spare", "pads all"] {
+            for old in ["launch full", "load launch", "game speed", "spare", "load pads all", "launch pads all"] {
                 assert!(!text.contains(old), "{text}");
             }
         }

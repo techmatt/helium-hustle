@@ -21,10 +21,10 @@ until done:
   build excavator up to 5
   build fabricator up to 1
   build launch_pad up to 2
-  set pads circuits up to 1
+  set pads circuits 1
 until done:
   20x load pads
-  set pads titanium up to 1
+  set pads titanium 1
 while returning pads = 0
   if credits < 300
     20x sell cloud compute
@@ -34,7 +34,7 @@ while returning pads = 0
   launch pads
 until done:
   10x load pads
-  set pads propellant up to 1
+  set pads propellant 1
 while run day > 0
   if credits < 300
     20x sell cloud compute

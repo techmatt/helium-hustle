@@ -42,7 +42,7 @@ function reasonText(v: View, e: Entry, r: ResultView): string {
     if (r.locked) return panelText('line.locked', { why: r.locked });
     if (s?.cap != null) return panelText('line.failed_storage', { resource: name(v, s.resource), cap: num(s.cap) });
     if (s) return shortText(v, s, true);
-    // 468: the reason it failed with ("you have 2 pads, and this line needs 3").
+    // 468: the reason it failed with ("no Mass Driver built").
     if (r.why) return r.why.replace(/\.$/, '');
     return runs ?? panelText('line.failed');
   }

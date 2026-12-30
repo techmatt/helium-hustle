@@ -166,8 +166,8 @@ tally.n += 8;
 {
   const { NOT_YET, passedText, thisPass } = await import('../../src/ui/passText.ts');
   assert.equal(
-    thisPass({ said: 'failed', reason: 'you have 2 pads, and this line needs 3' }),
-    'Failed this pass: you have 2 pads, and this line needs 3',
+    thisPass({ said: 'failed', reason: 'no Mass Driver built' }),
+    'Failed this pass: no Mass Driver built',
   );
   assert.equal(thisPass({ said: 'success', reason: '' }), 'Done this pass');
   assert.equal(thisPass({ said: 'waiting', reason: "its project isn't open yet" }), "Waiting this pass: its project isn't open yet");

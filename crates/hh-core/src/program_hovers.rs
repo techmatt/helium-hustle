@@ -96,6 +96,7 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("now.no_market", &["reading"]),
     ("now.no_remainder", &["by", "reading", "value"]),
     ("now.have", &["have", "target"]),
+    ("now.pad_split", &["split"]),
     ("now.have_rank", &["have", "target"]),
     ("now.have_built", &["have", "target"]),
     ("now.reserve", &["amount", "good"]),
@@ -303,9 +304,8 @@ impl Line<'_> {
                 let target = target.as_deref();
                 match verb {
                     Verb::SetPads => {
-                        let words = if w.len() > 5 && w[w.len() - 3].low == "up" { 3 } else { 1 };
-                        let end = w.len() - words;
-                        self.up_to(&now, &w[end..], "now.have");
+                        let end = w.len() - 1;
+                        self.pad_count(&now, &w[end..]);
                         self.good(target, &w[2..end]);
                     }
                     // 560: each good's name opens its own card.
@@ -520,6 +520,42 @@ impl Line<'_> {
         let Some(p) = programs::progress(self.r, self.g, now).filter(|_| !words.is_empty()) else { return };
         let said = say(row, [("have", Fill::Amount(p.have)), ("target", Fill::Amount(p.target))]);
         self.push(span(words), "up_to", None, false, vec![said]);
+    }
+
+    /// (569) A `set pads` line's N: the pads on its good against it or, for `all`, the split it comes
+    /// to with the pads there are. A variable there says it after its own value.
+    fn pad_count(&mut self, now: &Op, words: &[Word]) {
+        let Op::Act { target, amount: Some(Amount::N(n)), .. } = now else { return };
+        let said = match programs::progress(self.r, self.g, now) {
+            Some(p) if target.is_some() => {
+                say("now.have", [("have", Fill::Amount(p.have)), ("target", Fill::Amount(p.target))])
+            }
+            _ => match self.pad_split(*n) {
+                Some(split) => say("now.pad_split", [("split", text(split))]),
+                None => return,
+            },
+        };
+        let at = span(words);
+        match self.out.iter_mut().find(|h| (h.from, h.to) == at && h.role == "variable") {
+            Some(h) if self.locked.is_none() => h.said.push(said),
+            _ => self.push(at, "up_to", None, false, vec![said]),
+        }
+    }
+
+    /// The split `set pads all n` comes to, in words (`2 Helium-3, 1 No cargo`); `None` with no pads.
+    fn pad_split(&self, n: u32) -> Option<String> {
+        let pads = self.g.run.pads.len() as u32;
+        if pads == 0 {
+            return None;
+        }
+        let split = shipments::pad_split(self.g, n);
+        let bare = pads - split.iter().map(|(_, k)| k).sum::<u32>();
+        let name = |id: &str| content().resource(id).map_or_else(|| id.to_string(), |x| x.name.clone());
+        let mut parts: Vec<String> = split.iter().map(|(id, k)| format!("{k} {}", name(id))).collect();
+        if bare > 0 {
+            parts.push(format!("{bare} No cargo"));
+        }
+        Some(parts.join(", "))
     }
 
     /// (561) A `load pads` line's `above <N | N%>`: what it keeps of the good it names, or of each

@@ -521,13 +521,16 @@ fn build(r: &Rules, g: &mut GameState, building: &str, short: &str, why: &mut Op
 }
 
 /// (388) An `up to` line's target held now: `Some(true)` with `build <b> up to N` at N
-/// owned, `buy land up to N` at N land owned in all, or `set pads <good> up to N` with N
-/// pads on the good (the step's own tests, so `until done` and the Blocks tint agree);
+/// owned, `buy land up to N` at N land owned in all, or (569) a `set pads` line that would switch
+/// no pad, short of its N or not (the step's own tests, so `until done` and the Blocks tint agree);
 /// (405) `fund <project>` (not `fund P 0`) with the project completed (466: a repeatable one
 /// at least once this timeline, or with `up to N` N times; 470: a one-resource line with no `up to` also
 /// once that cost is paid in full, or an `up to N` has ended its funding); (431) `fund <axis> up to rank K` with the axis at rank K or
 /// above; `None` for a line with no target.
 fn held(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
+    if let Op::Act { verb: Verb::SetPads, target, amount: Some(Amount::N(n)), .. } = op {
+        return Some(crate::modules::shipments::pad_switches(g, target.as_deref(), *n).is_empty());
+    }
     let Progress { have, target } = progress(r, g, op)?;
     // 470: a one-resource `fund` line's own ends.
     let paid = || match op {
@@ -548,7 +551,7 @@ pub struct Progress {
 }
 
 /// (512) Per `up to` line, what it has now and its target ([`held`]'s test, and the hover on its
-/// `up to N`): buildings, land or pads, an ideology's rank, a project's completions (its target 1
+/// `up to N` or, 569, a `set pads <good>` line's N, which may stay short with the line done): buildings, land or pads, an ideology's rank, a project's completions (its target 1
 /// for a `fund` line with no `up to`). `None` for a line with no target. `op` has its variables'
 /// values in it ([`resolved`]).
 pub fn progress(r: &Rules, g: &GameState, op: &Op) -> Option<Progress> {
@@ -835,8 +838,8 @@ fn pad_line(r: &Rules, g: &mut GameState, c: &Command, work: PadWork, src: &str,
 
 /// Runs one `act` line (docs/rules/programs-verbs.md). `Done`: nothing was
 /// left to do (the step only, like a finished `build ... up to N`). `why`: a failure's reason
-/// (468; a `load` line's is [`super::load_failure`]'s, read by the step), or why a one-resource
-/// `fund` line set nothing (470).
+/// (468; a `load` line's is [`super::load_failure`]'s, read by the step), why a one-resource
+/// `fund` line set nothing (470), or why a `set pads` line's good is short of its N (569).
 fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut Option<String>) -> LineOutcome {
     let Op::Act { verb, target, resource, tab, amount, up_to } = op else {
         return LineOutcome::Failed;
@@ -846,14 +849,18 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
     let mut ok = |res: Result<(), String>| outcome_of(res, why);
     match verb {
         Verb::SetPads => {
-            let (Some(good), Some(Amount::N(n))) = (target, amount) else {
+            use crate::modules::shipments;
+            let Some(Amount::N(n)) = amount else {
                 return LineOutcome::Failed;
             };
-            if crate::modules::shipments::pads_on(g, good) >= n {
-                return LineOutcome::Done;
+            let moved = shipments::point_pads(r, g, target, n);
+            // 569: never a failure; the row's hover says why the good is short of N.
+            *why = target.and_then(|good| shipments::pads_short(g, good, n));
+            if moved {
+                LineOutcome::Ran
+            } else {
+                LineOutcome::Done
             }
-            // 468: short of N once every pad it could switch has: failed, whatever it switched.
-            ok(crate::modules::shipments::point_pads(r, g, good, n))
         }
         Verb::Prioritize => match target.map(|t| crate::modules::shipments::prioritize(g, t)) {
             Some(true) => LineOutcome::Ran,
@@ -1461,10 +1468,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             };
             // Nothing left to do: the day's runs end here, a later one unmarked (the line
             // did what there was). 417: a `buy` found full is counted, each run.
-            // 468: a `set pads` short of its count has switched every pad it can: no later run
-            // can do more.
-            let spent = outcome == LineOutcome::Failed
-                && (unfit.is_some() || matches!(&op, Op::Act { verb: Verb::SetPads, .. }));
+            let spent = outcome == LineOutcome::Failed && unfit.is_some();
             let at_rank = ranked && outcome == LineOutcome::Done && held(r, g, &op) == Some(true);
             let ends = (outcome == LineOutcome::Done && (!buy || at_rank)) || spent;
             if ends && day.runs > 0 {

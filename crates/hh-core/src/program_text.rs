@@ -220,6 +220,9 @@ pub fn thing_named(words: &str) -> Option<String> {
     axis_named(words).or_else(|| project(words)).or_else(|| resource_named(words))
 }
 
+/// (569) A `set pads` line's two forms, the reason one written another way is red.
+pub(crate) const SET_PADS: &str = "write set pads <good> N, or set pads all N";
+
 /// A good of a pad line (`all`: none named).
 fn good(words: &str) -> Result<Option<String>, String> {
     if ALL_WORDS.contains(&norm(words).as_str()) || words.trim().is_empty() {
@@ -1098,18 +1101,13 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         ["buy", "land"] => Op::BuyLand { up_to: None },
         ["buy", "land", "up", "to", n] => Op::BuyLand { up_to: Some(count(n)?) },
         ["set", "pads", rest @ ..] => {
-            let (g, n) = up_to(rest)?;
-            let (g, n) = match n {
-                Some(n) => (g, n),
-                None => {
-                    let (g, a) = tail_amount(rest);
-                    match a {
-                        Some(Amount::N(n)) => (g.join(" "), n),
-                        _ => return Err("set pads <good> up to N".to_string()),
-                    }
+            // 569: exactly N, no `up to`.
+            match tail_amount(rest) {
+                (g, Some(Amount::N(n))) if !g.is_empty() && !g.ends_with(&["up".to_string(), "to".to_string()]) => {
+                    act(Verb::SetPads, good(&g.join(" "))?, None, Some(Amount::N(n)))
                 }
-            };
-            act(Verb::SetPads, Some(good(&g)?.ok_or("set pads names one good")?), None, Some(Amount::N(n)))
+                _ => return Err(SET_PADS.to_string()),
+            }
         }
         ["prioritize", rest @ ..] => {
             // 560: in the order written, commas between.

@@ -164,28 +164,28 @@ fn set_repeats_and_a_condition_is_checked_once() {
 }
 
 /// A verb with a goal acts once and is then done: the day's runs end there, a success, with
-/// the tab's processors as they were. `set pads` short of its count too, failed (468): one run
-/// switches every pad there is, so no later run could do more.
+/// the tab's processors as they were. `set pads` short of its count too (569): one run switches
+/// every pad there is.
 #[test]
 fn a_verb_with_its_goal_held_ends_the_days_runs() {
     let r = rules();
     let pads = |g: &GameState| g.run.pads.iter().filter(|p| p.good.as_deref() == Some("titanium")).count();
     let set_pads = |n: u32| Entry::new(Op::act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(n))));
-    for (up_to, pointed, kind) in [(1, 1, K::Success), (3, 2, K::Failed)] {
+    for (n, pointed) in [(1, 1), (3, 2)] {
         let mut g = game(&r, 3);
         // Launch Pads opens with Full Load.
         g.career.completed_quests.insert("qfull_load".into());
         own(&mut g, "launch_pad", 2);
         assert_eq!(g.run.pads.len(), 2);
-        put(&r, &mut g, vec![set_pads(up_to), Entry::command("idle", 1)]).unwrap();
+        put(&r, &mut g, vec![set_pads(n), Entry::command("idle", 1)]).unwrap();
         set(&mut g, "credits", "0");
         r.advance(&mut g, 1);
-        assert_eq!(pads(&g), pointed, "up to {up_to}");
+        assert_eq!(pads(&g), pointed, "{n}");
         assert_eq!(g.run.programs[0].processors, 3);
-        assert_eq!(g.run.today.steps[&0].taken, 1, "up to {up_to}: one run did it, the rest had nothing to do");
-        assert_eq!(result(&r, &g, 0).kind, kind, "up to {up_to}");
+        assert_eq!(g.run.today.steps[&0].taken, 1, "{n}: one run did it, the rest had nothing to do");
+        assert_eq!(result(&r, &g, 0).kind, K::Success, "{n}");
         r.advance(&mut g, 1);
-        assert_eq!(g.amount("credits"), f("3"), "up to {up_to}: the next line the next day, three runs");
+        assert_eq!(g.amount("credits"), f("3"), "{n}: the next line the next day, three runs");
     }
 }
 

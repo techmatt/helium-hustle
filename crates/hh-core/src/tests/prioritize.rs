@@ -70,7 +70,7 @@ fn already_in_front_is_done_and_costs_only_its_day() {
         assert_eq!(outcomes(&g)[0], Some(O::Done), "{text}");
         g.run.resources
     };
-    assert_eq!(day("prioritize he3, titanium"), day("set pads titanium up to 1"));
+    assert_eq!(day("prioritize he3, titanium"), day("set pads titanium 1"));
     let mut g = after(&r, "until done:\n  prioritize propellant\nidle");
     r.advance(&mut g, 2);
     assert_eq!(order(&g)[0], "propellant");
@@ -160,7 +160,7 @@ fn any_traded_good_may_be_named_where_set_pads_is_open() {
     let closed = r.new_game(1);
     let why = locked(&closed, "prioritize titanium");
     assert!(why.is_some());
-    assert_eq!(why, locked(&closed, "set pads titanium up to 1"));
+    assert_eq!(why, locked(&closed, "set pads titanium 1"));
     write(&r, &mut g, "prioritize circuit boards");
     r.advance(&mut g, 1);
     assert_eq!(order(&g)[0], "circuits");

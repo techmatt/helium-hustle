@@ -106,7 +106,8 @@ pub struct LineResult {
     pub locked: Option<String>,
     /// (468) Why its last failed run failed, as the player reads it, where the engine has a
     /// reason besides `short`; for a `load` held back (442), the tab whose edits held it; for a
-    /// one-resource `fund` line that is done (470), that an `up to N` had ended the funding.
+    /// one-resource `fund` line that is done (470), that an `up to N` had ended the funding;
+    /// for a `set pads` line that did what it could (569), why its good is short of N.
     pub why: Option<String>,
     /// (430) Its runs this pass ([`Runs`]): a line runs once per processor each day it is lit.
     pub runs: Runs,

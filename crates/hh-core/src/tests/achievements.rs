@@ -213,7 +213,7 @@ fn each_hand_action_is_told_by_its_kind() {
         (Action::Launch { pad: 0 }, Some(HandAct::Launch)),
         (Action::SetPadPaused { pad: 0, paused: true }, None),
         (Action::SetPadGood { pad: 0, good: Some(s()) }, Some(HandAct::Pads)),
-        (Action::SetPadGood { pad: 0, good: None }, None),
+        (Action::SetPadGood { pad: 0, good: None }, Some(HandAct::Pads)),
         (Action::SetMassDriverGood { good: None }, Some(HandAct::MassDriver)),
         (Action::SetLoadingPriority { goods: Vec::new() }, Some(HandAct::LoadingPriority)),
         (Action::SetExcessFunding { on: false }, None),

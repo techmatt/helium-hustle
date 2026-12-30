@@ -215,7 +215,7 @@ fn the_other_of_all_and_max_reads_as_the_right_one() {
     }
     let r = rules();
     let g = game(&r, &[1]);
-    for text in ["set pads titanium up to max", "set pads titanium max", "send science max%", "pay atlas max%"] {
+    for text in ["set pads all max", "set pads titanium max", "send science max%", "pay atlas max%"] {
         assert_eq!(parse(&r, &g, text).lines[0].status, "red", "{text}");
     }
 }

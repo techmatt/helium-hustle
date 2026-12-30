@@ -841,7 +841,7 @@ export function newAct(v: View, verb: Verb): Extract<Entry, { op: 'act' }> {
   const target = spec?.targets?.[0]?.value ?? null;
   // `pay atlas` starts with no amount: all of new Insight (477).
   const amount: Amount | null =
-    spec?.amount === 'up_to'
+    spec?.amount === 'count'
       ? { n: 1 }
       : spec?.amount === 'n_or_all'
         ? 'all'
@@ -991,7 +991,7 @@ function MultiTarget({ v, e, targets, ordered, set }: { ordered: boolean; v: Vie
 
 /** What a verb's amount takes. */
 function amountHelp(e: Extract<Entry, { op: 'act' }>, amount: VerbView['amount']): string {
-  if (amount === 'up_to') return panelText('programs.whole_from_1');
+  if (amount === 'count') return panelText(e.target ? 'programs.pads_exact' : 'programs.pads_each');
   if (e.verb === 'pay_atlas') return panelText('programs.atlas_percent');
   if (amount === 'percent') return panelText('programs.funnel_percent');
   if (e.verb === 'run') return panelText('programs.run_count');
@@ -1057,6 +1057,8 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
             set({ ...line, ...kept, verb: inline ? 'load_program' : e.verb, target: value === '' ? null : value });
           }}
         >
+          {/* 569: every good, `set pads all N`. */}
+          {e.verb === 'set_pads' && <option value="">all</option>}
           {/* 402: Research's and Fund's choices under their panel's headings. */}
           <GroupedOptions
             list={groupTargets(v, e.verb, options)}
@@ -1134,8 +1136,7 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
         </select>
       )}
       {spec && spec.amount !== 'none' && spec.amount !== 'speed' && (
-        <label class="up-to" {...nowTip(at, spec.amount === 'up_to' ? 'up_to' : spec.amount === 'percent' ? 'thing' : 'all', { tail: amountHelp(e, spec.amount) })}>
-          {spec.amount === 'up_to' ? 'up to' : ''}
+        <label class="up-to" {...nowTip(at, spec.amount === 'count' ? 'up_to' : spec.amount === 'percent' ? 'thing' : 'all', { tail: amountHelp(e, spec.amount) })}>
           {/* A draft survives the daily redraws (NumberField); refused text reverts. */}
           <NumberField
             inputMode="text"
@@ -1145,9 +1146,9 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
             value={amountText}
             commit={(raw) => {
               const text = raw.toLowerCase().replace(/%$/, '');
-              const least = e.verb === 'assign_processors' || e.verb === 'fund' || e.verb === 'run' || percentVerb(e.verb) ? 0 : 1;
+              const least = e.verb === 'assign_processors' || e.verb === 'fund' || e.verb === 'run' || e.verb === 'set_pads' || percentVerb(e.verb) ? 0 : 1;
               if (text === '' && e.verb === 'pay_atlas') set({ ...e, amount: null });
-              else if (ALL_WORDS.includes(text) && spec.amount !== 'up_to' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
+              else if (ALL_WORDS.includes(text) && spec.amount !== 'count' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
               else if (/^\d{1,9}$/.test(text) && Number(text) >= least) {
                 // 466: a Fund rate of 0 stops the funding: no `up to` on it.
                 const { up_to: upTo, ...line } = e;

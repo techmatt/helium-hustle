@@ -75,7 +75,7 @@ read without running, `note_skipped` for an `if` chain with no branch run.
 
 A line is **not done** when:
 - any of the day's runs fails or is skipped (a pad line's never counts): a command short of its energy or past its cap, a `buy` short
-  of credits, an unaffordable build, a `set pads <good> up to N` short of N, a `pick` on a row not reached;
+  of credits, an unaffordable build, a `pick` on a row not reached;
 - it is a `build ... up to N` or `buy land up to N` that ran but still leaves less than N owned (388: land
   owned in all, free plus built on);
 - it is a `fund <ideology> up to rank K` that ran with the rank still below K (431);
@@ -96,8 +96,8 @@ Anything else is **done**:
 - a `load pads` or `launch pads` line, in every form, whatever it loaded or launched (Matt, 561: `above N` is a limit, not a goal).
 
 Free lines (a locked one too) check nothing. A goal an `if` skips counts too (*Skipped goals*); lines jumped any other way don't.
-The view's `targets_met` marks an `up to` line (`build`, `buy land`, `set pads`, a Fund line's `up to rank`) whose target
-is held, or a `fund` line whose project is completed (`up to N` times), now by the same test (`programs::target_met`); Blocks tints it.
+The view's `targets_met` marks an `up to` line (`build`, `buy land`, a Fund line's `up to rank`) whose target
+is held, a `set pads` line that would switch no pad (569: short of its N or not), or a `fund` line whose project is completed (`up to N` times), now by the same test (`programs::target_met`); Blocks tints it.
 
 **How a pass goes.** A not-done line marks every `until done` around it (`Program.unfinished`). Inside the body a failure
 moves on to the next line at the day's end, an `Nx` line's too, so cheaper
@@ -122,7 +122,7 @@ an unmet goal marks the pass not done, as if it had run and fallen short. So a b
 for good on an `if` that never comes true: the player's to fix, by writing what is optional as a
 line without a goal.
 - **A goal** is a target read without running the line (`goal_met`, the test a line that ran takes
-  too): `build`, `buy land` and `set pads ... up to N`, `fund <ideology> up to rank K`,
+  too): `build` and `buy land up to N`, `set pads` (569: met when running it would switch no pad, short of its N or not), `fund <ideology> up to rank K`,
   `fund <project> [up to N]` (not `fund P 0`; a repeatable project's, a ship or the Science
   Institute Grant, is met by one completion this timeline, or by N; 470: with a
   resource and no `up to`, by that cost paid too) and `research

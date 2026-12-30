@@ -50,7 +50,7 @@ fn lines_read_and_write_their_variables() {
     let e = parse_line("x = 3").unwrap_err();
     assert!(!e.contains("(X)") && e.contains("at least two characters"), "{e}");
     // `set pads` gives no variable a value.
-    assert!(matches!(parse_line("set pads helium-3 up to 2").unwrap().0, Op::Act { .. }));
+    assert!(matches!(parse_line("set pads helium-3 2").unwrap().0, Op::Act { .. }));
 }
 
 #[test]

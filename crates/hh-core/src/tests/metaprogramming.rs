@@ -590,7 +590,7 @@ fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
     // choice with no card of its own (`set speed pause`, `if credits > 0`) shows it.
     for (label, help) in [
         ("buy land [up to N]", "help:buy_land"),
-        ("set pads <good> [up to N]", "help:set_pads"),
+        ("set pads <good | all> N", "help:set_pads"),
         ("prioritize <good>", "help:prioritize"),
         ("pay atlas [N%]", "help:pay_atlas"),
         ("load \"<program>\" into <tab>", "help:load_program"),
@@ -601,7 +601,7 @@ fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
     ] {
         // An entry the game hasn't opened here is not listed.
         let Some(i) = items.iter().find(|i| i.label == label) else {
-            let shut = matches!(label, "pay atlas [N%]" | "set pads <good> [up to N]" | "prioritize <good>");
+            let shut = matches!(label, "pay atlas [N%]" | "set pads <good | all> N" | "prioritize <good>");
             assert!(shut, "no entry {label}");
             continue;
         };

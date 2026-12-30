@@ -6,12 +6,16 @@ pointer goes and locked lines. The rules as built: [rules/programs.md](../rules/
 
 - **Every line costs the day (2026-11-22, 064; replaces 2026-11-20's free `if`).** Each line
   that runs costs its program's day (430, below), so play is easy to follow at 1×. A line with nothing to
-  do (`research X` once researched, `run X N` with N already running, `set pads` already at N,
+  do (`research X` once researched, `run X N` with N already running, `set pads` with no pad to switch,
   `launch pads` with no pad ready, `build X up to N` with N owned) still costs its day, and
   nothing else: no resources, no boredom. An `if` costs its day too, nothing else, and
   can't fail; a false `if` skips its whole body at once, however long. Notes and locked lines
-  are free. *`set pads <good> up to N` switches the pads it needs (Matt, Dec 23; 468)*, loaded and
-  returning ones too: [rules/programs-verbs.md](../rules/programs-verbs.md). Two lines asking for
+  are free. **`set pads <good> N` means exactly N, and `set pads all N`
+  splits the pads over the goods (Matt, Dec 29; 569, over 468's `up to N`):** too few, other pads switch to the good, loaded and
+  returning ones too; too many, the extras go to No cargo; `all` deals them out in rounds, in the loading priority's order
+  ([rules/programs-verbs.md](../rules/programs-verbs.md)). It never fails: short of pads, or on a good the quest doesn't allow,
+  it does what it can and is done. (A variable holding something that isn't a traded good still fails with its
+  reason.) No `up to` and no conversion of old programs. Two lines asking for
   more pads than there are take them from each other, the player's to fix. *Default (038):* `load pads` is done when no pad of the good would take cargo; with `above`, when no good is over its reserve too (561).
 - **Pad lines never fail and never hold up an `until done:` (Matt, Dec 29; 561, amendment #20569).** In every
   form, `load pads` and `launch pads` count as done, whatever they loaded or launched. Short of energy a Load

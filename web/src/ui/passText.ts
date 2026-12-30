@@ -22,7 +22,7 @@ const SAID = {
 export type Said = keyof typeof SAID | 'waiting';
 
 /** A result and why (lineResult.tsx `resultText`; '' for no reason) as the hover's sentence, its
- * full stop left to the caller: "Failed this pass: you have 2 pads, …". `earlier` (543): kept
+ * full stop left to the caller: "Failed this pass: no Mass Driver built". `earlier` (543): kept
  * from a pass before this one, "Failed on an earlier pass: …". */
 export function thisPass({ said, reason }: { said: Said; reason: string }, earlier = false): string {
   if (said === 'waiting') return panelText(earlier ? 'line.waiting_earlier' : 'line.waiting', { why: reason });

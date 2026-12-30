@@ -51,7 +51,7 @@ fn each_kind_of_word_completes() {
         ("fund humanists ", "fund humanists up to rank "),
         ("2x fund humanists ", "2x fund humanists up to rank "),
         ("set pads hel", "set pads helium-3"),
-        ("set pads helium-3 ", "set pads helium-3 up to "),
+        ("set pads al", "set pads all"),
         ("load pads ti", "load pads titanium"),
         ("run sm", "run smelter"),
         ("if free p", "if free processors"),

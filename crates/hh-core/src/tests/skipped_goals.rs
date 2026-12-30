@@ -48,7 +48,7 @@ const MATTS: &str = "until done:
   if energy > 50%
     build smelter up to 2
     build launch pad up to 1
-    set pads helium-3 up to 1
+    set pads helium-3 1
     research regolith processing
 idle";
 
@@ -214,7 +214,8 @@ fn which_skipped_lines_have_a_goal() {
         ("build solar panel up to 2", false),
         ("research regolith processing", false),
         ("fund lunar cartography max", false),
-        ("set pads helium-3 up to 2", false),
+        // 569: with no pad to switch, met.
+        ("set pads helium-3 1", true),
         // Locked: neither way.
         ("build fusion plant up to 1", true),
         ("research propellant synthesis", true),
@@ -237,10 +238,10 @@ fn which_skipped_lines_have_a_goal() {
     assert!(ends(&r, &mut g, &skipped(fund)));
 }
 
-/// A `set pads ... up to N` line that leaves fewer than N pads fails (468), so it isn't done, as
-/// the same line skipped isn't.
+/// (569) A `set pads` line that has done what it can is done, short of its N or not, as the same line
+/// skipped is.
 #[test]
-fn a_set_pads_line_short_of_its_count_is_not_done() {
+fn a_set_pads_line_short_of_its_count_is_done() {
     let r = rules();
     let mut g = game(&r, 2);
     play_ready(&mut g);
@@ -248,12 +249,15 @@ fn a_set_pads_line_short_of_its_count_is_not_done() {
         stock(&r, &mut g, 80);
         r.apply(&mut g, &super::support::buy("launch_pad")).unwrap();
     }
-    write(&r, &mut g, "until done:\n  set pads helium-3 up to 3\nidle");
+    let skipped = |line: &str| format!("until done:\n  if credits < 1\n    {line}");
+    assert!(!ends(&r, &mut g, &skipped("set pads helium-3 3")), "two pads could switch");
+    write(&r, &mut g, "until done:\n  set pads helium-3 3\nidle");
     stock(&r, &mut g, 80);
     r.advance(&mut g, 2);
-    assert_eq!(outcomes(&g)[1], Some(O::Failed), "two pads pointed");
-    assert_eq!(at(&g), 1, "of three: round again");
-    assert!(ends(&r, &mut g, "until done:\n  set pads helium-3 up to 2"));
+    assert_eq!(at(&g), 2, "both pads switched: the block is over");
+    assert!(ends(&r, &mut g, &skipped("set pads helium-3 3")));
+    assert!(!ends(&r, &mut g, &skipped("set pads helium-3 0")));
+    assert!(!ends(&r, &mut g, &skipped("set pads all 1")));
 }
 
 /// (458) An edit that deletes the `else if` waiting to be checked ends its chain with no branch

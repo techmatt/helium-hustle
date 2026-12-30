@@ -73,7 +73,7 @@ stays in its text, two spaces a level); one that reads but is locked is **amber*
 statement is red (a comment goes on its own line). **Shorter forms** read too:
 an id for a name (`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols
 only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads`, `load pads all` for
-`load pads`; `set pads <good> N` for `up to N`; a program tab (lettered A to E) as `tab b`, `b`,
+`load pads`; a program tab (lettered A to E) as `tab b`, `b`,
 or by number `p2`, `2`, or (442) as `this`, the tab the line runs in, any case, written back as
 `this`; (509) `max` for `all` and `all` for `max`, each written back as the line's own word:
 `all` on `assign processors` and `run`, `max` on `fund`; a pad line reads both and writes neither. A form the game once wrote and has since changed does not read (464:
@@ -86,7 +86,7 @@ joined by `; `, a variable's name kept; a block line, `var` line, note, list or 
 braces, spaces inside or not, read and are written `load {} into B` (a `;` alone in them is red).
 
 **Verbs** ([programs-verbs.md](programs-verbs.md)), written: `run <building> <N | all>` (the
-count required), `set mass driver <good | no cargo>`, `prioritize <good>[, <good>...]` (560: commas alone between, the order kept; a list, its name or in brackets, is red, saying to write the goods out), `focus <track>[, <track>...]` (420: a comma between tracks,
+count required), `set pads <good> N` or `set pads all N` (569: the count required, 0 allowed; `up to`, or no number, is red, its reason giving both forms), `set mass driver <good | no cargo>`, `prioritize <good>[, <good>...]` (560: commas alone between, the order kept; a list, its name or in brackets, is red, saying to write the goods out), `focus <track>[, <track>...]` (420: a comma between tracks,
 `focus industry, society`; `+` reads as a comma, `industry + society`; written back with
 commas in the tracks' own order, a track named twice once; an empty piece is red), `pick
 <option>` (a part's name or id; the row is inferred), `send science <N>%` (the `%` optional), `pay atlas` or `pay

@@ -212,7 +212,7 @@ pub fn op_text(op: &Op) -> String {
             // 442: `this` as written, never a letter.
             let p = || tab.unwrap_or(Tab::At(0)).text();
             match verb {
-                Verb::SetPads => format!("set pads {} up to{}", t(), n()),
+                Verb::SetPads => format!("set pads {}{}", t(), n()),
                 Verb::Prioritize => {
                     let goods = target.iter().flat_map(|t| crate::state::target_names(t));
                     format!("prioritize {}", goods.map(name_of).collect::<Vec<_>>().join(", "))

@@ -9,7 +9,7 @@ while OPENED = 0
   if launch_pad owned = 0 and titanium < 20
     3x buy titanium
   build launch_pad up to 1
-  set pads he3 up to 1
+  set pads he3 1
   build solar_panel up to 4
   if returning pads > 0 or credits > OPEN_CREDITS
     OPENED = 1

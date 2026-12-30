@@ -29,6 +29,6 @@ if energy per day > 2 or credits > GROW
   build data_center up to CENTERS
   assign processors 4 all
   build launch_pad up to 3
-  set pads he3 up to 4
+  set pads he3 4
   build fabricator up to 3
 @include long_factory

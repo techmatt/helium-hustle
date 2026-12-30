@@ -25,8 +25,8 @@ into the new pass and clears them at once, keeping the locked lines it passed it
 wrapping the pointer past the end marks the pass over too). A failed `build` or `buy land` notes what it was short of, as a command does (a
 price past its cap: that storage), and so does a pad line skipped short of energy or propellant (561; kept for
 its pass over a repeated line's later days). (468) Any other failure keeps its reason as it failed, for the rest of the
-pass (`LineResult.why`): `set pads` short of its count ("you have 2 pads, and this line needs 3"), a building at
-its limit, no Mass Driver built, no timeline running, a load's ([programs-verbs.md](programs-verbs.md), *Load failures*). A repeated line's gutter record (`Program.repeats`) is by
+pass (`LineResult.why`): a building at
+its limit, no Mass Driver built, no timeline running, a load's ([programs-verbs.md](programs-verbs.md), *Load failures*). A `set pads` line that did what it could, its good still short of N, says why there too, though it is done (569: "you have 2 pads, and this line asks for 3"). A repeated line's gutter record (`Program.repeats`) is by
 day: a day failed when no run did anything and one failed, skipped when every run was
 skipped at its cap, partial when only some runs did.
 

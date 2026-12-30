@@ -18,8 +18,8 @@ result this pass, the breaks, the tabs' lights and processor counts.
   or columns, so no row changes width; the orange current-line border and pink can't-run
   background stay.
   *The whole row says it (Matt, Dec 23; 468):* the row's own hover, in the right column and in Blocks,
-  gives the same last result this pass and its reason ("Failed this pass: you have 2 pads, and this
-  line needs 3."), at every speed; a line not reached, "Not run yet this pass." (543: unless its note is kept); Text's gutter and
+  gives the same last result this pass and its reason ("Failed this pass: no Mass Driver
+  built."), at every speed; a line not reached, "Not run yet this pass." (543: unless its note is kept); Text's gutter and
   notes the same. A failure gives its real reason, never "couldn't run". *Matt, Dec 23
   (468, amendment #17392):* a block line's row says its last check ("Last check this pass: true."), its handle
   still grey; after a reload every row reads "Not run yet this pass." until its line runs.

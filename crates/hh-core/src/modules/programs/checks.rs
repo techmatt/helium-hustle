@@ -762,7 +762,8 @@ fn check_act(
     }
     // (target ok, tab wanted, amount)
     let (target_ok, wants_tab, amount_rule) = match verb {
-        Verb::SetPads => (target.is_some_and(traded), false, Takes::Required),
+        // 569: no target is every good, `set pads all N`.
+        Verb::SetPads => (target.is_none_or(traded), false, Takes::Required),
         // 560: one good or several.
         Verb::Prioritize => (target.is_some_and(|t| target_names(t).all(traded)), false, Takes::No),
         Verb::Run => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Required),
@@ -845,11 +846,13 @@ fn check_act(
     }
     match (amount_rule, amount) {
         (Takes::No, Some(_)) => Err(format!("{what} takes no amount")),
+        (Takes::Required, None) if verb == Verb::SetPads => Err(format!("{what}: {}", crate::program_text::SET_PADS)),
         (Takes::Required, None) => Err(format!("{what} needs an amount")),
         (_, Some(Amount::N(0)))
             if !matches!(
                 verb,
                 Verb::AssignProcessors
+                    | Verb::SetPads
                     | Verb::Fund
                     | Verb::Run
                     | Verb::SendScience
@@ -859,7 +862,7 @@ fn check_act(
         {
             Err(format!("{what}: an amount of 0"))
         }
-        (_, Some(Amount::All)) if verb == Verb::SetPads => Err(format!("{what}: up to N, not all")),
+        (_, Some(Amount::All)) if verb == Verb::SetPads => Err(format!("{what}: {}", crate::program_text::SET_PADS)),
         (_, Some(Amount::All)) if verb == Verb::Research => Err(format!("{what}: below N, not all")),
         (_, Some(Amount::All)) if matches!(verb, Verb::SendScience | Verb::PayAtlas) => {
             Err(format!("{what}: a percent, not all"))

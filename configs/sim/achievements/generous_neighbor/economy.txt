@@ -12,7 +12,7 @@ if energy per day < 6
   build solar_panel
 build smelter up to 1
 build launch_pad up to 1
-set pads he3 up to 1
+set pads he3 1
 build fabricator up to 1
 build research_lab up to 2
 if run day > 250

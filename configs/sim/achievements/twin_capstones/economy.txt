@@ -21,9 +21,9 @@ if energy per day > 2 or credits > GROW
   assign processors 4 all
   build launch_pad up to 3
   if launch_pad owned > 1
-    set pads circuits up to 1
+    set pads circuits 1
   if launch_pad owned > 2
-    set pads he3 up to 2
+    set pads he3 2
   build fabricator up to 2
 @include long_factory
 if dream_protocols researched

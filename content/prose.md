@@ -3336,9 +3336,9 @@ This line puts one good first in the loading priority, so a Load fills its pads 
 
 This line puts several goods first in the loading priority, in the order you write them: prioritize propellant, titanium. The other goods keep their current order behind them, and the order resets each run.
 
-### `panels:programs.set_pads_help.text` 530c997b
+### `panels:programs.set_pads_help.text` 834cf582
 
-This line switches launch pads to one good until N of them carry it, as the Cargo choice on a pad does: set pads helium-3 up to 2. Cargo on a pad it switches goes back to your stockpile. The line is done once N pads carry the good, and fails while you own fewer than N pads.
+This line puts exactly N launch pads on one good: set pads helium-3 2. With too few, other pads switch to it, emptiest first. With too many, the extra pads go to No cargo, so 0 clears them all. With all, it splits your pads over every good, one each in the order of the loading priority, then a second each, until every good has N or the pads run out. Cargo on a pad it switches goes back to your stockpile.
 
 ### `panels:programs.pay_atlas_help.text` 990ce010
 
@@ -3535,6 +3535,14 @@ The line sets how much of every cost the project takes a day. Pick one resource 
 ### `panels:programs.whole_from_1.text` 9442e51b
 
 A whole number from 1
+
+### `panels:programs.pads_exact.text` 502701ba
+
+Exactly this many pads carry the good, or every pad if you have fewer. 0 clears them all.
+
+### `panels:programs.pads_each.text` 1a1ddf37
+
+At most this many pads for each good. 0 clears every pad.
 
 ### `panels:programs.atlas_percent.text` 66651909
 
@@ -8243,6 +8251,10 @@ This line is locked: {why}.
 ### `panels:now.no_remainder.text` b66c91fb
 
 {reading} {value}; a remainder by {by} has no value.
+
+### `panels:now.pad_split.text` 6078d382
+
+Splits your pads as: {split}
 
 ### `panels:now.have.text` e32acfd5
 

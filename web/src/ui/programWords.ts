@@ -176,7 +176,8 @@ export function sharesText(e: Extract<Entry, { op: 'assign' }>): string {
 /** An `act` line as text: `<verb> <target> [amount]`, display names. */
 export function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   const spec = v.verbs.find((x) => x.verb === e.verb);
-  const target = e.target ? targetLabel(v, spec, e.verb, e.target) : '';
+  // 569: `set pads` with no good is every good.
+  const target = e.target ? targetLabel(v, spec, e.verb, e.target) : e.verb === 'set_pads' ? 'all' : '';
   const tab = e.tab != null ? (loadVerb(e.verb) ? `into ${tabText(e.tab)}` : tabText(e.tab)) : '';
   // 410: inline code in braces, as written.
   if (e.verb === 'load_inline') return [verbLabel(v, e.verb), `{${e.target ?? ''}}`, tab].join(' ');
@@ -187,8 +188,6 @@ export function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
       ? ''
       : e.amount === 'all'
         ? allWord(e.verb)
-        : e.verb === 'set_pads'
-          ? `up to ${n}`
           : e.verb === 'research'
             ? `below ${n}`
             : percentVerb(e.verb)

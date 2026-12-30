@@ -1,9 +1,9 @@
-//! (468) `set pads <good> up to N` switches the pads it needs (docs/rules/programs-verbs.md),
-//! and a failed line keeps its reason for the pass (docs/rules/programs-results.md).
+//! (468, 569) `set pads <good> N` and `set pads all N` switch the pads they need
+//! (docs/rules/programs-verbs.md), and a failed line keeps its reason for the pass (docs/rules/programs-results.md).
 
 use super::support::{act, at, own, put_ok, write};
 use super::{all_lines_open, f, outcomes, rules, set};
-use crate::modules::shipments::point_pads;
+use crate::modules::shipments::{pad_switches, point_pads};
 use crate::state::{Amount, Entry, GameState, LineOutcome as O, Pad, ResultKind as K, Verb};
 use crate::{Fx, Rules};
 
@@ -41,7 +41,7 @@ fn result(r: &Rules, g: &GameState, line: usize) -> (K, Option<String>) {
 fn matts_two_lines_leave_a_pad_on_each_good_and_the_block_ends() {
     let r = rules();
     let mut g = game(&r, vec![pad(Some("he3"), "40", 0), pad(Some("he3"), "0", 9)]);
-    write(&r, &mut g, "until done:\n  set pads helium-3 up to 1\n  set pads propellant up to 1\nidle");
+    write(&r, &mut g, "until done:\n  set pads helium-3 1\n  set pads propellant 1\nidle");
     r.advance(&mut g, 3);
     assert_eq!(goods(&g), ["he3", "propellant"], "the returning pad goes before the loaded one");
     assert_eq!(g.run.pads[0].cargo, f("40"));
@@ -64,12 +64,12 @@ fn pads_switch_in_order_and_as_by_hand() {
     let order = [5, 4, 3, 1, 2, 0];
     for n in 1..=order.len() {
         let mut g = game(&r, all.clone());
-        point_pads(&r, &mut g, "propellant", n as u32).unwrap();
+        assert!(point_pads(&r, &mut g, Some("propellant"), n as u32));
         let mut on: Vec<usize> = (0..6).filter(|&i| goods(&g)[i] == "propellant").collect();
         let mut want = order[..n].to_vec();
         on.sort_unstable();
         want.sort_unstable();
-        assert_eq!(on, want, "up to {n}");
+        assert_eq!(on, want, "{n}");
     }
     let mut g = game(&r, all);
     for p in &mut g.run.pads {
@@ -77,45 +77,181 @@ fn pads_switch_in_order_and_as_by_hand() {
     }
     set(&mut g, "he3", "0");
     set(&mut g, "titanium", "0");
-    point_pads(&r, &mut g, "propellant", 6).unwrap();
+    point_pads(&r, &mut g, Some("propellant"), 6);
     assert_eq!((g.amount("he3"), g.amount("titanium")), (f("40"), f("10")), "each cargo to its own stockpile");
     assert!(g.run.pads.iter().all(|p| p.paused && p.cargo == Fx::ZERO));
     assert_eq!(g.run.pads[3].cooldown, 5, "still returning");
-    // Still "up to": more on the good than asked switches nothing away.
-    let before = g.run.pads.clone();
-    point_pads(&r, &mut g, "propellant", 1).unwrap();
-    assert_eq!(g.run.pads, before);
 }
 
-/// Short of N: both pads switch, the line fails, and its reason holds on later days of the pass.
+/// Too many: the extras go to No cargo, in the order pads switch, cargo back to stock.
 #[test]
-fn short_of_its_count_it_switches_what_it_can_and_says_why_all_pass() {
+fn extra_pads_go_to_no_cargo_least_loaded_first() {
+    let r = rules();
+    let all = vec![
+        pad(Some("he3"), "30", 0),
+        pad(Some("he3"), "10", 0),
+        pad(Some("titanium"), "10", 0),
+        pad(Some("he3"), "0", 5),
+        pad(Some("he3"), "0", 0),
+        pad(None, "0", 0),
+    ];
+    let order = [4, 3, 1, 0];
+    for n in 0..=3 {
+        let mut g = game(&r, all.clone());
+        set(&mut g, "he3", "0");
+        assert!(point_pads(&r, &mut g, Some("he3"), n as u32));
+        for (k, &i) in order.iter().enumerate() {
+            assert_eq!(goods(&g)[i], if k < order.len() - n { "none" } else { "he3" }, "{n}: pad {i}");
+        }
+        assert_eq!(goods(&g)[2], "titanium", "another good's pad stays");
+        assert_eq!(g.run.pads[3].cooldown, 5, "still returning");
+        assert_eq!(g.amount("he3"), [f("40"), f("10"), Fx::ZERO, Fx::ZERO][n], "{n}");
+        assert!(!point_pads(&r, &mut g, Some("he3"), n as u32), "nothing more to do");
+    }
+}
+
+/// Four goods in this priority, as Matt's examples have them.
+fn four(r: &Rules, pads: Vec<Pad>) -> GameState {
+    let mut g = game(r, pads);
+    let order = ["he3", "titanium", "circuits", "propellant"].map(String::from);
+    crate::modules::shipments::set_loading_priority(r, &mut g, &order).unwrap();
+    g
+}
+
+fn count(g: &GameState) -> Vec<usize> {
+    let on = |x: &str| goods(g).iter().filter(|y| **y == x).count();
+    ["he3", "titanium", "circuits", "propellant", "none"].map(on).to_vec()
+}
+
+/// Matt's two examples (569), and a second run that changes nothing.
+#[test]
+fn all_splits_the_pads_in_rounds_and_a_second_run_changes_nothing() {
+    let r = rules();
+    let bare = |n: usize| vec![pad(None, "0", 0); n];
+    for (pads, n, want) in [
+        (bare(6), 5, vec![2, 2, 1, 1, 0]),
+        (bare(10), 2, vec![2, 2, 2, 2, 2]),
+        (bare(3), 1, vec![1, 1, 1, 0, 0]),
+        (vec![pad(Some("propellant"), "9", 0); 6], 5, vec![2, 2, 1, 1, 0]),
+        (vec![pad(Some("he3"), "9", 0); 6], 0, vec![0, 0, 0, 0, 6]),
+        (vec![], 5, vec![0; 5]),
+    ] {
+        let mut g = four(&r, pads);
+        point_pads(&r, &mut g, None, n);
+        assert_eq!(count(&g), want, "{n}");
+        for p in g.run.pads.iter_mut().filter(|p| p.good.is_some()) {
+            p.cargo = f("7");
+        }
+        let before = (g.run.pads.clone(), g.run.resources.clone());
+        assert!(!point_pads(&r, &mut g, None, n));
+        assert_eq!(before, (g.run.pads, g.run.resources), "{n}: no pad and no cargo moved");
+    }
+}
+
+/// Only the pads that must change do, the least loaded of a good with too many.
+#[test]
+fn all_switches_as_few_pads_as_it_can() {
+    let r = rules();
+    let g = four(
+        &r,
+        vec![
+            pad(Some("he3"), "30", 0),
+            pad(Some("he3"), "10", 0),
+            pad(Some("he3"), "20", 0),
+            pad(Some("circuits"), "5", 0),
+            pad(None, "0", 0),
+        ],
+    );
+    let to = |i: usize, x: &str| (i, Some(x.to_string()));
+    // He-3's two lighter pads fill Titanium and Propellant; the No-cargo pad stays.
+    assert_eq!(pad_switches(&g, None, 1), [to(1, "titanium"), to(2, "propellant")]);
+    // Shares 2, 1, 1, 1: one He-3 pad leaves, and the No-cargo pad takes the other good.
+    assert_eq!(pad_switches(&g, None, 9), [to(1, "titanium"), to(4, "propellant")]);
+}
+
+/// Short of N: every pad switches and the line is done (569), its hover saying why on later days.
+#[test]
+fn short_of_its_count_it_does_what_it_can_and_is_done() {
     let r = rules();
     let mut g = game(&r, vec![pad(Some("he3"), "40", 0), pad(Some("he3"), "0", 9)]);
     put_ok(&r, &mut g, vec![set_pads("propellant", 3), Entry::command("idle", 3)]);
     r.advance(&mut g, 1);
     assert_eq!(goods(&g), ["propellant", "propellant"]);
-    assert_eq!(outcomes(&g)[0], Some(O::Failed));
-    let light = r.view(&g).programs[0].status.clone().unwrap();
-    assert!(light.tip.contains("you have 2 pads, and this line needs 3"), "{}", light.tip);
-    for day in 0..3 {
-        let why = Some("you have 2 pads, and this line needs 3".to_string());
-        assert_eq!(result(&r, &g, 0), (K::Failed, why), "day {day}");
-        // The reason is the day's it failed, whatever is owned since.
-        own(&mut g, "launch_pad", 3);
-        r.advance(&mut g, 1);
+    assert_eq!(outcomes(&g)[0], Some(O::Ran));
+    let why = Some("you have 2 pads, and this line asks for 3".to_string());
+    assert_eq!(result(&r, &g, 0), (K::Success, why));
+    assert_eq!(r.view(&g).programs[0].targets_met[0], Some(true));
+    own(&mut g, "launch_pad", 3);
+    g.run.pads.push(pad(None, "0", 0));
+    assert_eq!(r.view(&g).programs[0].targets_met[0], Some(false), "a third pad to switch");
+}
+
+/// The done-when: 3 pads, `set pads he3 5`; and no pads at all.
+#[test]
+fn an_until_done_of_a_short_set_pads_ends() {
+    let r = rules();
+    for pads in [3, 0] {
+        for (line, good) in [("he3 5", "he3"), ("all 0", "none")] {
+            let mut g = game(&r, vec![pad(Some("titanium"), "4", 0); pads]);
+            write(&r, &mut g, &format!("until done:\n  set pads {line}\nidle"));
+            r.advance(&mut g, 2);
+            assert_eq!(at(&g), 2, "{pads} pads, {line}");
+            assert_eq!(goods(&g), vec![good; pads]);
+        }
     }
 }
 
+/// A good the quest doesn't allow gets no pad, and the line is done; `all` leaves it out.
 #[test]
-fn a_quest_that_holds_pads_to_other_goods_is_the_reason() {
+fn a_quest_that_holds_pads_to_other_goods_leaves_the_line_done() {
     let r = rules();
-    let mut g = game(&r, vec![pad(None, "0", 0)]);
+    let mut g = game(&r, vec![pad(None, "0", 0), pad(Some("he3"), "3", 0), pad(Some("he3"), "2", 0)]);
     g.career.completed_quests.insert("qpower_boot_sequence".into());
     g.career.completed_quests.remove("qsmelting");
-    let why = point_pads(&r, &mut g, "he3", 1).unwrap_err();
-    assert_eq!(why, "the active quest doesn't allow Helium-3 on a pad");
-    assert_eq!(goods(&g), ["none"]);
+    assert!(!point_pads(&r, &mut g, Some("he3"), 3));
+    write(&r, &mut g, "until done:\n  set pads he3 3\nidle");
+    r.advance(&mut g, 2);
+    assert_eq!(at(&g), 2);
+    assert_eq!(result(&r, &g, 1), (K::Success, Some("the active quest doesn't allow Helium-3 on a pad".into())));
+    assert!(point_pads(&r, &mut g, Some("he3"), 1), "it still takes pads off");
+    assert_eq!(goods(&g), ["none", "he3", "none"]);
+    point_pads(&r, &mut g, None, 1);
+    assert_eq!(goods(&g), ["none", "titanium", "none"]);
+}
+
+#[test]
+fn the_old_form_and_a_missing_number_are_red_with_the_new_form() {
+    let r = rules();
+    let g = game(&r, vec![]);
+    for text in
+        ["set pads he3 up to 2", "set pads all up to 2", "set pads he3", "set pads all", "set pads 2", "set pads"]
+    {
+        let line = crate::program_text::parse(&r, &g, text).lines.remove(0);
+        assert_eq!(line.status, "red", "{text}");
+        assert_eq!(line.reason.as_deref(), Some("write set pads <good> N, or set pads all N"), "{text}");
+    }
+}
+
+/// Text, its hover on N and a variable's number.
+#[test]
+fn all_reads_a_variable_and_its_hover_says_the_split() {
+    let r = rules();
+    let mut g = four(&r, vec![pad(None, "0", 0); 6]);
+    write(&r, &mut g, "var EACH = 5\nset pads all EACH\nidle");
+    r.advance(&mut g, 1);
+    assert_eq!(count(&g), [2, 2, 1, 1, 0]);
+    let hovers = crate::program_hovers::program_line(&r, &g, 0, 1);
+    let n = hovers.iter().find(|h| h.role == "variable").expect("a hover on N");
+    let said = format!("{:?}", n.said);
+    assert!(said.contains("2 Helium-3, 2 Titanium, 1 Circuit Boards, 1 Propellant"), "{said}");
+    // One good's N, typed or a variable's: its pads against it.
+    for (line, role) in [("set pads he3 5", "up_to"), ("var EACH = 5\nset pads he3 EACH", "variable")] {
+        write(&r, &mut g, line);
+        let at = g.run.programs[0].entries.len() - 1;
+        let hovers = crate::program_hovers::program_line(&r, &g, 0, at);
+        let said = format!("{:?}", hovers.iter().find(|h| h.role == role).expect(line).said);
+        assert!(said.contains("now.have") && said.contains("target"), "{line}: {said}");
+    }
 }
 
 /// Other lines' failures with nothing they were short of say why too.

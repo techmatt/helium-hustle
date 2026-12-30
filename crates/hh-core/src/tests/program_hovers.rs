@@ -213,7 +213,7 @@ fn up_to_and_all_say_what_the_step_does() {
     let land = crate::program_text::number(crate::modules::economy::land_owned(&g));
     assert_eq!(said(&r, &g, "buy land up to 500", "up to 500"), format!("Have {land} of 500 now"));
     let pads = crate::modules::shipments::pads_on(&g, "titanium");
-    assert_eq!(said(&r, &g, "set pads titanium up to 2", "up to 2"), format!("Have {pads} of 2 now"));
+    assert_eq!(said(&r, &g, "set pads titanium 2", "2"), format!("Have {pads} of 2 now"));
     let rank = crate::modules::ideology::rank(&r, &g, "humanist");
     assert_eq!(said(&r, &g, "fund humanists up to rank 9", "up to rank 9"), format!("Rank {rank} of 9 now"));
     assert_eq!(said(&r, &g, "run fabricator all", "all"), format!("all comes to {owned} now"));
@@ -239,7 +239,7 @@ fn a_good_says_its_stock_and_the_panels_demand() {
     let r = rules();
     let mut g = game(&r);
     let shown = |g: &GameState| r.view(g).markets.iter().find(|m| m.good == "titanium").unwrap().pay.clone();
-    let line = "set pads titanium up to 2";
+    let line = "set pads titanium 2";
     let want = crate::program_text::number(shown(&g).demand.expect("Market Awareness is done"));
     let now = said(&r, &g, line, "titanium");
     assert!(now.starts_with("Titanium: ") && now.ends_with(&format!("Demand: {want} now")), "{now}");
@@ -372,7 +372,7 @@ fn a_locked_line_says_why_and_no_value() {
 fn blocks_reads_the_same_as_text() {
     let r = rules();
     let mut g = game(&r);
-    let text = "if run day % 7 = 3 or energy < 50%:\n  run fabricator all\nset pads titanium up to 2\n";
+    let text = "if run day % 7 = 3 or energy < 50%:\n  run fabricator all\nset pads titanium 2\n";
     let entries: Vec<Entry> = parse(&r, &g, text).entries;
     put_ok(&r, &mut g, entries);
     let strip = |hs: Vec<Hover>| hs.into_iter().map(|h| (h.role, h.card, h.said)).collect::<Vec<_>>();

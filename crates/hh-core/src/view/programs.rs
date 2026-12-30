@@ -94,7 +94,8 @@ pub struct ResultView {
     /// A locked line passed over: why (`programs::locked` when it was passed).
     pub locked: Option<String>,
     /// (468) Why it failed, as it did (`LineResult::why`), or (442) the tab whose unsaved edits
-    /// held a `load` back, or (470) why a one-resource `fund` line set nothing.
+    /// held a `load` back, or (470) why a one-resource `fund` line set nothing, or (569)
+    /// why a `set pads` line that did what it could left its good short of N.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
     /// A line with several runs this pass (430: a repeated command line's days, or one day's
@@ -1021,7 +1022,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         ordered: false,
     };
     let mut out = vec![
-        v(Verb::SetPads, "Set pads", Some(goods.clone()), false, "up_to"),
+        v(Verb::SetPads, "Set pads", Some(goods.clone()), false, "count"),
         // 560: one good or several, in the player's order.
         VerbView {
             multi: true,

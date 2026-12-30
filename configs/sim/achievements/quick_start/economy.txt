@@ -64,7 +64,7 @@ if OPENED = 0
 if energy per day < 6
   build solar_panel
 build launch_pad up to 1
-set pads he3 up to 1
+set pads he3 1
 build research_lab up to 2
 research cheapest
 build recreation_dome up to 5

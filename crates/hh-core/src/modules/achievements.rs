@@ -75,14 +75,13 @@ pub fn hand_act(g: &GameState, a: &Action) -> Option<HandAct> {
         | Action::CortexRespec
         | Action::LoadTalents { .. } => H::Talents,
         Action::Launch { .. } => H::Launch,
-        Action::SetPadGood { good: Some(_), .. } => H::Pads,
+        // 569: No cargo too, which `set pads <good> 0` sets.
+        Action::SetPadGood { .. } => H::Pads,
         Action::SetLoadingPriority { .. } => H::LoadingPriority,
         Action::SetMassDriverGood { .. } => H::MassDriver,
         Action::Retire => H::Retire,
         // Nothing a program line can do (Matt, Dec 27: the one test, with no exceptions either way).
         Action::Sell { .. }
-        // A `set pads` line names a good; No cargo is the player's alone.
-        | Action::SetPadGood { good: None, .. }
         | Action::SetPadPaused { .. }
         | Action::RestartProgram { .. }
         | Action::SetProgramDraft { .. }

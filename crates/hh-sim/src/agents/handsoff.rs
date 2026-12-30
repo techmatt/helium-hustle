@@ -228,9 +228,7 @@ mod tests {
     #[test]
     fn the_loadout_knob_reads_a_file() {
         let root = "../..";
-        let good = format!(
-            "handsoff:loadout={root}/experiments/results/060_loadout_exploration/loadouts/L3_one_tab.txt,every=5"
-        );
+        let good = format!("handsoff:loadout={root}/configs/sim/handsoff_loadout.txt,every=5");
         assert!(super::super::build(&good, 1).is_ok());
         let missing = format!("handsoff:loadout={root}/no_such_loadout.txt");
         assert!(super::super::build(&missing, 1).err().unwrap().contains("no_such_loadout.txt"));

@@ -773,7 +773,8 @@ impl Verb {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Verb {
-    /// `set pads <good> up to N`: switches pads to the good till N carry it.
+    /// `set pads <good> N` (569): exactly N pads carry the good, the extras on No cargo; with no
+    /// target, `set pads all N`: the pads split over the goods, at most N each.
     SetPads,
     /// `prioritize <good>[, <good>...]` (560): those goods first in the loading priority, in the
     /// order written (the target their ids with `,` between).
@@ -1101,7 +1102,7 @@ impl ShareAmount {
     }
 }
 
-/// An `act` line's amount: `N` (`{"n": 3}`; `up to N` for `set pads`) or `all`.
+/// An `act` line's amount: `N` (`{"n": 3}`; for `set pads`, exactly N) or `all`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Amount {
