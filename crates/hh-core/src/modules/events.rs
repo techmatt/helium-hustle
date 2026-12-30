@@ -263,11 +263,16 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::VaultHolds { resource, amount } => {
             Some((g.saga.vault.get(resource).copied().unwrap_or(Fx::ZERO), *amount))
         }
-        // Whole numbers (281: the estimates are unrounded), the fleet down and the target up,
-        // so the bar never reads full before the condition holds.
+        // Whole numbers (281: the estimates are unrounded), each to the nearest as Space shows it (570),
+        // the fleet held under the target so the bar never reads full before the condition holds.
         Condition::FleetShare { share } => {
             let target = super::scouts::wave_strength(r, g, 1) * *share;
-            Some((super::scouts::fleet_strength(r, g).floor_whole(), Fx::from_int(target.ceil_int())))
+            let fleet = super::scouts::fleet_strength(r, g);
+            let shown = target.round_whole();
+            Some((
+                if fleet >= target { fleet.round_whole().max(shown) } else { fleet.round_whole().min(shown - Fx::ONE) },
+                shown,
+            ))
         }
         // Whole launches, down (a launch weighted by a part-full pad counts its share).
         Condition::QuestLaunches { count } => {

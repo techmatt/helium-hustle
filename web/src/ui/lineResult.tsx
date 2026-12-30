@@ -74,7 +74,8 @@ function reasonText(v: View, e: Entry, r: ResultView): string {
     // 470: "funding stopped after the 2nd Picket, so this line sets nothing".
     if (r.why) return r.why;
     if ((e.op === 'build' || e.op === 'buy_land') && e.up_to != null) return panelText('line.already_at', { target: e.var ?? e.up_to });
-    if (e.op === 'command' && e.above) return panelText('line.at_reserve');
+    // 570: a count variable at 0 asks for no Load, whatever is over the reserve.
+    if (e.op === 'command' && e.above && !(e.var && Number(v.variables.find((x) => x.name === e.var)?.current ?? 1) < 1)) return panelText('line.at_reserve');
     return panelText('line.nothing');
   }
   // 509: an `assign processors` line that moved some, with too few for all its numbers.

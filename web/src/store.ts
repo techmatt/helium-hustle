@@ -1263,7 +1263,9 @@ function programSpeed(s: number): void {
   if (!isSpeed(store.view, s)) return;
   // The wake in progress has run its days: none more are owed at the old speed.
   clock.forgetTimeAway();
-  setSpeed(s);
+  // 570: the engine ran the line, so its speed is open, though the view, from before this wake,
+  // may not say so yet: its research can land in the same wake.
+  playAt(s);
 }
 
 function save(): void {
@@ -1593,7 +1595,11 @@ export function shownCalendarDay(s: Store): number | null {
 
 export function setSpeed(want: Speed): void {
   // 50x and 200x each wait for a research (the view's `speed_max`).
-  const s = offeredSpeed(store.view, want);
+  playAt(offeredSpeed(store.view, want));
+}
+
+/** `setSpeed` at a speed known to be open. */
+function playAt(s: Speed): void {
   if (stoodDown) return;
   if (s !== 0 && pilotBusy()) return;
   // Settle the ticks owed at the old speed first: they may end the run, and then the

@@ -83,7 +83,10 @@ pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) ->
 /// start's load, which the page sends, is this action too.
 pub fn load_by_hand(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
     load_loadout(r, g, loadout, program)?;
-    settle_start(g);
+    // 570: a load into another tab says nothing of what the first one began on.
+    if program == 0 {
+        settle_start(g);
+    }
     Ok(())
 }
 

@@ -284,6 +284,14 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let Condition::FleetShare { share } = armada.condition else { panic!("2.6 reads the estimate") };
     let met = scouts::fleet_strength(&r, &g) >= scouts::wave_strength(&r, &g, 1) * share;
     assert_eq!(events::holds(&r, &g, &armada.id, &armada.condition), met);
+    // 570: its bar reads the target as Space does, to the nearest whole, and never full while unmet.
+    let bar = |g: &GameState| events::progress(&r, g, &armada.condition).unwrap();
+    for rank in 0..6 {
+        g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(rank);
+        let (now, target) = bar(&g);
+        assert_eq!(target, (scouts::wave_strength(&r, &g, 1) * share).round_whole(), "intel rank {rank}");
+        assert_eq!(now >= target, events::holds(&r, &g, &armada.id, &armada.condition), "intel rank {rank}");
+    }
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
     assert!(events::holds(&r, &g, &armada.id, &armada.condition), "a strong fleet passes wave 1");
 }

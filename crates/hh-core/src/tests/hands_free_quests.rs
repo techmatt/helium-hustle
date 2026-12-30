@@ -201,6 +201,22 @@ fn before_the_first_day_program_a_decides_what_the_run_begins_on() {
     assert_eq!(shown(&r, &g).0, "not_yet");
 }
 
+/// (570) A run that began on the startup program still counts when Program A is edited before the
+/// first day and another program is then loaded into Program B.
+#[test]
+fn a_load_into_program_b_leaves_a_counting_run_alone() {
+    let r = rules();
+    let mut g = started(&r, LETTING_GO);
+    g.career.library.push(Loadout::new("Other", idles(4)));
+    retire(&r, &mut g);
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: idles(9) }).unwrap();
+    assert_eq!(shown(&r, &g).0, "counts");
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 1, program: 1 }).unwrap();
+    assert_eq!(shown(&r, &g).0, "counts");
+    r.advance(&mut g, 1);
+    assert_eq!(shown(&r, &g).0, "counts");
+}
+
 /// An action by hand after the first day stops the run from counting, and the quest says which
 /// and when; the next run counts again.
 #[test]

@@ -35,7 +35,7 @@ later prune folds it here.
 Guards that cover them: hh-core's tests, `npm run unit`, e2e, contrast.mjs, 398's `storage_check.mjs`, qa's checks (its header
 lists them; `HH_NEW` adds *battle* and *rows*) and the hunts' `hunt.mjs` scripts ([web/QA-HUNTS.md](../web/QA-HUNTS.md)).
 
-New fixed rows go in a table here (the next is 541): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 548): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -62,6 +62,13 @@ New fixed rows go in a table here (the next is 541): `| # | Finding | Fix | Guar
 | 534 | "What would help" promised shipyard output "with every Earth Tech row … all timeline" but counts only the rows not reached | It says so | none |
 | 535 | A Mass Driver's card showed 100 energy a launch, not naming Rapid Cycling | The hover names it | `rapid_cycling_halves_…` |
 | 540 | The battle odds read "more than a 95% chance" for 20 Tenders, who won 1 of 16 (552) | No percent: strength by color, and strength left after a wave in words (555, revision 243) | 555's chain.py, check.mjs |
+| 541 | On a run's first day, loading a saved program into Program B to E stopped the run counting for Letting Go and The Base Runs Itself once Program A was edited: "your startup program didn't load" (570) | Only a load into Program A settles it (revision 251) | `a_load_into_program_b_leaves_a_counting_run_alone` |
+| 542 | Earth's Armada's bar asked for 112 while Space showed wave 1 at 111 (570) | Both to the nearest whole | `fleet_strength_sums_…` |
+| 543 | A `set speed 200x` line that ran in the same redraw as its research played on at the old speed (570) | The line's speed is set as the engine ran it | 570's hunt.mjs, step G |
+| 544 | `COUNT x load pads above N` with COUNT at 0 said nothing was over the reserve (570) | "Nothing to do" | none |
+| 545 | In Blocks at 1280 an indented `load pads … above` row cut off its "above" box (570) | The good's list shrinks first | 570's hunt.mjs, step A |
+| 546 | In Blocks at 1280 a locked `load pads … above` row cut "locked" to its dot (570) | A locked row's bar, never filling, leaves its room | 570's hunt.mjs, step H |
+| 547 | A ship's card at 1920 showed "9,120 /" for "9,120 / 15.3K": the bar was too narrow, more so on a rate paid short (570) | Smaller figures, a least width for the bar, the short rate on two lines | the same |
 
 Also fixed, rows 536-539 (552), wording and rare cases: an endless wave "until your fleet was gone" with ships left;
 Aerospace's description naming ship tech; "0 ship points" for a retirement's last 1 or 2 credits, and "1 credits";

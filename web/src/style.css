@@ -2249,8 +2249,18 @@ div.effect-source {
 }
 /* 299: the Ships group's compact cards (no effect lines; a narrower name column). */
 .card.project.compact .proj-row {
-  grid-template-columns: 84px 1fr minmax(48px, auto) auto auto auto;
-  gap: 4px;
+  grid-template-columns: 84px minmax(80px, 1fr) minmax(48px, auto) auto auto auto;
+  gap: 3px;
+}
+/* 570: at 1920 the bar is some 85 px wide, and "9,120 / 15.3K" wrapped, its second half hidden. */
+.card.project.compact .bar-label {
+  font-size: 10px;
+  white-space: nowrap;
+}
+/* A rate paid short ("28 / 62 per day") wraps there, two lines in the height of the buttons. */
+.card.project.compact .proj-rate[data-short] {
+  font-size: 11px;
+  line-height: 1.1;
 }
 /* 552: a name that wraps ("Circuit Boards") stays beside its icon, and "Propellant" fits. */
 .card.project.compact .proj-res {
@@ -4297,6 +4307,30 @@ button.big.popup-pause {
 .line-main > .line-logic,
 .line-main > .line-name {
   flex: 0 1 auto;
+}
+/* 570: a command row with a target and a box after it (Load Pads' `above`, Fund's `up to rank`),
+   set in under a block, is wider than Blocks at 1280: its dropdown gives way, never the box. */
+.block-lines .line-main > .line-name:has(> .up-to) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.block-lines .line-main > .line-name:has(> .up-to) > select {
+  flex: 0 1 auto;
+  min-width: 48px;
+}
+.block-lines .line-main > .line-name > .up-to {
+  flex: none;
+}
+/* While locked its bar never fills, so it leaves its room to "locked", which was cut to its dot. */
+.block-lines .line.is-locked:has(.line-name > .up-to) > .bar {
+  display: none;
+}
+.block-lines .line.is-locked:has(.line-name > .up-to) > .line-main {
+  grid-column: span 2;
+}
+.block-lines .line-main:has(> .line-name > .up-to) > .line-status.locked {
+  flex: none;
 }
 .line-status {
   flex: 1 1 0;
