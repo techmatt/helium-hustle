@@ -206,17 +206,16 @@ mod tests {
 
     #[test]
     fn the_loadout_files_parse() {
-        // The hands-off loadout and 060's write-up loadouts that still read (569: L2 and L3 use
-        // `set pads`' old form).
-        let root = "../..";
-        let mut files = vec![format!("{root}/configs/sim/handsoff_loadout.txt")];
-        for f in ["L1_compute_floor", "L4_two_tabs", "L5_dream_tab"] {
-            files.push(format!("{root}/experiments/results/060_loadout_exploration/loadouts/{f}.txt"));
-        }
+        // The hands-off loadout and three of 060's, kept in `loadouts/` (572).
+        let files = [
+            ("handsoff", include_str!("../../../../configs/sim/handsoff_loadout.txt")),
+            ("L1", include_str!("loadouts/L1_compute_floor.txt")),
+            ("L4", include_str!("loadouts/L4_two_tabs.txt")),
+            ("L5", include_str!("loadouts/L5_dream_tab.txt")),
+        ];
         let mut n = 0;
-        for f in files {
-            let text = std::fs::read_to_string(&f).unwrap();
-            let l = parse(&text).unwrap_or_else(|e| panic!("{f}: {e}"));
+        for (f, text) in files {
+            let l = parse(text).unwrap_or_else(|e| panic!("{f}: {e}"));
             n += l.programs.iter().map(|(_, e)| e.len()).sum::<usize>();
         }
         assert!(n > 50);

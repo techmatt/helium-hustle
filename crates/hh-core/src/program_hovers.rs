@@ -506,7 +506,7 @@ impl Line<'_> {
             return card("res", id).filter(|_| self.met_resource(id));
         }
         let p = content().project(id)?;
-        card("project", id).filter(|_| self.met_project(p))
+        card("project", id).filter(|_| career::project_met(self.r, self.g, p))
     }
 
     /// An ideology, resource or project named outright.
@@ -758,7 +758,7 @@ impl Line<'_> {
     /// What a `fund` line's numbers say of a project the player hasn't met.
     fn unmet_project(&self, now: &Op) -> Option<Said> {
         let Op::Act { target: Some(id), .. } = now else { return None };
-        let p = content().project(id).filter(|p| !self.met_project(p))?;
+        let p = content().project(id).filter(|p| !career::project_met(self.r, self.g, p))?;
         Some(say("now.unseen", [("reading", text(&p.name))]))
     }
 
@@ -935,7 +935,9 @@ impl Line<'_> {
         let count = whole(entries.len() as u32);
         let entry = usize::try_from(at).ok().and_then(|k| entries.get(k.checked_sub(1)?));
         Some(match entry {
-            Some(v) => say("now.list_use", [("entry", text(entry_name(v))), ("at", whole(at)), ("count", count)]),
+            Some(v) => {
+                say("now.list_use", [("entry", text(programs::lists::shown(v))), ("at", whole(at)), ("count", count)])
+            }
             None => say("now.list_no_entry", [("list", text(list)), ("at", whole(at)), ("count", count)]),
         })
     }
@@ -947,10 +949,6 @@ impl Line<'_> {
 
     fn met_resource(&self, id: &str) -> bool {
         met_resource(self.g, id)
-    }
-
-    fn met_project(&self, p: &crate::content::Project) -> bool {
-        projects::completed(self.g, &p.id) || career::project_known(self.r, self.g, p)
     }
 }
 
@@ -999,9 +997,9 @@ fn unread(r: &Rules, g: &GameState, what: &Reading) -> Option<Unread> {
         Reading::Owned { building } => unseen(met_building(g, building)),
         Reading::IdlePads | Reading::ReturningPads => unseen(met_building(g, shipments::LAUNCH_PAD)),
         Reading::Researched { research } => unseen(c.research_item(research).is_some_and(researched)),
-        Reading::Complete { project } | Reading::Completed { project } => unseen(
-            projects::completed(g, project) || c.project(project).is_some_and(|p| career::project_known(r, g, p)),
-        ),
+        Reading::Complete { project } | Reading::Completed { project } => {
+            unseen(c.project(project).is_some_and(|p| career::project_met(r, g, p)))
+        }
         Reading::IdeologyRank { .. } => unseen(programs::panel_open(g, what)),
         Reading::TechLevel { track } => unseen(
             programs::panel_open(g, what)
@@ -1046,15 +1044,8 @@ fn all(word: &str, n: u32) -> Said {
     say("now.all", [("word", text(word)), ("n", whole(n))])
 }
 
-fn entry_name(v: &VarValue) -> String {
-    match v {
-        VarValue::Number(n) => crate::program_text::number(*n),
-        VarValue::Named(n) => programs::variables::thing_name(n.id()),
-    }
-}
-
 fn list_said(list: &str, entries: &[VarValue]) -> Said {
-    let names: Vec<String> = entries.iter().take(LIST_SHOWN).map(entry_name).collect();
+    let names: Vec<String> = entries.iter().take(LIST_SHOWN).map(programs::lists::shown).collect();
     let (list, names) = (text(list), text(names.join(", ")));
     match entries.len().saturating_sub(LIST_SHOWN) {
         0 => say("now.list", [("list", list), ("entries", names)]),

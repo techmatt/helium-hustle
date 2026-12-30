@@ -1,6 +1,7 @@
 //! What a client (the UI or an agent) shows and can do: derived display data
 //! (prices, rates, caps, what is affordable, unlocked or visible, the action
-//! for each), so no client computes a rule. Never read by the rules, not part
+//! for each), so no client computes a rule. No rule of play reads it but one
+//! (`achievements::wave_ratio`, the battle summary's strength ratio); not part
 //! of the state, the fingerprint or a replay.
 //!
 //! Content text (ids, names, descriptions, content rates) is borrowed from the

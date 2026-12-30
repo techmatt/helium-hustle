@@ -120,8 +120,8 @@ written for:
 - the author's run 1 outside the file's real-minutes band (`run1.minutes`) under `mixed`, or
   not judged because the spec names no human model: paused with the length bands.
 
-The run-1 bands are keyed by player: "played well" is the author, "played casually" the casual
-author. The real-minutes band is read for the author only: the `mixed` model bursts through every
+The run-1 bands are keyed by the spec's labels: "played well" is `author` (the generalist as
+medium), "played casually" `casual`. The real-minutes band is read for the author only: the `mixed` model bursts through every
 quiet stretch, so the casual player's long gaps take only a few real minutes a run there,
 which says how the model treats a player who leaves the game alone, not how long casual play
 takes.

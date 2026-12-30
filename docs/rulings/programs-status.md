@@ -78,8 +78,8 @@ result this pass, the breaks, the tabs' lights and processor counts.
   remembered apart, so it may break once for each; on one day a failure breaks before a
   held-back load, and either before a `breakpoint`.
 - **Program tabs at a glance (Matt, 2026-11-26; from programs-editor.md, 402).** Each of the right column's program tabs
-  shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
-  number, dimmed. A tab with processors has a status light left of the number, judged on
+  shows its processor count beside its letter (`A ⚙2`); a tab with none shows just its
+  letter, dimmed. A tab with processors has a status light left of the letter, judged on
   the last day played, by its runs (430): green, every run in full; yellow, some runs were short, failed
   or skipped; red, nothing useful ran (empty, no runs today, every run failed, or a line
   that doesn't read); yellow too on Program A while its unsaved edits hold the startup program back (549). Its hover says why ("2 processors · 6 of 8 runs in full · Buy

@@ -1,7 +1,7 @@
 //! A program as text, the text editor's form and its copy/paste import and
 //! export (docs/rules/programs-text.md): one line a program line,
-//! the words the block editor shows, an indented line in the body of the `if`,
-//! `else` or `while` above (311: two spaces a level, blocks nest), `#` a note line. A line that
+//! the words the block editor shows, an indented line in the body of the `if`, `else if`,
+//! `else`, `while` or `until done` above (311: two spaces a level, blocks nest), `#` a note line. A line that
 //! opens a block ends in a colon (492: always written, read with or without it). Reading is case-insensitive with flexible spacing,
 //! and takes the shorter forms listed there; writing gives one canonical form, so
 //! text read from `to_text` reads back to the same lines.

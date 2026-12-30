@@ -42,8 +42,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   in-track relation scales with a track's end: the row thresholds, passive and Fringe's daily project
   at about passive's rate. What is made or sent, the funnel, the record's half-point and
   quests Catastrophic Success, Rules for Building and The Vault don't. Shipyard output doesn't come from track points
-  ([shipyards.md](shipyards.md), *Shipyard output*), so the fleet moves only through the growth
-  rows' timing.
+  ([shipyards.md](shipyards.md), *Shipyard output*), so the fleet moves only through when
+  rows are reached (ship rows, Total Mobilization) and the tracks' levers.
 - **Players invest to raise Earth's research (Matt, Dec 22; 448).** Act 2's numbers must leave
   room for later acts to escalate, so Earth's base, `track_total`, `record_focus_max`
   and `record_focus_half` stay as they are (447's pick, a higher Focus

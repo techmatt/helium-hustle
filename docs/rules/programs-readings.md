@@ -82,9 +82,9 @@ too, is locked before Metaprogramming.
 A capped resource (and boredom) is one entry of the editor's list with a **unit toggle**: its
 number box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or "< 20".
 
-**On offer.** The view's `readings` (`view/programs.rs`) offer the open ones: visible
-resources only, idle and returning pads once there is a pad; with `if` (295), Run day, a day's rate for
-each visible resource but land and processors, and the count of each building owned now or
+**On offer.** The view's `readings` (`view/programs.rs`) offer the open ones: resources
+shown at any point this career (376; one not shown now is grayed), idle and returning pads once there is a pad; with `if` (295), Run day, a day's rate for
+each such resource but land and processors, and the count of each building owned now or
 earlier this career (`Career.owned_buildings`), the ideology ranks once the Ideologies panel
 is open and a Tech level for each track the Earth Tech screen shows once that panel is open;
 Year, Years to the arrival and Alert level once there is a timeline; demand once it is shown; each traded good's speculators once a wave has landed this run; the speculators' countdown once

@@ -2,7 +2,7 @@
 //! each side's strength as the wave began, as rows of whole points that add up to it, and for a
 //! loss why it was lost and what would have helped, in the same points. Display only: it reads a
 //! fight's record (`WaveFight`, its `BattleStart`) with the fleet-strength estimate of
-//! docs/rules/arrival.md (*Fleet strength*), and decides nothing.
+//! docs/rules/arrival.md (*Fleet strength*), and decides nothing but `achievements::wave_ratio`'s ratio.
 //!
 //! Earth's strength is its ships' `s · √q` combined over the three colors (555, `battle::Mix`), times
 //! its combat strength: `s` a ship's [`battle::unit_strength`] and `q` the share of its full hull it began with (a unit's

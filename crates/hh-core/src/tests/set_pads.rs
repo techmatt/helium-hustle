@@ -1,5 +1,5 @@
 //! (468, 569) `set pads <good> N` and `set pads all N` switch the pads they need
-//! (docs/rules/programs-verbs.md), and a failed line keeps its reason for the pass (docs/rules/programs-results.md).
+//! (docs/rules/programs-pads.md), and a failed line keeps its reason for the pass (docs/rules/programs-results.md).
 
 use super::support::{act, at, own, put_ok, write};
 use super::{all_lines_open, f, outcomes, rules, set};

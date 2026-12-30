@@ -28,7 +28,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `scenarios/` | Named starting states for the sim and the web Developer section (`?dev`), embedded in `hh-core` ([docs/scenarios.md](docs/scenarios.md)). |
 | `experiments/` | Experiment specs; `results/<item>/` holds an item's write-up and working papers ([docs/experiments.md](docs/experiments.md)). |
 | `scripts/` | Python and node helpers; each one's usage is its `--help` or docstring. Named where they are used: below, CLAUDE.md and `docs/`. |
-| `docs/` | The rules (`rules/`, `rules-history.md`), the generated design lists ([tables/](docs/tables/README.md)), Matt's rulings (`rulings.md`), the pacing relations ([scaffold.md](docs/scaffold.md), [scaffold-battle.md](docs/scaffold-battle.md), [scaffold-cortex.md](docs/scaffold-cortex.md)), the storyline for Acts 1-2 ([storyline.md](docs/storyline.md)), debug checkpoints ([checkpoints.md](docs/checkpoints.md)), the expert's strategies ([strategies.md](docs/strategies.md)), the design and the tools; start from [docs/rules/README.md](docs/rules/README.md) or [docs/rulings.md](docs/rulings.md). |
+| `docs/` | The rules, Matt's rulings, the pacing relations, the screens, the tools and the sim players: every page in a line, [docs/README.md](docs/README.md). |
 | `reference/` | The Godot snapshot. Never edited. |
 | `references/feedback/` | A prompt's pictures, copied in by conductor (Matt's feedback screenshots; not the Godot snapshot): git-ignored. Those from before 453: `C:\Code\gdrive-sync\helium-hustle\screenshots\feedback\`. |
 | `art/` | Generated art and picker images, never committed: a link to the main checkout's `art/` (the reference looks kept in git: [docs/art/](docs/art/README.md)), itself a junction into the project's Drive home, `C:\Code\gdrive-sync\helium-hustle\art\`. The shared draw (Codex CLI) and picker scripts: [scripts/art/](scripts/art/README.md), each round's recipe in its item's `experiments/results/<item>/`; a picker is `art/pickers/<round>/manifest.json`. What ships is `web/src/assets/` ([web/README.md](web/README.md), *Theme*). Finished and rejected rounds move to `C:\Code\gdrive-sync\helium-hustle\archive\` at the same relative path. |
@@ -57,7 +57,6 @@ runs a job below normal already).
 
 ```sh
 cargo test-fast                              # (`--no-run` refused) the fast lane, its binaries side by side: ~7 s built, +8-13 s after a content or hh-core edit; a fresh worktree's first ~20 s (from the build cache; ~2.5 min cold)
-cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples), past the build cache: prefer the line above
 cargo test-all                               # the full run, slow lane too: ~22 s built, ~35 s when it rebuilds stale checkpoints
 python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~10 s after a content edit
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s, a fresh worktree's first ~30 s
@@ -139,15 +138,15 @@ game, the sim players' pins), what moves which constant, renamed ids and params:
 - Stopping an `npx vite preview` may leave the vite child on its port, serving the old build:
   stop the port's listener (`Get-NetTCPConnection -LocalPort N`) before a new round.
 - Write a multi-line edit script with the Write tool and run the file: a Git Bash heredoc
-  loses a level of backslash escaping, and conductor's hooks refuse heredocs and `sed -i` that
-  write files. Never rewrite a shell script while `sh` runs it (it reads the file as it
+  loses a level of backslash escaping, and conductor's hooks refuse `sed -i` and a heredoc that
+  writes a file outside `out/`. Never rewrite a shell script while `sh` runs it (it reads the file as it
   goes): write a new file name (327).
 - Never give a cargo build or test a short `timeout`, a `run_in_background` call's included (it
   is the job's life, not the wait): killed mid-compile it exits 143 and the next run starts
   over; run a cold build detached (*Build and test*).
 - An agent's Bash `cd` persists into its later calls and into conductor's `start`: use absolute
   paths or `cd` inside one `&&` chain. Conductor's hooks also refuse a shell `sleep` (wait
-  with `wait_for`) and a heredoc that writes a file outside `out/`.
+  with `wait_for`) and a `&` job.
 - Windows can't replace a running exe: copy a binary to `out/` to run it while rebuilding,
   and run it from the repo root (`out/<item>/hh-sim.exe ...`; it reads `configs/` relative to
   the cwd).

@@ -399,9 +399,9 @@ pub fn own_ships(commit: Option<usize>) -> String {
     format!("{},{OWN_SHIPS_KNOBS}", skilled(commit))
 }
 
-/// The players by name, each a spec for an axis (`None`: the first): what `simple`, `casual`, `medium`,
-/// `skilled`, `strong` and `expert` mean wherever a player is named (the autoplayer, `hh-sim
-/// generalist --tiers`, and a bare tier name as an `--agents` spec, [`build`]).
+/// The players by name, each a spec for an axis (`None`: the first): what each name means
+/// wherever a player is named (the autoplayer, `hh-sim generalist --tiers`, and a bare tier name
+/// as an `--agents` spec, [`build`]).
 pub const TIERS: &[(&str, Tier)] = &[
     ("simple", simple),
     ("casual", casual),
@@ -419,6 +419,11 @@ pub type Tier = fn(Option<usize>) -> String;
 /// The tier named `name` ([`TIERS`]).
 pub fn tier(name: &str) -> Option<Tier> {
     TIERS.iter().find(|t| t.0 == name).map(|t| t.1)
+}
+
+/// Every tier's name ([`TIERS`]), for an error that lists them.
+pub fn tier_names() -> String {
+    TIERS.iter().map(|t| t.0).collect::<Vec<_>>().join(", ")
 }
 
 /// Whether strategies are stored for `start`.

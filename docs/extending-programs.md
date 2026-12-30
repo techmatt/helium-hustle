@@ -29,7 +29,7 @@ only some of the sites: start from `git grep "Op::Else"` (blocks) or the kind ne
 - `program_text.rs` (`read_line`, `parse_plain`, `inline_lines`) and `program_text/`: `names.rs` (`unmark`; a
   `NAME = ...` or `var` form's parser), `write.rs` (`op_text`), `complete.rs`, `instructions.rs`.
 - `program_highlight.rs` (`CONTROL` or `VERBS`), `program_hovers.rs` (`read`), `view/programs.rs` (`condition_view`
-  for one with a condition, `line_name`, `status`, `texts`), `cheat.rs` `PROGRAMMING_FLAGS` for its own unlock flag.
+  for one with a condition, `line_name`, `status`, `texts`).
 - Tests: `tests/block_shapes.json` (a block's shapes) and `var_line_words.json` (which lines are `var` lines) hold
   the page's copy of the rule to the engine's, read by `web/scripts/unit/programEdits.mjs` too (its `lines()` writes
   the kinds it knows).
@@ -38,7 +38,8 @@ In `web/src`: `Op` (`engine.ts`), `ui/programWords.ts` (`lineText`), `ui/Program
 `ui/ProgramLines.tsx` (the row; `NEVER_FAIL`), `ui/programEdit.ts` (block shapes, `insertLine`), `ui/Gutter.tsx`
 (`entryStatus`, `freeTitle`), `ui/Instructions.tsx` (`HELP_CARDS`), `ifHistory.ts` (`ifFired`) and
 `content/panels.json`. In `hh-sim`: `agents/loadout.rs` (`line`), `handsfree/set.rs` (`parse_program`),
-`handsfree/hand.rs` (`hand_actions`; `hand_over` for an unlock flag), `timelines.rs` (`program_entries`, a program's length). Docs:
+`handsfree/hand.rs` (`hand_actions`; `grant_without` for its own unlock flag), `timelines.rs` (`program_entries`, a program's length);
+a kind opened by its own research also gets a `kept_research` override in `configs/sim/checkpoints.json`. Docs:
 `rules/programs.md`, `rules/programs-actions.md` (what `set_program` refuses). `scenario.rs` takes command lines only.
 
 **A variable's view** (`VariableView`): the page reads `start` and `by` in `ui/VariablesPanel.tsx`, `by` and

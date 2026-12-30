@@ -68,7 +68,7 @@ impl<'de> Deserialize<'de> for Tab {
 }
 
 /// One line of a program: an instruction, and its `depth`: 0 at the top level, one more
-/// than its block's line in the body of an `if`, `else` or `while` (311: blocks nest).
+/// than its block's line in the body of an `if`, `else if`, `else`, `while` or `until done` (311: blocks nest).
 /// JSON: `{"op": "command", "command": "idle", "count": 1}`, with `"depth": 2` for a line
 /// two blocks deep. Saved state keeps a line that no longer reads as text ([`stored`]).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -782,7 +782,7 @@ pub enum Verb {
     /// `run <building> <N | all>` (293): exactly N of it
     /// running, or all owned when N is more; 0 stops them.
     Run,
-    /// `set mass driver <good>` (293): the good the Mass Driver carries.
+    /// `set mass driver <good>` (293): the good the Mass Driver carries (513: or `no cargo`).
     SetMassDriver,
     /// `focus <track>[, <track>...]` (293; 420: several, the target their ids
     /// with `,` between): ticks exactly those Earth Tech tracks, unticks the rest.

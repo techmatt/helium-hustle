@@ -39,10 +39,11 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    cost. Each run reads the room left; it is done only with its product at or over the cap.
 5. It pays its costs and adds its products. (Loading still tops pads up partially: Load
    pays its full energy, then places what cargo there is, shipments.md.)
-6. It adds its flat `boredom`; a completed project with
-   `boredom_modifiers` replaces a command's boredom with its own value. A negative one
-   (Theorize's) takes that much off, never below zero, the same at every rank (522), × its
-   `boredom` factor (`theorize_relief_mult`, a Cortex talent); with no boredom to take off
+6. It adds its flat `boredom` (a completed project with `boredom_modifiers` replaces it with its
+   own value) × the command's `boredom` factor if it has one (`cloud_compute_boredom_mult`,
+   `theorize_relief_mult`: Cortex talents); boredom added is also × the career's boredom
+   resistance ([career.md](career.md), *Career bonuses*). A negative one
+   (Theorize's) takes that much off, never below zero, the same at every rank (522); with no boredom to take off
    it still runs and pays its full cost (Dream too). It counts from day 0 of every
    run, before Burnout too (boredom.md, *Burnout starts the growth*).
 7. The command is marked used in the career (it stays visible in later runs), and its effect
@@ -90,7 +91,7 @@ after the command (`load pads helium-3`; JSON `{"command": "load_pads", "target"
 it works on that good's pads alone, and runs the same row. A Load Pads line may end
 `above <N | N%>`, a reserve it never loads past (561; Launch Pads takes none). Their lines are done, the day
 only, with no pad to work on, nothing over the reserve, or too little energy (step 3's failure is not theirs:
-Matt, 561) ([programs-verbs.md](programs-verbs.md), *Pad lines*).
+Matt, 561) ([programs-pads.md](programs-pads.md)).
 
 **Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (credits and a
 little energy for 1 science, the only science before a Research Lab) opens with First

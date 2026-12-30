@@ -81,13 +81,9 @@ Placeholder choices (049), all for Matt to keep or replace:
   renamed Dream Protocols, and Thought Experiments among it; its lesser boredom measure,
   Stress Tolerance, went in 361). Market Awareness is a research item, not a quest.
 
-**Achievement candidates** (performance tests, out of the quest line; achievements for them
-aren't built yet):
-
-- *Open Horizons*: rank 5 on any axis, a global project, ten years in one run and 100,000
-  credits in one run.
-- *Signal Detected*: a run of 300 days with no order from the player, only programs (its
-  condition isn't built).
+**Achievement candidate** (a performance test, out of the quest line; not built yet): *Open
+Horizons*, rank 5 on any axis, a global project, ten years in one run and 100,000 credits in one
+run.
 
 ## Act 2: the arrival (phase 1 built, draft)
 

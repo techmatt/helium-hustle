@@ -24,8 +24,9 @@ skips the run summary for an `act1_end` retirement, which the scene tells. The
 objective's path from content to the modal: [architecture-view.md](../architecture-view.md).
 
 **Activity feed** (display: no rule reads it). The run keeps a feed of what happened, by
-day: each completed quest, earned achievement, completed project and bought research (the
-career log's lines), each fired non-silent one-off event, each shipment (good, cargo,
+day: every line the career log takes but a retirement's (`GameState::note`: quests,
+achievements, their rows and the wave achievements, projects, research, Earth Tech rows, scouts,
+warships launched, the arrival's battle, a timeline's start and end), each fired non-silent one-off event, each shipment (good, cargo,
 credits), speculator wave (`speculator_wave`: the good hit most, the wave's size, how many went to
 that good; [speculators.md](speculators.md)), ATLAS's
 meeting (`atlas_met`) and actions (`atlas_land_rush`, `atlas_grid_disruption`,

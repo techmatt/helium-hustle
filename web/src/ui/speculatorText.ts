@@ -60,12 +60,12 @@ export function demandPercent(demand: Fx): string {
 }
 
 /** A factor of a good's pay in the Launch Pads table's hovers (489): "×0.714". */
-export function timesText(x: Fx): string {
+function timesText(x: Fx): string {
   return `×${num(x, 3)}`;
 }
 
 /** A demand as a factor of the pay: "84.25%". */
-export function sharePercentText(x: Fx): string {
+function sharePercentText(x: Fx): string {
   return `${num(Number(x) * 100, 2)}%`;
 }
 

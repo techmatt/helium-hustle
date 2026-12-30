@@ -2,7 +2,7 @@
 //! modifier key's value is the product of every live source naming it
 //! (earned achievements, the waves' among them, completed quests' `modifier` unlocks, completed
 //! projects, research done this run, held Earth Tech upgrades and track levers, the timeline's
-//! launches, career bonuses, Cortex talents, ideology milestone passives), 1 with none.
+//! launches, Cortex talents, ideology milestone passives), 1 with none.
 //! Derived on demand, never stored, so it can't go stale.
 
 use std::collections::BTreeMap;

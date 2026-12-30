@@ -9,7 +9,8 @@ commands and this machine's traps: the [README](README.md).
   computes a cost, a rate or an unlock.
 - **`reference/` is the old Godot build:** read-only, for porting rules, never edited. Where it
   and `docs/rules/` disagree, `docs/rules/` wins.
-- **Read `docs/rules/README.md`**, then only the `docs/rules/` files your task touches.
+- **Read `docs/rules/README.md`**, then only the `docs/rules/` files your task touches. Which page
+  covers anything else: [docs/README.md](docs/README.md).
 - **Never describe code as doing more than it does**, in docs or reports.
 - **All player-facing text follows [docs/text-rules.md](docs/text-rules.md)** and lives in
   `content/`: a client's sentence is a `panels.json` row, never written in `web/src`.

@@ -71,12 +71,12 @@ pub fn ideology_says(id: &str) -> String {
 }
 
 /// The agent spec for a player and an ideology (player strategy, docs/rulings/sim.md):
-/// the player's tier (`agents::{casual, medium, skilled, strong, expert, simple}`) committed to the axis,
+/// the player's tier (`agents::TIERS`) committed to the axis,
 /// as `hh-sim axes`. With none it commits to the default axis: uncommitted it funds no rank
 /// and stalls at Friends in High Places.
 pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
     let Some(tier) = crate::agents::tier(player) else {
-        return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled, strong, expert, simple)"));
+        return Err(format!("autoplayer: unknown player {player:?} ({})", crate::agents::tier_names()));
     };
     let k = if ideology == "none" {
         crate::agents::SKILLED_AXIS

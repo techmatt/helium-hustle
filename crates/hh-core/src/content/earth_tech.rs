@@ -88,7 +88,7 @@ pub enum TechEffect {
         when: Option<TechWhen>,
     },
     /// Each execution of `command` makes `value` more `resource` while held (271: Theorize's
-    /// Insight; `programs::interpreter::flows`).
+    /// Insight; `programs::commands::flows`).
     CommandOutputAdd { command: String, resource: String, value: Fx },
     /// Every swarm scout alive makes `value` science a run day while held (271: Scout Study,
     /// `earth_tech::scout_science`).
@@ -113,6 +113,7 @@ pub enum TechWhen {
     BoredomAbove { share: Fx },
     /// Project `project` has been completed in its scope (Lasting research's once-done rule).
     ProjectCompleted { project: String },
-    /// Every one of `all` holds (293; none of the shipped rows uses it since 295).
+    /// Every one of `all` holds (293; none of the shipped rows uses it since 295, kept for a
+    /// draft row: Matt, 429).
     All { all: Vec<TechWhen> },
 }

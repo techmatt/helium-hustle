@@ -18,7 +18,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Part, ScoutView, SwarmView, View } from '../engine';
-import { alertPercent, heldSome, mult, num, small, span, yearOf } from '../format';
+import { alertPercent, heldSome, mult, num, signedSmall, small, span, yearOf } from '../format';
 import { arrivalBattleDone, clickingThrough, playerPaused, type Store } from '../store';
 import { Bar, PanelLine, navShown, shipPoints } from './common';
 import { ArrivalBattle } from './ArrivalBattle';
@@ -270,8 +270,8 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
   // As before: "18 days" at the end, never "0 years".
   const clock = b.begun
     ? b.next !== null
-      ? panelText('space.to_wave', { time: span(b.next - sw.day, sw.days_per_year), wave: b.fights.length + 1, date: now })
-      : panelText('space.swarm_here_now', { days: now })
+      ? panelText('space.to_wave', { time: span(b.next - sw.day, sw.days_per_year), wave: b.fights.length + 1, year: now })
+      : panelText('space.swarm_here_now', { year: now })
     : v.saga.days_left != null
       ? panelText('space.until_arrival', { time: span(v.saga.days_left, sw.days_per_year), year: `${v.saga.arrival_year}` })
       : `${now}`;
@@ -371,7 +371,7 @@ function Shipyards({ sw }: { sw: SwarmView }) {
           {sw.sent && (
             <div class="muted" data-testid="space-sent"><PanelLine id="space.last_credits" vars={{ total: heldSome(sw.sent.total), ship_points: shipPoints(heldSome(sw.sent.total)), left: heldSome(sw.sent.left) }} /></div>
           )}
-          {hurt > 0 && <div class="muted"><PanelLine id="space.mending" vars={{ ships: hurt, are: hurt === 1 ? 'ship' : 'ships' }} /></div>}
+          {hurt > 0 && <div class="muted"><PanelLine id="space.mending" vars={{ count: hurt, ships: hurt === 1 ? 'ship' : 'ships' }} /></div>}
           <div class="muted"><PanelLine id="space.ships_fight" /></div>
         </>
       }
@@ -438,7 +438,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
         </span>
       }
       sentence={
-        <><PanelLine id="space.intel_rank" vars={{ rank: <b data-testid="space-intel-rank">{sw.rank}</b>, sign: net >= 0 ? '+' : '', net: small(net, 1), count: n, scouts: n === 1 ? 'scout' : 'scouts', jammer: Number(sw.jammer_per_day) > 0 ? ` ${panelText('space.intel_jammer')}` : '' }} /></>
+        <><PanelLine id="space.intel_rank" vars={{ rank: <b data-testid="space-intel-rank">{sw.rank}</b>, net: signedSmall(net), count: n, scouts: n === 1 ? 'scout' : 'scouts', jammer: Number(sw.jammer_per_day) > 0 ? ` ${panelText('space.intel_jammer')}` : '' }} /></>
       }
       more={
         <>
@@ -459,7 +459,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
               { label: panelText('space.scouts_count', { count: n, scouts: n === 1 ? 'scout' : 'scouts' }), amount: sw.intel_per_day },
               ...(Number(sw.jammer_per_day) > 0 ? [{ label: 'Swarm Jammer', amount: `-${sw.jammer_per_day}` }] : []),
             ]}
-            fmt={(x) => `${Number(x) >= 0 ? '+' : ''}${small(x, 1)} a day`}
+            fmt={(x) => `${signedSmall(x)} a day`}
           />
           <div class="muted">
             <PanelLine id="space.intel_more" vars={{ intel: <PanelLine id="space.intel" vars={{ amount: small(sw.intel_per_scout, 2) }} /> }} /></div>

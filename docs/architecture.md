@@ -112,7 +112,7 @@ holds every module's params and `Rules::tick` calls their functions in one order
 ([rules/README.md](rules/README.md#the-day)); `Rules::apply` dispatches each `Action` to
 its module, on a copy of the state that replaces it only on success. Content is serde
 structs in `content.rs` and `content/` (unknown fields refused); `Content::check` (`content/check.rs`) validates ids (unique
-across all content) and references. `content_hash()` is FNV-1a over the content files in use (a variant's, when one is set).
+across all content) and references. `content_hash()` is FNV-1a over the content files in use (a variant's, when one is set; `panels.json` isn't among them) and the built-in `configs/battle.json`.
 Shared derived values: `modifiers.rs` (the modifier framework, and each modifier key's
 display name), `visibility.rs` (a content `Visibility` condition on a state). Every milestone (quest,
 research, project, Earth Tech part, scout wave) goes through `GameState::note`: the one

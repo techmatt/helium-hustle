@@ -429,9 +429,9 @@ fn the_written_up_loadouts_read_without_a_red_line() {
     let r = rules();
     let g = logic_open(&r);
     for text in [
-        include_str!("../../../../experiments/results/063_program_text_editor/L4_program1.txt"),
-        include_str!("../../../../experiments/results/063_program_text_editor/L4_program2.txt"),
-        include_str!("../../../../experiments/results/063_program_text_editor/L5_program3.txt"),
+        include_str!("programs/L4_program1.txt"),
+        include_str!("programs/L4_program2.txt"),
+        include_str!("programs/L5_program3.txt"),
     ] {
         let p = parse(&r, &g, text);
         assert!(p.lines.iter().all(|l| l.status != "red"), "{:?}", p.lines);

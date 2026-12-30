@@ -53,8 +53,8 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   the Library, `load` lines, game saves, copy, export and import, several in a row too; only those at a
   program's end are dropped, and spaces on one. They do nothing (free, no mark, never the pointer's, in no
   line count, ending no block), and Blocks shows none: each belongs to the line below, moves and goes with it. Changing
-  them alone makes a tab unsaved, so they can be saved, but is no program edit (the fixed
-  program challenge) and restarts nothing. A program's `load` of another program is held back by them as by any
+  them alone makes a tab unsaved, so they can be saved, but is no program edit (a
+  hands-free run stays so) and restarts nothing. A program's `load` of another program is held back by them as by any
   unsaved edit; a `load` of the same program is done (Matt). *Defaults (492):* that `load`
   leaves a tab with unsaved edits unsaved ((493) any other takes the load's blank lines and stays saved). Spec: [rules/programs-text.md](../rules/programs-text.md), *Blank lines*.
 - **The line limit is a failsafe (Matt, Dec 24; 492).** `max_entries` is 10,000 (was 128), in braces

@@ -52,7 +52,7 @@ pub const USAGE: &str = "\
               naming the inputs that moved (a fork's states likewise, by their key.json).
       --full-watch: each arm plays under `timelines`' whole watch. Without it an arm's read is
               `timelines --lean` (429): the same careers and the same table, less time; its records leave the
-              ship-funding, achievement, Earth Tech, market and science reads empty, which no measure here uses.
+              ship-funding, achievement, Earth Tech, market, science and projects-paid reads empty, which no measure here uses.
   hh-sim ab --read BASE.jsonl ARM.jsonl [ARM.jsonl...] [--timelines N] [--metric M|score] [--z Z] [--resolve D]
       the same table over farm files already played (411): timelines --json or handsfree --json farm reads,
       paired on the seeds every file holds; plays nothing. --timelines N: the won share's denominator (default

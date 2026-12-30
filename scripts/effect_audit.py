@@ -120,7 +120,7 @@ def direction(dump):
         numbered = [r for r in c["rows"] if sign(r)]
         lines = [t for r in c["rows"] for t in r.get("shown", [])]
         for r in c["rows"]:
-            texts = r.get("shown", [])
+            texts = list(r.get("shown", []))
             # A card's written text speaks for its one numbered effect.
             if c["text"] and len(numbered) == 1 and r is numbered[0]:
                 texts.append(c["text"])

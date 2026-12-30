@@ -58,8 +58,8 @@ them, and what passes back at a timeline's end. The timeline summary (357: terse
 last end against the one before it (its rows include the fleet's strength estimate as it
 met the arrival, 258), lists only the next timeline's bonuses that changed, each "(was …)",
 and closes on how many waves it won and their bonus, pointing to the Timeline view. The Earth Tech view's Focus breakdown names the Earth Tech record's
-source the same way. The Sandbox cheat keeps its days out of the credits and investment
-records ([cheats.md](cheats.md)).
+source the same way. The Sandbox cheat keeps its days out of the credits, investment
+and Insight records ([cheats.md](cheats.md)).
 
 ## Params
 

@@ -10,7 +10,7 @@ import type { View } from '../engine';
 import { calendarDateText, mult } from '../format';
 import { AtlasBody } from './AtlasCard';
 import { SpeculatorsBody } from './SpeculatorsCard';
-import { PanelHeader, PanelLine, Section } from './common';
+import { AdvStatus, PanelHeader, PanelLine, Section } from './common';
 import { stems } from './assets';
 import { NavIcon } from './icons';
 import { Term } from './HelpCard';
@@ -93,7 +93,7 @@ function SwarmCard({ v }: { v: View }) {
       <div class="adv-body">
         <div class="adv-head">
           <span class="adv-name"><PanelLine id="adversaries.scouts_title" /></span>
-          <span class={`adv-status adv-${here > 0 ? 'active' : 'away'}`}>{here > 0 ? 'Active' : 'Away'}</span>
+          <AdvStatus active={here > 0} />
           <span class="adv-count">
             {here} {here === 1 ? 'scout' : 'scouts'}
           </span>

@@ -1,10 +1,10 @@
 //! **programs**: program tabs, processors and overclocks (docs/rules/programs.md); a program's
 //! edits in `programs/edit.rs`; what a line may say and what is locked in `programs/checks.rs`; the
 //! loadout library in `programs/loadouts.rs`; program variables in `programs/variables.rs`, a
-//! program's lists in `programs/lists.rs`; the
+//! program's lists in `programs/lists.rs`; which commands are open, what one costs and its
+//! execution (output-cap skips, full cost or nothing) in `programs/commands.rs`; the
 //! interpreter (readings and conditions, `if`/`else`,
-//! the `act`, `build` and `buy land` instructions, command execution with
-//! output-cap skips, full cost or nothing) in `programs/interpreter.rs`, where its blocks send
+//! the `act`, `build` and `buy land` instructions) in `programs/interpreter.rs`, where its blocks send
 //! the pointer in `programs/blocks.rs`.
 
 use std::borrow::Cow;
@@ -25,6 +25,7 @@ use super::economy::{BOREDOM, PROCESSORS};
 
 mod blocks;
 mod checks;
+mod commands;
 mod edit;
 mod interpreter;
 pub mod lists;
@@ -173,6 +174,7 @@ pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option
 
 use blocks::*;
 pub use checks::*;
+pub use commands::*;
 pub use edit::*;
 pub use interpreter::*;
 pub use loadouts::*;

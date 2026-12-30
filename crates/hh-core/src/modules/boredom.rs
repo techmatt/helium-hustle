@@ -1,6 +1,7 @@
 //! **boredom**: once Burnout has fired in the career, boredom grows each day by
 //! the phase of the run's day count, times the stacked rate modifiers (a command's flat boredom
-//! counts from the first day); its cap is a base plus a talent, an achievement row and Recreation Domes;
+//! counts from the first day); its cap is a base plus a talent, an achievement row, a completed quest and
+//! Recreation Domes;
 //! reaching the cap forces retirement (`career`). Act 1 has no cap and no escalation (288)
 //! (docs/rules/boredom.md).
 
@@ -20,7 +21,12 @@ pub static DEF: ModuleDef = ModuleDef {
         params: &[
             param("phase_days", K::IntList, Some(("0", "1000000")), "the run day each phase starts (first 0, rising)"),
             param("phase_rates", K::FxList, Some(("0", "1000")), "boredom per day in each phase, before modifiers"),
-            param("base_cap", K::Fx, Some(("1", "1000000")), "the boredom cap before Recreation Domes"),
+            param(
+                "base_cap",
+                K::Fx,
+                Some(("1", "1000000")),
+                "the boredom cap before anything adds to it (Recreation Domes, a talent, an achievement row, a quest)",
+            ),
             param(
                 "escalation_per_year",
                 K::Fx,

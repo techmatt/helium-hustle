@@ -13,7 +13,7 @@
 //! - building: `economy::unlocked` (buyable, prices aside), `economy::visible` (shown: also
 //!   one owned in any run, for a building-count requirement)
 //! - command: `programs::unlocked`, `programs::visible` (also used in any run), both in
-//!   `programs/interpreter.rs`
+//!   `programs/commands.rs`
 //! - research item: `research::visible` (offered to buy), `research::shown` (the views':
 //!   its `requires` met too, bought this run or held for good)
 //! - project: `projects::unlocked` (open to funding)

@@ -166,12 +166,12 @@ function parsed(text: string, format: string, what: string): Record<string, unkn
   try {
     v = JSON.parse(text);
   } catch {
-    throw new Error(`That file is not ${what}: it does not read as JSON.`);
+    throw new Error(panelText('notice.not_json', { what }));
   }
   const o = v as Record<string, unknown> | null;
   if (!o || typeof o !== 'object' || o.format !== format) {
-    const is = o && typeof o === 'object' && typeof o.format === 'string' ? ` (it says "${o.format}")` : '';
-    throw new Error(`That file is not ${what}${is}.`);
+    const is = o && typeof o === 'object' && typeof o.format === 'string' ? o.format : null;
+    throw new Error(is === null ? panelText('notice.not_the_file', { what }) : panelText('notice.another_format', { what, format: is }));
   }
   return o;
 }
@@ -209,13 +209,13 @@ export function readLibrariesFile(text: string): LibrariesFile {
 
 export function readSaveFile(text: string): SaveFile {
   const o = parsed(text, SAVE_FORMAT, 'a save file');
-  if (!okMeta(o.meta) || !okBody(o.body)) throw new Error('That save file holds no game.');
+  if (!okMeta(o.meta) || !okBody(o.body)) throw new Error(panelText('notice.save_no_game'));
   return { format: SAVE_FORMAT, meta: o.meta, body: { save: o.body.save, points: pointsOf(o.body) } };
 }
 
 export function readBackupFile(text: string): BackupFile {
   const o = parsed(text, BACKUP_FORMAT, 'a backup file');
-  if (!okBody(o.game)) throw new Error('That backup file holds no game.');
+  if (!okBody(o.game)) throw new Error(panelText('notice.backup_no_game'));
   // Two rows under one id: the first stands.
   const ids = new Set<string>();
   const saves = (Array.isArray(o.saves) ? o.saves : []).filter((s): s is { meta: SaveMeta; body: SaveBody } => {
@@ -343,7 +343,7 @@ async function relist(): Promise<void> {
 /** Says why a store operation failed (storage full, blocked), and leaves the game playing. */
 function failed(what: string, e: unknown): void {
   console.warn(what, e);
-  host.notice(`${what} failed (${e instanceof Error ? e.message : String(e)}).`);
+  host.notice(panelText('notice.store_failed', { what, why: e instanceof Error ? e.message : String(e) }));
 }
 
 /** Opens the store and reads the list; resolves with the stored restart points. `open`: the

@@ -702,6 +702,8 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
     #[cfg(not(target_arch = "wasm32"))]
     let clock = std::time::Instant::now();
     let frozen = crate::timelines::Frozen { from: from.clone(), ..Default::default() };
+    // From a saved state (`--from`) `start` counts the timelines it had already ended too.
+    let asked = want;
     let (mut s, want) = crate::timelines::start(config, seed, want, &frozen)?;
     let before = s.state.saga.ended;
     if stop_losing.as_ref().is_some_and(|x| x.stopped()) {
@@ -783,8 +785,8 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
     }
     // Ended by the bar, not by its own end.
     let stopped = w.stop.as_ref().is_some_and(|(x, _)| x.stopped()) && !w.chron.done(&s);
-    let ended_at = (!stopped && !w.chron.done(&s))
-        .then(|| crate::timelines::Stopped::at(&s, w.chron.falls().len(), w.chron.want()));
+    let ended_at =
+        (!stopped && !w.chron.done(&s)).then(|| crate::timelines::Stopped::at(&s, w.chron.falls().len(), asked));
     #[cfg(not(target_arch = "wasm32"))]
     let wall_s = clock.elapsed().as_secs_f64();
     #[cfg(target_arch = "wasm32")]

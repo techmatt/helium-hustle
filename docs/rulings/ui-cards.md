@@ -48,7 +48,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   hover gives the base, one line per modifier naming its source, then the result. Transient
   states stay out of the number: stalls and shortages keep their chips, and an overclock (a
   few days) is left out (*default*, 145). A price's hover breaks it down too: base, × per
-  copy bought, ÷ its axis, + a research surcharge (Grid Recalibration's, 289). The engine's
+  copy counted, × a talent's cut (Lean grid's), + a research surcharge (Grid Recalibration's, 289). The engine's
   view computes it all (`BuildingView::lines`, `cost_math`, `effects`).
 
 - **Cards show what is really paid (Matt, Dec 24; 489).** A command's credits, the Power Export
@@ -126,7 +126,8 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   a quest, research or building by name; a flag by the project or Earth Tech row that grants
   it ("(Earth Tech)" after a row sharing the locked thing's own name: Matt, Dec 27; 521), else the flag's words; an event-gated row, the event's condition in plain words ("4
   shipments"), not its title; the first condition that fails ("requires a Research Lab").
-  No hovers on other rows (Load, Assign, If/While); 424: a Focus or Pick row hovers to its
+  Other rows have no card, only their last result (468) and each word's hover (512:
+  [programs-editor.md](programs-editor.md)); 424: a Focus or Pick row hovers to its
   tracks' or part's text card ([programs-panels.md](programs-panels.md), *General hovers*).
 - **What a card opens shows its own card (Matt, Dec 23; 482).** Wherever the game says something
   opens a building, command, research item or project, the player can see that thing's normal

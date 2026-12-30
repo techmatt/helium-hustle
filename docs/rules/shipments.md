@@ -138,10 +138,11 @@ unpaused, not returning) and the default loading priority.
   and cargo; Load Pads and Launch Pads skip it. Illegal only for a missing pad.
 - **`set_loading_priority { goods }`**: replaces the loading priority. Illegal unless the list
   holds every tradeable good exactly once.
+- **`set_mass_driver_good { good }`**: the Mass Driver's good, or null for No cargo (*The Mass Driver*).
 
 Pad indices are 0-based. The commands Load Pads and Launch Pads (393)
 run through programs, on every pad or one good's (`load pads [good] [above N | N%]`,
-[programs-verbs.md](programs-verbs.md), *Pad lines*); they need their full cost to run (Load
+[programs-pads.md](programs-pads.md)); they need their full cost to run (Load
 Pads costs energy; Launch Pads has no cost of its own, the propellant is the launch's). The
 Launch Pads command is locked until the quest Full Load is completed
 (`requires: quest_completed`, [commands.md](commands.md)); before then a pad launches by hand (`launch`, from its card), which First Shipment (one launch

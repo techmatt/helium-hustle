@@ -47,7 +47,7 @@ fn repeated(g: &hh_core::GameState) -> [u32; REPEATED.len()] {
 }
 
 pub const USAGE: &str = "\
-  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert|simple] [--ideology AXIS|none] [--spec SPEC]
+  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert|simple|earth-first|own-ships] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--set module.key=value]... [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
                    [--from STATE [--row ROW]] [--save STATE] [--lean] [--stop-won]
                                                    a career from a new game through N timelines (default 3): each fall's
@@ -65,7 +65,7 @@ pub const USAGE: &str = "\
                                                    path is the seed, so a farm plays one state a seed (states under a farm/);
                                                    --row ROW: an Earth Tech row given at its first tick, by the cheat (537);
                                                    --lean (with --json only): the watch skips its ship-funding, achievement,
-                                                   Earth Tech, market and science reads (429: `ab` passes it for its arms): the same
+                                                   Earth Tech, market, science and projects-paid reads (429: `ab` passes it for its arms): the same
                                                    career, its record marked `lean` with those parts left empty;
                                                    --stop-won: the career ends with its first won timeline (545)
 ";
@@ -281,7 +281,7 @@ pub struct Career {
     pub achievements: Vec<Earned>,
     /// 282: each entry's best standing in each timeline (0: Act 1), for calibration.
     pub bests: Vec<(String, u32, Fx)>,
-    /// `--lean` (429): the ship-funding, achievement, Earth Tech, market and science parts of this
+    /// `--lean` (429): the ship-funding, achievement, Earth Tech, market, science and projects-paid parts of this
     /// record were not read and hold their empty values. Written only when true.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub lean: bool,
@@ -386,7 +386,7 @@ struct Falls {
     /// 340's read ([`ShipFunding`]).
     ship_funding: ShipFunding,
     projects_paid: BTreeMap<String, BTreeMap<String, Fx>>,
-    /// `--lean` (429): the ship-funding, achievement, Earth Tech, market and science reads are not
+    /// `--lean` (429): the ship-funding, achievement, Earth Tech, market, science and projects-paid reads are not
     /// taken (their parts of each [`Fall`] and of the [`Career`] stay empty). Play is the
     /// same: no read acts, and `--earth-tech`'s sending still does.
     lean: bool,
@@ -816,6 +816,8 @@ fn resumed(s: &Session, mut w: Falls) -> Falls {
     w.copies = repeated(g);
     // Quests a fall completes land on the tick after it (`Falls::tick`), and a state is saved
     // on the falling tick: those are the last timeline's, not the resumed one's.
+    // The Insight the state holds was not gained in the resumed timeline.
+    w.reads.clear(g);
     w.resumed = true;
     w
 }
@@ -875,7 +877,7 @@ pub struct Frozen {
     /// `--config` given beside `--from` (375): the state plays on under the read's config in
     /// place of the one it was saved with. Without it, the state's own config.
     pub config_given: bool,
-    /// `--lean` (429): the watch without its ship-funding, achievement, Earth Tech, market and science
+    /// `--lean` (429): the watch without its ship-funding, achievement, Earth Tech, market, science and projects-paid
     /// reads: the same career, those parts of its record left empty.
     pub lean: bool,
     /// `--stop-won` (545): the career ends with its first won timeline.

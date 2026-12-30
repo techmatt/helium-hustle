@@ -22,6 +22,12 @@ function runsText(v: View, e: Entry, r: ResultView): string | null {
   return `${did} ${r.ran} of ${r.count}${r.so_far ? ` ${panelText('line.so_far')}` : ''}`;
 }
 
+/** The hover of a `load` line that paused the game: it failed, or was held back by unsaved edits. */
+export function loadBreakTip(brk: { held: boolean; reason: string | null }): string {
+  const why = { reason: brk.reason ?? '' };
+  return brk.held ? panelText('line.load_skipped', why) : panelText('line.load_failed', why);
+}
+
 /** (493) A pads command: its days skip for want of a ready pad, any other line's at its cap. */
 export function padsLine(e: Entry): boolean {
   return e.op === 'command' && (e.command === 'load_pads' || e.command === 'launch_pads');

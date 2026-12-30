@@ -56,8 +56,8 @@ shows as built: [ui/cortex.md](../ui/cortex.md).
   reads "Draft: 3 changes, applied when you resume". Save writes the plan as shown, a draft
   included, and commits nothing (408).
   An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290; order: [ui-nav.md](ui-nav.md), *Nav*). The Cortex shows no
-  Insight cheat buttons (Matt, Dec 14; 360): the +100 / +1,000 / +10,000 grants live with the
-  other cheats (the Menu's Settings, Cheats); Respec stays.
+  Insight cheat buttons (Matt, Dec 14; 360): the +100 / +1,000 / +10,000 grants are in the
+  Developer section (`?dev`; 372: [ui-options.md](ui-options.md)); Respec stays.
   **The hint box (Matt, Dec 21; 434)** outside planner mode reads exactly: "Left-click adds a
   point; right-click takes one back. A removed talent works until your next retirement. A
   saved setup loads in order as points come." (`cortex.help`; planner mode's text is 432's.)

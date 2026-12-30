@@ -163,9 +163,7 @@ pub fn parse(args: &[String]) -> Result<Read, Fail> {
             .map(|x| {
                 let k = Some(agents::SKILLED_AXIS);
                 let Some(tier) = agents::tier(x) else {
-                    return Err(Fail::Usage(format!(
-                        "generalist: unknown tier {x:?} (skilled, strong, medium, casual, simple, expert)"
-                    )));
+                    return Err(Fail::Usage(format!("generalist: unknown tier {x:?} ({})", agents::tier_names())));
                 };
                 Ok((x.clone(), tier(k)))
             })

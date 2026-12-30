@@ -68,7 +68,7 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   (name muted, "seen in timeline N"), unseen ("??"), locked. 270: each open track's next
   node not reached shows its name (and card) even unseen, as does a row flagged `shown` in
   content; the engine says which (`known`). Each open track's label carries its track
-  passive's line ("Each node reached: Shipyard output +2% (now ×1.08)", the factor once a
+  passive's line ("Each upgrade reached: Shipyard output +2% (now ×1.08)", the factor once a
   node is reached; 368).
 - **Time-to-go:** a line under each open track's next node ("279 days to go", from the
   track's rate; "not growing now" at a rate of 0). An unpicked branch holds nothing up (293).

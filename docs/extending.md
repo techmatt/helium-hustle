@@ -47,7 +47,7 @@ placeholders; any other `{` in a text fails the content load), read with `panelT
 `PanelLine` (`ui/common.tsx`), never written in a component; its wording is [text-rules.md](text-rules.md).
 `npm run unit` checks that every row is used, every id used is a row and none is read as a module
 loads, through a helper included (the rows come with the engine, after it: a module-level object uses a getter). `node
-scripts/ui-text.mjs list` in `web/` shows what is still written in `web/src` (`--min 2`: labels of two words too), `move` moves it, its import added. After moving text
+scripts/ui-text.mjs list` in `web/` shows what is still written in `web/src` (`--min 2`: labels of two words too; `throw` statements aside, so an error a notice shows is checked by hand), `move` moves it, its import added. After moving text
 run `npm test`, then open the page once, before any e2e run. A new row, beside its prefix's others, needs `npm run wasm` before the page has it. The file is display only: outside `FILES` and the
 content hash, read by the web once through the wasm's `panel_texts()` (as `scenes()`), not
 a view field. A one-word label, a joining word ("and", "or"), a unit, a thing's own name, the program language's words and developer text stay in the component. A help card's
@@ -98,7 +98,7 @@ the value is a rule and not a number to print.
 **A new adversary** touches `modules/adversaries.rs` (its id const, `ADVERSARIES` and `present`), a
 module of its own with its params (as `speculators.rs` and `atlas.rs`), its state on `Run` (as the
 speculators' `waves`) or `Career` (as ATLAS's `atlas`), its `countdown` reading
-(`programs/interpreter.rs`),
+(`programs/commands.rs`),
 `view/adversaries.rs`, the web's `ui/adversaries.tsx` (its card's body in a file of its own, as
 `SpeculatorsCard.tsx` and `AtlasCard.tsx`), `ui/Right.tsx` (its activity kinds, below), its
 `--adv-<id>` colors in `style.css` with an `adv-<id>` row in `web/scripts/contrast.mjs`, its

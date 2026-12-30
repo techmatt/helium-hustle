@@ -71,7 +71,7 @@ export function VariablesPanel({ v, program }: { v: View; program: number }) {
 }
 
 /** (524) Which programs declare and use a variable, and any that declare it with another value. */
-export function variablePrograms(x: VariableView): string {
+function variablePrograms(x: VariableView): string {
   const { declares, declared, uses, others } = x.programs;
   const list = uses.length > 1 ? `${uses.slice(0, -1).join(', ')} and ${uses[uses.length - 1]}` : (uses[0] ?? '');
   return [

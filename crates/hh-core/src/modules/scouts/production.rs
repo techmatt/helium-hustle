@@ -130,8 +130,8 @@ fn fight_day(r: &Rules, g: &GameState, sw: &Swarm) -> crate::state::FightDay {
 }
 
 /// The project that builds the Swarm Jammer, and the Earth Tech row that opens it.
-const JAMMER_PROJECT: &str = "swarm_jammer";
-const JAMMER_TECH: &str = "swarm_jammer_design";
+pub(crate) const JAMMER_PROJECT: &str = "swarm_jammer";
+pub(crate) const JAMMER_TECH: &str = "swarm_jammer_design";
 
 /// Fleet strength (before combat strength and the fleet's colors) a ship point buys from the yards on
 /// average (528): the `open` types' strength over their cost, each an equal part of the points

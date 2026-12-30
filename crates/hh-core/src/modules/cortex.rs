@@ -39,7 +39,7 @@ pub const TALENT_KEYS: &[&str] = &[
     "boredom_cap_add",
     // Boredom a full launch from a pad removes (497; shipments.rs, `launch`).
     "pad_launch_boredom_cut",
-    // A command's extra output each execution (programs/interpreter.rs, `flows`).
+    // A command's extra output each execution (programs/commands.rs, `flows`).
     "dream_insight_add",
     "introspect_science_add",
     "run_simulations_insight_add",
@@ -571,13 +571,10 @@ fn missing_axioms(g: Option<&GameState>, setup: &CortexSetup, t: &crate::content
     t.sectors.iter().filter(|s| free.get(s.as_str()).copied().unwrap_or(0) == 0).map(|s| sector_name(s)).collect()
 }
 
-/// The first sector whose Axioms spent pass those earned, with both counts, if any.
-fn overspent(g: Option<&GameState>, setup: &CortexSetup) -> Option<(&'static str, u32, u32)> {
+/// Some sector's Axioms spent pass those earned.
+fn overspent(g: Option<&GameState>, setup: &CortexSetup) -> bool {
     let earned = earned_with(g, setup);
-    axioms_spent_by(setup)
-        .into_iter()
-        .map(|(s, n)| (s, n, earned.get(s).copied().unwrap_or(0)))
-        .find(|&(_, n, e)| n > e)
+    axioms_spent_by(setup).into_iter().any(|(s, n)| n > earned.get(s).copied().unwrap_or(0))
 }
 
 /// The nodes with a rank that trace back to the core through full-rank neighbors: a least
@@ -846,7 +843,7 @@ fn remove_blocker_in(g: Option<&GameState>, setup: &CortexSetup, n: &CortexNode)
             if one { "it" } else { "them" }
         ));
     }
-    if overspent(g, &setup).is_some() {
+    if overspent(g, &setup) {
         return Some(match g {
             // 461: a Theorem not working yet comes out by itself too ([`unlearn`]).
             Some(g)

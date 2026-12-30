@@ -106,7 +106,8 @@ pub enum Condition {
         resource: String,
         amount: Fx,
     },
-    /// One launch this run carried a full pad (`pad_cargo_capacity`) of the good.
+    /// One launch this run carried a full pad of the good, at a pad's capacity now
+    /// (`shipments::pad_capacity`).
     LaunchFull {
         resource: String,
     },

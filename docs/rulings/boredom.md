@@ -12,12 +12,9 @@ rules themselves in [rules/boredom.md](../rules/boredom.md) and [rules/dream.md]
   long, never infinite. Each ideology has its own boredom tool, and embracing that path is the
   easier (not the required) route to rank 5. Simplicity prior: the same rule for every
   ideology.
-- **No boredom cap in Act 1 (Matt, 2026-12-07; 288).**
-  Act 1 is one run ([act1.md](act1.md)): boredom grows (Burnout starts the daily
-  growth, commands add theirs) with no cap, no clamp from above and no forced retirement,
-  and no voluntary retirement either. It shows as a plain number with its daily rate: no
-  "/ 1,000", no bar, nothing that reads as a threat. Running on Fumes doesn't fire in
-  Act 1 (it reads the cap). *Default, not Matt's (288):* the yearly escalation is off in Act 1.
+- **No boredom cap in Act 1 (Matt, 2026-12-07; 288):** growth with no cap, no forced or voluntary
+  retirement, no Running on Fumes and (a default) no escalation, shown as a plain number: [act1.md](act1.md),
+  *Act 1 is one run*.
 - **No special case before Burnout (Matt, 2026-12-01; 191).** A command's flat boredom
   counts from day 0 of every run, the first run of a career included. Natural growth
   starts when Burnout fires, once a career, and then runs from day 0 of

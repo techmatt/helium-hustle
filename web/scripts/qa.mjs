@@ -131,10 +131,11 @@ const SHEET_SHOTS = 100;
  * its timelines), from the pass's start. */
 const HEAP_ENDED_MB = 80;
 const HEIGHT = Number(process.env.HH_HEIGHT ?? 900);
-/** A program in every form the text grammar writes (program_text::to_text's canonical
- * text, so it must read back unchanged): every verb, every reading, % and amounts, and/or. */
+/** A program of the text grammar's common forms (program_text::to_text's canonical text, so it
+ * must read back unchanged): verbs, readings, % and amounts, and/or. A sample: no `else`, `while`,
+ * `until done`, variables or lists, nor every verb (docs/rules/programs-verbs.md). */
 const GRAMMAR = [
-  '# every form the grammar writes',
+  '# a sample of the forms the grammar writes',
   'sell cloud compute',
   '2x buy ice',
   'build solar panel',
@@ -548,7 +549,7 @@ async function pass(seed, width, theme, others = []) {
   };
 
   /** The takeover views (scenario everything): the Programs view's Text mode given a
-   * program in every form the grammar writes (each line must read, or say why in its gutter
+   * program of the grammar's common forms (each line must read, or say why in its gutter
    * note), applied, the block view holding every line, the text reading back as written;
    * each audited and captured. */
   const takeoverProbe = async (when) => {

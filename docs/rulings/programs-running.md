@@ -13,7 +13,7 @@ pointer goes and locked lines. The rules as built: [rules/programs.md](../rules/
   are free. **`set pads <good> N` means exactly N, and `set pads all N`
   splits the pads over the goods (Matt, Dec 29; 569, over 468's `up to N`):** too few, other pads switch to the good, loaded and
   returning ones too; too many, the extras go to No cargo; `all` deals them out in rounds, in the loading priority's order
-  ([rules/programs-verbs.md](../rules/programs-verbs.md)). It never fails: short of pads, or on a good the quest doesn't allow,
+  ([rules/programs-pads.md](../rules/programs-pads.md)). It never fails: short of pads, or on a good the quest doesn't allow,
   it does what it can and is done. (A variable holding something that isn't a traded good still fails with its
   reason.) No `up to` and no conversion of old programs. Two lines asking for
   more pads than there are take them from each other, the player's to fix. *Default (038):* `load pads` is done when no pad of the good would take cargo; with `above`, when no good is over its reserve too (561).

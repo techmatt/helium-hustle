@@ -28,8 +28,8 @@ beats, quest line, side quests and unlocks, and its pads.
   what moved. The Telescope's cost is Matt's; he adjusts it from play ([projects.md](projects.md)).
 - **Act 1 follows the design doc's beats (2026-11-21).** Quests carry beat ids;
   [arc.md](../arc.md) is the beat → quest → status map, current state only. Performance
-  tests (Open Horizons, Signal Detected) belong in achievements, not the quest line (not
-  built yet; candidates in arc.md).
+  tests belong in achievements, not the quest line (Signal Detected is built as the hands-free
+  Set in Stone, 532; Open Horizons isn't built, a candidate in arc.md).
 - **Act 1's main quest line (2026-11-26, numbers placeholders, in `content/`).** First
   Light (Solar Panels), Smelting (a Smelter; Matt's parked edit, 288), First
   Shipment (a titanium launch), Full Load (a full He-3 pad; the Launch Pads command opens),

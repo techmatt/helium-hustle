@@ -536,7 +536,7 @@ mod tests {
         let mut ap = Autopilot::new(g, ms, &medium, target, None, 50_000, &[]).unwrap();
         let st = ap.step(u64::MAX);
         assert!(st.reached, "{st:?}");
-        assert_eq!(st.aim.len(), 4, "the four quests before 1.5 (Smelting, 288's P2): {:?}", st.aim);
+        assert_eq!(st.aim.len(), 4, "the four quests before Supply Line (Smelting, 288's P2): {:?}", st.aim);
         assert_eq!(hh_core::modules::events::active_quest(ap.state()).unwrap().id, "qtrade");
         assert_eq!(ap.state().boost, None, "no boost");
         assert!(Target::parse("current:qbig_launch").is_err(), "a side quest is no main quest");
@@ -607,7 +607,7 @@ mod tests {
                 }
             }
             if !g.career.completed_quests.contains("qdeep_space_telescope") && g.saga.ended == 0 {
-                assert!(g.saga.timeline.is_none(), "no calendar before 1.7 is done");
+                assert!(g.saga.timeline.is_none(), "no calendar before Deep Space Telescope is done");
             }
             if let Some(b) = &g.saga.timeline {
                 if was.is_none() {

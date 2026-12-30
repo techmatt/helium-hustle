@@ -730,6 +730,7 @@ impl Content {
         let res = |r: &str| self.resource(r).is_some();
         let bld = |b: &str| self.building(b).is_some();
         {
+            use crate::modules::scouts::{JAMMER_PROJECT, JAMMER_TECH};
             use crate::modules::{career, economy as e, shipments as s};
             for r in [e::ENERGY, e::CREDITS, e::LAND, e::PROCESSORS, e::BOREDOM, e::SCIENCE, s::PROPELLANT] {
                 need(res(r), format!("engine resource {r:?} missing from content"));
@@ -742,8 +743,13 @@ impl Content {
                 .iter()
                 .any(|t| matches!(&t.visible, NavCondition::Panel { panel } if panel == career::RETIREMENT_PANEL));
             need(retire, format!("no nav tile shows the engine's panel {:?}", career::RETIREMENT_PANEL));
-            let dyson = crate::modules::timeline::DYSON;
-            need(self.project(dyson).is_some(), format!("engine project {dyson:?} missing from content"));
+            for p in [crate::modules::timeline::DYSON, JAMMER_PROJECT] {
+                need(self.project(p).is_some(), format!("engine project {p:?} missing from content"));
+            }
+            need(
+                self.earth_tech.iter().any(|t| t.id == JAMMER_TECH),
+                format!("engine Earth Tech {JAMMER_TECH:?} missing from content"),
+            );
         }
     }
 

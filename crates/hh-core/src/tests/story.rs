@@ -951,7 +951,7 @@ fn scene_text_carries_no_mechanics() {
         }
     }
     let a1 = c.scenes_view().into_iter().find(|s| s.act == Some(1)).unwrap();
-    assert_eq!(a1.slides[0].title, "Act 1: First Light", "a card without its own title takes its act's name");
+    assert_eq!(a1.slides[0].title, "Act 1: First Light", "a card takes its act's name");
     let a2 = c.scenes_view().into_iter().find(|s| s.act == Some(2)).unwrap();
     let ids: Vec<&str> = a2.slides.iter().map(|l| l.id.as_str()).collect();
     assert_eq!(ids, ["a1_end1", "a1_end2", "a1_end3", "a1_end4", "a1_retire", "a2_card", "a2_wake"], "288's order");

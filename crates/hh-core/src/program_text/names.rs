@@ -298,10 +298,7 @@ pub(super) fn var_line(line: &str) -> Result<Option<Op>, String> {
         return Err(if well_formed(&upper) {
             format!("{name:?}: a variable's name is in capitals ({upper})")
         } else {
-            format!(
-                "{name:?}: a variable's name is capital letters, digits and underscores, starting with a letter, \
-                 at least two characters"
-            )
+            programs::variables::name_form(name, "variable")
         });
     }
     if !not_a_game_word(name) {
@@ -428,10 +425,7 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
     let word = var.split(' ').next().unwrap_or("").to_lowercase();
     let named = !var.is_empty() && var.chars().all(caps) && word != "set" && !KEYWORDS.contains(&word.as_str());
     if named && names_a_list(right) && !well_formed(var) {
-        return Err(format!(
-            "{var:?}: a {what}'s name is capital letters, digits and underscores, starting with a letter, \
-             at least two characters"
-        ));
+        return Err(programs::variables::name_form(var, what));
     }
     if let Some((first, name)) = var.split_once(char::is_whitespace) {
         let name = name.trim();
@@ -451,10 +445,7 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
         let upper = var.to_uppercase();
         // (329) Suggest the capitals only where they make a name (`x` to `X` doesn't).
         return Err(if !well_formed(&upper) {
-            format!(
-                "{var:?}: a {what}'s name is capital letters, digits and underscores, starting with a letter, \
-                 at least two characters"
-            )
+            programs::variables::name_form(var, what)
         } else if !not_a_game_word(&upper) {
             game_name(var)
         } else {

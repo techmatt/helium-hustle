@@ -5460,9 +5460,9 @@ The swarm arrives in {year} in {waves} waves; the Resonator comes in the last. E
 
 This timeline: {arrived} scouts came in {waves} {flights}, {destroyed} destroyed, {escaped} teleported away.
 
-### `panels:space.swarm_here_now.text` 6480a214
+### `panels:space.swarm_here_now.text` 68554118
 
-The swarm is here · {days}
+The swarm is here · {year}
 
 ### `panels:space.alert_runs.text` 40b41e0c
 
@@ -5532,9 +5532,9 @@ Next keel: {ship}, laid once the unspent points (now {points}) cover its first d
 
 Your last credits gave the shipyards {total} {ship_points} this timeline, with {left} unspent. Each day they top up the ships under construction, the oldest first.
 
-### `panels:space.mending.text` 620a3a67
+### `panels:space.mending.text` 46b760c6
 
-{ships} {are} mending after the last wave.
+{count} {ships} mending after the last wave.
 
 ### `panels:space.ships_fight.text` f9d9e1f1
 
@@ -5548,9 +5548,9 @@ None launched yet.
 
 An estimate from each ship's fire and the hull it has now, combined over the three colors
 
-### `panels:space.intel_rank.text` ba77f30a
+### `panels:space.intel_rank.text` b73eb2f8
 
-Swarm intel rank {rank}: {sign}{net} a day from {count} {scouts}{jammer}.
+Swarm intel rank {rank}: {net} a day from {count} {scouts}{jammer}.
 
 ### `panels:space.intel_jammer.text` 33beef24
 
@@ -5632,9 +5632,9 @@ destroyed in {year}, after {time}
 
 teleported away in {year}, after {time}
 
-### `panels:space.to_wave.text` 4a248688
+### `panels:space.to_wave.text` 6ff0cfd4
 
-{time} to wave {wave} · {date}
+{time} to wave {wave} · {year}
 
 ### `panels:space.until_arrival.text` 24f7531a
 
@@ -6900,13 +6900,57 @@ The run ended just before that: nothing was done.
 
 Import libraries: close the {why} first.
 
-### `panels:notice.libraries_added.text` acce22d7
+### `panels:notice.libraries_added.text` 493384fd
 
-Libraries imported: {added} added
+Libraries imported: {count} new {entries} added
+
+### `panels:notice.libraries_overwritten.text` 24f9f953
+
+, {count} already held overwritten
+
+### `panels:notice.libraries_skipped.text` b53a781b
+
+, {count} already held skipped
 
 ### `panels:notice.libraries_left_out.text` 02615f2c
 
 , {refused} this build could not read left out
+
+### `panels:notice.paused_breakpoint.text` 7dd9602c
+
+Paused: breakpoint
+
+### `panels:notice.paused_load_failed.text` 334987c8
+
+Paused: load failed — {reason}.
+
+### `panels:notice.paused_load_skipped.text` 3e0d5dd3
+
+Paused: load skipped — {reason}.
+
+### `panels:notice.not_json.text` be35216a
+
+That file is not {what}: it does not read as JSON.
+
+### `panels:notice.not_the_file.text` 13027b0d
+
+That file is not {what}.
+
+### `panels:notice.another_format.text` 43f39afe
+
+That file is not {what} (it says "{format}").
+
+### `panels:notice.save_no_game.text` bf0d9ce7
+
+That save file holds no game.
+
+### `panels:notice.backup_no_game.text` 83948e22
+
+That backup file holds no game.
+
+### `panels:notice.store_failed.text` ade24314
+
+{what} failed ({why}).
 
 ### `panels:notice.load_failed.text` 75496430
 
@@ -7819,6 +7863,14 @@ not valid here
 ### `panels:line.so_far.text` 4e93f1dc
 
 so far
+
+### `panels:line.load_failed.text` 013eec8d
+
+Load failed: {reason}
+
+### `panels:line.load_skipped.text` c7715c2f
+
+Load skipped: {reason}
 
 ### `panels:line.locked.text` 0e377f48
 

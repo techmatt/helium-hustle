@@ -97,7 +97,7 @@ pub(super) const WINDOW_GOODS: [&str; 5] = ["credits", "titanium", "circuits", "
 
 /// `--window`'s table (178): what each case made from rank 5 to its run's end.
 pub(super) fn windows(cases: &[Case]) -> String {
-    let mut out = String::from("\n## After rank 5 (1.6 open) to the run's end\n\n");
+    let mut out = String::from("\n## After rank 5 (Friends in High Places open) to the run's end\n\n");
     let goods = WINDOW_GOODS.join(" | ");
     let _ = writeln!(
         out,

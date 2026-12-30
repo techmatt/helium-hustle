@@ -11,7 +11,7 @@ import { commandHelp, loadoutHelp, resHelp, thingHelp, tip } from './helpText';
 import { demandPercent } from './speculatorText';
 
 /** A filled placeholder, written as the panels write that kind of number. */
-export function fillWords(f: Fill): string {
+function fillWords(f: Fill): string {
   if ('text' in f) return f.text;
   if ('stock' in f) return held(f.stock);
   if ('stock_percent' in f) return `${held(f.stock_percent)}%`;

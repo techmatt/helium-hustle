@@ -16,7 +16,7 @@ use std::collections::BTreeMap;
 
 use crate::content::{content, AXES};
 use crate::fx::Fx;
-use crate::modules::{economy, ideology, projects};
+use crate::modules::{economy, ideology};
 use crate::rules::Rules;
 use crate::state::{
     slot_letter, Clause, Cmp, Declared, Entry, GameState, Kept, ListKey, Op, ProgramAt, Reading, Run, Saved, SetValue,
@@ -39,10 +39,7 @@ pub fn name_ok(r: &Rules, name: &str) -> Result<(), String> {
 pub(super) fn name_allowed(r: &Rules, name: &str, what: &str) -> Result<(), String> {
     let max = r.p.programs.variable_name_max;
     if !well_formed(name) {
-        return Err(format!(
-            "{name:?}: a {what}'s name is capital letters, digits and underscores, starting with a letter, \
-             at least two characters"
-        ));
+        return Err(name_form(name, what));
     }
     if name.chars().count() > max {
         return Err(format!("{name:?}: a {what}'s name is at most {max} characters"));
@@ -66,6 +63,14 @@ pub fn well_formed(name: &str) -> bool {
 /// a test holds content to it).
 pub fn is_name(id: &str) -> bool {
     well_formed(id)
+}
+
+/// Why `name`, not [`well_formed`], can't name a `what` ("variable" or "list").
+pub(crate) fn name_form(name: &str, what: &str) -> String {
+    format!(
+        "{name:?}: a {what}'s name is capital letters, digits and underscores, starting with a letter, \
+         at least two characters"
+    )
 }
 
 /// Neither a content row's name ([`names_content`]) nor a word the text form reads in a
@@ -409,7 +414,7 @@ pub fn choices(r: &Rules, g: &GameState, kind: VarType) -> Vec<(String, String)>
         VarType::Project => c
             .projects
             .iter()
-            .filter(|p| projects::completed(g, &p.id) || crate::modules::career::project_known(r, g, p))
+            .filter(|p| crate::modules::career::project_met(r, g, p))
             .map(|p| (p.id.clone(), p.name.clone()))
             .collect(),
     }

@@ -1,6 +1,7 @@
 //! `hh-sim battle`: the space battle (hh-core's `battle`) from the command line: build a
-//! fleet from the two factors, or fight the arrival by its rules over seeds. Every rule is
-//! hh-core's; this reads files, fans out and prints.
+//! fleet from the two factors, fight the arrival by its rules over seeds, find the strength at
+//! which a fleet breaks even with a wave (`even`), or what a wave leaves of it (`left`). Every
+//! rule is hh-core's; this reads files, fans out and prints.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -414,12 +415,9 @@ fn even(o: &Opts, mut rules: Rules) -> Result<String, Fail> {
         w.units = o.against.clone();
         extra = Vec::new();
     }
-    let (units, threat) = (w.units.clone(), w.threat);
     let swarm = rules.cfg.waves.swarm_scale * scouts::strength(&game, rank);
     let strength = |id: &str| hh_core::battle::unit_strength(&rules, id);
-    let wave = units.iter().chain(&extra).fold(Fx::ZERO, |s, u| s + strength(&u.unit).mul_int(i64::from(u.count)))
-        * swarm
-        * threat;
+    let wave = wave_strength(&rules, o.wave, &extra, swarm);
     let at = |ships: &[String], share: f64| -> Option<Fx> {
         let wins = |cs: Fx| {
             (0..o.seeds)

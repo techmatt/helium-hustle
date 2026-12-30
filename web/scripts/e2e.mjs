@@ -708,7 +708,7 @@ async function programLogic() {
 }
 
 /** Section 7, from scenario everything (cheats on): the program text editor. L4's Program A
- * (experiments/results/063_program_text_editor) pasted with a junk line (red, its reason)
+ * (crates/hh-core/src/tests/programs) pasted with a junk line (red, its reason)
  * and a locked building (amber); applied by itself while paused, by a 3x click while
  * running (391); days run (green and gray dots, an if's fired
  * count); the block editor keeps every line, the unparsed and locked ones marked; the
@@ -731,10 +731,10 @@ async function textEditor() {
       return document.querySelector(${q(AREA)}).value.split('\\n').map((text, i) => ({ text: text.trim(), status: dots[i]?.dataset.lineStatus, fired: dots[i]?.dataset.fired ?? null, note: notes[i]?.textContent ?? '' }));
     })()`);
   const lineOf = (g, text) => g.find((l) => l.text === text);
-  const results = resolve(here, '../../experiments/results/063_program_text_editor');
+  const programs = resolve(here, '../../crates/hh-core/src/tests/programs');
   // (381: Apply keeps the typed text, so the paste is in the engine's own form for the
   // reopened text to match it.)
-  const file = (name) => readFileSync(resolve(results, name), 'utf8').replace(/\r/g, '').trimEnd();
+  const file = (name) => readFileSync(resolve(programs, name), 'utf8').replace(/\r/g, '').trimEnd();
   const p1 = file('L4_program1.txt') + '\nfrobnicate 3\nbuild fuel cell array';
   const p2 = coloned(file('L4_program2.txt'));
   const entries = (text) => text.split('\n').filter((l) => l.trim() !== '').length;

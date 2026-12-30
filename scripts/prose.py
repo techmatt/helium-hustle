@@ -108,7 +108,7 @@ bodies, every quest's story and payoff, chain or side (one text each: panels spl
 `--` line, paragraphs by a blank line), descriptions,
 reward descriptions, sub-objective labels, project reward texts and the messages the view
 carries (`messages.json`: the run summary's line, the boredom phases' shared effect, the
-last-copy Sell hover) and the scenes' own slide texts, card titles and names (`scenes.json`:
+last-copy Sell hover) and the scenes' own slide texts and names (`scenes.json`:
 act scenes and big beats; a slide taking a quest story's paragraph has no text of its own;
 a big beat is in no act's slice). One
 text per purpose (Matt, 141): no field repeats another's text, so each is here once.

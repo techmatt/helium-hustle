@@ -223,6 +223,12 @@ export function signedAt(x: Fx | number, digits: number): string {
   return shown === '0' ? '' : `${n < 0 ? '−' : '+'}${shown}`;
 }
 
+/** A signed rate that keeps a small gain in sight: "+0.5", "+<0.1", "−0.5"; 0 for a loss that
+ * shows as none (never "-0"). */
+export function signedSmall(x: Fx | number, digits = 1): string {
+  return Number(x) < 0 ? signedAt(x, digits) || '0' : `+${small(x, digits)}`;
+}
+
 /** A command's signed boredom figure ("+0.1", "−2"); empty for none. The view's value
  * (already × its axis), only formatted. */
 export function boredomText(x: Fx | number): string {

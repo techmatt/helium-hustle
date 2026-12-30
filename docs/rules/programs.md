@@ -25,14 +25,14 @@ and that line runs once per processor running on it (*Running*).
 
 **Instructions** (`state::Op`; flat, `<verb> <target> [amount]`: docs/rulings/programs.md; every file a new
 kind of line touches: [../extending-programs.md](../extending-programs.md), *A new program line kind*). Every line
-but the two text lines, a `var` line, `else`, a passed `else if`, `continue`, `break`, `breakpoint` and locked ones (*Locked lines*) costs the program's day, with something
+but the two text lines, a `var` or list line, `else`, a passed `else if`, `continue`, `break`, `breakpoint` and locked ones (*Locked lines*) costs the program's day, with something
 to do or not:
 
 | Line | JSON `op` | What it does |
 |---|---|---|
 | a command | `command` (`command`, `count`) | Runs it (below) once per running processor, on each of `count` days. |
 | `fund <ideology> up to rank K` | `command` (`up_to_rank` K) | A Fund command (431): the same while that ideology's rank is below K; at K or above it is **done**: the day, nothing else (mid-day too: the runs stop at K). Any other command refuses `up to rank`. |
-| `load pads [good] above <N \| N%>` | `command` (`above`) | (561) Load Pads, never taking a good below its reserve: [programs-verbs.md](programs-verbs.md), *Pad lines*. |
+| `load pads [good] above <N \| N%>` | `command` (`above`) | (561) Load Pads, never taking a good below its reserve: [programs-pads.md](programs-pads.md). |
 | `build <building>` | `build` (`building`, `up_to` null) | Each run buys one, as the Buy action would (buildings.md); refused there, it fails. |
 | `build <building> up to N` | `build` (`up_to` N) | The same while fewer than N are owned; with N owned it is **done**: the day, nothing else (mid-day too: the runs stop at N). |
 | `buy land` | `buy_land` | Each run buys land, as the Buy Land action would; unaffordable, it fails. |
@@ -75,7 +75,7 @@ every run, unless that tab has unsaved edits (549): [programs-startup.md](progra
 **Locked lines.** A line whose need this run hasn't met is kept, never refused, by
 `set_program`, a loadout or the `load` verb; when run it is passed over free, like a note (a
 locked `if` with its whole chain, a locked `while` or `until done` with its body), and runs once unlocked (`programs::locked`; the view's per-line `locked` says why). Needs: program
-logic (every line but a command), Conditional Logic (the blocks, their readings, `research
+logic (every line but a plain command; *Unlock*, below), Conditional Logic (the blocks, their readings, `research
 cheapest`), Metaprogramming (*Unlock*, below), a panel reading's panel (431), the fund
 verb's switch, and the line's command, building (`build`, `run`; the Mass
 Driver for `set mass driver`), research item (shown) or Earth Tech track (`focus`, 495: every one named open); not a `fund` line's project (405: it
@@ -86,7 +86,7 @@ quest, research item, building or project by name, a flag by the row that grants
 event's gate by its condition ("4 shipments"), a hidden research item by the first of its
 `visible_when` and group `reveal_when` that fails. Display only (the hover card, ui-cards).
 
-**Unlock.** Every line but a command needs the career flag `program_logic`: set (and logged)
+**Unlock.** Every line but a plain command (a pad line naming a good or `above` isn't one), a text line and `breakpoint` needs the career flag `program_logic`: set (and logged)
 the first day `logic_unlock_processors` processors work, as programs start to run, or held
 with Conditional Logic. Two researches open the rest, each a career flag kept for good (452;
 [research.md](research.md)). A block line or one of Metaprogramming's names its research
@@ -108,7 +108,7 @@ The view's `if_open` says whether Conditional Logic is open.
 **Running** (each day; 430, Matt: processors repeat, they never make a program read
 faster, so one line is lit a day and a pass can only end at a day's end). Programs in order;
 each with a processor running takes one step: its pointer (`Program.entry`; `step`, the days
-done on a repeated command line) passes over free lines (notes, `var` lines, `breakpoint` lines, unparsed and
+done on a repeated command line) passes over free lines (notes, `var` and list lines, `breakpoint` lines, unparsed and
 locked lines; a locked `if` with its chain; a locked `while` with its body; an
 `else` or passed `else if` with its body; a `continue` or `break` sends it on from where it leads) to the first line that costs the day. An `if`, `while` or `until done:`
 (a checked `else if` too) is checked once, whatever the processors. Any other line runs once per processor running on

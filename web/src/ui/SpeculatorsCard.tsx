@@ -4,7 +4,7 @@
 
 import type { View } from '../engine';
 import { daysText as days, num, small } from '../format';
-import { ResChip, name, PanelLine } from './common';
+import { AdvStatus, ResChip, name, PanelLine } from './common';
 import { crowdText, leaveText, promoteText, speculatorsHere, waveText } from './speculatorText';
 import { panelText } from '../panelText';
 
@@ -31,7 +31,7 @@ export function SpeculatorsBody({ v }: { v: View }) {
     <div class="adv-body">
       <div class="adv-head">
         <span class="adv-name">Speculators</span>
-        <span class={`adv-status adv-${here ? 'active' : 'away'}`}>{here ? 'Active' : 'Away'}</span>
+        <AdvStatus active={here} />
       </div>
       <p class="adv-line"><PanelLine id="speculators.who" /></p>
       <div class="adv-countdown" data-testid="speculators-countdown" data-days={s.countdown}><PanelLine id="speculators.next_wave" vars={{ time: <b>{days(s.countdown)}</b> }} />

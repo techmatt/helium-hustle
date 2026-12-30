@@ -123,7 +123,7 @@ fn plural(k: VarType) -> &'static str {
 }
 
 /// An entry as text: its number, or its thing's name.
-fn shown(v: &VarValue) -> String {
+pub(crate) fn shown(v: &VarValue) -> String {
     match v {
         VarValue::Number(n) => number(*n),
         VarValue::Named(n) => variables::thing_name(n.id()),

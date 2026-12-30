@@ -62,7 +62,7 @@ static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 pub const USAGE: &str = "usage:
   hh-sim --help                                    this usage (also printed, as an error, with no command)
-  any command (farm reads too) takes --battle-config F: play battle config F in place of the built-in configs/battle.json (337; `battle` reads its own --config)
+  any command but `ab` (farm reads too) takes --battle-config F: play battle config F in place of the built-in configs/battle.json (337; `battle` reads its own --config)
   and --content-set FILE.ID.PATH=VALUE: one content number changed for this process (394: buildings.fusion_plant.produces.energy=40)
   hh-sim run [--config F] [--seed S] [--ticks N] [--policy P] [--scenario NAME | --scenario-file F] [--save F] [--json]
   hh-sim replay [--summary] RECORD.json...   --summary: each end state as `run` prints it
@@ -73,7 +73,7 @@ pub const USAGE: &str = "usage:
   hh-sim view-texts                                the texts the view showed over three skilled careers, a line each: `python scripts/engine_text.py` finds its examples there
   hh-sim effect-rows [--config F]                  every effect as a row of JSON (source, shown text, what it changes, before and after): `python scripts/effect_audit.py` reads it (docs/effect-audit.md)
   hh-sim golden
-  hh-sim battle fleet|arrival ...                   the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
+  hh-sim battle fleet|arrival|even|left ...         the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
   hh-sim timelines [--seed S] [--timelines N] [--player P] [options]   a career through N timelines (216): `hh-sim timelines help`
   hh-sim handsfree [--programs DIR] [--seeds A,B] [--timelines N]   the hands-free benchmark (294): `hh-sim handsfree help`
   hh-sim farm [--threads T] [--disk] READ --seed F --games C [--out O] | --table FILE | --fingerprint   a read's careers, a JSON line a seed, for remote workers (308): `hh-sim farm help`
@@ -121,7 +121,7 @@ pub const USAGE: &str = "usage:
   hh-sim strategy show [FILE] | hh-sim strategy stale | hh-sim strategy regenerate [KEY ...] [--threads T] [--cold]
                                                    the stored strategies as play advice with what the search tried; the starts searched on another rules revision;
                                                    every stored start (or KEY) searched again and written where the held-out guard lets it (the expert's, on request only; each career with its learn branch about 17 minutes on 6 threads)
-  hh-sim generalist [--seeds N] [--first-seed S] [--runs N] [--max-ticks N] [--threads T] [--tiers skilled,strong,medium,casual,simple,expert] [--agent SPEC]
+  hh-sim generalist [--seeds N] [--first-seed S] [--runs N] [--max-ticks N] [--threads T] [--tiers skilled,strong,medium,casual,simple,earth-first,own-ships,expert] [--agent SPEC]
                                                    the generalist's readouts (221): per seed, the run and day of each Act 1 main quest; per tier, the seeds with the Telescope by run 5
   hh-sim accelerate [--seed S] [--config F] [--agent SPEC] [--boost P,R,B | --no-boost] [--target milestone|quest|end|current:QUEST]
                     [--budget TICKS] [--save RECORD]   debug: a fresh career on the autopilot (docs/simulator-measuring.md, Accelerators)
@@ -326,7 +326,8 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     // 337: `--battle-config F` on any command (the farm takes it per shard, from its tree).
     let stripped;
-    // 394: `--content-set FILE.ID.PATH=VALUE` likewise (`ab` hands it to its arms' reads).
+    // 394: `--content-set FILE.ID.PATH=VALUE` likewise. `ab` takes neither: it writes `--content-set`
+    // itself for the arms of a `content:` target.
     let rest: &[String] = if cmd == "farm" || cmd == "ab" {
         rest
     } else {

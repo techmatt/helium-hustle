@@ -14,7 +14,7 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   each market's speculators (Matt, Dec 23; 483: no count of them all), plus `research cheapest`
   and its `below N` (Matt, Dec 27; 523: only what costs less than N Science)
   ([rules/programs-readings.md](../rules/programs-readings.md)). Only what the player has met:
-  rates for visible resources, counts for buildings owned this career; in Blocks the rates are
+  rates for resources shown this career, counts for buildings owned this career; in Blocks the rates are
   one entry and the buildings owned one entry, each with a dropdown of the thing, ideology
   ranks and demand grouped the same. *(defaults, 290)* Years to
   the arrival is fractional calendar years, 0 once arrived, nothing before the calendar

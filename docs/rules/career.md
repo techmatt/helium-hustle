@@ -137,7 +137,7 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
   escalation, in closed form) and `full` the whole timeline to the arrival (`start_year` to
   `arrival_year`). It multiplies the daily growth and every command's added boredom
   ([boredom.md](boredom.md)), stacking with the Abstract Theorems. `best_run_days` is the
-  career's: a timeline's end keeps it ([timeline.md](timeline.md)).
+  career's: a timeline's end keeps it ([timeline.md](timeline.md)) and counts the run it cuts short.
 - *Peak power* (`peak_power`): the most energy buildings made (gross, before upkeep and caps) in one
   day of any finished run, folded in at retirement. A figure to show; no rule reads it (521).
 
@@ -147,7 +147,7 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
   `retired`. Refused in Act 1 ("not in Act 1"; `career::retire_blocker`, which a program's
   `retire` line and the view's `can_retire` also ask). Illegal until the `retirement` panel
   is enabled this run, which the silent `first_retirement` event does at Act 1's end (Act
-  2's day 0); seen events reapply it at every later run start. Refused from the
+  2's day 0); seen events reapply it at every later run start. Refused while Sandbox is on ([cheats.md](cheats.md)). Refused from the
   swarm's arrival (232: no retirement from then on).
 
 ## Params

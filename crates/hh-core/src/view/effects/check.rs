@@ -69,8 +69,7 @@ pub fn unknown() -> Vec<String> {
         _ => None,
     }) {
         // A derived target needs a building or resource listing the key, or it renders empty.
-        let used = content_names_key(kl.key);
-        if used && !b {
+        if !b {
             out.push(format!("modifier key {:?}: no building or resource lists it", kl.key));
         }
     }
@@ -91,27 +90,4 @@ pub fn unknown() -> Vec<String> {
         }
     }
     out
-}
-
-/// Some content effect names modifier key `key`.
-fn content_names_key(key: &str) -> bool {
-    let c = content();
-    let tech = c.earth_tech.iter().any(|u| {
-        let parts = u.parts.iter().flatten().flat_map(|p| &p.effects);
-        let addon = u.addon.iter().flat_map(|a| &a.effects);
-        u.effects.iter().chain(parts).chain(addon).any(|e| matches!(e, TechEffect::Modifier { key: k, .. } if k == key))
-    });
-    let research = c.research.iter().any(|x| {
-        x.effects().iter().any(|e| match e {
-            ResearchEffect::Modifier { key: k, .. } => k == key,
-            ResearchEffect::Modifiers { values } => values.contains_key(key),
-            _ => false,
-        })
-    });
-    let projects = c
-        .projects
-        .iter()
-        .any(|p| p.rewards.iter().any(|rw| matches!(rw, ProjectReward::Modifier { key: k, .. } if k == key)));
-    let talents = c.cortex.effects.iter().any(|t| t.effects.iter().any(|e| e.key == key));
-    tech || research || projects || talents
 }

@@ -306,6 +306,11 @@ pub fn project_known(r: &Rules, g: &GameState, p: &crate::content::Project) -> b
         || super::ideology::milestone_shown(r, g, p)
 }
 
+/// Project `p` is one the player has met: completed, or [`project_known`].
+pub fn project_met(r: &Rules, g: &GameState, p: &crate::content::Project) -> bool {
+    super::projects::completed(g, &p.id) || project_known(r, g, p)
+}
+
 /// (376) The Programs editor lists Earth Tech track `t`: open at any point this career, or (495)
 /// shown by the Earth Tech screen now, open or not (`earth_tech::track_shown`; one it hides
 /// stays out).

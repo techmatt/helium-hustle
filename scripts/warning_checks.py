@@ -35,6 +35,8 @@ Checks:
   `RULES_REVISION` with no row in docs/rules-history.md, the golden constants' revision
   (`GOLDEN_REVISION`) behind it, or the golden fingerprint moved since the branch left main
   with `RULES_REVISION` unmoved. A rules change with no bump at all is still a hand check.
+  Or (572) a page under docs/ that no index links: docs/README.md, docs/rules/README.md,
+  docs/tables/README.md or a rulings index (docs/rulings*.md).
 - fmt: a Rust file `cargo fmt --all -- --check` would change (rustfmt.toml; ~1 s, no build):
   main drifted unnoticed until 362's one-commit `cargo fmt --all`.
 - balance: each target the judge misses (`hh-sim balance` on experiments/balance.json,
@@ -338,7 +340,21 @@ def check_docs():
     if prose.returncode != 0:
         warn("docs", f"content/prose.md: {prose.stdout.strip() or prose.stderr.strip()}")
     check_links()
+    check_index()
     check_rules_docs()
+
+
+def check_index():
+    """A page under docs/ that no index page links (572), so nobody looking for it finds it."""
+    root = ROOT / "docs"
+    indexes = [root / "README.md", root / "rules" / "README.md", root / "tables" / "README.md", *root.glob("rulings*.md")]
+    linked = set(indexes)
+    for p in indexes:
+        for target in re.findall(r"\]\(([^)\s#]+\.md)", p.read_text(encoding="utf-8")):
+            linked.add((p.parent / target).resolve())
+    for p in sorted(root.rglob("*.md")):
+        if p.resolve() not in linked:
+            warn("docs", f"{rel(p)} is in no index (docs/README.md, or its folder's)")
 
 
 def check_rules_docs():

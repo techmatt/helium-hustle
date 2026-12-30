@@ -82,10 +82,6 @@ pub struct Slide {
     /// The panel's file stem (`web/src/assets/scenes/<stem>.webp`); a missing file shows a
     /// plain dark slide.
     pub image: String,
-    /// A card's title when it isn't its act's own (none does now); empty, a card shows
-    /// "Act N: <its act's name>" from `content/acts.json`.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub title: String,
     /// The slide's own text; a card has none, a slide has this or `from`.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub text: String,
@@ -207,11 +203,8 @@ impl Content {
         self.event(quest).and_then(|e| paragraphs(&e.story).into_iter().nth(n))
     }
 
-    /// A card's title: its own, or "Act N: <its act's name>".
-    fn card_title(&self, act: u32, own: &str) -> String {
-        if !own.is_empty() {
-            return own.to_string();
-        }
+    /// A card's title: "Act N: <its act's name>" (`content/acts.json`).
+    fn card_title(&self, act: u32) -> String {
         let name = self.acts.iter().find(|a| a.act == act).map_or("", |a| a.name.as_str());
         format!("Act {act}: {name}")
     }
@@ -236,11 +229,7 @@ impl Content {
                             id: l.id.clone(),
                             card: l.card,
                             image: l.image.clone(),
-                            title: if l.card {
-                                self.card_title(s.act.unwrap_or_default(), &l.title)
-                            } else {
-                                String::new()
-                            },
+                            title: if l.card { self.card_title(s.act.unwrap_or_default()) } else { String::new() },
                             text: match &l.from {
                                 Some(p) => self.passage(&p.quest, p.paragraph).unwrap_or_default(),
                                 None => l.text.clone(),
@@ -278,7 +267,7 @@ impl Content {
     /// (`act` and `objective`) or a big beat (`trigger`, no objective, no card), never both;
     /// one act scene per act at most, each naming a real act and opening it with a quest of
     /// that act, Act 1's there; a trigger's span from 1 and never ending before it starts; a
-    /// modal a beat of one slide; a card has no text and a title only where it isn't its
+    /// modal a beat of one slide; a card has no text, its title its
     /// act's own, a slide its own text or a real story paragraph (never both); an image a
     /// plain stem; a crop's focus inside the painting and its zoom 100% or more; the
     /// objective a chain quest of the scene's act with a goal and real paragraphs.
@@ -338,12 +327,7 @@ impl Content {
                 if l.card {
                     need(s.act.is_some(), format!("{w}: only an act scene has a card"));
                     need(l.text.is_empty() && l.from.is_none(), format!("{w}: a card has no text"));
-                    need(
-                        l.title != self.card_title(s.act.unwrap_or_default(), ""),
-                        format!("{w}: its title is its act's own: leave it out (one text per purpose)"),
-                    );
                 } else {
-                    need(l.title.is_empty(), format!("{w}: only a card has a title"));
                     need(
                         l.text.is_empty() != l.from.is_none(),
                         format!("{w}: its own text or a story paragraph, one of them"),

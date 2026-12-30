@@ -501,7 +501,7 @@ export function readingGroups(entries: ReadingEntry[]): { title: string | null; 
 
 /** An entry's old line, carried through a list edit: every edit here copies an entry with a
  * spread, which keeps it; JSON (what the engine gets) drops it. */
-export const ORIGIN: unique symbol = Symbol('origin');
+const ORIGIN: unique symbol = Symbol('origin');
 type Tagged = Entry & { [ORIGIN]?: number };
 
 /** The lines tagged with their indices, for an edit to carry ([`originsOf`]). */

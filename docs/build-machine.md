@@ -74,6 +74,8 @@ described it as another player's).
 
 The main checkout's `target/` is only the wasm build cache (`npm run game` serves `web/src/wasm/`, not `target/`), and cargo keeps each superseded dependency hash beside the new one, so it doubles after a compiler update or a profile change. `python experiments/results/531_disk_cleanup/stale_units.py "<YYYY-MM-DD HH:MM>"` lists the units older than that time whose crate has a newer copy, and `--do` deletes them (it refuses while a cargo runs); the game server's next build stays warm. Deleting all of `target/` costs one cold wasm build. Other link-safe scripts: `experiments/results/169_disk_cleanup/`.
 
+Git: `git gc --keep-largest-pack`, not a full `git gc`, while the big pack is hardlinked into another clone (`fsutil hardlink list <pack>`; 571: a full one writes a second 206 MB pack). Spent art rounds: `python experiments/results/571_disk_cleanup/archive_art.py <path under art/>` lists what it would move to the Drive archive, `--do` moves it. 427's `unreferenced_shots.py` needs a full checkout (`git sparse-checkout disable`). Sizes by folder at the last pass: [571's write-up](../experiments/results/571_disk_cleanup/README.md).
+
 ## How the test lanes run
 
 When to run which lane: CLAUDE.md, *Working rules*; the commands and their times: README,

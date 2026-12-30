@@ -65,8 +65,8 @@ Per pass:
   `HH_URL=… HH_NEW=only HH_SEEDS=11 HH_WIDTHS=1280 npm run qa`.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
-  Activity's unread count, an Events popup; `everything`: the takeovers, a program in every
-  text-grammar form, project funding steps under a held +; `speculator_crowd`: one good a
+  Activity's unread count, an Events popup; `everything`: the takeovers, a program of
+  common text-grammar forms, project funding steps under a held +; `speculator_crowd`: one good a
   pad, 10-day jumps to the next speculator wave, its line, the card against the tracker and
   Launch Pads' Markets, ~15 s). A career short of Friends in High Places is played
   on by the autopilot's quest step; after the scenarios its *end* (`window.hhDebug`) plays

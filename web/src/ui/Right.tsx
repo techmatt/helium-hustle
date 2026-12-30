@@ -19,7 +19,7 @@ import {
   type Store,
 } from '../store';
 import { daysPerWake } from '../clock';
-import { PanelLine, Quest, ResChip, Section, name, navShown, numBelow } from './common';
+import { PanelLine, Quest, ResChip, Section, name, navShown, numBelow, rewardLabel } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
 import { openPrograms } from './views';
@@ -92,7 +92,7 @@ function SideCell({ q }: { q: SideQuestView }) {
   const number = `${q.beat} — `;
   const title = q.title.startsWith(number) ? q.title.slice(number.length) : q.title;
   const p = q.progress;
-  const reward = q.reward && `${q.reward_permanent ? panelText('cards.reward_permanent') : 'Reward'}: ${q.reward}`;
+  const reward = q.reward && `${rewardLabel(q.reward_permanent)}: ${q.reward}`;
   const hover = [title, `Goal: ${q.goal}`, reward].filter(Boolean).join('\n');
   return (
     <button type="button" class="side-cell" data-side-quest={q.id} {...tip(hover)} onClick={() => showSideQuest(q)}>

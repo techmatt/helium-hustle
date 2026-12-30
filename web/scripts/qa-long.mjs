@@ -27,7 +27,7 @@ export async function pace(seconds, { launch, outDir, url }) {
   await b.send('Page.navigate', { url });
   const t0 = Date.now();
   const days = [];
-  // The opening's story modal holds the clock (074): a page turned every 10 s, as a reader
+  // The opening's scene and story modal hold the clock (074): a slide or page turned every 10 s, as a reader
   // would, so the clock gets to run (before 090 it sat at Day 0 throughout).
   let lastTurn = Date.now();
   for (let i = 0; Date.now() - t0 < seconds * 1000; i++) {
@@ -35,7 +35,7 @@ export async function pace(seconds, { launch, outDir, url }) {
       await sleep(1000);
       if (Date.now() - lastTurn >= 10_000) {
         lastTurn = Date.now();
-        await b.evaluate(`document.querySelector('[data-testid="story-next"]')?.click()`).catch(() => {});
+        await b.evaluate(`document.querySelector('[data-testid="story-next"], [data-testid="scene"]')?.click()`).catch(() => {});
       }
     }
     const d = await b.evaluate(`document.getElementById('day')?.textContent ?? ''`).catch(() => '');

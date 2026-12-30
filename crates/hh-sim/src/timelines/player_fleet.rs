@@ -129,7 +129,8 @@ impl Reads {
         self.run.clear();
     }
 
-    /// At the reveal, where timeline 1 starts: Act 1's run is no part of its reads.
+    /// At the reveal, where timeline 1 starts (Act 1's run is no part of its reads), or at a
+    /// saved state played on.
     pub fn clear(&mut self, g: &GameState) {
         *self = Reads::default();
         self.retirements = g.career.retirements;

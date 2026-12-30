@@ -23,9 +23,8 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
     bit under two thirds, spread over the three. No color special-cased; room kept to weigh the colors by
     a wave's shares. The shown strength, Armada's measure, the battle summary and the sim players' picks all
     read it; the battle never does. Don't over-tune the fit: the battle will keep changing.
-  - **Earth** builds every type its tracks opened, equal amounts by ship points, always the one it
-    has spent least on; a newly opened type joins level, with no catching up; no Picket once any
-    colored type is open. **The player** fills the gap: from Armada on, any light of any color, whether
+  - **Earth** builds every type its tracks opened, level by ship points ([battle.md](battle.md),
+    *Earth's ship production*). **The player** fills the gap: from Armada on, any light of any color, whether
     or not Earth builds it; a heavy only once its track opened it; no Picket project.
   - **Prices:** equal credits within a size, each color its own good, equal in trade value. A light
     is 40,500 credits before the ship price multiplier (3.4 since 551, so 137,700), with goods worth what the old Tender's were; a
@@ -44,6 +43,5 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
   **Placeholder budget:** Earth fields at most about 40 ships in any battle, a swarm wave at
   most about 150 units: a budget for counts, not a target. The budget binds played arrivals
   and the winning mixes, not offline calibration grids (message 7750). **Fewer, stronger
-  ships (Matt, Dec 11; 337):** about 10-20 Earth ships when the mothership first falls (the
-  strongest player's median), most types drawn as flocks so the screen stays full;
-  Earth's yards build 70% or more of them. **At the first fall (Matt, Dec 28; 550):** about 20 Earth ships and 5 of the player's.
+  ships (Matt, Dec 11; 337; the numbers Dec 28; 550):** about 20 Earth ships and about 5 of the
+  player's when the mothership first falls, most types drawn as flocks so the screen stays full.

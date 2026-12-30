@@ -140,7 +140,8 @@ launches, ship credits) and pairs it against a base; its first fall is any endin
 (`earned X commands Y`; the rest is launches). Credits have not been a strong player's limit since 484.
 
 **Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
-needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).
+needs no rebuild); `content/`, `scenarios/`, `configs/battle.json` and four files of `configs/sim/`
+are compiled in (rebuild first; which: README, *Build and test*).
 **Run lengths per timeline** (361): `timelines --json` holds them at
 `career.falls[].end.chronicle.runs[].days` (skip `start.act1` runs and each timeline's last,
 cut short); `python scripts/tab.py runs F.jsonl` tables a farm's run by run (days, credits,

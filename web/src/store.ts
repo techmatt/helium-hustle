@@ -1226,7 +1226,8 @@ function breakAt([program, line]: [number, number], reason: string | null, heldB
     if (!store.summary && !store.fall) speedBeforeHold = 0;
   }
   const p = store.view.programs[program];
-  const notice = reason === null ? 'Paused: breakpoint' : `Paused: load ${heldBack ? 'skipped' : 'failed'} — ${reason.replace(/\.$/, '')}.`;
+  const why = { reason: (reason ?? '').replace(/\.$/, '') };
+  const notice = reason === null ? panelText('notice.paused_breakpoint') : heldBack ? panelText('notice.paused_load_skipped', why) : panelText('notice.paused_load_failed', why);
   store.programBreak = { id: ++breaks, program, line, reason, held: heldBack, entries: gone ? '' : linesKey(p?.entries ?? []), notice, opened: false };
   playlog.log('program_break', { program, line, reason, ...(heldBack ? { held: true } : {}) });
   setNotice(notice);
@@ -1912,7 +1913,7 @@ async function reloadTo(loaded: Save, name: string): Promise<boolean> {
   const failed = await writeLoadedSave(loaded, dropOldestCheckpoint, () => !stoodDown);
   // The career in play goes on (165: its log was closed before a failed write).
   if (failed) {
-    setNotice(`Loading ${name} failed (${failed}).`);
+    setNotice(panelText('notice.store_failed', { what: `Loading ${name}`, why: failed }));
     return false;
   }
   playlog.log('career_end', { reason: `loaded: ${name}` });
@@ -2116,12 +2117,11 @@ export function importLibraries(f: LibrariesFile, overwrite: boolean): void {
       store.startupMark = mark;
     }
   }
-  const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
   const clashed = held.programs.length + held.talents.length;
   const added = new Set(readPrograms.map((p) => p.name)).size + new Set(talents.map((t) => t.name)).size - clashed;
   setNotice(
-    panelText('notice.libraries_added', { added: count(added, 'new entry').replace('entrys', 'entries') }) +
-      (clashed > 0 ? `, ${clashed} already held ${overwrite ? 'overwritten' : 'skipped'}` : '') +
+    panelText('notice.libraries_added', { count: added, entries: added === 1 ? 'entry' : 'entries' }) +
+      (clashed === 0 ? '' : overwrite ? panelText('notice.libraries_overwritten', { count: clashed }) : panelText('notice.libraries_skipped', { count: clashed })) +
       (refused > 0 ? panelText('notice.libraries_left_out', { refused }) : '') +
       '.',
   );

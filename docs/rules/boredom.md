@@ -71,7 +71,8 @@ Theorize that would pass the science cap is skipped and relieves nothing).
 
 **Sources.** Every boredom flow is tracked by source, signed, and summed over the run
 (`boredom_sources`, the Stats view's Boredom section): `growth`, `command:<id>` per
-command (Dream's included), `building:<id>` for a daily cut and `full_launch` for full pads' launches.
+command (Dream's included), `building:<id>` for a daily cut, `full_launch` for full pads' launches, `event` for a quest's one-time
+relief and `cheat_building`; the last two don't count as boredom relieved (`boredom_relief`).
 
 **Cap** (from Act 2 on; `boredom::cap_value`). `cap = base_cap + Σ store(boredom) × t + c + a + q` over *working* buildings (active, upkeep
 paid), `c` the Cortex's `boredom_cap_add` ([cortex.md](cortex.md), *Effects*), `a` a paid achievement row's `boredom_cap` ([achievements.md](achievements.md), *Rewards*), `q` a completed quest's (`events::boredom_cap_add`: 2.i Electric Sheep's 100, 564), `t` its axis's boredom-tool factor: each working Recreation Dome
@@ -112,7 +113,7 @@ None. Boredom moves only through the day (growth, then the daily cut) and comman
 |---|---|---|---|
 | `phase_days` | 0, 200, 500, 1000, 2000 | 0 to 1000000 | The run day each phase starts (first 0, rising). |
 | `phase_rates` | 0.1, 0.2, 0.5, 1, 3 | 0 to 1000 | Boredom per day in each phase, before modifiers. |
-| `base_cap` | 1000 | 1 to 1000000 | The boredom cap before Recreation Domes. |
+| `base_cap` | 1000 | 1 to 1000000 | The boredom cap before anything adds to it (Recreation Domes, a talent, an achievement row, a quest). |
 | `escalation_per_year` | 1.25 | 1 to 100 | After the last phase starts, the rate is multiplied by this each full year. |
 | `fumes_share` | 0.8 | 0 to 1 | The share of the cap boredom passes for Running on Fumes (placeholder). |
 <!-- /params -->

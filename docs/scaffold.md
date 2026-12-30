@@ -24,7 +24,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 | Career days | `career.lifetime.days` | +`L` at each retirement (no gap days) | 0 | built |
 | Gap days | `career.gap_days` | +the days that pass (at most `G`, below) at each retirement | 0 | draft |
 | Retirements | `career.retirements`, `run_number` | +1 at each retirement | 0, run 1 | built |
-| Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end; kept through falls (371) | kept | built |
+| Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end, and at a timeline's end (371) | kept | built |
 | Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`G` at each retirement (at most to `A` − 1) | `t0` = 0 | draft |
 | Arrival day `A` | `saga.timeline.arrival` | set at the timeline's start; a repel moves it | set anew | draft |
 | Days to the next speculator wave | `run.waves.left` | −1 a tick; at 0 and at each retirement, back to the interval (`modules.speculators.params.wave_days` × its modifier) | full | built |
@@ -131,12 +131,12 @@ is convex (each phase's rate is higher, then it compounds) and `f` concave: ever
 buys less the longer the run already is, except a stretch. The rest of this page assumes it.
 
 **More cap** (additive; a working Recreation Dome's `store` on boredom × t(Nationalist), `t` an axis's boredom-tool factor, linear in its rank,
-`content/buildings.json`; achievement row 1's `boredom_cap` and 2.i Electric Sheep's, 100 each, flat, every run): `L = f((cap + x) / μ)` for `x` added. Near the end a unit of cap
+`content/buildings.json`; achievement row 1's `boredom_cap` and 2.i Electric Sheep's, 100 each, flat, every run; the Cortex's `boredom_cap_add`): `L = f((cap + x) / μ)` for `x` added. Near the end a unit of cap
 buys `1 / rate(L)` days, so in the escalation the same cap buys `e` times fewer days each
 year, and the cap for a run of `k × L0` is `Bor(k × L0)`: geometric in `k`.
 
 **Flat relief `ρ` a day** (Dream's
-`(relief + gardens) × t(Humanist)` an execution; Theorize's negative `boredom`, flat at any rank (522),
+`(relief + gardens) × t(Humanist) × dream_relief_mult` an execution; Theorize's negative `boredom` × `theorize_relief_mult`, flat at any rank (522),
 an execution; each working Dome's `boredom_relief` × t(Nationalist) a day; with its talent (497), each full
 pad launch's `pad_launch_boredom_cut`, at most once a pad every `launch_cooldown` × `pad_return_mult` days (Rapid Cycling halves it); so `ρ` = executions a day ×
 relief + the domes' cut + the launches'): boredom floors at zero, so nothing accrues while `rate(d) ≤ ρ`. With `d*` the first

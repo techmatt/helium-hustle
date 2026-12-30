@@ -25,6 +25,7 @@ import { InstructionPanel } from './Instructions';
 import { backspaceKey, enterKey, numberHalfTyped, indentText, insertLine, linesPutIn, movedLine } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
 import { commandHelp, tip } from './helpText';
+import { loadBreakTip } from './lineResult';
 import { useTextHovers } from './textHovers';
 import { lineCommand, PanelLine } from './common';
 import { codeSpans } from './codeColors';
@@ -808,7 +809,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               }
               if (k === brkText && brk?.reason) {
                 return (
-                  <div key={k} class={`te-row te-note te-note-${brk.held ? 'held' : 'failed'} te-break`} data-testid="load-break-why" {...tip(`Load ${brk.held ? 'skipped' : 'failed'}: ${brk.reason}`)}>
+                  <div key={k} class={`te-row te-note te-note-${brk.held ? 'held' : 'failed'} te-break`} data-testid="load-break-why" {...tip(loadBreakTip(brk))}>
                     {brk.reason}
                   </div>
                 );

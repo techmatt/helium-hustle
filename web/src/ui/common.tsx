@@ -166,10 +166,18 @@ export function Mechanics({
     <span class="mechanics" data-testid="mechanics">
       {goal && line('mech-goal', 'Goal', goal)}
       {children}
-      {reward && line('mech-reward', permanent ? panelText('cards.reward_permanent') : 'Reward', reward)}
+      {reward && line('mech-reward', rewardLabel(permanent), reward)}
       {effect && line('mech-effect', 'Effect', effect)}
     </span>
   );
+}
+
+/** What a quest's reward is labeled: a permanent one says so. */
+export const rewardLabel = (permanent?: boolean): string => (permanent ? panelText('cards.reward_permanent') : 'Reward');
+
+/** An adversary card's chip: whether it is here. */
+export function AdvStatus({ active }: { active: boolean }) {
+  return <span class={`adv-status adv-${active ? 'active' : 'away'}`}>{active ? 'Active' : 'Away'}</span>;
 }
 
 /** The main quest in the quest box (Right.tsx): its title, its goal as one plain line in

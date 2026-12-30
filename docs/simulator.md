@@ -17,7 +17,7 @@ $S effect-lines                                         # each card's descriptio
 $S view-texts                                           # the texts the view shows over three careers (scripts/engine_text.py's examples), ~40 s
 $S effect-rows                                          # every effect as a JSON row (scripts/effect_audit.py's input: effect-audit.md)
 $S golden                                               # the golden game's fingerprint and hashes
-$S battle fleet --industry 10.5 --days 10950 --seed 1   # the fleet two factors build (ui/battle.md); also arrival
+$S battle fleet --industry 10.5 --days 10950 --seed 1   # the fleet two factors build (ui/battle.md); also arrival, even, left
 $S timelines --seed 11 --timelines 3                    # a career through N falls (--json: one indented object; farmed, a {seed, career} line a seed)
 ```
 
@@ -93,7 +93,7 @@ $S ab knobs -,min_gap=2,min_gap=2+max_gap=20 --farm           # whole knob lists
 Each value is an arm, compared with the first on the same seeds. A target is a content number
 (`content:FILE.ID.PATH`: the row `ID` of `content/FILE.json`, then the keys to the value), a
 config param (`set:MODULE.KEY`), a player knob (`knob:NAME`) or whole knob lists (`knobs`); no commit and no build: a content
-arm's reads take `--content-set FILE.ID.PATH=VALUE` (any command does), which changes that one
+arm's reads take `--content-set FILE.ID.PATH=VALUE` (any command but `ab` does), which changes that one
 value for the process, and `timelines` takes `--set` as `compare` does.
 
 - **The fork** (`--from-timeline K`): each seed's career is played once, at the shipped
@@ -126,7 +126,7 @@ value for the process, and `timelines` takes `--set` as `compare` does.
   (one commit, built once, but N arms cost N jobs in sequence); the report's last line gives
   each arm's wall time.
 - **The watch**: an arm's read is `timelines --json --lean`, which plays the same career and
-  leaves the ship-funding, achievement, Earth Tech and market reads of its record empty (no
+  leaves the ship-funding, achievement, Earth Tech, market, science and projects-paid reads of its record empty (no
   measure here uses them; the record says `"lean": true`, and `--lean` without `--json` is
   refused); a lean record against a full one reads as play that differed. `--full-watch` reads the arms under the whole watch, in a `--dir` of its own.
 - A batch already in `--dir` (default `out/ab/<target>-<hash of the options>/`) is not played

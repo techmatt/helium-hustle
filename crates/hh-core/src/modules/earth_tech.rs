@@ -710,7 +710,8 @@ fn lever_factor_at(t: &EarthTechTrack, n: u32) -> Fx {
     Fx::ONE.saturating_add(t.lever.per_node.checked_mul(Fx::from_int(i64::from(n))).unwrap_or(Fx::MAX)).max(Fx::ZERO)
 }
 
-/// The tracks whose lever is on a modifier key, in content order (found once a key: 305).
+/// The tracks whose lever is on a modifier key, in content order (a scan: `modifiers::sources` asks
+/// once a key and keeps it, 305).
 pub(crate) fn levers_on(key: &str) -> Vec<&'static EarthTechTrack> {
     content().earth_tech_tracks.iter().filter(|t| t.lever.key == key).collect()
 }
@@ -857,7 +858,7 @@ pub fn advance(r: &Rules, g: &mut GameState) {
             continue;
         }
         let pts = points(g, &track.id);
-        for t in content().earth_tech.iter().filter(|t| t.track == track.id) {
+        for t in track_rows(&track.id) {
             if reached(g, &t.id) {
                 continue;
             }

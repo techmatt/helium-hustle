@@ -25,7 +25,7 @@ timeline from day 0. The year lives on the scene row only. A track with `passive
 (Fringe) has no passive growth and adds nothing to Focus's pool: Focus, Active and project
 grants grow it.
 
-**Growth: three sources** (Matt, 2026-12-04, [../rulings/act2.md](../rulings/act2.md)). Each
+**Growth** (Matt, 2026-12-04, [../rulings/act2.md](../rulings/act2.md)). Each
 day's last step (`timeline::tick`, before the calendar moves):
 
 - **Passive** (Earth's own research): every open passive track gains `passive_per_day`, plus an
@@ -51,7 +51,8 @@ day's last step (`timeline::tick`, before the calendar moves):
 - **Project grants** (248): each completed project's `earth_tech_per_day` reward adds its
   amount (times completions) to its track while the track is open: the Fringe Institute's,
   Fringe's branch project, 10 a day, `passive_per_day`'s rate. Like passive it is not counted
-  as made and runs in the retirement gap, but Focus redirects none of it.
+  as made and runs in the retirement gap, but Focus redirects none of it. A talent's
+  `fund_society_add` adds to Society at each Fund.
 - **Active:** the run's `earth_tech_points` stock (the funnel's and the Proving Grounds')
   times the **Theorem's multiplier** (`earth_tech::active_mult`, Focus's too), 1 plus the Cortex's
   `active_per_rank_add` × the positive ideology ranks summed over the axes, goes to Earth, split

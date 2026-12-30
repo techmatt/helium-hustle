@@ -14,7 +14,7 @@ import { lineText } from './programWords';
 import { canIndent, chainLine, depthOf, moveLines, removeLine, rowOf, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
-import { Grip, keptNote, passSentence } from './lineResult';
+import { Grip, keptNote, loadBreakTip, passSentence } from './lineResult';
 import { panelText } from '../panelText';
 
 /** Lines that never fail, so in the right column their status slot keeps no width of its own
@@ -243,7 +243,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                     data-line-why={(brk?.line === i && brk.reason) || error !== null || locked !== null || why || failedWhy !== null || warning !== null ? '' : undefined}
                   >
                     {brk?.line === i && brk.reason ? (
-                      <span class={`load-break-why${brk.held ? ' held' : ''}`} data-testid="load-break-why" {...tip(`Load ${brk.held ? 'skipped' : 'failed'}: ${brk.reason}`)}>
+                      <span class={`load-break-why${brk.held ? ' held' : ''}`} data-testid="load-break-why" {...tip(loadBreakTip(brk))}>
                         {brk.reason}
                       </span>
                     ) : error !== null ? (
