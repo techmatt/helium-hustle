@@ -2072,6 +2072,9 @@ async function pass(seed, width, theme, others = []) {
     // (16 tiles and the calendar in the left column).
     try {
       heapBeforeEnd = heap.length;
+      // A popup from the last scenario's probes (Charged Start's, 584) holds the clock, and
+      // the autopilot refuses to start under one.
+      await page.clearModals();
       const t0 = Date.now();
       await page.autopilot('end');
       // The autopilot's fleets don't reach half of wave 1's strength (258): Earth's Armada is the

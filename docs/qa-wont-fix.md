@@ -28,3 +28,6 @@ findings list before a hunt, and never re-report an item on it.
 | A run saved before revision 194 shows its speculator lines in Recent Activity as bare names (493) | Old saves only; the lines go when that run ends |
 | Sandbox freezes boredom, yet The Lunar Frontier's one-time relief still lowers it (552) | A cheats-only mode; the relief comes once a career, and would be lost otherwise |
 | The Startup hovers say the program loads "at the start of every run", though Program A's unsaved edits hold it back (552) | Text rule 19: a general line doesn't list its exceptions; the tab's yellow light gives the reason |
+| Overclock Boost bought while paused, with uses past +30%: the breakdown's note says ×1.5 for a day played at ×1.3, until the next day (584) | One day, once a run; a right note needs the day's own factor saved |
+| A program light can name an `if` as false on a day whose own row says something else, once in 400 random games of 30 days (584) | Both are true of that day; no player would set them side by side |
+| *Check replay*, and the debug autopilot as it reaches Act 1's end, each take one 360-470 ms frame, on a quiet box too (584; qa still counts them) | Developer section only: the whole record replayed, or a chunk of days, in one go |

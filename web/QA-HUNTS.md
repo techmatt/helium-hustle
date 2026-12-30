@@ -14,6 +14,7 @@ steps check; 399's leaves out F and G.
 
 | Script (under `experiments/results/`) | Steps, time | What it drives |
 |---|---|---|
+| `584_bug_hunt/hunt.mjs` | A-H, ~5 min | 571-583: Overclock at its limit (A), with the Boost and the talent and short of regolith (G), Meditation Gardens run by a program and short of energy (B), Compact (C), a drag, a breakpoint and real speed in it (H), the main quest line from an old save, on a run's last day and through a win (D), a skipped line's reason (E), Fringe Research after a gap (F) |
 | `570_bug_hunt/hunt.mjs` | A-H, ~3 min | 553-569: `set pads`, `prioritize` and `load pads … above` in Text, Blocks and the right panel (A), the quest box through quests, popups and window sizes (B), the teaching quests and why a run counts or not (C), fleets against Earth's Armada and Space (D), Act 1's research, speeds and locked lines (E), the hands-free markers (F), `set speed` as its research lands (G), locked rows and ship cards at four widths (H). `engine.mjs` beside it (no browser, ~20 s): the pad lines on random games, text round trips, completion |
 | `552_bug_hunt/hunt.mjs` | A-I, ~5 min | 536-551: the Drydock over three copies and a retirement (A), ideology's cutoff (B), the opening's cards (C), fleets of one, two and three colors, a wave lost and one won (D), every tile late in a timeline (E), program tabs through each way a run ends (F, G), the stipend, the starter projects and their popups (H), a new game at real speed (I) |
 | `516_bug_hunt/hunt.mjs` | A-H, ~1 min | 494-515: ideology ranks at +12, −4, −15 and 0 on five pages (A), land's price and the Mining Charter (B), Retirement's rows against the run that begins (C), pads and the Mass Driver's states (D), Earth Tech's hovers and names (E), several-tab `assign` and the boxes' hovers in Blocks (F), a short resource's shares (G), a drafted talent's notice, Earth Tech's gains, the Timeline chart's label and Space's clock (H) |
@@ -38,5 +39,5 @@ steps check; 399's leaves out F and G.
 252's own copies of 280's scripts no longer reach Act 2.
 
 **Fuzz tests, no browser:** hh-core's `tests/program_fuzz.rs` (random programs edited as they run),
-`until_done_fuzz.rs` (blocks against a second reading of the rule), `cortex_fuzz.rs` (random talent
-play keeps a legal tree) and `npm run unit`'s block edits.
+`until_done_fuzz.rs` (blocks against a second reading of the rule), `line_says_fuzz.rs` (what random programs'
+lines say of themselves), `cortex_fuzz.rs` (random talent play keeps a legal tree) and `npm run unit`'s block edits.

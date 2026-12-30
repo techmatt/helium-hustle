@@ -373,9 +373,14 @@ pub fn edit_program(
     for (k, o) in old.into_iter().enumerate() {
         if let (Some(o), Some(&j)) = (o, to.get(&(k as u32))) {
             if bare(&p.entries[k]) == bare(&entries[j as usize]) {
-                // (581) What jumped it, where that line went; a line whose block is gone says no more.
+                // (581) What jumped it, where that line went; a line whose block is gone, or (584) is
+                // another line now, says no more.
                 let jump = jumps.get_mut(k).and_then(Option::take);
-                match jump.and_then(|x| Some(Jump { by: *to.get(&x.by)?, ..x })) {
+                let same = |by: u32| {
+                    let j = *to.get(&by)?;
+                    (bare(&p.entries[by as usize]) == bare(&entries[j as usize])).then_some(j)
+                };
+                match jump.and_then(|x| Some(Jump { by: same(x.by)?, ..x })) {
                     Some(jump) if o == LineOutcome::Jumped => results.pass_over(j as usize, jump),
                     _ => results.pass(j as usize, o),
                 }

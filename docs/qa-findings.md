@@ -35,7 +35,7 @@ later prune folds it here.
 Guards that cover them: hh-core's tests, `npm run unit`, e2e, contrast.mjs, 398's `storage_check.mjs`, qa's checks (its header
 lists them; `HH_NEW` adds *battle* and *rows*) and the hunts' `hunt.mjs` scripts ([web/QA-HUNTS.md](../web/QA-HUNTS.md)).
 
-New fixed rows go in a table here (the next is 549): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 552): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -70,6 +70,9 @@ New fixed rows go in a table here (the next is 549): `| # | Finding | Fix | Guar
 | 546 | In Blocks at 1280 a locked `load pads … above` row cut "locked" to its dot (570) | A locked row's bar, never filling, leaves its room | 570's hunt.mjs, step H |
 | 547 | A ship's card at 1920 showed "9,120 /" for "9,120 / 15.3K": the bar was too narrow, more so on a rate paid short (570) | Smaller figures, a least width for the bar, the short rate on two lines | the same |
 | 548 | On a run's first day, saving Program A's edits over the startup program they held back left the run not counting for Letting Go and The Base Runs Itself, and the quest asked for a Startup mark already there (570) | Any first-day step that leaves Program A holding it counts; the quest names one that works (573, revision 252) | `any_first_day_step_…`, `the_first_day_step_named_…` |
+| 549 | "Goal:" and "Reward:" (578) asked for a weight of Plex Sans the game doesn't ship, so the browser smeared one | 600, the boldest shipped | qa's *font not bundled* |
+| 550 | A line passed over read "the  on line 6 passed over it" once the `if` above it was changed to another instruction (581) | The reason goes with the line that gave it | `random_programs_say_one_whole_reason` |
+| 551 | qa's last autopilot, started under an open quest popup, was refused, and the pass "never reached the ending" | qa reads the popup first | qa's *ending* |
 
 Also fixed, rows 536-539 (552), wording and rare cases: an endless wave "until your fleet was gone" with ships left;
 Aerospace's description naming ship tech; "0 ship points" for a retirement's last 1 or 2 credits, and "1 credits";

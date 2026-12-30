@@ -120,7 +120,7 @@ const labels = (sel) =>
     if (!root) return null;
     const token = (t) => { const e = document.createElement('i'); e.style.color = 'var(' + t + ')'; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
     const [amber, green, muted, text] = ['--accent-text', '--pos', '--muted', '--text'].map(token);
-    return [...root.querySelectorAll('.mech-key')].map((k) => { const s = getComputedStyle(k), l = getComputedStyle(k.parentElement); return { key: k.textContent, line: k.parentElement.textContent, color: { [amber]: 'amber', [green]: 'green', [muted]: 'muted' }[s.color] ?? s.color, bold: Number(s.fontWeight) >= 700, plain: l.color === text && Number(l.fontWeight) < 600, y: Math.round(k.getBoundingClientRect().top), x: Math.round(k.getBoundingClientRect().left) }; });
+    return [...root.querySelectorAll('.mech-key')].map((k) => { const s = getComputedStyle(k), l = getComputedStyle(k.parentElement); return { key: k.textContent, line: k.parentElement.textContent, color: { [amber]: 'amber', [green]: 'green', [muted]: 'muted' }[s.color] ?? s.color, bold: Number(s.fontWeight) >= 600 /* 584: 600, the boldest weight bundled */, plain: l.color === text && Number(l.fontWeight) < 600, y: Math.round(k.getBoundingClientRect().top), x: Math.round(k.getBoundingClientRect().left) }; });
   })()`);
 const good = (l, keys) => {
   const by = l?.map((x) => x.key.replace(':', '')) ?? [];

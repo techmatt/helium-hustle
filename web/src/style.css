@@ -3542,7 +3542,6 @@ button.multi-chip.on {
 .mech-key.is-goal,
 .mech-key.is-reward {
   font-size: inherit;
-  font-weight: 700;
 }
 .mech-key.is-goal {
   color: var(--accent-text);
