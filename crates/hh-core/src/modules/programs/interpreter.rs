@@ -800,7 +800,7 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
 }
 
 /// A `load pads` or `launch pads` line: its `Done` is a pad not ready, a
-/// skip (display: the tab's light), not a goal met (561: but [`at_reserve`]'s).
+/// skip (display: the tab's light), not a run in full (561: but [`at_reserve`]'s).
 pub fn pads_line(op: &Op) -> bool {
     matches!(op, Op::Command { command, .. } if content().command(command).is_some_and(|c| c.pads()))
 }
@@ -812,7 +812,8 @@ fn loads_pads(op: &Op) -> bool {
 }
 
 /// (561) A `load pads ... above` line with every good it could load at or under its reserve: its
-/// `Done` is a goal met, as `build ... up to N`'s at N is.
+/// `Done` is a run in full for the light, as `build ... up to N`'s at N is (a limit, not a goal: no
+/// pad line holds an `until done:`).
 fn at_reserve(r: &Rules, g: &GameState, op: &Op) -> bool {
     matches!(op, Op::Command { target, above: Some(a), .. }
         if crate::modules::shipments::at_reserve(r, g, PadWork { good: target.as_deref(), above: Some(a) }))

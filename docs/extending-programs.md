@@ -52,7 +52,8 @@ the web `Cmp` (`engine.ts`) and `CMPS` (`ui/programWords.ts`), the form line in
 
 **A new optional field on a line** (as 561's `above` on `Op::Command`): build lines with `Op::command`, or
 `Op::fund_to` for an `up to rank`, never a literal, so a field is added in one place. Then `program_text.rs` and `write.rs`, `complete.rs`,
-`checks.rs`, `edit.rs`, `variables.rs`, `program_hovers.rs`, and the page files a line kind touches (above).
+`checks.rs`, `edit.rs`, `variables.rs`, `program_hovers.rs`, and the page files a line kind touches (above). A new box in a Blocks row: look at it at 1280 px, indented under a
+block, as well as at e2e's 1600 (561's was too wide there; 570).
 
 **A new program verb** (as 560's `prioritize`): the compiler finds the matches on `Verb`; these it doesn't.
 A verb of several targets keeps them in one string through `target_names`, `join_target` and `repeated_name` (`state/program.rs`):

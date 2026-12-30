@@ -31,7 +31,9 @@ pub(crate) fn four_data_centers() -> Rules {
 }
 
 /// `n` copies of `b`, owned and running, none free (a new game's starting copies are free:
-/// `verbs.rs`'s `own_free`).
+/// `verbs.rs`'s `own_free`). For a day with no energy, own 0 `solar_panel` too: a new game's makes
+/// some before the programs run. That day leaves the Data Centers' and Launch Pads' upkeep unpaid,
+/// so they sit out the next; calling this again for each marks it paid.
 pub(crate) fn own(g: &mut GameState, b: &str, n: u32) {
     g.run.buildings.insert(b.into(), Holding { owned: n, active: n, bonus: 0, free: 0, unpaid: 0 });
     economy::refresh(g);

@@ -127,7 +127,8 @@ pub struct Runs {
     pub idle: u32,
     pub idle_why: Option<Idle>,
     pub failed: u32,
-    /// Neither: an output past its cap, no pad ready, a `load` held back.
+    /// Neither: an output past its cap, a pad line with no pad ready or short of energy or
+    /// propellant, a `load` held back.
     pub skipped: u32,
     /// The runs of its last day (the processors that ran it).
     pub per_day: u32,

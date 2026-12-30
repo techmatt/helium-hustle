@@ -226,7 +226,7 @@ pub fn would_load(r: &Rules, g: &GameState, work: PadWork) -> bool {
     (0..g.run.pads.len()).any(|i| on(g, i, work.good) && load_take(r, g, i, per, cap, work.above) > Fx::ZERO)
 }
 
-/// (561) A `load pads ... above` line has reached its goal: a pad has room, and no good over its
+/// (561) A `load pads ... above` line is at its reserve: a pad has room, and no good over its
 /// reserve is left to put there. (With no such pad it waits for one, as a line without `above`.)
 pub fn at_reserve(r: &Rules, g: &GameState, work: PadWork) -> bool {
     let cap = pad_capacity(r, g);
