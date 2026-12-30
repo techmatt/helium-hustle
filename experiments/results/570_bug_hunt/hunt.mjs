@@ -87,7 +87,7 @@ const look = async (step, tile, name = tile) => {
 };
 const own = (n) => ({ owned: n, active: n, bonus: 0, free: n, unpaid: 0 });
 const GOODS = ['he3', 'titanium', 'circuits', 'propellant'];
-const MAIN = ['qpower_boot_sequence', 'qsmelting', 'qfirst_shipment', 'qfull_load', 'qtrade', 'qa_voice', 'qdeep_space_telescope', 'qexperiments_service', 'qartificial_cognition', 'qparallel_processing', 'qfeed_the_yards', 'qletting_go', 'qearths_armada', 'qbase_runs_itself'];
+const MAIN = ['qpower_boot_sequence', 'qsmelting', 'qfirst_shipment', 'qfull_load', 'qtrade', 'qa_voice', 'qdeep_space_telescope', 'qexperiments_service', 'qartificial_cognition', 'qparallel_processing', 'qletting_go', 'qfeed_the_yards', 'qearths_armada', 'qbase_runs_itself'];
 const SIDE = ['qfull_cluster', 'qthree_voices', 'qknow_thyself', 'qship_of_your_own', 'qknown_on_earth', 'qearly_warning', 'qcharged_start', 'qbig_launch', 'qelectric_sheep'];
 /** Mid-Act 2's start at main quest `quest` (null: the end of the chain so far), with a base. */
 const at = (quest, more = () => {}) =>

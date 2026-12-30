@@ -26,7 +26,7 @@ sources, each a line.
 sources is `1 + N / (100 × launches_per_percent)`, with no ceiling (550), `N` the timeline's launches
 (`Timeline::launches`), a pad's or the Mass Driver's, each weighted by how full it was (its cargo over a full load, at most
 1: [shipments.md](shipments.md); none in Sandbox). A bonus, never required: what a launch pays (demand,
-Promote, prices) doesn't enter it. It is the reward of the quest Feed the Yards (299: the
+Promote, prices) doesn't enter it. It is the reward of the quest Feed the Shipyards (299: the
 `yards_fed` flag, kept for good; `scouts::launches_count`): before that quest is done it is ×1
 and its line is hidden; once done, all the timeline's launches count at once, and every later
 timeline counts from day 0. `N` counts from the timeline's start (timeline 1's: the reveal),

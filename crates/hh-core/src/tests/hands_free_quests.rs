@@ -14,6 +14,7 @@ use crate::{Fx, GameState, Rules};
 const PARALLEL: &str = "qparallel_processing";
 const LETTING_GO: &str = "qletting_go";
 const BASE_RUNS: &str = "qbase_runs_itself";
+const FEED: &str = "qfeed_the_yards";
 const SHEEP: &str = "qelectric_sheep";
 
 fn done(g: &GameState, id: &str) -> bool {
@@ -92,7 +93,7 @@ fn parallel_processing_wants_a_line_that_takes_a_day_in_each_of_five_programs() 
     run_tab(&r, &mut g, 4, idles(1), 1);
     r.advance(&mut g, 1);
     assert!(done(&g, PARALLEL), "five on one day");
-    assert_eq!(active(&g), "qfeed_the_yards");
+    assert_eq!(active(&g), LETTING_GO);
 }
 
 /// Five programs already running as the quest opens complete it at once.
@@ -109,7 +110,7 @@ fn parallel_processing_counts_programs_already_running() {
     assert_eq!(active(&g), "qartificial_cognition");
     force_complete(&r, &mut g).unwrap();
     r.advance(&mut g, 1);
-    assert_eq!(active(&g), "qfeed_the_yards");
+    assert_eq!(active(&g), LETTING_GO);
 }
 
 /// Parts met in two different runs don't complete Letting Go; both in one do.
@@ -129,14 +130,14 @@ fn letting_go_wants_both_parts_in_one_run() {
     g.run.stats.credits_earned = f("1000");
     r.advance(&mut g, 1);
     assert!(done(&g, LETTING_GO));
-    assert_eq!(active(&g), "qearths_armada");
+    assert_eq!(active(&g), FEED);
 }
 
 /// A run already past the numbers completes Letting Go as it opens; one that ended before doesn't.
 #[test]
 fn letting_go_counts_the_run_it_opens_in_and_none_before() {
     let r = rules();
-    let mut g = started(&r, "qfeed_the_yards");
+    let mut g = started(&r, PARALLEL);
     pass_letting_go(&mut g);
     r.advance(&mut g, 1);
     let mut ended = g.clone();
@@ -421,7 +422,7 @@ fn a_won_wave_1_skips_the_teaching_quests_and_opens_the_ships_group() {
     let story = r.view(&g).story.into_inner();
     let skipped: Vec<(&str, &str)> = story.iter().filter(|s| s.skipped).map(|s| (s.id, s.opened)).collect();
     let ships = "The Ships group opens on the Projects screen.";
-    assert_eq!(skipped, [(LETTING_GO, ""), ("qearths_armada", ships), (BASE_RUNS, "")]);
+    assert_eq!(skipped, [(LETTING_GO, ""), (FEED, ""), ("qearths_armada", ships), (BASE_RUNS, "")]);
 }
 
 /// 2.i opens at the first retirement within Act 2 (not Act 1's end: story.rs), counts what a
@@ -490,7 +491,7 @@ fn electric_sheep_ignores_the_lunar_frontier_and_sandbox() {
 fn a_sim_player_skips_only_the_teaching_quests() {
     let r = rules();
     let teaching = [PARALLEL, LETTING_GO, BASE_RUNS];
-    for id in ["qartificial_cognition", PARALLEL, "qfeed_the_yards", LETTING_GO, "qearths_armada", BASE_RUNS] {
+    for id in ["qartificial_cognition", PARALLEL, LETTING_GO, FEED, "qearths_armada", BASE_RUNS] {
         let mut g = revealed(&r, 3);
         complete_chain_before(&mut g, id);
         let takes = teaching.contains(&id);
@@ -515,4 +516,65 @@ fn a_small_startup_program_finishes_letting_go() {
         assert_eq!(run_standing(&g), RunStanding::Counts);
     }
     panic!("{:?} credits made, {:?}", g.run.stats.credits_earned, g.run.buildings);
+}
+
+/// 582 (Matt): each teaching quest gives its flat amount once, on the day it completes, whatever ranks
+/// and records say; it is no resource made (records, achievements and goals count nothing of it),
+/// ATLAS takes no share, and a hands-free run stays one.
+#[test]
+fn each_teaching_quest_gives_its_amount_once_and_nothing_counts_it() {
+    let r = rules();
+    for (id, res, amount) in
+        [(PARALLEL, "insight", "500"), (LETTING_GO, "credits", "5000"), (BASE_RUNS, "science", "1000")]
+    {
+        let mut g = started(&r, id);
+        super::set_rank(&r, &mut g, "humanist", 5);
+        super::set_rank(&r, &mut g, "rationalist", 5);
+        // The same day played with the quest long finished: nothing.
+        let mut before = g.clone();
+        before.career.completed_quests.insert(id.into());
+        let mut paid = g.clone();
+        force_complete(&r, &mut paid).unwrap();
+        assert_eq!(paid.amount(res) - g.amount(res), f(amount), "{id}: flat");
+        assert_eq!(paid.run.stats, g.run.stats, "{id}: nothing made");
+        let t = |g: &GameState| {
+            let t = g.saga.timeline.as_ref().unwrap();
+            (t.credits_earned, t.credits_base, t.insight_made, t.earth_tech_made)
+        };
+        assert_eq!(t(&paid), t(&g), "{id}: no record counts it");
+        assert_eq!(paid.career.atlas, g.career.atlas, "{id}: no share of ATLAS's");
+        assert_eq!(run_standing(&paid), RunStanding::Counts, "{id}: still hands-free");
+        r.advance(&mut before, 1);
+        r.advance(&mut paid, 1);
+        assert_eq!(paid.amount(res) - before.amount(res), f(amount), "{id}: once");
+        // The line's amount is the reward's.
+        let e = content().event(id).unwrap();
+        let crate::content::Unlock::Grant { amount: a, .. } = &e.on_complete[0] else { panic!("{id}: a grant") };
+        assert_eq!((e.on_complete.len(), *a), (1, f(amount)));
+        assert!(e.reward.replace(',', "").contains(&format!(" {amount} ")), "{}", e.reward);
+    }
+}
+
+/// 582: Letting Go comes before Feed the Shipyards. A career saved at either in the old order carries on
+/// with a main quest open and none lost.
+#[test]
+fn a_career_from_the_old_quest_order_carries_on() {
+    let r = rules();
+    // At Feed the Shipyards, two launches in: Letting Go first, the launches kept.
+    let mut g = revealed(&r, 3);
+    complete_chain_before(&mut g, LETTING_GO);
+    g.saga.timeline.as_mut().unwrap().quest_launches = f("2");
+    assert_eq!(active(&g), LETTING_GO);
+    force_complete(&r, &mut g).unwrap();
+    assert_eq!(active(&g), FEED);
+    assert_eq!(r.view(&g).quest.unwrap().progress.unwrap().now, f("2"));
+    force_complete(&r, &mut g).unwrap();
+    assert_eq!(active(&g), "qearths_armada");
+    // At Letting Go, Feed the Shipyards done: on to Earth's Armada.
+    let mut g = revealed(&r, 3);
+    complete_chain_before(&mut g, LETTING_GO);
+    g.career.completed_quests.insert(FEED.into());
+    assert_eq!(active(&g), LETTING_GO);
+    force_complete(&r, &mut g).unwrap();
+    assert_eq!(active(&g), "qearths_armada");
 }

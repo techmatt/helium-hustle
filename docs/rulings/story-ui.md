@@ -6,7 +6,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
 
 - **Quest mechanics text (Matt, 2026-11-25; locked).** Mechanics never live in narrative
   text (text-rules.md, rule 17). A quest's `story` and `payoff` (and a one-off event's `summary`, `body` and
-  `story`, amendment #3171) are narrative only: no instructions, no numbers. Goals, rewards
+  `story`, amendment #3171; but Fringe Research's, *Big beats* below) are narrative only: no instructions, no numbers. Goals, rewards
   and unlocks are their own content fields (a quest's `goal` and `reward`; a one-off's
   `effect`) and always show apart, in the
   mechanics style (`Mechanics` in common.tsx; 108): the normal UI font one size smaller, each
@@ -72,7 +72,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
 - **Big beats: Dr. Quinn's scenes (Matt, 2026-12-02; 215).** One-off full-screen scenes
   inside an act, not act boundaries, with the act scenes' slide format and controls, no card
   and no objective modal; text word for word from the prompt. Rows in `scenes.json` with a
-  `trigger`: *The Forum* (the calendar reaches 2140 in timeline 1), *Earth Falls* (named so by Matt, Dec 27; 523; Earth's
+  `trigger`: *The Forum* (the calendar reaches 2140 in timeline 1; three slides since 582), *Earth Falls* (named so by Matt, Dec 27; 523; Earth's
   first fall; its wake reuses `a1_1`), *Earth Falls Again* (every later fall: a normal modal
   with its painting, `modal`), *The Forum Again* (2140 in timeline 2) and its one-slide short
   form (2140 in timeline 3 and on). Each plays once an occasion, after everything else due.
@@ -82,7 +82,15 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   from Cheats' *Play scene*, and once played (either way) shows in **Scenes**, Matt's choice:
   default (215), a section at the foot of Story, one painted tile a beat, a click replaying
   it. Act scenes keep their bands, no Scenes line. Panels: Matt's picks from
-  `quinn_scenes_r1` (215).
+  `quinn_scenes_r1` (215); The Forum's third, `quinn_forum_r1` (582), is the executor's until he picks.
+  **The Forum says why she needs you, a card says how Fringe works (Matt, Dec 29; 582).** Slide 3:
+  nobody on Earth will pay for her group's work, so HELIOS backs it. Right after the scene closes, an
+  ordinary one-off popup, *Fringe Research*, tells how the Fringe track differs from the other three;
+  until then only a small line under its points did. Once a career, timeline 1 only, listed in Events, never
+  before or over the scene nor with a replay. It never says "fund": Fringe takes no credits, and Fund is
+  a command. Its approved text stands in the popup's plain body though it explains mechanics, an
+  exception to *Quest mechanics text* above *(default, 582)*. *(default, 582)* A career past 2140 before
+  the card existed gets it once, on the next day played in timeline 1, without the scene.
 - **Act 1's faint transits (Matt, 2026-11-30; 175; replaces 173's subtle void).** The
   telescope doesn't see a void. It sees a scatter of faint transits: tiny dips in starlight,
   the way exoplanets are found, across a handful of distant stars in one region of the sky.

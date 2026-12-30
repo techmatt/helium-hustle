@@ -4,11 +4,19 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 Split from [act2.md](act2.md) in 564, which keeps the main quest line, the skip rule, Know
 Thyself and A Ship of Your Own. The rules as built: [rules/events.md](../rules/events.md).
 
-- **Quests that teach programs, hands-free play and dreaming (Matt, Dec 29; 564; numbers and story
-  lines placeholders).** **Parallel Processing** (Programs A to E each run a line that takes a day,
+- **Quests that teach programs, hands-free play and dreaming (Matt, Dec 29; 564; numbers
+  placeholders).** **Parallel Processing** (Programs A to E each run a line that takes a day,
   on one day), **Letting Go** (one hands-free run that starts with the startup program makes 1,000
   credits and owns 10 buildings) and **The Base Runs Itself** (10 full pads, 25 buildings, 5
-  research items, likewise) give nothing. All of a goal holds in one run, hands-free as the
+  research items, likewise). **Each gives something different, once ever (Matt, Dec 29; 582):** 500
+  Insight, 5,000 credits and 1,000 Science, in that order. Flat, whatever ranks, talents or modifiers say;
+  given in the run being played as the quest completes, and kept as long as that resource is. A
+  program may spend it, and it doesn't end a hands-free run. It counts toward no timeline record,
+  achievement or goal, as with what is carried (534), and ATLAS takes no share. A career that already
+  finished one gets nothing for it; one a win skips gives it, as The Lunar Frontier does. *Why:* each
+  fits what its quest teaches, and three different rewards are more interesting than one
+  repeated (they gave nothing in 564). **Letting Go comes before Feed the Shipyards** (582:
+  [act2.md](act2.md), *Act 2's main quest line*). All of a goal holds in one run, hands-free as the
   achievements mean it; goals already met count, a run that ended before the quest opened doesn't;
   once met the player may take over again. The last opens in timeline 1 and holds nothing back: a won
   wave 1 skips it. Wherever the goal shows, the quest says whether the run still counts or why

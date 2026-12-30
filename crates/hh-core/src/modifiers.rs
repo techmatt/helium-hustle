@@ -218,7 +218,7 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
     let levers = s.levers.iter().copied();
     crate::modules::earth_tech::lever_sources_in(g, levers, |track, n, x| f(Source::TrackLever(track, n), x));
     // 270: while a timeline runs, even before its first launch (×1), so the production
-    // breakdown always carries the shipments line; 299: only once Feed the Yards is done
+    // breakdown always carries the shipments line; 299: only once Feed the Shipyards is done
     // (hidden before, when launches give nothing).
     if s.launches && crate::modules::scouts::launches_count(g) {
         if let Some(t) = g.saga.timeline.as_ref() {

@@ -261,7 +261,7 @@ steps.F = () => {
 
 const quest = (id, more = () => {}) =>
   edit(start('mid_act2'), (g) => {
-    const chain = ['qpower_boot_sequence', 'qfirst_shipment', 'qsmelting', 'qtrade', 'qfull_load', 'qa_voice', 'qdeep_space_telescope', 'qexperiments_service', 'qartificial_cognition', 'qparallel_processing', 'qfeed_the_yards', 'qletting_go', 'qearths_armada', 'qbase_runs_itself'];
+    const chain = ['qpower_boot_sequence', 'qfirst_shipment', 'qsmelting', 'qtrade', 'qfull_load', 'qa_voice', 'qdeep_space_telescope', 'qexperiments_service', 'qartificial_cognition', 'qparallel_processing', 'qletting_go', 'qfeed_the_yards', 'qearths_armada', 'qbase_runs_itself'];
     const done = new Set(g.career.completed_quests);
     for (const q of chain.slice(0, chain.indexOf(id))) done.add(q);
     for (const q of chain.slice(chain.indexOf(id))) done.delete(q);

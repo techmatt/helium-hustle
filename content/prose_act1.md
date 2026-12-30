@@ -292,3 +292,11 @@ Propellant Synthesis joins the research market in every run from now on.
 ### `events:propellant_discovery.body` 4920935e
 
 Selene's propellant bills keep growing, and there is ice in the crater shadows near your base. Earth's labs sell a synthesis design you could adapt to run on it.
+
+### `events:fringe_research.title` c6fa09aa
+
+Fringe Research
+
+### `events:fringe_research.body` 540859bd
+
+Dr. Quinn's group now has its own track on the Earth Tech page: Fringe. Earth's scientists make steady progress on the other three tracks without your help, but they won't work on Fringe. Fringe grows only from your Focus and the Earth Tech you send by ticking the Fringe track.

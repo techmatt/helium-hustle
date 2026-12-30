@@ -3,7 +3,7 @@
 # hypervisor's second talent): nothing else gets a base going from an empty start. Insight is
 # kept between a timeline's runs, so this passes at once afterwards.
 # Compute is sold only above ENERGY_FLOOR: at 0 energy nothing can be built.
-# Timeline 1 pays for Artificial Cognition (it opens Feed the Yards, Earth's Armada, the Ships
+# Timeline 1 pays for Artificial Cognition (it opens Feed the Shipyards, Earth's Armada, the Ships
 # group and AEGIS); later timelines climb the Nationalists to rank RANK (their Alert makes
 # Earth's yards build warships), which Geopolitical Intelligence opens each run. CLIMBED tells
 # the economy its other research may start.

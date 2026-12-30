@@ -137,8 +137,8 @@ fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     assert_eq!(shown(&g).len(), 5, "Metaprogramming shows no row");
     let mut yards = new_game(&r);
     yards.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
-    super::complete_chain_before(&mut yards, "qletting_go");
-    assert!(!shown(&yards).contains(&"hands_free_timelines"), "nor does Feed the Yards, or Letting Go");
+    super::complete_chain_before(&mut yards, "qfeed_the_yards");
+    assert!(!shown(&yards).contains(&"hands_free_timelines"), "nor does Feed the Shipyards, right after Letting Go");
     super::complete_chain_before(&mut yards, "qearths_armada");
     assert!(shown(&yards).contains(&"hands_free_timelines"), "Earth's Armada's start does");
     let quests: Vec<Option<&str>> = rows

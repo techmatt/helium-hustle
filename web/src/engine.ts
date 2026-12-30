@@ -1120,7 +1120,7 @@ export interface StoryView {
   /** A quest's (or a once one-off's) story panels, shown when it began. */
   story?: string[];
   /** A quest's payoff panels (chain or side), its completion modal's text (empty: that modal shows
-   * its title and reward alone). */
+   * its title, goal and reward alone). */
   payoff?: string[];
   /** A main-story quest (false for a side quest; absent on event texts). */
   chain?: boolean;
@@ -1135,6 +1135,8 @@ export interface StoryView {
   skipped?: boolean;
   /** What a chain quest with no reward opened, for that popup (empty: nothing). */
   opened?: string;
+  /** The scene a one-off's popup comes after (582); null for the rest. */
+  after_scene?: string | null;
   /** The day a one-off event fired this run; null on a quest. */
   day?: number | null;
 }

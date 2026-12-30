@@ -75,7 +75,7 @@ is checked, so propellant or energy can run out partway through (a pad left keep
    While a timeline runs (and Sandbox is off) it also adds the launch to the timeline's launches, weighted by how
    full the pad was (cargo over a full pad's, at most 1): shipments raise shipyard output
    (270, [production.md](production.md)). While the active quest is a `quest_launches` one
-   (Feed the Yards), the same weight goes to the timeline's quest launches too (363,
+   (Feed the Shipyards), the same weight goes to the timeline's quest launches too (363,
    [events-conditions.md](events-conditions.md)).
 4. Lowers the good's demand level ([demand.md](demand.md)) and adds the pay to its launch pay
    since the last wave, which splits the next one ([speculators.md](speculators.md)). Demand moves

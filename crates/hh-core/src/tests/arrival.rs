@@ -425,31 +425,31 @@ fn the_space_screens_strength_and_the_battle_summarys_are_one_figure() {
     assert!(off.max(-off) <= Fx::parse("0.00001").unwrap(), "{share:?} against {:?}", summary.earth.hull_share);
 }
 
-/// 299: beating wave 1 in timeline 2 with Feed the Yards to The Base Runs Itself unfinished
+/// 299: beating wave 1 in timeline 2 with Letting Go to The Base Runs Itself unfinished
 /// skips them: each completes with its rewards and no note (the page's Ahead of Schedule popup
 /// lists them, 564), First Encounter completes as usual and Silence the Resonator is the quest.
 #[test]
 fn a_won_wave_1_skips_an_unfinished_armada_to_silence_the_resonator() {
     let r = rules();
     let mut g = revealed(&r, 3);
-    complete_chain_before(&mut g, "qfeed_the_yards");
-    // Timeline 1's certain fall (First Encounter's trigger), with Feed the Yards still open.
+    complete_chain_before(&mut g, "qletting_go");
+    // Timeline 1's certain fall (First Encounter's trigger), with Letting Go still open.
     cheat(&r, &mut g, Cheat::Warships { count: 4 });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
     assert_eq!(events::falls(&g), 1);
-    assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qfeed_the_yards"), "a fall skips nothing");
+    assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qletting_go"), "a fall skips nothing");
     let notes = g.career.log.len();
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 2);
-    let passed = ["qfeed_the_yards", "qletting_go", "qearths_armada", "qbase_runs_itself"];
+    let passed = ["qletting_go", "qfeed_the_yards", "qearths_armada", "qbase_runs_itself"];
     for q in passed {
         assert!(g.career.completed_quests.contains(q) && g.career.skipped_quests.contains(q), "{q} completed");
     }
     assert!(g.career.completed_quests.contains("qfirst_encounter"));
     assert!(!g.career.skipped_quests.contains("qfirst_encounter"), "the skipper completes in play");
-    assert!(g.career.flags.contains(crate::modules::scouts::LAUNCH_BONUS_FLAG), "Feed the Yards' reward given");
+    assert!(g.career.flags.contains(crate::modules::scouts::LAUNCH_BONUS_FLAG), "Feed the Shipyards' reward given");
     let quest_notes: Vec<&str> =
         g.career.log[notes..].iter().filter(|e| e.kind == "quest").map(|e| e.id.as_str()).collect();
     assert_eq!(quest_notes, ["qfirst_encounter"], "no note (popup) for a skipped quest");

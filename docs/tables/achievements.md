@@ -45,7 +45,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 ## Row 3 (Act 2)
 
-**Reward:** Ideology gains +10%. **Shown when:** the quest Feed the Yards starts.
+**Reward:** Ideology gains +10%. **Shown when:** the quest Feed the Shipyards starts.
 
 | Name | Goal |
 |---|---|

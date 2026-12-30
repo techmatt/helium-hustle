@@ -94,7 +94,7 @@ fn orbital_drydock_copies_add_up_through_a_retirement_and_go_with_a_fall() {
     let r = rules();
     let mut g = revealed(&r);
     let p = content().project(YARDS).unwrap();
-    assert!(!projects::unlocked(&r, &g, p), "not before Feed the Yards");
+    assert!(!projects::unlocked(&r, &g, p), "not before Feed the Shipyards");
     g.career.flags.insert(scouts::LAUNCH_BONUS_FLAG.into());
     g.career.flags.insert(scouts::SEEN_FLAG.into());
     let next = |g: &GameState| (projects::cost(&r, g, p, "credits"), projects::max_rate(&r, g, p, "credits"));

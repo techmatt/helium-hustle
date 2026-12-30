@@ -141,6 +141,8 @@ pub struct StoryView {
     pub skipped: bool,
     /// (564) What a chain quest with no reward opened, for that popup.
     pub opened: Text,
+    /// (582) The scene a one-off waits on (`scene_year`): its popup shows after that scene's.
+    pub after_scene: Option<Text>,
     /// The day a one-off event fired this run (the Events list's order beside the
     /// project completions); `None` on a quest.
     pub day: Option<u64>,
@@ -265,6 +267,10 @@ fn story(e: &'static Event) -> StoryView {
         picture: e.picture.as_deref(),
         skipped: false,
         opened: &e.opened,
+        after_scene: match &e.condition {
+            crate::content::Condition::SceneYear { scene } => Some(scene),
+            _ => None,
+        },
         day: None,
     }
 }

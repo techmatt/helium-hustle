@@ -60,7 +60,9 @@ every chain quest before that one.
 **Quest completion:** a
 quest's `on_complete` grants are added as it completes, once a career (unlike its `unlocks`,
 a new run doesn't re-apply them; a scenario's starting quests don't: its resources are its
-file's). Three quests have one: First Light 20 Propellant, a little over the first launch's; The
+file's). Six quests have one: First Light 20 Propellant, a little over the first launch's; (582)
+Parallel Processing 500 Insight, Letting Go 5,000 credits and The Base Runs Itself 1,000 Science,
+added to the stock, not made: no modifier, no record, achievement or goal counts them, no share for ATLAS; The
 Lunar Frontier a `relieve_boredom` (548, Matt), its amount off the run's boredom as it completes, never below 0,
 no modifier on it, the rest lost; 2.d A Ship of Your Own a `bonus_ship` (299): a second warship of the class of the timeline's first
 Ships-group completion joins the fleet, or after an AEGIS the strongest class Earth's yards
@@ -79,7 +81,8 @@ for the chain's active quest).
 this run fires if its trigger has happened and its condition holds. Each fires at most once
 per run, and again in the next run (its fired mark is per run); one marked `once` fires at most
 once a career (it is skipped once the career has seen it). One triggered by a quest
-completed earlier in the same check can fire that same day.
+completed earlier in the same check can fire that same day. One on a `scene_year` (582: Fringe
+Research) is also checked as the calendar moves (a day's last step, a retirement's gap), so it fires with its scene.
 
 **Firing** records the event as fired this run (research `event_completed` reads it,
 [research.md](research.md)) and as seen by the career, then applies its unlocks:
@@ -147,7 +150,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 
 - **`story`:** Act 1's beats First Light, Smelting, ... Deep Space
   Telescope (the swarm's reveal, which ends Act 1's one run: [career.md](career.md);
-  [../arc.md](../arc.md)), Act 2's from The Lunar Frontier to Silence the Resonator ([../arc-act2.md](../arc-act2.md); Feed the Yards' `set_flag` `yards_fed`
+  [../arc.md](../arc.md)), Act 2's from The Lunar Frontier to Silence the Resonator ([../arc-act2.md](../arc-act2.md); Feed the Shipyards' `set_flag` `yards_fed`
   turns launches into shipyard output, [production.md](production.md)), then the drafts
   of Acts 3 to 5, the Epilogue last.
 - **`side`**, each with a reward: 2.h Big Launch a `first_full_launch`, 2.b Friends Everywhere a
@@ -171,13 +174,13 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   401: Propellant Synthesis's `event_seen`, [research-rows.md](research-rows.md));
   Running on Fumes (`running_on_fumes`, 309: once a run, the day boredom reaches the
   boredom module's `fumes_share` of its cap, condition `boredom_near_cap`, so never in Act 1,
-  which has no cap; it unlocks nothing). The boredom phases raise no event of their own
+  which has no cap; it unlocks nothing); Fringe Research (`fringe_research`, 582: `once`, with Dr.
+  Quinn's forum scene in timeline 1; it unlocks nothing). The boredom phases raise no event of their own
   (309). All but Burnout and `later_timeline` (a `fell` trigger) trigger at `game_start` in any run; once seen, each re-applies its
   unlocks from each run's day 0 (*Run start*).
 
 ## Port notes
 
-- Candidate: quests ignore a `game_start` run filter, so the chain picks up where the
-  career left it (First Light's `run_number` 1 would otherwise strand the chain after run 1).
+- Candidate: quests ignore a `game_start` run filter (First Light's would strand the chain after run 1).
 - Candidate: one-off events fire once per run; `shipment_completed` counts this run's
   shipments.

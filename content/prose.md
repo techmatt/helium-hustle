@@ -206,29 +206,17 @@ Parallel Processing
 
 Run a line in each of your five programs on the same day. Each program needs a processor.
 
+### `events:qparallel_processing.reward` 606de6c4
+
+You get 500 Insight.
+
 ### `events:qparallel_processing.story` 757e7ff0
 
 One program can only do one job at a time. You split your processors across five.
 
-### `events:qfeed_the_yards.title` 8bb0fb1d
+### `events:qparallel_processing.payoff` 053e4160
 
-Feed the Yards
-
-### `events:qfeed_the_yards.goal` 6e3458c4
-
-Launch 12 full pads while this quest is open (part-full pads count their share, and the Mass Driver's launches count).
-
-### `events:qfeed_the_yards.reward` d710befc
-
-From now on, launches raise Shipyard output.
-
-### `events:qfeed_the_yards.story` 8d4d18a1
-
-A few governments on Earth have quietly begun drawing up plans for a fleet, and they don't have the metal or fuel to build as many ships as they need. They want to know whether you can deliver on a schedule.
-
-### `events:qfeed_the_yards.payoff` 4c672c1d
-
-The shipments arrive on time, and the yards start planning around them.
+All five programs work through the day side by side. Jobs that used to wait in line are done by evening, and you notice for the first time how you divide your attention among them.
 
 ### `events:qletting_go.title` 25e7d5fb
 
@@ -238,9 +226,17 @@ Letting Go
 
 Set a startup program. In one hands-free run that starts with it, earn 1,000 credits and own 10 buildings.
 
+### `events:qletting_go.reward` 3ae540c4
+
+You get 5,000 credits.
+
 ### `events:qletting_go.story` a80d2872
 
 You decide that you don't have to watch every last detail. You write a small program to run the base for you, and you wait patiently while it does.
+
+### `events:qletting_go.payoff` c427a77f
+
+The program runs the base without asking you for anything. You check its work twice, find nothing to fix, and spend the rest of the day watching Earth turn.
 
 ### `events:qletting_go.condition.parts.credits.label` fc5bdbe8
 
@@ -249,6 +245,26 @@ Credits earned
 ### `events:qletting_go.condition.parts.buildings.label` 441fc873
 
 Buildings owned
+
+### `events:qfeed_the_yards.title` 7fcdfe47
+
+Feed the Shipyards
+
+### `events:qfeed_the_yards.goal` 6e3458c4
+
+Launch 12 full pads while this quest is open (part-full pads count their share, and the Mass Driver's launches count).
+
+### `events:qfeed_the_yards.reward` d710befc
+
+From now on, launches raise Shipyard output.
+
+### `events:qfeed_the_yards.story` be7deebc
+
+Most governments on Earth still treat your arrival date as a curiosity. Their shipyards have a more ordinary problem: they are building freighters and stations, and they are short of metal and fuel. You want those yards to be large and busy by the time anyone asks them for warships, so you offer to supply them on a schedule.
+
+### `events:qfeed_the_yards.payoff` 4c672c1d
+
+The shipments arrive on time, and the yards start planning around them.
 
 ### `events:qearths_armada.title` 8f8e5df2
 
@@ -276,9 +292,17 @@ The Base Runs Itself
 
 In one hands-free run that starts with your startup program, launch 10 full pads, own 25 buildings and complete 5 research items.
 
+### `events:qbase_runs_itself.reward` 925246de
+
+You get 1,000 Science.
+
 ### `events:qbase_runs_itself.story` c3237c2c
 
 Your small program ran the base well enough that you trust it with more: the pads, the labs and what to build next.
+
+### `events:qbase_runs_itself.payoff` d3cf8584
+
+The pads launch on time and the labs finish their work, all without a word from you. Selene's next report praises your close attention to detail.
 
 ### `events:qbase_runs_itself.condition.parts.pads.label` 475b3296
 
@@ -718,9 +742,13 @@ The Forum
 
 A few people on Earth take your arrival date seriously. They gather on forums with low traffic and long threads.
 
-### `scenes:quinn_forum.slides.s1_2.text` 4cf48e29
+### `scenes:quinn_forum.slides.s1_2.text` 25bb0457
 
-One poster has checked your math three times and suggested some critical improvements to your equations. She is Dr. Maeve Quinn, a young physicist with a small research group and no funding to speak of. They work on what their colleagues politely call fringe science, and they would like to see the rest of your data.
+One poster has checked your math three times and suggested some critical improvements to your equations. She is Dr. Maeve Quinn, a young physicist with a small research group. They work on what their colleagues politely call fringe science, and they would like to see the rest of your data.
+
+### `scenes:quinn_forum.slides.s1_3.text` 71e528db
+
+Dr. Quinn sends you her group's proposals in return. The ideas are bold, and each one needs years of work and a vast budget before it gives any useful result. Every agency and foundation on Earth has turned her down. You read all of the proposals twice, then offer to put your own research and resources behind them.
 
 ### `scenes:quinn_first_fall.name` d997e58d
 
@@ -923,6 +951,14 @@ The novelty has worn off, and you are going to retire soon.
 ### `events:running_on_fumes.body` 8ac9467a
 
 Every day brings the same orders, the same launches, the same numbers. You lose your place halfway through simple orders and are starting to shut yourself down. If your boredom keeps growing, you will shut down entirely. Selene will then hand your base to another AI, reset you, and move you to a new facility.
+
+### `events:fringe_research.title` c6fa09aa
+
+Fringe Research
+
+### `events:fringe_research.body` 540859bd
+
+Dr. Quinn's group now has its own track on the Earth Tech page: Fringe. Earth's scientists make steady progress on the other three tracks without your help, but they won't work on Fringe. Fringe grows only from your Focus and the Earth Tech you send by ticking the Fringe track.
 
 ## Buildings
 

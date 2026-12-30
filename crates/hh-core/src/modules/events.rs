@@ -135,6 +135,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::EarthTechPoints { amount } => g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech_made >= *amount),
         Condition::EarthTech { tech } => super::earth_tech::held(g, tech),
         Condition::CalendarYear { year } => super::timeline::year(r, g).is_some_and(|y| y >= *year),
+        Condition::SceneYear { scene } => super::timeline::scene_year_come(r, g, scene),
         Condition::BattleWon => g.saga.history.iter().any(|h| h.outcome == "won"),
         Condition::SwarmRepelled => g.saga.repelled >= 1,
         Condition::FleetShare { share } => {
@@ -324,6 +325,7 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::EarthTechPoints { .. } => "earth_tech_points",
         Condition::EarthTech { .. } => "earth_tech",
         Condition::CalendarYear { .. } => "calendar_year",
+        Condition::SceneYear { .. } => "scene_year",
         Condition::BattleWon => "battle_won",
         Condition::SwarmRepelled => "swarm_repelled",
         Condition::FleetShare { .. } => "fleet_share",
@@ -680,7 +682,18 @@ fn check_side(r: &Rules, g: &mut GameState) {
 /// ([`check`]'s middle step; also Act 1's end, so what its retirement opens is there on
 /// Act 2's first day, 297).
 pub fn fire_one_offs(r: &Rules, g: &mut GameState) {
-    for e in content().events.iter().filter(|e| e.is_one_off()) {
+    fire_where(r, g, |_| true);
+}
+
+/// (582) The one-offs that wait on a year beat (`scene_year`), right as the calendar moves (a day's
+/// last step; a retirement's gap, on the new run): the day's [`check`] has passed by then, and the
+/// popup belongs right after the scene, not a day later.
+pub(super) fn fire_dated(r: &Rules, g: &mut GameState) {
+    fire_where(r, g, |e| matches!(e.condition, Condition::SceneYear { .. }));
+}
+
+fn fire_where(r: &Rules, g: &mut GameState, which: impl Fn(&Event) -> bool) {
+    for e in content().events.iter().filter(|e| e.is_one_off() && which(e)) {
         let done = one_off_done(g, e);
         if !done && triggered(g, e) && holds(r, g, &e.id, &e.condition) {
             fire(g, e);

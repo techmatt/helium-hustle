@@ -562,7 +562,7 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     super::income::produce(r, g, src, CREDITS, pay);
     g.run.stats.shipments += 1;
     let full = if cap > Fx::ZERO { (cargo / cap).min(Fx::ONE) } else { Fx::ONE };
-    // 363: a `quest_launches` quest (Feed the Yards) counts only the launches made while open.
+    // 363: a `quest_launches` quest (Feed the Shipyards) counts only the launches made while open.
     let quest = super::events::active_quest(g)
         .is_some_and(|e| matches!(e.condition, crate::content::Condition::QuestLaunches { .. }));
     if let Some(t) = g.counted_timeline() {

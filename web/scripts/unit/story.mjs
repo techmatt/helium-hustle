@@ -130,6 +130,21 @@ tally.n += act1.length;
   tellPages(at(2139), 'load', real, opts({ calendar: calendarYear }));
   assert.deepEqual(tellPages(at(2139), 'play', real, opts({ calendar: calendarYear })), [], '2139: not yet');
   assert.deepEqual(tellPages(at(2140), 'play', real, opts({ calendar: calendarYear })).map((p) => p.quest), ['forum', 'forum'], '2140: the forum, on its own');
+  // Fringe's card (582), due with the scene: after its last slide, and before nothing else due.
+  const text = (id, after_scene) => ({ id, title: id, summary: '', goal: '', reward: '', effect: '', body: 'B.', day: 3, after_scene });
+  const met = newTold();
+  tellPages(at(2139), 'load', met, opts({ calendar: calendarYear }));
+  const both = { ...at(2140), event_texts: [text('fringe_research', 'forum'), text('burnout', null)] };
+  const order = tellPages(both, 'play', met, opts({ calendar: calendarYear })).map((p) => p.quest);
+  assert.deepEqual(order, ['burnout', 'forum', 'forum', 'fringe_research'], 'the scene, then its card');
+  assert.deepEqual(tellPages(both, 'play', met, opts({ calendar: calendarYear })), [], 'once');
+  assert.deepEqual(tellPages(both, 'load', newTold(), opts({ calendar: calendarYear })), [], 'not at a load');
+  // Its scene not due (a career already past 2140): before another beat, which keeps the chain's last page.
+  const late = { ...at(2140), event_texts: [text('fringe_research', 'elsewhere')] };
+  const past = newTold();
+  tellPages(at(2139), 'load', past, opts({ calendar: calendarYear }));
+  assert.deepEqual(tellPages(late, 'play', past, opts({ calendar: calendarYear })).map((p) => p.quest), ['fringe_research', 'forum', 'forum'], 'a late card goes first');
+  tally.n += 4;
   const first = tellPages(view(1, 2), 'play', t, opts());
   assert.deepEqual(first.map((p) => [p.quest, p.kind]), [['first_fall', 'slide'], ['first_fall', 'slide']], 'the first fall: its scene, no objective');
   assert.deepEqual(tellPages(view(1, 2), 'play', t, opts()), [], 'once');
@@ -293,8 +308,13 @@ tally.n += act1.length;
   const done = completionPages(side, 'OK');
   assert.equal(done.length, 1);
   assert.deepEqual([done[0].kind, done[0].text, done[0].reward], ['payoff', 'Paid.', 'More pay.']);
+  // The goal, met, heads every page of a completion: a side quest's (357) and a main quest's (582).
+  const main = completionPages({ ...side, chain: true, reward: '', payoff: ['One.', 'Two.'] }, 'Continue');
+  assert.deepEqual([done[0].doneGoal, ...main.map((p) => p.doneGoal)], ['Do.', 'Do.', 'Do.']);
+  assert.equal(completionPages({ ...side, chain: true, payoff: [] }, 'OK')[0].doneGoal, 'Do.', 'no closing text: the goal still');
+  assert.equal(replayPages({ ...side, chain: true }).at(-1).doneGoal, 'Do.', "Story's replay too");
   // Live: a side quest completed this tick pops its completion through tellPages.
   const live = tellPages({ run: 1, day: 5, story: [side], event_texts: [], project_done: [], quest: null, completed_quests: ['qbig_launch'], saga: { ended: 0 } }, 'play', newTold(), { pilot: false, hideSeen: true });
   assert.deepEqual(live.map((p) => [p.quest, p.kind, p.text, p.reward]), [['qbig_launch', 'payoff', 'Paid.', 'More pay.']]);
-  tally.n += 6;
+  tally.n += 9;
 }

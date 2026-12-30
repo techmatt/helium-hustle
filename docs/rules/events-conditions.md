@@ -26,7 +26,7 @@ same conditions through `events::holds`.
 | `launch_demand` | one full launch this run, a pad's or the Mass Driver's, sold at a demand of at least `at_least`: the good's market demand then, speculators counted, a completed project's multiplier (the Fusion Accord's) not; 1 for a first full launch sold at 100% ([shipments.md](shipments.md); 513) |
 | `launch_cargo` | one launch this run carried at least `amount` of `resource` |
 | `launch_full` | one launch this run carried a full pad (the pad capacity, [shipments.md](shipments.md)) of `resource` |
-| `quest_launches` | (363; 299's `timeline_launches`) the launches made this timeline while the active quest's condition is this one, each weighted by how full it was and the Mass Driver's included (`Timeline::quest_launches`, [shipments.md](shipments.md)), reach `count`; launches before the quest opened don't count, and a fall starts the count again (Feed the Yards) |
+| `quest_launches` | (363; 299's `timeline_launches`) the launches made this timeline while the active quest's condition is this one, each weighted by how full it was and the Mass Driver's included (`Timeline::quest_launches`, [shipments.md](shipments.md)), reach `count`; launches before the quest opened don't count, and a fall starts the count again (Feed the Shipyards) |
 | `research_count` | at least `count` research items are bought this run (any, the Blueprint Archive's included) |
 | `ideology_rank_each` | this timeline's best rank on every axis is at least `rank` (a timeline's end clears the bests) |
 | `ideology_ranks_now` | (501) the run's rank on every axis is at least `rank` now, on one day; bests don't count (2.e Known on Earth) |
@@ -44,6 +44,7 @@ same conditions through `events::holds`.
 | `boredom_relieved` | (564) at least `amount` boredom taken off this run (`stats.boredom_relief`): what each source that can do it again really removed (Dream, Theorize, Domes, talents, project effects); a quest's one-time relief (The Lunar Frontier's 400), a cheat's and days in Sandbox don't count (2.i Electric Sheep) |
 | `talents_spent` | (299) at least `count` talent points are spent in the Cortex's active build (2.c Know Thyself; [cortex.md](cortex.md)) |
 | `calendar_year`, `battle_won`, `earth_tech_points`, `earth_tech`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `calendar_year` holds once a calendar runs and reads `year` or later (`act2_opened`'s 2100); `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
+| `scene_year` | (582) the `year` scene `scene` has come in this timeline: its number within the trigger's span, the calendar at its year (`timeline::scene_year_come`; the year stays on the scene row). Fringe Research |
 | `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |
 
 **A run that counts** (564; `events::run_standing`): it began on the startup program

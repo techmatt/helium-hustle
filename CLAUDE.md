@@ -164,7 +164,7 @@ test*.
 - **Read by grep and line range**, not whole pages or several files in one `cat`: a shell result
   past ~30 KB comes back as a 2 KB preview and has to be read again. Leave a later part's files
   until that part starts.
-- **Name a chain quest by its title** (Feed the Yards), never its number, in docs and comments: the
+- **Name a chain quest by its title** (Feed the Shipyards), never its number, in docs and comments: the
   engine numbers the chain, so an inserted quest moves them (docs/arc.md).
 - **LF line endings.** `.gitattributes` sets `* text=auto eol=lf`; don't override it.
 - **Times are local, 12-hour clock** (2:45pm), in reports, docs and progress lines.

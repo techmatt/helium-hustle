@@ -89,16 +89,20 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   **Artificial Cognition** (a global project, sized as a deliberate economic goal; its first
   completion opens Introspect and the Cortex for good, replacing Earth Tech's Introspection
   row; back every later timeline, rebuilt it boosts the Cortex: placeholder Insight +25%),
-  **Parallel Processing** (564: [act2-quests.md](act2-quests.md)),
-  **Feed the Yards** (363's prompt: only launches made while it is open count, 12 full pads;
+  **Parallel Processing** and **Letting Go** (564: [act2-quests.md](act2-quests.md)),
+  **Feed the Shipyards** (363's prompt: only launches made while it is open count, 12 full pads;
   299 counted the whole timeline's, 50, so a steady shipper finished it the day it opened; 12
   keeps the strong player's pace on main, about 2 years from Artificial Cognition, seeds
   5455-5470; its reward, for good, is the
-  shipments bonus to shipyard output, which gives nothing and hides its line until then),
-  **Letting Go** (564), **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
+  shipments bonus to shipyard output, which gives nothing and hides its line until then), **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
   estimate, about where half fell on the old one; since 299 its start opens the Ships group), **The Base Runs Itself** (564),
   **First Encounter** (beat wave 1; opens after the first fall, so timeline 2+'s goal),
-  **Silence the Resonator** (destroy the mothership; ends Act 2). **Wave achievements (Matt,
+  **Silence the Resonator** (destroy the mothership; ends Act 2). *Feed the Shipyards (Matt, Dec 29;
+  582; was Feed the Yards, before Letting Go):* a player can reach it around 2151 in timeline 1, when
+  almost nobody believes the date, so its story is freighters and stations short of metal and fuel,
+  not a fleet. Letting Go first, since it usually costs a retirement: the calendar is then near the
+  first scouts, and Earth's Armada follows on the yards having their materials. Never locked to a year: a
+  fast player would have no main quest for years. What each quest opens stays with it. **Wave achievements (Matt,
   Dec 7; 290; placeholders):** one a wave, their rewards in
   [tables/achievements.md](../tables/achievements.md) (wave 3's Act 3 is none yet: a record); their own
   Achievements section, "??" until the arrival has been seen, shown by cheats

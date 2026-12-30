@@ -19,7 +19,7 @@ export interface StoryPage {
   /** `story`: the quest's opening text (its intro); `payoff`: its completion; `slide`: one
    * full-screen slide of an act scene (`slide`; Scene.tsx draws it, not the modal). */
   kind: 'story' | 'payoff' | 'slide';
-  /** Empty on a completion with no conclusion text (its title and reward only). */
+  /** Empty on a completion with no conclusion text (its title, goal and reward only). */
   text: string;
   /** The quest's own one-line task (its goal), on its intro's last page (mechanics text,
    * shown apart from the paragraph). */
@@ -28,7 +28,7 @@ export interface StoryPage {
   arrival?: boolean;
   /** The quest's own reward, on its completion's last page (mechanics text). */
   reward?: string;
-  /** A side quest's completion: its goal, met, under the title (357, Matt). */
+  /** A completion's goal, met, under the title (357, 582, Matt). */
   doneGoal?: string;
   /** A one-off event's effect, on its last page (mechanics text). */
   effect?: string;
@@ -95,13 +95,13 @@ export function paragraphsOf(text: string): string[] {
     .filter((p) => p.length > 0);
 }
 
-/** A finished quest's completion modal, main or side: its title marked complete, its
- * payoff panels (one page with no text when it has none), its reward on the last page
- * (no line when it has none); a side quest's repeats its goal under the title on every
- * page (357). Nothing of the next quest's: that is its intro. */
+/** A finished quest's completion modal, main or side: its title marked complete, its goal
+ * under it on every page (357, 582), its payoff panels (one page with no text when it has
+ * none), its reward on the last page (no line when it has none). Nothing of the next
+ * quest's: that is its intro. */
 export function completionPages(q: StoryView, close: string): StoryPage[] {
   const texts = q.payoff && q.payoff.length > 0 ? q.payoff : [''];
-  const doneGoal = q.chain === false && q.goal ? q.goal : undefined;
+  const doneGoal = q.goal || undefined;
   const pages: StoryPage[] = texts.map((text) => ({ quest: q.id, title: q.title, kind: 'payoff', text, picture: q.picture ?? null, doneGoal }));
   const last = pages[pages.length - 1];
   last.close = close;
@@ -337,7 +337,8 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  * The quests a win skipped (564) are one popup, Ahead of Schedule, after everything the win
  * itself tells.
  *
- * A big beat (a scene with a `trigger`, `beatsDue`) plays after everything else but that, once an occasion;
+ * A big beat (a scene with a `trigger`, `beatsDue`) plays after everything else but that and the one-offs
+ * that follow a scene (`after_scene`, 582: Fringe's card), once an occasion;
  * `calendar` stands in for the `calendarYear` hook (the unit checks). */
 export function tellPages(
   v: View,
@@ -352,6 +353,7 @@ export function tellPages(
   const boundary: StoryPage[] = [];
   const scene: StoryPage[] = [];
   const ahead: StoryView[] = [];
+  const afterScene = new Map<string, StoryPage[]>();
   const quest = v.quest;
   const fresh = mode === 'intro' && v.run === 1 && v.day === 0 && v.completed_quests.length === 0;
   const entering = !!quest && quest.id !== t.lastQuest && !t.opened.has(quest.id);
@@ -391,7 +393,8 @@ export function tellPages(
     const seenBefore = t.seenPopups.has(e.id);
     t.seenPopups.add(e.id);
     if (seenBefore && opts.hideSeen) continue;
-    pages.push(...eventPages(e));
+    if (e.after_scene) afterScene.set(e.after_scene, [...(afterScene.get(e.after_scene) ?? []), ...eventPages(e)]);
+    else pages.push(...eventPages(e));
   }
   // A project completion pops up as a quest completion does: told once, never on a load,
   // never hidden as already seen (each completion is new).
@@ -414,9 +417,12 @@ export function tellPages(
       scene.push(...introPages(quest));
     }
   }
-  // A big beat plays alone, after everything else due this tick (as an act scene does).
-  const beats = beatsDue(v, mode, t, opts.scenes ?? [], opts.pilot, opts.calendar ?? calendarYear).flatMap(beatPages);
-  pages.push(...boundary, ...scene, ...beats);
+  // A big beat plays alone, after everything else due this tick (as an act scene does), then the
+  // card that explains it. A card whose beat isn't due now goes before the beats: the chain's last
+  // page says what its end opens (First Contact's, the Space screen).
+  const beats = beatsDue(v, mode, t, opts.scenes ?? [], opts.pilot, opts.calendar ?? calendarYear);
+  const alone = [...afterScene].filter(([id]) => !beats.some((b) => b.id === id)).flatMap(([, cards]) => cards);
+  pages.push(...boundary, ...scene, ...alone, ...beats.flatMap((b) => [...beatPages(b), ...(afterScene.get(b.id) ?? [])]));
   if (ahead.length > 0) pages.push(aheadPage(ahead));
   // A chain completion nothing follows ends the chain: its button closes it.
   const end = pages.at(-1);

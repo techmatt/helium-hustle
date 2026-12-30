@@ -42,7 +42,7 @@ Lessons from 294's and 296's passes, all still true of the rules:
   nothing is affordable (311: `while credits < 3000`, where 296 used `if` with a big repeat)
   in a tab of its own.
 - **Artificial Cognition's completion opens the fleet (317).** The new start grants the
-  project's unlocks but does not complete it, and only its completion opens Feed the Yards,
+  project's unlocks but does not complete it, and only its completion opens Feed the Shipyards,
   Earth's Armada, the Ships group and AEGIS: from 299 to 317 the set never reached them.
   `fund artificial_cognition max` in timeline 1 opens them for the career.
 - **Warships from spare credits (317):** funded past a reserve of credits; with no reserve, or

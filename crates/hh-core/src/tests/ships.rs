@@ -1,4 +1,4 @@
-//! Item 299: player-built ships (the Ships group), Act 2's new quests (Feed the Yards, Know
+//! Item 299: player-built ships (the Ships group), Act 2's new quests (Feed the Shipyards, Know
 //! Thyself, A Ship of Your Own) and excess production funding projects.
 
 use super::support::{hold, nearly_paid};
@@ -191,7 +191,7 @@ fn rounding_in_the_funded_projects_share_passes_nothing_to_the_others() {
     }
 }
 
-/// 363: Feed the Yards counts only the launches made while it is open (299 counted the
+/// 363: Feed the Shipyards counts only the launches made while it is open (299 counted the
 /// whole timeline's, so a steady shipper finished it the day it opened).
 #[test]
 fn feed_the_yards_turns_launches_into_shipyard_output_for_good() {

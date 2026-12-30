@@ -24,9 +24,9 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
 - **Fringe (Matt, Dec 4; 248)** is tech humanity can do but that is sketchy: no passive growth, and it
   adds nothing to Focus's pool. Focus, an equal share as any ticked track (444), what HELIOS sends
   (funnel, Proving Grounds) and its own branch project grow it. Dr. Quinn opens it: in timeline
-  1 when her forum scene (Scene 1, 2140, her age: message 8070) fires, which says she connects HELIOS
-  with her research group working on fringe science (placeholder text); in every later timeline it is
-  open from day 0.
+  1 when her forum scene (Scene 1, 2140, her age: message 8070) fires, whose third slide says why her
+  group needs HELIOS (Matt's text; 582); a popup right after it, *Fringe Research*, says how the track
+  works ([story-ui.md](story-ui.md), *Big beats*). In every later timeline it is open from day 0, with no card.
 
 ## Scale and pacing
 

@@ -50,7 +50,7 @@ row): [rulings/story-ui.md](rulings/story-ui.md), *Act scenes*.
 
 **Big beats.** A big story beat plays as a one-off full-screen scene even when it is not an
 act boundary. These scenes need an event trigger inside an act, a replay spot in Story and a
-short form for repeats, and they are used sparingly. Dr. Quinn's are the first (215): the forum (2140, timeline 1),
+short form for repeats, and they are used sparingly. Dr. Quinn's are the first (215): the forum (2140, timeline 1, then a card on how Fringe works: 582),
 the first fall, where she sends the mind back (a modal at every later fall), and the forum
 again (timeline 2; a one-slide short form from timeline 3). The scouts' first contact (225) and first kill and
 ATLAS's introduction are the others. Story's Scenes section replays the ones

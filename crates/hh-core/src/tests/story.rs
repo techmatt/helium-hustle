@@ -140,8 +140,8 @@ fn act_1_reads_1_1_to_1_7() {
             "2.1 — The Lunar Frontier",
             "2.2 — Artificial Cognition",
             "2.3 — Parallel Processing",
-            "2.4 — Feed the Yards",
-            "2.5 — Letting Go",
+            "2.4 — Letting Go",
+            "2.5 — Feed the Shipyards",
             "2.6 — Earth's Armada",
             "2.7 — The Base Runs Itself",
             "2.8 — First Encounter",
@@ -968,6 +968,7 @@ fn quinn_beats_are_triggered_scenes() {
     let beat = |id: &str| views.iter().find(|s| s.id == id).unwrap_or_else(|| panic!("no scene {id}"));
     let year = |from, to| Some(Trigger::Year { year: 2140, timelines: Span { from, to } });
     assert_eq!(beat("quinn_forum").trigger, year(1, Some(1)));
+    assert_eq!(beat("quinn_forum").slides.len(), 3, "582: why she needs you");
     assert_eq!(beat("quinn_forum_again").trigger, year(2, Some(2)));
     assert_eq!(beat("quinn_forum_short").trigger, year(3, None));
     assert_eq!(beat("quinn_first_fall").trigger, Some(Trigger::Fall { falls: Span { from: 1, to: Some(1) } }));
@@ -1028,4 +1029,46 @@ fn an_event_records_the_day_it_fired() {
     for (id, &day) in &g.run.events {
         assert!(day < g.run.day, "{id} fired on day {day}, run at {}", g.run.day);
     }
+}
+
+/// 582: Fringe Research, the card after Dr. Quinn's forum scene, fires the day the calendar reaches the
+/// scene's year in timeline 1, Fringe open by then, by a day's end or across a retirement's gap; once
+/// a career, and never in a later timeline.
+#[test]
+fn the_fringe_card_comes_with_dr_quinns_scene_once_in_timeline_1() {
+    const CARD: &str = "fringe_research";
+    let r = rules();
+    let fired = |g: &GameState| g.run.events.contains_key(CARD);
+    let (year, _) = crate::modules::earth_tech::opening_trigger(crate::content::content(), "quinn_forum").unwrap();
+    let eve = |g: &mut GameState| {
+        g.saga.timeline.as_mut().unwrap().day = crate::modules::timeline::day_of_year(&r, year) - 1;
+    };
+    let fringe_open = |g: &GameState| {
+        let tracks = r.view(g).earth_tech.unwrap().tracks;
+        tracks.iter().any(|t| t.id == "fringe" && t.locked.is_none())
+    };
+    let mut start = super::revealed(&r, 3);
+    eve(&mut start);
+    r.advance(&mut start.clone(), 0);
+    assert!(!fired(&start) && !fringe_open(&start), "not the day before");
+    let mut g = start.clone();
+    let beats = crate::modules::timeline::beats_met(&r, &g);
+    r.advance(&mut g, 1);
+    assert_eq!(crate::modules::timeline::beats_met(&r, &g), beats + 1, "the scene's day");
+    assert!(fired(&g) && fringe_open(&g), "the same day");
+    let card = r.view(&g).event_texts.into_iter().find(|e| e.id == CARD).expect("listed in Events");
+    assert_eq!((card.title, card.after_scene), ("Fringe Research", Some("quinn_forum")));
+    // Once: not in the next run, nor the next timeline.
+    super::support::retire(&r, &mut g);
+    r.advance(&mut g, 2);
+    assert!(!fired(&g), "once a career");
+    // Across a gap: on the new run's first view, with the scene.
+    let mut g = start.clone();
+    super::support::retire(&r, &mut g);
+    assert!(fired(&g) && g.run.day == 0 && fringe_open(&g));
+    // Timeline 2: Fringe is open from its first day, with no card.
+    let mut g = start.clone();
+    g.saga.timeline.as_mut().unwrap().number = 2;
+    r.advance(&mut g, 2);
+    assert!(!fired(&g) && fringe_open(&g));
 }

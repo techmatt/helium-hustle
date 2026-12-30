@@ -137,6 +137,15 @@ pub fn year(r: &Rules, g: &GameState) -> Option<i64> {
     g.saga.timeline.as_ref().map(|t| year_of(r, t.day))
 }
 
+/// (582) The `year` beat `scene` has come in this timeline: its number is in the trigger's span and
+/// the calendar has reached its year.
+pub fn scene_year_come(r: &Rules, g: &GameState, scene: &str) -> bool {
+    let (Some((at, span)), Some(t)) = (super::earth_tech::opening_trigger(content(), scene), &g.saga.timeline) else {
+        return false;
+    };
+    t.number >= span.from && span.to.is_none_or(|to| t.number <= to) && year_of(r, t.day) >= at
+}
+
 /// How many occasions of the big beats (content scenes' triggers, `content::SceneTrigger`)
 /// have come, every trigger kind: a `year` beat once its timeline's calendar reaches its
 /// year; a `scouts` beat at each wave in its span this timeline (a `once` one until a timeline
@@ -246,6 +255,7 @@ pub fn tick(r: &Rules, g: &mut GameState) {
         return;
     }
     g.saga.timeline.as_mut().expect("started above").day += 1;
+    super::events::fire_dated(r, g);
     crate::chronicle::fresh_run(g);
     crate::chronicle::day(r, g, false);
     super::scouts::day(r, g, false);

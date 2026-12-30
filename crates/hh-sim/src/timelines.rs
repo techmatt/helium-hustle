@@ -101,7 +101,7 @@ pub struct Fall {
     /// [`TRACKED_PROJECTS`] as `project:<id>`, and each completion of [`REPEATED`]'s (448).
     pub done: Vec<(String, i64)>,
     /// The timeline's launches (each weighted by how full) as each quest completed, and
-    /// `end` at its end (299: Feed the Yards' read).
+    /// `end` at its end (299: Feed the Shipyards' read).
     pub launches: Vec<(String, i64)>,
     /// Ships-group completions over the timeline (299: the player's own warships, the
     /// bonus ship aside).

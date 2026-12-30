@@ -1,0 +1,17 @@
+{
+ "title": "The Forum's third slide: Dr. Quinn's lab",
+ "intro": "Item 582. Each picture is cropped as the game shows it; the slide's text sits over the dark bottom. The game ships \"ring\" until you pick.",
+ "rows": [
+  {
+   "id": "s1_3",
+   "label": "The Forum, slide 3",
+   "note": "Dr. Quinn sends you her group's proposals in return. The ideas are bold, and each one needs years of work and a vast budget before it gives any useful result. Every agency and foundation on Earth has turned her down. You read all of the proposals twice, then offer to put your own research and resources behind them.",
+   "options": {
+    "ring": "on a stepladder, fitting a coil to a great ring, half of it bare ribs (in the game now)",
+    "desk": "close up with a mug, a half-clad sphere behind her",
+    "garage": "in a garage in the rain, a tunnel of hoops, two colleagues behind",
+    "above": "seen from above, sitting in the gap of a big round machine"
+   }
+  }
+ ]
+}

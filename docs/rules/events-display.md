@@ -17,7 +17,8 @@ A big beat in the same file has a `trigger` (a calendar year, or a wave of scout
 ([scouts.md](scouts.md)), within a span of timelines, Earth's falls within a span, a scout
 kill, or ATLAS met, `atlas_met` (his first notice of the land owned), once a career: his story card, `atlas_first`, two painted slides;
 [atlas.md](atlas.md)) instead of an act and an objective, and may be one normal
-modal (`modal`). When they play: rulings/story-ui.md.
+modal (`modal`). When they play: rulings/story-ui.md. A one-off
+waiting on a scene (`scene_year`) carries it as `after_scene`, and the page shows its popup after that scene (582).
 Act 2's scene (`act2`, 288): `a1_end1` to `a1_end4`, `a1_retire` (its own image, 304),
 the Act 2 card, `a2_wake` (image `a1_3`, kept by Matt's pick in 304), then the Countdown objective; the web
 skips the run summary for an `act1_end` retirement, which the scene tells. The

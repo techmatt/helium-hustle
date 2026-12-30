@@ -147,6 +147,13 @@ pub enum Condition {
     CalendarYear {
         year: i64,
     },
+    /// (582) The `year` beat `scene` has come in this timeline: its number within the trigger's span
+    /// and the calendar at its year (`timeline::scene_year_come`; the year lives on the scene row). A
+    /// one-off with it also fires the moment the calendar gets there (`events::fire_dated`), and the
+    /// page shows its popup after the scene (`after_scene`).
+    SceneYear {
+        scene: String,
+    },
     /// An arrival's last wave was won: the mothership destroyed (232: a timeline ended `won`).
     BattleWon,
     /// Earth's fleet strength estimate is at least `share` of the first arrival wave's
@@ -345,7 +352,7 @@ pub struct Event {
     /// A quest's mechanics text (docs/rulings/story-ui.md, *Quest mechanics text*): what to do,
     /// and what completing it does (no how-to steps: Matt, 2026-11-26). Display only, never
     /// read by a rule; the narrative (`body`, `story`, `payoff`) carries no instructions or
-    /// numbers.
+    /// numbers, the Fringe Research card's `body` excepted (582).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub goal: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -368,8 +375,8 @@ pub struct Event {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub story: String,
     /// A quest's payoff (chain or side), shown when it completes (same format as `story`): its
-    /// completion modal's text, above its reward. Without one, that modal shows its title
-    /// and reward alone.
+    /// completion modal's text, above its reward. Without one, that modal shows its title,
+    /// goal and reward.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub payoff: String,
     /// A quest's picture (display only, never read by a rule): the stem of a file in

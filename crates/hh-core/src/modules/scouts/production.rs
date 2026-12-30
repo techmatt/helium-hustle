@@ -52,11 +52,11 @@ pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
 /// The modifier key the launches' factor joins (270): Earth production's level multipliers.
 pub const LAUNCH_KEY: &str = "earth_production_mult";
 
-/// The career flag Feed the Yards' completion sets (299): until then launches give shipyard
+/// The career flag Feed the Shipyards' completion sets (299): until then launches give shipyard
 /// output nothing, and the Space screen hides the launches' line.
 pub const LAUNCH_BONUS_FLAG: &str = "yards_fed";
 
-/// Launches raise shipyard output (299): Feed the Yards is done, for good.
+/// Launches raise shipyard output (299): Feed the Shipyards is done, for good.
 pub fn launches_count(g: &GameState) -> bool {
     g.career.flags.contains(LAUNCH_BONUS_FLAG)
 }

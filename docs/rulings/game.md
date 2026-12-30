@@ -61,7 +61,7 @@ launches theirs ([launches.md](launches.md)).
   299's exception for possessives). Helper text (a group note) is for special behavior only, never what every
   member does (rule 18).
 - **Story modals (2026-11-23).** Each chain quest's transition pauses the game with two
-  modals (Matt, 2026-11-28, 139): the finished quest's completion (its payoff, its reward
+  modals (Matt, 2026-11-28, 139): the finished quest's completion (its goal met, its payoff, its reward
   under it), then the next quest's intro (its story, its goal under it, no reward; at an act's start its
   scene instead), in the
   mechanics style (story-ui.md, *Quest mechanics text*; story-popups.md, *Popups*). **Text format (Matt, 2026-11-27; 135):**

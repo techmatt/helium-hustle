@@ -29,7 +29,7 @@ own research (444; the Laser Uplink adds 2).
 costs growing a step a completion; each adds 2 a day to Earth's own
 research and 1% to Focus's share until the timeline ends. 
 **Orbital Drydock** (Matt, 550): repeatable with no limit, open while the `yards_fed` flag holds
-(the quest Feed the Yards done; then every timeline from its first day), its costs growing a step a
+(the quest Feed the Shipyards done; then every timeline from its first day), its costs growing a step a
 completion. Each copy adds 5% to shipyard output (`earth_production_mult`; copies add to each other) until
 the timeline ends, on its own line of the Space screen's breakdown. A fall takes the copies and the grown price. Its own
 `fund_days` sets the most it takes a day. Blueprint Archive:

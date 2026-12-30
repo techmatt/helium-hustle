@@ -11,7 +11,7 @@ pub(super) fn aim(v: &View) -> Aim {
         Some(Condition::LaunchCargo { resource, .. } | Condition::LaunchFull { resource }) => {
             Aim::Ship(resource.clone())
         }
-        // 299: Feed the Yards (launches while it is open, 363) is shipping, as trade is.
+        // 299: Feed the Shipyards (launches while it is open, 363) is shipping, as trade is.
         Some(Condition::TradeCredits { .. } | Condition::LaunchDemand { .. } | Condition::QuestLaunches { .. }) => {
             Aim::Trade
         }

@@ -18,10 +18,9 @@ counted as made, times no gain key. Fringe and every later timeline start at 0.
 
 **Tracks** (`content/earth_tech_tracks.json`): Industry, Aerospace (id `space`), Society and Fringe. A track
 is locked until it opens: it gains nothing and can't be ticked. A `requires` quest opens it
-when done (none now). An `opens_with` scene (248: Fringe's, Dr. Quinn's forum scene
-`quinn_forum`) opens it when that scene's `year` trigger comes: in a timeline within the
+when done (none now). An `opens_with` scene (248: Fringe's, `quinn_forum`) opens it when that scene's `year` trigger comes: in a timeline within the
 trigger's span (timeline 1) once the calendar reaches the scene's year, in every later
-timeline from day 0. The year lives on the scene row only. A track with `passive: false`
+timeline from day 0. The year lives on the scene row only. (Its card: [events.md](events.md), Fringe Research.) A track with `passive: false`
 (Fringe) has no passive growth and adds nothing to Focus's pool: Focus, Active and project
 grants grow it.
 

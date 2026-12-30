@@ -9,6 +9,7 @@ impl Content {
         match c {
             Condition::BuildingOwned { building, .. } => self.building(building).is_some(),
             Condition::ResearchCompleted { research } => self.research_item(research).is_some(),
+            Condition::SceneYear { scene } => crate::modules::earth_tech::opening_trigger(self, scene).is_some(),
             Condition::AllOf { sub_objectives } => sub_objectives.iter().all(|s| self.condition_ok(&s.condition)),
             Condition::ShipmentCompleted { .. }
             | Condition::Immediate

@@ -23,21 +23,22 @@ quest text, scenes, Story cards and quest pictures stay there.
   (story, goal). *Default (568):* in a window too short for both, the two together take at most 60% of the
   panel's height and the main quest's text scrolls inside its block, every side quest still in view.
 - **Popups (Matt, 2026-11-26; 112).** Every one-off event (Propellant discovery, Political
-  Currents, Burnout, Running on Fumes, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
-  popup when it fires (the story modal, the clock held until its last button). A side quest's
-  completion popup shows its goal met under its title ("Goal: … ✓", 357) and its reward,
-  then it leaves the right panel. **Each quest boundary
+  Currents, Burnout, Running on Fumes, Fringe Research, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
+  popup when it fires (the story modal, the clock held until its last button). Every quest's
+  completion popup, main or side, shows its goal met under its title ("Goal: … ✓"; side quests 357, main
+  quests Matt, Dec 29, 582: it reminds the player what they just did, and no main quest finishes with a
+  blank popup), then its closing text and its reward. A side quest then leaves the right panel. **Each quest boundary
   is two modals** (Matt, 2026-11-28, 139; main and side): the finished quest's *completion*
-  (its title marked complete, its conclusion text (`payoff`) if any, then its Reward, no line
+  (its title marked complete, its goal met, its conclusion text (`payoff`) if any, then its Reward, no line
   when it has none: Smelting, Friends in High Places, Deep Space Telescope), then the next quest's *intro* (its story panels, then its
   Goal only, never another quest's reward; a side quest's popup from the right panel too; an
   act's first quest gets its act scene instead: [story-ui.md](story-ui.md), *Act scenes*).
-  A quest with neither payoff nor reward still gets its completion, its title alone
-  (default, 139). Replay in Story is the quest's intro, then its completion. **Popup order**
+  A quest with neither payoff nor reward (Silence the Resonator, until Matt words its closing text)
+  shows its title and goal (582). Replay in Story is the quest's intro, then its completion. **Popup order**
   (Matt, 2026-11-28; 140): popups due together show the trigger-based ones first (events,
   research and feasibility beats, side quests, project completions), then the main-quest
   boundary last and together (the completion, then the next quest's intro), never split by
-  another popup. Main quests a win skips get one popup, **Ahead of Schedule**, last of all (Matt, Dec 29; 564). **"Hide popups for
+  another popup. A big beat's scene comes after them all, then the card that explains it (Fringe Research; 582). Main quests a win skips get one popup, **Ahead of Schedule**, last of all (Matt, Dec 29; 564). **"Hide popups for
   events you've already seen"**, a checkbox in the Menu's Settings (Matt, 2026-11-26), on by default, remembered per browser
   (`localStorage`): when on, an event whose popup this career has shown before (any earlier
   run; the set is kept in the save) doesn't pop up again but still lands in Events and Recent
