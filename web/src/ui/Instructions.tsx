@@ -26,6 +26,7 @@ import { rowsFor, type Row } from './instructionRows';
 import { PartCard, TextCard, TrackCards } from './earthTechCards';
 import { InHoverCard } from './effectLines';
 import { panelText } from '../panelText';
+import { lifeLines } from './helpText';
 import { storageGet, storageSet } from '../save';
 import { ALL_FORMS_KEY } from '../storageKeys';
 
@@ -312,6 +313,7 @@ function cardBody(v: View, card: string) {
     return (
       <TextCard title={HELP_CARDS[id].title}>
         <p>{panelText(HELP_CARDS[id].text)}</p>
+        {(id === 'var' || id === 'var_act1') && lifeLines(v.variable_lives).map((l) => <p key={l}>{l}</p>)}
       </TextCard>
     );
   } else if (kind === 'cortex_setup') {

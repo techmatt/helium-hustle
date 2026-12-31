@@ -487,7 +487,11 @@ fn clause_read(g: &GameState, c: &Clause, read: &ClauseRead) -> Said {
 fn many(r: &Reading) -> bool {
     match r {
         Reading::Amount { .. } | Reading::Percent { .. } => reading_text(r).ends_with('s'),
-        Reading::FreeProcessors | Reading::IdlePads | Reading::ReturningPads | Reading::Speculators { .. } => true,
+        Reading::FreeProcessors
+        | Reading::TotalProcessors
+        | Reading::IdlePads
+        | Reading::ReturningPads
+        | Reading::Speculators { .. } => true,
         _ => false,
     }
 }

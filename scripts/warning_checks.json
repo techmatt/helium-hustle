@@ -13,6 +13,7 @@
       "crates/hh-core/src/program_text/write.rs": "a text form, no rules: word counts",
       "crates/hh-core/src/program_text/instructions.rs": "display only, no rules: the instruction panel's default N and a filled-in example (split from program_text.rs, 397)",
       "crates/hh-core/src/program_text/complete.rs": "display only, no rules: how many letters a completion waits for, how many matches it tries and a count's words (461)",
+      "crates/hh-core/src/program_text/fix.rs": "display only, no rules: word and quote positions in a line, and two letters swapped (615)",
       "crates/hh-core/src/program_highlight.rs":"display only, no rules: the Text mode's colors (387), word positions and word lists' lengths",
       "crates/hh-core/src/content/scenes.rs": "display only, no rules: a pan's two crops and a crop's percent bounds",
       "crates/hh-core/src/view/effects.rs": "display only, no rules: the effect lines' shown places and a share shown as a percent (289)",

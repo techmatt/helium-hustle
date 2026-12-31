@@ -92,6 +92,7 @@ pub(crate) fn reading_text(r: &Reading) -> String {
     match r {
         Reading::Amount { resource } | Reading::Percent { resource } => name_of(resource),
         Reading::FreeProcessors => "free processors".to_string(),
+        Reading::TotalProcessors => "total processors".to_string(),
         Reading::FreeLand => "free land".to_string(),
         Reading::IdlePads => "idle pads".to_string(),
         Reading::ReturningPads => "returning pads".to_string(),

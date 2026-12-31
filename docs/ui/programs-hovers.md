@@ -17,6 +17,7 @@ their height*.
 | `<reading> % N` | "Run day 45; 45 % 7 = 3" |
 | `if`, `else if`, `while` | Whether the condition is true now (what its last check read is the row's own hover's, 614); with one part its reading's value, with `and` / `or` each part as "True: ..." or "False: ..." |
 | A variable, wherever it stands | Its value now; if it holds a resource or a project the player has met, that card too |
+| `var`, `timeline var`, `forever var` at a line's start (615) | How long the value of each of the three lasts, `timeline var` left out before Act 2 |
 | A list's name | Its entries, and the one in use in a line that looks one up |
 | `up to N` | "Have 6 of 10 now", "Rank 2 of 5 now", or "Completed 1 of 3 now" |
 | The number of `set pads` (569) | One good's: "Have 3 of 5 now", though a line short of N is done. `all`'s: the split it comes to with the pads there are |
@@ -54,7 +55,8 @@ is worked out in the client. It is display only: the view, saves and the sims do
 - **Text** (`textHovers.tsx`): the text area takes the pointer, so clear marks lie over the words of
   the line under it, in the colored layer. Only that line is read, again after each day, so a long
   program costs typing nothing. Typing, scrolling, pressing or dragging closes the card; a red line,
-  and any line until the text just typed is parsed, has no hover.
+  and any line until the text just typed is parsed, has no hover on its words; a red line's note has its
+  own ([programs-text-mode.md](programs-text-mode.md), *A red line's fix*).
 - **Blocks** (`ProgramLogic.tsx`, `nowTip`): a box names its part of the line (`data-now`), read as the card
   is drawn (`HelpCard.tsx`, `dataOf`), over what the box takes. A line shown as text there has Text's
   own, read while the pointer is on it.

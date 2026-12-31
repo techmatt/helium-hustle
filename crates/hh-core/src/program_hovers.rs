@@ -18,7 +18,7 @@ use crate::rules::Rules;
 use crate::said::{say, text, whole, Fill, Said};
 use crate::state::{
     slot_letter, Above, Amount, Clause, Condition, Entry, GameState, ListKey, Op, Reading, SetValue, ShareAmount, Tab,
-    VarValue, Verb, THIS_TAB,
+    VarLife, VarValue, Verb, THIS_TAB,
 };
 
 /// One hover on a line.
@@ -28,7 +28,7 @@ pub struct Hover {
     pub from: usize,
     pub to: usize,
     /// Which part of the line it is, as Blocks' controls ask for it: `if`, `clause0`, `clause1`,
-    /// `up_to`, `all`, `good`, `tab`, `thing` or `variable`.
+    /// `up_to`, `all`, `good`, `tab`, `thing`, `variable` or `lasts` (a `var` line's keyword).
     pub role: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub card: Option<Card>,
@@ -89,6 +89,10 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("now.list_more", &["entries", "list", "more"]),
     ("now.list_use", &["at", "count", "entry"]),
     ("now.list_no_entry", &["at", "count", "list"]),
+    ("variables.lasts", &[]),
+    ("variables.lasts_run", &[]),
+    ("variables.lasts_timeline", &[]),
+    ("variables.lasts_forever", &[]),
     ("programs.this_tab", &["program"]),
     ("programs.this_tab_inline", &["program"]),
 ];
@@ -373,6 +377,14 @@ impl Line<'_> {
                 let body = &self.text[from..to];
                 let Some(eq) = body.find('=') else { return };
                 let Some(at) = body[..eq].rfind(name.as_str()) else { return };
+                // 615: how long each kind lasts, on the word that says which.
+                let lasts = crate::view::variable_lives(self.g).into_iter().map(|life| match life {
+                    VarLife::Run => "variables.lasts_run",
+                    VarLife::Timeline => "variables.lasts_timeline",
+                    VarLife::Forever => "variables.lasts_forever",
+                });
+                let lasts = std::iter::once("variables.lasts").chain(lasts).map(|row| say(row, [])).collect();
+                self.push((from, from + body[..at].trim_end().len()), "lasts", None, false, lasts);
                 let (card, said) = self.variable(name);
                 self.push((from + at, from + at + name.len()), "variable", card, false, said);
                 if let VarValue::Named(n) = start {
@@ -839,6 +851,7 @@ impl Line<'_> {
             // Never "2,134".
             Reading::Year => text(v.floor_int().to_string()),
             Reading::FreeProcessors
+            | Reading::TotalProcessors
             | Reading::FreeLand
             | Reading::IdlePads
             | Reading::ReturningPads
@@ -989,6 +1002,7 @@ fn unread(r: &Rules, g: &GameState, what: &Reading) -> Option<Unread> {
             .or_else(|| crate::view::unread(g, what).map(Unread::Why))
             .or_else(|| atlas::countdown(g).is_none().then_some(Unread::Row("now.no_atlas"))),
         Reading::FreeProcessors
+        | Reading::TotalProcessors
         | Reading::FreeLand
         | Reading::RunDay
         | Reading::RunNumber

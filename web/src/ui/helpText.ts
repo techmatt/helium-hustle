@@ -2,8 +2,8 @@
 // `term_help.<id>` rows (349: the nav tiles have no card), and the attributes that give an element its card.
 // Kept apart from common.tsx so icons.tsx can read it without an import cycle.
 
-import { engine, type Opened } from '../engine';
-import type { PanelTextRow } from '../panelText';
+import { engine, type LineFix, type Opened, type VariableLife } from '../engine';
+import { panelText, type PanelTextRow } from '../panelText';
 import { isVariable } from './programEdit';
 
 let rows: Map<string, string> | null = null;
@@ -114,6 +114,21 @@ export function termHelp(id: string): HelpAttrs {
  * card style: the text's lines, as the old `title` held them. Nothing for no text. */
 export function tip(text: string | undefined | null | false): HelpAttrs {
   return text ? { 'data-tip': text } : {};
+}
+
+/** (615) How long the value of each kind of `var` line lasts, a line each: `lives`, the kinds there are (the
+ * view's `variable_lives`). */
+export function lifeLines(lives: VariableLife[]): string[] {
+  return lives.map((life) => panelText(`variables.lasts_${life}`));
+}
+
+/** (615) The hover of a red line's click-to-fix: what the click does, for a missing variable how long each
+ * kind of `var` line lasts, then why the line is red (`why`). */
+export function fixTip(fix: LineFix, why: string | null, lives: VariableLife[]): HelpAttrs {
+  const line = fix.text.trim();
+  if (fix.kind === 'line') return tip([panelText('editor.fix_line', { line }), why].filter(Boolean).join(' '));
+  const box = [panelText('editor.fix_var_title'), panelText('editor.fix_var', { line }), ...lifeLines(lives), why];
+  return tip(box.filter(Boolean).join('\n'));
 }
 
 /** A button's hover in the card, its text also the button's accessible name, as its `title`

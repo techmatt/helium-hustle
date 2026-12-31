@@ -26,7 +26,10 @@ import { tally } from './setup.mjs';
   // (`saidText`), and its own test holds the
   // rows to what it says.
   // 603: an adversary's name, by its id (adversaryLook.tsx).
+  // 615: how long each kind of variable lasts, by its kind (helpText.ts); the hover's title is the engine's.
   const byPrefix = (id) =>
+    id === 'variables.lasts' ||
+    (/^variables\.lasts_(run|timeline|forever)$/.test(id) && src.includes('`variables.lasts_${life}`')) ||
     (id.startsWith('adversaries.name_') && src.includes('`adversaries.name_${id}`')) ||
     ['resource_help', 'term_help'].some((p) => id.startsWith(`${p}.`) && src.includes(`\`${p}.\${`)) || (/^(now|line|light)\./.test(id) && src.includes('panelText(s.row, vars)'));
   for (const r of rows) assert.ok(src.includes(`'${r.id}'`) || src.includes(`"${r.id}"`) || byPrefix(r.id), `panels.json ${r.id}: no component names it`);

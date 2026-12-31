@@ -11,20 +11,21 @@
 // (387) The text is drawn in colors by kind: a colored copy under the clear text area.
 // (461) At the end of a line the copy also shows the engine's completion of the word being typed
 // (`program_complete`) in gray: Tab types it, Esc hides it; it is never in the text.
+// (615) A red line the engine knows the one fix for (`program_fixes`) shows it in the notes column: a click types it.
 // (492) A line that opens a block gets its colon as the caret leaves it (`leaveLine`), pasted ones
 // on Apply; Enter keeps the indent, a level deeper after such a line, and Backspace at a line's
 // first word goes a level back.
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { engine } from '../engine';
+import { engine, type LineFix } from '../engine';
 import { slotLetter } from '../format';
-import { act, breakLine, gameEpoch, held as clockHeld, keepBreakNotice, onPlayerSpeed, programComplete, setNotice, store, type Store } from '../store';
+import { act, breakLine, gameEpoch, held as clockHeld, keepBreakNotice, onPlayerSpeed, programComplete, programFixes, setNotice, store, type Store } from '../store';
 import { GutterMark } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { backspaceKey, enterKey, numberHalfTyped, indentText, insertLine, linesPutIn, movedLine } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
-import { commandHelp, tip } from './helpText';
+import { commandHelp, fixTip, tip } from './helpText';
 import { loadBreakTip } from './lineResult';
 import { useTextHovers } from './textHovers';
 import { lineCommand, PanelLine } from './common';
@@ -59,6 +60,15 @@ function lineEnd(a: HTMLTextAreaElement): number | null {
   const at = a.selectionStart;
   const end = at === a.value.length || a.value[at] === '\n';
   return document.activeElement === a && at === a.selectionEnd && end ? at : null;
+}
+
+/** (615) The click-to-fixes of a draft's red lines; none for a text the engine can't take. */
+function fixesOf(text: string, program: number): LineFix[] {
+  try {
+    return programFixes(text, program);
+  } catch {
+    return [];
+  }
 }
 
 function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; program: number; setProgram: (i: number) => void; bar: ComponentChildren; panel?: ComponentChildren }) {
@@ -513,6 +523,39 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     return true;
   };
 
+  // 615: the red lines' fixes, by text line, in the text last parsed.
+  const fixes = useMemo(() => {
+    if (!parsed?.result?.lines.some((l) => l.status === 'red')) return new Map<number, LineFix>();
+    return new Map(fixesOf(parsed.text, program).map((f) => [f.line, f]));
+  }, [parsed]);
+  // A click on line `k`'s: typed in as any edit, one step of the browser's undo, the caret and the scroll
+  // where they were but for a value to type over.
+  const takeFix = (k: number) => {
+    const a = area.current;
+    if (!a) return;
+    a.focus({ preventScroll: true });
+    leaveLine(a);
+    // Asked again of the text as it stands: the last parse may be behind it.
+    const fix = fixesOf(a.value, program).find((f) => f.line === k);
+    if (!fix) return;
+    const [start, end, dir, scroll] = [a.selectionStart, a.selectionEnd, a.selectionDirection, a.scrollTop];
+    const lines = a.value.split('\n');
+    const from = lines.slice(0, fix.at).reduce((n, l) => n + l.length + 1, 0);
+    const to = fix.kind === 'line' ? from + lines[fix.at].length : from;
+    const insert = fix.kind === 'line' ? fix.text : `${fix.text}\n`;
+    typeOver(a, from, to, insert);
+    if (fix.select) {
+      a.setSelectionRange(from + fix.select[0], from + fix.select[1]);
+      const lh = parseFloat(getComputedStyle(a).lineHeight) || 20;
+      a.scrollTop = Math.min(scroll, fix.at * lh);
+    } else {
+      const moved = (c: number) => (c < from ? c : c >= to ? c + insert.length - (to - from) : Math.min(c, from + insert.length));
+      a.setSelectionRange(moved(start), moved(end), dir);
+      a.scrollTop = scroll;
+    }
+    noteCursor();
+  };
+
   // An instruction from the panel: a new line below the caret's line with its indent (in
   // the body under an `if` or `else` line; a block line at that indent too, with an empty
   // body line under it; an `else` at its `if`'s), or on the caret's line when that is empty; the caret
@@ -812,6 +855,25 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
                   <div key={k} class={`te-row te-note te-note-${brk.held ? 'held' : 'failed'} te-break`} data-testid="load-break-why" {...tip(loadBreakTip(brk))}>
                     {brk.reason}
                   </div>
+                );
+              }
+              // 615: a red line's fix takes the note's place, its hover the reason's too.
+              const fix = st?.dot === 'red' && k !== brkText ? fixes.get(k) : undefined;
+              if (fix) {
+                const line = fix.text.trim();
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    class="te-row te-note te-note-red te-fix"
+                    data-testid="line-fix"
+                    // Keep the caret in the text area.
+                    onMouseDown={(ev) => ev.preventDefault()}
+                    onClick={() => takeFix(k)}
+                    {...fixTip(fix, st?.pass ?? null, v.variable_lives)}
+                  >
+                    {fix.kind === 'var' ? panelText('editor.fix_add', { line }) : line}
+                  </button>
                 );
               }
               // 543: a kept note has its own color, whatever the last day's dot; softer once older.

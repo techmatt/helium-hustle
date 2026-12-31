@@ -58,7 +58,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   every career up to the hand-over, so a set read behind a stalled generalist says nothing
   about the set (430). It also runs `npm run e2e` (~2.5-3.5 min; its program sections
   count a line's runs, and four were stale after 430) and greps the pages that state the
-  rule in prose: `docs/ui/programs.md`, `docs/ui/programs-instructions.md`, `docs/rulings/programs-editor.md`,
+  rule in prose: `docs/ui/programs.md`, `docs/ui/programs-text-mode.md`, `docs/ui/programs-instructions.md`, `docs/rulings/programs-editor.md`,
   `docs/rulings/ui-cards.md` and the hovers in `web/src/ui/Commands.tsx` and
   `ProgramLines.tsx`.
 - **What moves which constant:** the content hash moves with any byte of a `content/*.json`

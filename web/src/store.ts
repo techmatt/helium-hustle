@@ -28,6 +28,7 @@ import {
   type Loadout,
   type EndSummary,
   type Entry,
+  type LineFix,
   type LineHover,
   type ParsedText,
   type ProjectDoneView,
@@ -1059,6 +1060,11 @@ export function programInstructions(text: string, cursor: number, program: numbe
 /** (461) The Text mode's gray completion against the game in play. */
 export function programComplete(text: string, line: number, program: number): Completion | null {
   return engine.programComplete(game.state, text, line, program);
+}
+
+/** (615) A Text draft's click-to-fixes, against the game in play. */
+export function programFixes(text: string, program: number): LineFix[] {
+  return engine.programFixes(game.state, text, program);
 }
 
 /** (512) The hovers on one line of a Text draft, against the game in play. */

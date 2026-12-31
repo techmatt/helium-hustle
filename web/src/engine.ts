@@ -279,6 +279,7 @@ export type Reading =
   | {
       kind:
         | 'free_processors'
+        | 'total_processors'
         | 'free_land'
         | 'idle_pads'
         | 'returning_pads'
@@ -722,6 +723,17 @@ export interface Completion {
   show: string;
   back: number;
   insert: string;
+}
+
+/** (615) A red text line's click-to-fix (`program_text::Fix`): `line` puts `text` in place of text line
+ * `at` (the red one); `var` puts it in, a line of its own, above line `at`. `select`: the part of `text`
+ * left selected, for the player to type over. */
+export interface LineFix {
+  line: number;
+  kind: 'line' | 'var';
+  at: number;
+  text: string;
+  select?: [number, number];
 }
 
 export interface InstructionGroup {
@@ -2235,6 +2247,8 @@ export const engine = {
   /** (461) The Text mode's gray completion of text line `line`, the caret at its end; null:
    * nothing plainly right. */
   programComplete: (state: string, text: string, line: number, program: number): Completion | null => JSON.parse(wasm.program_complete(state, text, line, program)),
+  /** (615) The click-to-fix of each red line there is one for. */
+  programFixes: (state: string, text: string, program: number): LineFix[] => JSON.parse(wasm.program_fixes(state, text, program)),
   /** (512) What each word of text line `line` of a draft of program `program` is, or comes to now. */
   draftLineHovers: (state: string, text: string, line: number, program: number): LineHover[] => JSON.parse(wasm.draft_line_hovers(state, text, line, program)),
   /** (512) The same for line `line` of program `program` as it stands (Blocks). */

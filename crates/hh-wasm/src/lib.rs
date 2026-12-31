@@ -449,6 +449,14 @@ pub fn program_complete(state_json: &str, text: &str, line: u32, program: u32) -
     Ok(to_json(&hh_core::program_text::complete(&r, &g, text, line as usize)))
 }
 
+/// (615) The click-to-fix of each red line there is one for, in `text`, a draft of program `program`:
+/// `[{"line", "kind", "at", "text", "select"?}]` (`hh_core::program_text::fixes`).
+#[wasm_bindgen]
+pub fn program_fixes(state_json: &str, text: &str, program: u32) -> Result<String, JsValue> {
+    let (r, g) = load(state_json)?;
+    Ok(to_json(&hh_core::program_text::fixes(&r, &g, text, program)))
+}
+
 /// (512) What each word of text line `line` of a draft of program `program` is, or comes to now:
 /// `[{"from", "to", "role", "card"?, "main"?, "said": [{"row", "vars"}]}]`
 /// (`hh_core::program_hovers::draft_line`).

@@ -63,6 +63,8 @@ export function readingLabel(v: View, r: Reading): string {
       return name(v, r.resource);
     case 'free_processors':
       return 'Free processors';
+    case 'total_processors':
+      return 'Total processors';
     case 'free_land':
       return 'Free land';
     case 'idle_pads':

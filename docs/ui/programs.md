@@ -1,6 +1,7 @@
 # The Programs view: rows, modes and the Library
 
-The Programs view's rows (334), modes and Library. Its All instructions list and the project
+The Programs view's rows (334), modes and Library. Typing in Text (completion, colons, a red line's
+click-to-fix): [programs-text-mode.md](programs-text-mode.md). Its All instructions list and the project
 cards: [programs-instructions.md](programs-instructions.md). Rulings:
 [rulings/programs-editor.md](../rulings/programs-editor.md), *Program rows*. The right column of both modes (352), top to bottom: the Variables panel
 ([programs-variables.md](programs-variables.md)), the Library (below) and All instructions,
@@ -26,7 +27,7 @@ until the line runs again, softer (`.old-note`) from the next day on. The gutter
 
 **What hovers in Text** (512; [programs-hovers.md](programs-hovers.md)): every name, reading, condition,
 variable, target (`up to N`), `all`, `max` and good, each on its own words, says what it is or comes to now; so do
-Blocks' boxes. Plain keywords have none.
+Blocks' boxes. Plain keywords have none but a `var` line's.
 
 A Build, Run, Research, Command or Fund row's hover (401; in Text its name's) is the card the Buildings /
 Research / Commands / Projects panel draws for that thing (`HelpCard.tsx` `ThingCard`,
@@ -92,30 +93,10 @@ the last mode picked (`hh-programs-mode`, a browser preference), Text one click 
 **Tab and Shift+Tab** (390) indent and un-indent. In Blocks they move the selected row as its
 ⇥ and ⇤ buttons do (`programEdit.ts`, `indentRow`): a block line takes its body along, a move
 the nesting rules refuse does nothing, and the selection follows the line; a typing field,
-or a control elsewhere reached by keyboard, keeps its Tab. In Text, over selected lines each
-gains or loses two spaces (`indentText`; Shift+Tab also un-indents the caret's line); with
-no lines selected Tab types two spaces.
-
-**Enter and Backspace in Text** (492; `programEdit.ts`, `enterKey`, `backspaceKey`): Enter keeps the
-line's indent, a level deeper at the end of a line that opens a block; Backspace at the start of an indented
-line's text goes a level back; both undo as typing. **Colons**: the line last typed in gets its
-missing colon once the caret leaves it (`leaveLine`: a key, a press anywhere), if the engine reads it, as
-an undo step of its own; after an undo no line is due one until typed in. Lines put in
-at once (a paste) get theirs on Apply, in one step, but the caret's line, on leaving it.
+or a control elsewhere reached by keyboard, keeps its Tab. In Text: [programs-text-mode.md](programs-text-mode.md).
 
 **Blank lines** (492) show in Text and never in Blocks or the right column. An entry carries the ones above it (`gap`), so a
 drag, delete or indent there needs nothing more; an insert puts them back by origin (`withGaps`). What compares lines leaves them out (`linesKey`).
-
-**Completion** (461). In Text, with the caret at a line's end and nothing selected, gray text
-after it shows the rest of the word (`programComplete`, the engine's: [programs-text.md](../rules/programs-text.md),
-*Completion*), asked for on every keystroke. Tab takes it, typed in as any edit, so Ctrl+Z takes
-it back in one step; typing on ignores it; Esc hides it until the next key (the view stays
-open); Shift+Tab un-indents as ever. It is drawn in the colored layer (`.te-ghost`), never in the
-text area's value, so nothing copies, applies or saves it.
-
-**A number being typed** (461) holds the paused auto-apply while the caret is at it
-(`numberHalfTyped`: a repeat count and its `x`, an `up to`'s, a comparison's), so "1x" on the way to
-"12x" is never applied; Apply is offered meanwhile, and leaving the number or the field applies.
 
 An `if` or `while` row is edited in Blocks even when it names a variable: its reading
 dropdown (431: under group titles, the view's `section`) lists the program variables (e.g. PHASE; 487: and the readings of what each holds) after the built-in

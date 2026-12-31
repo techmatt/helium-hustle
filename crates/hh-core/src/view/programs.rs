@@ -550,7 +550,7 @@ pub fn reading_section(reading: &Reading) -> &'static str {
     }
     match reading {
         Reading::Amount { .. } | Reading::Percent { .. } => "Resources",
-        Reading::FreeProcessors | Reading::FreeLand => "Capacity",
+        Reading::FreeProcessors | Reading::TotalProcessors | Reading::FreeLand => "Capacity",
         Reading::IdlePads | Reading::ReturningPads => "Pads",
         Reading::RunDay | Reading::RunNumber => "Run",
         Reading::PerDay { .. } => "Daily rate",
@@ -577,6 +577,7 @@ pub(crate) fn reading_label(reading: &Reading) -> String {
     match reading {
         Reading::Amount { resource } | Reading::Percent { resource } => thing(resource),
         Reading::FreeProcessors => "Free processors".to_string(),
+        Reading::TotalProcessors => "Total processors".to_string(),
         Reading::FreeLand => "Free land".to_string(),
         Reading::IdlePads => "Idle pads".to_string(),
         Reading::ReturningPads => "Returning pads".to_string(),
@@ -796,6 +797,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         add_as(Reading::Amount { resource: res.id.to_string() }, None);
     }
     add_as(Reading::FreeProcessors, None);
+    add_as(Reading::TotalProcessors, None);
     add_as(Reading::FreeLand, None);
     if !g.run.pads.is_empty() {
         add_as(Reading::IdlePads, None);

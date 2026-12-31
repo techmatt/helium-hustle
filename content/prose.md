@@ -3165,13 +3165,13 @@ This line ticks several Earth Tech tracks at once and unticks the rest: focus in
 
 This line picks one part of a "Pick one" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends.
 
-### `panels:programs.var_act1_help.text` b4b15081
+### `panels:programs.var_act1_help.text` 076df2ff
 
-This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource, or a project: var GOOD = titanium. Every program can use the variable. A var line's value lasts until the run ends, and a forever var line's from then on. Loading a program never starts a value over. Put var lines at the top of a program, above its other instructions. They take no time to run.
+This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource, or a project: var GOOD = titanium. Every program can use the variable. Loading a program never starts a value over. Put var lines at the top of a program, above its other instructions. They take no time to run.
 
-### `panels:programs.var_help.text` 9b57b78b
+### `panels:programs.var_help.text` 8ae209d9
 
-This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource, or a project: var GOOD = titanium. Every program can use the variable. A var line's value lasts until the run ends, a timeline var line's until the timeline ends, and a forever var line's from then on, through every timeline. Loading a program never starts a value over. To count your runs, put COUNT = COUNT + 1 under if run day = 0, as your startup program's first instruction. Put var lines at the top of a program, above its other instructions. They take no time to run.
+This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource, or a project: var GOOD = titanium. Every program can use the variable. Loading a program never starts a value over. To count your runs, put COUNT = COUNT + 1 under if run day = 0, as your startup program's first instruction. Put var lines at the top of a program, above its other instructions. They take no time to run.
 
 ### `panels:programs.assign_help.text` a8843f91
 
@@ -8305,6 +8305,22 @@ Nothing changed
 
 Not applied: {why}
 
+### `panels:editor.fix_add.text` eadea1fa
+
+add {line}
+
+### `panels:editor.fix_var_title.text` dcb25ec5
+
+Add a variable
+
+### `panels:editor.fix_var.text` c658be3d
+
+Click to add this line at the top of the program: {line}
+
+### `panels:editor.fix_line.text` 9d44e303
+
+Click to change this line to "{line}".
+
 ### `panels:editor.unparsed.text` 7c0a6cc7
 
 {count} {lines} unparsed
@@ -8328,6 +8344,22 @@ What {name} holds. It can change only while no other line uses or declares {name
 ### `panels:variables.life_of.text` d486b97a
 
 How long {name} lasts
+
+### `panels:variables.lasts.text` fb2845fc
+
+How long the value lasts
+
+### `panels:variables.lasts_run.text` 22fb9674
+
+var: goes back to its start value every run.
+
+### `panels:variables.lasts_timeline.text` ec8e215f
+
+timeline var: keeps its value between runs, and resets when the timeline ends.
+
+### `panels:variables.lasts_forever.text` 8e8fd700
+
+forever var: never resets.
 
 ### `panels:variables.new_life.text` 7192d106
 

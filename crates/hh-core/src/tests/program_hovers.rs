@@ -48,6 +48,23 @@ fn research_cheapest_says_what_it_would_buy() {
     assert_eq!(said(&r, &g, "research cheapest below 500", "below"), "No research is on sale now.");
 }
 
+/// (615) A `var` line's keyword says how long each kind lasts; before Act 2 none is a `timeline var`.
+#[test]
+fn a_var_lines_keyword_says_how_long_each_kind_lasts() {
+    let r = rules();
+    let mut g = game(&r);
+    let row = |id: &str| panel_texts().iter().find(|p| p.id == id).unwrap().text.clone();
+    let rows = |ids: &[&str]| ids.iter().map(|id| row(&format!("variables.{id}"))).collect::<Vec<_>>().join(" | ");
+    let all = rows(&["lasts", "lasts_run", "lasts_timeline", "lasts_forever"]);
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    for keyword in ["var", "timeline var", "forever var"] {
+        assert_eq!(said(&r, &g, &format!("{keyword} RESERVE = 5"), keyword), all, "{keyword}");
+    }
+    g.career.flags.remove(crate::modules::timeline::REVEAL_FLAG);
+    assert!(crate::modules::career::act1(&g));
+    assert_eq!(said(&r, &g, "var RESERVE = 5", "var"), rows(&["lasts", "lasts_run", "lasts_forever"]));
+}
+
 /// A hover's sentences as text, numbers bare.
 fn words(h: &Hover) -> String {
     h.said.iter().map(crate::said::Said::plain).collect::<Vec<_>>().join(" | ")

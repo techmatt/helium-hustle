@@ -1089,6 +1089,23 @@ ul.plain {
   color: var(--neg);
   background: var(--bad-tint);
 }
+/* 615: a red line's fix, a click away. */
+.te-fix {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.te-fix:hover {
+  text-decoration-style: solid;
+}
 .te-note-amber {
   color: var(--accent-text);
   background: var(--warn-head);

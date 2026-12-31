@@ -43,6 +43,7 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             Some((crate::modules::economy::read_by_programs(r, g, resource) / cap).mul_int(PERCENT))
         }
         Reading::FreeProcessors => Some(Fx::from_int(i64::from(free(g)))),
+        Reading::TotalProcessors => Some(Fx::from_int(i64::from(capacity(g)))),
         // 328: a variable's current value (nothing for one not in the table); 487: a resource's
         // stock, no number for another name.
         Reading::Variable { name } => match g.run.variables.get(name)? {

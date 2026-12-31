@@ -24,7 +24,7 @@ indexes, linked here. A new page elsewhere under `docs/` gets its line in this l
 **Screens** (the page's own docs: [web/README.md](../web/README.md); which file draws what: [web/SCREEN.md](../web/SCREEN.md))
 - [ui/battle.md](ui/battle.md) the battle's model, [ui/battle-view.md](ui/battle-view.md) how it is drawn, [ui/battle-summary.md](ui/battle-summary.md); [ui/space.md](ui/space.md).
 - [ui/cortex.md](ui/cortex.md), [ui/earth-tech.md](ui/earth-tech.md), [ui/timeline.md](ui/timeline.md), [ui/menu.md](ui/menu.md) (saves, restart points, files).
-- [ui/programs.md](ui/programs.md) rows, modes and the Library; [ui/programs-hovers.md](ui/programs-hovers.md), [ui/programs-instructions.md](ui/programs-instructions.md), [ui/programs-variables.md](ui/programs-variables.md).
+- [ui/programs.md](ui/programs.md) rows, modes and the Library; [ui/programs-text-mode.md](ui/programs-text-mode.md) typing in Text, completion, a red line's fix; [ui/programs-hovers.md](ui/programs-hovers.md), [ui/programs-instructions.md](ui/programs-instructions.md), [ui/programs-variables.md](ui/programs-variables.md).
 - [art/README.md](art/README.md): the reference looks kept in git.
 
 **Changing the engine**

@@ -30,6 +30,11 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   spend and `energy per day` are unchanged. Why: `if energy < 80:` was skipped with about 26 energy on
   the panel, because the reading counted a whole day of 11 Solar Panels. *Default (614):* boredom, which
   programs read after the day's growth, stays as it is; so do demand and ATLAS's readings.
+- **`total processors` (Matt, Dec 30; 615).** Reads the total the sidebar's Processors row shows, at any moment, counted
+  just as the row counts it (Cryo Data Centers, buildings switched off or unpowered). A count, so `%` is red; it
+  works everywhere `free processors` does, opens with it and sits beside it in Capacity. **Bare
+  `processors` stays red** (requiring "total" or "free" is fine), its message naming both, with no click-to-fix, since either
+  could be meant. Why: a program could read free processors but not how many there are.
 - **Panel readings (Matt, Dec 20; 431).** Ideology rank and Tech level open with their panels
   (Ideologies, Earth Tech) once `if` is open. Tech level is one grouped entry like Daily rate, "Tech level: Industry
   / Aerospace / Society / Fringe". *(defaults, 431)* It lists only the tracks the Earth Tech
@@ -55,7 +60,7 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
 - **Group titles in the reading list (Matt, Dec 20; 431).** Every surface that lists readings
   shows the same group titles: Blocks' `if` and `while` dropdowns, the instructions panel's
   choices and any Text-mode completion that lists them (461's inline completion shows no list). A placeholder set for Matt to
-  adjust: Resources; Capacity (free processors, free land); Pads; Run (run day, run number);
+  adjust: Resources; Capacity (free processors, total processors, free land); Pads; Run (run day, run number);
   Daily rate; Buildings owned; Ideology rank; Tech level; Markets (demand, speculators, wave
   target); Adversaries (countdowns, ATLAS's readings); Calendar (year, years to the arrival,
   alert level, timeline); Research; Projects (472). *(defaults, 431)* Variables get a title of their own, last; a

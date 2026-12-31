@@ -53,7 +53,7 @@ pub(super) const KEYWORDS: [&str; 41] = [
 
 /// (494) The grammar's words past [`KEYWORDS`], for a reason alone: a lowercase one before `=` is
 /// still a variable's name to write in capitals.
-pub(super) const GRAMMAR: [&str; 20] = [
+pub(super) const GRAMMAR: [&str; 21] = [
     "above",
     "mass",
     "driver",
@@ -72,6 +72,7 @@ pub(super) const GRAMMAR: [&str; 20] = [
     "alert",
     "level",
     "free",
+    "total",
     "tech",
     "simulations",
 ];

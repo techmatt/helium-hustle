@@ -104,7 +104,7 @@ longer than `line_text_max`, and a load keeps it whole. The lines of an action (
 this: one that doesn't read refuses the action.
 
 **Readings** ([programs-readings.md](programs-readings.md)), written: a resource's name (`20%`
-a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `returning pads`, `<resource> per day`,
+a percent, `20` an amount), `free processors`, `total processors` (615: bare `processors` is red, naming both), `free land`, `idle pads`, `returning pads`, `<resource> per day`,
 `<building> owned` (or `owned <building>`), `run day` (or `day`),
 `year`, `years to the arrival` (or `years to arrival`), `alert level` (a percent, its `%`
 optional), `<axis> rank` (`humanist rank`), `<track> tech level` (431: `industry tech level`, the track by name or id), `<good> demand` (a percent, its `%` optional), `<good> speculators`,
@@ -134,3 +134,18 @@ it). For a text line with the caret at its end, the rest of the word being typed
   other letters is written over in its own.
 - **Never:** a number, comparison, count, note or code in braces, or a line that wouldn't read.
   `else:` comes before `else if`; it and `until done:` bring their colon, where a condition may go on.
+
+**Fixes** (615, Matt; `program_text::fixes`, wasm `program_fixes`; display only, and nothing changes without a
+click). For a red line of a draft the one replacement the game knows, or nothing. Offered only when the draft read again
+with it has the line no longer red and no other line newly red, and when one way alone does. In order:
+- **A misspelling:** one word with one letter wrong, missing or extra, or two neighbors swapped (a digit is no
+  letter: `STAGE_2` is no slip of `STAGE_1`). Matched with what All instructions lists now, the
+  player's variables and the draft's lists, so nothing unmet is named; two lines it could be, no fix.
+- **A missing variable:** `var X = <value>` below the `var` lines at the top. The value is the number or name the
+  line gives X, else the first line that gives it one; none, and X only a number's place, 0 (selected after the click). A resource's
+  name is the resource only where another line uses X as one (`promote X`), else its amount, so 0. None where X stands
+  for a name nothing gives, or where its uses want different types.
+- **An error that gives the line:** `SET X = 1`, a variable's or list's name in lowercase, `load pads 100`, a repeat count
+  last, `var` before a list, `up to 2` for an ideology's `up to rank 2`, `land` for `free land`, and
+  `complete`, `researched` or `not` where the other form is meant.
+In braces, only a variable's misspelling and a missing variable.

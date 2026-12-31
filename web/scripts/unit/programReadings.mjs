@@ -40,6 +40,7 @@ tally.n += 9;
       rv({ kind: 'percent', resource: 'energy' }, 'Energy', 'Resources'),
       rv({ kind: 'amount', resource: 'credits' }, 'Credits', 'Resources'),
       rv({ kind: 'free_processors' }, 'Free processors', 'Capacity'),
+      rv({ kind: 'total_processors' }, 'Total processors', 'Capacity'),
       rv({ kind: 'free_land' }, 'Free land', 'Capacity'),
       rv({ kind: 'run_day' }, 'Run day', 'Run'),
       rv({ kind: 'per_day', resource: 'energy' }, 'Energy per day', 'Daily rate', 'Daily rate', 'Energy'),
@@ -56,12 +57,12 @@ tally.n += 9;
   };
   const label = () => 'A reading not on offer';
   const entries = readingEntries(view, { kind: 'free_land' }, label);
-  assert.deepEqual(entries.map((e) => e.label), ['Energy', 'Credits', 'Free processors', 'Free land', 'Run day', 'Daily rate', 'Ideology rank', 'Tech level', 'Demand', 'Speculators', 'RESERVE', 'GOOD', 'GOOD demand']);
+  assert.deepEqual(entries.map((e) => e.label), ['Energy', 'Credits', 'Free processors', 'Total processors', 'Free land', 'Run day', 'Daily rate', 'Ideology rank', 'Tech level', 'Demand', 'Speculators', 'RESERVE', 'GOOD', 'GOOD demand']);
   assert.deepEqual(entries.find((e) => e.label === 'Tech level').readings.map((o) => o.item), ['Industry', 'Aerospace']);
   const groups = readingGroups(entries);
   assert.deepEqual(groups.map((g) => [g.title, g.items.map((x) => x.entry.label)]), [
     ['Resources', ['Energy', 'Credits']],
-    ['Capacity', ['Free processors', 'Free land']],
+    ['Capacity', ['Free processors', 'Total processors', 'Free land']],
     ['Run', ['Run day']],
     [null, ['Daily rate']],
     [null, ['Ideology rank']],

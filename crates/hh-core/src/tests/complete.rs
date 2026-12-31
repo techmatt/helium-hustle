@@ -55,6 +55,7 @@ fn each_kind_of_word_completes() {
         ("load pads ti", "load pads titanium"),
         ("run sm", "run smelter"),
         ("if free p", "if free processors"),
+        ("if tot", "if total processors"),
         ("while cr", "while credits"),
         ("if credits > 5 and free l", "if credits > 5 and free land"),
         ("if credits < RESERVE and fr", "if credits < RESERVE and free processors"),

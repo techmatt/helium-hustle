@@ -18,6 +18,7 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 | `percent` (`resource`) | Fill: `amount / cap × 100` (`amount` as below), past 100 over the cap. A capped resource or boredom (of its cap, boredom.md; Act 1 has none, so a boredom percent reads nothing until Act 2: the editor offers boredom's amount there). | an uncapped resource |
 | `amount` (`resource`) | What the day's clamp would leave (`economy::kept`): today's production at most to the cap. Energy leaves out the morning's (*Energy*, below). | land, processors |
 | `free_processors` | Processors active buildings grant that no program holds (`processors_free`): `> 0` exactly when `assign processors <tab> all` would add some. | |
+| `total_processors` | Processors active buildings grant, held by a program or not (615; `programs::capacity`): the sidebar row's total, so a building switched off or without power counts there as it does in the row. | |
 | `free_land` | Land not built on. | |
 | `idle_pads` | Pads with no cargo aboard and not returning (a No-cargo pad counts; a pad returning from a launch does not, 403). | |
 | `returning_pads` | Pads returning from a launch (403, [shipments.md](shipments.md), *Returning*): they neither load nor launch. | |
@@ -109,7 +110,7 @@ gauge is one entry** (295): each reading carries its group (`view::reading_group
 rate, Buildings owned, Ideology rank, Tech level, Demand, Speculators, Wave target, Research, Project, Times completed) and the thing's name; Blocks' reading list
 shows the group once, with a dropdown of its things. **Each reading carries a section** (431;
 `view::reading_section`, in `READING_SECTIONS`' order, the list sorted by it): Resources;
-Capacity (free processors, free land); Pads; Run (run day, run number); Daily rate; Buildings
+Capacity (free processors, total processors, free land); Pads; Run (run day, run number); Daily rate; Buildings
 owned; Ideology rank; Tech level; Markets (demand, speculators, wave target); Adversaries
 (countdowns, ATLAS's readings); Calendar (year, years to the arrival, alert level, timeline);
 Research; Projects (complete, times completed); Variables. Blocks' `if` and `while` lists show the sections as titles (a section whose one

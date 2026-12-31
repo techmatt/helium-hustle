@@ -265,7 +265,7 @@ fn the_reading_list_is_grouped_under_its_titles_in_order() {
     }
     let under =
         |s: &str| -> Vec<String> { v.readings.iter().filter(|x| x.section == s).map(|x| (*x.label).clone()).collect() };
-    assert_eq!(under("Capacity"), ["Free processors", "Free land"]);
+    assert_eq!(under("Capacity"), ["Free processors", "Total processors", "Free land"]);
     assert_eq!(under("Run"), ["Run day", "Run number"]);
     assert_eq!(under("Calendar"), ["Year", "Years to the arrival", "Alert level", "Timeline"]);
     assert!(under("Markets").iter().any(|l| l.ends_with(" speculators")));

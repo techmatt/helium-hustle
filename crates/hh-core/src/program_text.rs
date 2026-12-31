@@ -19,10 +19,12 @@ use crate::state::{
 use crate::view::LineSays;
 
 mod complete;
+mod fix;
 mod instructions;
 mod names;
 mod write;
 pub use complete::{complete, Completion};
+pub use fix::{fixes, Fix, FixKind};
 pub use instructions::{instructions, Instruction, InstructionChoice, InstructionGroup};
 use names::*;
 pub(crate) use names::{list_name, var_parts, var_text};
@@ -417,8 +419,9 @@ pub(crate) const ABOVE_LINE: &str = "above belongs to load pads: load pads above
 /// `pay atlas`'s offered amount: all of new Insight (477).
 const ATLAS_PERCENT: u32 = crate::modules::atlas::WHOLE;
 
-const COUNTED: [(&str, Reading); 14] = [
+const COUNTED: [(&str, Reading); 15] = [
     ("free processors", Reading::FreeProcessors),
+    ("total processors", Reading::TotalProcessors),
     ("free land", Reading::FreeLand),
     ("idle pads", Reading::IdlePads),
     ("returning pads", Reading::ReturningPads),
@@ -1276,7 +1279,7 @@ fn clip(s: &str, max: usize) -> String {
 /// for what this run has unlocked. (524) What the text itself declares, or a saved program it loads,
 /// counts beside what the game's programs do; a tab's draft is read as [`parse_draft`] does.
 pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
-    let declared = programs::variables::walk(r, g, &outline(text)).declared;
+    let declared = programs::variables::walk(r, g, &outline(text, &parse_line)).declared;
     if declared == g.run.declared {
         return read_text(r, g, text);
     }
@@ -1289,9 +1292,16 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
 /// variables go: what they are, and the start value of each one new to the run. What a draft of
 /// that tab is read, completed and explained in.
 pub fn drafted(r: &Rules, g: &GameState, text: &str, program: u32) -> GameState {
+    drafted_by(r, g, text, program, &parse_line)
+}
+
+/// How a line's words are read: [`parse_line`], or one that remembers what it read (`fix.rs`).
+type ReadLine<'a> = &'a dyn Fn(&str) -> Result<(Op, Option<String>), String>;
+
+fn drafted_by(r: &Rules, g: &GameState, text: &str, program: u32, read: ReadLine) -> GameState {
     let mut h = g.clone();
     if let Some(p) = h.run.programs.get_mut(program as usize) {
-        p.entries = outline(text);
+        p.entries = outline(text, read);
         programs::variables::declare(r, &mut h);
         h.run.programs[program as usize].entries.clone_from(&g.run.programs[program as usize].entries);
     }
@@ -1305,7 +1315,7 @@ pub fn parse_draft(r: &Rules, g: &GameState, text: &str, program: u32) -> Parsed
 
 /// A text's lines as their words alone read, no variable, place or lock looked at: enough to say
 /// what they declare and load.
-fn outline(text: &str) -> Vec<Entry> {
+fn outline(text: &str, read: ReadLine) -> Vec<Entry> {
     let mut levels = Levels::default();
     let lines = text.split('\n').filter(|l| !l.trim().is_empty());
     let line = |raw: &str| {
@@ -1313,7 +1323,7 @@ fn outline(text: &str) -> Vec<Entry> {
         let body = raw.trim();
         let op = match body.strip_prefix('#') {
             Some(_) => Op::Note { text: String::new() },
-            None => parse_line(body).map_or_else(|_| Op::Unparsed { text: body.to_string() }, |(op, _)| op),
+            None => read(body).map_or_else(|_| Op::Unparsed { text: body.to_string() }, |(op, _)| op),
         };
         Entry::at(op, depth)
     };
@@ -1322,6 +1332,10 @@ fn outline(text: &str) -> Vec<Entry> {
 
 /// [`parse`] with the variables the game holds (`programs::variables::known`), whatever the text declares.
 pub fn read_text(r: &Rules, g: &GameState, text: &str) -> Parsed {
+    read_text_by(r, g, text, &parse_line)
+}
+
+fn read_text_by(r: &Rules, g: &GameState, text: &str, read_line: ReadLine) -> Parsed {
     let max = r.p.programs.line_text_max;
     // 496: a list may be any length, so one in error keeps all its words.
     let kept = |s: &str| if list_name(s).is_some() { s.to_string() } else { clip(s, max) };
@@ -1352,7 +1366,7 @@ pub fn read_text(r: &Rules, g: &GameState, text: &str) -> Parsed {
         let (op, var, status, reason) = if let Some(note) = body.strip_prefix('#') {
             (Op::Note { text: clip(note.trim(), max) }, None, "note", None)
         } else {
-            let read = parse_line(body).and_then(|(op, var)| {
+            let read = read_line(body).and_then(|(op, var)| {
                 let e = Entry { var, ..Entry::at(op, written.min(u8::MAX as usize) as u8) };
                 programs::check_line(r, g, &e, &block).map(|_| (e.op, e.var))
             });

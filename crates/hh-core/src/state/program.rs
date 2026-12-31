@@ -430,6 +430,7 @@ impl Reading {
             Reading::Amount { resource } => resource.clone(),
             Reading::Percent { resource } => format!("{resource} %"),
             Reading::FreeProcessors => "free processors".to_string(),
+            Reading::TotalProcessors => "total processors".to_string(),
             Reading::FreeLand => "free land".to_string(),
             Reading::IdlePads => "idle pads".to_string(),
             Reading::ReturningPads => "returning pads".to_string(),
@@ -1295,6 +1296,9 @@ pub enum Reading {
     /// Processors the active buildings grant that no program holds: what
     /// `assign processors <tab> all` would add.
     FreeProcessors,
+    /// (615) Processors the active buildings grant, on a program or free: the Resources panel's total
+    /// (`programs::capacity`).
+    TotalProcessors,
     /// Land not built on.
     FreeLand,
     /// Pads with no cargo aboard that are not returning (a No-cargo pad counts; 403).

@@ -49,6 +49,16 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   [rules/programs-text.md](../rules/programs-text.md), *Completion*. *Defaults (461):* `else` before
   `else if`; a word in capitals tries the player's variables first; further readings after `and` or
   `or`, and tracks after a comma, complete too.
+- **Click a red line's error to fix it (Matt, Dec 30; 615).** Only the trivial, clear cases, in Text only.
+  **A fix is offered only when the game knows exactly one replacement and the line reads with it.** Otherwise the
+  error stays as it is. The note then shows the fix itself (such as `add var ACTIVE_IDEOLOGY = rationalist`) and looks clickable;
+  the reason the line is red stays in its hover. **Never without a click:** the added colon (492) is the one automatic
+  fix; no dropdown, no list of suggestions, no change to Tab completion. One Ctrl+Z undoes a fix, and the text then applies as
+  any typed edit does (391). A misspelling is tried first and names nothing unmet; then a missing variable, always a plain
+  `var`, never `timeline var` or `forever var`; then an error that gives the exact line. How long each kind of variable lasts is
+  one text, shown in the fix's hover, a line's `var` keyword's and the `var` cards. *Defaults (615, staging
+  questions unanswered):* a resource's name starts a variable as the resource only where another line uses it as one,
+  else as a number; a differing digit is no misspelling. Spec: [rules/programs-text.md](../rules/programs-text.md), *Fixes*.
 - **Blank lines are kept (Matt, Dec 24; 492).** They format a program, so they stay through Apply,
   the Library, `load` lines, game saves, copy, export and import, several in a row too; only those at a
   program's end are dropped, and spaces on one. They do nothing (free, no mark, never the pointer's, in no
@@ -102,7 +112,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   column has the reading in the row's hover only; an `else if` has it too.
 - **Hovers across the program text (Matt, Dec 26; 512):** in Text, every name, reading, condition,
   variable, target and good says what it is, or what it comes to now, each on its own words; Blocks says the
-  same from the same code. Plain keywords have none. Nothing the game hasn't shown is given away: a
+  same from the same code. Plain keywords have none but a `var` line's (615). Nothing the game hasn't shown is given away: a
   reading with no value says why, with no number. The values are the engine's.
   *Default (512, open):* `sell cloud compute` is one name, so it keeps the command's card, with the stock of
   what it sells as its status line. Spec: [docs/ui/programs-hovers.md](../ui/programs-hovers.md).

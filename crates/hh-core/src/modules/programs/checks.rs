@@ -163,6 +163,7 @@ pub fn names_exist(op: &Op) -> bool {
         // 472: and one that can still be built again.
         Reading::Completed { project } => c.project(project).is_some_and(|p| p.repeat.is_some()) || var(project),
         Reading::FreeProcessors
+        | Reading::TotalProcessors
         | Reading::FreeLand
         | Reading::IdlePads
         | Reading::ReturningPads
@@ -295,6 +296,7 @@ pub(crate) fn check_reading(r: &Rules, reading: &Reading) -> Result<(), String> 
             };
         }
         Reading::FreeProcessors
+        | Reading::TotalProcessors
         | Reading::AtlasAsk
         | Reading::FreeLand
         | Reading::IdlePads
@@ -312,7 +314,11 @@ pub(crate) fn check_reading(r: &Rules, reading: &Reading) -> Result<(), String> 
         return Err(format!("unknown resource {resource:?}"));
     };
     let capped = res.cap.is_some() || resource == BOREDOM;
-    let own = resource == crate::modules::economy::LAND || resource == PROCESSORS;
+    // 615: either could be meant, so both are named.
+    if resource == PROCESSORS {
+        return Err("write total processors or free processors".to_string());
+    }
+    let own = resource == crate::modules::economy::LAND;
     match (percent, capped) {
         (true, false) => Err(format!("{} has no cap to read a percent of", res.name)),
         _ if own => Err(format!("{resource} reads as free {resource}")),
