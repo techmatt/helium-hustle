@@ -2076,7 +2076,7 @@ async function pass(seed, width, theme, others = []) {
       await page.clearModals();
       const t0 = Date.now();
       await page.autopilot('end');
-      // The autopilot's fleets don't reach half of wave 1's strength (258): Busy Skies is the
+      // The autopilot's fleets don't reach wave 1's strength (258; the goal, 281): Busy Skies is the
       // wall the autopilot plays against until its budget (~8 minutes of falls in the page;
       // 227). Reaching it is the game's end for now: the autopilot is stopped there.
       const WALL = 'qearths_armada';

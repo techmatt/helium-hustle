@@ -9,6 +9,8 @@ players: [agents.md](agents.md); the targets: [principles.md](principles.md).
 moves it to `C:\Code\helium-hustle-control\.conductor\kept\helium-hustle\<name>\`, and no
 worktree or the main checkout has it afterwards. A write-up citing `out/keep/<name>/` means
 that folder; a script a later item must rerun belongs under `experiments/results/`, committed.
+Name the folder in the report: a named one stays a week, another only until three newer items keep theirs (602's went
+the same evening).
 Write each read's exact command lines to a `recipe.txt` beside its output in `out/<item>/`
 (319: recovering them after a context compaction cost a transcript grep), with the commit it
 read (`git rev-parse HEAD`). **A kept read still fits** while nothing its careers play moved

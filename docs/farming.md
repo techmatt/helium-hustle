@@ -51,7 +51,8 @@ without the laptop. So:
 - **Commit what a farm will read only when it is final:** a comment in `configs/` or `crates/` changes the key
   too; docs don't. Farm before such an edit, or after all of them.
 - **Under about 2 minutes of play, stay local:** the two builds cost more than the laptop saves. Use the local
-  release `hh-sim` at a few threads.
+  release `hh-sim` at a few threads. Not so once the commit's bundle is built: 48 seeds of 2 timelines then
+  farm in 15 s, where 48 such careers took 163 s locally on 6 threads (602).
 - **While they build, start nothing heavy.** Edit docs or read results instead.
 - **To see that the bundle moves:** conductor's `.conductor/remote/bundles/<key>.build.log`. The native build
   comes first and prints nothing.
@@ -104,7 +105,8 @@ The steps:
    seed's report and the mean-score line, as `hh-sim handsfree --seeds 1,...,6` prints them, so
    a reader of that text (296's `summ.py`) reads it unchanged, except a reader of the wall times
    (296's `speed.py`), which finds none. `timelines --json` records carry
-   each career as `career` (its `wall_s` 0): read the JSON lines directly. With `--json`, a
+   each career as `career` (its `wall_s` 0): read the JSON lines directly (what each field holds:
+   [simulator-measuring.md](simulator-measuring.md), *Every field of a timeline*). With `--json`, a
    handsfree record also carries `falls` (each timeline as `timelines --json` writes it),
    `achievements` and `bests` beside its text (345). `scripts/falls.py` reads either shape;
    `scripts/farm_diff.py A B` lists where two reads of the same careers differ, field by field;

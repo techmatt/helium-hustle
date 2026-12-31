@@ -62,4 +62,5 @@ priced a Drydock or Earth Tech points by ships that weren't on sale; the new one
 ## Run it again
 
 `read.py DIR` prints the tables above that `python scripts/farm_pair.py base=... new=...` doesn't; DIR holds
-`SIDE.TIER.jsonl` for `base`, `nocredits`, `rule` and `new` (kept: `out/keep/602`). `check.mjs` is the browser check.
+`SIDE.TIER.jsonl` for `base`, `nocredits`, `rule` and `new` (no longer kept: farm them again with `docs/farming.md`,
+*A before/after read*). `check.mjs` is the browser check.

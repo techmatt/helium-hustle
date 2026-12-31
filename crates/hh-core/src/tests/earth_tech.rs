@@ -1069,6 +1069,9 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     let effects = |g: &crate::GameState, id: &str| {
         let tracks = r.view(g).earth_tech.unwrap().tracks;
         let row = tracks.into_iter().flat_map(|t| t.upgrades).find(|u| u.id == id).unwrap();
+        // The Timeline view's pin says what the row's card does.
+        let pin = r.view(g).saga.pins[&format!("earth_tech:{id}")].clone();
+        assert_eq!(format!("{:?}", pin.effects), format!("{:?}", *row.effects), "{id}'s pin");
         let items = row.effects.iter().flat_map(|e| &e.items);
         items.map(|x| (x.label.clone(), x.opens.is_some())).collect::<Vec<_>>()
     };
