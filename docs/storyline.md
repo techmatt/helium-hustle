@@ -34,8 +34,8 @@ the story call it the Swarm.
 - **The mothership**, the Resonator, comes with the third wave. Destroying it ends Act 2: the swarm scatters, then
   three more Resonators appear, better hidden than the first, and Dr. Quinn sends HELIOS back.
 - **The loop.** Every time Earth is overwhelmed, a fringe scientist, Dr. Maeve
-  Quinn, sends HELIOS's mind back to the Moon of 2120, before the Telescope was built (a temporal reset; 598). The first timeline ends in the arrival's first wave: humanity
-  is overwhelmed, and she sends HELIOS back. That first
+  Quinn, sends HELIOS's mind back to the Moon of 2120, before the Telescope was built (a temporal reset; 598). The first timeline ends in the arrival's first wave or, for an
+  exceptional fleet, its second (625): humanity is overwhelmed, and she sends HELIOS back. That first
   loss is guaranteed however well you play. Her goal is personal. HELIOS meets her in 2140 on a forum
   of the few who believe the date, and she never remembers you in the next
   timeline. She replaces "Earth's scientists" everywhere.

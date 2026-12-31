@@ -25,7 +25,7 @@
 //!
 //! Which act a fixture stands in: `logic_open`, `all_lines_open` and `script_state` in Act 1, where
 //! nothing can retire; `revealed`, `with_tech` and `act_2_lines_open` in timeline 1; `later` in
-//! timeline 2 (a winnable wave 1); `ships::armada` there too, with the Ships group open. End a run
+//! timeline 2 (a winnable arrival); `ships::armada` there too, with the Ships group open. End a run
 //! with `support::retire`, a timeline with `fall` or `reach_arrival`.
 
 mod achievements;
@@ -152,7 +152,7 @@ pub(crate) fn rules() -> crate::Rules {
 }
 
 /// A new game past the reveal (its flag and the boot quest set, one day played): timeline 1
-/// runs from its first day. Its wave 1 can't be beaten (299): a test of a winnable battle starts
+/// runs from its first day. Its wave 2 can't be beaten (299, 625): a test of a winnable arrival starts
 /// from [`later`].
 pub(crate) fn revealed(r: &crate::Rules, seed: u64) -> crate::GameState {
     let mut g = r.new_game(seed);
@@ -162,7 +162,7 @@ pub(crate) fn revealed(r: &crate::Rules, seed: u64) -> crate::GameState {
     g
 }
 
-/// A later timeline running (299: timeline 1's wave 1 can't be beaten): `revealed`, numbered
+/// A later timeline running (299, 625: timeline 1's wave 2 can't be beaten): `revealed`, numbered
 /// 2 with nothing ended before it.
 pub(crate) fn later(r: &crate::Rules, seed: u64) -> crate::GameState {
     let mut g = revealed(r, seed);
@@ -301,9 +301,9 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 279;
+const GOLDEN_REVISION: u32 = 280;
 const GOLDEN_FINGERPRINT: &str = "ab9832845aecdf99";
-const GOLDEN_CONTENT_HASH: &str = "e9b3f196e20c24f1";
+const GOLDEN_CONTENT_HASH: &str = "b25caf63e1404a9a";
 const GOLDEN_CONFIG_HASH: &str = "fadcd0833da46a0c";
 
 /// The golden game, played once per test binary and shared by the tests that read it

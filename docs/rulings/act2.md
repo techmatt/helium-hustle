@@ -56,7 +56,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
     percent less, naming the two other ideologies;
   - both formulas are placeholders, closed-form, with their params in config.
   - **The wave bonus (Matt, Dec 10; 324).** A timeline's wave bonus is `1 +
-    record_wave_bonus × W` (0.1; W its arrival waves won, wave 1 lost: 0), additive, any
+    record_wave_bonus × W` (0.1; W its arrival waves won, in timeline 1 too: 625), additive, any
     act's waves, so a "wave run" competes with a "metrics run". It multiplies each record's
     effect, not its stored value (the credit term, not the leading 1; the rank term in the
     cross-penalty divisor; the Earth Tech Focus base; the Insight carried). Each record is
@@ -106,10 +106,9 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   582; was Feed the Yards, before Letting Go):* a player can reach it around 2151 in timeline 1, when
   almost nobody believes the date, so its story is freighters and stations short of metal and fuel,
   not a fleet. Letting Go first, since it always needs a new run (595): the calendar is then nearer the
-  first scouts. *Busy Skies waits for timeline 2 (Matt, Dec 30; 602; was right after Feed the Shipyards):* timeline 1's
-  fleet often read stronger than wave 1 and still always fell, so the game told the player they should win just
-  before they couldn't. The quest and the ships that chase that strength come after the fall, and wave 1's strength
-  is unknown until met ([battle.md](battle.md)). No goal is locked to a year: a fast player would have no main quest for years. *Busy Skies' story (Matt,
+  first scouts. *Busy Skies waits for timeline 2 (Matt, Dec 30; 602; kept in 625):* its goal, wave 1's
+  strength, is unknown until met ([battle.md](battle.md)). Wave 1 beaten in timeline 1 (625) completes First Encounter and skips
+  Busy Skies, as any won wave skips what is before it, though neither has opened; Silence the Resonator opens there and stays the quest. No goal is locked to a year: a fast player would have no main quest for years. *Busy Skies' story (Matt,
   Dec 30; 609; replaces 590's, which left out war and the arrival; was Earth's Armada, id `qearths_armada`):* it
   always opens after a fall, so the player has seen the swarm and the story says so. It can open in any year of a
   later timeline, so story and payoff must read true in 2120 and in 2190. No hint about mixing colors: the
@@ -126,13 +125,13 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   voice) ends Act 2's opening scene; the rule that retirements cost years is the Timeline
   view's text. Its narrative says "in eighty years" and the modal shows the date as a UI line
   (amendment 8409: narrative carries no digits). *(defaults, 258)* Fleet strength: Σ √(hull ×
-  fire a second) a unit at its side's multiplier, wave 1 at today's intel; **small numbers (Matt, Dec 6; 281):** one display scale on every estimate, wave 1's
-  base strength (intel rank 0) reads 100 (Matt, Dec 13; 355; a pure rescale: ratios and outcomes unchanged); no main quest open between The Base Runs Itself and timeline 1's fall; quest ids
+  fire a second) a unit at its side's multiplier, wave 1 at today's intel; **small numbers (Matt, Dec 6; 281):** one display scale on every estimate, the one that had wave 1 at
+  100 at intel rank 0 (Matt, Dec 13; 355), kept as wave 1 grew to 130 (625); no main quest open between The Base Runs Itself and timeline 1's fall; quest ids
   `qexperiments_service` and `qsilenced` kept, retitled; The Swarm (Matt's text; 609) a modal beat in 2199,
   timeline 1; the +25% on every completion, the first's too.
 - **Act 2's steps to the fleet (Matt, Dec 8; 299).** Side quests **Know Thyself** (after
   Artificial Cognition: 3 talent points spent; +1 talent point for good) and **A Ship of Your
-  Own** (from timeline 2, with the Ships group, 602: one Ships project completed; once, 2,000 Science: test data
+  Own** (with the Ships group, in whichever timeline Earth Tech opens the first class, 625: one Ships project completed; once, 2,000 Science: test data
   from the first warship built on the Moon; Matt, Dec 30; 608, was a free second ship). Side rewards like these happen once: no
   small standing bonuses filling hover text (but 501's three conveniences and Electric Sheep: [act2-quests.md](act2-quests.md)). **Skipping a main quest:** when a later main
   quest's goal is met, every unfinished main quest before it in the same act completes too,
@@ -141,8 +140,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   (Matt, Dec 29; 564; silent until then); only goals ordinary earlier play can't meet skip, and a fall alone skips nothing.
   *(default, 299)* Only First Encounter and Silence the Resonator skip (`skips_earlier`);
   Busy Skies' fleet share does not, since ordinary fleet growth can meet it early.
-  **Timeline 1's loss is certain:** in timeline 1 only, wave 1 keeps spawning until Earth's
-  fleet is gone; the repeats stay out of the displayed strength and Busy Skies' goal.
+  **Timeline 1's loss is certain,** to wave 2 since 625 ([battle.md](battle.md)); the repeats stay out of the displayed strength.
 - **The teaching quests and the side quests with lasting rewards** (564, 501, 513):
   [act2-quests.md](act2-quests.md).
 - **Act 2's yardsticks (Matt, Dec 6; 273).** Timeline 1 is a tutorial; **timeline 2 is the

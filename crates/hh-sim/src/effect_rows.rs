@@ -694,7 +694,7 @@ fn dump(r: &Rules, config: &Value) -> Dump {
         if !e.is_one_off() {
             rows.extend(crate::gates::opened(c, &e.id).into_iter().map(|l| row(l, "opens")));
         }
-        // What names it inside a condition (a project's `all_now`, a research row's reveal).
+        // What names it inside a condition (a project's unlock, a research row's reveal).
         let me = format!("\"{}\"", e.id);
         let names = |v: &dyn Fn() -> String| v().contains(&me);
         let projects: Vec<&str> = c

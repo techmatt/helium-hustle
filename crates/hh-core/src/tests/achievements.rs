@@ -663,7 +663,7 @@ fn a_rank_5_project_and_talent_points_spent() {
 }
 
 /// Full Roster: Ships-group ships of the entry's count of types this timeline, any of them
-/// (542: the three lights are open to the player from timeline 2 on, 602).
+/// (625: each once Earth Tech has opened it).
 #[test]
 fn full_roster_needs_its_count_of_classes_built() {
     let r = rules();

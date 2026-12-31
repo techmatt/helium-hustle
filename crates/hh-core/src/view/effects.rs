@@ -412,14 +412,9 @@ fn opened_by_flag(flag: &str) -> Vec<EffectGroup> {
     out
 }
 
-/// `c` is holding Earth Tech row or part `id`, alone or as one part of an `all_now` (428:
-/// AEGIS needs its capstone row and a timeline ended).
+/// `c` is holding Earth Tech row or part `id`.
 fn needs_tech(c: &Condition, id: &str) -> bool {
-    match c {
-        Condition::EarthTech { tech } => tech == id,
-        Condition::AllNow { all } => all.iter().any(|x| needs_tech(x, id)),
-        _ => false,
-    }
+    matches!(c, Condition::EarthTech { tech } if tech == id)
 }
 
 /// What an Earth Tech row or part `id` opens beside its effects: the projects whose unlock
@@ -445,29 +440,6 @@ fn opened_by_tech(id: &str) -> Vec<EffectGroup> {
     if !rs.is_empty() {
         out.push(group("Opens research", rs));
     }
-    out
-}
-
-/// [`tech`], pointing at no ship of the player's until the Ships group opens (602): a class Earth's
-/// yards build is named without its card, and AEGIS's project isn't named.
-pub fn tech_now(r: &Rules, g: &GameState, effects: &[TechEffect], id: Option<&str>) -> Vec<EffectGroup> {
-    let mut out = tech(effects, id);
-    if crate::modules::projects::ships_open(r, g) {
-        return out;
-    }
-    let own = |x: &EffectItem| {
-        let opens = x.opens.as_ref().filter(|o| o.kind == "project");
-        opens.and_then(|o| content().project(o.id)).is_some_and(|p| p.is_ship())
-    };
-    let builds = effects.iter().any(|e| matches!(e, TechEffect::Ship { .. }));
-    for group in &mut out {
-        if builds {
-            group.items.iter_mut().filter(|x| own(x)).for_each(|x| x.opens = None);
-        } else {
-            group.items.retain(|x| !own(x));
-        }
-    }
-    out.retain(|group| !group.items.is_empty());
     out
 }
 
@@ -657,13 +629,9 @@ pub fn research(item: &Research) -> Vec<EffectGroup> {
     merged(out)
 }
 
-/// `c` is having completed research `id`, alone or as one part of an `all_now`.
+/// `c` is having completed research `id`.
 fn needs_research(c: &Condition, id: &str) -> bool {
-    match c {
-        Condition::ResearchCompleted { research } => research == id,
-        Condition::AllNow { all } => all.iter().any(|x| needs_research(x, id)),
-        _ => false,
-    }
+    matches!(c, Condition::ResearchCompleted { research } if research == id)
 }
 
 /// `v` is having bought research `id`, alone or as one part of an `all_of`.

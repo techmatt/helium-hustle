@@ -1,5 +1,5 @@
 # Earner (Program B): the shipped earner, its 3000 mark named. Sell compute up to RESERVE; in
-# timeline 1 fund Artificial Cognition (its completion opens the fleet) from credits past
+# timeline 1 fund Artificial Cognition (its completion opens the later quests) from credits past
 # SPARE only; fund Cutters from credits past FLEET only; then Introspect for four days and
 # start over, so every check comes up again every week or so.
 # (430) One flat loop: with a line a day, a `while` around Introspect held the pointer as long

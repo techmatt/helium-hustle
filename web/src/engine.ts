@@ -979,8 +979,6 @@ export interface FleetMixView {
   strength: Fx;
   /** Ships Earth's yards are building, counted in it. */
   building: number;
-  /** (602) The Ships group is open, so the player's part of a color is worth telling. */
-  own_open: boolean;
   /** Each color: the fleet's strength in it, and Earth's ships' and yours of that. */
   parts: { color: ColorView; strength: Fx; earth: Fx; yours: Fx }[];
   /** A ship of no color is in the fleet, and what one adds to each color, over its own strength. */
@@ -2473,10 +2471,10 @@ export interface BattleSummary {
     intel_ways: ('swarm_jammer' | 'vigilance')[];
   };
   /** (555) The strength it was expected to have left, and how the wave looked beforehand; null
-   * for timeline 1's first wave. */
+   * for timeline 1's second wave. */
   left: Fx;
   looks: Looks | null;
-  /** Why a loss was lost, by what decided it (`reinforcements`: the wave came again, timeline 1's first); null for a win. */
+  /** Why a loss was lost, by what decided it (`reinforcements`: the wave came again, timeline 1's second); null for a win. */
   why: 'intel' | 'few' | 'hull' | 'mix' | 'chance' | 'reinforcements' | null;
   even_without_intel: boolean;
   /** Points short of an even fight. */
@@ -2551,7 +2549,7 @@ export interface BattleFrame {
   wave_arrived_at: number;
   wave_size: number;
   wave_killed: number;
-  /** (612) How many times timeline 1's first wave has come again. */
+  /** (612) How many times timeline 1's second wave has come again. */
   group: number;
   next_wave_at: number | null;
   cleared: boolean;

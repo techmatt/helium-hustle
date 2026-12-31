@@ -52,7 +52,7 @@ day, what built it and its fill); Esc, a click outside or a second click closes 
 Projects page's Ships group (596: on this screen its bar is in the Strength matchup card): the combined strength ("with ships being built" while there are some), one bar in the three tracks'
 colors, each part with its color's mark and strength, and the colors it has least of (none named when level). From
 the engine's `fleet_mix`: Earth's ships and yours, those under construction included. Its hover: each
-color's strength split into Earth's and yours (Earth's alone until the Ships group opens, 602), how they combine, and what Earth lays down next. **Ship cards**
+color's strength split into Earth's and yours, how they combine, and what Earth lays down next. **Ship cards**
 (`ShipColor`) wear their color, name the swarm type they deal double to and the one they deal half
 to, and the ones in the shortest color carry a "Most needed" tag.
 
@@ -67,7 +67,7 @@ that is longer than its build time because output is short of its draw (596, the
 sentence lists each open type's build time; the fleet as art by type, with a line on wings where it has light ships; dropdown: the open
 types, the next keel, the ship points retired runs' last credits gave, those unspent and that they top up the ships under construction, 526, 528), **Strength matchup** ("Our fleet N, T with ships being built · Wave K ≈ M", `T` the strip's total and only while some are; the fleet's color bar and, when uneven, "Uneven colors lower the total."; the strength estimates of
 [rules/arrival.md](../rules/arrival.md); Matt, Dec 12, 344: the fleet at the hull it has now, as
-a battle summary counts it, and the next wave to come, none once the last is beaten; a wave never fought is "Wave K: ???", the first included, 555, 602; one intel has raised says how, "Wave 1 ≈ 114 (100 × 1.14 from intel)", its brackets whole on the line below where there is no room, 599 (`FromIntel`, on every wave's strength here, in the battle ahead, on the fight's Strength card and under Busy Skies' bar); Busy Skies'
+a battle summary counts it, and the next wave to come, none once the last is beaten; a wave never fought is "Wave K: ???", the first included, 555, 602; one intel has raised says how, "Wave 1 ≈ 148 (130 × 1.14 from intel)", its brackets whole on the line below where there is no room, 599 (`FromIntel`, on every wave's strength here, in the battle ahead, on the fight's Strength card and under Busy Skies' bar); Busy Skies'
 measure is the same fleet estimate (348) against wave 1; intel's rank, its bar and "+N a day
 from K scouts"; the next wave's makeup by the three types, each in the color that beats it (542), the wave's name and strength left to the headline;
 dropdown: the makeup of the other waves already fought, how the estimate counts, our combat strength ×A, the swarm's from
@@ -83,7 +83,7 @@ the moment (252); the Space tile pulses while scouts are here.
 
 From timeline 2 two small buttons over the field, **Watch** and **Battle ahead** (Matt, Dec 29; 555;
 `BattleAhead.tsx`, from the engine's `swarm.battle.ahead`), swap the field for a page of numbers and still bars;
-the cards stay. In timeline 1 there are no buttons, since its wave can't be won.
+the cards stay. In timeline 1 there are no buttons: it has met no wave before the arrival, and its second can't be won.
 
 - **Your fleet, if the swarm came today:** the ships at Earth now, a line saying that the ones under construction aren't
   counted, a bar for each color and one for the combined strength.
@@ -102,7 +102,7 @@ Browser check: `experiments/results/555_fleet_strength_and_battle_view/check.mjs
 wave holds no clock, a fall's still does (Matt, Dec 11). `ArrivalBattle` (embedded) replaces the cards with a slim strip (our
 ships by type, the swarm's, the strength matchup, waves to come, Skip) and the fight takes the rest
 (the matchup: each side's combined strength as the wave began, "224 vs 100"; Matt,
-Dec 12, 344; when timeline 1's wave comes again, the swarm's is the group now there, with "(100 × 1.25
+Dec 12, 344; when timeline 1's second wave comes again, the swarm's is the group now there, with "(155 × 1.25
 stronger)" under it, and nothing says that more will come, 612); at
 the end a result banner with the battle summary (273, 528: both sides' points, why a wave was lost
 and what would help; [battle-summary.md](battle-summary.md); the strip's matchup goes while it

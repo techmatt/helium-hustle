@@ -21,14 +21,14 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   still sets the warship share. **Upgrades are level multipliers** on the whole figure at once
   (Total Mobilization ×1.5): production = (X + Y × years) × level multipliers, each source a line
   in the Space screen's production dropdown (255's growth rows, which multiplied Y from the day
-  reached, went with 271's grid). X and Y are calibrated (no upgrades) to [battle.md](battle.md), *Arrival-wave difficulty*; both
+  reached, went with 271's grid). X and Y are calibrated (no upgrades) to [battle.md](battle.md), *Timeline 1's first wave can be won*; both
   +25% for the eighty-year timelines (Matt, Dec 30; 600).
   **The investment lever (Matt, Dec 5; message 8310):** X and Y stay the base (passive never
   wins wave 1); rows that strengthen the fleet sit past passive's third of the track,
   so only what HELIOS sends reaches them (or Focus, itself bought by sends' record
   and the institutes), and are strong enough to matter. Bar: a skilled
   player investing in Industry and Space (funnel and Proving Grounds) beats timeline 2's
-  wave 1 on roughly half of seeds, passive alone almost never; timeline 1 stays a loss.
+  wave 1 on roughly half of seeds, passive alone almost never; timeline 1's bar is [battle.md](battle.md)'s (625).
   *(defaults, 255)* Two ×1.25 Industry rows and a later ship tech row; 271 removed them
   ([earth-tech-grid.md](earth-tech-grid.md)). 255's fresh read, on those rows (seeds 4013-4024): passive 0 of 12
   in both timelines; the investor 9 of 12 in timeline 2, and 1 of 12 in timeline 1 (open for
@@ -62,8 +62,8 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   left. Leftover credits should still do something, while spending them yourself stays clearly
   better: a retirement, forced or by hand, turns them into ship points. **The rate** is 0.04 points a credit and no longer follows
   the ship price (Matt, Dec 30; 608, ending 528's rule of three quarters of what the credits would buy as ships: the early
-  game already has too many credits). Credits only, once the Ships
-  group is open (so never in timeline 1, whose leftovers are lost: Matt, 602), never at the arrival or a timeline's end; the player chooses nothing. It is
+  game already has too many credits). Credits only, while the Ships
+  group is open (so in timeline 1 too, once Earth Tech has opened a class: Matt, 625; before that they are lost), never at the arrival or a timeline's end; the player chooses nothing. It is
   not a way round a project's daily limit: the points go to Earth's yards at less than full value, not
   to a project. **The sent points finish the ships being built,
   not start more** (Matt, Dec 27; 528, was the reverse order): ordinary output is drawn first,

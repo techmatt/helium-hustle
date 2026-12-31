@@ -100,5 +100,6 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 8831-8854 | 619 | 277 | tuning | `handsfree --timelines 8 --json` | about 15 arms of the hands-free set, most on `ENERGY_FLOOR=0`: `RICH`, Refineries, Batteries, the energy gates |
 | 8783-8830 | 619 | 277-278 | fresh | the same | the hands-free set, main 09986b0b against the retuned set |
 | 8783-8794 | 622 | 279 | check | the same, native | main 09986b0b's hands-free set on the later rules: the same careers |
+| 8879-8974 | 625 | 280 | fresh | `timelines --timelines 2 --player casual\|medium\|skilled --ideology nationalist --json` | a snapshot of each tier's first two timelines: ships by Earth Tech's classes, wave 1 at 1.3 times |
 
-Next free: 8879
+Next free: 8975

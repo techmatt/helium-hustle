@@ -6,8 +6,8 @@ tool: no rule or content reads one.
 
 ## What they are
 
-One career of the generalist (Matt, 2026-12-03; 221) as the casual tier (`agents::casual`, committed to the
-Nationalist; 519, `checkpoint_player`: skilled and medium destroy the mothership too soon), on one
+One career of the generalist (Matt, 2026-12-03; 221) as the medium tier (`agents::medium`, committed to the
+Nationalist; 625, `checkpoint_player`: no casual career beats wave 1 by timeline 4 since it grew), on one
 fixed seed, played natively, with a save written:
 
 - **as each Act 1 quest becomes current, and Act 2's first** (The Lunar Frontier, 234;
@@ -66,7 +66,7 @@ that the index no longer lists (delete it).
 1), every named checkpoint comes due, and the expert played on from its Deep Space Telescope file does an Act 2 quest
 (`live::expert_past_act_1`, which the slow test `the_live_players_play_past_act_1` asks too). When the spec's
 seed no longer does, `make`, and so the full lane's rebuild, tries up to the next 100 seeds (521), sets the first that fits in
-`configs/sim/checkpoints.json` and says so in one line; commit that file too. About one seed in 20 fits (519: 2 of 40), so that search
+`configs/sim/checkpoints.json` and says so in one line; commit that file too. Most seeds fit (625: 20 of 24), so that search
 rarely misses.
 Only if none does it fails, the old seed's files written. `make --seed N` or `--dir D` never searches.
 By hand, `checkpoints make --find FIRST..LAST`

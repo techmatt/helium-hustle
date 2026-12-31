@@ -148,13 +148,13 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         }
         Condition::WaveWon { wave } => super::arrival::beaten(g, *wave),
         Condition::ProjectCompleted { project } => super::projects::completed(g, project),
-        Condition::AllNow { all } => all.iter().all(|c| holds(r, g, quest, c)),
         Condition::EarthBuilds { ship } => {
             g.saga.timeline.is_some() && super::earth_tech::open_ships(g).iter().any(|s| s == ship)
         }
         Condition::QuestLaunches { count } => g.saga.timeline.as_ref().is_some_and(|t| t.quest_launches >= *count),
         Condition::TalentsSpent { count } => super::cortex::spent(&g.career.cortex) >= *count,
         Condition::ShipBuilt => super::projects::ships_built(g) > 0,
+        Condition::ShipsOpen => super::projects::ships_open(r, g),
         Condition::ProgramsSameDay { count } => programs_today(g) >= *count,
         Condition::HandsFreeRun { parts } => {
             run_standing(g, quest) == RunStanding::Counts && parts.iter().all(|s| holds(r, g, quest, &s.condition))
@@ -336,11 +336,11 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::FleetShare { .. } => "fleet_share",
         Condition::WaveWon { .. } => "wave_won",
         Condition::ProjectCompleted { .. } => "project_completed",
-        Condition::AllNow { .. } => "all_now",
         Condition::EarthBuilds { .. } => "earth_builds",
         Condition::QuestLaunches { .. } => "quest_launches",
         Condition::TalentsSpent { .. } => "talents_spent",
         Condition::ShipBuilt => "ship_built",
+        Condition::ShipsOpen => "ships_open",
         Condition::ProgramsSameDay { .. } => "programs_same_day",
         Condition::HandsFreeRun { .. } => "hands_free_run",
         Condition::BoredomRelieved { .. } => "boredom_relieved",
@@ -649,11 +649,18 @@ pub(super) fn check_goals(r: &Rules, g: &mut GameState) {
     check_side(r, g);
 }
 
-/// The active quest, and each after it that completes the same day.
+/// The active quest, and each after it that completes the same day. With none active (Busy Skies
+/// waiting for a timeline's end), the next one unfinished may still be skipped: timeline 1's first
+/// wave beaten (625).
 fn check_chain(r: &Rules, g: &mut GameState) {
-    while let Some(q) = active_quest(g) {
-        latch(r, g, q);
-        if holds(r, g, &q.id, &q.condition) {
+    let next =
+        |g: &GameState| content().events.iter().find(|e| e.is_chain() && !g.career.completed_quests.contains(&e.id));
+    while let Some(q) = active_quest(g).or_else(|| next(g)) {
+        let active = triggered(g, q);
+        if active {
+            latch(r, g, q);
+        }
+        if active && holds(r, g, &q.id, &q.condition) {
             complete(g, q);
         } else if let Some(s) = skipper(r, g, q) {
             // 299: a later quest's goal met skips the quests before it; it completes next.
@@ -681,11 +688,11 @@ pub fn fire_one_offs(r: &Rules, g: &mut GameState) {
     fire_where(r, g, |_| true);
 }
 
-/// (582, 594) The new systems' cards, right as the calendar and the scouts move (a day's last step;
+/// (582, 594) The new systems' cards and the Ships group's (625), right as the calendar and the scouts move (a day's last step;
 /// a retirement's gap, on the new run): the day's [`check`] has passed by then, and the popup belongs
 /// right after its scene, not a day later.
 pub(crate) fn fire_cards(r: &Rules, g: &mut GameState) {
-    fire_where(r, g, Event::is_card);
+    fire_where(r, g, Event::fires_at_once);
 }
 
 /// (594) A card fired on the very day that ends its run, so not seen yet, goes with the new run, where
@@ -693,7 +700,7 @@ pub(crate) fn fire_cards(r: &Rules, g: &mut GameState) {
 /// 1's last day). One fired as the day before closed (the scouts' first wave) was seen, but reads the same
 /// here: the new run's Events lists it again, with no second popup.
 pub(super) fn recall_cards(g: &mut GameState) {
-    for e in content().events.iter().filter(|e| e.is_card()) {
+    for e in content().events.iter().filter(|e| e.fires_at_once()) {
         if g.run.events.get(&e.id).is_some_and(|&d| d + 1 >= g.run.day) {
             g.career.seen_events.remove(&e.id);
         }

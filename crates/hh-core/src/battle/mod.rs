@@ -188,9 +188,9 @@ pub struct BattleStart {
     /// The one wave this battle plays (232: each arrival wave is its own battle, the
     /// `arrival` module), 1-based; 0 (tests): every wave in turn.
     pub wave: u32,
-    /// (299) Timeline 1's wave 1 (one-wave battles only): each time the wave is wiped out it
+    /// (299, 625) Timeline 1's wave 2 (one-wave battles only): each time the wave is wiped out it
     /// comes again, `gap_ticks` later and `again_growth` times as strong (612), until humanity's
-    /// ships are all gone (the first fall is certain). Its repeats enter no estimate.
+    /// ships are all gone (timeline 1's fall is certain). Its repeats enter no estimate.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub endless: bool,
 }
@@ -396,7 +396,7 @@ pub fn coarse_hit(rules: &Rules, ship: &str, target: &str, combat_strength: Fx, 
 /// (278: every target it can take, as against a swarm; repair none), no colors or
 /// reach (a fleet's mix is counted apart: [`Mix`]). A side's strength multiplier scales hull and fire both, so the estimate by it once.
 /// Times `waves.strength_scale` (281: one display scale for every estimate; 355: wave 1 at
-/// intel rank 0 reads 100; a ratio of two estimates doesn't move with it).
+/// intel rank 0 read 100, then 130 since 625; a ratio of two estimates doesn't move with it).
 pub fn unit_strength(rules: &Rules, id: &str) -> Fx {
     rules.def_index(id).map_or(Fx::ZERO, |d| rules.units[d])
 }
@@ -905,7 +905,7 @@ pub(crate) fn step_by(rules: &Rules, b: &mut Battle, look: Look) {
         b.cleared = true;
         b.next_wave_at = b.next_wave_at.map(|t| t.min(b.tick + rules.cfg.waves.gap_ticks));
         // A one-wave battle (232) is won once its wave is wiped out; an endless one (299,
-        // timeline 1's wave 1) sends the wave again instead.
+        // timeline 1's wave 2) sends the wave again instead.
         if b.start.wave > 0 && b.start.endless {
             b.wave = b.start.wave - 1;
             b.next_wave_at = Some(b.tick + rules.cfg.waves.gap_ticks);

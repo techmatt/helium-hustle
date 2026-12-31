@@ -51,14 +51,14 @@ rules (45) over Matt's 15: each ship's hull, fire and `cost` × 3, and the Ships
 
 **Earth falls** when its fleet is wiped out (an empty fleet loses at once): the timeline ends
 `fell` (the temporal reset, [timeline.md](timeline.md)).
-**Timeline 1's loss is certain** (Matt, 299): in timeline 1 only, wave 1 never ends while
-Earth has a ship: each time its field is cleared, it spawns again after the wave gap
-(`BattleStart.endless`, `battle::step_by`), until Earth's fleet is gone. **Each group is
+**Timeline 1's loss is certain** (Matt, 299), to wave 2 (625; `arrival::ENDLESS_WAVE`). Wave 1 there is an ordinary fight: beaten, the
+calendar runs on to wave 2, and the win counts as in any timeline. Wave 2, in timeline 1 only, never ends while
+Earth has a ship: each time its field is cleared, it spawns again after the battle's own gap (`gap_ticks`;
+`BattleStart.endless`, `battle::step_by`), until Earth's fleet is gone. So the mothership is never met before timeline 2. **Each group is
 `waves.again_growth` (1.25) times as strong as the one before it** (Matt, 612): the same units, their
 hull and fire multiplied together, as intel does it (`battle::group_growth`). So any fleet falls in the
-end, however strong: 0 to 4 groups after the first for a fleet up to twice the wave's strength,
-19 at 89 times it. The later groups are not
-in the wave's displayed strength before the fight or Busy Skies' `fleet_share`, and never come in a later
+end, however strong. The later groups are not
+in the wave's displayed strength before the fight, and never come in a later
 timeline; the replay rebuilds them from the same `BattleStart`. The card beside the fight shows
 each group's strength once it is there ([ui/space.md](../ui/space.md), *The arrival*). The fight records how
 many came (`WaveFight.came_again`, 605), and the battle summary adds up their strengths, as
@@ -89,8 +89,9 @@ change to it looks at each: Space's matchup and wave cards (`battle.makeup`, `vi
 `fleet_share`): a unit's is `√(hull × fire)`, fire its attacks' whole strength a second
 (278: every target an attack can take, as against a swarm; 258 divided each by its targets;
 `battle::unit_strength`; repair none; colors and reach ignored), times one display
-scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers; 355, Matt: wave 1's
-base strength, at intel rank 0, reads 100, so rising intel shows as wave 1 above 100, beside how: "(100 × 1.14 from intel)", 599; and it is refit when `swarm_scale` moves; it moves no ratio or
+scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers; set in 355 so that wave 1's
+base strength, at intel rank 0, read 100, and kept when wave 1 alone grew to 1.3 times that, so it reads 130 (Matt, 625); rising intel shows above that, beside how:
+"(130 × 1.14 from intel)", 599; it is refit when `swarm_scale` moves, and moves no ratio or
 outcome; estimates are kept unrounded), times its side's strength: Earth's combat strength
 (ship tech included) or the swarm's at its intel rank (`swarm_scale` times intel's,
 `scouts::arrival_strength`). A
@@ -104,7 +105,7 @@ worth past its units' strength, calibrated on played fights so an even ratio is 
 fight for an evenly mixed fleet: refit in 542, waves 2 and 3 again in 559,
 wave 1's left a little low by Matt: [arrival-fleets.md](arrival-fleets.md), *Strength left after a wave*; the battle never reads it). First
 Encounter's `wave_won` reads the battle record: wave 1 beaten in this timeline or an ended one (met with Busy Skies
-or an earlier one unfinished, it skips the ones left before it: [events.md](events.md)). A wave's first win in any
+or an earlier one unfinished, or not open yet, it skips the ones left before it: [events.md](events.md)). A wave's first win in any
 timeline earns its wave achievement ([achievements.md](achievements.md)). The timeline's end keeps
 the fleet's strength as it met wave 1 (`TimelineEnd.fleet_strength`).
 `retire` is refused while the swarm is here; a forced retirement (boredom at its cap) still
@@ -146,8 +147,8 @@ Encounter's `wave_won` (1), Silence the Resonator's `battle_won`. Fixed in code 
 
 **Resizing a wave.** The waves' strengths, even points and needed fleets are restated in one place,
 [../scaffold-battle.md](../scaffold-battle.md), *The three waves*. In `configs/battle.json` a size is the wave's
-`units` counts in `waves.list`, with its `threat` refit; `waves.swarm_scale` sizes every wave. If wave 1's
-strength or `swarm_scale` moves, `waves.strength_scale` is refit so wave 1 reads 100. A resize also makes the
+`units` counts in `waves.list`, with its `threat` refit; `waves.swarm_scale` sizes every wave. If
+`swarm_scale` moves, `waves.strength_scale` is refit so every wave reads what it did; one wave's own size moves only its number (625). A resize also makes the
 wave achievements easier or harder (Iron Wall: [achievements.md](achievements.md) and its set in
 `configs/sim/achievements/`), can move the Resonator's first fall ([../rulings/battle.md](../rulings/battle.md)),
 and is a rules change ([../rules-changes.md](../rules-changes.md)). Then the tests below.
@@ -156,6 +157,6 @@ and is a rules change ([../rules-changes.md](../rules-changes.md)). Then the tes
 found them only in the full lane): `tests/battle.rs` (ships of a size equal, the combined strength against played
 fights, every wave a third of each type, the fleet's closed form and build time),
 `tests/arrival.rs` (`STRONG` warships beat all three waves from timeline 2, 4 fall in wave 1;
-timeline 1 falls even with `STRONG`),
+timeline 1 falls to wave 2 even with `STRONG`),
 `tests/battle_summary.rs` (the ships more a loss would have needed) and
 `tests/scouts.rs` (what Earth builds with one track open and with two; the scout-fight timing).

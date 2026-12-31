@@ -70,7 +70,7 @@ up to the next `Fx` step (`keel_rate`, 297), so a ship fed at that share takes e
 retirement, by hand, a program's or forced, turns the whole credits still held into ship points at
 `last_credits_points` each and adds them to the bank, before the gap's days run. Once, as they
 are: neither the alert level nor the output's multipliers touch them. It takes the Ships group
-open ([projects-ships.md](projects-ships.md)), so timeline 2 or later (602), and no arrival yet; otherwise the credits are lost,
+open ([projects-ships.md](projects-ships.md)), so a class Earth Tech has opened this timeline, timeline 1 included (625), and no arrival yet; otherwise the credits are lost,
 as goods and science always are, and a timeline's end sends nothing. No record, achievement or
 speculator wave counts them. The points still unspent (`Swarm::sent`) are drawn by ships
 under construction after the day's output (528): output is drawn first, oldest ship first, and

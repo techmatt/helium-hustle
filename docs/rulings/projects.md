@@ -117,7 +117,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   20% cheaper, and Excavators make 15% more Regolith, on what they dig and never on Regolith bought.
 - **Projects left as they were on purpose (Matt, Dec 28; 538):** the late Earth Tech rows' (Fusion Accord,
   Broadcast Tower, Mining Charter, Swarm Jammer), for now.
-- **Player-built ships** (299, 542, 602) and **excess production funding projects** (299, 506):
+- **Player-built ships** (299, 542, 625) and **excess production funding projects** (299, 506):
   [projects-ships.md](projects-ships.md) (split in 618).
 - **Projects share a short resource evenly (Matt, Dec 26; 504).** When the stock can't cover what
   the funded projects ask for in a day, every one gets the same percentage of its rate, at most what it owes (516),

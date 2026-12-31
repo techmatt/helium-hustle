@@ -57,7 +57,7 @@ if CLIMBED = 1 and run day < FUNNEL_DAY
 if run day >= FUNNEL_DAY
   send science 100
 build battery up to 2
-# Timeline 1 needs one Proving Grounds (The Lunar Frontier), or the quests that open the ships
+# Timeline 1 needs one Proving Grounds (The Lunar Frontier), or the quests past it
 # stay shut through timeline 2. Its 100 energy is rarely in store unless this waits.
 if timeline = 1 and proving_grounds_charter researched
   while proving_grounds owned = 0 and run day < PG_WAIT

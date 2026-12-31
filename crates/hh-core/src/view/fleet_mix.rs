@@ -32,8 +32,6 @@ pub struct FleetMixView {
     pub strength: Fx,
     /// Ships Earth's yards are building, counted in it.
     pub building: u32,
-    /// (602) The Ships group is open, so the player's part of a color is worth telling.
-    pub own_open: bool,
     /// Each color, in the config's order.
     pub parts: Vec<MixPartView>,
     /// A ship of no color (Picket, AEGIS) is in the fleet, and what one adds to each color, over
@@ -101,8 +99,7 @@ pub(super) fn short(mix: &Mix) -> Vec<ColorView> {
 /// Once the Ships group is open or the career's first scout has come, while a timeline runs.
 pub fn build(r: &Rules, g: &GameState) -> Option<FleetMixView> {
     let t = g.saga.timeline.as_ref()?;
-    let own_open = projects::ships_open(r, g);
-    if !g.career.flags.contains(scouts::SEEN_FLAG) && !own_open {
+    if !g.career.flags.contains(scouts::SEEN_FLAG) && !projects::ships_open(r, g) {
         return None;
     }
     let rules = battle::shipped();
@@ -130,7 +127,6 @@ pub fn build(r: &Rules, g: &GameState) -> Option<FleetMixView> {
     Some(FleetMixView {
         strength: all.strength(rules) * combat,
         building: t.swarm.building.len() as u32,
-        own_open,
         parts,
         plain: all.neutral > Fx::ZERO,
         neutral_strength: rules.cfg.colors.neutral_strength,

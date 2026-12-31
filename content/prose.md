@@ -870,9 +870,9 @@ You can weaken an action by giving him Insight before it lands. Set how much of 
 
 The Ships Group
 
-### `events:ships_card.body` bc7fee85
+### `events:ships_card.body` 7072c8c7
 
-The Ships group has opened on the Projects screen. You can build warships of your own on the Moon, and each one you finish joins Earth's fleet.
+The Ships group has opened on the Projects screen. You can build your own warships on the Moon, in every class that Earth Tech has opened in this timeline, and each one you finish joins Earth's fleet.
 
 ## Buildings
 
@@ -5077,10 +5077,6 @@ At most {most} can be here at once, and each stays until it is destroyed.
 
 Build warships earlier in the timeline. Earth's warships hunt the scouts on their own (see {space}).
 
-### `panels:adversaries.scout_hunt_earth.text` a9633b78
-
-Earth's warships hunt the scouts on their own (see {space}).
-
 ### `panels:adversaries.wave_days.text` f9340443
 
 Days to their next wave
@@ -5300,10 +5296,6 @@ Ships under construction are counted here.
 ### `panels:fleet.rule_no_color.text` 08313c8f
 
 A ship with no color counts for {percent} of a colored one, spread evenly over the three colors.
-
-### `panels:fleet.split_earth.text` d4afb928
-
-{color}: {earth}
 
 ### `panels:fleet.split.text` eda8e9af
 

@@ -189,7 +189,7 @@ impl Generalist {
             .iter()
             .fold(Fx::ZERO, |a, w| a.saturating_add(self.reward_worth(v, ahead, w, (here, days, runs))));
         // Points for Earth Tech come back as ships: at what the best open class's strength costs, nothing
-        // while none is open (602: no ship opens in timeline 1).
+        // while none is open (625: until Earth Tech opens a class).
         let points = grant_strength(r, g, x.id, wait)
             + flag_strength(r, g, p, wait)
             + yard_strength(r, g, p, wait, v.saga.days_per_year);
@@ -438,15 +438,14 @@ fn grant_points(r: &Rules, g: &hh_core::GameState, id: &str, left: i64) -> Fx {
 mod tests {
     use super::*;
 
-    /// (602) What strengthens the fleet is priced by the ships on sale, so by none in timeline 1.
+    /// (602) What strengthens the fleet is priced by the ships on sale, so by none before Earth Tech opens a class.
     #[test]
     fn strength_has_no_price_while_no_ship_is_open() {
-        let price = |id: &str| {
-            let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), id).unwrap();
-            let s = hh_core::Session::resume(hh_core::GameState::from_json(&cp.state).unwrap()).unwrap();
-            best_strength(&s.rules.view(&s.state))
-        };
-        assert_eq!(price("act2_start"), None, "timeline 1");
-        assert!(price("mid_act2").is_some(), "a later timeline");
+        let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), "act2_start").unwrap();
+        let mut s = hh_core::Session::resume(hh_core::GameState::from_json(&cp.state).unwrap()).unwrap();
+        assert_eq!(best_strength(&s.rules.view(&s.state)), None, "no class open yet");
+        let cheat = hh_core::action::Cheat::EarthTechRow { upgrade: "cutter_yards".into() };
+        s.rules.apply(&mut s.state, &hh_core::Action::Cheat { cheat }).unwrap();
+        assert!(best_strength(&s.rules.view(&s.state)).is_some(), "the Cutter's opened");
     }
 }

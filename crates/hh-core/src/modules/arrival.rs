@@ -24,6 +24,10 @@ use crate::state::{GameState, WaveFight};
 /// met whether Earth falls that day or holds.
 pub const ARRIVED_FLAG: &str = "swarm_arrived";
 
+/// (625, Matt) The wave timeline 1 always falls to, if it gets there: it comes again, stronger each
+/// time (612), until the fleet is gone. So the Resonator, a wave later, is never met before timeline 2.
+pub const ENDLESS_WAVE: u32 = 2;
+
 pub static DEF: ModuleDef = ModuleDef {
     id: "arrival",
     variants: &[VariantDef {
@@ -198,9 +202,7 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
     let levers = super::scouts::levers(r, g);
     let t = g.saga.timeline.as_mut().expect("arrived");
     let rank = super::scouts::rank(r, t.swarm.intel);
-    // 299: timeline 1's loss is certain: its wave 1 comes again, stronger each time (612), until
-    // the fleet is gone.
-    let endless = t.number == 1 && wave == 1;
+    let endless = t.number == 1 && wave == ENDLESS_WAVE;
     let start = BattleStart {
         endless,
         ships: t.swarm.ships.iter().map(|w| w.kind.clone()).collect(),

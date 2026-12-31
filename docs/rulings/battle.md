@@ -24,8 +24,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   overwhelms wave 1 doesn't meet wave 2 fresh (319's sizing assumes attrition carries); the
   gap mends only a small share of hull, roughly 10-20% (*(default, 339)* 10%, the gap still
   a year: at 15% a wave 1 won at twice its strength was mended almost whole), and the strongest player enters wave 2
-  measurably weaker than wave 1 in most careers. *(defaults, 232)* wave sizes sized so timeline 1's own fleet falls in wave 1
-  (since 239 a third of 232's, each unit three times as strong); a
+  measurably weaker than wave 1 in most careers. *(defaults, 232)* wave sizes sized so timeline 1's own fleet falls in wave 1; a
   forced retirement after the arrival has no gap (overriding the one-gap ruling of
   2026-11-24 for this case, [retirement.md](retirement.md)); the unlock thresholds. **No battle is decided by a clock (Matt, Dec 30; 612;
   replaces 232's default that a wave unfinished at the tick limit is lost):** a wave ends when a side is gone.
@@ -42,19 +41,19 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   A bigger economy is what helps, in every timeline, through launches
   ([shipyards.md](shipyards.md)).
 - **The three colors, strength by color and scale** (542, 239, 337): [battle-fleets.md](battle-fleets.md) (split in 375).
-- **Arrival-wave difficulty (Matt, Dec 4; 248, parked P2).** Beating timeline 1's first
-  arrival wave takes a significant, deliberate investment and never happens by accident; the
-  second and third waves take more. No tuning in 248. Its first fresh read (seeds 3983-3988)
-  had timeline 1's own fleet win wave 1 on one run in twelve (seed 3984, passive alone: 7
-  ships against intel rank 2), the case this ruling forbids; its final read (3989-3994) none.
-  The bar stands through 250's build times and ship tech. 255 calibrated shipyard output's
-  curve to it and added the investment lever ([shipyards.md](shipyards.md), *Shipyard output*); its reads:
-  `experiments/results/255_track_scale_earth_industry/`.
+- **Timeline 1's first wave can be won, by an exceptional player (Matt, Dec 31; 625; replaces "timeline 1's wave 1 is
+  never won", 299).** **In timeline 1 wave 1 should fall only to an extremely skilled player; the bar for now is under 1
+  in 20 skilled sim careers; Matt's play decides the number.** It never happens by accident (248). *Why:* a first wave that can never be won
+  is a poor answer to a player who built a fleet. Wave 1 is 1.3 times as strong for it, in every timeline: 1.3 is Matt's "just
+  pick one", a placeholder. Waves 2 and 3 stay, wave 2 not trimmed to make up for it, and the display scale isn't refit, so every
+  fleet's number reads as it did. Won there, it counts like any won wave (the wave bonus, First Wave Broken); no new reward.
+  **Timeline 1 still always falls, now to wave 2:** there, in timeline 1 only, each time the field is cleared the wave comes again stronger (below), until
+  the fleet is gone. So the Resonator is never met before timeline 2.
 - **Wave strength for strong play (Matt, Dec 10; 327).** The waves were too easy for strong
   play: better to err toward going a bit slower and getting benefits first. Every wave's
   strength scales together with one general knob (`waves.swarm_scale`), the knob for overall difficulty. **One exception (Matt, Dec 29; 559):**
   beating wave 1 shouldn't make wave 2 easy, so wave 2's own units were raised and wave 3's escorts cut to keep the Resonator's
-  first fall where it was; wave 1 stays, to be judged from play. **When the Resonator falls (Matt, Dec 28; 542,
+  first fall where it was; wave 1's own came in 625 (above). **When the Resonator falls (Matt, Dec 28; 542,
   replacing 331's and 448's sizing):** by about timeline 2 with optimal play, 4 for an average
   player, 8 for a casual one. Guidance, not hard numbers. The average player's 4 comes first,
   then the optimal one's 2; a scale that suits them isn't bent for casual, whose fleet needs a way to grow instead
@@ -80,8 +79,8 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   help is in the same points, and nothing that would not have been enough is presented as the
   answer; ways to lower intel are named only once met. Replaces 273's likely cause and 278's what
   to build. *(defaults, 528)* About even is within 5%; a lever under 5% of the fleet's points is
-  left out; the credits line counts only credits still held as the wave began.
-  **Timeline 1's fall (Matt, Dec 30; 605; replaces "No fleet could have won this one"):** the summary never
+  left out; the credits line counts only credits still held as the wave began, and never shows on timeline 1's wave 2 (625).
+  **Timeline 1's fall (Matt, Dec 30; 605; wave 2's since 625; replaces "No fleet could have won this one"):** the summary never
   says or implies that no fleet could have won. *Why:* the numbers explain the loss, and the Earth Falls scene
   right after carries the meaning. Lost to the first group, it gives the usual reason; after the wave came
   again, a "Reinforcements" row counts every further group and the reason is "More of the swarm arrived than
@@ -89,7 +88,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   arrives in 3 s" (Matt; 609). Story and this summary say "the swarm" or "ships", never a ship type (609). The row is an honest count, never adjusted, even if the total reads below the fleet's.
   "What would help" and how the wave looked stay out: nothing would have been enough.
   **Timeline 1's reinforcements grow (Matt, Dec 30; 612):** each group is 25% stronger than the one before it, hull and
-  fire, with the same ships; timeline 1's wave only. *Why:* at one strength a strong fleet could hold them off for good; growing,
+  fire, with the same ships; timeline 1's wave 2 only (625). *Why:* at one strength a strong fleet could hold them off for good; growing,
   they always end the fight. The Reinforcements row adds up the groups' real strengths. The swarm's strength beside the
   fight is the group's now there (replaces 605's first wave and its intel only), so the growth is seen; it never shows
   a total still to come, nor says that more will. *(default, 612)* A later group reads "(130 × 1.25 stronger)",
@@ -106,8 +105,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
 - **The battle ahead (Matt, Dec 29; 555; [ui/space.md](../ui/space.md), *The battle ahead*).** A second
   view inside Space, not a left-nav entry, from timeline 1's fall: the fleet "if the swarm came today" by color
   and combined; each wave fought in any timeline at today's intel, how intel raised it beside it (below), with the strength left after it carried
-  through the repairs into the next; a wave never fought is "???", with nothing estimated past it. Timeline 1's
-  endless wave is never shown as winnable. Plain and small: numbers and simple bars. *(defaults, 555)* Ships under
+  through the repairs into the next; a wave never fought is "???", with nothing estimated past it. Timeline 1's endless wave (2) is never shown as winnable. Plain and small: numbers and simple bars. *(defaults, 555)* Ships under
   construction aren't counted, and it says so; during the arrival, beaten waves read "Beaten" and the rest
   are estimated from the fleet as it stands; Space's matchup card gives a never-fought wave
   no strength either.
@@ -116,13 +114,12 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   timeline too. *Why hiding a number is right here:* nobody has met the swarm yet, so not knowing is a perfectly valid reading.
   The intel rank and its multiplier stay shown.
 - **A wave's strength says what intel did (Matt, Dec 30; 599).** Wherever a wave's strength at today's intel shows: "Wave 1 ≈
-  114 (100 × 1.14 from intel)", each wave with its own base, just the number at rank 0; the brackets go on the line below
+  148 (130 × 1.14 from intel)", each wave with its own base, just the number at rank 0; the brackets go on the line below
   where there is no room, never into a hover alone. Every other place that shows intel's effect gives the same one
-  multiplier. Pinning wave 1 at 100 was considered and dropped: the fleet's number would fall with no ship lost.
-  *(default, 599)* The waves' fixed `swarm_scale` shows nowhere: it is inside wave 1's 100.
+  multiplier. Pinning wave 1's number was considered and dropped: the fleet's number would fall with no ship lost.
+  *(default, 599)* The waves' fixed `swarm_scale` shows nowhere: it is inside each wave's base.
 - **The battle overhaul (Matt, Dec 9; 319; [rules/arrival.md](../rules/arrival.md)).**
-  **Clear progression:** timeline 1's wave 1 never won (299's endless wave keeps it
-  certain); the first wave-1 win in timeline 2 or 3; the mothership's fall as above; the expert (author+planner) progresses visibly slower than the
+  **Clear progression:** timeline 1's wave 1 almost never won (625, above); the first wave-1 win in timeline 2 or 3; the mothership's fall as above; the expert (author+planner) progresses visibly slower than the
   generalist; within a timeline more ships or more Earth Tech raise the shown strength; the battle looks
   cool and is fun to watch. **Kept:** Dec 2's structure ([ui/battle.md](../ui/battle.md)),
   fleet strength the one number the game reads. **Free:** movement, targeting, abilities

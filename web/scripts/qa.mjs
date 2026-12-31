@@ -978,10 +978,10 @@ async function pass(seed, width, theme, others = []) {
       for (const x of r.sides) if (x.sum !== x.total || x.total !== x.big) note('text', `the battle summary: ${x.id}'s rows add to ${x.sum}, its total reads ${x.total}, its bar ${x.big}`);
       if (/undefined|NaN|\[object|Infinity/.test(r.all)) note('text', `the battle summary: a broken figure: ${r.all.slice(0, 160)}`);
       const lost = /falls/i.test(r.head ?? '');
-      // Timeline 1's first wave (rules/arrival.md) names nothing that would help: no fleet beats it.
-      const endless = lost && (await evaluate('window.hhDebug.view().saga.last_end?.end.number')) === 1;
+      // Timeline 1's second wave (rules/arrival.md, 625) names nothing that would help: no fleet beats it.
+      const endless = lost && (await evaluate('(({ end }) => end.number === 1 && end.battles.length === 2)(window.hhDebug.view().saga.last_end ?? { end: {} })'));
       if (lost && (!r.why || (!r.helps && !endless))) note('text', `the battle summary: a lost wave without ${r.why ? 'what would help' : 'a reason'}`);
-      // 555: how the wave looked beforehand; nothing on timeline 1's first.
+      // 555: how the wave looked beforehand; nothing on timeline 1's second.
       if (endless ? r.looked : !/^This looked (like a clear win, with about [\d,]+ strength left|too close to call(, with about [\d,]+ strength left if you won)?|likely to be lost)\.$/.test(r.looked)) note('text', `the battle summary: how it looked reads "${r.looked}"`);
       if (!lost && (r.why || r.helps)) note('text', `the battle summary: a won wave names a reason: ${(r.why ?? r.helps).slice(0, 120)}`);
     };

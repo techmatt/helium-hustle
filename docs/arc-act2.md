@@ -38,12 +38,12 @@ fleet in sight, is a modal beat in 2199 (timeline 1). Fleet strength is an estim
 | 2.5 Feed the Shipyards `qfeed_the_yards` (299) | 30 full pads launched while it is open (363; earlier launches don't count) | for good: launches raise shipyard output; the Orbital Drydock | draft |
 | 2.6 The Base Runs Itself `qbase_runs_itself` (564) | in one such run, started after this quest opens: 10 full pads launched, 25 buildings owned, 5 research items completed. Opens in timeline 1 | once: 1,000 Science (582) | draft |
 | 2.7 Busy Skies `qearths_armada` (once a timeline has ended, 602) | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | | draft |
-| 2.8 First Encounter `qfirst_encounter` | wave 1 beaten (timeline 1's fall is certain, so a later timeline's goal); met early, it skips what is left before it, told in one popup | | draft |
+| 2.8 First Encounter `qfirst_encounter` | wave 1 beaten, in timeline 1 too by an exceptional fleet (625; its wave 2 always wins); met early, it skips what is left before it, told in one popup | | draft |
 | 2.9 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`) | nothing: its completion popup, then the ending scene, closing on the card "To be continued", and play goes on (609, 623) | draft |
 | 2.a Full cluster `qfull_cluster` (side, beside 2.1 on flag `act2`) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
 | 2.b Friends Everywhere `qthree_voices` (side, beside 2.1 on flag `later_timeline`: from timeline 2) | rank 5 on each axis in one timeline, in any of its runs (489) | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
 | 2.c Know Thyself `qknow_thyself` (side, after 2.2) | 3 talent points spent | for good: one more talent point | draft |
-| 2.d A Ship of Your Own `qship_of_your_own` (side, beside 2.1 on flag `later_timeline`, as the Ships group opens, 602: [rules/projects-ships.md](rules/projects-ships.md)) | one Ships project completed | once: 2,000 Science (608) | draft |
+| 2.d A Ship of Your Own `qship_of_your_own` (side, beside 2.1 on flag `ships_opened`, as Earth Tech's first warship class opens the Ships group, in any timeline, 625: [rules/projects-ships.md](rules/projects-ships.md)) | one Ships project completed | once: 2,000 Science (608) | draft |
 | 2.e Known on Earth `qknown_on_earth` (side, beside 2.1 on flag `later_timeline`; 501) | rank 5 on all three axes on one day (2.b takes each at its best) | for good: Geopolitical Intelligence owned from day 0 | draft |
 | 2.f Early Warning `qearly_warning` (side, beside 2.1 on flag `atlas_met`; 501) | 250 land owned, free and built on (Matt) | for good: Threat Forecasting owned from day 0 | draft |
 | 2.g Charged Start `qcharged_start` (side, beside 2.1 on flag `act2`; 501) | 600 Energy held at once (Matt) | for good: every run starts with 100 Energy | draft |
@@ -66,5 +66,5 @@ and Packing light are unbuilt (no boredom sink, control program, or compression)
 ([rules/scouts.md](rules/scouts.md)), First Contact's slides at timeline 1's first wave,
 a modal at each later timeline's first wave and once a career at a second wave; other waves
 only an activity line. The arrival (2200, flag `swarm_arrived`): no retirement from then on.
-First fall: Dr. Quinn's scene, then the timeline summary. The mothership: wave 3, down 3
+Timeline 1 falls to wave 2 at the latest (625). First fall: Dr. Quinn's scene, then the timeline summary. The mothership: wave 3, down 3
 vectors.

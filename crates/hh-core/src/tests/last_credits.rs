@@ -7,7 +7,7 @@ use crate::modules::{boredom, career, scouts};
 use crate::state::{Keel, SentCredits, Swarm};
 use crate::{Fx, GameState, Rules};
 
-/// Timeline 2, so the Ships group is open, holding `credits`.
+/// Timeline 2 with the Ships group open, holding `credits`.
 fn armada(r: &Rules, credits: &str) -> GameState {
     let mut g = super::ships::armada(r);
     // The fundable side quests' credits and the like settle first.
@@ -71,18 +71,22 @@ fn last_credits_join_the_shipyards_bank_once_forced_or_by_hand() {
     }
 }
 
-/// Done-when: in timeline 1 (602) nothing goes and no line shows; nor from the arrival on, where a
+/// Done-when: before the Ships group opens (625) nothing goes and no line shows; nor from the arrival on, where a
 /// forced retirement still ends a run, nor under one credit.
 #[test]
-fn last_credits_are_lost_in_timeline_1_and_from_the_arrival_on() {
+fn last_credits_are_lost_before_a_class_opens_and_from_the_arrival_on() {
     let r = rules();
     let mut early = revealed(&r, 3);
     r.advance(&mut early, 1);
     early.run.resources.insert("credits".into(), f("12400"));
     early.run.enabled_panels.insert("retirement".into());
+    // 625: a class open in timeline 1 sends them, as in any timeline.
+    let mut open = early.clone();
+    super::support::cheat(&r, &mut open, crate::action::Cheat::EarthTechRow { upgrade: "cutter_yards".into() });
+    assert_eq!(r.view(&open).next_run.sent, Some(worth(&r, "12400")));
     let mut arrived = armada(&r, "12400");
     arrived.saga.timeline.as_mut().unwrap().battle.begun = true;
-    for (g, why) in [(early, "timeline 1"), (arrived, "arrived"), (armada(&r, "0.9"), "under a credit")] {
+    for (g, why) in [(early, "no class open"), (arrived, "arrived"), (armada(&r, "0.9"), "under a credit")] {
         assert_eq!(r.view(&g).next_run.sent, None, "{why}");
         let mut h = g.clone();
         career::retire(&r, &mut h, true);

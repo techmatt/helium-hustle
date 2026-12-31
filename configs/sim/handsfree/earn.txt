@@ -4,8 +4,8 @@
 # kept between a timeline's runs, so this passes at once afterwards.
 # After that, compute is sold and Introspect run only above ENERGY_FLOOR. It is 0: `energy`
 # leaves out what was made that morning, so a higher floor waits for energy left over from the day before.
-# Timeline 1 pays for Artificial Cognition (it opens Feed the Shipyards) and builds no ships:
-# the Ships group opens in timeline 2; later timelines climb the Nationalists to rank RANK (their Alert makes
+# Timeline 1 pays for Artificial Cognition (it opens Feed the Shipyards). A ship's line does nothing
+# until Earth Tech opens its class; later timelines climb the Nationalists to rank RANK (their Alert makes
 # Earth's yards build warships), which Geopolitical Intelligence opens each run. CLIMBED tells
 # the economy its other research may start.
 # Ships: Tenders alone: a timeline's spare credits pay for about one ship, so split over three

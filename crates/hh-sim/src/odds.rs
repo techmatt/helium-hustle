@@ -144,7 +144,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 f.wave = w;
                 f.start.wave = w;
                 // The fit measures one wave as it would play in any timeline: timeline 1's
-                // repeats of wave 1 (299) are not part of it.
+                // repeats of wave 2 (625) are not part of it.
                 f.start.endless = false;
                 // The ratio at the fleet as it was, then the count that comes nearest `t`.
                 let r0 = summarize(&game, &f).ratio.to_f64();

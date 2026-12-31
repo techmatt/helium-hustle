@@ -63,10 +63,8 @@ the last one's survivors plus `K·f·W / 365 / c` new ships. Intel at rank `n` m
 `σ · S.intel_rank_mult^n` strong (`σ` = `waves.swarm_scale`, 327: every wave's units, hull and
 fire, and their estimate `W_i`, so the estimate below holds), with the same
 units at every `n` (599), so `W_i` is its rank 0 value times `S.intel_rank_mult^n` and `T_i` holds at any rank. Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
-falls in wave 1; a fleet of every type a few times its size wins (from timeline 2: in timeline
-1, wave 1 respawns in the same battle after every clear, the battle's `gap_ticks` on, until
-the fleet is gone, so `P = 0` there
-whatever `ρ`; 299). **Player-built ships** (299) add to `E` at their class's strength: a class's
+falls in wave 1; a fleet of every type a few times its size wins (in timeline 1, wave 2 respawns in the same battle after every clear, the battle's `gap_ticks` on, until
+the fleet is gone, so `P_2 = 0` there whatever `ρ`; 299, 625). **Player-built ships** (299) add to `E` at their class's strength: a class's
 flat price over its strength is its cost per strength
 ([rules/costs.md](rules/costs.md), *Projects*), times `P.ship_price_mult`.
 **Earth builds most of the fleet** (327, Matt; 550: how many, [rulings/battle.md](rulings/battle.md)),
@@ -85,13 +83,14 @@ takes at its cap.
   once a heavy is open.
 - **The three waves** (319). Winning wave `i` at `ρ_i > 1` leaves about `E·(1 − ρ_i^−e)^(1/e)`, `e` =
   `R.left_power` (2.4; 2 is the square law), plus repair and the gap's new ships; at rank 0 `T_1·W_1 : T_2·W_2 : T_3·W_3` is about
-  100 : 155 : 180 (559, Matt: beating wave 1 shouldn't make wave 2 easy), so waves 1 and 2 together take an even fleet of about 170
-  by the formula (157 played) and all three about 222 (213 played). Played, the even point sits near 1.07, 0.97 and 1.01
-  of the three waves' shown strength (559: six even fleets of 6 to 24 ships).
+  130 : 155 : 180 (559, Matt: beating wave 1 shouldn't make wave 2 easy; 625, Matt: wave 1 1.3 times what it was, by its units, `T_1` kept), so waves 1 and 2 together
+  take an even fleet of about 186 by the formula and all three about 234 (not played since 625; at wave 1's 100, 559 played both about 6% under
+  the formula). Played, the even point sits near 1.07, 0.97 and 1.01
+  of the three waves' shown strength (559: six even fleets of 6 to 24 ships; wave 1 at its size then).
   **A resize restates these numbers here, and in no other doc but its rules-history row**; what else moves with a wave's size:
   [rules/arrival.md](rules/arrival.md), *Resizing a wave*; how they are read:
-  [experiments-costs-battle.md](experiments-costs-battle.md), *A wave's size*. Targets (Matt, Dec 9): the generalist never wins
-  wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **When the Resonator falls:** Matt's targets by skill are
+  [experiments-costs-battle.md](experiments-costs-battle.md), *A wave's size*. Targets: in timeline 1 under 1 in 20 skilled careers win wave 1 (Matt, Dec 31; 625: his play
+  decides; 1 of 96 did: [read](../experiments/results/625_own_ships_by_earth_tech_and_winnable_wave_one/README.md)) and none wave 2 (endless); the generalist first wins wave 1 in timeline 2 or 3 (Matt, Dec 9); the expert progresses visibly slower. **When the Resonator falls:** Matt's targets by skill are
   [rulings/battle.md](rulings/battle.md), *Wave strength for strong play*; `σ` is sized to them (545), the
   average player's first, and wave 3's own units kept it there when wave 2 grew (559). **The last sizing (Matt, Dec 30; 608)** moved
   `m` alone, to the dearest price at which about half of medium careers have first won by timeline 4 (skilled and casual are readouts), waves, yards

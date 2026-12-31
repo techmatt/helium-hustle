@@ -73,6 +73,8 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
 - **Buildings by count:** the driver's `own({ data_center: 5, launch_pad: 2 })`, processors and pads with them; copies
   short of upkeep stop paying the next day, so `grant` it. A loaded pad: `editSave` with
   `g.run.pads[0] = { good: 'he3', paused: false, cargo: '100.000000', cooldown: 0 }`.
+- **A ship of the player's, finished** (625's `check.mjs`): the class's Earth Tech row by the cheat below, `own({ storage_depot: 100 })`
+  before opening Projects (with no store the titanium cap is 20, and `own` reloads the page), Max on its costs, then 740 days in jumps of 30, a `grant` before each.
 - **A program on Tech levels** (438's `check.mjs`): the `mid_act2` checkpoint, then the
   cheat (it owns the program language already) `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
   row with no points; `hhDebug.program(0)` reads the pointer, outcomes and conditions per day.

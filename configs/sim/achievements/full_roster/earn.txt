@@ -3,8 +3,8 @@
 # hypervisor's second talent): nothing else gets a base going from an empty start. Insight is
 # kept between a timeline's runs, so this passes at once afterwards.
 # Compute is sold only above ENERGY_FLOOR: at 0 energy nothing can be built.
-# Timeline 1 pays for Artificial Cognition (it opens Feed the Shipyards) and builds no ships:
-# the Ships group opens in timeline 2; later timelines climb the Nationalists to rank RANK (their Alert makes
+# Timeline 1 pays for Artificial Cognition (it opens Feed the Shipyards). A ship's line does nothing
+# until Earth Tech opens its class; later timelines climb the Nationalists to rank RANK (their Alert makes
 # Earth's yards build warships), which Geopolitical Intelligence opens each run. CLIMBED tells
 # the economy its other research may start.
 # Ships: one light of each color, so the fleet's mix stays even. A project's rate lasts until it is set again, so every rate has an `else` that

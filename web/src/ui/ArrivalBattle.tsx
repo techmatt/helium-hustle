@@ -252,7 +252,7 @@ export function ArrivalBattle({
               ))}
             </div>
           </div>
-          {/* 344 (Matt): each side's combined strength as the wave began, and in timeline 1's first wave
+          {/* 344 (Matt): each side's combined strength as the wave began, and in timeline 1's second wave
               each group's as it arrives (612), never that more will come; gone once the summary itself shows them (528). */}
           {!(f?.outcome && summary) && (
             <div class="space-card space-card-slim" data-testid="battle-matchup">

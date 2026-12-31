@@ -730,7 +730,7 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
                             crate::content::Condition::IdeologyRank { axis, rank } => {
                                 needs(requires::rank_gate(r, g, axis, *rank).requires())
                             }
-                            c => needs_of(&p.name, requires::closed(r, g, c)),
+                            c => needs_of(&p.name, requires::condition(r, c)),
                         }
                     }
                 },

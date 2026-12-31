@@ -30,21 +30,21 @@ pub struct BattleSummary {
     /// Earth's strength over the swarm's (0 when the swarm's is 0).
     pub ratio: Fx,
     /// The strength the fleet was expected to have left (555, `arrival::strength_left`), and how the
-    /// wave looked; `None` for timeline 1's first wave, which no fleet beats (299).
+    /// wave looked; `None` for timeline 1's second wave, which no fleet beats (299, 625).
     pub left: Fx,
     pub looks: Option<crate::modules::arrival::Looks>,
     /// Why a loss was lost (528), by what decided it: `chance` (ahead, and lost), `intel` (even or
     /// ahead without it), `hull` (even or ahead at full hull), `mix` (even or ahead with an even
     /// mix of colors), or `few`. With several deciding, the one worth the most points.
     /// `reinforcements` when the wave came again before the fleet was gone (605; timeline 1's
-    /// first wave only). `None` for a wave won.
+    /// second wave only). `None` for a wave won.
     pub why: Option<&'static str>,
     /// `intel`'s sentence: without it the wave would have been about even (within 5%), not weaker.
     pub even_without_intel: bool,
     /// Points Earth was short of an even fight, as the totals read (0 when it wasn't).
     pub short: i64,
     /// What would have helped after a loss (528), most points first; empty for a wave won, and for
-    /// timeline 1's first, where nothing would.
+    /// timeline 1's second, where nothing would.
     pub helps: Vec<Help>,
     /// The credits still held as the wave began, after a loss, when they would have covered
     /// at least the credits of the cheapest ship open to the player.
@@ -310,7 +310,10 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         even_without_intel: without_intel <= Fx::ONE + five_percent(),
         short,
         helps,
-        unspent: day.filter(|d| lost && d.cheapest_ship.is_some_and(|c| d.credits >= c)).map(|d| d.credits),
+        // Not on timeline 1's second wave: no ship it could have paid for would have been enough (625).
+        unspent: day
+            .filter(|d| lost && !s.endless && d.cheapest_ship.is_some_and(|c| d.credits >= c))
+            .map(|d| d.credits),
         earth,
         swarm,
     }

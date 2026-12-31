@@ -124,7 +124,7 @@ pub struct WaveFight {
     /// `won` (wiped out, or the mothership destroyed) or `lost` (Earth's fleet wiped out).
     pub outcome: String,
     pub ships_left: u32,
-    /// How many times the wave came again before the fight ended (605: timeline 1's first wave,
+    /// How many times the wave came again before the fight ended (605: timeline 1's second wave,
     /// `BattleStart::endless`), for the battle summary.
     #[serde(default, skip_serializing_if = "is_default")]
     pub came_again: u32,

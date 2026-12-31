@@ -47,13 +47,13 @@ Lessons from 294's and 296's passes, all still true of the rules:
 - **Artificial Cognition's completion opens the quests past it (317).** The new start grants the
   project's unlocks but does not complete it, and only its completion opens Feed the Shipyards and what follows:
   `fund artificial_cognition max` in timeline 1 opens them for the career. The Ships group and AEGIS need no
-  quest: they open in timeline 2 (602).
+  quest: each class opens with its Earth Tech row (625).
 - **Warships from spare credits (317):** funded past a reserve of credits; with no reserve, or
   a low one, the economy starves. A funding rate lasts until it is set again, so give each an
   `else` that sets it to 0. One class at a time (550): a timeline's spare credits pay for about one
   ship, so split over three colors none is finished (Tenders alone: fleet strength 94, not 80).
 - **One Proving Grounds in timeline 1 (484):** The Lunar Frontier asks for it, and the quests
-  that open the ships come after. A timeline 1 with none leaves them shut through timeline 2
+  past it come after. A timeline 1 with none leaves them shut through timeline 2
   too, as Artificial Cognition is a project of its timeline and the set pays for it only in the
   first. Its 100 energy is rarely in store by chance: a `while` holds the economy tab for it.
 - **Open in steps (484):** a run without Head start (`logistics-head`) sits at 0 energy on one

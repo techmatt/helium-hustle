@@ -39,7 +39,8 @@ quest), and for good once Silence the Resonator, the last, is done. The page the
    (below) and logged. The next quest becomes active and is checked at once, so several
    can complete the same day. A `hands_free_run` (564) latches nothing: its parts
    hold together, in one run begun after it opened (595), while the run counts ([events-conditions.md](events-conditions.md)).
-3. **A skip** (299, rare). If the active quest's condition doesn't hold but a later chain
+3. **A skip** (299, rare). If the active quest's condition doesn't hold (or none is active: the first one unfinished, as Busy Skies
+   waits in timeline 1, 625) but a later chain
    quest of the same act marked `skips_earlier` is not completed, its condition holds and,
    if its trigger is `fell`, any timeline has ended (its `after` quest aside; any other
    trigger is not checked), every unfinished chain quest before it completes: latched, fired and its `on_complete` applied, so its rewards and unlocks are
@@ -156,7 +157,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   Forecasting), 2.g Charged Start a `start_with` (Energy) and 2.i Electric Sheep a `boredom_cap`.
   Act 1 has none (513). 2.a and 2.h hang beside The Lunar Frontier on
   `act2` (288, 513), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with Artificial Cognition's completion, 2.d beside The
-  Lunar Frontier on `later_timeline` (602). 2.e, 2.f and 2.g hang beside The Lunar Frontier on `later_timeline`, `atlas_met` and
+  Lunar Frontier on `ships_opened`, which The Ships Group's card sets (625). 2.e, 2.f and 2.g hang beside The Lunar Frontier on `later_timeline`, `atlas_met` and
   `act2` (501), 2.i on `retired_in_act2`, set by any retirement but Act 1's end (564).
 - **`ongoing`:** five silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act

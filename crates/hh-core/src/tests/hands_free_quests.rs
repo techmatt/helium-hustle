@@ -474,10 +474,9 @@ fn the_base_runs_itself_opens_in_timeline_1_and_busy_skies_follows() {
 }
 
 /// Beating wave 1 with Letting Go to The Base Runs Itself unfinished completes them, marked as
-/// skipped with no note. A fall alone opens the Ships group, told by one card (602), with A Ship of Your Own, whatever
-/// quest is open; Busy Skies comes as The Base Runs Itself ends. (The page's one popup: web/scripts/unit/story.mjs.)
+/// skipped with no note. A fall alone skips nothing and opens no ship (625); Busy Skies comes as The Base Runs Itself ends. (The page's one popup: web/scripts/unit/story.mjs.)
 #[test]
-fn a_fall_opens_the_ships_group_and_a_won_wave_1_skips_the_teaching_quests() {
+fn a_fall_skips_nothing_and_a_won_wave_1_skips_the_teaching_quests() {
     let r = rules();
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, LETTING_GO);
@@ -486,21 +485,12 @@ fn a_fall_opens_the_ships_group_and_a_won_wave_1_skips_the_teaching_quests() {
     r.advance(&mut g, 1);
     assert_eq!((falls(&g), active(&g)), (1, LETTING_GO), "a fall skips nothing");
     r.advance(&mut g, 1);
-    let card = |g: &GameState| r.view(g).event_texts.iter().any(|e| e.id == "ships_card");
-    let ship_quest = |g: &GameState| r.view(g).side_quests.iter().any(|q| q.id == "qship_of_your_own");
-    assert_eq!(
-        (projects::ships_open(&r, &g), card(&g), ship_quest(&g)),
-        (true, true, true),
-        "from timeline 2's first day"
-    );
+    assert!(!projects::ships_open(&r, &g));
     let mut slow = g.clone();
     for _ in [LETTING_GO, FEED, BASE_RUNS] {
         force_complete(&r, &mut slow).unwrap();
     }
     assert_eq!(active(&slow), "qearths_armada", "at once, the fall long past");
-    retire(&r, &mut slow);
-    r.advance(&mut slow, 1);
-    assert!(!card(&slow), "told once a career");
     let notes = g.career.log.len();
     cheat(&r, &mut g, Cheat::Warships { count: super::arrival::STRONG });
     cheat(&r, &mut g, Cheat::ToArrival);

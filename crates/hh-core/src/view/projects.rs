@@ -270,11 +270,11 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::FleetShare { share } => format!("Earth's fleet at {}% of wave 1's strength", n(share.mul_int(100))),
         Condition::WaveWon { wave } => format!("Beat the arrival's wave {wave}"),
         Condition::ProjectCompleted { project } => format!("Complete {}", name(project)),
-        Condition::AllNow { all } => all.iter().map(|c| condition_text(r, c)).collect::<Vec<_>>().join("; "),
         Condition::EarthBuilds { ship } => format!("Earth's yards build the {}", ship_name(ship)),
         Condition::QuestLaunches { count } => format!("Launch {} full pads", n(*count)),
         Condition::TalentsSpent { count } => format!("Spend {count} talent points in the Cortex"),
         Condition::ShipBuilt => "Build a ship in the Ships group".to_string(),
+        Condition::ShipsOpen => "Open a warship class in Earth Tech".to_string(),
         Condition::ProgramsSameDay { count } => format!("Run {count} programs on one day"),
         Condition::HandsFreeRun { parts } => {
             parts.iter().map(|s| condition_text(r, &s.condition)).collect::<Vec<_>>().join("; ")

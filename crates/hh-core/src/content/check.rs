@@ -45,13 +45,11 @@ impl Content {
             Condition::WaveWon { wave } => {
                 (1..=crate::battle::shipped().cfg.waves.list.len()).contains(&(*wave as usize))
             }
-            Condition::AllNow { all } => {
-                !all.is_empty() && all.iter().all(|c| !matches!(c, Condition::AllOf { .. }) && self.condition_ok(c))
-            }
             Condition::EarthBuilds { ship } => crate::battle::shipped().cfg.ship(ship).is_some(),
             Condition::QuestLaunches { .. }
             | Condition::TalentsSpent { .. }
             | Condition::ShipBuilt
+            | Condition::ShipsOpen
             | Condition::BoredomRelieved { .. }
             | Condition::ProgramsSameDay { .. }
             | Condition::CreditsMade { .. }

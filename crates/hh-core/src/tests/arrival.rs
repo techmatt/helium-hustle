@@ -167,7 +167,7 @@ fn intel_makes_a_wave_stronger_and_no_larger() {
         }
     }
     let shown = |rank: u32| scouts::wave_strength_at(&r, 1, rank).round_whole().floor_int();
-    assert_eq!([0, 1, 2, 4].map(shown), [100, 114, 130, 169], "wave 1 as shown (Matt)");
+    assert_eq!([0, 1, 2, 4].map(shown), [130, 148, 169, 219], "wave 1 as shown (Matt, 625)");
     for wave in 1..=3 {
         let own = scouts::wave_strength_at(&r, wave, 0);
         for rank in 1..9 {
@@ -259,8 +259,10 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let swarm = b.cfg.waves.swarm_scale;
     assert_eq!(scouts::arrival_strength(&r, 0), swarm);
     assert_eq!(w1, units * crate::battle::wave_threat(b, 1) * swarm, "rank 0: the wave's own units, its threat");
-    // 355 (Matt): the scale puts wave 1's base strength, at rank 0, at 100.
-    assert!((w1.to_f64() - 100.0).abs() < 0.5, "wave 1 at 100 at rank 0: {w1:?}");
+    // 625 (Matt): wave 1 reads 130 at rank 0, on the scale that had it at 100 (355), so waves 2 and 3
+    // read as they did.
+    let shown = [1, 2, 3].map(|w| scouts::wave_strength(&r, &g, w).round_whole().floor_int());
+    assert_eq!(shown, [130, 155, 180]);
     cheat(&r, &mut g, Cheat::Warships { count: 6 });
     let t = g.saga.timeline.as_ref().unwrap();
     let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| s + unit_strength(b, &w.kind));
@@ -376,39 +378,83 @@ fn a_timeline_won_outright_moves_the_chain_past_first_encounter() {
     assert!(g.career.completed_quests.contains("qsilenced"), "Silence the Resonator done");
 }
 
-/// 299: timeline 1's loss is certain. A fleet that beats every wave in a later timeline still
-/// falls to wave 1 in timeline 1: the wave comes again, stronger (612), each time it is wiped out. The record
-/// replays exactly, and its start says so (`endless`); the displayed wave strength is the
-/// config's, untouched.
+/// 625 (Matt): timeline 1's wave 1 is an ordinary fight. A fleet that beats every wave in a later
+/// timeline beats it, meets wave 2 a year on and falls there however strong it is (299): that wave comes
+/// again, stronger (612), each time it is wiped out. The record replays exactly, and its start says so
+/// (`endless`); the displayed wave strength is the config's, untouched. The win counts as any other.
 #[test]
-fn timeline_1_falls_even_with_a_very_strong_fleet() {
+fn timeline_1s_wave_1_can_be_won_and_wave_2_ends_it() {
     let r = rules();
     let mut g = revealed(&r, 3);
-    let wave1 = crate::modules::scouts::wave_strength(&r, &g, 1);
+    let waves = |g: &GameState| [1, 2].map(|w| crate::modules::scouts::wave_strength(&r, g, w));
+    let before = waves(&g);
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
     cheat(&r, &mut g, Cheat::ToArrival);
-    assert_eq!(crate::modules::scouts::wave_strength(&r, &g, 1), wave1, "no repeat enters the estimate");
+    assert_eq!(waves(&g), before, "no repeat enters the estimate");
+    r.advance(&mut g, 1);
+    let t = g.saga.timeline.as_ref().unwrap();
+    let f = &t.battle.fights[0];
+    assert_eq!((t.number, f.outcome.as_str(), f.start.endless, f.came_again), (1, "won", false, 0));
+    assert_eq!(t.battle.next, Some(t.day + arrival::gap_days(&r)), "the calendar runs on to wave 2");
+    assert!(g.saga.waves_beaten.contains(&1), "First Wave Broken");
+    let sw = r.view(&g).swarm.into_inner().unwrap();
+    assert!(!sw.battle.makeup.iter().any(|m| m.wave == 2), "wave 2 stays unknown until it comes");
     let mut days = 0;
-    while g.saga.history.is_empty() && days < 10 {
+    while g.saga.history.is_empty() && days < 1000 {
         r.advance(&mut g, 1);
         days += 1;
     }
     let end = g.saga.history.last().expect("timeline 1 ends");
-    assert_eq!(end.outcome, "fell");
-    assert_eq!(end.battles.len(), 1, "wave 1 only");
-    let w = &end.battles[0];
+    assert_eq!((end.outcome.as_str(), end.battles.len()), ("fell", 2));
+    let w = &end.battles[1];
     assert!(w.start.endless && w.came_again > 0);
     assert_eq!(w.outcome, "lost");
     let res = crate::battle::play(crate::battle::shipped(), &w.start).unwrap();
     assert_eq!((res.outcome, res.fingerprint, res.ticks), (w.outcome.clone(), w.fingerprint.clone(), w.ticks));
-    // The same fleet in a later timeline beats wave 1.
+    assert_eq!(crate::modules::timeline::waves_won(end), 1, "its records' wave bonus counts it");
+    // The same fleet in a later timeline beats wave 2 as well.
     let mut g = later(&r, 3);
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
     cheat(&r, &mut g, Cheat::ToArrival);
-    r.advance(&mut g, 1);
-    let f = &g.saga.timeline.as_ref().unwrap().battle.fights[0];
-    assert!(!f.start.endless);
-    assert_eq!(f.outcome, "won");
+    r.advance(&mut g, 1 + arrival::gap_days(&r));
+    let f = &g.saga.timeline.as_ref().unwrap().battle.fights[1];
+    assert_eq!((f.start.endless, f.outcome.as_str()), (false, "won"));
+}
+
+/// 625: wave 1 won in timeline 1 completes First Encounter and skips what is left before it, whether the
+/// next quest was open or, The Base Runs Itself done, none was (Busy Skies waits for a timeline's end).
+/// Silence the Resonator opens there and stays the quest in timeline 2; what Busy Skies' start reveals shows.
+#[test]
+fn a_wave_1_won_in_timeline_1_moves_the_chain_to_silence_the_resonator() {
+    let r = rules();
+    let active = |g: &GameState| events::active_quest(g).map(|e| e.id.as_str());
+    for (from, open, skipped) in [
+        ("qearths_armada", None, vec!["qearths_armada"]),
+        ("qbase_runs_itself", Some("qbase_runs_itself"), vec!["qbase_runs_itself", "qearths_armada"]),
+    ] {
+        let mut g = revealed(&r, 3);
+        complete_chain_before(&mut g, from);
+        assert_eq!(active(&g), open);
+        let notes = g.career.log.len();
+        cheat(&r, &mut g, Cheat::Warships { count: STRONG });
+        cheat(&r, &mut g, Cheat::ToArrival);
+        r.advance(&mut g, 2);
+        assert_eq!(g.saga.timeline.as_ref().unwrap().number, 1);
+        assert!(g.career.completed_quests.contains("qfirst_encounter"));
+        assert_eq!(active(&g), Some("qsilenced"));
+        let told = g.career.log[notes..].iter().filter(|e| e.kind == "quest").map(|e| e.id.as_str());
+        assert_eq!(told.collect::<Vec<_>>(), ["qfirst_encounter"], "one popup of its own");
+        let v = r.view(&g);
+        assert_eq!(v.story.iter().filter(|s| s.skipped).map(|s| s.id).collect::<Vec<_>>(), skipped);
+        for row in ["hands_free_timelines", "row4"] {
+            assert!(v.achievements.rows.iter().any(|x| x.id == row && x.visible), "{row} revealed");
+        }
+        while g.saga.history.is_empty() {
+            r.advance(&mut g, 30);
+        }
+        r.advance(&mut g, 1);
+        assert_eq!((g.saga.timeline.as_ref().unwrap().number, active(&g)), (2, Some("qsilenced")));
+    }
 }
 
 /// 430 (Matt: one fleet strength estimate, the √hull one, for every reader): for one fleet,
@@ -470,7 +516,7 @@ fn a_won_wave_1_skips_an_unfinished_armada_to_silence_the_resonator() {
     let r = rules();
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, "qletting_go");
-    // Timeline 1's certain fall (Busy Skies' trigger), with Letting Go still open.
+    // Timeline 1's fall (Busy Skies' trigger), with Letting Go still open.
     cheat(&r, &mut g, Cheat::Warships { count: 4 });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);

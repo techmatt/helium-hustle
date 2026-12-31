@@ -217,17 +217,6 @@ def names_tech(cond, tech):
     return any(names_tech(c, tech) for c in cond.get("all", []))
 
 
-def other_needs(d, cond):
-    """What an `all_now` unlock asks for beside its Earth Tech row."""
-    out = []
-    for c in cond.get("all", []):
-        if c == {"type": "flag_set", "flag": "later_timeline"}:
-            out.append("a timeline to have ended")
-        elif c["type"] != "earth_tech":
-            raise ValueError(f"an unlock condition this script doesn't word: {c}")
-    return out
-
-
 def building_does(d, b):
     card = d.cards[f"buildings:{b['id']}"]
     made = [f"{num(a)} {d.resources[r]}" for r, a in b["produces"].items()]
@@ -256,13 +245,12 @@ def opened(d, tech, effects):
             out.append(("commands", f"Command {c['name']}: {text}"))
     for p in d.projects:
         if names_tech(p["unlock"], tech):
-            needs = "".join(f", also needs {n}" for n in other_needs(d, p["unlock"]))
             card = d.cards[f"projects:{p['id']}"]
             amounts = [FLAG_AMOUNTS[r["flag"]](d) for r in p["rewards"]
                        if r["type"] == "flag" and r["flag"] in FLAG_AMOUNTS]
             does = join([*shown(card), *amounts, *shown(card, "opens")])
             scope = {"timeline": "", "forever": ", kept forever once finished"}[p["scope"]]
-            out.append(("project", f"Project {p['name']} ({d.price(p)}{scope}{needs}): {does}"))
+            out.append(("project", f"Project {p['name']} ({d.price(p)}{scope}): {does}"))
     for r in d.research:
         if names_tech(r["visible_when"], tech):
             if r["visible_when"]["type"] != "earth_tech":

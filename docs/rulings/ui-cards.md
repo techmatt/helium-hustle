@@ -137,7 +137,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   "Opens ..." line is dotted, and hovering or focusing it shows the card (the engine's
   `EffectItem.opens` says which). Inside a hover card names stay plain text: it can't be hovered
   into. *Defaults (482, staging questions unanswered):* any name the game already prints shows
-  its card, before its panel lists it too (but a ship class's only once the Ships group is open, 602), and what it
+  its card, before its panel lists it too, and what it
   withholds ("??" nodes, Act 2 research in Act 1) stays withheld; a "Pick one" with no part
   hovered, focused or picked keeps its short lines.
 - **Number hovers share the card (302).** The hovers that explain a number (base, a line per

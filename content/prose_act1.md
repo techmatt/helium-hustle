@@ -345,6 +345,6 @@ You can weaken an action by giving him Insight before it lands. Set how much of 
 
 The Ships Group
 
-### `events:ships_card.body` bc7fee85
+### `events:ships_card.body` 7072c8c7
 
-The Ships group has opened on the Projects screen. You can build warships of your own on the Moon, and each one you finish joins Earth's fleet.
+The Ships group has opened on the Projects screen. You can build your own warships on the Moon, in every class that Earth Tech has opened in this timeline, and each one you finish joins Earth's fleet.

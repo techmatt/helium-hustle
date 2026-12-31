@@ -23,7 +23,7 @@ pub enum Trigger {
         beside: String,
     },
     /// Once the quest `after` is completed and a timeline has ended (Earth fell, or the
-    /// arrival was won outright) in the career (258: First Encounter, timeline 2's goal).
+    /// arrival was won outright) in the career (258: Busy Skies, timeline 2's goal).
     Fell {
         after: String,
     },
@@ -164,11 +164,6 @@ pub enum Condition {
     ProjectCompleted {
         project: String,
     },
-    /// (299) Every condition holds now (nothing latched, unlike `all_of`): a project unlock
-    /// that needs two things (a heavy ship's: a timeline ended and the class open).
-    AllNow {
-        all: Vec<Condition>,
-    },
     /// (299) Earth's yards build the warship class this timeline (`earth_tech::open_ships`:
     /// the starting classes and each held "-class" row's).
     EarthBuilds {
@@ -186,6 +181,9 @@ pub enum Condition {
     },
     /// (299) A project of the Ships group (`group: "ships"`) has completed this timeline.
     ShipBuilt,
+    /// (625) The Ships group is open (`projects::ships_open`): Earth Tech has opened a warship class
+    /// this timeline.
+    ShipsOpen,
     /// (564) At least `count` programs each ran, the same day, a line that takes its program's
     /// day, on a processor working there (`events::programs_today`; notes and other free lines
     /// don't count).
@@ -225,7 +223,6 @@ impl Condition {
     pub(super) fn flags(&self) -> Vec<&str> {
         match self {
             Condition::FlagSet { flag } => vec![flag],
-            Condition::AllNow { all } => all.iter().flat_map(Condition::flags).collect(),
             Condition::AllOf { sub_objectives: parts } | Condition::HandsFreeRun { parts } => {
                 parts.iter().flat_map(|s| s.condition.flags()).collect()
             }
@@ -418,6 +415,12 @@ impl Event {
     /// introduces the system, and says how it works; its picture (`shows`) says where it is.
     pub fn is_card(&self) -> bool {
         self.after_quest.is_some() || matches!(self.condition, Condition::SceneCome { .. })
+    }
+
+    /// It fires as the calendar moves, not at the next day's check: a card, and the Ships group's
+    /// popup (625), whose group shows from that moment.
+    pub fn fires_at_once(&self) -> bool {
+        self.is_card() || matches!(self.condition, Condition::ShipsOpen)
     }
 
     /// A one-off event: neither a chain quest nor a side quest.

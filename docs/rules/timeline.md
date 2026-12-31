@@ -41,7 +41,7 @@ arrival's day (repair, the wave due: arrival.md).
 timeline. Nothing moves it.
 
 **The swarm arrives:** the battle at the arrival begins (232, [arrival.md](arrival.md)), three
-waves, the first that day. A timeline ends in one of two ways. Earth's fleet wiped out, **Earth
+waves, the first that day. In timeline 1 the second always ends it (625: [arrival.md](arrival.md)). A timeline ends in one of two ways. Earth's fleet wiped out, **Earth
 falls**: `fell`. The mothership destroyed in the last wave: `won` (Matt, message 7409: a temporal
 reset all the same), and `battle_won` holds from then on, so Silence the
 Resonator is done as the new timeline opens, before its first day.

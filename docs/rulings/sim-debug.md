@@ -31,8 +31,8 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   quests 2.a, 2.c, 2.d and 2.h are done (granted where the career didn't, 2.d with no ship), 2.b
   and 2.e to 2.g are not; achievements are the career's own. Both rebuild with the rest.
   When the seed stops fitting, the rebuild sets the next that does (512).
-  *Default (519, open; it replaces 484's skilled without its growth):* the checkpoints' career is the casual tier's, as
-  skilled and medium destroy the mothership too soon, and skilled without its growth earned almost nothing in Act 2.
+  *Default (625, open; it replaces 519's casual):* the checkpoints' career is the medium tier's: since wave 1 grew to 1.3
+  times its strength no casual career beats it by timeline 4 (0 of 149 seeds), and 20 of 24 medium ones do without destroying the mothership.
   `telescope_run` ("Telescope run"; 255, P1, [sim-players.md](sim-players.md): the first
   moment the Telescope is open in the run that finishes it, its four costs at 20,000 each)
   stays for the tools, listed only behind the developer switch. A play log started

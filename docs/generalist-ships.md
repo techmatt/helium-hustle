@@ -59,5 +59,5 @@ credits paid in, the days a class was open, funded, with one ship at its cap, or
 fewer credits on hand than the cap, the
 credits left in unfinished ships at the fall, what the agent's looks chose while a class was
 open, and those days' credits earned and spent by source (`timelines/ship_funding.rs`): the days before the first
-class is on sale, all of timeline 1 (602), aren't in it. What commands cost over the whole timeline:
+class is on sale (625: until Earth Tech opens one) aren't in it. What commands cost over the whole timeline:
 `market.command_costs`.

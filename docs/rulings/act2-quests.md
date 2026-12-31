@@ -26,7 +26,7 @@ Thyself and A Ship of Your Own. The rules as built: [rules/events.md](../rules/e
   isn't sent to fix a run that can't count. *(default, 595)* It stands alone, naming no step for the next run;
   a career already at the quest when 595 landed has its run in progress not count. Parallel Processing
   still counts programs already running. The last opens in timeline 1 and holds nothing back: a won
-  wave 1 skips it, and the Ships group opens in timeline 2 whether or not it is done (602; only Busy Skies waits for it). Wherever the goal shows, the quest says whether the run still counts or why
+  wave 1 skips it, and the Ships group opens with Earth Tech's first class whether or not it is done (625; only Busy Skies waits for it). Wherever the goal shows, the quest says whether the run still counts or why
   not, in the hands-free marker's words. **Any step on the run's first day that leaves
   Program A holding the saved startup program lets the run count (Matt, Dec 29; 573):** saving the
   edits over it, clearing them, loading it, or a new Startup mark. The reason, wherever the goal

@@ -25,34 +25,39 @@ fn row(rows: &[crate::view::Row], key: &str) -> i64 {
     rows.iter().find(|x| x.key == key).map_or(0, |x| x.points)
 }
 
-/// A lost wave 1 of `ships` warships, to set as a test needs: as a later timeline's, not endless.
+/// Wave 1 fought by `ships` warships and recorded as lost, whatever came of it, to set as a test needs.
 fn lost_fight(r: &Rules, ships: u32) -> crate::state::WaveFight {
     let mut g = revealed(r, 3);
     cheat(r, &mut g, Cheat::Warships { count: ships });
     cheat(r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
-    let mut f = g.saga.history[0].battles[0].clone();
-    f.start.endless = false;
-    f.came_again = 0;
+    let now = g.saga.timeline.as_ref().and_then(|t| t.battle.fights.first());
+    let mut f = now.unwrap_or_else(|| &g.saga.history[0].battles[0]).clone();
+    f.outcome = "lost".into();
     f
 }
 
-/// Timeline 1's fall with `ships` warships, as it was recorded.
+/// Timeline 1's certain fall, to wave 2 (625), with `ships` fresh warships meeting it, as it was recorded.
 fn timeline_1_fall(r: &Rules, ships: u32) -> crate::state::WaveFight {
     let mut g = revealed(r, 3);
-    cheat(r, &mut g, Cheat::Warships { count: ships });
+    cheat(r, &mut g, Cheat::Warships { count: STRONG });
     cheat(r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, arrival::gap_days(r));
+    let sw = &mut g.saga.timeline.as_mut().expect("wave 1 beaten").swarm;
+    sw.ships.clear();
+    sw.building.clear();
+    cheat(r, &mut g, Cheat::Warships { count: ships });
     r.advance(&mut g, 1);
-    g.saga.history[0].battles[0].clone()
+    g.saga.history[0].battles[1].clone()
 }
 
-/// 605: a fight records how many times timeline 1's wave came again, counted here from the battle's
+/// 605: a fight records how many times timeline 1's wave 2 came again, counted here from the battle's
 /// own arrivals; the summary's swarm then reads above the fleet.
 #[test]
 fn timeline_1s_reinforcements_are_counted_as_they_came() {
     let r = rules();
     let rules = crate::battle::shipped();
-    let f = timeline_1_fall(&r, 24);
+    let f = timeline_1_fall(&r, 36);
     let mut b = crate::battle::new_battle(rules, &f.start).unwrap();
     let mut came = std::collections::BTreeSet::new();
     while b.outcome.is_none() {
@@ -61,7 +66,7 @@ fn timeline_1s_reinforcements_are_counted_as_they_came() {
             came.insert(b.wave_arrived_at);
         }
     }
-    assert!(f.came_again > 1, "24 ships clear the second group too: {}", f.came_again);
+    assert!(f.came_again > 1, "36 ships clear the second group too: {}", f.came_again);
     assert_eq!(f.came_again as usize, came.len() - 1);
     let s = crate::view::battle_summary(&r, &f);
     adds_up(&s);
@@ -74,6 +79,11 @@ fn timeline_1s_reinforcements_are_counted_as_they_came() {
         assert!((g.points as f64 - want).abs() <= 0.51, "group {k}: {} for {want}", g.points);
     }
     assert_eq!(s.why, Some("reinforcements"));
+    // 625: credits that could have paid for a ship are not named where no ship was enough.
+    let mut rich = f.clone();
+    let d = &mut rich.levers.as_mut().expect("recorded").day;
+    (d.credits, d.cheapest_ship) = (f_("36000"), Some(f_("36000")));
+    assert_eq!(crate::view::battle_summary(&r, &rich).unspent, None);
     assert!(s.swarm.total > s.earth.total, "{} against {}", s.swarm.total, s.earth.total);
 }
 
@@ -152,7 +162,7 @@ fn a_losss_reason_is_what_decided_it() {
     let even = at_ratio(&r, &fight, "1.03");
     let s = sum(&at_rank(&r, &even, 4));
     assert_eq!((s.why, s.even_without_intel), (Some("intel"), true));
-    assert_eq!(row(&s.swarm.rows, "wave"), 100, "wave 1 at intel rank 0 reads 100");
+    assert_eq!(row(&s.swarm.rows, "wave"), 130, "wave 1 at intel rank 0 reads 130");
     let intel = row(&s.swarm.rows, "intel_rank");
     let help = |s: &crate::view::BattleSummary, key: &str| s.helps.iter().find(|h| h.key == key).cloned();
     assert_eq!(help(&s, "intel").map(|h| h.points), Some(intel));
@@ -162,7 +172,7 @@ fn a_losss_reason_is_what_decided_it() {
     assert_eq!(sum(&at_rank(&r, &behind, 4)).why, Some("few"));
     let s = sum(&at_rank(&r, &behind, 0));
     assert_eq!((s.why, s.swarm.rows.len(), help(&s, "intel")), (Some("few"), 1, None));
-    // As many more like them as it took: 24 ships at 61, so 16 more (39 of them reach only 99).
+    // As many more like them as it took: 24 ships at 79 (0.61 of 130), so 16 more (39 of them reach only 129).
     assert_eq!(help(&s, "ships").map(|h| h.count), Some(16));
     // Hurt ships that would have won it whole.
     let mut hurt = at_rank(&r, &even, 0);
@@ -197,7 +207,7 @@ fn a_losss_reason_is_what_decided_it() {
     // Ahead and lost: chance, and one more ship is the least that would have helped.
     let s = sum(&at_rank(&r, &at_ratio(&r, &fight, "1.4"), 0));
     assert_eq!((s.why, s.short, help(&s, "ships").map(|h| h.count)), (Some("chance"), 0, Some(1)));
-    // Timeline 1's first wave: no word on how it looked, and nothing named that would have won it.
+    // Timeline 1's endless wave: no word on how it looked, and nothing named that would have won it.
     let mut endless = at_rank(&r, &at_ratio(&r, &fight, "1.4"), 4);
     endless.start.endless = true;
     endless.came_again = 0;
@@ -258,11 +268,7 @@ fn a_wave_leaves_less_of_a_fleet_the_closer_it_is() {
 #[test]
 fn more_ships_or_ship_tech_raise_the_shown_strength() {
     let r = rules();
-    let mut g = revealed(&r, 3);
-    cheat(&r, &mut g, Cheat::Warships { count: 8 });
-    cheat(&r, &mut g, Cheat::ToArrival);
-    r.advance(&mut g, 1);
-    let mut f = g.saga.history[0].battles[0].clone();
+    let mut f = lost_fight(&r, 8);
     f.start.hull.clear();
     let base = crate::view::battle_summary(&r, &f).earth.strength;
     for t in crate::battle::shipped().cfg.ships.iter().map(|s| &s.id) {
@@ -285,7 +291,7 @@ fn the_battle_ahead_shows_the_waves_met_and_no_other() {
     let swarm = |g: &crate::GameState| r.view(g).swarm.into_inner().expect("the swarm view");
     let ahead = |g: &crate::GameState| swarm(g).battle.ahead.expect("the battle ahead");
     cheat(&r, &mut g, Cheat::Warships { count: 4 });
-    assert!(swarm(&g).battle.ahead.is_none(), "timeline 1: its wave can't be won");
+    assert!(swarm(&g).battle.ahead.is_none(), "timeline 1: no wave met");
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
     assert_eq!(g.saga.ended, 1);

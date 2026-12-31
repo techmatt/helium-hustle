@@ -35,7 +35,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
 | `flag_set` | the flag holds: a career flag (the Science Institute Grant's `swarm_revealed`, 448; the Orbital Drydock's `yards_fed`, 550), a live `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` (its card reads "Needs <flag>") |
 | `earth_tech` | the timeline holds the Earth Tech upgrade or picked part `tech` (every project a row opens: [earth_tech_rows.md](earth_tech_rows.md)) |
-| `all_now` | several at once: a heavy ship and AEGIS (299, 542, 602; a light ship is `flag_set` alone): the flag `later_timeline`, and `earth_builds` (Earth builds the class this timeline) or AEGIS's `earth_tech` |
+| `earth_builds` | Earth's yards build the class `ship`: its Earth Tech "-class" row is held this timeline (each ship of the Ships group: 625) |
 
 **Cost and the most a day.** The first completion costs `costs`. A repeatable row
 (`repeat: {cost_growth}`) multiplies every cost by `cost_growth` once per completion so

@@ -138,17 +138,6 @@ pub fn event_words(r: &Rules, e: &Event) -> Vec<String> {
     vec![event_gate(r, e), condition(r, &e.condition), super::projects::condition_text(r, &e.condition)]
 }
 
-/// (493) What a closed project waits on now: of several conditions, the first that fails.
-pub fn closed(r: &Rules, g: &GameState, c: &Condition) -> String {
-    match c {
-        Condition::AllNow { all } => {
-            let fails = all.iter().find(|c| !crate::modules::events::holds(r, g, "", c));
-            fails.or(all.first()).map_or_else(|| "nothing".to_string(), |c| closed(r, g, c))
-        }
-        c => condition(r, c),
-    }
-}
-
 /// A condition's words: the common ones short, the rest as a project card says them.
 pub fn condition(r: &Rules, c: &Condition) -> String {
     match c {

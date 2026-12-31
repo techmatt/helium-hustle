@@ -358,7 +358,7 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  *
  * A big beat (a scene with a `trigger`, `beatsDue`) plays after everything else but that, once an
  * occasion. As a timeline ends (`ending`), the active main quest's intro (a fall opens Busy Skies)
- * comes last and waits for the timeline summary (609, as the Ships group's card does: 602).
+ * comes last and waits for the timeline summary (609).
  *
  * A new system's card (`after_scene`, `after_quest`; 582, 594) comes right after the scene or the
  * quest's completion that introduces the system (a quest a win skipped: after Ahead of Schedule).

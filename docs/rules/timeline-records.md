@@ -39,8 +39,7 @@ params:
   Insight record names the row in its hover; the timeline summary shows the two starts.
 
 **The wave bonus** (324, Matt, Dec 10). A timeline's wave bonus is `1 + record_wave_bonus ×
-W`, `W` the arrival waves it won (`timeline::waves_won`: its fights `won`; timeline 1's lost
-wave 1 gives 0), additive, not compounding, from waves of any act. It multiplies each record's
+W`, `W` the arrival waves it won (`timeline::waves_won`: its fights `won`, timeline 1's wave 1 included), additive, not compounding, from waves of any act. It multiplies each record's
 **effect**, never its stored value: the credit term (the leading 1 untouched), the rank term
 in the cross-penalty divisor, the Earth Tech base and the Insight carried. So a timeline that
 beats waves without advancing the story still pays: a "wave run" competes with a "metrics

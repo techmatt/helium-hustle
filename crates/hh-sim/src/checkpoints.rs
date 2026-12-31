@@ -1,6 +1,6 @@
 //! `hh-sim checkpoints`: debug checkpoints (Matt, 2026-12-01; 193; docs/checkpoints.md).
 //! A checkpoint is a saved game the web Menu loads instead of playing
-//! there: `make` plays one career of the generalist (Matt 2026-12-03) as the casual tier
+//! there: `make` plays one career of the generalist (Matt 2026-12-03) as the medium tier
 //! ([`checkpoint_player`]) on one seed and writes a save at the
 //! moment each Act 1 quest becomes current and Act 2's first (The Lunar Frontier, the
 //! career's last moment: 234), and one for each named checkpoint in
@@ -393,11 +393,11 @@ struct Played {
     story: String,
 }
 
-/// The player whose career the checkpoints are: the casual tier (519). Skilled and medium destroy the
-/// mothership too soon, and "Mid-Act 2 (Timeline 4)" is a career that has beaten a wave and not yet
-/// done so (Matt, 372).
+/// The player whose career the checkpoints are: the medium tier (625). "Mid-Act 2 (Timeline 4)" is a
+/// career that has beaten a wave and not yet destroyed the mothership (Matt, 372): since wave 1 grew
+/// (625) no casual career beats one by then (0 of 149 seeds).
 fn checkpoint_player() -> String {
-    crate::agents::casual(Some(crate::agents::SKILLED_AXIS))
+    crate::agents::medium(Some(crate::agents::SKILLED_AXIS))
 }
 
 /// One career of [`checkpoint_player`] on `seed`.

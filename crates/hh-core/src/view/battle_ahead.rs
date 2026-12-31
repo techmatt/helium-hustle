@@ -42,8 +42,8 @@ pub struct WaveAhead {
     pub looks: Option<Looks>,
 }
 
-/// From the second timeline on (timeline 1's wave can't be won, so it is never shown as if it
-/// could be); none before.
+/// From the second timeline on; none before (555: timeline 1 has met no wave until the arrival, and
+/// its second can't be won).
 pub fn build(r: &Rules, g: &GameState) -> Option<BattleAhead> {
     let t = g.saga.timeline.as_ref().filter(|t| t.number > 1)?;
     let mix = scouts::ships_mix(&t.swarm.ships);

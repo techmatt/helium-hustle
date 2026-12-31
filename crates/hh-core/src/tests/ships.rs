@@ -7,15 +7,24 @@ use crate::content::content;
 use crate::modules::{economy, events, projects, scouts};
 use crate::{Action, Fx, GameState, Rules};
 
-/// Timeline 2 with Busy Skies started (its quests before it completed): the Ships group
-/// is open.
+/// Timeline 2 with Busy Skies started (its quests before it completed) and the three light classes'
+/// Earth Tech rows held: the Ships group is open.
 pub(super) fn armada(r: &Rules) -> GameState {
     let mut g = super::later(r, 3);
+    open_lights(&mut g);
     super::ended(&mut g, |_| ());
     complete_chain_before(&mut g, "qearths_armada");
     events::check(r, &mut g);
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qearths_armada"));
     g
+}
+
+/// The three light classes' Earth Tech rows held from today.
+fn open_lights(g: &mut GameState) {
+    let t = g.saga.timeline.as_mut().unwrap();
+    for row in ["tender_yards", "hornet_yards", "cutter_yards"] {
+        t.earth_tech.reached.insert(row.to_string(), t.day);
+    }
 }
 
 /// [`armada`] with the Carrier's row reached: two types cost propellant.
@@ -27,13 +36,14 @@ fn with_carrier(r: &Rules) -> GameState {
 }
 
 fn cutters(g: &GameState) -> usize {
-    g.saga.timeline.as_ref().unwrap().swarm.ships.iter().filter(|w| w.kind == "cutter").count()
+    g.saga.timeline.as_ref().unwrap().swarm.ships.iter().filter(|w| w.yours && w.kind == "cutter").count()
 }
 
-/// 611: what a timeline 1 player is offered names no ship project: the Projects panel, the instruction
-/// list, or a completion of its first letters. (A ship's name typed in full says what it requires.)
+/// 611, 625: what a player is offered before Earth Tech opens a class names no ship project: the Projects
+/// panel, the instruction list, or a completion of its first letters. (A ship's name typed in full says
+/// what it requires.)
 #[test]
-fn timeline_1_offers_no_ship_to_build() {
+fn a_ship_is_offered_only_once_its_class_is_open() {
     use crate::program_text::{complete, instructions};
     let r = rules();
     let mut open = armada(&r);
@@ -59,31 +69,61 @@ fn timeline_1_offers_no_ship_to_build() {
     assert_eq!(offered(&open, "ship_cutter", "Cutter"), [true; 3], "the check finds an open one");
 }
 
+/// 625 (Matt): the player builds exactly the classes Earth Tech has opened, in every timeline, 1
+/// included; each at a flat price. The group's card and 2.d come with the first one, and a fall closes
+/// the group until a class opens again.
 #[test]
-fn the_ships_group_opens_in_timeline_2_and_each_completion_adds_a_ship_at_a_flat_price() {
+fn a_ship_can_be_built_once_earth_tech_opens_its_class_in_any_timeline() {
     let r = rules();
     let mut g = revealed(&r, 3);
     let cutter = content().project("ship_cutter").unwrap();
     assert!(cutter.is_ship());
-    // 602: nothing in timeline 1 opens it, every quest before First Encounter done; nor 2.d.
+    let open = |g: &GameState| -> Vec<&str> {
+        content()
+            .projects
+            .iter()
+            .filter(|p| p.is_ship() && projects::unlocked(&r, g, p))
+            .map(|p| p.id.as_str())
+            .collect()
+    };
+    let card = |g: &GameState| r.view(g).event_texts.iter().any(|e| e.id == "ships_card");
+    let quest = |g: &GameState| r.view(g).side_quests.iter().any(|q| q.id == "qship_of_your_own");
+    // Nothing else opens it: every quest before First Encounter done, no class open.
     complete_chain_before(&mut g, "qfirst_encounter");
     r.advance(&mut g, 1);
-    assert!(!projects::ships_open(&r, &g), "not in timeline 1");
-    assert!(!r.view(&g).side_quests.iter().any(|q| q.id == "qship_of_your_own"), "nor its side quest");
-    g.career.flags.insert(crate::modules::scouts::SEEN_FLAG.into());
-    assert!(!r.view(&g).fleet_mix.unwrap().own_open, "the fleet's colors tell no part of the player's");
+    assert!(!projects::ships_open(&r, &g) && open(&g).is_empty() && !card(&g) && !quest(&g));
+    super::support::cheat(&r, &mut g, crate::action::Cheat::EarthTechRow { upgrade: "cutter_yards".into() });
+    r.advance(&mut g, 1);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().number, 1);
+    assert_eq!(open(&g), ["ship_cutter"], "that class alone");
+    assert!(card(&g) && quest(&g), "with its card and side quest, at once");
+    nearly_paid(&r, &mut g, "ship_cutter");
+    r.advance(&mut g, 1);
+    assert_eq!(cutters(&g), 1, "it joins the fleet in timeline 1");
+    assert!(g.career.completed_quests.contains("qship_of_your_own"));
+    // Each heavy by its own row, AEGIS by AEGIS Program, and no other condition.
+    for (row, id) in [("tender_yards", "ship_tender"), ("ranger_yards", "ship_ranger"), ("aegis_program", "aegis")] {
+        let p = content().project(id).unwrap();
+        assert!(!projects::unlocked(&r, &g, p), "{id}");
+        super::support::cheat(&r, &mut g, crate::action::Cheat::EarthTechRow { upgrade: row.into() });
+        assert!(projects::unlocked(&r, &g, p), "{id}");
+    }
+    // A fall closes the group; the first class of timeline 2 opens it again, with no second card.
+    g.saga.timeline.as_mut().unwrap().swarm.ships.truncate(1);
+    super::reach_arrival(&r, &mut g);
+    assert_eq!(g.saga.ended, 1);
+    assert!(!projects::ships_open(&r, &g) && open(&g).is_empty(), "gone on timeline 2's first day");
+    super::support::cheat(&r, &mut g, crate::action::Cheat::EarthTechRow { upgrade: "hornet_yards".into() });
+    r.advance(&mut g, 1);
+    assert_eq!(open(&g), ["ship_hornet"]);
+    assert!(!card(&g), "told once a career");
+}
+
+#[test]
+fn each_completion_adds_a_ship_at_a_flat_price() {
+    let r = rules();
+    let cutter = content().project("ship_cutter").unwrap();
     let mut g2 = armada(&r);
-    assert!(projects::unlocked(&r, &g2, cutter), "open once a timeline has ended");
-    assert!(r.view(&g2).fleet_mix.unwrap().own_open);
-    // Any light, whether or not Earth's yards build it; a heavy once its row opens it (542).
-    let open: Vec<&str> = content()
-        .projects
-        .iter()
-        .filter(|p| p.is_ship() && projects::unlocked(&r, &g2, p))
-        .map(|p| p.id.as_str())
-        .collect();
-    assert_eq!(open, ["ship_tender", "ship_hornet", "ship_cutter"]);
-    assert!(projects::unlocked(&r, &with_carrier(&r), content().project("ship_carrier").unwrap()));
     let price = projects::costs(&r, &g2, cutter);
     let before = cutters(&g2);
     for n in 1..=2 {
@@ -100,13 +140,11 @@ fn the_ships_group_opens_in_timeline_2_and_each_completion_adds_a_ship_at_a_flat
     let v = r.view(&g2);
     let pv = v.projects.iter().find(|p| p.id == "ship_cutter").unwrap();
     assert_eq!((pv.group, pv.completions), (Some("ships"), 2));
-    // A fall takes ships and counts; the group stays open in the next timeline from day 0.
+    // A fall takes ships and counts.
     super::reach_arrival(&r, &mut g2);
     assert_eq!(g2.saga.ended, 2);
     assert_eq!(projects::completions(&g2, cutter), 0);
-    assert!(projects::unlocked(&r, &g2, cutter), "open in every later timeline");
-    g = g2;
-    assert_eq!(cutters(&g), 0);
+    assert_eq!(cutters(&g2), 0);
 }
 
 /// 608 (Matt): the career's first ship built gives 2,000 Science, once, flat, and no ship.

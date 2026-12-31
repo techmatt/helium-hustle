@@ -84,7 +84,7 @@ fn read() {
         .collect();
     for n in list("SIZES", "10,20,40,80,120,160") {
         for &seed in &seeds {
-            // Timeline 2: no fleet beats timeline 1's wave 1 (299).
+            // Timeline 2: no fleet beats timeline 1's wave 2 (299, 625).
             let mut g = later(&r, seed);
             let t = g.saga.timeline.as_mut().unwrap();
             for kind in crate::battle::fleet::first_ships(cfg, &open, n as usize) {
