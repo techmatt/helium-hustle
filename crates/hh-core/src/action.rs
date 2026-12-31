@@ -165,7 +165,7 @@ pub enum Action {
         cheat: Cheat,
     },
     // Earth Tech (docs/rules/earth_tech.md):
-    /// The funnel's share of science income, in percent (a multiple of `funnel_step`).
+    /// The funnel's share of what is left of each day's new science, in percent (a multiple of `funnel_step`).
     SetEarthTechFunnel {
         percent: u32,
     },

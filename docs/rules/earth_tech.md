@@ -2,8 +2,8 @@
 
 Act 2's research on Earth (224, redesigned in 248; Matt's rulings,
 [../rulings/earth-tech.md](../rulings/earth-tech.md)): tracks that grow on their own (all but
-Fringe), a funnel of science income and the Proving Grounds feeding the tracks the player
-ticks, and one table of upgrades the tracks reach in rows every track shares, each track
+Fringe), a funnel of unspent new science and the Proving Grounds feeding the tracks the player
+ticks, and one table of upgrades the tracks reach in shared rows, each track
 ending in a capstone. The rows and
 their numbers are Matt's (271, [../rulings/earth-tech-grid.md](../rulings/earth-tech-grid.md)); the growth rates and
 the track length are placeholders. The view: [../ui/earth-tech.md](../ui/earth-tech.md).
@@ -77,13 +77,17 @@ in row 8, past half the track.
 
 **The funnel** is a setting, `set_earth_tech_funnel {percent}`: 0 to 100 in steps of
 `funnel_step` (a slider; with Metaprogramming a program's `send science` line sets it too, and
-`focus` sets the ticks: [programs-verbs.md](programs-verbs.md)). While Earth Tech runs, that share of every science gain (buildings, commands:
-everything passing `income::produce`) goes to the `earth_tech_points` stock instead of to
-science, 1:1, under the same source (the debug boost applies to it as to science). So at
-50% the player's science income halves. Science's breakdown shows the share both ways (392):
-made by its source, then the same amount out under "Sent to Earth Tech", netting to the
-stock's change, so at 100% a Research Lab shows its make and its send instead of "Nothing
-moved it".
+`focus` sets the ticks: [programs-verbs.md](programs-verbs.md)). While Earth Tech runs, once a day, after
+programs, upkeep, projects and Scout Study (`earth_tech::send_science`; 606, Matt), Earth gets **that share of
+what is left of the day's new science**: made less spent, never below 0, 1:1, into the `earth_tech_points`
+stock, and nothing saved before. At 100%, making 10 a day: projects
+taking 0, 6 or 15 leave Earth 10, 4 or 0.
+
+- *Made* is everything passing `income::produce`, grants not; *spent* is every use.
+- Research bought by hand between two days counts in the next day's send (`Run.new_science`);
+  the breakdown lists it a day before.
+- Science's breakdown lists "Sent to Earth Tech" last, the amount really sent (392, 606); Earth Tech's lists the
+  same as "Science sent".
 
 **The Proving Grounds** (`proving_grounds`, opened by the Proving Grounds Charter research,
 shown from the reveal): a building that makes Earth Tech (481; more with a

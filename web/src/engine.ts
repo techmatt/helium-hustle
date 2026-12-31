@@ -1653,7 +1653,7 @@ export interface EarthTechTrackView {
 /** Earth Tech (hh-core `view::EarthTechView`, docs/rules/earth_tech.md): null before Act 2
  * and after the victory. */
 export interface EarthTechView {
-  /** The funnel's percent of science income, and the step it moves in. */
+  /** The funnel's percent of what is left of each day's new science, and the step it moves in. */
   funnel: number;
   funnel_step: number;
   /** The next day's, projected (234; the day just played's when it ends the run), by source. */

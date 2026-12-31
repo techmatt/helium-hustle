@@ -44,7 +44,7 @@ pub struct ShortView {
 }
 
 /// A resource's breakdown: its sources and sinks (sources first, each side
-/// largest first; `cap` is what the clamp cut), and who went short of it. (604) Energy's
+/// largest first, Earth Tech's send last; `cap` is what the clamp cut), and who went short of it. (604) Energy's
 /// programs and buildings come last, in the order they are paid, one that got none too.
 #[derive(Debug, Clone, Serialize)]
 pub struct BreakdownView {
@@ -191,8 +191,9 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             "cap" => "At cap, lost",
             // An event's grant (292: it showed as a raw "event").
             "event" => "Events",
-            // 392: Earth Tech's funnel share, out of the science that made it.
+            // 392: Earth Tech's daily send, out of Science; and (606) into Earth Tech.
             crate::modules::earth_tech::FUNNEL_SOURCE => "Sent to Earth Tech",
+            crate::modules::earth_tech::SCIENCE_SOURCE => "Science sent",
             // The Cortex talents' science, credits and Insight a day (`cortex::day`; read raw before 392).
             "cortex" => "Cortex talents",
             // (397) These three read raw until now: ATLAS's
@@ -283,11 +284,13 @@ pub(super) fn breakdown(r: &Rules, g: &GameState) -> Vec<BreakdownView> {
                 let user = if moved { r.produced <= r.consumed } else { r.avg_produced <= r.avg_consumed };
                 pay_place(&res.id, &r.source).filter(|_| user)
             };
-            // Sources (net in) first, then sinks, each largest first; then who is paid in order.
+            // Sources (net in) first, then sinks, each largest first, Earth Tech's send after every
+            // other (606: it gets what they leave); then who is paid in order.
             rows.sort_by_key(|r| {
                 let net = (r.produced - r.consumed, r.avg_produced - r.avg_consumed);
                 let sink = net.0 <= Fx::ZERO && net.1 <= Fx::ZERO;
-                (place(r), sink, std::cmp::Reverse((net.0.max(-net.0), net.1.max(-net.1))))
+                let last = r.source == crate::modules::earth_tech::FUNNEL_SOURCE;
+                (place(r), sink, last, std::cmp::Reverse((net.0.max(-net.0), net.1.max(-net.1))))
             });
             for r in &mut rows {
                 r.in_pay_order = place(r).is_some();
@@ -335,6 +338,7 @@ mod tests {
             "event",
             "cortex",
             crate::modules::earth_tech::FUNNEL_SOURCE,
+            crate::modules::earth_tech::SCIENCE_SOURCE,
             crate::modules::adversaries::ATLAS,
             crate::modules::earth_tech::SCOUT_STUDY,
             crate::modules::shipments::MASS_DRIVER,

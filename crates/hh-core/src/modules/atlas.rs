@@ -322,7 +322,7 @@ pub const PAID_SOURCE: &str = "atlas_paid";
 
 /// `v` new Insight from `source`: the player's share of it goes toward his next action's
 /// price until that is met; returns what reaches the stock. Insight's flows show it (398, as
-/// the Earth Tech funnel's for Science): made by `source`, then sent under [`PAID_SOURCE`],
+/// Earth Tech's send is for Science): made by `source`, then sent under [`PAID_SOURCE`],
 /// so its breakdown nets to the stock's change. Flows are display only.
 pub fn pay(g: &mut GameState, source: &str, v: Fx) -> Fx {
     let take = v.mul_ratio(i64::from(share(g)), i64::from(WHOLE)).min(owed(g));

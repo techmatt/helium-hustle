@@ -309,7 +309,8 @@ impl Line<'_> {
                         self.push(span(&w[1..]), "thing", target.and_then(|t| card("part", t)), true, Vec::new())
                     }
                     Verb::SendScience => {
-                        let said = value("Science sent to Earth", whole(self.g.saga.earth_tech.funnel).percent());
+                        let said =
+                            value("Unused new science sent to Earth", whole(self.g.saga.earth_tech.funnel).percent());
                         self.push(span(&w[2..]), "thing", None, false, vec![said]);
                     }
                     Verb::PayAtlas if amount.is_some() => {

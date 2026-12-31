@@ -244,7 +244,7 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
               <span class="et-part-num" data-testid="et-funnel">
                 {et.funnel}%
               </span>{' '}
-              <span class="et-part-rate" data-testid="et-funnel-rate">
+              <span class="et-part-rate" data-testid="et-funnel-rate" {...tip(panelText('earth_tech.funnel_tip'))}>
                 {rate(tot.funnel)}
               </span>{' '}
               <ActiveMult et={et} id="et-active-mult" />

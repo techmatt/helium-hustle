@@ -152,8 +152,7 @@ pub struct Generalist {
     pub(super) want_project: Option<&'static str>,
     pub(super) want_from: u64,
     pub(super) want_row: bool,
-    /// The project paid for first at the last look, if any: while it owes science the funnel stays shut
-    /// (its science is worth more there than as Earth Tech).
+    /// The project paid for first at the last look, if any.
     pub(super) granting: Option<&'static str>,
     /// The open projects that pay at this look ([`Self::judge`]).
     pub(super) judged: Vec<projects::Judged>,

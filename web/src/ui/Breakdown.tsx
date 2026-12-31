@@ -1,7 +1,7 @@
 // A resource's breakdown table (Resources, Stats): the engine's flow rows by source, and who went short.
 
 import type { FlowRow, ShortView, View } from '../engine';
-import { percentChange, signedAt } from '../format';
+import { percentChange, signedAt, signedCell } from '../format';
 import { panelText } from '../panelText';
 import { PanelLine, ShortNote, ranPercent, risingIsBad, shortText } from './common';
 import { tip } from './helpText';
@@ -11,18 +11,19 @@ import { tip } from './helpText';
  * (Stats, Matt Dec 14) the table opens with a Net row, the sum of each column's sources. (496,
  * Matt) What a full store threw away is no source: a gray row of its own, unsigned, above them.
  * (604, Matt) Energy's programs and buildings come last, in the order they are paid, under a line that
- * says so, each one that ran short with its shortfall in its row. */
+ * says so, each one that ran short with its shortfall in its row. (606, Matt) No cell is blank: one with
+ * nothing reads a muted 0. */
 export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: string; avg?: boolean; net?: boolean }) {
   const b = v.breakdown.find((x) => x.resource === id);
   // Boredom at its rate's two places (format.ts, boredomRate): +0.01/day is growth, not nothing.
-  const signed = (x: number) => signedAt(x, id === 'boredom' ? 2 : 1);
+  const digits = id === 'boredom' ? 2 : 1;
+  const signed = (x: number) => signedAt(x, digits);
   const shows = (r: FlowRow) =>
     !!signed(Number(r.produced) - Number(r.consumed)) || (avg && !!signed(Number(r.avg_produced) - Number(r.avg_consumed)));
   const lost = b?.rows.find((r) => r.source === 'cap' && shows(r));
   const rows = b ? sourceRows(b.rows) : [];
   const shortOf = (r: FlowRow) => (r.in_pay_order && b ? b.shorts.filter((s) => ownsShort(r, s)) : []);
   const firstPaid = rows.find((r) => r.in_pay_order && (shows(r) || shortOf(r).length > 0));
-  const unsigned = (x: number) => signed(x).replace(/^\+/, '');
   if (!b || (!b.rows.some(shows) && b.shorts.length === 0)) return <p class="muted breakdown-empty">{panelText('resources.breakdown_empty')}</p>;
   return (
     <div class="breakdown" data-breakdown={id}>
@@ -37,12 +38,12 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
           </tr>
         </thead>
         <tbody>
-          {net && <NetRow b={b} id={id} avg={avg} signed={signed} />}
+          {net && <NetRow b={b} id={id} avg={avg} digits={digits} />}
           {lost && (
             <tr data-source="cap" class="lost">
               <td>{lost.label}</td>
-              <td class="num">{unsigned(Number(lost.consumed) - Number(lost.produced))}</td>
-              {avg && <td class="num">{unsigned(Number(lost.avg_consumed) - Number(lost.avg_produced))}</td>}
+              <td class="num">{unsigned(Number(lost.consumed) - Number(lost.produced), digits)}</td>
+              {avg && <td class="num">{unsigned(Number(lost.avg_consumed) - Number(lost.avg_produced), digits)}</td>}
             </tr>
           )}
           {rows.map((r) => {
@@ -51,9 +52,6 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
             const shorts = shortOf(r);
             // A row whose every shown cell rounds to nothing says nothing, unless it ran short: left out.
             if (!shows(r) && shorts.length === 0) return null;
-            // Each cell its own color: a source's average can run the other way. Boredom
-            // rising is bad news, as its Resources rate reads.
-            const tone = (x: number) => ((risingIsBad(id) ? -x : x) > 0 ? 'pos' : 'neg');
             return [
               r === firstPaid && (
                 <tr key="pay-order" class="pay-order" data-testid="pay-order">
@@ -69,8 +67,8 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
                     </div>
                   ))}
                 </td>
-                <td class={`num ${tone(day)}`}>{signed(day) || (shorts.length > 0 ? '0' : '')}</td>
-                {avg && <td class={`num ${tone(mean)}`}>{signed(mean)}</td>}
+                <FlowCell x={day} digits={digits} bad={risingIsBad(id)} />
+                {avg && <FlowCell x={mean} digits={digits} bad={risingIsBad(id)} />}
               </tr>,
             ];
           })}
@@ -80,6 +78,15 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
       <BreakdownNotes v={v} b={b} />
     </div>
   );
+}
+
+const unsigned = (x: number, digits: number) => signedCell(x, digits).replace(/^\+/, '');
+
+/** A table's signed cell, each its own color (a source's average can run the other way; `bad`: a rise
+ * is bad news, as boredom's): none is a muted 0, never blank (606, Matt). */
+export function FlowCell({ x, digits, bad }: { x: number; digits: number; bad: boolean }) {
+  const text = signedCell(x, digits);
+  return <td class={`num ${text === '0' ? 'muted' : x > 0 !== bad ? 'pos' : 'neg'}`}>{text}</td>;
 }
 
 /** Whether shortfall `s` is told in row `r`: a building's own, or one of a program's lines. */
@@ -140,16 +147,15 @@ function sourceRows(rows: FlowRow[]): FlowRow[] {
 /** A breakdown's Net row: the sum of every source's last day and average (display only, the
  * engine's rows summed; 496: before the cap cuts it, as Resources' rate), set apart from the
  * rows under it. */
-function NetRow({ b, id, avg, signed }: { b: View['breakdown'][number]; id: string; avg: boolean; signed: (x: number) => string }) {
+function NetRow({ b, id, avg, digits }: { b: View['breakdown'][number]; id: string; avg: boolean; digits: number }) {
   const rows = sourceRows(b.rows);
   const day = rows.reduce((a, r) => a + Number(r.produced) - Number(r.consumed), 0);
   const mean = rows.reduce((a, r) => a + Number(r.avg_produced) - Number(r.avg_consumed), 0);
-  const tone = (x: number) => ((risingIsBad(id) ? -x : x) > 0 ? 'pos' : x === 0 ? '' : 'neg');
   return (
     <tr class="breakdown-net" data-source="net">
       <td>Net</td>
-      <td class={`num ${tone(day)}`}>{signed(day) || '0'}</td>
-      {avg && <td class={`num ${tone(mean)}`}>{signed(mean) || '0'}</td>}
+      <FlowCell x={day} digits={digits} bad={risingIsBad(id)} />
+      {avg && <FlowCell x={mean} digits={digits} bad={risingIsBad(id)} />}
     </tr>
   );
 }

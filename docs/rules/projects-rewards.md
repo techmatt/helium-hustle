@@ -49,7 +49,7 @@ at 0), and `n` times each starting building; the two Earth Tech amounts, `focus_
   project's name in the breakdown. **What a project makes a day takes every multiplier a building
   making that resource takes** (Matt, Dec 24): the building's `output_modifiers` and its category's
   overclock, the resource's own `output_modifiers`, ATLAS's Lunar fracking and Grid disruption, and
-  what all production passes (the credit factors, Earth Tech's funnel); not a flat addition to a
+  what all production passes (the credit factors, the count Earth Tech's funnel reads); not a flat addition to a
   building's rate or a `building_scale`, which are that building's alone (`economy::as_produced`).
   The resource must be one buildings make, every maker with the same category and modifiers (a
   content check).

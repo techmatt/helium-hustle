@@ -65,6 +65,21 @@ def introspecting(f):
     return f["market"]["command_runs"].get("introspect", 0) / days if days else None
 
 
+def pinned(kind):
+    """How many of a kind (`research`, `project`) the timeline finished, each run's and each copy counted."""
+    return lambda f: sum(p["kind"] == kind for p in f["end"]["chronicle"]["pins"])
+
+
+def science(*keys):
+    """Thousands of science: `labs`, `theorized`, `bought` and `other` made; `sent` and `researched` spent."""
+    return lambda f: sum(float(f["science"][k]) for k in keys) / 1000
+
+
+def rows(track=None):
+    """Earth Tech rows reached at the end, on one track or on all (a track is id, rows reached, rows, points)."""
+    return lambda f: sum(t[1] for t in f["earth_tech"]["tracks"] if track in (None, t[0]))
+
+
 MEASURES = {
     "credits k": lambda f: float(f["end"]["credits_earned"]) / 1000,
     # (Less what commands cost, over the whole timeline: 585's record on.)
@@ -88,6 +103,17 @@ MEASURES = {
     "alert %": alert,
     "intel rank": lambda f: f["end"]["intel_rank"],
     "Earth Tech made": lambda f: f["end"]["earth_tech_made"],
+    "Earth Tech rows": rows(),
+    "rows: Industry": rows("industry"),
+    "rows: Aerospace": rows("space"),
+    "rows: Society": rows("society"),
+    "rows: Fringe": rows("fringe"),
+    "science made k": science("labs", "theorized", "bought", "other"),
+    "science from labs k": science("labs"),
+    "science sent to Earth k": science("sent"),
+    "science on research k": science("researched"),
+    "research done": pinned("research"),
+    "projects completed": pinned("project"),
     "Insight kept": lambda f: float(f["end"]["insight"]) - float(f["end"]["insight_start"]),
     "Insight made": lambda f: float(f["end"]["insight"]) - float(f["end"]["insight_start"]) + float(f["atlas"]["paid"]),
     "days a building was short": lambda f: f.get("short_days", {}).get("days"),

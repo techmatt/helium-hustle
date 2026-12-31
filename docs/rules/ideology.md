@@ -52,7 +52,7 @@ too costly to represent is never reached.
   Helium-3 and Insight Humanist, Circuit Boards and Science Rationalist; Energy, Credits, Regolith
   and Ice none. It covers what buildings, commands and projects make
   (`economy::resource_factor`, `programs::flows`), and Science from a Cortex talent or Scout Study;
-  Science before the funnel's split, so what is sent to Earth moves with it. The resource's
+  Science as it is made, so what is sent to Earth moves with it. The resource's
   breakdown names the rank. Never what a Buy command buys, a starting stock, a one-time reward or the
   Cortex's flat Insight a day ([cortex.md](cortex.md)).
 - **Boredom tool:** × `1 + tool_gain_per_rank × r`, or `1 − tool_loss_per_rank × |r|` below zero,

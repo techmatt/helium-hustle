@@ -1,6 +1,7 @@
 // Numbers, dates and lengths as the page writes them (format.ts, the Resources panel's order). A part of scripts/unit.mjs.
 import assert from 'node:assert/strict';
 import {
+  signedCell,
   boredomText,
   calendarDateText,
   compact,
@@ -154,6 +155,10 @@ assert.equal(delta('1.07', '1.05', 2), 0.02);
 assert.equal(delta('150.4', '150', 0), null);
 assert.equal(delta('175', '150', 0), 25);
 assert.equal(delta('175', undefined, 0), null);
+
+// A breakdown's cell is never blank (606), and a value too small to show never reads as none.
+assert.deepEqual([0, 1e-9, 0.04, -0.04, 5, -2.25].map((x) => signedCell(x, 1)), ['0', '0', '+<0.1', '−<0.1', '+5', '−2.3']);
+assert.equal(signedCell(0.004, 2), '+<0.01');
 
 // A rank's effect reads as a signed percent (515), never a bare multiplier.
 assert.deepEqual(['1.15', '0.955', '0.85', '1', '0.2'].map(percentChange), ['+15%', '−4.5%', '−15%', '+0%', '−80%']);

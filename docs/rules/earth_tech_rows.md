@@ -25,7 +25,7 @@ Lasting research's once-done rule; 293: `all {all}`, every one of a list, no shi
 295); `command_output_add {command, resource,
 value}`, more output on each execution (Theorize's Insight, `programs::flows`); `science_per_scout {value}`, science a
 run day per swarm scout alive, under the source `scout_study` (in the run's day after the
-speculators' countdown, before the day's rate and clamp, so the funnel takes its share;
+speculators' countdown, before Earth's share is sent and the day's rate and clamp, so the funnel counts it;
 `earth_tech::scout_science`); `talent_points {amount}` (513), talent points while the row is held
 (`earth_tech::talent_points`, in `cortex::points`).
 

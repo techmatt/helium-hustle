@@ -51,7 +51,7 @@ fixed order, and any other project dear, late or poor in reward is skipped.
 - The others are paid beside the objective, from what its needs, the next purchase and the launches leave, ahead
   of the ships.
 - The goods of one already paid into keep up with its credits and come before the pads' loads, as a ship's do (`owed`, 551).
-- While the first owes science the Earth Tech funnel stays shut.
+- With the Earth Tech funnel open, a project asks for the science made a day too: it is paid before Earth (606).
 
 **What set the numbers** (537, seeds 6657-6680, timelines 2-3, skilled Nationalist unless said;
 [the write-up](../experiments/results/537_project_costs_and_sim_players/README.md)): never paying for the

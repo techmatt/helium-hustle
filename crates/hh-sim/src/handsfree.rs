@@ -767,7 +767,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
     // 533: entries the state already held are not the set's.
     let held = s.state.career.achievements.clone();
     if from.is_some() {
-        // The funnel the last player left open would send every lab's science to Earth: a player
+        // The funnel the last player left open would send Earth all the science nothing spends: a player
         // setting up a run for one entry closes it first.
         s.state.saga.earth_tech.funnel = 0;
         w.hand_over_here(&mut s)?;

@@ -39,8 +39,8 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   tick", what it sends a day, the "Theorem ×1.02" chip while a Cortex Theorem multiplies it (448), and one line per
   source: your Earth Tech record, each project's
   (`focus_projects`: "Science Institute Grant: +2%"); 237, 246); **Funnel** (its share on a 0-100% slider in the engine's
-  step, Matt Dec 14, sending `set_earth_tech_funnel`; "of your science becomes Earth
-  Tech", what it sends a day, and the same chip, the engine's `active_mult`,
+  step, Matt Dec 14, sending `set_earth_tech_funnel`; "of the new science you don't
+  use each day becomes Earth Tech", what it really sends a day (606), and the same chip, the engine's `active_mult`,
   whose hover says it multiplies Focus and the Proving Grounds too (446: not a track's own project); the funnel's and Other income's rates have
   it in, summed from the tracks' engine parts); **Other income** (one line per source:
   "Proving Grounds ×6: +12.0/day" or "none built", each track's project grant, what a Cortex talent adds with

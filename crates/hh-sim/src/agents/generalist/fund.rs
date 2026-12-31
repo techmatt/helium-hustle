@@ -34,6 +34,15 @@ impl Generalist {
         let (v, r, g) = p.view_rules_state();
         let cal = Calendar::read(r, g).unwrap_or_default();
         let earned = g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned);
+        // (606: with all the day's unspent new science going to Earth, no research waits, and what a
+        // project takes of it costs nothing saved: science made a day lately, 0 while the slider is
+        // not open.)
+        let sending = self.et && v.earth_tech.as_ref().is_some_and(|e| e.funnel == 100);
+        let new_science = g.run.flow_average.get("science").filter(|_| sending).map_or(Fx::ZERO, |by| {
+            // (A grant is no day's make.)
+            let made = by.iter().filter(|(source, _)| *source != hh_core::modules::events::SOURCE);
+            made.fold(Fx::ZERO, |a, (_, f)| a.saturating_add(f.produced))
+        });
         let reachable = self.ship_reachable(v, cal, earned);
         // `ship_only` (385): no other class counts as open (with `ship_pref`, once that one
         // is open).
@@ -152,8 +161,13 @@ impl Generalist {
                 if res == "science" {
                     hold = hold.max(science_hold);
                 }
-                hold += given.get(res.as_str()).copied().unwrap_or(Fx::ZERO);
-                let excess = amount(v, res) - hold;
+                let spoken = given.get(res.as_str()).copied().unwrap_or(Fx::ZERO);
+                let excess = if res == "science" && new_science > Fx::ZERO {
+                    let made = new_science.mul_int(self.gap.max(1) as i64);
+                    (amount(v, res) - hold).max(Fx::ZERO) + made - spoken
+                } else {
+                    amount(v, res) - hold - spoken
+                };
                 let mut rate = if ours && paid < *need && excess > Fx::ZERO {
                     (excess / Fx::from_int(self.gap.max(1) as i64)).min(most)
                 } else {
@@ -161,7 +175,7 @@ impl Generalist {
                 };
                 // (484: what stands at its cap is free: the timeline's open projects take it.)
                 if self.grows(v) && x.group != Some("ships") && res != "credits" && paid < *need && at_cap(v, res) {
-                    let room = (amount(v, res) - hold).max(Fx::ZERO) / Fx::from_int(self.gap.max(1) as i64);
+                    let room = (amount(v, res) - hold - spoken).max(Fx::ZERO) / Fx::from_int(self.gap.max(1) as i64);
                     rate = rate.max(room.min(most));
                 }
                 // (484: before the first launch every credit and good goes to the export line:

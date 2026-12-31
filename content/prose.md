@@ -3512,9 +3512,9 @@ Insert below the cursor: {code}
 
 Researched for good
 
-### `panels:programs.funnel_help.text` 11147269
+### `panels:programs.funnel_help.text` 524d2f6e
 
-This line sends this share of your science income to Earth as Earth Tech, in steps of {step}%.
+This line sets the share of each day's unused new science that goes to Earth as Earth Tech, in steps of {step}%.
 
 ### `panels:programs.load_setup_help.text` 963d9b33
 
@@ -3668,9 +3668,9 @@ At most this many pads for each good. 0 clears every pad.
 
 A percent of your new Insight, 0 to 100, or empty for all of it
 
-### `panels:programs.funnel_percent.text` 8b091999
+### `panels:programs.funnel_percent.text` 9cf4df82
 
-A percent of your science income, in the slider's steps
+A percent of each day's unused new science, in the slider's steps
 
 ### `panels:programs.run_count.text` 533c7981
 
@@ -5132,13 +5132,17 @@ Your Earth Tech record: {share}
 
 No record yet.
 
-### `panels:earth_tech.funnel_label.text` d75fd160
+### `panels:earth_tech.funnel_label.text` a4469e81
 
-Share of your science sent to Earth
+Share of each day's unused new science sent to Earth
 
-### `panels:earth_tech.funnel.text` 83a20ce7
+### `panels:earth_tech.funnel.text` 24c89a10
 
-of your science becomes Earth Tech.
+of the new science you don't use each day becomes Earth Tech.
+
+### `panels:earth_tech.funnel_tip.text` 614637ed
+
+Earth gets its share at the end of each day. Research you buy by hand counts in the next day, so Earth may get less science that day, or none.
 
 ### `panels:earth_tech.no_proving_grounds.text` 4efec91e
 

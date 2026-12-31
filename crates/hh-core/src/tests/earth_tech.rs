@@ -99,10 +99,118 @@ fn with_nothing_sent_timeline_1_reaches_row_1_in_its_first_gap_and_row_4_before_
     assert_eq!(came.len(), 4, "{came:?}");
 }
 
-/// The done-when's first bar: a 50% funnel halves science income, and what it takes grows
-/// the ticked tracks (and only those), 1:1.
+/// What a day's flows say was sent of science.
+fn sent_today(g: &GameState) -> Fx {
+    g.run.today.flows["science"].get(earth_tech::FUNNEL_SOURCE).map_or(Fx::ZERO, |f| f.consumed)
+}
+
+/// An Act 2 game with labs running and the funnel at `percent`, `saved` science in stock, and
+/// Science Institute Grant asking `tenths` of a day's make in science: with what a day makes.
+fn with_project(r: &Rules, percent: u32, tenths: i64, saved: &str) -> (GameState, Fx) {
+    let mut g = act2(r);
+    with_labs(&mut g);
+    set(&mut g, "science", saved);
+    let mut h = g.clone();
+    r.advance(&mut h, 1);
+    let made = science_made_today(&h);
+    assert!(made > Fx::ZERO, "the labs made science");
+    r.apply(&mut g, &Action::SetEarthTechFunnel { percent }).unwrap();
+    if tenths > 0 {
+        let rate = made.mul_ratio(tenths, 10);
+        g.run.project_rates.entry("science_institute_grant".into()).or_default().insert("science".into(), rate);
+    }
+    (g, made)
+}
+
+/// The done-when's three cases (606, Matt): at 100%, of 10 made a day, projects taking 0, 6 or 15
+/// leave Earth 10, 4 or 0; only past what was made does the stock saved before fall. Science's
+/// breakdown nets to the stock's change, and Earth's send is its last row.
 #[test]
-fn a_50_percent_funnel_halves_science_income_and_grows_the_ticked_tracks() {
+fn earth_gets_what_projects_leave_of_the_days_new_science() {
+    let r = rules();
+    for (takes, sends, stock) in [(0, 10, 0), (6, 4, 0), (15, 0, -5)] {
+        let (mut g, made) = with_project(&r, 100, takes, "100");
+        let shown = r.view(&g).earth_tech.unwrap().from_funnel;
+        let before = g.amount("science");
+        r.advance(&mut g, 1);
+        let sent = sent_today(&g);
+        assert_eq!(
+            g.run.today.flows["science"].get("projects").map_or(Fx::ZERO, |f| f.consumed),
+            made.mul_ratio(takes, 10)
+        );
+        assert!(
+            (sent - made.mul_ratio(sends, 10)).max(made.mul_ratio(sends, 10) - sent) <= Fx::EPSILON,
+            "{takes}: {sent}"
+        );
+        let off = g.amount("science") - before - made.mul_ratio(stock, 10);
+        assert!(off.max(-off) <= Fx::EPSILON, "{takes} taken: the stock moved {off} more");
+        assert_eq!(shown, sent, "{takes} taken: the rate shown is what was sent");
+        assert_eq!(g.run.today.produced.get(earth_tech::EARTH_TECH_POINTS).copied().unwrap_or_default(), sent);
+        let v = r.view(&g);
+        let b = v.breakdown.iter().find(|b| b.resource == "science").unwrap();
+        let net = b.rows.iter().fold(Fx::ZERO, |s, x| s + x.produced - x.consumed);
+        assert_eq!(net, g.amount("science") - before, "the rows add up");
+        assert_eq!(b.rows.last().unwrap().source == earth_tech::FUNNEL_SOURCE, sends > 0);
+    }
+}
+
+/// 606: the share is of what is left: at 50% with projects taking 6 of 10, Earth gets 2, the stock 2.
+#[test]
+fn a_part_share_is_of_what_is_left() {
+    let r = rules();
+    let (mut g, made) = with_project(&r, 50, 6, "100");
+    r.advance(&mut g, 1);
+    let left = made - made.mul_ratio(6, 10);
+    assert_eq!(sent_today(&g), left * f("0.5"));
+    assert_eq!(g.amount("science"), f("100") + left - left * f("0.5"));
+}
+
+/// 606: research bought by hand counts in the next day, once: dearer than the day makes, that
+/// day sends nothing, and the day after sends all it makes again. The rate shown says so at once.
+#[test]
+fn a_day_whose_research_costs_more_than_was_made_sends_nothing() {
+    let r = rules();
+    let (mut g, made) = with_project(&r, 100, 0, "5000");
+    g.run.enabled_panels.insert("research".into());
+    r.advance(&mut g, 1);
+    assert_eq!(sent_today(&g), made);
+    let item = crate::content::content()
+        .research
+        .iter()
+        .find(|x| crate::modules::research::buyable(&r, &g, x) && crate::modules::research::price(&r, &g, x) > made);
+    let id = item.expect("a research item on sale").id.clone();
+    assert!(r.view(&g).earth_tech.unwrap().from_funnel > Fx::ZERO);
+    r.apply(&mut g, &Action::Research { research: id }).unwrap();
+    assert_eq!(r.view(&g).earth_tech.unwrap().from_funnel, Fx::ZERO);
+    let stock = g.amount("science");
+    set(&mut g, "energy", "90");
+    set(&mut g, "circuits", "9");
+    r.advance(&mut g, 1);
+    assert_eq!(sent_today(&g), Fx::ZERO, "the purchase took more than the day made");
+    assert_eq!(g.amount("science"), stock + science_made_today(&g), "the day's make stays");
+    set(&mut g, "energy", "90");
+    set(&mut g, "circuits", "9");
+    r.advance(&mut g, 1);
+    assert!(science_made_today(&g) > Fx::ZERO);
+    assert_eq!(sent_today(&g), science_made_today(&g), "counted once: the next day sends all of it");
+}
+
+/// 606: a grant is no science made, so none of it is sent.
+#[test]
+fn a_grant_of_science_is_not_sent() {
+    let r = rules();
+    let (mut g, _) = with_project(&r, 100, 0, "0");
+    r.advance(&mut g, 1);
+    g.add("science", f("1000"));
+    let stock = g.amount("science");
+    r.advance(&mut g, 1);
+    assert_eq!(g.amount("science"), stock);
+}
+
+/// 224: a 50% funnel sends half the science nothing else spent, and it grows the ticked
+/// tracks (and only those), 1:1.
+#[test]
+fn a_50_percent_funnel_sends_half_the_science_and_grows_the_ticked_tracks() {
     let r = rules();
     let mut g = act2(&r);
     with_labs(&mut g);
@@ -111,13 +219,14 @@ fn a_50_percent_funnel_halves_science_income_and_grows_the_ticked_tracks() {
     r.apply(&mut h, &Action::SetEarthTechTrack { track: "industry".into(), on: true }).unwrap();
     r.apply(&mut h, &Action::SetEarthTechTrack { track: "society".into(), on: true }).unwrap();
     let (gi, hi, hs, hp) = (pts(&g, "industry"), pts(&h, "industry"), pts(&h, "space"), pts(&h, "society"));
+    let had = h.amount("science");
     r.advance(&mut g, 1);
     r.advance(&mut h, 1);
     let full = science_made_today(&g);
     assert!(full > Fx::ZERO, "the labs made science");
-    assert_eq!(science_made_today(&h), full - full * f("0.5"), "half the science income");
-    let passive = r.p.earth_tech.passive_per_day;
     let sent = full * f("0.5");
+    assert_eq!(h.amount("science") - had, full - sent, "half the science stays");
+    let passive = r.p.earth_tech.passive_per_day;
     assert_eq!(pts(&g, "industry") - gi, passive, "no funnel: passive only");
     assert_eq!(pts(&h, "industry") - hi, passive + sent.mul_ratio(1, 2), "a ticked track: its share");
     assert_eq!(pts(&h, "society") - hp, passive + sent.mul_ratio(1, 2));
@@ -126,9 +235,9 @@ fn a_50_percent_funnel_halves_science_income_and_grows_the_ticked_tracks() {
     assert_eq!((v.funnel, v.from_funnel, v.from_proving_grounds), (50, sent, Fx::ZERO));
 }
 
-/// 392 (Matt's Act 2 career, a 100% funnel): the labs' science all went to Earth, so
-/// Science's breakdown was empty, "Nothing moved it". Now it shows the labs' make and the
-/// funnel's send, netting to the rate (0) and the stock's change (none).
+/// 392 (Matt's Act 2 career, a 100% funnel): the labs' science all goes to Earth, and
+/// Science's breakdown shows the labs' make and the send, netting to the rate (0) and the
+/// stock's change (none).
 #[test]
 fn a_full_funnel_shows_in_sciences_breakdown_netting_to_its_rate() {
     let r = rules();
@@ -140,8 +249,7 @@ fn a_full_funnel_shows_in_sciences_breakdown_netting_to_its_rate() {
     r.advance(&mut g, 1);
     assert_eq!(g.amount("science"), before, "every bit of science went to Earth");
     let v = r.view(&g);
-    // The same day's (the breakdown's) science sent: the labs' Earth Tech points.
-    let made = g.run.today.flows[earth_tech::EARTH_TECH_POINTS]["building:research_lab"].produced;
+    let made = science_made_today(&g);
     assert!(made > Fx::ZERO, "the labs made science");
     let b = v.breakdown.iter().find(|b| b.resource == "science").expect("science has a breakdown");
     let row = |s: &str| b.rows.iter().find(|x| x.source == s).unwrap_or_else(|| panic!("a {s} row"));
@@ -165,7 +273,7 @@ fn a_funnel_step_while_paused_shows_its_rate_at_once() {
     let shown = r.view(&g).earth_tech.unwrap().from_funnel;
     assert!(shown > Fx::ZERO, "the step's rate shows before a day plays");
     r.advance(&mut g, 1);
-    assert_eq!(science_made_today(&g), shown, "half went to Earth: what was shown");
+    assert_eq!(sent_today(&g), shown, "what was shown");
 }
 
 /// On the arrival's eve the view's rates are the run's day, not 0 (234): the fall the next
@@ -195,9 +303,9 @@ fn with_nothing_ticked_the_funnel_spreads_over_every_open_track() {
     let mut g = act2(&r);
     with_labs(&mut g);
     r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 100 }).unwrap();
-    let before = pts(&g, "space");
+    let (before, had) = (pts(&g, "space"), g.amount("science"));
     r.advance(&mut g, 1);
-    assert_eq!(science_made_today(&g), Fx::ZERO, "all of it goes to Earth");
+    assert_eq!(g.amount("science"), had, "all of it goes to Earth");
     let sent = r.view(&g).earth_tech.unwrap().from_funnel;
     assert_eq!(pts(&g, "space") - before, r.p.earth_tech.passive_per_day + sent.mul_ratio(1, 3), "three open tracks");
 }

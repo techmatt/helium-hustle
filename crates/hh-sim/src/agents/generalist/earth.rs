@@ -15,8 +15,8 @@ impl Generalist {
     /// Earth Tech (272): each "Pick one" the table's part (else the first); the tracks
     /// ticked: the first of the table's rows not yet reached ([`cases::track_first`]), else
     /// the open passive track whose next row is nearest, plus Fringe until its first row, while
-    /// that is near (`fringe_years`; it grows only while ticked; 297); and the funnel: all science income to
-    /// Earth while no research waits and the objective's project asks no science, else none.
+    /// that is near (`fringe_years`; it grows only while ticked; 297); and the funnel: all the science
+    /// nothing else spends to Earth while no research waits, else none (projects are paid first, 606).
     pub(super) fn earth_tech(&self, p: &mut Player, aim: &Aim) {
         let c = content();
         let picks: Vec<Action> = c
@@ -110,8 +110,8 @@ impl Generalist {
             .filter(|t| t.locked.is_none() && t.ticked != want.contains(&t.id))
             .map(|t| Action::SetEarthTechTrack { track: t.id.to_string(), on: !t.ticked })
             .collect();
-        // The funnel: none while research waits on science or the objective's project still
-        // asks for science.
+        // The funnel: none while research waits on science, which has to be saved up. A project is
+        // paid before Earth (606), so none is closed for one.
         // (Research waits when the labs make its science within [`RESEARCH_REACH_DAYS`], when
         // the main program would buy its science ([`Self::buys_science_for`]), or when it is
         // the objective's own (The Lunar Frontier's Proving Grounds Charter, before any lab). Any research
@@ -123,15 +123,11 @@ impl Generalist {
         let research_waits = self.next_research(v).is_some_and(|(id, cost)| {
             fits(cost) && (cost <= reach || Some(id) == focus || self.buys_science_for(v, aim, cost))
         });
-        let owes_science = |id: &str| v.projects.iter().any(|x| x.id == id && owed(x, "science") > Fx::ZERO);
-        // (Nor while the first of the timeline's own projects paid for does: 448, 537.)
-        let project_science =
-            matches!(aim, Aim::Project(id) if owes_science(id)) || self.granting.is_some_and(owes_science);
         // `funnel_day` (331; 600 by default since 332): from that run day on, from timeline 2,
         // waiting research no longer holds the funnel shut (the hands-free set's `send science
         // 100%`).
         let late = self.funnel_day > 0 && number >= 2 && v.day >= self.funnel_day && self.choices.is_empty();
-        let percent = if (research_waits && !late) || project_science { 0 } else { 100 };
+        let percent = if research_waits && !late { 0 } else { 100 };
         let funnel = (et.funnel != percent).then_some(Action::SetEarthTechFunnel { percent });
         for a in ticks.into_iter().chain(funnel) {
             let _ = p.apply(&a);

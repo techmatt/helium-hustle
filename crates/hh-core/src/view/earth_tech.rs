@@ -25,7 +25,7 @@ pub struct StartView {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct EarthTechView {
-    /// The funnel's percent of science income, and the step it moves in.
+    /// The funnel's percent of what is left of each day's new science, and the step it moves in.
     pub funnel: u32,
     pub funnel_step: u32,
     /// The next day's, by source (projected; the day just played's when the next day

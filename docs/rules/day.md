@@ -29,7 +29,8 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 8. **Projects** drain their funding (projects).
 9. The **Mass Driver** loads and may launch, then returning **pads**' timers run down (shipments).
 10. The speculators' **countdown** runs a day, and a **wave** lands when it reaches 0
-    (speculators); then Scout Study's science (earth_tech_rows).
+    (speculators); then Scout Study's science (earth_tech_rows); then, all else having spent, Earth gets its share of
+    what is left of the day's new science ([earth_tech.md](earth_tech.md), *The funnel*).
 11. The day's **rate** per resource is kept for the Resources panel's per-day number (programs),
     then the **clamp**: what is over a cap first funds open projects, those with a rate set before the rest
    ([projects-ships.md](projects-ships.md#excess-production)), then a completed Power Export Treaty
@@ -59,7 +60,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 `economy::produce_free`, `atlas::drain`; 6
 `programs::run`; 7 `economy::resolve` (its own `atlas::drain`), `dream::settle_gardens`, `projects::day`, `cortex::day`; 8
 `projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `speculators::waves`,
-`earth_tech::scout_science`; 11 `cheat::sandbox_hold` (Sandbox only), `programs::note_day_net`,
+`earth_tech::scout_science`, `earth_tech::send_science`; 11 `cheat::sandbox_hold` (Sandbox only), `programs::note_day_net`,
 `economy::clamp` (`projects::fund_excess`, `sell_excess`, whose income is added to the day's rate, the cut); 12
 `events::check`; 13 `achievements::check`; 14
 `ideology::track`, `cortex::promote`, `career::note_unlocked`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,

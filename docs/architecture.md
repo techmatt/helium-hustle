@@ -127,7 +127,7 @@ alert level and warship output in `modules/scouts.rs` and `scouts/production.rs`
 threats and costs in `configs/battle.json` read by `battle/config.rs`
 ([rules/arrival.md](rules/arrival.md)).
 **Income:** everything the rules produce goes through `income::produce` (`modules/income.rs`: no
-module of its own, no params): the credit multipliers, Earth Tech's funnel, ATLAS's share and the
+module of its own, no params): the credit multipliers, ATLAS's share and the
 credits counted toward the speculators' waves.
 **Who plays the tick battle** (`battle/`): the game, one battle per arrival wave
 (`modules::arrival`); the page replays it (hh-wasm `BattleSession`);

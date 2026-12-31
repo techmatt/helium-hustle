@@ -22,8 +22,7 @@ fn untaxed_factor(r: &Rules, g: &GameState) -> Fx {
 /// [`GameState::produce`] (a one-off grant such as a Cortex talent's is added to the stock,
 /// [`GameState::add`], and is no production). ATLAS's Land tax is taken from every credit first
 /// (594): what is left is what the run earned, in every count. Credits earned also size the speculators' waves
-/// (`speculators::earned`); science first passes Earth Tech's funnel
-/// ([`super::earth_tech::funnel`]); new Insight first pays ATLAS's price ([`super::atlas::pay`]).
+/// (`speculators::earned`); new Insight first pays ATLAS's price ([`super::atlas::pay`]).
 /// Every credit the rules pay out passes here; the debug boost on it counts, the debug
 /// cheat building's flat credits (`produce_unboosted`) don't.
 pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx) {
@@ -38,8 +37,6 @@ pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx
     }
     let full = v;
     let v = if credits { v * credit_factor(r, g) } else { v };
-    // The Earth Tech funnel takes its share of science income first (earth_tech.md).
-    let v = if resource == super::economy::SCIENCE { super::earth_tech::funnel(g, source, v) } else { v };
     // 306: ATLAS's share of new Insight is sent before it reaches the stock.
     let v = if resource == super::cortex::INSIGHT { super::atlas::pay(g, source, v) } else { v };
     g.produce(source, resource, v);

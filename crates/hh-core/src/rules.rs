@@ -119,10 +119,12 @@ impl Rules {
         shipments::tick(g);
         speculators::waves(self, g);
         // 271: Scout Study's science from the scouts alive, in the run's day (its rate, the
-        // clamp) and before Earth Tech's day takes the funnel's share.
+        // clamp) and before the day's send.
         if !g.saga.victory {
             earth_tech::scout_science(self, g);
         }
+        // 606: Earth gets its share of the day's new science last, once all else has spent.
+        earth_tech::send_science(g);
         if let Some(sources) = sources {
             crate::cheat::sandbox_hold(g, &start, sources);
         }

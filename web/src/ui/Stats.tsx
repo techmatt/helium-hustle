@@ -6,7 +6,7 @@ import type { ComponentChildren } from 'preact';
 import type { EffectGroup, FlowRow, View } from '../engine';
 import { mult, num, perDay, runDateText, signedAt, uptimeDays, uptimeText } from '../format';
 import type { Store } from '../store';
-import { Breakdown, BreakdownNotes } from './Breakdown';
+import { Breakdown, BreakdownNotes, FlowCell } from './Breakdown';
 import { PanelHeader, PanelLine, ResChip, Section, name } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
@@ -30,12 +30,7 @@ function BoredomStats({ v }: { v: View }) {
   const shown = rows.filter((r) => r.cells.some((x) => signedAt(x, 2)));
   const net = [0, 1, 2].map((k) => rows.reduce((sum, r) => sum + r.cells[k], 0));
   // Boredom rising is bad news: a source adding it reads red, a reducer green.
-  const cells = (xs: number[], zero = '') =>
-    xs.map((x, k) => (
-      <td key={k} class={`num ${!signedAt(x, 2) ? '' : x > 0 ? 'neg' : 'pos'}`}>
-        {signedAt(x, 2) || zero}
-      </td>
-    ));
+  const cells = (xs: number[]) => xs.map((x, k) => <FlowCell key={k} x={x} digits={2} bad />);
   return (
     <Section title={<><ResChip v={v} id="boredom" /> Boredom</>} testid="stats-boredom" cls="card stats-card stats-boredom">
       {/* 337 (Matt): no intro paragraph; the escalation's state stays, once past the last phase. */}
@@ -67,7 +62,7 @@ function BoredomStats({ v }: { v: View }) {
           <tfoot>
             <tr class="boredom-net" data-source="net">
               <td>Net</td>
-              {cells(net, '0')}
+              {cells(net)}
             </tr>
             <tr data-source="total">
               <td><PanelLine id="stats.boredom_total" /></td>

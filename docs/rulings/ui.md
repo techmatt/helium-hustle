@@ -117,7 +117,7 @@ the screen: [web/SCREEN.md](../../web/SCREEN.md).
   [ui-views.md](ui-views.md). View specs: [Timeline](../ui/timeline.md),
   [Earth Tech](../ui/earth-tech.md); the battle's: [battle](../ui/battle.md).
 - **The Menu (Options before 396) and cheats**: [ui-options.md](ui-options.md) (split in 375).
-- **Stats (Matt, Dec 14; 368).** Each resource's breakdown opens with a bold, ruled-off Net
+- **Stats (Matt, Dec 14; 368).** A breakdown's empty cell reads a muted 0, never blank, and one too small to show "<0.1" (Matt, Dec 30; 606). Each resource's breakdown opens with a bold, ruled-off Net
   row (its sources summed, last day and average; Matt, Dec 24, 496: before the cap cuts it, as the
   Resources list's rate; what the cap threw away is a gray, unsigned "At cap, lost" row under it).
   Energy's lists its users as they are paid, programs first, under a line that says so (Matt, Dec 30, 604).

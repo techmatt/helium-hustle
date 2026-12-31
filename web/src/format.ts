@@ -239,6 +239,14 @@ export function signedAt(x: Fx | number, digits: number): string {
   return shown === '0' ? '' : `${n < 0 ? '−' : '+'}${shown}`;
 }
 
+/** A signed amount for a table's cell, never blank: "0" for none, and "+<0.1" or "−<0.1" for one
+ * too small to show at `digits` places. Under the engine's step (a sum's float dust) is none. */
+export function signedCell(x: Fx | number, digits: number): string {
+  const n = Number(x);
+  if (Math.abs(n) < 5e-7) return '0';
+  return signedAt(n, digits) || `${n < 0 ? '−' : '+'}${small(Math.abs(n), digits)}`;
+}
+
 /** A signed rate that keeps a small gain in sight: "+0.5", "+<0.1", "−0.5"; 0 for a loss that
  * shows as none (never "-0"). */
 export function signedSmall(x: Fx | number, digits = 1): string {

@@ -105,7 +105,7 @@ text records and `timelines --json` records alike: each read's careers that fell
 Earth's ships and the player's own ships at it, own ships a timeline, and each arm's paired
 first fall against the first file with its SE; `--upto T` reads timelines 1-T, `--json` gives
 the rows. **Which of two reads is better**, timeline by timeline (credits, launches, strength, ships,
-Drydocks, Alert, waves, projects paid), paired by seed with SEs: `python scripts/farm_pair.py BASE=F
+Drydocks, Alert, waves, projects paid, science made and spent, research and projects done, Earth Tech rows), paired by seed with SEs: `python scripts/farm_pair.py BASE=F
 ARM=F ...`; `farm_pair.py win NAME=F ...` tables each read's first win, over the Resonator and over waves 1 and 2. Its `MEASURES` say where each
 number sits in a `falls` record: add one there, not in a script of the item's own.
 

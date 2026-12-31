@@ -88,5 +88,7 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 7959-8006 | 604 | 267 | fresh | `timelines --timelines 2 --ideology nationalist --json`, all tiers; `generalist` (Act 1) | main 17b1af43 (with the short-days counter) against the pay order, and an arm with Fabricators first in row 5 |
 | 8007-8054 | 604 | 267 | fresh | T, every ideology; `handsfree --timelines 8 --json` on the first 24 | the same two; the arm hands-free |
 | 8007-8150 | 604 | 267 | fresh | `generalist` (Act 1) | the same two |
+| 8151-8198 | 606 | 269 | fresh | T3, all tiers | main 9c0ea547 against Earth's share of unspent new science with the old players, then with the new |
+| 8199-8246 | 606 | 269 | fresh | `timelines --timelines 3 --json`, Rationalist and Humanist, all tiers | the same three; Humanist without the new players |
 
-Next free: 8151
+Next free: 8247

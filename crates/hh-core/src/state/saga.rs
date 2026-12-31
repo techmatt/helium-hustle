@@ -347,7 +347,7 @@ pub struct EarthTechProgress {
 }
 
 /// Earth Tech's settings and memory, kept through falls (earth_tech.md): the
-/// funnel's percent of science income, the tracks ticked, each upgrade or part
+/// funnel's percent of a day's unspent new science, the tracks ticked, each upgrade or part
 /// first reached (the timeline's number).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

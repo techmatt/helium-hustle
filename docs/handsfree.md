@@ -81,7 +81,7 @@ timelines against a much weaker swarm (484, rules 194); no pass has fitted it to
 are at the head of each file): `BOOT` (Insight that timeline 1's
 first runs gather for Head start), `OPENED` (the opening is over), `CLIMBED` (the earner's
 flag that frees the economy's research), `PG_WAIT` (how long timeline 1 waits for a Proving
-Grounds), `FUNNEL_DAY` (all science to Earth from that day), `RICH` (ships are funded only
+Grounds), `FUNNEL_DAY` (all unspent new science to Earth from that day), `RICH` (ships are funded only
 above it), `MIN_DEMAND` (the shipper's) and `SPACE_TIMELINE` / `SPACE_RUN` (Focus turns from
 Industry to Aerospace).
 

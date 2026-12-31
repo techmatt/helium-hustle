@@ -31,7 +31,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
 ## Scale and pacing
 
 - **Pacing (Matt, Dec 4; 248).** 1 Earth Tech = 1 science. Tracks are sized far above HELIOS's
-  science income. On its own Earth reaches about a
+  science. On its own Earth reaches about a
   third of each track by the arrival (passive and the thresholds move together; Fringe
   excluded, having no passive). Filling a track in Act 2 needs many
   talent points and other boosts. Rough heuristics, not exact targets. Kept bar: ship unlocks spread
@@ -80,9 +80,12 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   Focus redirects as well as what the player sends, never the part of Earth's research left
   where it was. No ideology's rank multiplies them rank by rank (Matt, 515); Rationalist's rank-10 passive
   still multiplies every gain ([tables/ideology.md](../tables/ideology.md)).
-- **The funnel (Matt, 2026-12-03; 224).** A 0-100% share of science income goes to Earth Tech 1:1
-  instead of to science, a plain setting on the view (steps of
-  10%). A program's `send science <N>%` sets it too, in the slider's steps, as `focus <track>` sets
+- **The funnel (Matt, 2026-12-03; 224; last in line since Dec 30, 606).** Science the player's own base needs
+  comes before Earth Tech: once a day, after everything else has spent, Earth gets a 0-100% share of what is left
+  of that day's new science, 1:1, never of science saved before. Why: the share came off every gain first, so at
+  100% projects and research lived off old savings alone. No reserve for a research line waiting for science:
+  saving up is the player's to program (`send science 0%`, then 100%). A plain setting on the view (steps of
+  10%). *(default, 606)* Research bought by hand between two days counts in the next. A program's `send science <N>%` sets it too, in the slider's steps, as `focus <track>` sets
   the ticks (Matt, 2026-12-07; 293; [programs.md](programs.md)).
 - **Proving Grounds (Matt, 2026-12-03; 224).** A building Earth leases to test in lunar
   conditions, unlocked by a research of about 250 science; Earth Tech at an amplified rate

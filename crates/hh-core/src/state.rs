@@ -559,6 +559,12 @@ pub struct Run {
     /// left unmet. On the view's next day, the Resources panel's per-day
     /// number.
     pub day_net: BTreeMap<String, Fx>,
+    /// (606) Science made less science spent since Earth Tech's last daily send, below 0 when more
+    /// was spent: what the day's share is taken of (`earth_tech::send_science`, which sets it back
+    /// to 0). Science spent by hand after a day's send counts in the next day's. Grants are in
+    /// neither. Absent from the JSON at 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub new_science: Fx,
     /// The run's activity feed, oldest first (display only: no rule reads it).
     pub activity: Vec<Activity>,
     /// A program's `retire` ran today: the run retires at the day's end.
@@ -1022,6 +1028,9 @@ impl GameState {
     pub(crate) fn produce(&mut self, source: &str, resource: &str, v: Fx) {
         let v = crate::cheat::boosted(self, resource, v);
         self.produce_unboosted(source, resource, v);
+        if resource == crate::modules::economy::SCIENCE {
+            self.run.new_science = self.run.new_science.saturating_add(v.max(Fx::ZERO));
+        }
     }
 
     /// [`produce`](Self::produce) without the debug boost (the cheat building's
@@ -1068,6 +1077,9 @@ impl GameState {
         *a -= v;
         let t = slot(&mut self.run.today.consumed, resource);
         *t = t.saturating_add(v);
+        if resource == crate::modules::economy::SCIENCE {
+            self.run.new_science = self.run.new_science.saturating_add(-v);
+        }
     }
 
     /// Adds a milestone to the career log (and, but for retirements, which

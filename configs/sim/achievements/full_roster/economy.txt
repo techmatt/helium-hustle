@@ -6,7 +6,7 @@
 # Then a panel whenever the day's surplus is under SPARE, the research list, and a base of
 # three pads (two on He-3, one on circuits).
 # Research waits for the earner's CLIMBED (its Geopolitical Intelligence is done), or cheaper
-# rows take every 400 science first. From run day FUNNEL_DAY all science goes to Earth, to
+# rows take every 400 science first. From run day FUNNEL_DAY all unspent new science goes to Earth, to
 # Focus's track: research is lost at a retirement.
 # ICE: the Fabricators cost some and nothing here mines it, so it is bought.
 var SPARE = 8

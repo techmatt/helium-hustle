@@ -67,9 +67,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   plus Fringe until its first row, Fringe Dividends (it
   grows only while ticked), while half of what is directed a day would bring it within
   `fringe_years` calendar years (never, at 444's numbers).
-  The funnel sends all science income to Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would buy its science, or it
+  The funnel sends Earth all the science nothing else spends while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would buy its science, or it
   is the objective's; and it fits the science cap; from timeline 2 only the research
-  worth buying counts past run day `funnel_day`) and no project objective owes science; then credits past twice the
+  worth buying counts past run day `funnel_day`); then credits past twice the
   target's and a reserve buy science, which goes to Earth too.
 - **Plays the speculators' counters** (Act 2, Promote lines in Act 1 too once Trade
   Promotion is had; `engines`, `promote`; not casual): once a wave has landed this run and a good ships,
