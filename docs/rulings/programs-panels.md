@@ -7,11 +7,14 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
 [programs-instructions.md](programs-instructions.md).
 
 - **Variables (Matt, Dec 10; 328; types: Dec 24; 487; `var` lines: Dec 27; 524;
-  lifetimes: Dec 27; 527).** Named values make programs readable and let one
+  lifetimes: Dec 27; 527; `*` and `/`: Dec 30; 607).** Named values make programs readable and let one
   program steer the others (a director tab). How they work:
   [rules/programs-variables.md](../rules/programs-variables.md); the panel and Blocks:
   [ui/programs-variables.md](../ui/programs-variables.md). Kept simple: names in capitals, shared by
-  all programs, no general expressions. **Types:** number, ideology, resource, project (ships are
+  all programs, no general expressions. **One sum a line, on the variable itself (607):** `X = X + N`, `-`, `*`
+  and `/`, N a number or a number variable; the fraction is kept, rounding stays where a count is read, and
+  dividing by 0 fails and says why (typed, it is red). `*` and `/` came with no unlock, card or announcement: anyone who
+  has variables expects them. Out: `X = Y / 3`, two sums on a line. **Types:** number, ideology, resource, project (ships are
   projects); room for more later (building, track, saved program).
   **One home for a start value (524): a line in the program's text,** `var AXIS = rationalist`, at the
   top of the program, taking no day. No career table and no copy beside a saved program: the
@@ -28,8 +31,9 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   **One rule:** a line with a variable in its target does exactly what the same line would with that
   name typed in, by its value when the line runs. The wrong type is red; the right type with the wrong
   value fails as it runs, the reason beside the line. **`X = value`** has no `SET` and no alias (it reads
-  red with the new form). Blocks shows a line naming a variable read-only, except an `if` or `while`
-  (Dec 12) and a `var` line. Unlock: Metaprogramming (Dec 22; 452). The sim's files declare
+  red with the new form). Blocks shows a line naming a variable as its text, except an `if` or `while`
+  (Dec 12) and a `var` line, with an Edit button that opens the whole line in a text box (Matt,
+  Dec 30; 607: the simplest way, with no fields of their own; read-only before). Unlock: Metaprogramming (Dec 22; 452). The sim's files declare
   theirs by the same lines.
   *Defaults (524; Matt, Dec 27: "all six are right"):* a saved program's old `variables` key is skipped, so the library
   still loads, with no conversion and no notice; a tab holding a saved program, edits and all, stands for it

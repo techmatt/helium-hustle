@@ -384,7 +384,9 @@ impl Line<'_> {
                 match v {
                     SetValue::Reading(what) => self.reading((eq, to), "clause0", what),
                     SetValue::Name(id) => self.thing((eq, to), id),
-                    SetValue::Number(_) | SetValue::Add(_) | SetValue::Sub(_) => {}
+                    // N's variable has its hover already.
+                    SetValue::Number(_) | SetValue::Add(_) | SetValue::Sub(_) | SetValue::Mul(_) | SetValue::Div(_) => {
+                    }
                 }
             }
             Op::List { name, entries } => {

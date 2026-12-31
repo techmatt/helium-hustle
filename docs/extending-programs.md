@@ -50,6 +50,12 @@ a kind opened by its own research also gets a `kept_research` override in `confi
 the web `Cmp` (`engine.ts`) and `CMPS` (`ui/programWords.ts`), the form line in
 `agents/loadout.rs`'s doc, and `docs/rules/programs-readings.md`.
 
+**A new form of an `X = ...` line** (as 607's `X = X * N`) is a `state::SetValue` (its `describe`), then in `hh-core`:
+`check_line` and `takes_var` (`checks.rs`), `with_var` and `set_line` (`interpreter.rs`), `assign_error` (`variables.rs`),
+`assign_line` (`names.rs`), `entry_text` and `set_text` (`write.rs`), `program_hovers.rs`; a new sign also in `last_word`
+(`complete.rs`) and `lex` (`program_highlight.rs`). On the page, only the `SetValue` type (`engine.ts`): Blocks shows and edits
+the line as text.
+
 **A new optional field on a line** (as 561's `above` on `Op::Command`): build lines with `Op::command`, or
 `Op::fund_to` for an `up to rank`, never a literal, so a field is added in one place. Then `program_text.rs` and `write.rs`, `complete.rs`,
 `checks.rs`, `edit.rs`, `variables.rs`, `program_hovers.rs`, and the page files a line kind touches (above). A new box in a Blocks row: look at it at 1280 px, indented under a

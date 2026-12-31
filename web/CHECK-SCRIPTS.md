@@ -50,6 +50,8 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   `set speed` line overrides a speed key: clear the program before testing the keys.
 - **e2e's `partialDay` leaves Programs in Text mode:** a check added after it clicks
   `[data-testid="mode-blocks"]` first.
+- **Lines added in Blocks** (607's `check.mjs`): click `[data-testid="instructions"] [data-shape="<label>"]`, the label whole
+  (`build <building> [up to N]`); a row's fields are inside `.block-lines .line[data-line="N"]`.
 - **The driver's `setValue` fires only `input`:** a NumberField commits on `change`, so dispatch one after it.
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then the driver's
   `setIdeology({ humanist: 510 })`; anything else in the state, its `editSave`. That writes the state as given: data

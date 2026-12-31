@@ -3364,9 +3364,9 @@ This line creates a variable and gives the value it starts with: var RESERVE = 3
 
 This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource or a project: var GOOD = titanium. Every program can use the variable. A var line's value lasts until the run ends, a timeline var line's until the timeline ends, and a forever var line's from then on, through every timeline. Loading a program never starts a value over. To count your runs, put COUNT = COUNT + 1 under if run day = 0, as your startup program's first instruction. Put var lines at the top of a program, above its other instructions. They take no time to run.
 
-### `panels:programs.assign_help.text` 02448846
+### `panels:programs.assign_help.text` 6080431f
 
-This line gives a variable a new value: RESERVE = 3000, or RESERVE = credits for the credits you hold now. A number can also go up or down by a step: COUNT = COUNT + 1. A variable that holds an ideology, a resource or a project takes a name: GOOD = titanium. Create the variable first, with a var line at the top of a program.
+This line gives a variable a new value: RESERVE = 3000, or RESERVE = credits for the credits you hold now. A number can also change by a step: COUNT = COUNT + 1, and -, * and / work the same way. A variable that holds an ideology, a resource or a project takes a name: GOOD = titanium. Create the variable first, with a var line at the top of a program.
 
 ### `panels:programs.build_help.text` 4c1c5bc6
 
@@ -3616,9 +3616,13 @@ Stop once this much land is owned in all, free plus built on (empty: buy one eve
 
 Keep this much in reserve: a number, or a percent of storage such as 25% (empty: keep none)
 
-### `panels:programs.edit_in_text.text` db7c811a
+### `panels:programs.edit_line.text` 464c4ffd
 
-(edit in Text)
+Edit
+
+### `panels:programs.edit_line_help.text` 203100d0
+
+Edit this line as text. Enter applies it, and Escape leaves it as it was.
 
 ### `panels:programs.clears_tab.text` 631d549b
 
@@ -8259,6 +8263,10 @@ it names no program tab
 ### `panels:line.no_value.text` 563665a1
 
 {reading} has no value yet
+
+### `panels:line.divide_zero.text` ed329604
+
+{name} is 0, and nothing can be divided by 0
 
 ### `panels:line.no_list.text` cc182975
 

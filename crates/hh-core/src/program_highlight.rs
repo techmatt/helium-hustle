@@ -139,7 +139,12 @@ struct Word {
 /// (420) A comma too: `focus industry, society` names each track.
 const SIGNS: [char; 10] = ['<', '>', '=', '≥', '≤', '+', '[', ']', '|', ','];
 
+/// (607) On an `X = ...` line alone, `*` and `/` too: elsewhere a `*` ends a repeat count (`4*`).
+const PRODUCT_SIGNS: [char; 2] = ['*', '/'];
+
 fn lex(line: &str) -> Vec<Word> {
+    let sets = line.split_once('=').is_some_and(|(x, _)| well_formed(x.trim()));
+    let sign = |c: char| SIGNS.contains(&c) || (sets && PRODUCT_SIGNS.contains(&c));
     let mut at = 0usize;
     let cs: Vec<(usize, char)> = line
         .chars()
@@ -201,14 +206,14 @@ fn lex(line: &str) -> Vec<Word> {
                 k += 1;
             }
             Lex::Word
-        } else if SIGNS.contains(&c) {
+        } else if sign(c) {
             k += 1;
             if matches!(c, '<' | '>' | '=') && ch(k) == Some('=') {
                 k += 1;
             }
             Lex::Sign
         } else {
-            while ch(k).is_some_and(|x| !x.is_whitespace() && !SIGNS.contains(&x) && x != '"') {
+            while ch(k).is_some_and(|x| !x.is_whitespace() && !sign(x) && x != '"') {
                 k += 1;
             }
             // (493) A name's own percent sign apart (`LOW%`, `energy%`), but not a shape's `N%`.

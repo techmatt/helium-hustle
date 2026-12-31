@@ -72,6 +72,9 @@ fn each_kind_of_word_completes() {
         ("mo", "MODE"),
         ("MODE = RES", "MODE = RESERVE"),
         ("MODE = MODE + RES", "MODE = MODE + RESERVE"),
+        ("MODE = MODE * RES", "MODE = MODE * RESERVE"),
+        ("MODE = MODE / RES", "MODE = MODE / RESERVE"),
+        ("MODE = MODE/RES", "MODE = MODE/RESERVE"),
         ("RES", "RESERVE"),
     ] {
         assert_eq!(tab_at(&r, &g, typed, 0).as_deref(), Some(taken), "{typed:?}");

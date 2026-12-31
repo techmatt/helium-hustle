@@ -63,6 +63,8 @@ read again with them (`TextEditor.tsx`).
   take a number variable's name ([programs.md](programs.md), *Mode and conditions*). A variable that holds
   a name compares with one from a dropdown (its type's names, then the other variables of its
   type), by `=`; a resource variable by its stock too (the comparison list's `= name` switches). Any other
-  line that names a variable, an `X = value` line included, and (496) a list's line, shows read-only as its text (the
-  view's per-line `texts`) with "(edit in Text)", and why it failed after it. It can still be dragged, indented or
+  line that names a variable, an `X = value` line included, and (496) a list's line, shows as its text (the
+  view's per-line `texts`), and why it failed after it. (607) Its **Edit** button opens the whole line in a text box (`ReadField`,
+  `ProgramLogic.tsx`), which the engine reads in the line's place in the program: Enter or leaving the box applies it, Escape
+  leaves the line as it was, and text that doesn't read stays in the box with "doesn't read" beside it, the reason its hover. It can still be dragged, indented or
   removed like any row.

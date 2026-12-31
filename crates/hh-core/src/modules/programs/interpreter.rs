@@ -1174,12 +1174,17 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // 468: the last failed run's reason (470: or why a line did nothing), for the row's hover.
         let mut why = None;
         // 487: a value of the right type the line can't take: it fails, once a day.
-        let unfit = variables::value_error(r, g, &g.run.programs[i].entries[line]);
+        let unfit = {
+            let e = &g.run.programs[i].entries[line];
+            // 607: so does a division by a variable at 0.
+            let zero = variables::zero_divisor(g, e).map(|v| say("line.divide_zero", [("name", text(v))]));
+            zero.or_else(|| variables::value_error(r, g, e).map(|why| refused(&why)))
+        };
         // A run (`assign processors`) may cut this program's processors: the runs stop at
         // the new count.
         while day.runs < k.min(g.run.programs[i].processors) {
             let ran = match &unfit {
-                Some(reason) => Some(failed(&mut why, refused(reason))),
+                Some(reason) => Some(failed(&mut why, reason.clone())),
                 None => run_line(r, g, i, (src, &short), &op, &mut why),
             };
             let Some(outcome) = ran else {
@@ -1325,12 +1330,14 @@ fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
         // `X = X + STEP`: the step's value as it is (not rounded).
         Op::Set { var, value: SetValue::Add(_) } => Op::Set { var, value: SetValue::Add(variables::value(g, v)) },
         Op::Set { var, value: SetValue::Sub(_) } => Op::Set { var, value: SetValue::Sub(variables::value(g, v)) },
+        Op::Set { var, value: SetValue::Mul(_) } => Op::Set { var, value: SetValue::Mul(variables::value(g, v)) },
+        Op::Set { var, value: SetValue::Div(_) } => Op::Set { var, value: SetValue::Div(variables::value(g, v)) },
         op => op,
     }
 }
 
 /// (328, 487) An `X = value` line: a number variable takes a number, a reading's value now (a
-/// resource alone: its amount), or itself plus or minus a number; any other takes a name
+/// resource alone: its amount), or itself plus, minus, times or (607) over a number; any other takes a name
 /// ([`variables::name_given`]). A reading that reads nothing leaves it as it was: failed.
 fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue, why: &mut Option<Said>) -> LineOutcome {
     if variables::kind(g, var).is_some_and(|k| k != VarType::Number) {
@@ -1349,6 +1356,10 @@ fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue, why: &mut
         },
         SetValue::Add(v) => now.saturating_add(*v),
         SetValue::Sub(v) => now.saturating_sub(*v),
+        SetValue::Mul(v) => now.saturating_mul(*v),
+        // A divisor of 0 never gets here (`check_line`, `variables::zero_divisor`).
+        SetValue::Div(v) if *v == Fx::ZERO => return LineOutcome::Failed,
+        SetValue::Div(v) => now.saturating_div(*v),
         // A number takes no name (`check_line`).
         SetValue::Name(_) => return LineOutcome::Failed,
     };

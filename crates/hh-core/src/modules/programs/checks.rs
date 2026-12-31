@@ -474,6 +474,10 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err(YES_NO.to_string());
             }
         }
+        // 607: a typed 0; a variable's value is looked at as the line runs (`variables::zero_divisor`).
+        Op::Set { var, value: SetValue::Div(n) } if e.var.is_none() && *n == Fx::ZERO => {
+            return Err(format!("{var} / 0: nothing can be divided by 0"));
+        }
         Op::Set { .. } => {}
         Op::Lookup { key: ListKey::Number(n), .. } => {
             if *n != Fx::from_int(n.floor_int()) {
@@ -967,7 +971,7 @@ fn check_up_to(
 
 /// (328) The line has a number of its own a variable may stand in: a command's repeat
 /// count, `build`'s and `buy land`'s `up to`, a verb's amount (`all` aside), the step of
-/// `X = X + STEP`.
+/// `X = X + STEP` (`-`, `*`, `/` too).
 fn takes_var(op: &Op) -> bool {
     match op {
         Op::Command { .. } => true,
@@ -975,7 +979,9 @@ fn takes_var(op: &Op) -> bool {
         // 359: a game speed is one of the speeds, never a variable.
         Op::Act { verb: Verb::SetGameSpeed, .. } => false,
         Op::Act { amount: Some(Amount::N(_)), .. } => true,
-        Op::Set { value: SetValue::Add(_) | SetValue::Sub(_), .. } => true,
+        Op::Set { value, .. } => {
+            matches!(value, SetValue::Add(_) | SetValue::Sub(_) | SetValue::Mul(_) | SetValue::Div(_))
+        }
         _ => false,
     }
 }

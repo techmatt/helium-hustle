@@ -80,8 +80,8 @@ pub struct Entry {
     pub depth: u8,
     /// (328) The program variable standing for the line's own number, read when the line
     /// runs: a command's repeat count, `build`'s and `buy land`'s `up to`, a verb's amount, the
-    /// step of `X = X + STEP` (docs/rules/programs-variables.md). Absent for a line with no variable there (a
-    /// condition's variables sit in its clauses).
+    /// step of `X = X + STEP` (`-`, `*`, `/` too; docs/rules/programs-variables.md). Absent for a line
+    /// with no variable there (a condition's variables sit in its clauses).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub var: Option<String>,
     /// (492) The blank lines above it in the text, the player's formatting: no rule reads them, and
@@ -501,6 +501,8 @@ impl SetValue {
             SetValue::Name(id) => id.clone(),
             SetValue::Add(v) => format!("{var} + {v}"),
             SetValue::Sub(v) => format!("{var} - {v}"),
+            SetValue::Mul(v) => format!("{var} * {v}"),
+            SetValue::Div(v) => format!("{var} / {v}"),
         }
     }
 }
@@ -631,7 +633,7 @@ pub enum Op {
         life: VarLife,
     },
     /// (328, 487) `<VAR> = ...` (the day, once per running processor): gives a program variable a number, a
-    /// reading's value, itself plus or minus a number, or a name, as its type takes
+    /// reading's value, itself plus, minus, times or over a number, or a name, as its type takes
     /// (docs/rules/programs-variables.md). JSON `variable`: a line's own `var` (its
     /// number's variable) shares the object.
     Set {
@@ -1048,7 +1050,7 @@ impl Slot {
 
 /// (328) What an `X = value` line gives its variable (no general expressions: Matt, Dec 10).
 /// JSON: `{"number": "3000"}`, `{"reading": {"kind": "amount", "resource": "credits"}}`,
-/// `{"add": "1"}` (`X = X + 1`), `{"sub": "1"}`, `{"name": "humanist"}`. (487) The variable's type
+/// `{"add": "1"}` (`X = X + 1`), `{"sub": "1"}`, (607) `{"mul": "2"}`, `{"div": "3"}`, `{"name": "humanist"}`. (487) The variable's type
 /// decides what a resource's reading alone means: its amount, or the resource itself.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
@@ -1059,6 +1061,9 @@ pub enum SetValue {
     Reading(Reading),
     Add(Fx),
     Sub(Fx),
+    Mul(Fx),
+    /// By 0 a typed number is red (`check_line`); a variable at 0 fails the line as it runs.
+    Div(Fx),
     /// (487) An ideology's or project's id.
     Name(String),
 }

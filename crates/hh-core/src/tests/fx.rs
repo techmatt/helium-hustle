@@ -79,6 +79,12 @@ fn checked_and_saturating() {
     assert_eq!(Fx::MAX.checked_mul(f("2")), None);
     assert_eq!(f("3").checked_mul(f("0.5")), Some(f("1.5")));
     assert_eq!(Fx::MAX.saturating_add(Fx::ONE), Fx::MAX);
+    assert_eq!(f("7").saturating_div(f("2")), f("3.5"));
+    assert_eq!(f("-1").saturating_div(f("3")), f("-0.333334"), "floored");
+    for (big, by) in [(Fx::MAX, f("-2")), (Fx::MIN, f("2"))] {
+        assert_eq!((big.saturating_mul(by), big.saturating_div(Fx::EPSILON)), (Fx::MIN, big));
+    }
+    assert_eq!((Fx::MIN.saturating_mul(f("-2")), Fx::MIN.saturating_div(f("-0.5"))), (Fx::MAX, Fx::MAX));
     assert_eq!(Fx::try_from_f64(f64::INFINITY), None);
     assert_eq!(Fx::try_from_f64(f64::NAN), None);
 }

@@ -409,7 +409,7 @@ fn is_sum(text: &str) -> bool {
     text.contains(['+', '*', '/']) || text.contains(" - ")
 }
 
-/// (328, 487) `<NAME> = <number | reading | name | NAME + N | NAME - N>`, (496) `<NAME> = [a, b, c]`
+/// (328, 487) `<NAME> = <number | reading | name | NAME + N>` (607: `-`, `*`, `/` too), (496) `<NAME> = [a, b, c]`
 /// or `<NAME> = <LIST>[key]`; `None` for a line of
 /// another form (no `=`, or more than a word before it: `if day = 3`).
 pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, String> {
@@ -470,9 +470,9 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
     if let Ok(v) = Fx::parse(right) {
         return set(SetValue::Number(v), None);
     }
-    // `NAME + N`, `NAME - N`: only the variable itself (no general expressions); N a number
+    // `NAME + N` and the like: only the variable itself (no general expressions); N a number
     // or a variable (the line's own number, `Entry.var`).
-    if let Some(tail) = right.strip_prefix(var).filter(|t| t.trim_start().starts_with(['+', '-'])) {
+    if let Some(tail) = right.strip_prefix(var).filter(|t| t.trim_start().starts_with(['+', '-', '*', '/'])) {
         let t = tail.trim_start();
         let operand = t[1..].trim();
         let step = Some(operand).filter(|n| well_formed(n));
@@ -483,7 +483,13 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
             Some(_) => Fx::ZERO,
             None => Fx::parse(operand).map_err(|_| format!("{var} {} what? (a number or a variable)", &t[..1]))?,
         };
-        return set(if t.starts_with('+') { SetValue::Add(n) } else { SetValue::Sub(n) }, step);
+        let value = match &t[..1] {
+            "+" => SetValue::Add(n),
+            "-" => SetValue::Sub(n),
+            "*" => SetValue::Mul(n),
+            _ => SetValue::Div(n),
+        };
+        return set(value, step);
     }
     if well_formed(right) && not_a_game_word(right) {
         return set(SetValue::Reading(Reading::Variable { name: right.to_string() }), None);
@@ -491,7 +497,7 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
     assigned(right).map_or_else(
         |why| {
             Err(if is_sum(right) {
-                format!("{var} takes a number, a reading, a name, or {var} + N / {var} - N: no other sums")
+                format!("{var} takes a number, a reading, a name, or {var} + N (or -, *, /): no other sums")
             } else {
                 why
             })

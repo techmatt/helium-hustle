@@ -61,6 +61,7 @@ fn each_line_loads_as_typed_in_the_tab() {
 fn a_loaded_line_reads_its_variable_as_it_runs() {
     let r = rules();
     let mut g = with_table(&r);
+    write(&r, &mut g, "load {MODE = MODE * BATCH; MODE = MODE / 3} into B");
     write(&r, &mut g, "load {MODE = MODE + BATCH} into B");
     assign(&r, &mut g, 0, 1);
     r.advance(&mut g, 1);

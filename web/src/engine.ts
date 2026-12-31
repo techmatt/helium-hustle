@@ -325,8 +325,8 @@ export interface Clause {
 }
 
 /** (328) What an `X = value` line gives its variable: a number, a reading's value now, itself
- * plus or minus a number, or (487) an ideology's or project's id (a resource is its reading). */
-export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { sub: Fx } | { name: string };
+ * plus, minus, times or over a number, or (487) an ideology's or project's id (a resource is its reading). */
+export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { sub: Fx } | { mul: Fx } | { div: Fx } | { name: string };
 
 /** The verbs of an `act` line (hh-core `state::Verb`). */
 export type Verb =
@@ -562,7 +562,7 @@ export interface ProgramView {
   /** (388) Per line, its target held now (the test `until done` uses, but for `set pads`, which
    * has no goal, 592; null: no target). Blocks tints a held one. */
   targets_met: (boolean | null)[];
-  /** (328) Per line naming a program variable, its text (Blocks shows it read-only). */
+  /** (328) Per line naming a program variable, its text (Blocks shows it, with an Edit button). */
   texts: (string | null)[];
   /** Per line, why it is not unlocked this run (it is kept, and skipped). */
   locked: (string | null)[];

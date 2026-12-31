@@ -15,6 +15,11 @@ fn lines_read_and_write_their_variables() {
         "MODE = 2",
         "STEP = STEP + 1",
         "STEP = STEP - 2.5",
+        "STEP = STEP * 2.5",
+        "STEP = STEP / 3",
+        "STEP = STEP * -1",
+        "STEP = STEP * RATE",
+        "STEP = STEP / RATE",
         "LEFT = credits",
         "FILL = energy%",
         "COPY = MODE",
@@ -39,8 +44,9 @@ fn lines_read_and_write_their_variables() {
     assert!(e.contains("SMELTER is a name in the game"), "{e}");
     assert_eq!(parse_line("BATCH x sell cloud compute").unwrap().1.as_deref(), Some("BATCH"));
     // No general expressions; a variable only where a number goes.
-    assert!(parse_line("A1 = A1 * 2").is_err());
-    assert!(parse_line("A1 = B1 + 2").is_err());
+    for line in ["A1 = B1 + 2", "A1 = B1 / 2", "A1 = A1 * 2 + 1", "A1 = A1 ** 2", "A1 = 2 * A1", "A1 = A1 /"] {
+        assert!(parse_line(line).is_err(), "{line}");
+    }
     assert!(parse_line("focus MODE").is_err());
     assert!(parse_line("mode = 2").unwrap_err().contains("(MODE)"), "a name is in capitals");
     // 487: no `SET` any more: the error gives the line without it.
@@ -200,6 +206,66 @@ fn a_set_step_may_be_a_variable() {
     assert!(t > f("0") && twice == Fx::from_int(twice.floor_int()) && twice.floor_int() % 5 == 0, "{t}");
 }
 
+/// (607) One day of `line` on `n` processors, X from `x` and N from `by`: its outcome and X after.
+fn after(line: &str, x: Fx, by: &str, n: u32) -> (Option<O>, Fx) {
+    let r = rules();
+    let mut g = all_lines_open(&r);
+    var(&r, &mut g, "TOTAL", x);
+    var(&r, &mut g, "STEP", f(by));
+    own(&mut g, "data_center", 9);
+    let e = lines(&r, &g, line);
+    put(&r, &mut g, e).unwrap();
+    assign(&r, &mut g, 0, n);
+    set(&mut g, "energy", "1000");
+    r.advance(&mut g, 1);
+    (outcomes(&g)[0], variables::value(&g, "TOTAL"))
+}
+
+#[test]
+fn a_variable_multiplies_and_divides() {
+    let ran = |line, x: &str, by, n, to: &str| assert_eq!(after(line, f(x), by, n), (Some(O::Ran), f(to)), "{line}");
+    ran("TOTAL = TOTAL * 2.5", "3", "0", 1, "7.5");
+    ran("TOTAL = TOTAL / 3", "10", "0", 1, "3.333333");
+    // N as it is, not rounded.
+    ran("TOTAL = TOTAL * STEP", "10", "1.5", 1, "15");
+    ran("TOTAL = TOTAL / STEP", "10", "0.5", 1, "20");
+    // Once per processor running.
+    ran("TOTAL = TOTAL * 2", "3", "0", 3, "24");
+    ran("TOTAL = TOTAL / STEP", "80", "2", 3, "10");
+    // Too large: the most a variable holds, either sign.
+    for (line, by, to) in [
+        ("TOTAL = TOTAL * STEP", "2", Fx::MAX),
+        ("TOTAL = TOTAL * STEP", "-2", Fx::MIN),
+        ("TOTAL = TOTAL / STEP", "0.5", Fx::MAX),
+        ("TOTAL = TOTAL / STEP", "-0.5", Fx::MIN),
+    ] {
+        assert_eq!(after(line, Fx::MAX, by, 1), (Some(O::Ran), to), "{line}, {by}");
+    }
+}
+
+#[test]
+fn a_division_by_zero_is_red_or_fails() {
+    let r = rules();
+    let mut g = all_lines_open(&r);
+    var(&r, &mut g, "TOTAL", f("6"));
+    var(&r, &mut g, "STEP", f("0"));
+    for line in ["TOTAL = TOTAL / 0", "TOTAL = TOTAL/0.0", "load {TOTAL = TOTAL / 0} into B"] {
+        let p = parse(&r, &g, line);
+        assert_eq!(p.lines[0].status, "red", "{line}");
+        assert!(p.lines[0].reason.as_deref().is_some_and(|w| w.contains("divided by 0")), "{:?}", p.lines[0]);
+    }
+    assert_eq!(parse(&r, &g, "TOTAL = TOTAL / STEP").lines[0].status, "ok");
+    assert_eq!(parse(&r, &g, "TOTAL = TOTAL * 0").lines[0].status, "ok");
+    let e = lines(&r, &g, "TOTAL = TOTAL / STEP");
+    put(&r, &mut g, e).unwrap();
+    set(&mut g, "energy", "100");
+    r.advance(&mut g, 1);
+    assert_eq!((outcomes(&g)[0], variables::value(&g, "TOTAL")), (Some(O::Failed), f("6")));
+    let v = r.view(&g);
+    let note = v.programs[0].says[0].as_ref().and_then(|s| s.note.as_ref()).expect("a note").text.plain();
+    assert_eq!(note, "failed: STEP is 0, and nothing can be divided by 0");
+}
+
 #[test]
 fn a_variable_sets_a_count_up_to_and_amount() {
     let r = rules();
@@ -269,6 +335,12 @@ fn set_values_serialize() {
     assert_eq!(json, r#"{"op":"set","variable":"X1","value":{"add":"1.000000"}}"#);
     let back: Entry = serde_json::from_str(&json).unwrap();
     assert_eq!(back, e);
+    for (value, json) in
+        [(SetValue::Mul(f("2")), r#"{"mul":"2.000000"}"#), (SetValue::Div(f("3")), r#"{"div":"3.000000"}"#)]
+    {
+        assert_eq!(serde_json::to_string(&value).unwrap(), json);
+        assert_eq!(serde_json::from_str::<SetValue>(json).unwrap(), value);
+    }
     let c = crate::state::Clause::new(Reading::Variable { name: "X1".into() }, Cmp::Eq, f("2"));
     assert!(serde_json::to_string(&c).unwrap().contains(r#""kind":"variable","name":"X1""#));
 }

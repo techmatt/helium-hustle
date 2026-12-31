@@ -42,7 +42,7 @@ pub struct ProgramView {
     /// 592 for `set pads`, no goal): Blocks tints it; `None` for a line with no target.
     pub targets_met: Vec<Option<bool>>,
     /// (328) Per line, its text as the Text mode writes it, for a line naming a program
-    /// variable (Blocks shows it read-only); `None` for any other line.
+    /// variable (Blocks shows it, with an Edit button); `None` for any other line.
     pub texts: Vec<Option<String>>,
     /// Per line, why it won't run yet this run (`programs::locked`): kept,
     /// and skipped free when run (an `if` with its body).
@@ -706,7 +706,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32], skip: bool) ->
                     .entries
                     .iter()
                     .map(|e| {
-                        // 496: a list too, read-only in Blocks as a line naming a variable is (503:
+                        // 496: a list too, shown so in Blocks as a line naming a variable is (503:
                         // not a `load {...}` line whose braces do, nor 509 an `assign processors` line
                         // of several tabs: their boxes take any text).
                         let text = match e.op {

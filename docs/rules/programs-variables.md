@@ -87,13 +87,13 @@ line's JSON holds a variable where the id would go (`"target": "GOOD"`).
   reading nothing (the clause is false), as `% 0` does;
 - for a line's own number (`Entry.var`): a command's repeat count (its days), `build`'s and `buy land`'s `up to`, a
   verb's amount (`assign processors`, `run`, `set pads`, `fund`, `send science`,
-  `pay atlas`), but not `all`, or the step of `X = X + STEP`;
+  `pay atlas`), but not `all`, or the step of `X = X + STEP` (`-`, `*`, `/` too);
 - for each tab's number on an `assign processors` line of several tabs (509; the share's `var`);
 - for a `fund` line's `up to` (466; the line's `up_to`), beside its amount: `fund cutter RATE up to
   SHIPS`.
 
 A line's own number is read once a day, when the line takes the day, for all its runs: whole,
-rounded down, at least 0 (the step of `X = X + STEP` as it is). A count or `up to` of 0 is **done** (the
+rounded down, at least 0 (an `X = X + STEP` line's step, whatever its sign, as it is). A count or `up to` of 0 is **done** (the
 day, nothing else). (561) A `load pads` line's reserve may be one too, beside its count's (`BATCH x load pads above
 RESERVE`, `above LOW%`). `send
 science`'s amount is also rounded down to the funnel's step, at most 100; `pay atlas`'s is at
@@ -126,14 +126,15 @@ what the right side means:
 |---|---|---|
 | `X = 3000` | `number` | the number |
 | `X = <reading>` | `reading` | a number: the reading's value now, an amount, or a percent with `%` (`X = energy%`), or another variable (`X = Y`; a resource variable's stock) |
-| `X = X + N`, `X = X - N` | `add`, `sub` | a number: itself plus or minus N (saturating); N a number or a variable |
+| `X = X + N`, `X = X - N`, (607) `X = X * N`, `X = X / N` | `add`, `sub`, `mul`, `div` | a number: itself plus, minus, times or over N, fraction kept (six places, rounded down); past the largest number a variable holds it stops there; N a number or a variable |
 | `X = titanium` | `reading` | a number: titanium's amount; a resource: titanium itself |
 | `X = humanist`, `X = cutter` | `name` | the ideology or project |
 | `X = Y` | `reading` | what Y, of the same type, holds now |
 | `X = LIST[key]` | its own `Op::Lookup` | that entry of the program's list ([programs-lists.md](programs-lists.md)) |
 
 A reading that reads nothing now (no calendar yet, say) leaves the variable as it was, and
-the line **fails**. A line reading a panel's gauge is locked
+the line **fails**. (607) So does a division by a variable at 0, one failed run that day whatever the
+processors, saying which variable is 0 (`variables::zero_divisor`); a typed `/ 0` is red. A line reading a panel's gauge is locked
 until that panel opens, as an `if` reading it would be.
 
 **Checks.** A line naming a variable no program declares and no value is kept of, or one whose type doesn't

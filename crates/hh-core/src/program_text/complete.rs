@@ -413,7 +413,8 @@ fn last_word(body: &str) -> Option<&str> {
         .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
         .map_or(0, |i| i + body[i..].chars().next().map_or(0, char::len_utf8));
     let before = body[..at].chars().next_back();
-    let open = before.is_none_or(|c| c.is_whitespace() || matches!(c, ',' | '<' | '>' | '=' | '%' | '+' | '-'));
+    let open =
+        before.is_none_or(|c| c.is_whitespace() || matches!(c, ',' | '<' | '>' | '=' | '%' | '+' | '-' | '*' | '/'));
     (open && body[at..].starts_with(|c: char| c.is_ascii_alphabetic())).then(|| &body[at..])
 }
 

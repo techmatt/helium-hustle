@@ -3374,6 +3374,10 @@ button.multi-chip.on {
   max-width: 190px;
   font-family: var(--font-mono);
 }
+/* 607: a line naming a variable, whole. */
+.line-logic input.inline-code[data-line-text] {
+  max-width: 100%;
+}
 .line-logic .inline-code-why {
   color: var(--neg);
   font-size: 11px;

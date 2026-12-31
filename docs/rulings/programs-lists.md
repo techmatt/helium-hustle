@@ -14,7 +14,7 @@ The rules as implemented: [rules/programs-lists.md](../rules/programs-lists.md).
     whole number, a number variable or a reading, rounded down, from 1. No such entry: the line
     fails, says why in plain words, and leaves the variable, whose start value is the player's
     fallback. X has the list's type; no resource turns into its stock.
-  - Metaprogramming opens both; inline code takes neither; Blocks shows both read-only.
+  - Metaprogramming opens both; inline code takes neither; Blocks shows both as text, with an Edit button (607).
   - **Not now:** entries with labels (`[titanium: 200, circuit boards: 50]`, looked up by name). Nothing
     in the game mentions them, and no form is chosen that would make them awkward. No list length, no
     changing a list while running.

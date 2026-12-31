@@ -41,6 +41,12 @@ fn every_kind_has_its_color() {
         pairs(&[("build", "verb"), ("solar panel", "thing"), ("6", "number")])
     );
     assert_eq!(kinds("4x sell cloud compute"), pairs(&[("4x", "number"), ("sell cloud compute", "verb")]));
+    // 607: a sum's signs stand apart, spaced or not; a count's `*` is its own still.
+    let sum = pairs(&[("COUNT", "variable"), ("COUNT", "variable"), ("3", "number")]);
+    for line in ["COUNT = COUNT / 3", "COUNT=COUNT/3", "COUNT = COUNT * 3", "COUNT=COUNT*3"] {
+        assert_eq!(kinds(line), sum, "{line}");
+    }
+    assert_eq!(kinds("4* idle"), pairs(&[("4*", "number"), ("idle", "verb")]));
     assert_eq!(kinds("BATCH x sell cloud compute"), pairs(&[("BATCH", "variable"), ("sell cloud compute", "verb")]));
     assert_eq!(
         kinds("fund foundation grant 2"),

@@ -134,6 +134,8 @@ fn the_wrong_type_is_red_and_says_the_type() {
         ("AXIS = 5", "AXIS is an ideology: AXIS = <ideology>"),
         ("AXIS = titanium", "AXIS is an ideology, and Titanium is a resource"),
         ("GOOD = GOOD + 1", "GOOD is a resource: GOOD = <resource>"),
+        ("GOOD = GOOD / 2", "GOOD is a resource: GOOD = <resource>"),
+        ("COUNT = COUNT * GOOD", "GOOD is a resource: a number goes there"),
         ("GOOD = SHIP", "GOOD is a resource, and SHIP is a project"),
         ("GOOD = land", "GOOD can't hold Land"),
         ("COUNT = humanist", "COUNT is a number, and Humanist is an ideology"),

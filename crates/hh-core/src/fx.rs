@@ -15,7 +15,8 @@
 //! `checked_mul`, `checked_div`, `pow_int`, `try_from_f64`/`from_f64`, `root`; display-grade
 //! (halves away from zero, asked for by a rule): `round_to`, `round_whole`, `round_sig`;
 //! up (a count or a part that must cover the value): `ceil_int`, `split_up`; total: `saturating_add`,
-//! `saturating_sub`. Dividing by zero panics, in `checked_div` too.
+//! `saturating_sub`, `saturating_mul`, `saturating_div` (these two floored). Dividing by zero panics, in
+//! `checked_div` and `saturating_div` too.
 //!
 //! **Overflow panics** (checked arithmetic) in every build: a wrapped number
 //! would be a silent rules bug.
@@ -259,6 +260,26 @@ impl Fx {
     /// Saturating subtraction (328: a program variable's `X = X - N`).
     pub fn saturating_sub(self, o: Fx) -> Fx {
         Fx(self.0.saturating_sub(o.0))
+    }
+
+    /// `*` (same rounding), clamped to [`Fx::MAX`]/[`Fx::MIN`] (607: a program variable's `X = X * N`).
+    pub fn saturating_mul(self, o: Fx) -> Fx {
+        self.checked_mul(o).unwrap_or(self.limit(o))
+    }
+
+    /// `/` (same rounding), clamped as [`Fx::saturating_mul`] is (607: `X = X / N`). Panics on
+    /// division by zero, as `/` does.
+    pub fn saturating_div(self, o: Fx) -> Fx {
+        self.checked_div(o).unwrap_or(self.limit(o))
+    }
+
+    /// The end of the range a product or quotient of these two runs past.
+    fn limit(self, o: Fx) -> Fx {
+        if self.is_negative() == o.is_negative() {
+            Fx::MAX
+        } else {
+            Fx::MIN
+        }
     }
 
     /// The value as a float, for computing a factor in `crate::math` only.

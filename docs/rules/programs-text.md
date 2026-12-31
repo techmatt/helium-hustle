@@ -52,8 +52,8 @@ read so is read again with its capital words as variables: all of them, then few
 word the parser knows in capitals (`IF`, `pay ATLAS`) still reads as itself.
 (487) So is one where an ideology, resource or project goes: `promote GOOD`, `fund AXIS up to rank 5`,
 `fund SHIP GOOD 5`, `if GOOD demand > 60%`, `if GOOD = titanium`.
-`X = <number | reading | name | Y>`, `X = X + N`, `X = X - N` (N a number or a
-variable; the name in capitals: a lowercase `x = 1` is red, naming the capital form) is a line like any
+`X = <number | reading | name | Y>`, `X = X + N`, `X = X - N`, `X = X * N`, `X = X / N` (one sign a line, N a
+number other than a `/ 0`, or a variable; the name in capitals: a lowercase `x = 1` is red, naming the capital form) is a line like any
 other. `SET X = 1` is red, giving `X = 1`. **`var X = <number | name>`** (524) declares X, at the top of a
 program: `var`, any case, then the name in capitals; a reading, another variable or a sum there is red, and so
 is one below another instruction. (527) `timeline var` and `forever var`, any case, give a longer

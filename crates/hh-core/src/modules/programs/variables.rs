@@ -724,7 +724,11 @@ fn assign_error(g: &GameState, var: &str, value: &SetValue) -> Option<String> {
     let needs = || Some(format!("{var} is {}: {var} = <{}>", k.a(), k.word()));
     let mixed = |b: String, kb: VarType| Some(format!("{var} is {}, and {b} is {}", k.a(), kb.a()));
     match value {
-        SetValue::Number(_) | SetValue::Add(_) | SetValue::Sub(_) if k != VarType::Number => needs(),
+        SetValue::Number(_) | SetValue::Add(_) | SetValue::Sub(_) | SetValue::Mul(_) | SetValue::Div(_)
+            if k != VarType::Number =>
+        {
+            needs()
+        }
         SetValue::Reading(Reading::Variable { name }) => match kind(g, name)? {
             kb if kb == k || (k, kb) == (VarType::Number, VarType::Resource) => None,
             kb => mixed(name.clone(), kb),
@@ -827,6 +831,15 @@ pub fn name_given(g: &GameState, var: &str, value: &SetValue) -> Option<VarValue
         _ => return None,
     };
     (kind_of(id) == Some(k)).then(|| VarValue::named(k, id)).flatten()
+}
+
+/// (607) The variable an `X = X / N` line divides by, while it holds 0: the line fails, and X keeps its
+/// value.
+pub fn zero_divisor<'a>(g: &GameState, e: &'a Entry) -> Option<&'a str> {
+    let (Op::Set { value: SetValue::Div(_), .. }, Some(v)) = (&e.op, &e.var) else {
+        return None;
+    };
+    (value(g, v) == Fx::ZERO).then_some(v)
 }
 
 /// (487) Why a line can't run on its variables' values now, right in type but wrong for the line

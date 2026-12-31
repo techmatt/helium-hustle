@@ -179,8 +179,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               )}
             </>
           );
-          // 328: a line naming a program variable is shown read-only, as the Text mode writes
-          // it; but an `if` or `while` is edited as any (340: its reading, number and `%` take
+          // 328: a line naming a program variable is shown as the Text mode writes it, (607) with
+          // an Edit button; but an `if` or `while` is edited as any (340: its reading, number and `%` take
           // a variable).
           const varText = e.op === 'if' || e.op === 'else_if' || e.op === 'while' ? null : (p.texts?.[i] ?? null);
           if (e.op !== 'command' || varText !== null) {
@@ -231,7 +231,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                     status: the reason is a compact slot on the row's line (a build's "have N"
                     slot), tinted, the full message in its hover. */}
                 <span class="line-main">
-                  {varText !== null ? <VariableLine v={v} at={{ program, line: i }} text={varText} locked={cardLocked} /> : <LogicBody at={{ program, line: i }} v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />}
+                  {varText !== null ? <VariableLine v={v} at={{ program, line: i }} text={varText} locked={cardLocked} set={(x) => setLine(i, x)} /> : <LogicBody at={{ program, line: i }} v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />}
                   <span
                     class={`line-status${brk?.line === i && brk.reason ? ' why' : slot ? ` ${slotTone(slot)}${old}` : warning !== null ? ' warns' : ''}`}
                     data-line-why={(brk?.line === i && brk.reason) || slot || warning !== null ? '' : undefined}

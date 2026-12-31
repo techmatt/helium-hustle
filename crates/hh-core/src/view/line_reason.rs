@@ -70,6 +70,7 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("line.because", &["said", "why"]),
     ("line.bought", &["count", "ran"]),
     ("line.built", &["count", "ran"]),
+    ("line.divide_zero", &["name"]),
     ("line.earlier_pass", &["said"]),
     ("line.failed", &[]),
     ("line.full", &[]),

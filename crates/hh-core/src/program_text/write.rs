@@ -42,6 +42,8 @@ pub fn entry_text(e: &Entry) -> String {
         // `X = X + STEP`: the line's number is the step.
         Op::Set { var: x, value: SetValue::Add(_) } => return format!("{x} = {x} + {v}"),
         Op::Set { var: x, value: SetValue::Sub(_) } => return format!("{x} = {x} - {v}"),
+        Op::Set { var: x, value: SetValue::Mul(_) } => return format!("{x} = {x} * {v}"),
+        Op::Set { var: x, value: SetValue::Div(_) } => return format!("{x} = {x} / {v}"),
         _ => return op_text(&e.op),
     }
     op_text(&op).replace(&MARK.to_string(), v)
@@ -153,6 +155,8 @@ fn set_text(var: &str, value: &SetValue) -> String {
         SetValue::Reading(r) => given_text(r),
         SetValue::Add(v) => format!("{var} + {}", number(*v)),
         SetValue::Sub(v) => format!("{var} - {}", number(*v)),
+        SetValue::Mul(v) => format!("{var} * {}", number(*v)),
+        SetValue::Div(v) => format!("{var} / {}", number(*v)),
         SetValue::Name(id) => name_of(id),
     }
 }
