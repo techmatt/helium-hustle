@@ -153,3 +153,13 @@ action (`import_library`, logged and replayed as any), then the page's own start
 `set_startup` (435: [programs-startup.md](../rules/programs-startup.md)). One the engine refuses is kept aside (`hh.library.refused`) and
 the game's own stands. Its file, with the Talents library's, is the Menu's Export and Import
 libraries ([menu.md](menu.md)).
+
+## The folder on disk
+
+(621) `vite dev` and `vite preview` keep each saved program as `programs\<name>.txt` and each talent setup as
+`talents\<name>.json` in `HH_LIBRARY_DIR`, else `C:\Code\gdrive-sync\helium-hustle\`, else `out/library/` (always, for a
+browser under automation, unless the variable is set). **Open folder**, at the end of the Library's header and of the
+Cortex's Talents title, shows it in Explorer. A character Windows refuses is `%` and its code (`a/b` is `a%2Fb.txt`), and
+of two names alike but for capitals the later is `phaseb (%2).txt`. Replaced and deleted versions: `old\`. A failed
+write says so once and is tried again every 5 s. Another PC on the network gets no button and writes nothing. Code:
+`web/libraryFolder.ts` (server), `web/src/libraryFolder.ts` (page).

@@ -60,6 +60,7 @@ import {
   setAutoplay,
   stopAutoplay,
 } from './autoplay';
+import * as libraryFolder from './libraryFolder';
 import * as playlog from './playlog';
 import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
 import { noteReload } from './reloadLog';
@@ -729,7 +730,32 @@ function layLibraries(v: View, reset: boolean): View {
   }
   const talentsNow = JSON.stringify(v.talents);
   if (talentsNow !== storedTalents) storageSet(TALENTS_KEY, talentsNow);
+  // 621: and to their files on disk.
+  libraryFolder.sync('programs', after, v.library, (l) => engine.programText(l.entries));
+  libraryFolder.sync('talents', talentsNow, v.talents, talentFile);
   return v;
+}
+
+/** (621) One talent setup as an Export libraries file, a line a field. */
+function talentFile(t: View['talents'][number]): string {
+  const file: LibrariesFile = { format: LIBRARIES_FORMAT, rules_revision: engine.rulesRevision(), programs: [], talents: [t] };
+  return `${JSON.stringify(file, null, 2)}\n`;
+}
+
+/** (621) Tells the folder on disk of a saved program or talent setup about to be renamed or deleted:
+ * what to call once it is. Every other change it reads off the library itself. */
+function folderNote(a: Action): (() => void) | null {
+  const program = a.type === 'rename_loadout' || a.type === 'delete_loadout' ? store.view.library[Number(a.loadout)] : undefined;
+  if (program) {
+    const was = { name: program.name, text: engine.programText(program.entries) };
+    return () => libraryFolder.note('programs', a.type === 'delete_loadout' ? 'delete' : 'rename', Number(a.loadout), was);
+  }
+  const setup = a.type === 'rename_talents' || a.type === 'delete_talents' ? store.view.talents[Number(a.setup)] : undefined;
+  if (setup) {
+    const was = { name: setup.name, text: talentFile(setup) };
+    return () => libraryFolder.note('talents', a.type === 'delete_talents' ? 'delete' : 'rename', Number(a.setup), was);
+  }
+  return null;
 }
 
 function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load' : 'play'): void {
@@ -1611,7 +1637,9 @@ export function act(action: Action): boolean {
   // and the next day played (Resume) commits it.
   if (CORTEX_EDITS.has(action.type) && playerPaused() && store.view.cortex && !store.view.cortex.draft)
     applyNow({ type: 'cortex_draft' }, run, null);
+  const tellFolder = folderNote(action);
   const ok = applyNow(action, run, null);
+  if (ok) tellFolder?.();
   // 441: a break those ticks just raised keeps its "Paused: …" notice.
   if (ok) store.notice = store.programBreak && store.programBreak !== breakBefore ? store.programBreak.notice : null;
   save();
@@ -2274,6 +2302,7 @@ function standDown(): void {
   stopAutoplay(false);
   clock.stop();
   putSpeed(0);
+  libraryFolder.stop();
   playlog.log('session_end', { reason: 'another tab took over' });
   playlog.close();
   setNotice(panelText('notice.tab_lost'));
@@ -2312,6 +2341,7 @@ export async function start(): Promise<void> {
   configHash = engine.resolveConfig(baselineConfig).hash;
   store.configHash = configHash;
   void playlog.start();
+  void libraryFolder.start(setNotice, emit);
   playlog.locate(() => ({
     tick: store.view?.tick ?? 0,
     run: store.view?.run ?? 0,

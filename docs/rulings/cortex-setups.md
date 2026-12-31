@@ -18,6 +18,10 @@ and [rules/cortex-setups.md](../rules/cortex-setups.md), *Talents library*; the 
   392: [programs-library.md](programs-library.md), *Saving under a held name overwrites*, *Saves are quiet*).
   A rename works as a program's, and the `load talents` lines that load the setup follow it (Matt, Dec 31; 620:
   [programs-library.md](programs-library.md), *A rename follows into the lines*).
+- **Talent setups are files on disk too (Matt, Dec 31; 621).** One Export libraries file a setup in `talents\`, with its
+  own `old\`, so Import libraries takes a single one; "Open folder" on the panel's title line. The why and the rules are the
+  programs' ([programs-library.md](programs-library.md), *A folder on disk holds every saved program*). *(default, 621)*
+  A file is not rewritten because the rules revision it names is an older one: the setup in it is the same.
 - **Ordered setups and loading (Matt, Dec 7; 290; Dec 20; 432).** A setup keeps the order its
   talents were taken in. One that costs more than the player has is not refused, by the Load
   button outside planner mode or the `load talents` line: it fills in order and stops when the points run

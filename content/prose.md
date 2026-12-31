@@ -6897,6 +6897,14 @@ Libraries imported: {count} new {entries} added
 
 , {refused} this build could not read left out
 
+### `panels:notice.library_folder_failed.text` 11099746
+
+Your saved programs and talents are kept in this browser, but the server did not update their files on disk ({why}).
+
+### `panels:notice.folder_not_opened.text` 354530e3
+
+The folder did not open ({why}).
+
 ### `panels:notice.paused_breakpoint.text` 7dd9602c
 
 Paused: breakpoint
@@ -7728,6 +7736,14 @@ Discard edits?
 ### `panels:library.replace_again.text` 58fd5c80
 
 Press again to replace Program {program}'s lines, unsaved edits and all, with these
+
+### `panels:library.open_folder.text` 6a908402
+
+Open folder
+
+### `panels:library.open_folder_tip.text` d2418e95
+
+Open {folder}. The game keeps a file there for each one you save, and moves older versions to its old folder. Changing a file does not change the game.
 
 ### `panels:light.processor.text` 4a9b144d
 

@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { devReload } from './devReload.ts';
+import { libraryServer } from './libraryFolder.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
@@ -21,6 +22,12 @@ const playlogDir = process.env.HH_PLAYLOG_DIR
     ? join(SYNCED, 'playlogs')
     : localDir;
 const dirFor = (career: string) => (career.startsWith('bot_') && !process.env.HH_PLAYLOG_DIR ? localDir : playlogDir);
+
+/** Where saved programs and talent setups are kept as files (621: `programs/` and `talents/`):
+ * `HH_LIBRARY_DIR`, else the synced folder, else `out/library/`, as the play logs. */
+const localLibrary = resolve(repo, 'out', 'library');
+const libraryDir = process.env.HH_LIBRARY_DIR ? resolve(process.env.HH_LIBRARY_DIR) : existsSync(SYNCED) ? SYNCED : localLibrary;
+const botLibrary = process.env.HH_LIBRARY_DIR ? libraryDir : localLibrary;
 
 /** The repo commit, `+dirty` with uncommitted changes. */
 function commit(): string {
@@ -126,12 +133,13 @@ function playlogServer(): Plugin {
 export default defineConfig({
   // The deploy build lives under the repo's Pages subfolder; every other build is relative.
   base: DEPLOY ? '/helium-hustle/' : './',
-  plugins: [devReload(), playlogServer(), ...(DEPLOY ? [noindex()] : [])],
+  plugins: [devReload(), playlogServer(), libraryServer(libraryDir, botLibrary), ...(DEPLOY ? [noindex()] : [])],
   // Its own folder, so web/dist (what `vite preview` serves for checks) stays a local build.
   build: DEPLOY ? { outDir: resolve(repo, 'out', 'pages-build'), emptyOutDir: true } : {},
   define: {
     __HH_BUILD__: JSON.stringify(buildStamp()),
-    // A static host has no play log server: the page never sends to one (src/playlog.ts).
+    // A static host has no play log or library server: the page never sends to one (src/playlog.ts,
+    // src/libraryFolder.ts).
     __HH_STATIC__: JSON.stringify(DEPLOY),
   },
   // TSX renders through Preact's automatic JSX runtime.

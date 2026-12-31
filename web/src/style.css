@@ -788,6 +788,10 @@ ul.plain {
 .pv-title {
   font-weight: 600;
 }
+.pv-head-end {
+  margin-left: auto;
+  cursor: default;
+}
 .pv-panel .hint {
   margin: 2px 0;
 }

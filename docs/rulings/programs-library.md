@@ -29,5 +29,16 @@ panel and its rows: [programs-panels.md](programs-panels.md).
   text may mean anything. A name another entry has is refused; names that differ only in capitals are two.
   *Defaults (620):* a line that doesn't read yet, kept as text, counts by its words only where they read as a
   `load`; a draft's own undo history ends at the rename.
+- **A folder on disk holds every saved program (Matt, Dec 31; 621).** One plain text file each, exactly what the
+  editor's Text mode shows, in `programs\` beside the play logs. *Why:* a slip in the Library replaced one of his
+  programs, and it came back only because a play log happened to hold it. The files keep themselves up to date
+  (a save, replace, rename, delete or import, and a page load); one way only, so nothing done to a file changes
+  the game. What a file held before it is replaced or deleted is kept for good in `old\`, the date and time in its
+  name; a save that changes nothing and a rename make no old copy. Only a delete made in the Library removes a
+  file, never a page with an empty or another library, and a browser under automation writes to `out/` instead. A
+  write that fails never blocks the save. "Open folder" opens it, never on the public build. How it works:
+  [ui/programs.md](../ui/programs.md), *The folder on disk*. *Defaults (621):* a program whose `load` line follows
+  a program's or a setup's rename has changed, so its version before goes to `old\`; a delete or rename made while the
+  server is down, the page closed before it is back, leaves its old file; restoring a whole backup deletes none.
 - **Programs persist (2026-11-22).** A player's programs carry over across runs (a saved
   library); built as the loadout library (*Program loadouts*, above).

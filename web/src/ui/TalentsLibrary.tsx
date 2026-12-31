@@ -1,6 +1,6 @@
 // The Cortex's Talents library (360, Matt, Dec 14: talent setups apart from programs; was a
 // loadout picker in the Cortex bar): the Programs view's Library pattern, in the Cortex's
-// left column above the Grand Theorems. A "Save talents as [name] Save" box on top, then
+// left column above the Grand Theorems. Its title's line ends with Open folder (621). A "Save talents as [name] Save" box on top, then
 // every saved setup as a row with its talent count, Load, Overwrite (395: beside Load) and a
 // "…" menu: Rename and Delete. Loading is a free respec into the setup (its talents taken in order as points
 // come, a swap waiting for the next retirement); loading a program never touches talents.
@@ -16,6 +16,7 @@ import type { CortexSetup, CortexView } from '../engine';
 import { act, store } from '../store';
 import { tip } from './helpText';
 import { ListRow, useRowMenus } from './ListRow';
+import { OpenFolder } from './OpenFolder';
 import { nextNumbered, savedIndex, useSavedFlash } from './savedFlash';
 import { renameSaved } from './textDraft';
 import { panelText } from '../panelText';
@@ -60,7 +61,10 @@ export function TalentsLibrary({ cx, nameMax, say, plan }: { cx: CortexView; nam
   };
   return (
     <section class="cx-talents" data-testid="cortex-talents">
-      <h3 class="cx-talents-title">Talents</h3>
+      <div class="cx-talents-head">
+        <h3 class="cx-talents-title">Talents</h3>
+        <OpenFolder kind="talents" btn="cx-btn" />
+      </div>
       <div class="library-save">
         <label for="talents-name">{plan ? panelText('talents.save_plan_as') : panelText('talents.save_as')}</label>
         <input

@@ -269,7 +269,8 @@ export const CSS = `
 .cx-side { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 20px 4px 20px 30px; }
 /* The Talents library (360): the Library panel's rows, above the Theorem case, scrolling. */
 .cx-talents { flex: 0 0 auto; margin: 0 0 18px; font-size: 12px; }
-.cx-talents-title { margin: 0 0 3px; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--cx-strong); }
+.cx-talents-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 3px; }
+.cx-talents-title { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--cx-strong); }
 .cx-talents input { background: var(--cx-btn-bg); color: var(--cx-text); border: 1px solid var(--cx-btn-line); border-radius: 3px; padding: 1px 4px; font-size: 12px; }
 .cx-talents .cx-btn[disabled] { opacity: 0.5; cursor: default; }
 .cx-talents-list { max-height: 9.5em; }

@@ -19,8 +19,9 @@ export function useFold(key: string): [boolean, () => void] {
   return [open, toggle];
 }
 
-/** A fold's header: the arrow, its title and its count; a click anywhere on it folds. */
-export function FoldHead({ open, toggle, title, count, testid }: { open: boolean; toggle: () => void; title: ComponentChildren; count: string; testid: string }) {
+/** A fold's header: the arrow, its title and its count; a click anywhere on it folds, but on
+ * `children` (a button at its end). */
+export function FoldHead({ open, toggle, title, count, testid, children }: { open: boolean; toggle: () => void; title: ComponentChildren; count: string; testid: string; children?: ComponentChildren }) {
   return (
     <div class="pv-head" onClick={toggle}>
       <button type="button" class="pv-fold" data-testid={testid} aria-expanded={open} aria-label={open ? 'Collapse' : 'Expand'}>
@@ -30,6 +31,11 @@ export function FoldHead({ open, toggle, title, count, testid }: { open: boolean
       <span class="pv-count muted" data-count={count}>
         {count}
       </span>
+      {children && (
+        <span class="pv-head-end" onClick={(e) => e.stopPropagation()}>
+          {children}
+        </span>
+      )}
     </div>
   );
 }

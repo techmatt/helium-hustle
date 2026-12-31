@@ -23,7 +23,7 @@ npm run deploy                               # build and publish to GitHub Pages
 - **Deploy** (407): `npm run deploy` (`scripts/deploy_pages.mjs`, options in its header)
   publishes to https://techmatt.github.io/helium-hustle/, only when run. It refuses
   uncommitted changes (`--force` stamps `+dirty`), builds with `HH_DEPLOY=1` (base
-  `/helium-hustle/`, a `noindex` meta tag, no play log), checks the site (no file over
+  `/helium-hustle/`, a `noindex` meta tag, no play log or files on disk), checks the site (no file over
   100 MB, the total against Pages' 1 GB, no absolute or localhost asset URLs), then
   force-pushes it as the one commit of the `gh-pages` branch, via a fresh repo in
   `out/pages/`. It builds into `out/pages-build/`, never `web/dist`. Saves are the browser's, per origin, as locally; `?dev` works there too.
@@ -158,7 +158,7 @@ Every career recorded as played, where the logs land and what reads them: [PLAYL
 `src/store.ts` holds the game in play (actions, ticking, saves, "new" markers, the run
 summary; its header indexes its sections), `src/autoplay.ts` the autopilot and the live
 autoplayer (handed the store's internals by `initAutoplay`), `src/story.ts` what the story modal tells
-(pure), `src/playlog.ts` the play log's client half (the queue, sends to `/__playlog`,
+(pure), `src/libraryFolder.ts` the saved programs' and talents' files on disk (621: sends to `/__libraries`, `libraryFolder.ts`), `src/playlog.ts` the play log's client half (the queue, sends to `/__playlog`,
 career ids), `src/ui/` the panels; each file's header says the rest. The config is
 `configs/baseline.json`, imported at build time.
 

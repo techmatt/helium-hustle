@@ -16,6 +16,7 @@
 // edits), and its row says so.
 // 435: the mark is the library's too, kept across every load (store.ts `keepStartupMark`);
 // in a game with no Metaprogramming it waits, its row still tagged and able to unmark it.
+// 621: the header ends with Open folder, where the local server keeps the programs as files.
 // Every change is an engine action; the engine checks names and slots. A save shows no notice:
 // the row it wrote flashes (392, `savedFlash.ts`); a refused one says why. A saved program's
 // preview card shows on its name only (`loadoutHelp`), titled with that name. The rows'
@@ -28,6 +29,7 @@ import { act, held as clockHeld, setNotice, store, unmarkWaitingStartup } from '
 import { PanelLine } from './common';
 import { loadoutHelp, tip } from './helpText';
 import { ListRow, useRowMenus } from './ListRow';
+import { OpenFolder } from './OpenFolder';
 import { isSaveKey } from './saveKey';
 import { savedIndex, useSavedFlash } from './savedFlash';
 import { FoldHead, useFold } from './SidePanel';
@@ -157,7 +159,9 @@ export function Library({ v, program }: { v: View; program: number }) {
           rows.setMenu(null);
           toggle();
         }}
-        title="Library" count={`${lib.length}`} testid="library-fold" />
+        title="Library" count={`${lib.length}`} testid="library-fold">
+        <OpenFolder kind="programs" btn="tiny" />
+      </FoldHead>
       {open && (
         <>
           <div class="library-save">
