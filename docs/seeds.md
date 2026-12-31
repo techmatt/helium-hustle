@@ -80,5 +80,8 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 7743-7790 | 598 | 263 | fresh | T3, medium and skilled; T with 6 timelines, casual | base a90f1637 (262), every timeline from 2120, then talent points ×1.5 too, then the players' pace counted from 2120 (not kept) |
 | 7791-7814 | 599 | 264 | fresh | T3 | all tiers, 28f92663 (263) against the branch: intel ×1.14 a rank and no added ships |
 | 7815-7862 | 600 | 264 | fresh | `--timelines 4`, medium and skilled; T with 6 timelines, casual | base e4c7bc16 (264) against cheaper ships (`ship_price_mult` 2.04), busier yards (`production_base` 750, `production_growth` 30) and both, by `--config` |
+| 7815-7838 | 601 | 265 | tuning | T3 | all tiers, about 30 arms of the new players' parts; 7815-7826 with talent points at a fifth of their price |
+| 7863-7910 | 601 | 265 | fresh | T with 4 (skilled), 6 (medium) and 8 (casual) timelines | the players of c2545193 against the new ones; 7863-7886 skilled as Humanist and Rationalist, T3 |
+| 7863-7886 | 601 | 265 | tuning | `--stop-won` | the new players under three levers, by config: yard output, ship price, the waves |
 
-Next free: 7863
+Next free: 7911

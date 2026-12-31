@@ -8,7 +8,7 @@ changed ruling updates its line in its part and its row here.
 | Part | What it holds |
 |---|---|
 | [rulings/engine.md](rulings/engine.md) | Architecture, numbers, fingerprints, rules-history rows, a numbers-only change's steps, content files' format, one reload per landing, light testing per item, saves, no compatibility code |
-| [rulings/sim-players.md](rulings/sim-players.md) | Two players and how they work as a pair, the simplicity prior, the generalist's play, no-names, the bar, the Telescope in run 2, checkpoints, tiers by knowledge, programs in the current language, hands-off, the tier tests |
+| [rulings/sim-players.md](rulings/sim-players.md) | Two players and how they work as a pair, the simplicity prior, the generalist's play, no-names, the bar, the Telescope in run 2, checkpoints, tiers by knowledge, how they play Insight and pay ATLAS, programs in the current language, hands-off, the tier tests |
 | [rulings/sim-expert.md](rulings/sim-expert.md) | The expert's search and fast player, the planner, the reference opening and its bars, players run plans |
 | [rulings/sim-knobs.md](rulings/sim-knobs.md) | What each sim knob is (375): one line per generalist knob (a test holds it to `KNOBS`); defaults stay in the code |
 | [rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md) | Its other half (517): the generalist's Earth Tech, Pads, Ships and Adversaries knobs, and the expert's named ones |

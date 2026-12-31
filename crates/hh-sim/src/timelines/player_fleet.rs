@@ -1,25 +1,27 @@
-//! 307's reads for `hh-sim timelines`: the fleet the player directly makes, each run's land
-//! owned, and ATLAS's timeline (his notice, the Insight paid and asked).
+//! 307's reads for `hh-sim timelines`: the fleet by who made it, each run's land
+//! owned, and ATLAS's timeline (his notice, the Insight paid and asked, each action's choice).
 //!
-//! **The player's fleet.** Earth's fleet at the arrival is its yards' ships plus the player's
-//! own (Ships-group projects and AEGIS), all at the combat strength (the battle config's
-//! base × ship tech, the Aerospace rows) and the mix (542). Earth on its own would have its yards' ships built
-//! from its calendar curve alone, at shipyard multiplier 1 and ship tech 1. So the yards'
-//! own part is their ships' unit strengths × (the points the curve alone gave ÷ the points
-//! made with every multiplier: the launches' factor and Earth Tech's rows), at the base
-//! combat strength and their own mix; the player's part is the rest, what the player's ships
-//! fill of the mix included. Earth Tech's ship types (a row opening one) are counted as Earth's.
+//! **The fleet in three parts** (601), which sum to its strength:
+//! - **the player's own ships** (Ships-group projects and AEGIS), as strong as they stand in the fleet: at the
+//!   combat strength (the battle config's base × ship tech, the Aerospace rows) and the whole fleet's mix (542);
+//! - **Earth's yards**, had the player done nothing: their ships' unit strengths × (the points the calendar
+//!   curve alone gave ÷ the points made with every multiplier), at the base combat strength and their own mix.
+//!   Earth Tech's ship types (a row opening one) are counted here;
+//! - **what the player added to the yards**: the rest. Launches' and Orbital Drydocks' factor on their output,
+//!   Earth Tech's rows on it, ship tech on their ships, and what the player's ships fill of their mix.
 
 use hh_core::state::GameState;
 use hh_core::{Fx, Rules};
 use serde::Serialize;
+use std::collections::BTreeMap;
+
+use crate::agents::generalist::Weighed;
 
 /// The fleet at the arrival's day, split by who made it.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct FleetRead {
-    /// Earth's fleet strength estimate (`production::fleet_strength`) on the arrival's eve: what
-    /// `player_made` and `earth_own` split. The fleet that met wave 1, that day's changes in, is
-    /// `end.fleet_strength`, the one to compare reads by.
+    /// The strength of the fleet that met wave 1 (`end.fleet_strength`): what `own_strength`, `yards_strength`
+    /// and `added_strength` split. The rest here is read on the last day played before the arrival.
     pub strength: Fx,
     pub ship_tech: Fx,
     /// Unit strengths summed, before the mix: the player's own ships, and the yards'.
@@ -33,10 +35,11 @@ pub struct FleetRead {
     /// Yard points made over the timeline: in all, and from the calendar curve alone.
     pub points: Fx,
     pub points_base: Fx,
-    /// What Earth would have made alone, and the rest: the player's own ships and what launches, Drydocks and the
-    /// like added to the yards (`units_player` is the player's ships alone).
-    pub earth_own: Fx,
-    pub player_made: Fx,
+    /// (601) The strength's three parts: the player's own ships, Earth's yards alone, and what launches,
+    /// Drydocks and the like added to the yards.
+    pub own_strength: Fx,
+    pub yards_strength: Fx,
+    pub added_strength: Fx,
     /// (337) Ships in the fleet, and the player's own among them.
     pub ships: u32,
     pub own_ships: u32,
@@ -61,6 +64,33 @@ pub struct AtlasRead {
     /// Insight the player gained over the timeline (every rise in the stock, plus what he
     /// was paid).
     pub insight_gained: Fx,
+    /// (601) Days Introspect was open: its runs (`MarketRead::command_runs`) over them are the processors on it.
+    pub introspect_days: u32,
+    /// (601) His actions that asked for Insight and could be paid, by kind: those paid anything, then those not.
+    pub choices: BTreeMap<String, [Choices; 2]>,
+}
+
+/// ATLAS's actions of one kind, paid or not: how many, and sums over them.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct Choices {
+    pub actions: u32,
+    pub asked: Fx,
+    pub paid: Fx,
+    /// What the player reckoned each would cost and its price, in credits, at the last look that settled it:
+    /// for one paid, the last that chose to pay. 0 for a player that weighs none.
+    pub cost: Fx,
+    pub price: Fx,
+    /// Those paying in full would have saved more on than their price.
+    pub worth: u32,
+}
+
+/// His next action while it stands.
+#[derive(Default)]
+struct Standing {
+    key: (u32, String),
+    price: Fx,
+    paid: Fx,
+    weighed: Option<Weighed>,
 }
 
 #[derive(Default)]
@@ -71,9 +101,43 @@ pub struct Reads {
     retirements: u32,
     atlas: AtlasRead,
     insight: Fx,
+    next: Standing,
 }
 
 impl Reads {
+    /// After a look: how the player weighed his next action.
+    pub fn weighed(&mut self, g: &GameState, w: Option<&Weighed>) {
+        // (Closes the last action first, if this is the first look since it landed.)
+        self.choice(g);
+        // (One being paid for keeps the last look that chose to pay.)
+        if let Some(w) = w.filter(|w| w.pays || self.next.paid <= Fx::ZERO || self.next.weighed.is_none()) {
+            self.next.weighed = Some(w.clone());
+        }
+    }
+
+    /// His next action at a tick's start; the last one's choice closed once it is another.
+    fn choice(&mut self, g: &GameState) {
+        let a = &g.career.atlas;
+        let Some(m) = a.next.as_ref() else { return };
+        if (a.landed, &m.action) != (self.next.key.0, &self.next.key.1) {
+            self.close_choice();
+            self.next.key = (a.landed, m.action.clone());
+        }
+        (self.next.price, self.next.paid) = (m.price, m.paid);
+    }
+
+    fn close_choice(&mut self) {
+        let x = std::mem::take(&mut self.next);
+        let Some(w) = x.weighed.filter(|_| x.price > Fx::ZERO) else { return };
+        let c = &mut self.atlas.choices.entry(x.key.1).or_default()[usize::from(x.paid <= Fx::ZERO)];
+        c.actions += 1;
+        c.asked += x.price;
+        c.paid += x.paid;
+        c.cost += w.cost;
+        c.price += w.price;
+        c.worth += u32::from(w.worth);
+    }
+
     /// At a tick's start (the agent has acted): the run's land, Insight's rises and ATLAS.
     pub fn start(&mut self, g: &GameState) {
         if g.career.retirements != self.retirements {
@@ -86,6 +150,9 @@ impl Reads {
             self.atlas.insight_gained += ins - self.insight;
         }
         self.insight = ins;
+        self.choice(g);
+        // (The Cortex and Introspect open together, for good.)
+        self.atlas.introspect_days += u32::from(hh_core::modules::cortex::unlocked(g));
         let a = &g.career.atlas;
         self.atlas.noticed = a.noticed;
         self.atlas.acted = a.landed;
@@ -118,8 +185,22 @@ impl Reads {
         f.ship_tech = sc::ship_tech(r, g);
         let base_cs = if f.ship_tech > Fx::ZERO { sc::combat_strength(r, g) / f.ship_tech } else { Fx::ZERO };
         let share = if f.points > Fx::ZERO { (f.points_base / f.points).min(Fx::ONE) } else { Fx::ONE };
-        f.earth_own = yards.strength(rules) * share * base_cs;
-        f.player_made = f.strength - f.earth_own;
+        f.own_strength = yours.total() * f.mix * sc::combat_strength(r, g);
+        f.yards_strength = yards.strength(rules) * share * base_cs;
+        f.added_strength = f.strength - f.own_strength - f.yards_strength;
+    }
+
+    /// At a fall: `met`, the fleet that met wave 1. What it has over the last day played before it (often a whole
+    /// retirement's gap: 601) is ships Earth's yards finished since, split as the rest of theirs.
+    pub fn met(&mut self, met: Fx) {
+        let f = &mut self.fleet;
+        let theirs = f.yards_strength + f.added_strength;
+        if met <= Fx::ZERO || theirs <= Fx::ZERO {
+            return;
+        }
+        f.yards_strength += (met - f.strength) * (f.yards_strength / theirs);
+        f.added_strength = met - f.own_strength - f.yards_strength;
+        f.strength = met;
     }
 
     fn close_run(&mut self) {
@@ -143,11 +224,35 @@ impl Reads {
     /// At a fall: the timeline's reads, cleared for the next.
     pub fn take(&mut self, g: &GameState) -> (FleetRead, Vec<RunLand>, AtlasRead) {
         self.close_run();
+        self.close_choice();
         self.retirements = g.career.retirements;
         self.insight = g.amount(hh_core::modules::cortex::INSIGHT);
         let mut atlas = std::mem::take(&mut self.atlas);
         // What he was paid never reached the stock.
         atlas.insight_gained += atlas.paid;
         (std::mem::take(&mut self.fleet), std::mem::take(&mut self.runs), atlas)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// (601) The three parts sum to the fleet that met wave 1, ships the yards finished in the last gap included.
+    #[test]
+    fn the_fleets_three_parts_sum_to_the_fleet_that_met_wave_one() {
+        let fx = Fx::from_int;
+        let fleet = FleetRead {
+            strength: fx(100),
+            own_strength: fx(20),
+            yards_strength: fx(60),
+            added_strength: fx(20),
+            ..FleetRead::default()
+        };
+        let mut reads = Reads { fleet, ..Reads::default() };
+        reads.met(fx(120));
+        let f = &reads.fleet;
+        assert_eq!(f.own_strength + f.yards_strength + f.added_strength, fx(120));
+        assert_eq!((f.strength, f.own_strength, f.yards_strength), (fx(120), fx(20), fx(75)));
     }
 }

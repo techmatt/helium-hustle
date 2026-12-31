@@ -59,6 +59,12 @@ def drydocks(f):
     return sum(what == "project:orbital_drydock" and year < arrival for what, year in f["done"])
 
 
+def introspecting(f):
+    """Processors on Introspect, over the days it was open."""
+    days = f["atlas"]["introspect_days"]
+    return f["market"]["command_runs"].get("introspect", 0) / days if days else None
+
+
 MEASURES = {
     "credits k": lambda f: float(f["end"]["credits_earned"]) / 1000,
     # (Less what commands cost, over the whole timeline: 585's record on.)
@@ -69,10 +75,10 @@ MEASURES = {
     "first launch day": lambda f: f["market"]["first_launch"][0] if f["market"]["first_launch"] else None,
     "runs": lambda f: f["runs"],
     "strength": lambda f: f["end"]["fleet_strength"],
-    "player-made strength": lambda f: f["fleet"]["player_made"],
-    # (By builder, before the color mix; "player-made" also counts what the player added to Earth's yards.)
-    "own ships' strength": lambda f: f["fleet"]["units_player"],
-    "yards' ships' strength": lambda f: f["fleet"]["units_yard"],
+    # (601: the three parts `strength` splits into; a read farmed before it has none, and shows blanks.)
+    "strength: own ships": lambda f: f["fleet"]["own_strength"],
+    "strength: Earth's yards": lambda f: f["fleet"]["yards_strength"],
+    "strength: launches and Drydocks": lambda f: f["fleet"]["added_strength"],
     "Earth's ships": lambda f: f["fleet"]["ships"] - f["fleet"]["own_ships"],
     "own ships": lambda f: f["fleet"]["own_ships"],
     "unfinished ships k": lambda f: sum(map(float, f["ship_funding"]["left"].values())) / 1000,
@@ -82,7 +88,11 @@ MEASURES = {
     "alert %": alert,
     "intel rank": lambda f: f["end"]["intel_rank"],
     "Earth Tech made": lambda f: f["end"]["earth_tech_made"],
-    "Insight gained": lambda f: float(f["end"]["insight"]) - float(f["end"]["insight_start"]),
+    "Insight kept": lambda f: float(f["end"]["insight"]) - float(f["end"]["insight_start"]),
+    "Insight made": lambda f: float(f["end"]["insight"]) - float(f["end"]["insight_start"]) + float(f["atlas"]["paid"]),
+    "Insight to ATLAS": lambda f: f["atlas"]["paid"],
+    "Introspect processors": introspecting,
+    "talent points at the peak": lambda f: f["cortex"]["peak_spent"],
     "waves won": lambda f: sum(b["outcome"] == "won" for b in f["end"]["battles"]),
     "timeline won": lambda f: f["end"]["outcome"] == "won",
 }

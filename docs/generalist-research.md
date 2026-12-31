@@ -15,15 +15,15 @@ off its content row at each look, never a list of names:
   ([generalist-programs.md](generalist-programs.md));
 - blueprints of a building that raises boredom's cap: the first four copies' added days, less their
   price; the engines': the most part of what the speculators take;
-- Dream, Promote, a better credit command: what its steps earn past the usual command's;
-  Trade Promotion seldom passes, and bought every run it left the fleets of timelines 2 and 3 weaker and Earth Tech less than
-  half. The estimate errs both ways, but one with its costs and days put right bought it most runs and played no better
-  ([574](../experiments/results/574_sim_players_promote_again/README.md)). It follows Promote's numbers when they change
-  ([576](../experiments/results/576_promote_balance_read/README.md));
+- Dream, Promote, a better credit command: what its steps earn past the usual command's, each step's energy counted.
+  A Promote's gain is what the goods shipped sell for with it, less without, over the market's swings (nothing past the demand cap), less its credits,
+  energy and step. At 586's numbers medium buys Trade Promotion in 71 to 91% of a timeline's runs, skilled in 71 to 87%
+  ([601](../experiments/results/601_sim_players_insight_and_final_rules/README.md));
 - Thought Experiments: the science Theorize makes, and the Theorems behind it that pay.
 
 The days left are the boredom left over the mean of its growth now and at the run's end, less the
-Dreams' relief, at most the timeline's own and 2,000. The yearly escalation is left out, and so is a
+Dreams' relief, at most the timeline's own and 2,000. One look's reading swings with whether Dreams run that day, so the day the run is
+taken to end is averaged over 300 days of looks (`days_left`, 601). The yearly escalation is left out, and so is a
 Theorem's cut of it: with both priced in, runs lasted 2,000 days longer on Class A Theorems, earned
 less and held 266 less fleet (SE 14, seeds 6657-6680). A longer run is not worth all it costs.
 
@@ -31,7 +31,8 @@ less and held 266 less fleet (SE 14, seeds 6657-6680). A longer run is not worth
 
 - anything at 30 science or less (`cheap`) at once: the first two blueprints, on which most of the rest waits;
 - before a run's first launch nothing dearer than 20 (`opening`);
-- then an item that returns at least half its science's price (`return_at`).
+- then an item that returns at least half the price of the science still short (`return_at`): what is on hand is lost with
+  the run (601; it opens Dream in timeline 1's second run, and skilled's timeline 2 fleet read 189 without it, 201 with).
   Under its whole price, since the estimate leaves out what a longer run does for Insight and the
   fleet: at 100 the fleet read 119 less than at 50 (seeds 6657-6680);
 - it holds credits for an item, ahead of ships, only when that returns one and a half times its price;

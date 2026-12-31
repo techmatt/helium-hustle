@@ -93,6 +93,6 @@ takes at its cap.
   wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **When the Resonator falls (Matt, Dec 28; 542):** by about timeline 2 with
   optimal play, 4 for an average player, 8 for a casual one; `σ` is sized to it (545), the
   average player's 4 first, and wave 3's own units kept it there when wave 2 grew (559). Since every timeline starts in 2120
-  and points cost ×1.5 the last (598), no sim tier meets it, even with 600's cheaper ships and busier yards: a few medium careers win by
-  timeline 4, no skilled one does, and no casual one by 6
-  ([read](../experiments/results/600_fleets_for_eighty_years/README.md)). The waves were not resized; the final sizing is to come.
+  and points cost ×1.5 the last (598), no sim tier meets it, even with 600's cheaper ships and busier yards. The players of 601: skilled wins in 14 careers of
+  48 in timeline 2 and 43 by 4, medium in 25 by 6, casual in none by 8 ([read](../experiments/results/601_sim_players_insight_and_final_rules/README.md), with
+  how far yard output, ship price or the waves alone would have to move). The waves were not resized; the final sizing is to come.

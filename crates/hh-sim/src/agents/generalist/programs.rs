@@ -86,8 +86,11 @@ impl Generalist {
         } else {
             0
         };
-        // The axis's tool command (245), on seats past one for main and Fund's.
-        let on_tool = self.tool_seats(v, aim, total.saturating_sub(on_fund + 1));
+        // Introspect's processors (601), then the axis's tool command (245), on seats past one for main and Fund's.
+        // Both run on the tool's tab, a day for each processor of theirs in turn.
+        let on_insight = if hold { 0 } else { self.introspect_seats(v, total.saturating_sub(on_fund + 1)) };
+        let on_dream = self.tool_seats(v, total.saturating_sub(on_fund + on_insight + 1));
+        let on_tool = on_insight + on_dream;
         // `grow` (484): one seat promotes the goods shipped, turn by turn, all day.
         let mut promoted: Vec<Entry> = if self.grows(v) && self.promote && !hold && total > on_fund + on_tool + 1 {
             Self::shipped(v)
@@ -139,13 +142,6 @@ impl Generalist {
         if let Some(e) = earner_at(v, true).filter(|_| earn < full) {
             lines.push(Entry::command(e, full - earn));
         }
-        // The table's Introspect share against the earner's days (rounded down, at least one).
-        let introspect = cases::introspect().map(|(c, s)| (c, if self.introspect > 0 { self.introspect } else { s }));
-        // (Not under `energy_hold`: 2 energy a step.)
-        if let Some((cmd, share)) = introspect.filter(|(c, _)| !hold && !self.broke(v) && command_unlocked(v, c)) {
-            let n = (i64::from(earn) * share / (100 - share).max(1)).max(1) as u32;
-            lines.push(Entry::command(cmd, n));
-        }
         // One processor: Fund shares the main program, at `fund_share` of its earning steps.
         if funding && total < 2 {
             let n = (i64::from(EARN_COUNT) * self.fund_share / (100 - self.fund_share).max(1)).max(1) as u32;
@@ -159,10 +155,12 @@ impl Generalist {
             p.put_program(FUND, fund_lines, None);
         }
         let v = p.view();
-        let tool_lines = match self.boredom_tool(v) {
-            Some(t) if on_tool > 0 => vec![Entry::command(t, 1)],
-            _ => Vec::new(),
+        let both = [(cases::introspect(), on_insight), (self.boredom_tool(v), on_dream)];
+        let alone = on_insight == 0 || on_dream == 0;
+        let line = |(cmd, n): (Option<&'static str>, u32)| {
+            cmd.filter(|_| n > 0).map(|c| Entry::command(c, if alone { 1 } else { n }))
         };
+        let tool_lines: Vec<Entry> = both.into_iter().filter_map(line).collect();
         if v.programs.get(TOOL as usize).is_some_and(|x| x.entries != tool_lines) {
             p.put_program(TOOL, tool_lines, None);
         }

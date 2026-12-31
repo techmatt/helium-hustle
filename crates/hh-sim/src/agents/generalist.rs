@@ -14,8 +14,10 @@
 //! 4. **Excess** past what that needs: the objective's project, ships and the timeline's own
 //!    projects, those that pay (`fund.rs`, `projects.rs`, `ships.rs`); makers with nowhere to put their goods idle.
 //! 5. **Programs** (`programs.rs`): main, Fund, the boredom tool (`tool.rs`, `boredom.rs`), power
-//!    bought from Earth and the market tab; the speculators' counters (`counters.rs`).
-//! 6. **Cortex:** talent points along the table's path (`cases.rs`), then a Theorem; ATLAS's share.
+//!    bought from Earth and the market tab; Introspect's processors (`insight.rs`); the speculators'
+//!    counters (`counters.rs`).
+//! 6. **Cortex:** talent points along the table's path (`cases.rs`), then a Theorem; which of ATLAS's
+//!    actions are paid for (`insight.rs`).
 //! 7. **Retirement:** once nothing has moved for `stale_days`; boredom ends most runs first.
 //!
 //! It reads the view, the rules' own functions for prices and rates, and content for what rows do. No
@@ -40,6 +42,7 @@ mod earth;
 mod energy;
 mod fund;
 mod growth;
+mod insight;
 mod knobs;
 mod markets;
 mod numbers;
@@ -53,9 +56,12 @@ mod tool;
 mod view;
 pub(crate) use boredom::daily_relief;
 use boredom::*;
+pub use insight::Weighed;
+use insight::*;
 pub use knobs::{Generalist, KNOBS};
 use markets::*;
 use numbers::*;
+use projects::Ahead;
 use research::*;
 pub use ships::priced;
 use ships::*;
@@ -153,6 +159,7 @@ impl Agent for Generalist {
         }
         let v = p.view();
         self.income.read(v);
+        self.read_end(v, v.run != self.run);
         if v.run != self.run {
             self.run = v.run;
             self.moved = (v.day, Vec::new());
@@ -184,6 +191,11 @@ impl Agent for Generalist {
             self.rank_goal = i32::try_from(rank).ok();
         }
         let aim = self.aim.clone();
+        {
+            let (v, r, g) = p.view_rules_state();
+            self.ahead = Ahead::read(v, r, g, self.days_left(v));
+            self.insight_worth = self.ahead.as_ref().map_or(Fx::ZERO, |a| insight_worth(r, g, a));
+        }
         self.weigh_research(p.view());
         // The timeline's own projects that pay (537), the best return first.
         self.judged = {
@@ -240,11 +252,19 @@ impl Agent for Generalist {
             .filter(|&t| t > 0)
             .unwrap_or(u64::MAX);
         self.gap = soon.clamp(self.min_gap, self.max_gap);
+        // (Paying ATLAS: again on the eve of the action's landing, to weigh the next: [`Self::appease`].)
+        if let Some(w) = self.weighed.as_ref().filter(|w| w.pays && w.until > 1) {
+            self.gap = self.gap.min(w.until - 1);
+        }
         self.gap
     }
 
     fn note(&self) -> String {
         format!("{}{}", self.note, self.side_note)
+    }
+
+    fn weighed(&self) -> Option<&Weighed> {
+        self.weighed.as_ref()
     }
 }
 

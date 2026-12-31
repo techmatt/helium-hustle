@@ -49,9 +49,7 @@ const TOOLS: &[Tool] = &[
         used: |f| Some(count(f.market.promotes)),
         least: 20,
         lean_empty: true,
-        finding: Some(
-            "574: bought every run it left the fleets of timelines 2 and 3 weaker and credits about even at best",
-        ),
+        finding: None,
     },
     Tool {
         name: "Arbitrage Engines",
@@ -66,7 +64,7 @@ const TOOLS: &[Tool] = &[
         name: "ATLAS payments",
         unit: "Insight paid",
         knob: Some("appease"),
-        // (An ask or two just before the arrival may find little new Insight to pay from.)
+        // (Paid only for an action worth its price (601); an ask or two just before the arrival may find little new Insight to pay from.)
         used: |f| (f.atlas.asked >= Fx::from_int(1_000)).then_some(f.atlas.paid),
         least: 100,
         lean_empty: false,
@@ -239,11 +237,11 @@ mod tests {
             assert!(hh_core::content::content().earth_tech_tracks.iter().any(|t| t.id == id), "{id}");
         }
         let knows = |tier: &str, name: &str| super::knows(&agents::tier(tier).unwrap()(None), tool(name).knob);
-        for name in ["Promote", "Arbitrage Engines"] {
+        for name in ["Promote", "Arbitrage Engines", "ATLAS payments"] {
             assert!(!knows("casual", name) && knows("medium", name) && knows("skilled", name), "{name}");
         }
         for tier in TIERS {
-            assert!(knows(tier, "ATLAS payments") && knows(tier, "projects"), "{tier}");
+            assert!(knows(tier, "projects"), "{tier}");
         }
     }
 

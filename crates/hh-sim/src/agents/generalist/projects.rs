@@ -24,8 +24,12 @@ const POWER_SHARE: i64 = 40;
 /// Battle strength, before the display scale, that each `flag` reward adds to the fleet when it holds a whole timeline
 /// (strategy): the swarm's intel stripped or Earth alerted.
 const FLAG_STRENGTH: i64 = 30;
+/// The days a timeline lasted when [`FLAG_STRENGTH`] and [`ROW_STRENGTH`] were read, from 2100 to 2200: each is so
+/// much a day of a timeline, whatever one lasts now (598).
+const MEASURED_DAYS: i64 = 36_500;
 
 /// What the timeline has left, as a player counts it.
+#[derive(Clone, Copy, Debug)]
 pub(super) struct Ahead {
     /// Days to play before the arrival, the gaps between runs left out.
     pub days: Fx,
@@ -35,6 +39,8 @@ pub(super) struct Ahead {
     pub run: Fx,
     /// Runs still to start.
     pub runs: Fx,
+    /// The share of days played, a gap to each run.
+    pub played: Fx,
     /// Credits a day: the timeline's days so far, or this run's if more.
     pub credits: Fx,
 }
@@ -63,9 +69,10 @@ impl Ahead {
         }
     }
 
-    pub(super) fn read(v: &View, g: &hh_core::GameState) -> Option<Ahead> {
+    /// `end`: the days this run has left ([`Generalist::days_left`]).
+    pub(super) fn read(v: &View, r: &Rules, g: &hh_core::GameState, end: Fx) -> Option<Ahead> {
         let t = g.saga.timeline.as_ref()?;
-        let left = t.arrival.saturating_sub(t.day) as i64;
+        let left = Calendar::read(r, g)?.left as i64;
         let gap = (v.saga.retire_years * Fx::from_int(v.saga.days_per_year)).floor_int().max(0);
         let whole = |runs: &[hh_core::state::RunMark]| {
             let n = runs.iter().filter(|x| x.end.is_some() && x.days > 0).count() as i64;
@@ -75,7 +82,7 @@ impl Ahead {
         // A run's length: this timeline's so far, the last timeline's, or a guess.
         let last = g.saga.history.last().and_then(|h| whole(&h.chronicle.runs));
         let run = whole(&t.chronicle.runs).or(last).unwrap_or(FIRST_RUN).max(v.day as i64).max(1);
-        let here = (run - v.day as i64).max(days_left(v).floor_int().min(run)).min(left);
+        let here = (run - v.day as i64).max(end.floor_int().min(run)).min(left);
         let after = (left - here).max(0);
         let runs = Fx::from_int(after) / Fx::from_int(run + gap);
         let played: i64 = t.chronicle.runs.iter().filter(|x| x.end.is_some()).map(|x| x.days as i64).sum();
@@ -85,6 +92,7 @@ impl Ahead {
             here: Fx::from_int(here),
             run: Fx::from_int(run),
             runs,
+            played: Fx::ONE.mul_ratio(run, run + gap),
             credits: mean.max(Pace::read(v).credits),
         })
     }
@@ -101,12 +109,12 @@ impl Generalist {
             let id = asked.filter_map(|x| content().project(x.id)).map(|p| p.id.as_str());
             return id.map(|id| Judged { id, worth: Fx::ONE, price: Fx::ONE }).collect();
         }
-        let Some(ahead) = Ahead::read(v, g) else { return Vec::new() };
+        let Some(ahead) = self.ahead else { return Vec::new() };
         let had = |x: &hh_core::view::ProjectView| {
             let come_by = |r: &str| r == "credits" || owns_maker(v, r) || buyable(v, r);
             x.costs.keys().all(|r| come_by(r) || owed(x, r) <= amount(v, r))
         };
-        let day = g.saga.timeline.as_ref().map_or(0, |t| t.day);
+        let day = Calendar::read(r, g).map_or(0, |c| c.ran);
         let mut out: Vec<Judged> = v
             .projects
             .iter()
@@ -185,7 +193,7 @@ impl Generalist {
             .fold(Fx::ZERO, |a, w| a.saturating_add(self.reward_worth(v, ahead, w, (here, days, runs))));
         // Points for Earth Tech come back as ships: at what the best class's strength costs.
         let points = grant_strength(r, g, x.id, wait)
-            + flag_strength(g, p, wait)
+            + flag_strength(r, g, p, wait)
             + yard_strength(r, g, p, wait, v.saga.days_per_year);
         if points > Fx::ZERO {
             let per = best_strength(v).max(Fx::EPSILON);
@@ -206,7 +214,7 @@ impl Generalist {
         }
         match self.prices.get(res).filter(|_| self.goods(v).iter().any(|g| g == res) && owns_maker(v, res)) {
             Some(price) => n * (*price).min(unit_price(res)),
-            None if res == "energy" => n.mul_int(ENERGY_VALUE),
+            None if res == "energy" => n.mul_int(ENERGY_PRICE),
             None => credit_worth(v, res, n),
         }
     }
@@ -260,7 +268,7 @@ impl Generalist {
                 }
                 "promote_effectiveness_mult" => self.promote_worth(v, *value) * days,
                 "fund_cost_mult" => self.fund_credits(v) * (Fx::ONE - *value) * days,
-                _ => self.command_worth(v, key, *value) * days + reward_gain(v, reward) * days,
+                _ => self.command_worth(v, key, *value) * days + reward_gain(v, self.insight_worth, reward) * days,
             },
             ProjectReward::DemandMult { good, value } => {
                 let shipped = Self::shipped(v);
@@ -286,9 +294,9 @@ impl Generalist {
             // (Power is a small part of what a run spends, and what is programmed isn't all bought: the store
             // fills.)
             ProjectReward::ReplaceCommand { .. } => {
-                reward_gain(v, reward).min(ahead.credits / Fx::from_int(POWER_SHARE)) * days
+                reward_gain(v, self.insight_worth, reward).min(ahead.credits / Fx::from_int(POWER_SHARE)) * days
             }
-            _ => reward_gain(v, reward) * days,
+            _ => reward_gain(v, self.insight_worth, reward) * days,
         }
     }
 
@@ -304,7 +312,7 @@ impl Generalist {
         let each = Fx::ONE.mul_ratio(1, shipped.len() as i64);
         shipped.iter().fold(Fx::ZERO, |a, good| {
             let made = bal.get(good).copied().unwrap_or(Fx::ZERO).max(Fx::ZERO);
-            a + self.markets.sale(good, made, each * mult) - self.markets.sale(good, made, each)
+            a + self.markets.sale_capped(good, made, each * mult) - self.markets.sale_capped(good, made, each)
         })
     }
 
@@ -364,7 +372,7 @@ fn yard_gain(p: &hh_core::content::Project) -> Option<Fx> {
 /// the yards make most of theirs late, so today's own output read an early Drydock too low).
 fn points_ahead(r: &Rules, g: &hh_core::GameState, wait: Fx, year: i64) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
-    let to_come = t.arrival.saturating_sub(t.day) as i64;
+    let to_come = Calendar::read(r, g).map_or(0, |c| c.left as i64);
     let left = (to_come - wait.floor_int()).max(0);
     let now = hh_core::modules::scouts::points_per_year(r, g);
     let day = |h: &hh_core::state::TimelineEnd| Some(h.battles.first()?.levers.as_ref()?.day.made);
@@ -374,16 +382,11 @@ fn points_ahead(r: &Rules, g: &hh_core::GameState, wait: Fx, year: i64) -> Fx {
 }
 
 /// What project `p`'s flags add to the fleet by the arrival, by the share of the calendar left `wait` days on.
-fn flag_strength(g: &hh_core::GameState, p: &hh_core::content::Project, wait: Fx) -> Fx {
+fn flag_strength(r: &Rules, g: &hh_core::GameState, p: &hh_core::content::Project, wait: Fx) -> Fx {
     let n = p.rewards.iter().filter(|w| matches!(w, ProjectReward::Flag { .. })).count() as i64;
-    let Some(t) = g.saga.timeline.as_ref().filter(|_| n > 0) else { return Fx::ZERO };
-    let left = (t.arrival.saturating_sub(t.day) as i64 - wait.floor_int()).max(0);
-    hh_core::battle::shipped()
-        .cfg
-        .waves
-        .strength_scale
-        .mul_int(FLAG_STRENGTH * n)
-        .mul_ratio(left, t.arrival.max(1) as i64)
+    let Some(cal) = Calendar::read(r, g).filter(|_| n > 0) else { return Fx::ZERO };
+    let left = (cal.left as i64 - wait.floor_int()).max(0);
+    hh_core::battle::shipped().cfg.waves.strength_scale.mul_int(FLAG_STRENGTH * n).mul_ratio(left, MEASURED_DAYS)
 }
 
 /// Battle strength (before the display scale, `waves.strength_scale`: √(hull × fire)) a row on a
@@ -397,10 +400,10 @@ const ROW_STRENGTH: i64 = 150;
 /// (a row late in a timeline has few years to build ships in). 0 with no timeline.
 fn grant_strength(r: &Rules, g: &hh_core::GameState, id: &str, wait: Fx) -> Fx {
     let row = hh_core::modules::earth_tech::threshold(r, 1);
-    let Some(t) = g.saga.timeline.as_ref().filter(|_| row > Fx::ZERO) else { return Fx::ZERO };
-    let left = (t.arrival.saturating_sub(t.day) as i64 - wait.floor_int()).max(0);
+    let Some(cal) = Calendar::read(r, g).filter(|_| row > Fx::ZERO) else { return Fx::ZERO };
+    let left = (cal.left as i64 - wait.floor_int()).max(0);
     let a_row = hh_core::battle::shipped().cfg.waves.strength_scale.mul_int(ROW_STRENGTH);
-    (grant_points(r, g, id, left) / row * a_row).mul_ratio(left, t.arrival.max(1) as i64)
+    (grant_points(r, g, id, left) / row * a_row).mul_ratio(left, MEASURED_DAYS)
 }
 
 /// The points one more completion of project `id` adds to the tracks by the arrival (448;

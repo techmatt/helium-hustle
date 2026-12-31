@@ -133,9 +133,9 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
     Artificial Cognition project's first build opens Introspect), his appeasement control shows
     the requirement in its place ("Complete Artificial Cognition to share Insight with ATLAS").
   - *Neutralizing him for good* is Act 3+: nothing for it now.
-  - *The generalist* and every written set that makes Insight pay him 100% unless a knob or line says otherwise
-    (Matt, Dec 23; 477), by setting it themselves (594): the generalist at a look, a set by its
-    economy tab's `pay atlas` line, early in each of his cycles.
+  - *The generalist* pays him only for an action that would cost more than its price, and casual never
+    (Matt, Dec 30; 601: [../generalist-insight.md](../generalist-insight.md)). Every written set that makes Insight pays him 100% (Matt, Dec 23; 477), by its
+    economy tab's `pay atlas` line, early in each of his cycles (594), as the expert does at a look.
   - *Defaults (477):* six months are 183 days, 4 and 9 months 122 and 274; land owned is the free
     land plus the land under paid copies (307); he acts before the landing day's Insight is
     made; Grid disruption takes up to the energy there after the upkeep-free buildings produce,

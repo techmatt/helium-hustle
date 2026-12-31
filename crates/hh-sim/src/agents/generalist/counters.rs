@@ -1,5 +1,5 @@
-//! The generalist against the adversaries: the speculators' counters (the
-//! Arbitrage Engines) and ATLAS's share. Its Promote lines are in `programs.rs`.
+//! The generalist against the speculators: the Arbitrage Engines. Its Promote lines are in `programs.rs`,
+//! ATLAS in `insight.rs`.
 
 use super::*;
 
@@ -56,16 +56,11 @@ impl Generalist {
                     c.effects.iter().any(|e| matches!(e, hh_core::content::BuildingEffect::RemoveSpeculators))
                 })
         })?;
-        let upkeep = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO).mul_int(ENERGY_VALUE);
+        let upkeep = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO).mul_int(ENERGY_PRICE);
         let net = self.engine_gain(v, r) - upkeep;
         if net <= Fx::ZERO || Self::worth(v, b) / net > Fx::from_int(self.payback as i64) {
             return None;
         }
         Some((b.id.to_string(), "the speculators' engines"))
-    }
-
-    /// ATLAS's share of new Insight (477): `appease`% goes to him until his price is met.
-    pub(super) fn appease(&mut self, p: &mut Player) {
-        crate::agents::appease_atlas(p, self.appease);
     }
 }

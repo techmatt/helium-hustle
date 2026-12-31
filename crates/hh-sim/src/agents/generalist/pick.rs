@@ -12,14 +12,14 @@ impl Generalist {
 
     /// What a day of one more `b` makes, in credits: each product at the pads' price
     /// when a pad carries it, else at [`MADE_SHARE`] of its buy price (energy at
-    /// [`ENERGY_VALUE`]); a processor at the credit command's credits a step.
+    /// [`ENERGY_PRICE`]); a processor at the credit command's credits a step.
     pub(super) fn gain(&self, v: &View, b: &BuildingView) -> Fx {
         let pads = v.pads.iter().any(|x| x.active);
         let mut g = Fx::ZERO;
         for (r, x) in b.produces {
             let unit = match self.prices.get(r) {
                 Some(price) if pads => *price,
-                _ if r == "energy" => Fx::from_int(ENERGY_VALUE),
+                _ if r == "energy" => Fx::from_int(ENERGY_PRICE),
                 _ => unit_price(r).mul_int(MADE_SHARE) / Fx::from_int(100),
             };
             g += *x * unit;
@@ -229,10 +229,10 @@ impl Generalist {
                 }
             }
         }
-        // The axis's tool command, once open (not under a project, as [`Self::tool_seats`]):
+        // The tool command, once open:
         // a maker of each input it lacks (245: Dream's He-3), ahead of the cap's building
         // (after it, the Humanist never got its refinery: 0 of 24 seeds reached rank 5).
-        if let Some(tool) = self.boredom_tool(v).filter(|t| command_unlocked(v, t) && !matches!(aim, Aim::Project(_))) {
+        if let Some(tool) = self.boredom_tool(v).filter(|t| command_unlocked(v, t)) {
             let lacks: Vec<&str> = tool_inputs(v, tool).map(|(r, _)| r).filter(|r| !owns_maker(v, r)).collect();
             if let Some(m) = lacks.into_iter().find_map(|r| chain_maker(v, r)) {
                 return Some((m, "the tool's input"));

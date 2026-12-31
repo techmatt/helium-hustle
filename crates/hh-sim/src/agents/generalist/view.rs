@@ -88,6 +88,9 @@ pub(super) fn intern(res: &str) -> &'static str {
 /// Power's 20 energy were priced as one, so the Fusion Plant's ignition read as 750 × 40
 /// credits), else [`UNPRICED`].
 pub fn unit_price(res: &str) -> Fx {
+    if res == "energy" {
+        return Fx::from_int(ENERGY_PRICE);
+    }
     let cmd = roles::buy(res);
     content()
         .command(cmd)
@@ -162,12 +165,12 @@ pub(super) fn cheapest_maker(v: &View, res: &str) -> Option<String> {
 }
 
 /// A building's next copy's worth, plus its upkeep over [`UPKEEP_DAYS`] (energy at
-/// `ENERGY_VALUE`, the rest at buy prices, [`MADE_SHARE`] of them when made), over what it
+/// `ENERGY_PRICE`, the rest at buy prices, [`MADE_SHARE`] of them when made), over what it
 /// makes of `res` a day.
 pub(super) fn per_unit(v: &View, b: &BuildingView, res: &str) -> Fx {
     let upkeep = b.upkeep.iter().fold(Fx::ZERO, |a, (r, n)| {
         a + match r.as_str() {
-            "energy" => n.mul_int(ENERGY_VALUE),
+            "energy" => n.mul_int(ENERGY_PRICE),
             _ => credit_worth(v, r, *n),
         }
     });
@@ -216,13 +219,15 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     // them now (Dream's He-3 halved by the Humanist rank-10 passive); its energy in place of
     // the credit command's step counted above for that seat.
     if let Some(x) = v.programs.get(TOOL as usize).filter(|x| x.processors > 0) {
-        let n = i64::from(x.processors);
-        for id in x.entries.iter().filter_map(|e| e.command_id()) {
+        let days: i64 = x.entries.iter().map(|e| i64::from(e.count())).sum();
+        for (id, count) in x.entries.iter().filter_map(|e| Some((e.command_id()?, i64::from(e.count())))) {
+            // (Introspect's days on the same tab: 601.)
+            let n = Fx::from_int(i64::from(x.processors)).mul_ratio(count, days.max(1));
             let energy =
                 v.commands.iter().find(|c| c.id == id).and_then(|c| c.costs.get("energy").copied()).unwrap_or(Fx::ZERO);
-            f.entry("energy").or_default().1 += (energy - step_energy(v)).mul_int(n);
+            f.entry("energy").or_default().1 += (energy - step_energy(v)) * n;
             for (r, q) in tool_inputs(v, id) {
-                f.entry(r).or_default().1 += q.mul_int(n);
+                f.entry(r).or_default().1 += q * n;
             }
         }
     }
@@ -571,7 +576,7 @@ pub(super) fn earner_cmd(v: &View) -> Option<&'static hh_core::content::Command>
 }
 
 /// The best credit command it can run: makes credits alone, no effect; the most credits
-/// a step less its non-energy costs at their prices.
+/// a step less its costs ([`step_worth`]).
 pub(super) fn earner(v: &View) -> Option<&'static str> {
     earner_at(v, false)
 }

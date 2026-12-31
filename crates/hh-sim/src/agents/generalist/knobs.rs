@@ -24,9 +24,7 @@ pub const KNOBS: &[&str] = &[
     "engines",
     "promote",
     "trade",
-    "promote_costs",
-    "command_energy",
-    "introspect_share",
+    "insight_procs",
     "act2_rank",
     "alert",
     "deep",
@@ -111,9 +109,10 @@ pub struct Generalist {
     /// A building it never buys (`bar=N`, content's Nth building, 1-based; 277: a read's
     /// A/B of buying against barring). Not strategy: a measuring switch.
     pub(super) bar: Option<&'static str>,
-    /// Introspect's share of the main program's steps, percent (`introspect_share=N`, 326; 0, the
-    /// default: the table's `Introspect` row's). Strategy, not a rule.
-    pub(super) introspect: i64,
+    /// The most processors on Introspect (`insight_procs=N`, 601; 3, medium's 2, casual's 1, 0 none): one fewer
+    /// always, the last while a step of it returns more than the credit command's ([`Self::introspect_seats`]).
+    /// Matt's counts.
+    pub(super) insight_procs: u32,
     /// The rank an Act 2 run plays for while the quest asks nothing it can work on
     /// (`act2_rank=N`, 326; [`ACT2_RANK`] by axis by default, 519; 0 for casual and the simple player).
     /// Strategy, not a rule; its reads: experiments/results/519_sim_players_adapt_to_new_rules.
@@ -217,8 +216,19 @@ pub struct Generalist {
     /// held energy at 0 for whole runs and a target waited on its energy. Strategy, not a
     /// rule; its read (and the variants dropped): experiments/results/335_skilled_launches_and_fleet_funding.
     pub(super) energy_hold: bool,
-    /// ATLAS's share of new Insight (307, 477; `appease=N`, a percent, 100 by default).
+    /// Which of ATLAS's actions are paid for (`appease=N`, 601): 1, the default, those that would cost more than
+    /// their price in Insight ([`Self::appease`]); 0 none (casual's); a read's arms: 2 all, 3 to 5 the Land tax,
+    /// Grid disruption or Lunar fracking alone.
     pub(super) appease: u32,
+    /// His next action as this look weighed it.
+    pub(super) weighed: Option<insight::Weighed>,
+    /// Credits an Insight is worth at this look ([`insight_worth`]).
+    pub(super) insight_worth: Fx,
+    /// What the timeline has left at this look.
+    pub(super) ahead: Option<projects::Ahead>,
+    /// The run day the run is taken to end ([`Self::read_end`]), and the day that was last read.
+    pub(super) run_end: Fx,
+    pub(super) end_read: u64,
     /// `plain=1` (433, casual's; off): plain-line programs only, so no `up to rank K` on the
     /// Fund line whatever `rank_line` says. Strategy, not a rule: what a tier knows to do (Matt, 2026-12-21).
     pub(super) plain: bool,
@@ -244,7 +254,8 @@ pub struct Generalist {
     /// pick moved to late (a Dreadnought, the one least built) sat part paid at the arrival:
     /// 28% of the ship credits in the 378 baseline. Strategy, not a rule.
     pub(super) ship_reach: i64,
-    /// `return_at=N` (498; 50): the percent of its price an item must return to be bought.
+    /// `return_at=N` (498; 50): the percent of the price of the science it is short of an item must return to
+    /// be bought.
     pub(super) return_at: i64,
     /// `returns=N` (498): a purchase must earn its price this many times over the days the run has left; 0
     /// off (`payback` days alone).
@@ -341,12 +352,6 @@ pub struct Generalist {
     /// `trade` (576; a read's arm, 1 by default): 0, never buys Trade Promotion (nor then opens `quay`'s seats);
     /// 1, when its estimate says it pays; 2, every Act 2 run, as soon as it is on sale and a good ships.
     pub(super) trade: i64,
-    /// `promote_costs=1` (576, off): Trade Promotion's estimate also charges a Promote's credits and
-    /// counts what the demand cap takes off high swings.
-    pub(super) promote_costs: bool,
-    /// `command_energy=1` (576, off; Matt): Promote's, Dream's and the credit commands' research count
-    /// the energy a credit command's step eats (a bigger Load's doesn't).
-    pub(super) command_energy: bool,
     /// What one Arbitrage Engine removes from each good's speculators a day, set at every look.
     pub(super) engine_removal: Fx,
     /// `grow=N` (484; 60 by default, at least 1): in Act 2 the export line, its inputs, energy and
@@ -418,7 +423,7 @@ impl Generalist {
                 .ok()
                 .and_then(|i| content().buildings.get(i))
                 .map(|b| b.id.as_str()),
-            introspect: k.get("introspect_share", 0).clamp(0, 90),
+            insight_procs: k.get("insight_procs", 3).clamp(0, 64) as u32,
             act2_rank: k.get("act2_rank", ACT2_RANK[(k.get("commit", 1).clamp(1, 3) - 1) as usize]).clamp(0, 1000),
             alert: k.get("alert", 3).clamp(0, 1000),
             alerting: None,
@@ -441,7 +446,12 @@ impl Generalist {
             dream_any: k.get("dream_any", 1) > 0,
             fuel_line: k.get("fuel_line", 1) > 0,
             energy_hold: k.get("energy_hold", 1) > 0,
-            appease: k.get("appease", 100).clamp(0, 100) as u32,
+            appease: k.get("appease", 1).clamp(0, 5) as u32,
+            weighed: None,
+            insight_worth: Fx::ZERO,
+            ahead: None,
+            run_end: Fx::ZERO,
+            end_read: 0,
             plain: k.get("plain", 0) > 0,
             simple_talents: k.get("simple_talents", 0) > 0,
             talents: None,
@@ -493,8 +503,6 @@ impl Generalist {
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
             trade: k.get("trade", 1).clamp(0, 2),
-            promote_costs: k.get("promote_costs", 0) > 0,
-            command_energy: k.get("command_energy", 0) > 0,
             engine_removal: Fx::ZERO,
             grow: k.get("grow", 60).clamp(1, 100_000),
             steer: k.get("steer", 1) > 0,

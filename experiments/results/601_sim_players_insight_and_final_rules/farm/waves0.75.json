@@ -1,0 +1,383 @@
+{
+  "name": "battle_placeholder",
+  "ticks_per_second": 10,
+  "max_ticks": 6000,
+  "field": {
+    "radius": "1000",
+    "earth_radius": "62",
+    "entry_radius": "960",
+    "big_ring": "150",
+    "small_ring": "235",
+    "ring_gap": "38",
+    "spacing": "34",
+    "leash": "720",
+    "hold": "0.85",
+    "line": "0.6",
+    "close_in": "0.8",
+    "swarm_spacing": "15",
+    "slot_turn": "0.381966"
+  },
+  "colors": {
+    "strong_damage": "2",
+    "weak_damage": "0.5",
+    "mix_power": "0.666667",
+    "neutral_strength": "0.62",
+    "list": [
+      {
+        "id": "industry",
+        "strong": "monolith",
+        "weak": "drone"
+      },
+      {
+        "id": "space",
+        "strong": "lancer",
+        "weak": "monolith"
+      },
+      {
+        "id": "society",
+        "strong": "drone",
+        "weak": "lancer"
+      }
+    ]
+  },
+  "classes": {
+    "starter": {
+      "size": "light",
+      "hull": "720",
+      "speed": "75",
+      "cost": "13400",
+      "build_days": 730,
+      "abilities": [
+        {
+          "kind": "beam",
+          "strength": "72",
+          "targets": 1,
+          "reach": "600",
+          "period": 1
+        }
+      ]
+    },
+    "light": {
+      "size": "light",
+      "hull": "900",
+      "speed": "75",
+      "cost": "19150",
+      "build_days": 1000,
+      "abilities": [
+        {
+          "kind": "beam",
+          "strength": "150",
+          "targets": 1,
+          "reach": "600",
+          "period": 1
+        }
+      ]
+    },
+    "heavy": {
+      "size": "heavy",
+      "hull": "3240",
+      "speed": "75",
+      "cost": "57450",
+      "build_days": 1300,
+      "abilities": [
+        {
+          "kind": "beam",
+          "strength": "540",
+          "targets": 2,
+          "reach": "600",
+          "period": 1
+        }
+      ]
+    },
+    "flagship": {
+      "size": "heavy",
+      "hull": "27000",
+      "speed": "35",
+      "cost": "750000",
+      "build_days": 1460,
+      "abilities": [
+        {
+          "kind": "beam",
+          "strength": "1350",
+          "targets": 1,
+          "reach": "600",
+          "period": 1
+        },
+        {
+          "kind": "rail",
+          "strength": "810",
+          "targets": 2,
+          "reach": "600",
+          "period": 30
+        },
+        {
+          "kind": "burst",
+          "strength": "540",
+          "targets": 8,
+          "reach": "600",
+          "period": 4
+        },
+        {
+          "kind": "repair",
+          "strength": "180",
+          "targets": 4,
+          "reach": "230",
+          "period": 10
+        }
+      ]
+    }
+  },
+  "ships": [
+    {
+      "id": "picket",
+      "name": "Picket",
+      "class": "starter",
+      "color": null
+    },
+    {
+      "id": "tender",
+      "name": "Tender",
+      "class": "light",
+      "color": "industry"
+    },
+    {
+      "id": "hornet",
+      "name": "Hornet",
+      "class": "light",
+      "color": "space"
+    },
+    {
+      "id": "cutter",
+      "name": "Cutter",
+      "class": "light",
+      "color": "society"
+    },
+    {
+      "id": "dreadnought",
+      "name": "Dreadnought",
+      "class": "heavy",
+      "color": "industry"
+    },
+    {
+      "id": "ranger",
+      "name": "Ranger",
+      "class": "heavy",
+      "color": "space"
+    },
+    {
+      "id": "carrier",
+      "name": "Carrier",
+      "class": "heavy",
+      "color": "society"
+    },
+    {
+      "id": "aegis",
+      "name": "AEGIS",
+      "class": "flagship",
+      "color": null
+    }
+  ],
+  "enemies": [
+    {
+      "id": "drone",
+      "name": "Drone",
+      "hull": "36",
+      "speed": "130",
+      "boss": false,
+      "scout": false,
+      "placeholder": false,
+      "orbit": "0.3",
+      "abilities": [
+        {
+          "kind": "burst",
+          "strength": "12",
+          "targets": 1,
+          "reach": "40",
+          "period": 2
+        }
+      ]
+    },
+    {
+      "id": "lancer",
+      "name": "Lancer",
+      "hull": "270",
+      "speed": "75",
+      "boss": false,
+      "scout": false,
+      "placeholder": false,
+      "orbit": "0",
+      "abilities": [
+        {
+          "kind": "beam",
+          "strength": "30",
+          "targets": 1,
+          "reach": "160",
+          "period": 1
+        }
+      ]
+    },
+    {
+      "id": "monolith",
+      "name": "Monolith",
+      "hull": "720",
+      "speed": "60",
+      "boss": false,
+      "scout": false,
+      "placeholder": true,
+      "orbit": "0",
+      "abilities": [
+        {
+          "kind": "beam",
+          "strength": "45",
+          "targets": 1,
+          "reach": "200",
+          "period": 1
+        }
+      ]
+    },
+    {
+      "id": "mothership",
+      "name": "Resonator",
+      "hull": "2000",
+      "speed": "40",
+      "boss": true,
+      "scout": false,
+      "placeholder": false,
+      "orbit": "0",
+      "abilities": [
+        {
+          "kind": "beam",
+          "strength": "60",
+          "targets": 1,
+          "reach": "280",
+          "period": 1
+        },
+        {
+          "kind": "burst",
+          "strength": "40",
+          "targets": 6,
+          "reach": "170",
+          "period": 4
+        },
+        {
+          "kind": "missiles",
+          "strength": "40",
+          "targets": 8,
+          "reach": "420",
+          "period": 20
+        }
+      ]
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "hull": "400",
+      "speed": "260",
+      "boss": false,
+      "scout": true,
+      "placeholder": false,
+      "orbit": "0",
+      "abilities": []
+    },
+    {
+      "id": "surveyor",
+      "name": "Surveyor",
+      "hull": "800",
+      "speed": "180",
+      "boss": false,
+      "scout": true,
+      "placeholder": false,
+      "orbit": "0",
+      "abilities": []
+    }
+  ],
+  "waves": {
+    "lead_ticks": 20,
+    "gap_ticks": 50,
+    "max_wave_ticks": 200,
+    "stagger_ticks": 20,
+    "strength_scale": "0.025459",
+    "swarm_scale": "5.625",
+    "list": [
+      {
+        "pattern": "point",
+        "entries": 1,
+        "units": [
+          {
+            "unit": "scout",
+            "count": 1
+          },
+          {
+            "unit": "monolith",
+            "count": 3
+          },
+          {
+            "unit": "lancer",
+            "count": 6
+          },
+          {
+            "unit": "drone",
+            "count": 26
+          }
+        ],
+        "threat": "0.3232"
+      },
+      {
+        "pattern": "spread",
+        "entries": 12,
+        "units": [
+          {
+            "unit": "scout",
+            "count": 1
+          },
+          {
+            "unit": "monolith",
+            "count": 5
+          },
+          {
+            "unit": "lancer",
+            "count": 9
+          },
+          {
+            "unit": "drone",
+            "count": 40
+          }
+        ],
+        "threat": "0.320"
+      },
+      {
+        "pattern": "vectors",
+        "entries": 3,
+        "units": [
+          {
+            "unit": "surveyor",
+            "count": 1
+          },
+          {
+            "unit": "mothership",
+            "count": 1
+          },
+          {
+            "unit": "monolith",
+            "count": 5
+          },
+          {
+            "unit": "lancer",
+            "count": 8
+          },
+          {
+            "unit": "drone",
+            "count": 45
+          }
+        ],
+        "threat": "0.305"
+      }
+    ]
+  },
+  "warships": {
+    "combat_strength": "1",
+    "start": [
+      "picket"
+    ]
+  }
+}

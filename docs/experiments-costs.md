@@ -84,7 +84,7 @@ paired by `python scripts/farm_pair.py --mean 2-4 --keys strength BASE=F ARM=F .
 48 seeds ~90 s (a commit's first farm job ~2 min more; 484's grown careers: 24 seeds 75-210 s).
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
-timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator-measuring.md](simulator-measuring.md)),
+timeline's `fleet` (its strength in three parts, [simulator-measuring.md](simulator-measuring.md)),
 `runs_land` and `atlas` (`credits_earned` is gross: take off `market.command_costs`; `farm_pair.py`'s `net credits`, 585); an arm off is `--set module.key=value`, or a config copy (`--config F`). A
 generalist career of 8 timelines takes ~1 min on one thread (48 `--player strong` careers
 through `farm-seeds`, one browser worker beside the main box: 7-9 min, 371; the main box
@@ -98,7 +98,7 @@ next timelines make a smaller fleet, so an arm that helps the player wins more a
 after; read the timelines up to each seed's first win beside all of them. 307's `arms.py` and
 `bars.py`: `experiments/results/307_atlas_notice/`. The balance rule's read
 ([rulings/adversaries.md](rulings/adversaries.md)): arms adversary inert, ignored (pay 0),
-partly and fully paid (the generalist's `appease` 0, 50, 100), on paired seeds; the metric is the player-made fleet up to each seed's
+paid by estimate and always (the generalist's `appease` 0, 1, 2), on paired seeds; the metric is the player's part of the fleet up to each seed's
 first win.
 
 **Ships at a fall** (337): handsfree's fall line reads `fleet N ships ... own P` (P: the

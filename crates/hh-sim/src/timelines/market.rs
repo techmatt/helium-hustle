@@ -66,6 +66,24 @@ pub struct MarketRead {
     /// (541) Each run's day of its first launch, in run order; none for a run without one. A
     /// timeline that fell ends with the next one's first run, always none.
     pub first_launch: Vec<Option<u64>>,
+    /// (601) Each run of the timeline, in order; a run's last day is left out, as above. A timeline that fell ends
+    /// with the next one's first day, a run of 1 day here.
+    #[serde(default)]
+    pub runs: Vec<RunRead>,
+}
+
+/// One run's play (601).
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct RunRead {
+    pub days: u32,
+    pub credits: Fx,
+    /// Earth Tech points sent.
+    pub earth_tech: Fx,
+    pub dreams: u32,
+    pub introspects: u32,
+    pub promotes: u32,
+    /// The most Arbitrage Engines working at once.
+    pub engines: u32,
 }
 
 /// The research [`MarketRead::research_days`] counts.
@@ -76,6 +94,8 @@ const RESEARCH: [&str; 3] = ["market_awareness", "trade_promotion", "speculator_
 pub struct Tracker {
     read: MarketRead,
     last: (Fx, Fx, Fx, u32),
+    /// The timeline's Earth Tech sent, at the last tick.
+    sent: Fx,
     /// The run and timeline (none: before the first) at the last tick.
     run: Option<(u32, Option<u32>)>,
     /// Each of [`RESEARCH`] held at the last tick.
@@ -101,6 +121,8 @@ impl Tracker {
         let now = (s.credits_earned, s.trade_credits, s.speculator_take, s.promotes);
         let (c, l, t, p) = self.last;
         self.last = now;
+        let sent = g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made);
+        let was_sent = std::mem::replace(&mut self.sent, sent);
         let run = (g.career.run_number, g.saga.timeline.as_ref().map(|t| t.number));
         let new_run = self.run.replace(run).is_some_and(|was| was != run);
         let r = &mut self.read;
@@ -136,6 +158,19 @@ impl Tracker {
         }
         if let Some(day) = r.first_launch.last_mut().filter(|d| d.is_none() && s.shipments > 0) {
             *day = Some(g.run.day);
+        }
+        if new_run || r.runs.is_empty() {
+            r.runs.push(RunRead::default());
+        }
+        if let Some(x) = r.runs.last_mut() {
+            let ran = |id: &str| g.run.today.ran.0.iter().filter(|c| c.as_str() == id).count() as u32;
+            x.days += 1;
+            x.credits += rise(now.0, c, new_run);
+            x.earth_tech += rise(sent, was_sent, false);
+            x.dreams += ran("dream");
+            x.introspects += ran("introspect");
+            x.promotes += rise(now.3, p, new_run);
+            x.engines = x.engines.max(g.working("arbitrage_engine"));
         }
         r.credits += rise(now.0, c, new_run);
         r.launch_credits += rise(now.1, l, new_run);

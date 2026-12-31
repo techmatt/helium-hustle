@@ -16,9 +16,10 @@ pub(super) const LATE_AT: i64 = 85;
 pub(super) const MARKET: u32 = 4;
 /// Repeats of the credit command's line, so a cycle mostly earns.
 pub(super) const EARN_COUNT: u32 = 10;
-/// Credits a unit of energy is worth to the payback order, engines and boredom (strategy). Act 2's
-/// research prices it higher, `research::ENERGY_WORTH`; this one at 3 for the engines played worse (574).
-pub(super) const ENERGY_VALUE: i64 = 1;
+/// Credits a unit of energy is worth wherever one is priced (strategy; 601): about what Buy Power asks, its step
+/// with it. (It was 1, and 3 for research. Of one price for all, 1 and 1.5 left the fleet smaller, and at 3 most
+/// careers stuck in Act 1.)
+pub(super) const ENERGY_PRICE: i64 = 2;
 /// Processors a rank objective buys toward whatever they cost (strategy; the `rank_procs`
 /// knob's default since 378).
 pub(super) const RANK_PROCESSORS: u32 = 3;
@@ -54,9 +55,6 @@ pub(super) const MAX_SEND: i64 = 200;
 /// and lift two goods (3: about +50, SE 13, over two sets of seeds; 5 ties it); a Rationalist's five add to
 /// Earth's research and open the Archive (5: about +120, SE 11; 3: +32; 7 ties it).
 pub(super) const ACT2_RANK: [i64; 3] = [0, 3, 5];
-/// Credits an Insight is worth to a project's return (strategy, 291; [`UNPRICED`], 20, until 537: priced so,
-/// skilled bought Artificial Cognition again each timeline and never doing it read +33 fleet, SE 11).
-pub(super) const INSIGHT_VALUE: i64 = 1;
 /// Days an Act 1 project's slowest material may take, at what its makers spare, before its
 /// credits paid buy another maker of it (strategy, 430).
 pub(super) const SLOW_COST_DAYS: i64 = 100;

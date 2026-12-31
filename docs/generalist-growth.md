@@ -17,7 +17,7 @@ share of a pad it fills) and compared on the days its sales take to pay that bac
 What a building makes and eats is read as its card shows it, this run's research, talents and ranks
 counted (519; the rows' plain numbers before, and still where the cheapest maker of an input is picked). A maker of what the programs keep buying (propellant, a
 ship's titanium) is also worth what it saves (`save`). The processor steps a good's Loads take are not
-priced (one Load fills one pad since 513): skilled gives them seats of their own instead (`quay`, only while something is promoted, seldom: 574;
+priced (one Load fills one pad since 513): skilled gives them seats of their own instead (`quay`, only while something is promoted;
 [generalist-programs.md](generalist-programs.md)).
 
 - A purchase within `grow` days comes before everything but the quest's building when it can

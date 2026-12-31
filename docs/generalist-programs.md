@@ -10,9 +10,7 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   each side (406, `launch_first`: the first on the day's energy, before the loads spend it;
   with no loads, one launch); buys of what the target is short
   (a waiting pad's fuel first; with `shipper` in Act 2 a launch's fuel whenever a pad
-  holds cargo; science last); the best credit command, then Introspect at the table's
-  `Introspect` row's share of the steps (four fifths since 519: +63 fleet, SE 17, over two thirds; 498's two thirds had twice the talent points of a third,
-  +163 fleet, SE 17). A line runs once per processor on its tab
+  holds cargo; science last); the best credit command. A line runs once per processor on its tab
   a day and its count is days (430), so a count in units (loads, a buy's units) and the
   earner's 10 runs are divided by main's processors, rounded up (science down). While looks come sooner
   than a pass ends, each look edits the lines in place (the pointer stays on its line);
@@ -22,8 +20,10 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   boredom tool's seat runs on), so its energy gathers; (405) the same pause, any act, before
   Launch Pads opens while a pad's launch waits on its energy. For a rank, Fund takes `fund_share` percent of the processors, paused while it
   saves for a processor; for Act 2's own rank and `alert`'s its line is `fund <axis> up to rank K`
-  (`rank_line`). The boredom tool runs from `tool_at`% of boredom's
-  cap on seats past main's and Fund's: Dream for the Humanist and
+  (`rank_line`). Introspect's processors
+  ([generalist-insight.md](generalist-insight.md)) and the boredom tool share a tab, a day for each processor of theirs in turn.
+  The boredom tool runs from `tool_at`% of boredom's
+  cap on seats past main's, Fund's and Introspect's, whatever the objective: Dream for the Humanist and
   the Rationalist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of
   a Dome). The Rationalist's own Theorize runs for its science: as the boredom tool it eased too little
   (runs half as long, a third less fleet, 498).
@@ -33,11 +33,11 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   credits pass what is held, a last run where most of it fits (513), and with `grid` (519) a tab of its own, slot 3, buys the day's
   shortfall every day beside it; a tab (slot 4) runs a Promote for each good
   shipped in turn, on one processor, or for skilled (`quay`, 519) on three, with a launch and the loads between Promotes: the
-  main tab's pass takes a month, and each pad flew once in it (the slot is seldom filled: few runs buy Trade Promotion,
-  [generalist-research.md](generalist-research.md)); and Introspect waits while the run is too poor to launch.
+  main tab's pass takes a month, and each pad flew once in it; and Introspect waits while the run is too poor to launch.
 - **Prices:** a pad good's price is what the engine pays for a unit launched now
   (`shipments::pay`), read at every look. A credit command's step is the engine's figure
-  now (its card's).
+  now (its card's). A unit of energy is 2 credits wherever one is priced (`ENERGY_PRICE`, 601): about what Buy Power asks, its
+  step with it. Read against 1 and 1.5 credits it left the largest fleet, and at 3 most careers stuck in Act 1.
 - **Buy or make:** an input whose cheapest maker's next copy is worth more than
   `BUY_DAYS` of buying what it makes (the buy's credits plus a step of the credit command) is
   bought, not made: the main program buys its shortfall over the next days (the Ice
@@ -48,7 +48,7 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   since it brings the forced retirement and its years-long gap nearer. The credit command is
   the one whose step is worth most after its boredom at that price (Idle's 1 credit, no
   boredom, when no sale beats it); `boredom_value` scales that price. With `dream_tool=0` a
-  Nationalist runs Dream while a Dream's relief at that price, less its costs, beats an
+  Nationalist runs Dream while a Dream's relief at that price, less its costs (energy too), beats an
   earner's step. With `dream_procs`, while the tool runs, it buys processors up to that
   many (ahead of the boredom cap's building), so the tool's seats come on top of main's and
   Fund's. Act 1 is a tutorial and not a balance target: no price there.

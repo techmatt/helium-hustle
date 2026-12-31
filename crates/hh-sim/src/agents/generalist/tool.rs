@@ -22,19 +22,17 @@ impl Generalist {
     }
 
     /// Processors the boredom tool takes now (at most `spare`): none unless it is
-    /// open, boredom is at `tool_at`% of its cap or past, and no project is the objective;
+    /// open and boredom is at `tool_at`% of its cap or past;
     /// one when a step relieves at least a day's growth (or relieves by an effect, as Dream),
     /// else up to `tool_procs`. Dream as another axis's tool (277): enough to meet the day's
     /// growth.
-    pub(super) fn tool_seats(&self, v: &View, aim: &Aim, spare: u32) -> u32 {
+    pub(super) fn tool_seats(&self, v: &View, spare: u32) -> u32 {
         if self.opening(v) {
             return 0;
         }
         let Some(tool) = self.boredom_tool(v).filter(|t| command_unlocked(v, t)) else { return 0 };
         // Act 1 has no cap (288): no seat on the tool.
-        if matches!(aim, Aim::Project(_))
-            || v.boredom.cap.is_none_or(|c| v.boredom.amount.mul_int(100) < c.mul_int(self.tool_at))
-        {
+        if v.boredom.cap.is_none_or(|c| v.boredom.amount.mul_int(100) < c.mul_int(self.tool_at)) {
             return 0;
         }
         // A step it can't pay for fails: no seat until its inputs are on hand.

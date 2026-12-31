@@ -7,9 +7,6 @@
 use super::*;
 use hh_core::content::ResearchEffect;
 
-/// Credits a unit of energy is worth when research saves or makes it (strategy). Everything else the
-/// player buys prices it at `numbers::ENERGY_VALUE`, which is lower.
-const ENERGY_WORTH: i64 = 3;
 /// What Trade Promotion counts as returning under `trade=2` (576), past anything else on sale.
 const TRADE_ALWAYS: i64 = 100_000_000;
 /// Copies of a building that lengthens the run counted at most when its research is priced
@@ -22,6 +19,8 @@ const WON_BACK: i64 = 60;
 const BOOSTED: i64 = 10;
 /// The most days of a run an item's return is counted over (strategy).
 const MOST_DAYS: i64 = 2000;
+/// Days of looks the run's end is averaged over (strategy).
+const END_DAYS: i64 = 300;
 /// A rank's Fund research is worth its price while that is at most this percent of what the run
 /// earns in the days it has left (strategy: a rank is the objective, not a return).
 const RANK_SHARE: i64 = 10;
@@ -93,10 +92,10 @@ fn science_row() -> Option<&'static hh_core::content::Command> {
         .find(|c| c.produces.len() == 1 && c.produces.contains_key("science") && c.costs.keys().all(|r| r == "energy"))
 }
 
-/// Days the run has left: the boredom left over the mean of its growth now and in the phase it ends
+/// Days the run has left as this look reads them ([`Generalist::days_left`] averages the looks): the boredom left over the mean of its growth now and in the phase it ends
 /// in, less what the Dreams take off; at most the timeline's own and [`MOST_DAYS`]. The yearly
 /// escalation is not in it: forecast year by year it read level or worse (498).
-pub(super) fn days_left(v: &View) -> Fx {
+fn days_read(v: &View) -> Fx {
     let most = v.saga.days_left.map_or(MOST_DAYS, |d| i64::try_from(d).unwrap_or(MOST_DAYS).min(MOST_DAYS));
     let most = Fx::from_int(most);
     let Some(cap) = v.boredom.cap else { return most };
@@ -108,6 +107,25 @@ pub(super) fn days_left(v: &View) -> Fx {
 }
 
 impl Generalist {
+    /// Moves the day the run is taken to end toward what this look reads ([`days_read`]), over [`END_DAYS`] days of
+    /// looks (601: one look's reading, Dreams on or off, swung from 60 days to 2,000 within a run).
+    pub(super) fn read_end(&mut self, v: &View, new_run: bool) {
+        let day = Fx::from_int(v.day as i64);
+        let now = day + days_read(v);
+        self.run_end = if new_run {
+            now
+        } else {
+            let since = (v.day.saturating_sub(self.end_read) as i64).min(END_DAYS);
+            self.run_end + (now - self.run_end).mul_ratio(since, END_DAYS)
+        };
+        self.end_read = v.day;
+    }
+
+    /// Days the run has left, averaged over the looks ([`Self::read_end`]).
+    pub(super) fn days_left(&self, v: &View) -> Fx {
+        (self.run_end - Fx::from_int(v.day as i64)).max(Fx::ZERO)
+    }
+
     /// Research the player would buy now: shown (the view hides a row until its
     /// prerequisite is done this run, 281), not done, and not a flag-only row.
     pub(super) fn researchable(&self, r: &hh_core::view::ResearchView) -> bool {
@@ -133,7 +151,7 @@ impl Generalist {
     fn copies_worth(&self, v: &View, b: &BuildingView, extra: Fx, days: Fx) -> Fx {
         let copies = extra.mul_int(i64::from(b.owned));
         let energy = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO);
-        let price = Self::worth(v, b) + (energy.mul_int(ENERGY_WORTH) * days);
+        let price = Self::worth(v, b) + (energy.mul_int(ENERGY_PRICE) * days);
         let saved = copies * price;
         let bal = self.balance(v);
         let mut sells = Fx::ZERO;
@@ -173,7 +191,7 @@ impl Generalist {
                     launches * pace * self.markets.fuel * (Fx::ONE - m) * unit_price(fuel) * days
                 }
                 "launch_energy_mult" => {
-                    launches * pace * self.markets.energy.mul_int(ENERGY_WORTH) * (Fx::ONE - m) * days
+                    launches * pace * self.markets.energy.mul_int(ENERGY_PRICE) * (Fx::ONE - m) * days
                 }
                 "boredom_growth_mult" => {
                     let left = (v.boredom.cap.unwrap_or(Fx::ZERO) - v.boredom.amount).max(Fx::ZERO);
@@ -221,15 +239,13 @@ impl Generalist {
                     let steps = launches * pace * self.markets.cargo * (Fx::ONE / l - Fx::ONE / next);
                     // (A Load is a step and its energy.)
                     let step = earner_cmd(v).map_or(Fx::ONE, |c| step_worth(v, c, price)).max(Fx::ONE);
-                    steps * (step + self.markets.load_energy.mul_int(ENERGY_WORTH)) * days
+                    steps * (step + self.markets.load_energy.mul_int(ENERGY_PRICE)) * days
                 })
             }
             ResearchEffect::CommandCostOverride { command, resource, value } => {
                 let now = v.commands.iter().find(|c| c.id == *command);
                 let now = now.and_then(|c| c.costs.get(resource)).copied().unwrap_or(Fx::ZERO);
-                let steps = if command == dream { dreams_a_day(v) } else { steps_a_day(v, command) };
-                let unit = if resource == "energy" { Fx::from_int(ENERGY_WORTH) } else { unit_price(resource) };
-                (now - *value).max(Fx::ZERO) * steps * unit * days
+                (now - *value).max(Fx::ZERO) * programmed(v, command) * unit_price(resource) * days
             }
             ResearchEffect::All { effects } => effects.iter().fold(Fx::ZERO, |a, x| a + self.effect_worth(v, x, days)),
             _ => Fx::ZERO,
@@ -241,11 +257,7 @@ impl Generalist {
     fn opens_worth(&self, v: &View, id: &str, days: Fx) -> Fx {
         let c = content();
         let price = boredom_price(v);
-        // (`command_energy`, 576: a credit command's step less the energy it eats.)
-        let step = |c: &hh_core::content::Command| {
-            let energy = if self.command_energy { energy_cost(&c.id).mul_int(ENERGY_WORTH) } else { Fx::ZERO };
-            step_worth(v, c, price) - energy
-        };
+        let step = |c: &hh_core::content::Command| step_worth(v, c, price);
         let earn = earner_cmd(v).map_or(Fx::ONE, step).max(Fx::ONE);
         let mut out = Fx::ZERO;
         for b in &c.buildings {
@@ -276,15 +288,11 @@ impl Generalist {
                         if self.trade >= 2 {
                             return Fx::from_int(TRADE_ALWAYS);
                         }
-                        let energy = energy_cost(&k.id).mul_int(ENERGY_WORTH);
-                        let (more, own) = if self.promote_costs {
-                            let m = &self.markets;
-                            let more = m.sale_capped(good, now, each) - m.sale_capped(good, now, Fx::ZERO);
-                            (more, k.costs.get("credits").copied().unwrap_or(Fx::ZERO))
-                        } else {
-                            (self.markets.sale(good, now, each) - self.markets.sale(good, now, Fx::ZERO), Fx::ZERO)
-                        };
-                        out += (more - each * (earn + energy + own)).max(Fx::ZERO) * days;
+                        // (What the market's swings lose past the demand cap is left out, and a Promote's own
+                        // credits and energy counted: 576's reading, the only one since 601.)
+                        let m = &self.markets;
+                        let more = m.sale_capped(good, now, each) - m.sale_capped(good, now, Fx::ZERO);
+                        out += (more - each * (earn + step_cost(v, &k.id))).max(Fx::ZERO) * days;
                     }
                 }
                 continue;
@@ -292,9 +300,7 @@ impl Generalist {
             if k.id == roles::dream() {
                 // (A seat a day, as many as the day's growth asks.)
                 let relief = (-command_boredom(v, &k.id)).max(Fx::ZERO);
-                let cost = k.costs.iter().fold(Fx::ZERO, |a, (r, n)| {
-                    a + if r == "energy" { n.mul_int(ENERGY_WORTH) } else { *n * unit_price(r) }
-                });
+                let cost = step_cost(v, &k.id);
                 if relief > Fx::ZERO {
                     let seats = end_growth(v)
                         .checked_div(relief)
@@ -321,14 +327,14 @@ impl Generalist {
         let steps = (Fx::from_int(i64::from(v.processors)) * days / Fx::from_int(2)).min(wanted / made);
         // (Buying a unit is a step and an energy too.)
         let each = made * science_price(v) + (-command_boredom(v, &row.id)).max(Fx::ZERO) * price
-            - (energy - Fx::ONE).mul_int(ENERGY_WORTH);
+            - (energy - Fx::ONE).mul_int(ENERGY_PRICE);
         steps * each.max(Fx::ZERO)
     }
 
     /// The open items worth more than their science costs, the best return for the price first.
     /// (An item that costs next to nothing, `cheap`, is bought outside this: [`next_research`].)
     pub(super) fn choices(&self, v: &View) -> Vec<Choice> {
-        let days = days_left(v);
+        let days = self.days_left(v);
         let unit = science_price(v);
         let mut out: Vec<Choice> = Vec::new();
         let mut wanted = Fx::ZERO;
@@ -339,8 +345,11 @@ impl Generalist {
             let days = cost.checked_mul(days).filter(|_| paid).and_then(|x| x.checked_div(worth)).unwrap_or(Fx::MAX);
             Choice { id, science, worth, days }
         };
-        let enough =
-            |c: &Choice| c.worth > Fx::ZERO && c.worth.mul_int(100) >= (c.science * unit).mul_int(self.return_at);
+        // (Science on hand has no use past the run but this, so only what is still to come by is a price: 601.)
+        let enough = |c: &Choice| {
+            let short = (c.science - amount(v, "science")).max(Fx::ZERO);
+            c.worth > Fx::ZERO && c.worth.mul_int(100) >= (short * unit).mul_int(self.return_at)
+        };
         for r in v.research.iter().filter(|r| self.researchable(r) && Some(r.id) != theorizes) {
             let Some(item) = content().research.iter().find(|x| x.id == r.id) else { continue };
             let mut worth = self.opens_worth(v, r.id, days);
@@ -397,7 +406,7 @@ impl Generalist {
     /// Whether one more lab's science would be used: by return, while the labs owned make less than
     /// what is wanted within half the days the run has left.
     pub(super) fn lab_wanted(&self, v: &View) -> bool {
-        self.grows(v) && made_a_day(v, "science") * days_left(v) / Fx::from_int(2) < self.science_wanted(v)
+        self.grows(v) && made_a_day(v, "science") * self.days_left(v) / Fx::from_int(2) < self.science_wanted(v)
     }
 
     /// Science the items worth buying still ask for, past what is on hand.

@@ -18,7 +18,7 @@ rules (docs/rulings/sim.md); each knob in one line:
   while what it still owes can be had. `ship_reach` (378; 50 by default, 0 off; every tier's, on every class, since 550): a class counts as open (for
   the pick and for `ship_finish`) only while the credits it still owes are within that
   percent of what the timeline's earning pace brings by the arrival (its credits earned so
-  far over its calendar days, gaps counted) plus the credits on hand. Before it, the pick
+  far over the days it has run, gaps counted) plus the credits on hand. Before it, the pick
   moved on to the class least built (a Dreadnought) late in a timeline, and it sat part paid
   at the arrival: 28% of the ship credits in 378's baseline. With every open class out of
   reach, no ship is funded, but `idle_ships` and `ship_day` still hold credits

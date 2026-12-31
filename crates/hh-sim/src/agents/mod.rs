@@ -232,6 +232,11 @@ pub trait Agent: Send {
     fn note(&self) -> String {
         String::new()
     }
+
+    /// How it weighed ATLAS's next action at its last look (601); none for a player that doesn't.
+    fn weighed(&self) -> Option<&generalist::Weighed> {
+        None
+    }
 }
 
 /// An axis knob's axis (`commit`, `axis`: 1 Nationalist, 2 Humanist, 3
@@ -334,7 +339,7 @@ pub const CASUAL_GAP: u32 = 45;
 /// the shortest color; no late-run rule: the generalist's `simple_ships`), and
 /// skilled's talent order (449: a plain one, `simple_talents`), nor seats of its own for the pads'
 /// loads and launches (519, `quay`).
-pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1,quay=0,projects=2";
+pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2";
 /// What casual does not know to do (433): medium's, and plain-line programs only (`plain`),
 /// no speculator counters (no Arbitrage Engines, no Promote, neither Trade Promotion nor
 /// Speculator Analysis: `engines=0,promote=0`; since 498 nor Market Awareness, which in Act 2 has
@@ -343,13 +348,13 @@ pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1,quay=0,projects=
 /// It does sell whatever pays best, as medium (Matt, Dec 28; 545), and pay a second ship beside the first once
 /// credits pile up (545).
 pub const CASUAL_KNOBS: &str =
-    "simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0";
+    "simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0";
 /// The deliberately simple player like Matt's own (484): two pads on the loading order's first
 /// good (Helium-3), one processor on Promote, no Arbitrage Engines, one ship at a time;
 /// the rest as casual, at medium's looks. (`cheap=100` buys the small items before growing on; 250, Market
 /// Awareness's price, starves its growth.)
 pub const SIMPLE_KNOBS: &str =
-    "simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,steer=0,pads=2,cheap=100";
+    "simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,steer=0,pads=2,cheap=100,insight_procs=1,appease=0";
 
 /// The medium tier (200, 221; by knowledge since 433): [`skilled`] less [`MEDIUM_KNOBS`], at
 /// skilled's looks.

@@ -117,7 +117,7 @@ impl Markets {
     }
 
     /// [`Self::sale`] with what the demand cap takes off the market's high swings
-    /// (`promote_costs`, 576; strategy): the mean over [`SWINGS`].
+    /// (576; strategy): the mean over [`SWINGS`].
     pub(super) fn sale_capped(&self, good: &str, units: Fx, promotes: Fx) -> Fx {
         let price = self.price.get(good).copied().unwrap_or(Fx::ZERO);
         let kept = self.kept.get(good).copied().unwrap_or(Fx::ONE).max(Fx::EPSILON);

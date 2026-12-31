@@ -29,7 +29,7 @@ pub use science::ScienceRead;
 mod player_fleet;
 mod ship_funding;
 mod tools;
-pub use player_fleet::{AtlasRead, FleetRead, RunLand};
+pub use player_fleet::{AtlasRead, Choices, FleetRead, RunLand};
 pub use ship_funding::ShipFunding;
 pub use tools::{warnings, ToolUse};
 
@@ -520,6 +520,7 @@ impl Watch for Falls {
     }
 
     fn acted(&mut self, p: &mut agents::Player, agent: &dyn agents::Agent) {
+        self.reads.weighed(&p.session().state, agent.weighed());
         if !self.lean {
             self.ship_funding.looked(&p.session().rules, &p.session().state, &agent.note());
         }
@@ -699,6 +700,7 @@ impl Watch for Falls {
                     }
                 })
                 .collect();
+            self.reads.met(end.fleet_strength);
             let (fleet, runs_land, atlas) = self.reads.take(g);
             let rec = hh_core::modules::timeline::records(r, g);
             let ranks = hh_core::content::AXES

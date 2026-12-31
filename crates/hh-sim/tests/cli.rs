@@ -152,10 +152,10 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "1dae46c44b9afcd0"),
     ("greedy", 1, "ca7f04be4a35d23a"),
     ("greedy", 2, "1b775ce9079f2ffd"),
-    ("author", 1, "7168d9d0c8107739"),
-    ("author", 2, "a6f987d8e33e1ac8"),
-    ("casual", 1, "65de5ac4e4c46835"),
-    ("casual", 2, "0afe9d55900b46d0"),
+    ("author", 1, "74d026cfa69021e7"),
+    ("author", 2, "afd7407cd7a8c783"),
+    ("casual", 1, "97f514b08bdad437"),
+    ("casual", 2, "aeae78797b5a91f5"),
     ("handsoff", 1, "a5c866c38bbc9eb7"),
     ("handsoff", 2, "1b6fc2c6d315dfc1"),
 ];
@@ -532,7 +532,7 @@ fn the_generalist_is_pinned() {
 /// played identical games, seed for seed, before each ran its own boredom tool): on one
 /// seed the two play different careers, and each raises its own axis to past half of
 /// rank 5's score in some run. (401: from the bigger Foundation Grant start both reach rank
-/// 5 in run 1, and on some seeds on the same day: seed 3944, where they part.)
+/// 5 in run 1, and on some seeds on the same day: seed 3946, where they part.)
 #[test]
 fn the_committed_generalists_play_their_own_axes() {
     let c = baseline();
@@ -543,7 +543,7 @@ fn the_committed_generalists_play_their_own_axes() {
         "--seeds",
         "1",
         "--first-seed",
-        "3944",
+        "3946",
         "--skills",
         "medium",
         "--axes",
@@ -557,7 +557,7 @@ fn the_committed_generalists_play_their_own_axes() {
         .lines()
         .filter(|l| l.starts_with("| medium |"))
         .map(|l| l.trim_matches('|').split('|').map(|c| c.trim().to_string()).collect::<Vec<_>>())
-        .filter(|c| c.len() == 7 && c[2] == "3944")
+        .filter(|c| c.len() == 7 && c[2] == "3946")
         .collect();
     assert_eq!(rows.len(), 2, "{out}");
     assert_ne!(rows[0][4], rows[1][4], "the Humanist and the Rationalist played the same runs: {out}");

@@ -4,27 +4,17 @@
 use super::*;
 
 /// Whether a Dream step (command `dream`) is worth more than the earner's (277): its relief
-/// at [`boredom_price`] less its costs (energy at `ENERGY_VALUE`, the rest at buy prices).
+/// at [`boredom_price`] less its costs ([`step_cost`]).
 pub(super) fn dream_pays(v: &View, dream: &str) -> bool {
     let price = boredom_price(v);
-    let cost = v.commands.iter().find(|c| c.id == dream).map_or(Fx::ZERO, |c| {
-        c.costs
-            .iter()
-            .fold(Fx::ZERO, |a, (r, n)| a + if r == "energy" { n.mul_int(ENERGY_VALUE) } else { *n * unit_price(r) })
-    });
-    let worth = (-command_boredom(v, dream)) * price - cost;
+    let worth = (-command_boredom(v, dream)) * price - step_cost(v, dream);
     let earn = earner_cmd(v).map_or(Fx::ZERO, |c| step_worth(v, c, price));
     worth > earn.max(Fx::ZERO)
 }
 
 /// Dream steps a day the boredom tool program runs (277: the Meditation Garden's worth).
 pub(super) fn dreams_a_day(v: &View) -> Fx {
-    let d = roles::dream();
-    v.programs
-        .iter()
-        .filter(|x| x.entries.iter().any(|e| e.command_id() == Some(d)))
-        .map(|x| Fx::from_int(i64::from(x.processors)))
-        .fold(Fx::ZERO, |a, x| a + x)
+    programmed(v, roles::dream())
 }
 
 /// Steps a day the player's own programs run command `id`: each program's processors by the line's share of
@@ -75,40 +65,31 @@ pub(crate) fn daily_relief(v: &View, id: &str) -> Fx {
     })
 }
 
-/// Steps a day command `id` runs now, read off the day's rate of what it makes over what a
-/// step makes (291; its yield's multipliers count as more steps, so its costs read high).
-pub(super) fn steps_a_day(v: &View, id: &str) -> Fx {
-    content().command(id).and_then(|c| c.produces.iter().find(|(_, n)| **n > Fx::ZERO)).map_or(Fx::ZERO, |(r, n)| {
-        v.resources.iter().find(|x| x.id == *r).map_or(Fx::ZERO, |x| x.per_day.max(Fx::ZERO)) / *n
-    })
-}
-
 /// Credits a day one project reward is worth now (291), each kind as the rest of the generalist
 /// prices it; `projects.rs` prices the kinds that hang on the runs to come.
 /// - `sell_excess`: what the cap throws away a day, at the reward's price.
-/// - Insight yield ×m: the Insight made a day × (m − 1), at [`INSIGHT_VALUE`].
+/// - Insight yield ×m: the Insight the Introspect lines make a day × (m − 1), at `insight` credits each
+///   ([`insight_worth`]).
 /// - A command's extra costs, and a change to its boredom: its steps a day at buy prices and
 ///   at [`boredom_price`].
 /// - `produce_per_day`: its amount before modifiers, at [`made_price`].
 /// - `replace_command` (513): what the output of its programmed steps a day costs less.
-pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
+pub(super) fn reward_gain(v: &View, insight: Fx, reward: &ProjectReward) -> Fx {
     let per_day = |res: &str| v.resources.iter().find(|x| x.id == res);
     match reward {
         ProjectReward::SellExcess { resource, credits } => {
             per_day(resource).map_or(Fx::ZERO, |x| x.overflow * *credits)
         }
         ProjectReward::Modifier { key, value } if key == hh_core::modules::cortex::YIELD_KEY => {
-            per_day("insight").map_or(Fx::ZERO, |x| x.per_day.max(Fx::ZERO))
-                * (*value - Fx::ONE)
-                * Fx::from_int(INSIGHT_VALUE)
+            insight_a_day(v) * (*value - Fx::ONE) * insight
         }
         ProjectReward::CommandCosts { command, costs } => {
             let step = costs.iter().fold(Fx::ZERO, |a, (r, n)| a + *n * unit_price(r));
-            -(steps_a_day(v, command) * step)
+            -(programmed(v, command) * step)
         }
         ProjectReward::BoredomModifiers { command_boredom, .. } => {
             let price = boredom_price(v);
-            command_boredom.iter().fold(Fx::ZERO, |a, (c, x)| a - steps_a_day(v, c) * *x * price)
+            command_boredom.iter().fold(Fx::ZERO, |a, (c, x)| a - programmed(v, c) * *x * price)
         }
         ProjectReward::ProducePerDay { resource, amount } => *amount * made_price(v, resource),
         ProjectReward::ReplaceCommand { command, costs, produces } => {
@@ -138,9 +119,23 @@ pub(super) fn step_credits(v: &View, c: &hh_core::content::Command) -> Fx {
     now.or_else(|| c.produces.get("credits")).copied().unwrap_or(Fx::ZERO)
 }
 
-/// A credit command's step in credits: its credits, less its costs but energy at their buy
-/// prices, less the boredom it adds at `price` a point ([`boredom_price`], 277).
+/// What one step of command `id` costs now, in credits (601): its energy at [`ENERGY_PRICE`], the rest at buy
+/// prices.
+pub(super) fn step_cost(v: &View, id: &str) -> Fx {
+    v.commands.iter().find(|c| c.id == id).map_or(Fx::ZERO, |c| {
+        let each = |r: &str| if r == "credits" { Fx::ONE } else { unit_price(r) };
+        c.costs.iter().fold(Fx::ZERO, |a, (r, n)| a + *n * each(r))
+    })
+}
+
+/// A credit command's step in credits: [`step_fed`] less the energy it eats (601).
 pub(super) fn step_worth(v: &View, c: &hh_core::content::Command, price: Fx) -> Fx {
+    step_fed(v, c, price) - c.costs.get("energy").copied().unwrap_or(Fx::ZERO).mul_int(ENERGY_PRICE)
+}
+
+/// A credit command's step in credits where its energy is counted apart: its credits, less its other costs at
+/// their buy prices, less the boredom it adds at `price` a point ([`boredom_price`], 277).
+pub(super) fn step_fed(v: &View, c: &hh_core::content::Command, price: Fx) -> Fx {
     step_credits(v, c)
         - c.costs.iter().filter(|(r, _)| *r != "energy").map(|(r, n)| *n * unit_price(r)).fold(Fx::ZERO, |a, x| a + x)
         - command_boredom(v, &c.id).max(Fx::ZERO) * price

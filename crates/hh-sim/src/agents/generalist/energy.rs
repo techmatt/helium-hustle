@@ -155,7 +155,7 @@ impl Generalist {
     }
 
     /// Energy the owned buildings make a day, before Grid disruption's share.
-    fn energy_gross(&self, v: &View) -> Fx {
+    pub(super) fn energy_gross(&self, v: &View) -> Fx {
         v.buildings.iter().fold(Fx::ZERO, |a, b| {
             a + self.made(b).get("energy").copied().unwrap_or(Fx::ZERO).mul_int(i64::from(b.owned))
         })

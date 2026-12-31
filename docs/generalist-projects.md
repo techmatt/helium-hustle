@@ -9,7 +9,7 @@ strategy, not rules (docs/rulings/sim.md); each knob in one line:
 (`judge`):
 
 - **Its price:** what it still owes: credits as they are, a good its pads sell at its launch price, one it only
-  makes at a quarter of the buy price, energy at 1 credit, any other at the buy price; nothing for a good
+  makes at a quarter of the buy price, energy at 2 credits, any other at the buy price; nothing for a good
   standing at its cap.
 - **Its return:** each reward over the days the timeline still plays once the project could be paid for (at most
   its cap a day), or over the runs still to start. One that lasts past the timeline counts for this one only.
@@ -36,7 +36,7 @@ fixed order, and any other project dear, late or poor in reward is skipped.
 | Stronger Promotes | what the launches sell for with them, less without, a day, at one Promote a day in all |
 | Cheaper Buy Power | what it saves on the power programs buy, at most 1/40 of the credits earned |
 | Cheaper Fund, better credit commands | by the steps programs give those commands (`programmed`) |
-| Science or Insight, sold spare energy | the amount a day at its price; an Insight at 1 credit |
+| Science or Insight, sold spare energy | the amount a day at its price, an Insight at its worth ([generalist-insight.md](generalist-insight.md)) |
 | Earth's research, Earth Tech points, Focus | rows of Earth Tech, as fleet strength at what the best ship class's strength costs |
 | The Telescope's alert, the Jammer | a fixed strength over the years left (`FLAG_STRENGTH`) |
 
@@ -56,7 +56,7 @@ fixed order, and any other project dear, late or poor in reward is skipped.
 **What set the numbers** (537, seeds 6657-6680, timelines 2-3, skilled Nationalist unless said;
 [the write-up](../experiments/results/537_project_costs_and_sim_players/README.md)): never paying for the
 Foundation Grant cost 230 fleet (SE 15), the Telescope 94 (SE 16), the Blueprint Archive 54 (SE 13), the
-Dossier 32 (SE 9); never rebuying Artificial Cognition gained 33 (SE 11) while an Insight counted 20 credits, and
+Dossier 32 (SE 9), and
 never buying the Microwave Receiver gained 53 (SE 20) while its saving was read off all energy made. Paying from 100%
 of the price read 30 less (SE 16); leading from 200% read level, from 800% 16 to 24 less (SE 10).
 
@@ -67,3 +67,7 @@ pays for Lunar Cartography. 537's `worth.py` plays the arms from careers saved a
 in 20-30 s on 6 threads (`worth.py given`: the project's Earth Tech row given on day 0, `timelines --row`). Arms from timelines 2 and 3 say nothing
 about timeline 1, where a run earns 10-25k until late: a cost change is also played from a new game (`timelines --timelines 2`), as
 [538](../experiments/results/538_project_costs_round_2/README.md) did, where a milder form of 537's proposal cost skilled 187k of 311k.
+
+**Big Launch** (the side quest: a full launch at 110% demand, then each run's first full launch at 125%) is not aimed for: it
+raises one launch a run, a few hundred credits of a run's 25,000 to 300,000, and takes Promotes and engines enough to hold a good
+past 110%, more than that returns. A career that reaches 110% on its way completes it (601: 1 of 24 skilled in 3 timelines).

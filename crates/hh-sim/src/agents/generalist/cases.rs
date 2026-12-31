@@ -28,8 +28,9 @@ pub enum Case {
     Earner { command: &'static str, why: &'static str },
     /// A named behavior `generalist.rs` switches on ([`Rule`]), copied from the expert.
     Rule { rule: Rule, why: &'static str },
-    /// Once `command` is open, the main program runs it on `share` percent of its steps.
-    Introspect { command: &'static str, share: i64, why: &'static str },
+    /// Once `command` is open, the player keeps processors on it (`insight.rs`; how many: the tier's
+    /// `insight_procs` knob).
+    Introspect { command: &'static str, why: &'static str },
     /// Spend free talent points along `path`, in order: the first node it can take gets the
     /// next point (`node#k`: a split's part k); past it, the tree's own order, bridges last.
     /// `simple`: the order of the tiers that know less (the `simple_talents` knob), else skilled's.
@@ -62,7 +63,7 @@ pub const CASES: &[Case] = &[
     Case::Research { id: "propellant_synthesis", why: "opens the Ice Extractor, Run Simulations' ice; bought each run" },
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
     Case::Rule { rule: Rule::NoExportForRankOrProject, why: "in Act 1 a pad, its goods' makers, fuel and land cost more than they pay back in one run (310: Act 2 ships under every aim)" },
-    Case::Introspect { command: "introspect", share: 80, why: "Insight is kept across retirements and earns talent points, and a credit step earns little beside a run's launches (519: 80 read best of a half, two thirds and this)" },
+    Case::Introspect { command: "introspect", why: "Insight is kept across retirements and earns talent points (Matt, Dec 30: skilled keeps 2 to 3 processors on it, medium 1 to 2, casual no more than medium)" },
     Case::Cortex { simple: false, path: &["logic-root", "vigilance-footing", "serenity-cap", "rhetoric-income", "rhetoric-prices", "logistics-steady", "logistics-cold", "logistics-power#1", "logistics-stock#0", "logistics-exchange", "logistics-x"], why: "skilled's (449, 484, 498): processors, War Footing (a warship's price waits on what a project takes a day), the boredom cap, the credits talents, then Logistics to its capstone, as a grown run is short of goods" },
     Case::Cortex { simple: true, path: &["logic-root", "logistics-head", "serenity-cap", "rhetoric-income", "rhetoric-prices", "rhetoric-fund", "rhetoric-ranks#1", "rhetoric-exchange", "rhetoric-x", "rhetoric-cloud"], why: "medium's and casual's (449): what a player sees at once: processors, starting goods, a longer run, then credits, one branch to its end" },
     Case::Pick { upgrade: "electrochemistry", part: "building_energy_cut", why: "every building asks 20% less energy, where the Fuel Cell Array eats launches' propellant" },
@@ -123,10 +124,10 @@ pub fn rule(rule: Rule) -> bool {
     CASES.iter().any(|c| matches!(c, Case::Rule { rule: r, .. } if *r == rule))
 }
 
-/// The command the main program introspects with, and its share of the steps.
-pub fn introspect() -> Option<(&'static str, i64)> {
+/// The command the player introspects with.
+pub fn introspect() -> Option<&'static str> {
     CASES.iter().find_map(|c| match c {
-        Case::Introspect { command, share, .. } => Some((*command, *share)),
+        Case::Introspect { command, .. } => Some(*command),
         _ => None,
     })
 }
@@ -227,9 +228,7 @@ pub fn table() -> String {
             Case::Project { id, why } => format!("fund {id} first: {why}"),
             Case::Earner { command, why } => format!("earn by {command}: {why}"),
             Case::Rule { rule, why } => format!("rule {rule:?}: {why}"),
-            Case::Introspect { command, share, why } => {
-                format!("run {command} for {share}% of the earning steps (rounded down): {why}")
-            }
+            Case::Introspect { command, why } => format!("keep processors on {command}: {why}"),
             Case::Cortex { simple, path, why } => {
                 let whose = if *simple { "simple " } else { "" };
                 format!("{whose}cortex points along {}: {why}", path.join(", "))

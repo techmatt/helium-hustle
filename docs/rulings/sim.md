@@ -81,7 +81,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 - **Projects by their return (Matt's ask, 291, for the rank-5 ones; every one of a timeline's own since 537).** The
   generalist weighs what a project returns over the time the timeline has left against what it costs, funds
   it when it pays and can skip any; no cost or reward moves for it. *Defaults (537):* it pays from 150% of the
-  price, comes ahead of the run's growth from 400%, and an Insight counts 1 credit (20 until then)
+  price, comes ahead of the run's growth from 400%, and an Insight counts at what its talent points return (601)
   ([generalist-projects.md](../generalist-projects.md)). The Foundation Grant is the exception (Matt, Dec 28; 538): every tier
   pays for it first once it is open, until its goods are paid too (540), as every player is expected to get it.
 - **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual, medium,

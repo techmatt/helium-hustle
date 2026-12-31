@@ -181,17 +181,16 @@ impl Generalist {
 
 /// The Earth Tech a day the player's ticks direct (447, the `fringe_years` knob): Focus's pool now
 /// (its share of all Earth makes on its own), plus what was sent a day, this timeline's so far
-/// or the last one's, whichever is more (a timeline's first days have sent nothing yet). Both
-/// are over days from 2100 though every timeline starts in 2120 (598), so a whole timeline's reads a
-/// fifth low and this one's, early on, much lower.
+/// or the last one's, whichever is more (a timeline's first days have sent nothing yet), each over
+/// that timeline's own days.
 fn directed_a_day(r: &Rules, g: &hh_core::GameState) -> Fx {
     use hh_core::modules::earth_tech as et;
-    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
+    let (Some(t), Some(cal)) = (g.saga.timeline.as_ref(), Calendar::read(r, g)) else { return Fx::ZERO };
     let focus = et::focus_now(r, g);
     let earth = et::passive_split(r, g, et::Focus::NONE).iter().fold(Fx::ZERO, |a, x| a + x.1);
     let a_day = |made: Fx, days: u64| made.mul_ratio(1, days.max(1) as i64);
-    // (Over at least a tenth of the calendar, so one early burst doesn't read as a pace.)
-    let now = a_day(t.earth_tech_made, t.day.max(t.arrival / 10));
-    let last = g.saga.history.last().map_or(Fx::ZERO, |h| a_day(h.earth_tech_made, t.arrival));
+    // (Over at least a tenth of the timeline, so one early burst doesn't read as a pace.)
+    let now = a_day(t.earth_tech_made, cal.ran.max(cal.whole / 10));
+    let last = g.saga.history.last().map_or(Fx::ZERO, |h| a_day(h.earth_tech_made, cal.whole));
     earth * focus.share * focus.mult + now.max(last)
 }

@@ -30,16 +30,11 @@ impl Generalist {
     /// class; under the growth rule (484) the best class first of the ships, with further classes while
     /// credits pile up, and nothing before the run's first launch.
     pub(super) fn fund_project(&mut self, p: &mut Player, aim: &Aim, target: Option<&str>) {
-        // `ship_reach` (378): the timeline's calendar day and the days to its arrival.
-        let (tday, tleft, earned) = p
-            .session()
-            .state
-            .saga
-            .timeline
-            .as_ref()
-            .map_or((0, 0, Fx::ZERO), |t| (t.day, t.arrival.saturating_sub(t.day), t.credits_earned));
-        let v = p.view();
-        let reachable = self.ship_reachable(v, tday, tleft, earned);
+        // `ship_reach` (378).
+        let (v, r, g) = p.view_rules_state();
+        let cal = Calendar::read(r, g).unwrap_or_default();
+        let earned = g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned);
+        let reachable = self.ship_reachable(v, cal, earned);
         // `ship_only` (385): no other class counts as open (with `ship_pref`, once that one
         // is open).
         let only = self.ship_only.filter(|o| !self.ship_pref || v.projects.iter().any(|x| x.id == *o && x.unlocked));

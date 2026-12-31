@@ -15,13 +15,20 @@ strong the same (369), medium plus `agents::MEDIUM_KNOBS`, casual plus `min_gap=
 *Roster*). Generalist beside expert on seed S: `trace --agents skilled --first-seed S
 --retirements 3`, the same with `expert`; then `--economy --every 50` or `--at T` where they part.
 
-**The player's own fleet** (307, `timelines`, each timeline's `fleet`): `player_made` is the
-fleet at the arrival less Earth's own (its yards' ships at the yards' base output, before the
-launch factor and Earth Tech multiply it, at ship tech 1). The player's ships (Ships and AEGIS project
-completions × their kind's strength) and what shipments and Earth Tech add to the yards
-count as the player's; the bonus ship and Earth Tech's ship-type unlocks count as Earth's. So it is not the player's ships
-alone: those are `units_player`, beside the yards' `units_yard` (before the color mix). Before 600 the record was read once
+**The fleet by who made it** (307; three parts since 601; `timelines`, each timeline's `fleet`, and `farm_pair.py`'s
+`strength:` rows). They sum to `strength`:
+
+- `own_strength`: the player's own ships (Ships and AEGIS project completions), as strong as they stand in the fleet;
+- `yards_strength`: Earth's yards had the player done nothing (their ships at the yards' base output and ship tech 1; the bonus ship and
+  Earth Tech's ship-type unlocks count here);
+- `added_strength`: what launches, Drydocks and Earth Tech added to the yards, and what the player's ships fill of their mix.
+
+`units_player` and `units_yard` are each side's ships before the color mix. Before 600 the record was read once
 more after wave 1, so in older reads a timeline that beat wave 1 and then fell holds only what that wave left.
+
+**ATLAS's actions** (601, each timeline's `atlas.choices`, by kind: those paid anything, then those not): how many, the Insight asked and
+paid, and what the player reckoned they would cost against their price in credits ([generalist-insight.md](generalist-insight.md)).
+`atlas.introspect_days` are the days Introspect was open: its runs over them are the processors on it.
 
 **Every field of a timeline** (`timelines --json`, each record of `falls`): `timelines::Fall`
 (`crates/hh-sim/src/timelines.rs`; each field's comment says what it holds): `end` (the state's `TimelineEnd`:

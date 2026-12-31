@@ -14,8 +14,8 @@
     "name": "1.1 — First Light",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qpower_boot_sequence",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
@@ -40,8 +40,8 @@
     "name": "1.2 — Smelting",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qsmelting",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
@@ -67,8 +67,8 @@
     "name": "1.3 — First Shipment",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qfirst_shipment",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
@@ -95,8 +95,8 @@
     "name": "1.4 — Full Load",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qfull_load",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
@@ -107,7 +107,7 @@
   {
     "config_hash": "3d0d99bb50e4605f",
     "content_code": "ced646ee9c0d9bee",
-    "day": 721,
+    "day": 811,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -124,19 +124,19 @@
     "name": "1.5 — Supply Line",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qtrade",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
     "run": 1,
     "seed": "193146",
-    "tick": 721
+    "tick": 811
   },
   {
     "config_hash": "3d0d99bb50e4605f",
     "content_code": "ced646ee9c0d9bee",
-    "day": 1164,
+    "day": 1194,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -154,19 +154,19 @@
     "name": "1.6 — Friends in High Places",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qa_voice",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
     "run": 1,
     "seed": "193146",
-    "tick": 1164
+    "tick": 1194
   },
   {
     "config_hash": "3d0d99bb50e4605f",
     "content_code": "ced646ee9c0d9bee",
-    "day": 1744,
+    "day": 2103,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -185,14 +185,14 @@
     "name": "1.7 — Deep Space Telescope",
     "named": false,
     "overrides": [],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qdeep_space_telescope",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
     "run": 1,
     "seed": "193146",
-    "tick": 1744
+    "tick": 2103
   },
   {
     "config_hash": "3d0d99bb50e4605f",
@@ -243,14 +243,14 @@
         "research": "priority_scheduling"
       }
     ],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qexperiments_service",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
     "run": 2,
     "seed": "193146",
-    "tick": 3790
+    "tick": 3921
   },
   {
     "config_hash": "3d0d99bb50e4605f",
@@ -301,19 +301,19 @@
         "research": "priority_scheduling"
       }
     ],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qexperiments_service",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
     "run": 2,
     "seed": "193146",
-    "tick": 3790
+    "tick": 3921
   },
   {
     "config_hash": "3d0d99bb50e4605f",
     "content_code": "ced646ee9c0d9bee",
-    "day": 1744,
+    "day": 2103,
     "dev": true,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -344,14 +344,14 @@
         "project": "deep_space_telescope"
       }
     ],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qdeep_space_telescope",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
     "run": 1,
     "seed": "193146",
-    "tick": 1744
+    "tick": 2103
   },
   {
     "config_hash": "3d0d99bb50e4605f",
@@ -360,6 +360,7 @@
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [
+        "Year of Rails",
         "First Profit",
         "Powerhouse",
         "Boomtown",
@@ -456,13 +457,13 @@
         "quest": "qship_of_your_own"
       }
     ],
-    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0",
-    "player_code": "f46eefe9d469fd1f",
+    "player": "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0",
+    "player_code": "99ca5a9e7c1ce609",
     "quest": "qsilenced",
     "rules_code": "d27d7a1b9304e476",
     "rules_revision": 265,
     "run": 1,
     "seed": "193146",
-    "tick": 54160
+    "tick": 57211
   }
 ]

@@ -44,12 +44,10 @@ default lives and holds the generalist's other groups.
 
 **Adversaries**
 
-- `appease` (100): the percent of new Insight that goes to ATLAS, 0 to 100, set at each look.
+- `appease` (601, 1; casual and the simple player 0): which of ATLAS's actions are paid for: 1, those that would cost more than their price ([../generalist-insight.md](../generalist-insight.md)); 0 none; a read's arms: 2 all, 3 the Land tax alone, 4 Grid disruption, 5 Lunar fracking.
 - `engines` (310, on): buys Arbitrage Engines when they pay back, the waves still to come counted (574).
 - `promote` (310, on): in Act 2 one processor on its own tab promotes each good shipped in turn (484); off, it also never buys Trade Promotion or Speculator Analysis (433).
 - `trade` (576, 1; a read's arm): 0, never buys Trade Promotion (so skilled's `quay` seats, open only while something is promoted, stay shut); 2, buys it every Act 2 run as soon as it is on sale and a good ships.
-- `promote_costs` (576, off): Trade Promotion's estimate also charges a Promote's credits and counts what the demand cap takes off high swings.
-- `command_energy` (576, off): Promote's, Dream's and the credit commands' research count the energy a credit command's step eats.
 
 ## The expert (author and planner)
 

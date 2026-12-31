@@ -74,8 +74,8 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   programs only, no speculator counters (no Arbitrage Engines, no Promote, none of their
   research; Market Awareness only outside Act 2, *default, 498*), the simple ship rule (the shortest
   color's ship, 542; no late-run rules). **Medium:** casual plus Promote, Arbitrage Engines
-  and ATLAS appeasement (since 477 every tier pays him 100%, set by the player itself since 594); both take the simple talent order (449: no War Footing).
-  (Medium and skilled know Promote but seldom run it: bought every run, Trade Promotion's science left their fleets of timelines 2 and 3 weaker, engines built; 574, before 586 made Promote stronger, which the players aren't yet taught.) **Skilled:** everything (strong stays skilled). The tiers' measure:
+  and paying ATLAS (below); both take the simple talent order (449: no War Footing).
+  **Skilled:** everything (strong stays skilled). The tiers' measure:
   fleet battle strength held at the arrival, timelines 2-4, paired seeds, casual < medium <
   skilled, each step clear of one SE. *Defaults (433):* the knobs are
   `agents::CASUAL_KNOBS` and `MEDIUM_KNOBS` ([sim-knobs.md](sim-knobs.md), *Tiers*); the
@@ -86,7 +86,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   medium also rests on its looks.
   *Defaults (498; [../generalist-research.md](../generalist-research.md)):* every tier prices Act 2's
   research by what it returns (a fixed order left casual at an untouched player's fleet), so research
-  is not what sets the tiers apart; skilled and medium keep paying ATLAS.
+  is not what sets the tiers apart.
   **Every tier sells whatever pays best (Matt, Dec 28; 545):** casual too, at its own looks, still with no Promote and
   no Arbitrage Engines; only `simple` sells Helium-3 alone (`steer=0`). *Defaults (484):* Skilled alone pays its leading ship class first and funds
   several projects at once; medium and casual play the simple ship rule; medium may fund a second
@@ -95,7 +95,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   *Default (545):* from timeline 2 every tier committed to the Nationalist plays for its rank 3 early in each run until the alert bar is full (`alert`): it is
   the plan any player is told, and a casual that knew it over a medium that didn't would cross the tiers. *Default (537):* of the timeline's own projects that pay, skilled funds
   all at once, medium two, casual one, and each the Foundation Grant first, before any of them, until all of its costs are paid (Matt, 538, 540) ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
-  and launches seats of their own (`quay`, only while something is promoted, which is seldom: 574) and puts its best
+  and launches seats of their own (`quay`, only while something is promoted) and puts its best
   class's goods first (`lead`; since 551 `owed` does it for every ship and project already paid into, in every tier:
   [../generalist-growth.md](../generalist-growth.md)); skilled and medium buy power
   daily, weigh a maker by what it saves (`grid`, `save`) and play a Humanist's free runs to rank 3 and a
@@ -106,6 +106,11 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   player for `hh-sim`, not a tier and not in the live autoplayer.
   *Default (575):* a `timelines` read warns of a tool a tier knows and stopped using; weak play is the first suspect
   ([../simulator.md](../simulator.md), *A tool a tier stopped using*).
+- **How they play Insight (Matt, Dec 30; 601; [../generalist-insight.md](../generalist-insight.md)).** Skilled keeps 2 to 3 processors on
+  Introspect, medium 1 to 2, casual no more than medium. An Insight has one plain estimate of its worth, from what its talent points
+  return over the career, used wherever Insight is weighed. Artificial Cognition is built again after timeline 1 only when it
+  pays by that estimate. ATLAS is paid only for an action that would cost more than its Insight price, decided action by action (this
+  replaces 477's 100%); paying is something medium and skilled know, not casual. Early runs use Dream.
 - **Programs in the current language (Matt, 2026-12-21; 433).** The players write programs
   with what the language now has where a line earns its place (processors repeat, `until
   done:`, `fund <x> up to rank K`, `buy land up to N`; `if` and `while` for medium and skilled

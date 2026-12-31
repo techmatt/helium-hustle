@@ -39,8 +39,7 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 **Programs** (433; the main program's other lines: [../generalist-programs.md](../generalist-programs.md), *Programs*)
 
 - `rank_line` (433, on): a Fund line for a rank the run itself plays to (`act2_rank`, or `alert`'s rank) is `fund <axis> up to rank K`.
-- `quay` (519, 3; 0 for every tier below skilled): the market tab launches and loads between its Promotes, on this many processors, so only while something is promoted
-  (seldom: 574); 0, it only promotes, on one.
+- `quay` (519, 3; 0 for every tier below skilled): the market tab launches and loads between its Promotes, on this many processors, so only while something is promoted; 0, it only promotes, on one.
 
 **Building and growth**
 
@@ -62,11 +61,11 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 - `rank_procs` (378): the processors a rank objective buys whatever they cost; past them, only within `patience`.
 - `act2_rank` (326; by axis since 519: Nationalist 0, Humanist 3, Rationalist 5; casual and the simple player 0): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
 - `alert` (545, 3; 0 off): from timeline 2, once the run has launched and until the alert bar is full, it funds its way to this rank of an axis whose ranks raise the alert level (the Nationalist), each run again, beside what else it plays for; its Fund research is the focus unless the objective is a building.
-- `introspect_share` (326): Introspect's share of the main program's steps (0: the table's `Introspect` row decides).
+- `insight_procs` (601, 3; medium 2, casual and the simple player 1; 0 none): the most processors on Introspect: one fewer always (at least one), the last while its step returns more than the credit command's.
 
 **Research and science in Act 2** (498; [../generalist-research.md](../generalist-research.md))
 
-- `return_at` (498, 50): the percent of its science's price an item must return to be bought.
+- `return_at` (498, 50): the percent an item must return of the price of the science it is short of, to be bought.
 - `cheap` (498, 30): science an item may cost to be bought before any more growth.
 - `opening` (498, 20): science an item may cost to be bought before a run's first launch.
 - `returns` (498, 4): a slower purchase may pay back over the run's days left divided by this, when that is more than `payback`; 0 off.

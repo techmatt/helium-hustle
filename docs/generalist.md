@@ -8,6 +8,7 @@ here is defined in one line in [rulings/sim-knobs.md](rulings/sim-knobs.md) or
 [rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md)**; this page is
 how the player behaves. Its programs and prices:
 [generalist-programs.md](generalist-programs.md); its ships and pad fuel: [generalist-ships.md](generalist-ships.md);
+how it makes and values Insight: [generalist-insight.md](generalist-insight.md);
 how it grows an Act 2 run, which comes ahead of all of *Builds* below but the quest's building
 and a bottleneck's maker it can pay for: [generalist-growth.md](generalist-growth.md).
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
@@ -79,10 +80,10 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   upkeep's energy. The waves keep coming, so a crowd settles where what leaves makes up what lands: an engine keeps it
   lower by what it removes a day over the share that leaves by itself (574; priced as if no further wave came, almost none was
   built; 484's try at the same read level or worse on the rules of its day); in Act 2 one processor on a tab of its own (once main,
-  Fund and the boredom tool have theirs) promotes the goods shipped, turn by turn, in the few runs that buy Trade Promotion
+  Fund and the boredom tool have theirs) promotes the goods shipped, turn by turn, once the run has bought Trade Promotion
   ([generalist-research.md](generalist-research.md)).
-- **Appeases ATLAS**: once the share of new Insight he gets can be set,
-  it sets it at each look to `appease`% (0 to 100; 100 unless a knob says otherwise).
+- **Insight and ATLAS** ([generalist-insight.md](generalist-insight.md)): keeps processors on Introspect, and pays
+  ATLAS only for an action that would cost more than its price (not casual).
 - **Idles a glutted maker:** one eating a material into goods all at their cap, with
   no pad or Mass Driver room (406: a pad returning within `max_gap` days counts as room)
   and no building eating them; it eats nothing in the

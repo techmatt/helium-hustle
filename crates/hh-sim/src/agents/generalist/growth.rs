@@ -108,7 +108,7 @@ impl Generalist {
     /// days the run has left (498); 0 with the knob off.
     fn run_payback(&self, v: &View) -> i64 {
         if self.returns > 0 && self.grows(v) {
-            days_left(v).floor_int() / self.returns
+            self.days_left(v).floor_int() / self.returns
         } else {
             0
         }
@@ -306,7 +306,7 @@ impl Generalist {
             } else if grants(b.id) {
                 // A processor: a step of the credit command.
                 let price = boredom_price(v);
-                let step = earner_cmd(v).map_or(Fx::ZERO, |c| step_worth(v, c, price));
+                let step = earner_cmd(v).map_or(Fx::ZERO, |c| step_fed(v, c, price));
                 let step = if self.rich(v) { step.max(Fx::from_int(RICH_STEP)) } else { step };
                 gain = step * granted(b.id);
                 gain -= self
@@ -325,7 +325,7 @@ impl Generalist {
         if let Some(p) = power {
             let price = boredom_price(v);
             let each = step_energy(v);
-            let step = earner_cmd(v).map_or(Fx::ZERO, |c| step_worth(v, c, price) - Fx::ONE);
+            let step = earner_cmd(v).map_or(Fx::ZERO, |c| step_fed(v, c, price) - Fx::ONE);
             let unfed = (each.mul_int(i64::from(v.processors)) - (spare + steps).max(Fx::ZERO)).max(Fx::ZERO);
             let made = self.made(p).get("energy").copied().unwrap_or(Fx::ZERO).min(unfed);
             // (And for the buildings starved of it, the makers' pay for theirs.)

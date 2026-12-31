@@ -495,6 +495,7 @@ const PLAYER_SOURCES: &[&str] = &[
     include_str!("agents/generalist/energy.rs"),
     include_str!("agents/generalist/fund.rs"),
     include_str!("agents/generalist/growth.rs"),
+    include_str!("agents/generalist/insight.rs"),
     include_str!("agents/generalist/knobs.rs"),
     include_str!("agents/generalist/markets.rs"),
     include_str!("agents/generalist/numbers.rs"),

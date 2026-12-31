@@ -180,7 +180,7 @@ const METRICS: [&str; 7] = [
     "first_win",    // the arm's first won timeline (none: one past its last)
     "ratio",        // mean wave-1 strength ratio (1.0 an even fight)
     "fleet",        // mean fleet strength at the arrival
-    "player_fleet", // mean player-made fleet strength
+    "player_fleet", // mean fleet strength less Earth's yards alone
     "credits",      // mean credits earned a timeline
 ];
 
@@ -495,7 +495,7 @@ fn measures(career: &Value, want: u32, building: Option<&str>) -> (Vec<f64>, f64
         won.iter().position(|w| *w).map_or(f64::from(want) + 1.0, |i| i as f64 + 1.0),
         ratios.iter().sum::<f64>() / ratios.len().max(1) as f64,
         mean(&|f| num(&f["end"]["fleet_strength"])),
-        mean(&|f| num(&f["fleet"]["player_made"])),
+        mean(&|f| num(&f["fleet"]["own_strength"]) + num(&f["fleet"]["added_strength"])),
         mean(&|f| num(&f["end"]["credits_earned"])),
     ];
     let copies = building.map_or(0.0, |b| falls.iter().map(|f| f["spent"][b]["copies"].as_f64().unwrap_or(0.0)).sum());
@@ -996,10 +996,10 @@ mod tests {
         let c: Value = serde_json::from_str(
             r#"{"falls": [
               {"end": {"outcome": "fell", "fleet_strength": "100.000000", "credits_earned": "10.000000"},
-               "battles": [{"ratio": "0.500000"}], "fleet": {"player_made": "40.000000"},
+               "battles": [{"ratio": "0.500000"}], "fleet": {"own_strength": "30.000000", "added_strength": "10.000000"},
                "spent": {"fusion_plant": {"copies": 2}}},
               {"end": {"outcome": "won", "fleet_strength": "300.000000", "credits_earned": "30.000000"},
-               "battles": [{"ratio": "1.500000"}, {"ratio": "9.000000"}], "fleet": {"player_made": "60.000000"},
+               "battles": [{"ratio": "1.500000"}, {"ratio": "9.000000"}], "fleet": {"own_strength": "20.000000", "added_strength": "40.000000"},
                "spent": {}}]}"#,
         )
         .unwrap();

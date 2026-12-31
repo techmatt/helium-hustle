@@ -10,22 +10,22 @@ const SHIP_PILE: i64 = 1500;
 impl Generalist {
     /// Whether a Ships-group class can be finished by the arrival (`ship_reach`, 378): the
     /// credits it still owes within `ship_reach`% of what the timeline's earning pace brings by
-    /// the arrival (its credits earned so far over its calendar days, gaps counted: from
-    /// 2120 on, over days counted from 2100 (598), so it reads low, most early on), plus the credits
+    /// the arrival (its credits earned so far over the days it has run, gaps counted), plus the credits
     /// on hand. Every class passes with the knob at 0, before the timeline has earned anything,
     /// or with no timeline. (A first form read the pace off the credits paid into ships: one
     /// slow start held every class shut, and the ships' pace stayed at nothing.)
     pub(super) fn ship_reachable<'v>(
         &self,
         v: &'v View,
-        tday: u64,
-        tleft: u64,
+        cal: Calendar,
         earned: Fx,
     ) -> impl Fn(&hh_core::view::ProjectView) -> bool + 'v {
-        let on = self.ship_reach > 0 && earned > Fx::ZERO && tday > 0;
+        let on = self.ship_reach > 0 && earned > Fx::ZERO && cal.ran > 0;
         let budget = if on {
             // One i128 step (`mul_ratio`): earned × days left × percent overflows an i64 product.
-            earned.mul_ratio(tleft as i64 * self.ship_reach, tday as i64 * 100).saturating_add(amount(v, "credits"))
+            earned
+                .mul_ratio(cal.left as i64 * self.ship_reach, cal.ran as i64 * 100)
+                .saturating_add(amount(v, "credits"))
         } else {
             Fx::MAX
         };

@@ -69,16 +69,17 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
             e.fleet_strength.floor_int()
         );
         let _ = writeln!(t, "  ship funding: {}", f.ship_funding.line());
-        // 307: the player's part of the fleet (player_fleet.rs), each run's land owned at
+        // 307: the fleet by who made it (player_fleet.rs), each run's land owned at
         // three quarters through, and ATLAS.
         let fl = &f.fleet;
         let land: Vec<String> = f.runs_land.iter().map(|r| r.at_three_quarters.floor_int().to_string()).collect();
         let _ = writeln!(
             t,
-            "  player's fleet {:.1} of {:.1} (Earth's own {:.1}, ship tech x{:.2}); land at 3/4 of each run [{}]; ATLAS {}, {} actions, paid {:.0} of {:.0} asked, Insight gained {:.0}",
-            fl.player_made.to_f64(),
+            "  fleet {:.1}: the player's own ships {:.1}, Earth's yards {:.1}, launches and Drydocks {:.1} (ship tech x{:.2}); land at 3/4 of each run [{}]; ATLAS {}, {} actions, paid {:.0} of {:.0} asked, Insight gained {:.0}",
             fl.strength.to_f64(),
-            fl.earth_own.to_f64(),
+            fl.own_strength.to_f64(),
+            fl.yards_strength.to_f64(),
+            fl.added_strength.to_f64(),
             fl.ship_tech.to_f64(),
             land.join(", "),
             f.atlas.noticed.map_or("never noticed".to_string(), |d| format!("noticed day {d}")),
@@ -87,6 +88,21 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
             f.atlas.asked.to_f64(),
             f.atlas.insight_gained.to_f64()
         );
+        // (601) His actions by kind: paid or not, with what the player reckoned they cost against their price.
+        for (kind, sides) in &f.atlas.choices {
+            for (what, c) in ["paid", "unpaid"].iter().zip(sides).filter(|(_, c)| c.actions > 0) {
+                let mean = |x: Fx| x.to_f64() / f64::from(c.actions);
+                let _ = writeln!(
+                    t,
+                    "    {kind}: {} {what}, {:.0} of {:.0} Insight; each reckoned at {:.0} credits against a price of {:.0}",
+                    c.actions,
+                    c.paid.to_f64(),
+                    c.asked.to_f64(),
+                    mean(c.cost),
+                    mean(c.price)
+                );
+            }
+        }
         // Earth Tech at the arrival (237): rows reached of each open track.
         let et: Vec<String> =
             f.earth_tech.tracks.iter().map(|(id, n, of, p)| format!("{id} {n}/{of} ({} pts)", p.floor_int())).collect();
