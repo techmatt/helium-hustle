@@ -55,7 +55,9 @@ to N`, a `set pads` line that would switch no pad (569), a Fund row's "up to ran
 editor box tinted light green, in an `until done` block or not; other lines never are, `research
 <item>` and `pick` among them. Buy Land's row has Build's "up to" field (empty: buy every pass) and a
 "have N" slot, the land owned in all. An `if` or `while` clause's state now is a small filled
-box, dark green true, dark red false (its value in the hover).
+box, dark green true, dark red false (its value in the hover). Its row's status slot has Text's note, "fired
+0/10 · energy was 83" (614: the days it was true of the last ten, and what its last check read), cut to fit; the row's
+hover has the reading whole, and the right column has it there alone.
 
 **`fund ... up to N` and its warning** (466). A Fund row on a project that can be built again (the
 target choice's `up_to`) has an "up to" field after its amount, empty for no limit; it goes with a

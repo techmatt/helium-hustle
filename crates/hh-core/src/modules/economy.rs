@@ -571,9 +571,20 @@ pub fn hard_capped(resource: &str) -> bool {
 /// What the day's clamp would leave of `resource` now ([`clamp`]): over its cap, the cap
 /// or the stock less today's production, whichever is more (a [`hard_capped`] one: its
 /// cap); the stock itself otherwise. A program's reading sees this (programs run before
-/// the clamp).
+/// the clamp), through [`read_by_programs`].
 pub fn kept(r: &Rules, g: &GameState, resource: &str) -> Fx {
     kept_in(&mut Memo::new(r, g), resource)
+}
+
+/// What a program reads as its stock of `resource`: [`kept`], but energy without what the
+/// upkeep-free buildings made this morning (614, Matt), so the day's first program reads what the
+/// Resources panel showed. Never below 0: programs may spend that energy too.
+pub fn read_by_programs(r: &Rules, g: &GameState, resource: &str) -> Fx {
+    if resource != ENERGY {
+        return kept(r, g, resource);
+    }
+    let held = (g.amount(ENERGY) - g.run.today.morning_energy).max(Fx::ZERO);
+    cap(r, g, ENERGY).map_or(held, |c| held.min(c))
 }
 
 /// [`kept`] through a state's remembered modifiers.

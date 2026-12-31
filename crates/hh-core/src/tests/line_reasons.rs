@@ -202,11 +202,14 @@ fn a_block_line_says_its_last_check() {
     let mut g = all_lines_open(&r);
     let pass = |g: &GameState| says(&r, g, 0).0;
     run(&r, &mut g, "if credits >= 1000:\n  buy ice\nidle", 1, short_of_credits);
-    assert_eq!(pass(&g), "Last check this pass: false, so its lines were skipped");
+    assert_eq!(pass(&g), "Last check this pass: false, so its lines were skipped. At its last check, credits were 3");
     run(&r, &mut g, "while credits >= 1000:\n  buy ice\nidle", 1, short_of_credits);
-    assert_eq!(pass(&g), "Last check this pass: false, so the program went on past its lines");
+    assert_eq!(
+        pass(&g),
+        "Last check this pass: false, so the program went on past its lines. At its last check, credits were 3"
+    );
     run(&r, &mut g, "if credits >= 1:\n  buy ice\nidle", 1, short_of_credits);
-    assert_eq!(pass(&g), "Last check this pass: true");
+    assert_eq!(pass(&g), "Last check this pass: true. At its last check, credits were 3");
     run(&r, &mut g, "until done:\n  idle\nidle", 2, |_| {});
     assert_eq!(pass(&g), "Done this pass");
 }

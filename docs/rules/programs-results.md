@@ -54,3 +54,10 @@ outlives the pass, and goes by the day: a repeated line's day all in full clears
 line's next run replaces or clears it, passing it over locked clears it, and a jump over the
 line leaves it. In an edit it moves with its line, and goes if the line changed in anything
 but its indent and blank lines.
+
+**What it read.** (614; `LineResults::reads`, `LineSays.read`) Beside an `if`, `else if` or `while`: what each
+clause compared the last time it was checked, in the reading's own unit, whichever clause decided. A `while`
+is checked again as its body ends, and that check counts. A yes-or-no clause has none, a `% N` one its
+remainder, and a reading with nothing to read "had no value". It is never written as equal to the number it was held against
+when it wasn't. It outlives the pass and moves with its line in an edit; a change to the line, a restart, a load
+into the tab, a new run and a reload take it away.

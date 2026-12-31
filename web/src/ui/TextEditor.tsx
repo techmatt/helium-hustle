@@ -820,9 +820,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               return (
                 <div key={k} class={`te-row te-note te-note-${tone}`} data-note-old={kept && !kept.fresh ? '' : undefined} {...hover}>
                   {st?.note}
-                  {st?.fired && (
-                    <span class="te-fired" data-fired={`${st.fired.fired}/${st.fired.of}`}>
-                      {st.note ? ' · ' : ''}fired {st.fired.fired}/{st.fired.of}
+                  {st?.checked && (
+                    <span class="te-fired" data-fired={st.fired ? `${st.fired.fired}/${st.fired.of}` : undefined} data-checked>
+                      {st.note ? ' · ' : ''}{st.checked}
                     </span>
                   )}
                 </div>

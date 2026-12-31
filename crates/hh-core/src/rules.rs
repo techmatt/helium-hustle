@@ -13,6 +13,7 @@ use crate::rng::Stream;
 use crate::scenario::Scenario;
 use crate::state::{Career, GameState, Run};
 use crate::view::View;
+use crate::Fx;
 
 #[derive(Clone)]
 pub struct Rules {
@@ -106,10 +107,14 @@ impl Rules {
         demand::update(self, g);
         // Programs are paid before buildings that take upkeep, from the stock
         // and what the upkeep-free buildings made today.
+        let shown = g.amount(economy::ENERGY);
         let free_energy = economy::produce_free(self, g);
         // 306: ATLAS's Grid disruption drains energy before programs and upkeep pay.
         crate::modules::atlas::drain(g, free_energy);
+        // 614 (Matt): theirs to spend, but no part of what they read as energy.
+        g.run.today.morning_energy = g.amount(economy::ENERGY) - shown;
         programs::run(self, g);
+        g.run.today.morning_energy = Fx::ZERO;
         economy::resolve(self, g, free_energy);
         dream::settle_gardens(self, g);
         projects::day(self, g);

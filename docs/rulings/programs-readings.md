@@ -24,6 +24,12 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   granted by active buildings less assigned (what `assign processors ... all` would add);
   `idle pads` is pads with no cargo (a No-cargo pad counts, 069), not a pad returning from a launch
   (Matt, Dec 18; 403: an empty pad waiting is not a No-cargo pad); `returning pads` counts those (403).
+- **`energy` reads what the player sees (Matt, Dec 30; 614).** A program's `energy` and `energy %` leave
+  out what the upkeep-free buildings made that morning: the day's first program reads what the Resources panel
+  showed at the end of the day before, and it moves as programs spend and buy, never below 0. What a program can
+  spend and `energy per day` are unchanged. Why: `if energy < 80:` was skipped with about 26 energy on
+  the panel, because the reading counted a whole day of 11 Solar Panels. *Default (614):* boredom, which
+  programs read after the day's growth, stays as it is; so do demand and ATLAS's readings.
 - **Panel readings (Matt, Dec 20; 431).** Ideology rank and Tech level open with their panels
   (Ideologies, Earth Tech) once `if` is open. Tech level is one grouped entry like Daily rate, "Tech level: Industry
   / Aerospace / Society / Fringe". *(defaults, 431)* It lists only the tracks the Earth Tech

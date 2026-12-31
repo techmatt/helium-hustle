@@ -127,11 +127,16 @@ pub(crate) fn clause_text(c: &Clause) -> String {
     } else {
         ""
     };
-    let m =
-        c.modulo_var.clone().or_else(|| c.modulo.map(|m| m.to_string())).map(|m| format!(" % {m}")).unwrap_or_default();
     let name = c.name.as_deref().map(name_of);
     let v = name.or_else(|| c.var.clone()).unwrap_or_else(|| number(c.value));
-    format!("{}{m} {} {v}{pct}", reading_text(&c.reading), c.cmp.symbol())
+    format!("{} {} {v}{pct}", left_text(c), c.cmp.symbol())
+}
+
+/// A clause's left side: its reading, with its `% N`.
+pub(crate) fn left_text(c: &Clause) -> String {
+    let m =
+        c.modulo_var.clone().or_else(|| c.modulo.map(|m| m.to_string())).map(|m| format!(" % {m}")).unwrap_or_default();
+    format!("{}{m}", reading_text(&c.reading))
 }
 
 /// A reading on its own, a fill with its `%`.

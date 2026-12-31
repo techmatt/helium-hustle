@@ -5,7 +5,7 @@
 
 use super::*;
 use crate::modules::shipments::PadWork;
-use crate::state::{How, Idle, LineResult, Named, ResultKind, RunKind, Runs, UpTo, VarType, VarValue};
+use crate::state::{ClauseRead, How, Idle, LineResult, Named, ResultKind, RunKind, Runs, UpTo, VarType, VarValue};
 
 /// The career flag that opens every instruction but plain commands.
 pub const LOGIC_FLAG: &str = "program_logic";
@@ -34,19 +34,20 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
     }
     match what {
         // What the day's clamp would leave, as the panel shows it (programs run before the
-        // clamp): today's production at most up to the cap, a stock over it kept (267).
-        Reading::Amount { resource } => Some(crate::modules::economy::kept(r, g, resource)),
+        // clamp): today's production at most up to the cap, a stock over it kept (267); energy
+        // without what was made this morning (614).
+        Reading::Amount { resource } => Some(crate::modules::economy::read_by_programs(r, g, resource)),
         Reading::Percent { resource } => {
             // Past 100 for a stock over its cap (267).
             let cap = crate::modules::economy::cap(r, g, resource).filter(|c| *c > Fx::ZERO)?;
-            Some((crate::modules::economy::kept(r, g, resource) / cap).mul_int(PERCENT))
+            Some((crate::modules::economy::read_by_programs(r, g, resource) / cap).mul_int(PERCENT))
         }
         Reading::FreeProcessors => Some(Fx::from_int(i64::from(free(g)))),
         // 328: a variable's current value (nothing for one not in the table); 487: a resource's
         // stock, no number for another name.
         Reading::Variable { name } => match g.run.variables.get(name)? {
             VarValue::Number(v) => Some(*v),
-            VarValue::Named(Named::Resource(id)) => Some(crate::modules::economy::kept(r, g, id)),
+            VarValue::Named(Named::Resource(id)) => Some(crate::modules::economy::read_by_programs(r, g, id)),
             VarValue::Named(_) => None,
         },
         Reading::FreeLand => Some(g.amount(crate::modules::economy::LAND)),
@@ -144,16 +145,42 @@ pub fn modulus(g: &GameState, c: &Clause) -> Option<u32> {
 }
 
 pub fn clause_holds(r: &Rules, g: &GameState, c: &Clause) -> bool {
+    clause_check(r, g, c).0
+}
+
+/// (614) Whether a clause holds, and what it compared.
+fn clause_check(r: &Rules, g: &GameState, c: &Clause) -> (bool, ClauseRead) {
     // 487: a comparison of names.
     if let Some(same) = variables::names_match(g, c) {
-        return same;
+        let id = c.reading.variable().and_then(|(name, _)| variables::id(g, name)).unwrap_or_default();
+        return (same, ClauseRead::Name(id.to_string()));
     }
     let Some(v) = clause_value(r, g, c) else {
-        return false;
+        return (false, ClauseRead::Nothing);
     };
     // 328: a variable on the right reads its current value.
-    let value = c.var.as_deref().map_or(c.value, |name| variables::value(g, name));
-    c.cmp.test(v, value)
+    let against = c.var.as_deref().map_or(c.value, |name| variables::value(g, name));
+    (c.cmp.test(v, against), ClauseRead::Number { value: v, against })
+}
+
+/// (614) Checks program `i`'s block line `line`, whose condition is `when`, and keeps what each
+/// clause read for the note beside it, the second's too when the first decides.
+pub(super) fn check(r: &Rules, g: &mut GameState, i: usize, line: usize, when: &Condition) -> bool {
+    let (first, read) = clause_check(r, g, &when.first);
+    let mut reads = vec![read];
+    let holds = match &when.rest {
+        None => first,
+        Some(Joined { join, clause }) => {
+            let (second, read) = clause_check(r, g, clause);
+            reads.push(read);
+            match join {
+                Join::And => first && second,
+                Join::Or => first || second,
+            }
+        }
+    };
+    g.run.programs[i].results.note_read(line, reads);
+    holds
 }
 
 pub fn holds(r: &Rules, g: &GameState, c: &Condition) -> bool {

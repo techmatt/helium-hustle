@@ -40,6 +40,12 @@ pub enum Fill {
         had: Fx,
         need: Fx,
     },
+    /// (614) A number a condition compared, never written as equal to what it was held against when
+    /// it wasn't.
+    Against {
+        value: Box<Fill>,
+        against: Box<Fill>,
+    },
     /// (581) A resource: its name, or its icon where a program row has little room.
     Resource {
         id: String,
@@ -81,7 +87,8 @@ impl Said {
     /// The sentence as text, numbers bare (the client writes them as the panels do).
     pub fn plain(&self) -> String {
         let number = crate::program_text::number;
-        let fill = |v: &Fill| match v {
+        let fill = |v: &Fill| match if let Fill::Against { value, .. } = v { value } else { v } {
+            Fill::Against { .. } => unreachable!("one number in it"),
             Fill::Text(s) | Fill::Resource { name: s, .. } => s.clone(),
             Fill::Stock(x)
             | Fill::StockPercent(x)

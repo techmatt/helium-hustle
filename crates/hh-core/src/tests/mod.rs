@@ -54,6 +54,7 @@ mod economy;
 mod effect_lines;
 mod else_if;
 mod energy;
+mod energy_reading;
 mod fund_one_resource;
 mod fund_up_to;
 mod fx;
@@ -296,7 +297,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 274;
+const GOLDEN_REVISION: u32 = 275;
 const GOLDEN_FINGERPRINT: &str = "ab9832845aecdf99";
 const GOLDEN_CONTENT_HASH: &str = "ccada6699719590f";
 const GOLDEN_CONFIG_HASH: &str = "fadcd0833da46a0c";

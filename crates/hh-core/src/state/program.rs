@@ -1286,7 +1286,7 @@ impl Cmp {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Reading {
     /// A resource's amount (credits, science; a capped one or boredom too, as the day's
-    /// clamp would leave it, `economy::kept`): not land or processors, which have readings
+    /// clamp would leave it, `economy::read_by_programs`): not land or processors, which have readings
     /// of their own.
     Amount { resource: String },
     /// A capped resource's fill, or boredom's: its amount as a percent of

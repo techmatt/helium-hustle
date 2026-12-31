@@ -19,8 +19,19 @@ export function fillWords(f: Fill): string {
   if ('cost' in f) return num(f.cost);
   // What there was never reads as what was needed.
   if ('had' in f) return numBelow(f.had.had, f.had.need);
+  // Nor a number a condition compared as what it was held against, when it wasn't.
+  if ('against' in f) return apart(f.against.value, f.against.against);
   if ('resource' in f) return f.resource.name;
   return saidText([f.said]);
+}
+
+/** `value`'s words, but where they would be `against`'s and the two differ, all its places. */
+function apart(value: Fill, against: Fill): string {
+  const words = fillWords(value);
+  const [n, m] = [value, against].map((f) => ('text' in f ? NaN : Number(Object.values(f)[0])));
+  if (words !== fillWords(against) || Number.isNaN(n) || n === m) return words;
+  const whole = Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 6 });
+  return `${n < 0 ? '−' : ''}${whole}${words.endsWith('%') ? '%' : ''}`;
 }
 
 /** The engine's sentences, one a line, or with `between` between them. */

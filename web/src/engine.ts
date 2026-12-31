@@ -609,6 +609,8 @@ export interface ProgramView {
 export interface LineSays {
   pass: Said[];
   note?: Note;
+  /** (614) What an `if`'s, `else if`'s or `while`'s condition read at its last check, a phrase a clause. */
+  read?: Said[];
 }
 
 /** The note beside a line: `text` in Text's column, `short` in its row's slot (none: the slot
@@ -679,7 +681,7 @@ export interface CodeToken {
 /** (512) What fills a hover sentence's placeholder (`said::Fill`), by how the panels
  * write that kind of number. */
 export type Fill = { text: string } | { stock: Fx } | { stock_percent: Fx } | { amount: Fx } | { percent: Fx } | { demand: Fx } | { rate: Fx }
-  | { cost: Fx } | { had: { had: Fx; need: Fx } } | { resource: { id: string; name: string } } | { said: Said };
+  | { cost: Fx } | { had: { had: Fx; need: Fx } } | { against: { value: Fill; against: Fill } } | { resource: { id: string; name: string } } | { said: Said };
 
 /** (512) A hover's sentence: a `content/panels.json` row and what fills it. */
 export interface Said {

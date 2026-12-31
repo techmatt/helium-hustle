@@ -9,8 +9,13 @@ use super::breakdown::ShortView;
 use super::programs::ResultView;
 use crate::content::content;
 use crate::modules::programs;
+use crate::program_text::{left_text, reading_text};
 use crate::said::{resource, say, text, whole, within, Fill, Said};
-use crate::state::{Entry, GameState, How, Jump, LineOutcome, Op, Program, ResultKind, Verb};
+use crate::state::{
+    Clause, ClauseRead, Entry, GameState, How, Jump, LineOutcome, Named, Op, Program, Reading, ResultKind, VarValue,
+    Verb,
+};
+use crate::Fx;
 
 /// What a line says, wherever it shows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -20,6 +25,10 @@ pub struct LineSays {
     /// The note beside it, while it has one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<Note>,
+    /// (614) What its condition read the last time it was checked, a phrase a clause: beside an
+    /// `if`, `else if` or `while`. Empty for any other line, and where every clause is yes or no.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub read: Vec<Said>,
 }
 
 /// The note beside a line: why it can't run, or (543) the trouble of its last run, kept until it
@@ -116,6 +125,11 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("line.processors_shared", &[]),
     ("line.processors_short", &["have", "program"]),
     ("line.ran", &["count", "ran"]),
+    ("line.read_at_check", &["read"]),
+    ("line.read_both", &["first", "second"]),
+    ("line.read_many", &["reading", "value"]),
+    ("line.read_none", &["reading"]),
+    ("line.read_one", &["reading", "value"]),
     ("line.refused", &["why"]),
     ("line.said_again", &[]),
     ("line.said_done", &[]),
@@ -333,7 +347,7 @@ fn invalid(why: Option<&str>) -> LineSays {
     let why = why.filter(|w| !w.is_empty()).map(crate::said::refused);
     let text = why.clone().unwrap_or_else(|| slot.clone());
     let note = Note { kind: NoteKind::Invalid, text, short: vec![slot], over_cap: false };
-    LineSays { pass: vec![because(said, why)], note: Some(note) }
+    LineSays { pass: vec![because(said, why)], note: Some(note), read: Vec::new() }
 }
 
 /// A line not unlocked yet this run, and what it waits on.
@@ -341,7 +355,8 @@ fn waiting(why: &str) -> LineSays {
     let why = locked(why);
     let pass = vec![say("line.valid", [("why", within(why.clone()))])];
     let short = vec![say("line.slot_locked", [])];
-    LineSays { pass, note: Some(Note { kind: NoteKind::Locked, text: why, short, over_cap: false }) }
+    let note = Note { kind: NoteKind::Locked, text: why, short, over_cap: false };
+    LineSays { pass, note: Some(note), read: Vec::new() }
 }
 
 /// What a line of a text says before any program runs it, by how it reads
@@ -350,7 +365,7 @@ pub(crate) fn read(status: &str, why: Option<&str>) -> Option<LineSays> {
     match status {
         "red" => Some(invalid(why)),
         "amber" => Some(waiting(why.unwrap_or_default())),
-        "ok" => Some(LineSays { pass: vec![say("line.not_yet", [])], note: None }),
+        "ok" => Some(LineSays { pass: vec![say("line.not_yet", [])], note: None, read: Vec::new() }),
         _ => None,
     }
 }
@@ -404,7 +419,7 @@ pub(super) fn says(g: &GameState, p: &Program, l: usize, now: LineNow) -> Option
     if let Some(why) = now.locked {
         return Some(waiting(why));
     }
-    let pass = match (now.result, now.kept) {
+    let mut pass = match (now.result, now.kept) {
         (Some(res), _) => vec![sentence(g, e, res, false)],
         // 543: a line not run this pass says its kept trouble, then that this pass went past it.
         (None, Some(kept)) => std::iter::once(sentence(g, e, kept, true)).chain(passed(p, l)).collect(),
@@ -414,7 +429,67 @@ pub(super) fn says(g: &GameState, p: &Program, l: usize, now: LineNow) -> Option
             std::iter::once(passed(p, l).unwrap_or_else(|| say("line.not_yet", []))).chain(last).collect()
         }
     };
-    Some(LineSays { pass, note: now.kept.map(|k| note(g, e, k)) })
+    let read = reads(g, p, l);
+    let both = match &read[..] {
+        [one] => Some(one.clone()),
+        [first, second] => {
+            Some(say("line.read_both", [("first", within(first.clone())), ("second", within(second.clone()))]))
+        }
+        _ => None,
+    };
+    pass.extend(both.map(|read| say("line.read_at_check", [("read", within(read))])));
+    Some(LineSays { pass, note: now.kept.map(|k| note(g, e, k)), read })
+}
+
+/// (614) What line `l`'s condition read the last time it was checked, a phrase a clause; none for a
+/// yes-or-no one, whose value is the check's own answer.
+fn reads(g: &GameState, p: &Program, l: usize) -> Vec<Said> {
+    let (Op::If { when } | Op::ElseIf { when } | Op::While { when }) = &p.entries[l].op else {
+        return Vec::new();
+    };
+    let Some(read) = p.results.reads.get(l).and_then(Option::as_ref) else {
+        return Vec::new();
+    };
+    let clauses = when.clauses().zip(read).filter(|(c, _)| !c.reading.yes_no());
+    clauses.map(|(c, read)| clause_read(g, c, read)).collect()
+}
+
+/// (614) One clause's phrase: its left side as the line writes it, and what it read.
+fn clause_read(g: &GameState, c: &Clause, read: &ClauseRead) -> Said {
+    let reading = ("reading", text(left_text(c)));
+    let row = if many(&c.reading) { "line.read_many" } else { "line.read_one" };
+    match read {
+        ClauseRead::Nothing => say("line.read_none", [reading]),
+        ClauseRead::Name(id) => say(row, [reading, ("value", text(programs::variables::thing_name(id)))]),
+        ClauseRead::Number { value, against } => {
+            // In the reading's own unit, a stock as the Resources panel writes it.
+            let fill = |v: Fx| match &c.reading {
+                Reading::Amount { resource } if resource != crate::modules::economy::BOREDOM => Fill::Stock(v),
+                // A variable that holds a resource reads its stock.
+                Reading::Variable { name }
+                    if matches!(g.run.variables.get(name), Some(VarValue::Named(Named::Resource(_)))) =>
+                {
+                    Fill::Stock(v)
+                }
+                Reading::Percent { .. } => Fill::StockPercent(v),
+                Reading::Demand { .. } | Reading::AlertLevel => Fill::Percent(v),
+                // Never "2,134".
+                Reading::Year => text(v.floor_int().to_string()),
+                _ => Fill::Amount(v),
+            };
+            let fill = Fill::Against { value: Box::new(fill(*value)), against: Box::new(fill(*against)) };
+            say(row, [reading, ("value", fill)])
+        }
+    }
+}
+
+/// Whether a reading's words are a plural ("credits were 40").
+fn many(r: &Reading) -> bool {
+    match r {
+        Reading::Amount { .. } | Reading::Percent { .. } => reading_text(r).ends_with('s'),
+        Reading::FreeProcessors | Reading::IdlePads | Reading::ReturningPads | Reading::Speculators { .. } => true,
+        _ => false,
+    }
 }
 
 /// Why a tab's light names line `l` of `p`, that ran today with `outcome`, in the words of its row:

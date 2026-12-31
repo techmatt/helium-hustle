@@ -8,7 +8,7 @@ import { daysPerWake } from '../clock';
 import { capitalize, num, thisTabText } from '../format';
 import { breakLine, type Store } from '../store';
 import { PanelLine } from './common';
-import { RunGutter, freeTitle } from './Gutter';
+import { RunGutter, entryStatus, freeTitle } from './Gutter';
 import { LogicBody, ProgramLine, VariableLine } from './ProgramLogic';
 import { lineText } from './programWords';
 import { canIndent, chainLine, depthOf, moveLines, removeLine, rowOf, setIndent } from './programEdit';
@@ -117,6 +117,9 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           const depth = depthOf(e);
           const rowClass = `line ${outcome ? `out-${outcome}` : ''} ${current ? 'current' : ''} ${depth > 0 ? 'indented' : ''} ${locked ? 'is-locked' : ''}${sel ? ' selected' : ''}`;
           const gutter = blocks && <RunGutter s={s} program={program} j={i} />;
+          // 614: Text's note beside an `if` or `while`, in its row's slot; the narrow right column
+          // has it in the hover alone.
+          const checked = blocks && e.op !== 'command' ? entryStatus(v, s, program, i).checked : null;
           const dragProps = {
             draggable: true,
             onDragStart: (ev: DragEvent) => {
@@ -244,6 +247,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                       <SlotReason v={v} note={slot} />
                     ) : warning !== null ? (
                       <span data-line-warning {...tip(warning)}><PanelLine id="line.done_after_first" /></span>
+                    ) : checked !== null ? (
+                      <span class="te-fired" data-checked>{checked}</span>
                     ) : e.op === 'build' ? (
                       <span class="muted" data-owned>
                         have {v.buildings.find((b) => b.id === e.building)?.owned ?? 0}

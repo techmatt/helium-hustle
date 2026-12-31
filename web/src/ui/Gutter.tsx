@@ -32,6 +32,9 @@ export interface LineStatus {
   pass: string | null;
   /** An `if` line's days true of the last few. */
   fired: { fired: number; of: number } | null;
+  /** (614) What the note beside an `if`, `else if` or `while` says besides: its days true, and what
+   * it read the last time it was checked ("fired 0/10 · energy was 83"). */
+  checked: string | null;
   /** A repeated command line's pass: its days as dots or a bar. */
   repeat: RepeatState | null;
 }
@@ -110,14 +113,14 @@ function varCount(v: View, name: string): number {
 
 /** A line that never runs: a note, or a free line (with its `freeTitle`). */
 export function noteStatus(title: string = NOTE_TITLE): LineStatus {
-  return { dot: 'note', note: null, title, pass: null, fired: null, repeat: null };
+  return { dot: 'note', note: null, title, pass: null, fired: null, checked: null, repeat: null };
 }
 
 /** A line no program has run: red (unparsed), amber (locked), or (468) one that runs and that the
  * program doesn't hold yet (a draft's new line). `says`: the engine's words for it, its reason the note. */
 export function readStatus(dot: 'red' | 'amber' | 'none', says: LineSays | null): LineStatus {
   const pass = `${passSentence(says)}.`;
-  return { dot, note: says?.note ? saidText([says.note.text]) : null, title: pass, pass, fired: null, repeat: null };
+  return { dot, note: says?.note ? saidText([says.note.text]) : null, title: pass, pass, fired: null, checked: null, repeat: null };
 }
 
 /** Program line `j`'s status in the gutter: locked or unparsed as the view says, else a dot
@@ -142,15 +145,20 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const kept = keptNote(p, j, outcome);
   // 438: an `else if` not checked (a branch above ran, or the chain wasn't reached) is free,
   // as an `else` is; checked, on the last day or (468) this pass, it shows as an `if` does.
-  const checked = (o: LineOutcome | null | undefined) => o === 'true' || o === 'false';
-  if (e.op === 'else_if' && !checked(outcome) && !checked(p.passed?.[j])) return noteStatus(ELSE_IF_TITLE());
+  const wasChecked = (o: LineOutcome | null | undefined) => o === 'true' || o === 'false';
+  const read = says?.read ? saidText(says.read, ' · ') : null;
+  if (e.op === 'else_if' && !wasChecked(outcome) && !wasChecked(p.passed?.[j])) {
+    // Its hover has the whole of a read cut to fit.
+    return { ...noteStatus(ELSE_IF_TITLE()), pass: read && `${passSentence(says)}.`, checked: read };
+  }
   const fired = e.op === 'if' || e.op === 'else_if' || e.op === 'while' ? ifFired(store.view, program, j) : null;
+  const checked = [fired && panelText('gutter.fired', fired), read].filter(Boolean).join(' · ') || null;
   // A count a variable stands for is its value now, whole and at least 0, as the engine
   // resolves it each time the line runs (328, `variables::count`).
   const of = e.op !== 'command' ? 0 : e.var ? varCount(v, e.var) : e.count;
   const repeat = e.op === 'command' && of > 1 ? repeatOf(p, j, of) : null;
   const pass = `${passSentence(says)}.`;
-  return { dot, note: kept ? saidText([kept.text]) : null, kept, title: pass, pass, fired, repeat };
+  return { dot, note: kept ? saidText([kept.text]) : null, kept, title: pass, pass, fired, checked, repeat };
 }
 
 /** Most days drawn as dots; past it, a bar. */

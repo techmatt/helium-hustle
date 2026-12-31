@@ -1,4 +1,4 @@
-// The text editor's "fired k/10": the days each `if` line of a program was true. Folded as days are
+// The "fired k/10" beside an `if` in Text and Blocks: the days each `if` line of a program was true. Folded as days are
 // played (`store.ts` `refresh`), read by `ui/Gutter.tsx`.
 
 import type { Entry, LinesRun, View } from './engine';

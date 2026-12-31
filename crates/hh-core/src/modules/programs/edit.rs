@@ -369,6 +369,14 @@ pub fn edit_program(
             }
         }
     }
+    // (614) What an `if` or `while` read goes with it the same way.
+    for (k, r) in std::mem::take(&mut results.reads).into_iter().enumerate() {
+        if let (Some(r), Some(&j)) = (r, to.get(&(k as u32))) {
+            if flat(&p.entries[k]) == flat(&entries[j as usize]) {
+                results.note_read(j as usize, r);
+            }
+        }
+    }
     let (old, mut jumps) = (std::mem::take(&mut results.passed), std::mem::take(&mut results.jumps));
     for (k, o) in old.into_iter().enumerate() {
         if let (Some(o), Some(&j)) = (o, to.get(&(k as u32))) {

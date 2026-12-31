@@ -16,7 +16,7 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 | Reading | Reads | Refused for |
 |---|---|---|
 | `percent` (`resource`) | Fill: `amount / cap × 100` (`amount` as below), past 100 over the cap. A capped resource or boredom (of its cap, boredom.md; Act 1 has none, so a boredom percent reads nothing until Act 2: the editor offers boredom's amount there). | an uncapped resource |
-| `amount` (`resource`) | What the day's clamp would leave (`economy::kept`): today's production at most to the cap. | land, processors |
+| `amount` (`resource`) | What the day's clamp would leave (`economy::kept`): today's production at most to the cap. Energy leaves out the morning's (*Energy*, below). | land, processors |
 | `free_processors` | Processors active buildings grant that no program holds (`processors_free`): `> 0` exactly when `assign processors <tab> all` would add some. | |
 | `free_land` | Land not built on. | |
 | `idle_pads` | Pads with no cargo aboard and not returning (a No-cargo pad counts; a pad returning from a launch does not, 403). | |
@@ -33,6 +33,21 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 | `atlas_ask` | Insight ATLAS still wants before his next action (0 once his price is met, or with no price); nothing before he is met. | |
 | `atlas_next` (`action`) | 1 when ATLAS's next action is `action` (`land_tax`, `grid_disruption`, `lunar_fracking`), else 0; nothing before he is met or without Threat Forecasting this run (`research::reveals_forecast`). | an unknown action |
 | `wave_target` (`good`) | 1 when the good would get the most of the next speculator wave as it stands today (`speculators::wave`), else 0; 0 for every good while the wave is too small to land; nothing without Threat Forecasting this run. | a good not traded |
+
+**Energy** (614, Matt; `economy::read_by_programs`). Upkeep-free buildings make their energy before
+programs run ([day.md](day.md), step 5), every other building after. A program's energy, in `energy`,
+`energy %`, `X = energy` and a variable that holds Energy, leaves out what they made that morning
+(`Today.morning_energy`, less Grid disruption's take). So the day's first program reads what the
+Resources panel showed, at most the cap; the reading then falls as programs spend energy and rises as they
+buy it. Programs can spend the morning's energy too: once they have spent more than the panel showed, it
+reads 0 until they buy that much back. `energy per day` counts all of it. A cap counts all of it too: with 26
+of 100 at the day's end and 77 made in the morning, `if energy < 80:` is true and a `buy energy` under it has
+nothing to buy.
+
+**What still moves before programs run**, so that the day's first program can read other than the panels
+showed: boredom, by the day's growth less the buildings' relief (step 2); each good's demand, its speculators and
+so the wave target (step 4); ATLAS's countdown, next action and ask (step 4). On every other
+reading the two agree, but for the goods a talent just taken grants as the day starts.
 
 **Panel readings** (431; `Reading::panel`): open once `if` is and their panel is open this run
 (`programs::panel_open`; the nav ids `ideologies` and `earth_lab`, fixed in code as

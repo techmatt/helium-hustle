@@ -71,7 +71,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   of an indented line's text goes back a level. *Defaults (492):* a half-typed block line counts as any other; a level back
   is the indent of the nearest line above that has less.
 - **One gutter (2026-11-23).** Both modes show run state the same way: green ran, gray
-  skipped, red unparsed, amber locked, fired k/10 on `if`s, the reasons. A repeated line
+  skipped, red unparsed, amber locked, fired k/10 on `if`s with what the last check read (614), the reasons. A repeated line
   shows one small dot per day of its pass up to 8 (430: a day is a run per processor; green
   done, red failed, gray skipped (at its cap, or no pad ready) as a single line's dot is (124), amber a day
   only some of whose runs went through, hollow pending, filling left to right); above 8, a
@@ -90,11 +90,16 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   20", amber; the right column below 1600 px: icon and amount alone, Matt, Dec 23; 461) and the hover says more storage is needed, so the player builds storage rather
   than waits. An If or While row in Blocks shows only a small filled box for its condition
   now, dark green true, dark red false (Matt, Dec 17; 388; was ✓ / ✗, Dec 14), no live value
-  (360: the value in its hover); Build's "have N" stays. An `up to` line with its target held
+  (360: the value in its hover; 614 shows the last check's, below); Build's "have N" stays. An `up to` line with its target held
   is tinted light green, in a block or not (Matt, Dec 17; 388); so is a `research cheapest` with nothing it could buy
   on sale (Matt, Dec 30; 592). `research <item>` and `pick` have no tint. Every line tinted:
   [docs/ui/programs.md](../ui/programs.md).
   Spec: [docs/ui/programs.md](../ui/programs.md).
+- **The note beside an `if` or `while` says what it read (Matt, Dec 30; 614):** "fired 0/10 · energy was
+  83", the value its last check compared, in the reading's unit; two conditions show both, a yes-or-no one none. One
+  line, nothing to open. Why: a skipped `if` gave the player no way to see why. *Defaults (614, staging
+  question unanswered):* Blocks shows the same note in the row's status slot, cut to fit; the narrow right
+  column has the reading in the row's hover only; an `else if` has it too.
 - **Hovers across the program text (Matt, Dec 26; 512):** in Text, every name, reading, condition,
   variable, target and good says what it is, or what it comes to now, each on its own words; Blocks says the
   same from the same code. Plain keywords have none. Nothing the game hasn't shown is given away: a

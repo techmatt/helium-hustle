@@ -870,7 +870,7 @@ impl Line<'_> {
         if !self.met_resource(id) {
             return say("now.unseen", [("reading", text(label))]);
         }
-        let now = economy::kept(r, g, id);
+        let now = economy::read_by_programs(r, g, id);
         // Boredom is written as its bar has it, not as a stock on hand.
         let stock = |v: Fx| if id == economy::BOREDOM { Fill::Amount(v) } else { Fill::Stock(v) };
         let cap = economy::cap(r, g, id).filter(|c| *c > Fx::ZERO);

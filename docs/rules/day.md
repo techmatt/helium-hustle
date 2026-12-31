@@ -19,7 +19,8 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
    Arbitrage Engines (speculators); then each market's **demand** level drifts, its swing moves on
    and its demand is set (demand).
 5. **Upkeep-free buildings** (Solar Panels; Batteries with Passive Thermal Regeneration) produce (economy); then ATLAS's **Grid
-   disruption** drains its share of that energy, up to what is there (atlas).
+   disruption** drains its share of that energy, up to what is there (atlas). Programs can spend what is
+   left of it, but don't read it as energy ([programs-readings.md](programs-readings.md), *Energy*).
 6. **Programs** run, paid first: each program with a processor running takes one line, run
    once per processor running (an `if`, `while` or `until done` checked once) (programs, with shipments,
    demand, ideology and dream for their commands' effects, economy for `build`).

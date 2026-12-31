@@ -263,8 +263,11 @@ pub(super) fn land_from(
     let p = &g.run.programs[i];
     let mut to = to;
     if checked || around.iter().any(|&w| !in_body(p, w, to)) {
-        let when = |w: usize| match &g.run.programs[i].entries[w].op {
-            Op::While { when } => holds(r, g, when),
+        let mut when = |w: usize| match &g.run.programs[i].entries[w].op {
+            Op::While { when } => {
+                let when = when.clone();
+                check(r, g, i, w, &when)
+            }
             _ => true,
         };
         if let Some(k) = (0..around.len()).rev().find(|&k| !when(around[k])) {
@@ -418,14 +421,14 @@ pub(super) fn check_block(
 ) -> Option<(LineOutcome, usize, Option<u32>)> {
     let next = g.run.programs[i].wrap(line + 1);
     match op {
-        Op::If { when } | Op::ElseIf { when } => Some(if holds(r, g, when) {
+        Op::If { when } | Op::ElseIf { when } => Some(if check(r, g, i, line, when) {
             (LineOutcome::True, next, None)
         } else {
             let (to, else_if) = false_branch(r, g, i, line, depth);
             (LineOutcome::False, to, else_if)
         }),
         // 311: true, into the body (an empty one: the pointer stays, a wait); false, past it.
-        Op::While { when } => Some(if !holds(r, g, when) {
+        Op::While { when } => Some(if !check(r, g, i, line, when) {
             (LineOutcome::False, jump_body(g, i, line, How::False), None)
         } else if body_end(&g.run.programs[i], line) == line + 1 {
             // A wait is a loop too: the light's hover says so.

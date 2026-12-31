@@ -7545,6 +7545,10 @@ Var: takes no day; it creates a variable and gives its start value
 
 List: takes no day; the program passes it, and its other lines can read it
 
+### `panels:gutter.fired.text` 8149a2cf
+
+fired {fired}/{of}
+
 ### `panels:gutter.earlier.text` 96c9f507
 
 (an earlier pass)
@@ -7780,6 +7784,26 @@ Last check this pass: false, so its lines were skipped
 ### `panels:line.loop_false.text` b9e5bc33
 
 Last check this pass: false, so the program went on past its lines
+
+### `panels:line.read_one.text` 6c4fbe9e
+
+{reading} was {value}
+
+### `panels:line.read_many.text` b03f07dc
+
+{reading} were {value}
+
+### `panels:line.read_none.text` f2ec99b9
+
+{reading} had no value
+
+### `panels:line.read_both.text` a8c60ace
+
+{first} and {second}
+
+### `panels:line.read_at_check.text` 405ba7e1
+
+At its last check, {read}
 
 ### `panels:line.said_invalid.text` 2248cac4
 

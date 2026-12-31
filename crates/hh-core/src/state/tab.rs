@@ -228,6 +228,17 @@ pub enum How {
     Locked(String),
 }
 
+/// (614) What one clause of an `if`, `else if` or `while` read at a check, and compared.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ClauseRead {
+    /// Its left side (the remainder with a `% N`), and the right side it was held against.
+    Number { value: Fx, against: Fx },
+    /// The id its variable held, compared with a name.
+    Name(String),
+    /// Nothing to read: the clause was false.
+    Nothing,
+}
+
 /// (413) Display only: per line, its last result since the pointer last wrapped to the top
 /// (`None`: not run this pass; block lines never have one, but 468 their last check in `passed`). The wrap marks them `stale` and
 /// the next pass's first day clears them, so a finished pass shows whole while the pointer
@@ -247,6 +258,9 @@ pub struct LineResults {
     /// `lines` it outlives the pass: only the line running again or passed over locked
     /// ([`LineResults::keep`]), an edit to it or fresh `LineResults` take it away.
     pub kept: Vec<Option<LineResult>>,
+    /// (614) Per block line with a condition, what each clause read the last time it was checked:
+    /// the note beside it. It outlives the pass, as `kept` does.
+    pub reads: Vec<Option<Vec<ClauseRead>>>,
     pub stale: bool,
 }
 
@@ -279,6 +293,14 @@ impl LineResults {
         self.kept[line] = result;
     }
 
+    /// (614) What line `line`'s condition just read.
+    pub fn note_read(&mut self, line: usize, read: Vec<ClauseRead>) {
+        if self.reads.len() <= line {
+            self.reads.resize(line + 1, None);
+        }
+        self.reads[line] = Some(read);
+    }
+
     /// (468) Notes a block line's check.
     pub fn pass(&mut self, line: usize, outcome: LineOutcome) {
         if self.passed.len() <= line {
@@ -305,7 +327,7 @@ impl LineResults {
         self.jumps.get(line)?.as_ref()
     }
 
-    /// The pass is over: nothing has run in the next one yet. What is `kept` stays.
+    /// The pass is over: nothing has run in the next one yet. What is `kept` stays, and what was read.
     pub fn clear(&mut self) {
         self.lines.clear();
         self.passed.clear();

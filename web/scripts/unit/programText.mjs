@@ -169,5 +169,13 @@ tally.n += 8;
   const needed = said('resources.needed', { need: { cost: '150' }, resource: { resource: { id: 'titanium', name: 'Titanium' } }, had: { had: { had: '149.996', need: '150' } } });
   const failed = said('line.this_pass', { said: { said: said('line.said_failed') } });
   assert.equal(saidText([said('line.because', { said: { said: failed }, why: { said: needed } })]), 'Failed this pass: needed 150 Titanium, had 149.99');
+  // 614: what a condition read, never as the number it was held against when it wasn't that.
+  const read = (kind, value, against) => saidText([said('line.read_one', { reading: { text: 'energy' }, value: { against: { value: { [kind]: value }, against: { [kind]: against } } } })]);
+  assert.equal(read('stock', '26.970000', '80.000000'), 'energy was 26.9');
+  assert.equal(read('stock', '79.040000', '79.000000'), 'energy was 79.04');
+  assert.equal(read('stock', '80.000000', '80.000000'), 'energy was 80');
+  assert.equal(read('stock_percent', '59.960000', '60.000000'), 'energy was 59.9%');
+  assert.equal(read('stock_percent', '60.040000', '60.000000'), 'energy was 60.04%');
+  assert.equal(read('amount', '-5.001000', '-5.000000'), 'energy was −5.001');
   assert.equal(saidText([said('line.not_yet'), said('line.last_day', { why: { said: needed } })], '. '), 'Not run yet this pass. On the last day: needed 150 Titanium, had 149.99');
 }

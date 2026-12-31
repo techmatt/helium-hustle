@@ -340,6 +340,11 @@ pub struct Today {
     /// flows. As `ran`: a loaded game has none until a day passes.
     #[serde(skip)]
     pub overclocked: LinesPassed<(String, Fx)>,
+    /// (614) While programs run, the energy the upkeep-free buildings made this morning, less what
+    /// Grid disruption took of it: a program can spend it, and its `energy` leaves it out
+    /// (`economy::read_by_programs`). Zero at any other time, so never saved.
+    #[serde(skip)]
+    pub morning_energy: Fx,
     /// (446) The `set speed` lines that ran today, each with its speed, as `failed_loads`.
     #[serde(skip)]
     pub speeds: LinesPassed<(u32, u32, u32)>,

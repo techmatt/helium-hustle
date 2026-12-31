@@ -15,7 +15,7 @@ their height*.
 | A reading in an `if`, `else if` or `while`, or in a variable line | "Industry Tech level: 0 now". `owned`, `researched` and `complete` add the card of what they name |
 | A resource with a cap | "Energy: 40 of 100 now, 40% full", whichever unit the line uses |
 | `<reading> % N` | "Run day 45; 45 % 7 = 3" |
-| `if`, `else if`, `while` | Whether the condition is true now; with one part its reading's value, with `and` / `or` each part as "True: ..." or "False: ..." |
+| `if`, `else if`, `while` | Whether the condition is true now (what its last check read is the row's own hover's, 614); with one part its reading's value, with `and` / `or` each part as "True: ..." or "False: ..." |
 | A variable, wherever it stands | Its value now; if it holds a resource or a project the player has met, that card too |
 | A list's name | Its entries, and the one in use in a line that looks one up |
 | `up to N` | "Have 6 of 10 now", "Rank 2 of 5 now", or "Completed 1 of 3 now" |
