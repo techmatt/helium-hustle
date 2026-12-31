@@ -275,6 +275,9 @@ export const CSS = `
 .cx-talents .cx-btn[disabled] { opacity: 0.5; cursor: default; }
 .cx-talents-list { max-height: 9.5em; }
 .cx-talents-list li { border-top-color: var(--cx-bar-line); }
+/* 624: narrower than the bar's, for the name's room beside four buttons. */
+.cx-talents-list .loadout-row { gap: 3px; }
+.cx-talents-list .loadout-row .cx-btn { padding-inline: 4px; }
 .cx-talents-empty { margin: 4px 0 0; }
 /* Available Axioms (408): above the Theorem case, only while one is free. */
 /* It and the case center together in the column's spare height (the case alone: margin auto). */

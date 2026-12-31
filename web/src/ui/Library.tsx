@@ -6,8 +6,8 @@
 // name it reads Replace, and one press replaces that program in place (389). Ctrl+S saves over the
 // source, or with none focuses the name (429: the letter S, wherever the layout puts it:
 // `saveKey.ts`). Then every saved program as a row, in the engine's order (`library_order`), with its
-// line count, Load (into the open tab; 620: over unsaved edits a first press asks) and a "…"
-// menu: Startup, Rename and Delete. The source's row is tinted, green clean, yellow with unsaved
+// line count, Rename (624), Load (into the open tab; 620: over unsaved edits a first press asks) and
+// a "…" menu: Startup and Delete. The source's row is tinted, green clean, yellow with unsaved
 // edits (402). The library is career state in the engine
 // (it outlives retirement, as the tabs themselves do: 549); the web
 // client also keeps it in browser storage, so it carries across new games and loaded saves
@@ -211,6 +211,7 @@ export function Library({ v, program }: { v: View; program: number }) {
                   name={l.name}
                   nameMax={v.loadout_name_max}
                   onRename={(name) => renameSaved({ type: 'rename_loadout', loadout: i, name })}
+                  renameTestid={`loadout-rename-${i}`}
                   label={
                     <span class="loadout-name" tabIndex={0} {...loadoutHelp(i)}>
                       {l.name}
@@ -235,32 +236,33 @@ export function Library({ v, program }: { v: View; program: number }) {
                           {startup === i ? panelText('programs.unmark_startup') : 'Startup'}
                         </button>
                       )}
-                      <button type="button" role="menuitem" class="tiny" data-testid={`loadout-rename-${i}`} onClick={() => rows.setRenaming(i)}>
-                        Rename
-                      </button>
                       <button type="button" role="menuitem" class="tiny" data-testid={`loadout-delete-${i}`} onClick={() => act({ type: 'delete_loadout', loadout: i })}>
                         Delete
                       </button>
                     </>
                   }
-                >
-                  {startup === i && (
-                    <span
-                      class="startup-tag"
-                      data-testid={`loadout-startup-tag-${i}`}
-                      data-waiting={waiting ? '1' : undefined}
-                      {...tip(
-                        waiting
-                          ? panelText('library.startup_later')
-                          : panelText('library.startup')
+                  info={
+                    <>
+                      {startup === i && (
+                        <span
+                          class="startup-tag"
+                          data-testid={`loadout-startup-tag-${i}`}
+                          data-waiting={waiting ? '1' : undefined}
+                          {...tip(
+                            waiting
+                              ? panelText('library.startup_later')
+                              : panelText('library.startup')
+                          )}
+                        >
+                          startup
+                        </span>
                       )}
-                    >
-                      startup
-                    </span>
-                  )}
-                  <span class="loadout-lines muted small">
-                    {l.entries.length} line{l.entries.length === 1 ? '' : 's'}
-                  </span>
+                      <span class="loadout-lines muted small">
+                        {l.entries.length} line{l.entries.length === 1 ? '' : 's'}
+                      </span>
+                    </>
+                  }
+                >
                   <button
                     type="button"
                     class={armed === i && dirty ? 'tiny armed' : 'tiny'}

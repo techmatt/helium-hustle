@@ -1,6 +1,6 @@
 // The Menu's Saves tab (396, Matt, Dec 18). Named saves in the Programs Library's row layout
-// and wording (Library.tsx): a "Save game as [name] Save" box, then a row per save with Load
-// and Overwrite on it and Rename, Export and Delete under "…" (Overwrite is quiet, the row
+// and wording (Library.tsx): a "Save game as [name] Save" box, then a row per save with
+// Rename (624; not an autosave's), Load and Overwrite on it and Export and Delete under "…" (Overwrite is quiet, the row
 // flashes; Delete confirms; the row's menu and rename are ListRow.tsx's, the Library's). Autosaves are a short list of their own, rolled by the game and
 // never a named save. Then the two restart points ("Restart this run", "Restart this
 // timeline": free, each loads its point paused), "New game from…" (a new career; with Cheats
@@ -88,7 +88,8 @@ export function Saves({ s }: { s: Store }) {
       btn="tiny"
       name={m.name}
       nameMax={NAME_MAX}
-      onRename={(name) => void rename(m.id, name)}
+      onRename={m.kind === 'named' ? (name) => void rename(m.id, name) : undefined}
+      renameTestid="save-rename"
       label={
         // 399: a long name is cut to its row; the tip carries it whole.
         <span class="loadout-name save-name" {...tip(m.kind === 'named' ? m.name : undefined)}>
@@ -98,11 +99,6 @@ export function Saves({ s }: { s: Store }) {
       menuTestid="save-menu"
       items={
         <>
-          {m.kind === 'named' && (
-            <button type="button" role="menuitem" class="tiny" data-testid="save-rename" onClick={() => menus.setRenaming(m.id)}>
-              Rename
-            </button>
-          )}
           <button type="button" role="menuitem" class="tiny" data-testid="save-export" {...tip(panelText('menu.download'))} onClick={() => void exportOne(m.id)}>
             Export
           </button>
@@ -132,13 +128,17 @@ export function Saves({ s }: { s: Store }) {
           </div>
         )
       }
+      info={
+        <>
+          {older(m) && (
+            <span class="save-older" data-testid="save-older" {...tip(panelText('menu.cannot_load', { why: older(m) ?? '' }))}><PanelLine id="menu.older_version" /></span>
+          )}
+          <span class="loadout-lines muted small" data-size={m.size} {...tip(`${m.kind === 'named' ? `Saved ${new Date(m.at).toLocaleString()}, ` : ''}${(m.size / 1e6).toFixed(1)} MB`)}>
+            {m.when}
+          </span>
+        </>
+      }
     >
-      {older(m) && (
-        <span class="save-older" data-testid="save-older" {...tip(panelText('menu.cannot_load', { why: older(m) ?? '' }))}><PanelLine id="menu.older_version" /></span>
-      )}
-      <span class="loadout-lines muted small" data-size={m.size} {...tip(`${m.kind === 'named' ? `Saved ${new Date(m.at).toLocaleString()}, ` : ''}${(m.size / 1e6).toFixed(1)} MB`)}>
-        {m.when}
-      </span>
       <button type="button" class="tiny" data-testid="save-load" disabled={!!older(m)} {...tip(older(m) ? undefined : LOAD_TIP())} onClick={() => void load(m.id)}>
         Load
       </button>

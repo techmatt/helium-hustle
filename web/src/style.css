@@ -4012,6 +4012,11 @@ button.go:hover:not(:disabled) {
   align-items: center;
   gap: 4px;
 }
+/* 624: one line at any width: the name alone gives way (cut, below). */
+.loadout-row > * {
+  flex: none;
+  white-space: nowrap;
+}
 .library-list .loadout-name,
 .library-list .loadout-rename {
   flex: 1;

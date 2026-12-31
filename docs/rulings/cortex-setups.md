@@ -17,7 +17,9 @@ and [rules/cortex-setups.md](../rules/cortex-setups.md), *Talents library*; the 
   held name replaces that setup in place, and saves are quiet (Matt, Dec 17; 389,
   392: [programs-library.md](programs-library.md), *Saving under a held name overwrites*, *Saves are quiet*).
   A rename works as a program's, and the `load talents` lines that load the setup follow it (Matt, Dec 31; 620:
-  [programs-library.md](programs-library.md), *A rename follows into the lines*).
+  [programs-library.md](programs-library.md), *A rename follows into the lines*). *Default (624):* with Rename on
+  the row, its count is the number alone ("12", "12 talents" on hover) and its buttons are narrower, so the name keeps
+  some room; the column stays 312 px and the wheel where it was.
 - **Talent setups are files on disk too (Matt, Dec 31; 621).** One Export libraries file a setup in `talents\`, with its
   own `old\`, so Import libraries takes a single one; "Open folder" on the panel's title line. The why and the rules are the
   programs' ([programs-library.md](programs-library.md), *A folder on disk holds every saved program*). *(default, 621)*

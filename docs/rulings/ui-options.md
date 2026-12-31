@@ -6,7 +6,7 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
 
 - **The Menu (locked; Matt, Dec 18; 396).** Options is the Menu, with tabs Saves, Settings
   and About. *Saves:* named saves (Save as, Load, Overwrite, Rename, Delete, in the Programs
-  Library's row layout and wording: Load and Overwrite on the row, the rest under "…";
+  Library's row layout and wording: Rename (624), Load and Overwrite on the row, the rest under "…";
   Overwrite is quiet, Delete confirms); autosaves, a short rolling list of their own, never
   replacing a named save; **loading anything lands paused**; "New game from…" (Start from,
   moved here). *Restart points, always free:* the game keeps exactly two automatic points,

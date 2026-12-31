@@ -114,9 +114,9 @@ shows the count saved ("Library 3"; 360: no cap, the list scrolls); on top, the 
 as [name] **Save**": the box starts with the name of the open tab's source (none: "Program A, run 1") and follows both, what is
 typed standing until either changes. Save writes over the source, or adds a program under a new name; under another
 saved program's it reads **Replace**, one press. Then each saved program as a row, by name (the view's `library_order`), with
-its line count, **Load** (into that tab; over unsaved edits or a draft it reads "Discard edits?" first and loads on a second press, ~3 s,
+its line count, **Rename** (`ListRow.tsx`, [menu.md](menu.md), *Saves*), **Load** (into that tab; over unsaved edits or a draft it reads "Discard edits?" first and loads on a second press, ~3 s,
 a press elsewhere or another tab disarming it) and a **…** menu opening under the row: **Startup** (once Metaprogramming is researched;
-the startup program's row is tagged "startup"), **Rename** (`ListRow.tsx`, [menu.md](menu.md), *Saves*) and **Delete**. Its preview card shows only on the
+the startup program's row is tagged "startup") and **Delete**. Its preview card shows only on the
 saved program's name, titled with that name ("Program A, run 1"), then its lines
 (`loadoutHelp`); the buttons show none. In Text mode a save applies an open draft first
 (399). **The tab's source** (402): each tab remembers the Library program it was loaded from

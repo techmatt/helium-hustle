@@ -45,15 +45,14 @@ const heightOf = (sel) => evaluate(`document.querySelector(${q(sel)}).getBoundin
 const NAME = '[data-testid="loadout-name"]';
 const SAVE = '[data-testid="loadout-save-new"]';
 const NOTE = '[data-testid="text-editor"] [data-line-warning]';
-/** Opens the rename box of the row at `row` by its "…" and Rename. */
-const openRename = async (row, menu, item) => {
-  await real(menu);
+/** Opens the rename box of the row at `row` by its Rename button (624: it was under "…"). */
+const openRename = async (row, item) => {
   await real(item);
   const box = await evaluate(`(() => { const x = document.activeElement; return x?.classList.contains('loadout-rename') ? [x.value, x.selectionStart, x.selectionEnd] : null; })()`);
   check(`${row}: the box opens with the name selected`, box !== null && box[1] === 0 && box[2] === box[0].length && box[0].length > 0, JSON.stringify(box));
   check(`${row}: no other button of the row shows`, (await buttons(row)) === '', await buttons(row));
 };
-const renameProgram = (i) => openRename(`[data-loadout="${i}"]`, `[data-testid="loadout-menu-${i}"]`, `[data-testid="loadout-rename-${i}"]`);
+const renameProgram = (i) => openRename(`[data-loadout="${i}"]`, `[data-testid="loadout-rename-${i}"]`);
 
 await d.load();
 await d.namedCheckpoint('mid_act2');
@@ -173,7 +172,7 @@ await d.programTab(3);
 check('the box follows the tab', /^Program D, run \d+$/.test(await value(NAME)), await value(NAME));
 await d.programTab(0);
 check('and back', (await value(NAME)) === 'phase10', await value(NAME));
-check('no Save on a row', (await buttons(`[data-loadout="${pb}"]`)) === 'Load,…', await buttons(`[data-loadout="${pb}"]`));
+check('no Save on a row', (await buttons(`[data-loadout="${pb}"]`)) === 'Rename,Load,…', await buttons(`[data-loadout="${pb}"]`));
 
 // 3. The warning.
 await d.writeProgram(0, 'load "Nothing" into B\nidle');
@@ -217,7 +216,7 @@ for (const name of ['Main', 'Late']) {
   await sleep(200);
 }
 const setup = async (to, how) => {
-  await openRename('[data-setup="0"]', '[data-testid="talents-menu-0"]', '[data-testid="talents-rename-0"]');
+  await openRename('[data-setup="0"]', '[data-testid="talents-rename-0"]');
   await d.type(to);
   await how();
   await sleep(250);
@@ -238,7 +237,7 @@ for (const name of ['One', 'Two']) {
   await sleep(600);
 }
 const ROW = '[data-save-name="One"]';
-await openRename(ROW, `${ROW} [data-testid="save-menu"]`, `${ROW} [data-testid="save-rename"]`);
+await openRename(ROW, `${ROW} [data-testid="save-rename"]`);
 await d.type('Three');
 await real('[data-testid="saves"] h3');
 await sleep(500);

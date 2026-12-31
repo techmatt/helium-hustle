@@ -75,7 +75,7 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   program. Variables is a compact table (name, type, lasts, start, current value
   as plain text, ×; an add row at the bottom) scrolling on its own past about 6 rows. The
   Library is a list: the "Save Program X as [name] Save" box on top, then each saved
-  program as a row with its line count, Load and a "…" menu (Startup, Rename, Delete); the startup program's row shows it. Variables and Library fold, their headers
+  program as a row with its line count, Rename (624), Load and a "…" menu (Startup, Delete); the startup program's row shows it. Variables and Library fold, their headers
   showing a count ("Variables 7", "Library 3"; 360: no cap); All instructions fills the rest.
   *Defaults (352):* the "…" menu opens as a strip under its row (no popover the list would
   clip); whether each panel is folded is a browser preference, open by default.
@@ -85,7 +85,9 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   to **Replace**, one press, no question (389). *Why:* he renamed a row, pressed the Save beside the box to keep the
   name, and was asked to overwrite that program with the open tab's lines: a row's Save wrote the tab, not the row.
   The Library gets polish, no new UI: no folders, search or drag to reorder.
-- **Rename (Matt, Dec 31; 620),** alike in the Talents library and the Menu's saves: the box takes the whole row, the
+- **Rename (Matt, Dec 31; 620, 624),** alike in the Talents library and the Menu's saves: a button on the row, just
+  left of Load, not under "…" (624: the Library has the room; Delete stays there, even alone; an autosave has no
+  Rename). A row keeps to one line: a long name is cut, its hover giving it whole, never a button. The box takes the whole row, the
   name selected and no other button showing; Enter or a press elsewhere keeps the name, Esc cancels, a blank or
   unchanged one changes nothing, one another entry has is refused. What it does to `load` lines:
   [programs-library.md](programs-library.md), *A rename follows into the lines*.

@@ -1,8 +1,8 @@
 // The Cortex's Talents library (360, Matt, Dec 14: talent setups apart from programs; was a
 // loadout picker in the Cortex bar): the Programs view's Library pattern, in the Cortex's
 // left column above the Grand Theorems. Its title's line ends with Open folder (621). A "Save talents as [name] Save" box on top, then
-// every saved setup as a row with its talent count, Load, Overwrite (395: beside Load) and a
-// "…" menu: Rename and Delete. Loading is a free respec into the setup (its talents taken in order as points
+// every saved setup as a row with its talent count (624: the number alone, "12 talents" its hover, for
+// the name's room), Rename (624), Load, Overwrite (395: beside Load) and a "…" menu: Delete. Loading is a free respec into the setup (its talents taken in order as points
 // come, a swap waiting for the next retirement); loading a program never touches talents.
 // No cap: the list scrolls. Every change is an engine action; the engine checks names.
 // In planner mode (432) Save sends the plan with `save_talents`, and Load is no action: it
@@ -102,26 +102,25 @@ export function TalentsLibrary({ cx, nameMax, say, plan }: { cx: CortexView; nam
               name={t.name}
               nameMax={nameMax}
               onRename={(name) => renameSaved({ type: 'rename_talents', setup: i, name })}
+              renameTestid={`talents-rename-${i}`}
               label={
-                <span class="loadout-name" data-testid={`talents-name-${i}`}>
+                // 624: a long name is cut to its row; the tip carries it whole.
+                <span class="loadout-name" data-testid={`talents-name-${i}`} {...tip(t.name)}>
                   {t.name}
                 </span>
               }
               menuTestid={`talents-menu-${i}`}
               items={
-                <>
-                  <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-rename-${i}`} onClick={() => rows.setRenaming(i)}>
-                    Rename
-                  </button>
-                  <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-delete-${i}`} onClick={() => act({ type: 'delete_talents', setup: i }) && say(panelText('talents.deleted', { name: t.name }))}>
-                    Delete
-                  </button>
-                </>
+                <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-delete-${i}`} onClick={() => act({ type: 'delete_talents', setup: i }) && say(panelText('talents.deleted', { name: t.name }))}>
+                  Delete
+                </button>
+              }
+              info={
+                <span class="loadout-lines cx-dim" {...tip(`${t.points} talent${t.points === 1 ? '' : 's'}`)}>
+                  {t.points}
+                </span>
               }
             >
-              <span class="loadout-lines cx-dim">
-                {t.points} talent{t.points === 1 ? '' : 's'}
-              </span>
               <button
                 type="button"
                 class="cx-btn"
