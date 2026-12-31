@@ -155,10 +155,8 @@ export interface BuildingView {
   short: string[];
   /** Resources whose price exceeds their cap: refused until storage grows (267). */
   over_cap: string[];
-  /** Content rates, before modifiers (the card shows `lines`). */
+  /** What one copy makes a day in content, before modifiers (the card shows `lines`). */
   produces: Amounts;
-  upkeep: Amounts;
-  stores: Amounts;
   /** The card's effect lines at what one copy gives this run, with their math. */
   lines: EffectLine[];
   /** What one copy does beyond those (289): a command it upgrades, a system, what it opens. */
@@ -231,7 +229,8 @@ export interface CommandView {
   produces: Amounts;
   /** What one run does to boredom now, signed (negative: it relieves), Dream's already × its axis. */
   boredom: Fx;
-  /** Dream's `boredom` as its math (289: base, the Gardens, the Humanist rank, upgrades); null for the rest. */
+  /** A boredom tool's `boredom` as its math (289; Dream's: base, the Gardens, the Humanist rank,
+   * talents; 499, Theorize's: base, talents); null for the rest. */
   boredom_math: LineMath | null;
   /** (489) The credits one run really pays, with their math; null for one that makes none. */
   pays: LineMath | null;
@@ -241,7 +240,8 @@ export interface CommandView {
   /** (489) What one Promote adds to its good's demand today, in percentage points; null before
    * Market Awareness and for the rest. */
   promote_math: LineMath | null;
-  /** (513) Buy Energy's credits and energy a run, each with its math; empty for the rest. */
+  /** (513) Buy Energy's credits and energy a run, and (515) the Insight of any command that makes
+   * some, each with its math; empty for the rest. */
   flow_math: Record<string, LineMath>;
   /** The axis whose boredom tool it is, if any. */
   ideology: string | null;
@@ -582,8 +582,6 @@ export interface ProgramView {
   requires: (string | null)[];
   /** (466) Per line, what the editors warn of on it (it still runs). */
   warnings: (LineWarning | null)[];
-  /** Per line, why an `unparsed` line doesn't parse. */
-  errors: (string | null)[];
   /** Per repeated command line, its current or last pass (the run gutter's dots). */
   repeats: (Repeat | null)[];
   /** (413) Per line, its last result since the pointer last wrapped to the top (the grip's
@@ -1120,7 +1118,8 @@ export interface QuestView {
   run: QuestRunView | null;
   /** (599) Busy Skies: its target with no intel and the swarm's multiplier, once intel raises it. */
   intel: { base: Fx; mult: Fx } | null;
-  /** The design doc's beat id (`1.6`), if it carries one. */
+  /** Its number, if it carries one: a chain quest's from the chain (`1.5`), a side quest's from
+   * its row (`2.a`). */
   beat: string | null;
   /** The act it belongs to. */
   act: number | null;
@@ -1159,7 +1158,7 @@ export interface StoryView {
   payoff?: string[];
   /** A main-story quest (false for a side quest; absent on event texts). */
   chain?: boolean;
-  /** The design doc's beat id (`1.6`), on quests that carry one. */
+  /** Its number, on quests that carry one (as `QuestView.beat`). */
   beat?: string | null;
   /** A chain quest's act (`content/acts.json`); null for the rest. */
   act?: number | null;
@@ -1457,12 +1456,8 @@ export interface TimelineView {
   day: number;
   /** The calendar day the swarm arrives. */
   arrival: number;
-  /** Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not passive. */
-  earth_tech_made: Fx;
   /** This timeline's Earth Tech: each track's points, and each upgrade reached with its calendar day. */
   earth_tech: { tracks: Record<string, Fx>; reached: Record<string, number> };
-  /** This timeline's scouts, intel and warships (raw state; the view's `swarm` reads it). */
-  swarm: unknown;
   /** Its runs, chart samples and milestones so far (243). */
   chronicle: Chronicle;
 }
@@ -1486,6 +1481,7 @@ export interface TimelineEnd {
   /** The calendar day it ended on, and its year. */
   days: number;
   year: number;
+  /** Earth Tech made in it: what was sent (funnel, Proving Grounds), not passive. */
   earth_tech_made: Fx;
   /** `fell`, `won` (232: the arrival's last wave beaten). */
   outcome: string;
@@ -1494,13 +1490,11 @@ export interface TimelineEnd {
   credits_earned: Fx;
   invested: Record<string, Fx>;
   /** The arrival's waves fought (232; the battle view replays the last), Earth's warships
-   * at the end, the swarm's intel rank and the strength it gave (225). */
+   * as they met the arrival (at the end if no wave was fought). */
   battles: WaveFight[];
   fleet: string[];
   /** That fleet's strength estimate as it met the arrival (258). */
   fleet_strength: Fx;
-  intel_rank: number;
-  swarm_strength: Fx;
   /** Its scouts, in the order they came. */
   scouts: ScoutGone[];
   /** Insight made in it, none it started with (the Insight record's measure, 534). */
@@ -1605,7 +1599,6 @@ export interface EarthTechPartView {
   picked: boolean;
   /** The calendar day it was picked this timeline. */
   picked_day: number | null;
-  seen_in: number | null;
   /** What it does, as effect lines (289). */
   effects: EffectGroup[];
 }
@@ -1867,7 +1860,6 @@ export interface CortexView {
   /** Of `axioms`, those Earth Tech's held Axiom nodes give (268). */
   axioms_earth_tech: number;
   yield_mult: Fx;
-  record: Fx;
   /** Each branch with its Axioms (270: typed by branch): earned, free in the build, and of
    * those earned, Earth Tech's. */
   sectors: { id: string; name: string; axioms: number; axioms_free: number; axioms_earth_tech: number }[];
@@ -2018,8 +2010,6 @@ export interface View {
   cheated: boolean;
   /** An accelerator (boost or autopilot) was used. */
   accelerated: boolean;
-  /** The debug boost's factors, if set. */
-  boost: { production: Fx; research: Fx; boredom: Fx } | null;
   /** Sandbox is on (256, a cheat): the bottom bar's SANDBOX tag, with Cheats on or off. */
   sandbox: boolean;
   /** The timelines: the calendar, the arrival and what a career keeps of them. */
@@ -2154,7 +2144,8 @@ export interface View {
   game_speeds: number[];
   speed_max: number;
   can_retire: boolean;
-  /** The next day ends this run by a retirement (boredom at its cap): the per-day rates read 0.
+  /** The next day ends this run by a retirement (boredom at its cap, or Act 1's end): the
+   * per-day rates read 0.
    * A fall next day is not one (its rates are the day's with the swarm held off, 234). */
   retires_next: boolean;
   activity: Activity[];
@@ -2392,11 +2383,10 @@ export interface SwarmView {
   /** Human ships' combat strength: the battle config's times ship tech. */
   combat_strength: Fx;
   /** Earth's fleet strength estimate at its hull now (258, 344), combined over its colors (555), and
-   * the next wave to come at today's intel: its number (1 until one is beaten; 0 with none left)
-   * and strength (null: a wave never fought in any timeline). */
+   * the next wave to come (1 until one is beaten; 0 with none left); its strength is `battle.makeup`'s,
+   * which leaves out a wave never fought in any timeline. */
   fleet_strength: Fx;
   next_wave: number;
-  next_wave_strength: Fx | null;
   /** Intel the Swarm Jammer takes a day (0 unless complete). */
   jammer_per_day: Fx;
   /** What intel changes by in a day as things stand (252; the Jammer's take stops at 0). */

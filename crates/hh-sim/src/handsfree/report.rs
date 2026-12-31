@@ -11,6 +11,12 @@ pub(super) fn join<T: std::fmt::Display>(xs: impl IntoIterator<Item = T>) -> Str
     }
 }
 
+/// What a fleet of these ship types cost in ship points (the battle config's `cost`).
+fn fleet_cost(kinds: &[String]) -> Fx {
+    let cfg = &hh_core::battle::shipped().cfg;
+    kinds.iter().fold(Fx::ZERO, |s, k| s + cfg.ship(k).map_or(Fx::ZERO, |x| x.class.cost))
+}
+
 /// One career's report. `set` is `None` for `--reference` (the generalist's own play: no
 /// hand-over, no programs' length). `timed`: the career's wall time on its first line (the
 /// farm's records leave it out: no two machines reproduce it).
@@ -112,7 +118,7 @@ pub fn report(r: &Rules, c: &Played, set: Option<&Set>, quiet: bool, timed: bool
                 // What the fleet that met wave 1 cost in ship points.
                 e.battles
                     .first()
-                    .map_or(Fx::ZERO, |w| hh_core::modules::achievements::fleet_cost(w.start.ships.iter()))
+                    .map_or(Fx::ZERO, |w| fleet_cost(&w.start.ships))
                     .floor_int(),
                 own_ships(e),
                 if waves.is_empty() { "no wave".to_string() } else { waves.join(", ") },

@@ -185,11 +185,7 @@ pub(super) fn load_by(line: &str) -> Result<Option<(Op, Option<String>)>, String
         [load, v, into, tab @ ..] if is(load, "load") && is(into, "into") && name(v) => {
             let tail = words_of(&tab.join(" "));
             let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
-            let (t, used) = tab_words(&tail)?;
-            if used != tail.len() {
-                return Err("words after the program tab".to_string());
-            }
-            Some((Op::act(Verb::LoadProgram, None, Some(t), None), Some(v.to_string())))
+            Some((Op::act(Verb::LoadProgram, None, Some(only_tab(&tail)?), None), Some(v.to_string())))
         }
         _ => None,
     })
@@ -204,10 +200,7 @@ pub(super) fn named(e: &str, names: &[String]) -> String {
 pub(super) fn caps_names(line: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for w in line.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
-        let stem = match w.strip_suffix('x') {
-            Some(s) if crate::modules::programs::variables::well_formed(s) => s,
-            _ => w,
-        };
+        let stem = programs::variables::count_stem(w);
         if crate::modules::programs::variables::well_formed(stem)
             && crate::modules::programs::variables::not_a_game_word(stem)
             && !out.iter().any(|o| o == stem)
@@ -245,17 +238,14 @@ pub(super) fn mark_names(line: &str, only: &[&str]) -> (String, Vec<String>) {
     let mut names: Vec<String> = Vec::new();
     let mut word = String::new();
     let flush = |word: &mut String, out: &mut String, names: &mut Vec<String>| {
-        let (stem, x) = match word.strip_suffix('x') {
-            Some(s) if crate::modules::programs::variables::well_formed(s) => (s.to_string(), "x"),
-            _ => (word.clone(), ""),
-        };
-        if only.contains(&stem.as_str()) {
-            let k = names.iter().position(|n| *n == stem).unwrap_or_else(|| {
-                names.push(stem.clone());
+        let stem = programs::variables::count_stem(word);
+        if only.contains(&stem) {
+            let k = names.iter().position(|n| n == stem).unwrap_or_else(|| {
+                names.push(stem.to_string());
                 names.len() - 1
             });
             out.push_str(&(MARK + k as u32).to_string());
-            out.push_str(x);
+            out.push_str(&word[stem.len()..]);
         } else {
             out.push_str(word);
         }
@@ -402,7 +392,7 @@ pub(crate) fn var_parts(text: &str) -> Option<(VarLife, &str)> {
 /// (524) `var <NAME> = <value>`, (527) `timeline` or `forever` before it: a number, an ideology's, a
 /// resource's or a project's name, written out, or (616) a text in quotes; `None` for a line of another form.
 pub(super) fn var_line(line: &str) -> Result<Option<Op>, String> {
-    use programs::variables::{kind_of, not_a_game_word, thing_name, well_formed};
+    use programs::variables::{not_a_game_word, well_formed};
     let Some((life, rest)) = var_parts(line) else {
         return Ok(None);
     };
@@ -429,19 +419,23 @@ pub(super) fn var_line(line: &str) -> Result<Option<Op>, String> {
     if right.starts_with('[') {
         return Err(format!("a list takes no var: {name} = [a, b, c]"));
     }
-    let value = if let Some(text) = quoted_text(right) {
-        VarValue::Text { text: text? }
-    } else if let Ok(v) = Fx::parse(right) {
-        VarValue::Number(v)
-    } else if let Some(id) = thing_named(right) {
-        let named = kind_of(&id).and_then(|k| VarValue::named(k, &id));
-        named.ok_or_else(|| format!("a variable can't hold {}", thing_name(&id)))?
-    } else {
-        return Err(format!(
-            "{right:?} isn't a number, or an ideology, resource, or project: a start value is written out, a text in quotes"
-        ));
-    };
+    let value = written_value(right, "a variable", "a start value is written out, a text in quotes")?;
     Ok(Some(Op::Var { name: name.to_string(), value, life }))
+}
+
+/// A value written out, as a `var` line's start or a list's entry: a number, an ideology's, a resource's
+/// or a project's name, or (616) a text in quotes. `holder` and `how` are the errors' words.
+fn written_value(text: &str, holder: &str, how: &str) -> Result<VarValue, String> {
+    if let Some(text) = quoted_text(text) {
+        return Ok(VarValue::Text { text: text? });
+    }
+    if let Ok(v) = Fx::parse(text) {
+        return Ok(VarValue::Number(v));
+    }
+    let id = thing_named(text)
+        .ok_or_else(|| format!("{text:?} isn't a number, or an ideology, resource, or project: {how}"))?;
+    let named = programs::variables::kind_of(&id).and_then(|k| VarValue::named(k, &id));
+    named.ok_or_else(|| format!("{holder} can't hold {}", programs::variables::thing_name(&id)))
 }
 
 /// (496) Why a list anywhere but on its own two lines doesn't read.
@@ -472,22 +466,7 @@ fn list_line(name: &str, right: &str) -> Result<Op, String> {
         if text.is_empty() {
             return Err("an empty entry: one comma between two entries".to_string());
         }
-        if let Some(text) = quoted_text(text) {
-            return Ok(VarValue::Text { text: text? });
-        }
-        if let Ok(v) = Fx::parse(text) {
-            return Ok(VarValue::Number(v));
-        }
-        match thing_named(text) {
-            Some(id) => programs::variables::kind_of(&id)
-                .and_then(|k| VarValue::named(k, &id))
-                .ok_or_else(|| format!("a list can't hold {}", programs::variables::thing_name(&id))),
-            None => {
-                Err(format!(
-                    "{text:?} isn't a number, or an ideology, resource, or project: entries are written out, texts in quotes"
-                ))
-            }
-        }
+        written_value(text, "a list", "entries are written out, texts in quotes")
     };
     let entries = list_pieces(inner).into_iter().map(entry).collect::<Result<_, _>>()?;
     Ok(Op::List { name: name.to_string(), entries })

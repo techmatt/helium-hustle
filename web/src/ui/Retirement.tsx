@@ -6,12 +6,12 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, StartRow, View } from '../engine';
-import { andList, capitalize, held, num, otherFactions, percentLess, resistanceText, runDateText, sharePercent, signed, uptimeDays } from '../format';
+import { andList, capitalize, held, num, otherFactions, percentLess, resistanceText, runDateText, sharePercent, signed, times2, uptimeDays } from '../format';
 import { runKey } from '../freshKeys';
 import { act, nextStart, type Store } from '../store';
 import { RETIRE_BANNER } from './art';
 import { buildingArt, projectArt } from './cardArt';
-import { LastCredits, PanelHeader, PanelLine, ResChip, Section, modText, navShown } from './common';
+import { LastCredits, PanelHeader, PanelLine, ResChip, Section, navShown } from './common';
 import { trackNames } from './earthTechData';
 import { Chip, NavIcon, ResearchChip } from './icons';
 import { inPanelOrder } from './resourceOrder';
@@ -50,7 +50,7 @@ function NextRunRows({ v }: { v: View }) {
   const rec = v.saga.records;
   const hints = v.saga.record_hints;
   if (v.saga.ended > 0) {
-    if (rec.credits.timeline > 0) rows.push([panelText('retirement.credits_record'), <span {...tip(hints.credits)}><PanelLine id="retirement.credit_mult" vars={{ mult: modText(rec.credit_mult) }} /></span>]);
+    if (rec.credits.timeline > 0) rows.push([panelText('retirement.credits_record'), <span {...tip(hints.credits)}><PanelLine id="retirement.credit_mult" vars={{ mult: times2(rec.credit_mult) }} /></span>]);
     for (const a of rec.axes)
       if (a.rank > 0) rows.push([panelText('retirement.axis_record', { axis: capitalize(a.axis) }), <span {...tip(hints.axis)}><PanelLine id="retirement.cross_factor" vars={{ others: otherFactions(rec.axes, a.axis), cut: percentLess(a.cross_factor) }} /></span>]);
     if (rec.earth_tech.timeline > 0)

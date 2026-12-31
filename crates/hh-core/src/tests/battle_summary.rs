@@ -310,7 +310,7 @@ fn the_battle_ahead_shows_the_waves_met_and_no_other() {
     let w = &ahead(&known).waves[0];
     assert_eq!(w.base, w1.strength);
     let sw = swarm(&known);
-    assert_eq!((Some(sw.battle.makeup[0].base), sw.next_wave_strength), (w.base, w.strength));
+    assert_eq!((Some(sw.battle.makeup[0].base), Some(sw.battle.makeup[0].strength)), (w.base, w.strength));
     assert!(super::support::near(w.strength.unwrap(), w.base.unwrap() * sw.strength, f_("0.01")));
     // Every wave met in an earlier timeline: each meets what the last left, repaired.
     let history = std::sync::Arc::make_mut(&mut g.saga.history);

@@ -358,7 +358,7 @@ struct Falls {
     focus_day: Option<(u32, u64, TrackPoints)>,
     /// The last tick's end: timelines ended, retirements, the Cortex setup and Insight (a
     /// voluntary retirement is an action between ticks, so it shows at the next tick's start).
-    last: (u32, u32, hh_core::state::CortexSetup, Fx),
+    last: Snapshot,
     /// `--earth-tech`: the funnel's percent, the Proving Grounds kept and the tracks ticked.
     send: Option<Send>,
     /// This timeline's completions so far ([`Fall::done`]), and whether each of
@@ -448,7 +448,7 @@ impl Falls {
     /// Counts a retirement since `before` (same timeline) that held a setup: kept (every
     /// rank still held, picks and theorems too, and no Insight lost: points the player
     /// spent in the same look may add to it) or lost.
-    fn retired(&mut self, before: &(u32, u32, hh_core::state::CortexSetup, Fx), g: &hh_core::GameState) {
+    fn retired(&mut self, before: &Snapshot, g: &hh_core::GameState) {
         let (ended, retirements, setup, insight) = before;
         if g.saga.ended == *ended && g.career.retirements > *retirements && !setup.is_empty() {
             let now = &g.career.cortex;
@@ -711,7 +711,7 @@ impl Watch for Falls {
                     }
                 })
                 .collect();
-            self.reads.met(end.fleet_strength);
+            self.reads.met(end.fleet_strength, end.fleet.len() as u32);
             let (fleet, runs_land, atlas, short_days) = self.reads.take(g);
             let rec = hh_core::modules::timeline::records(r, g);
             let ranks = hh_core::content::AXES
@@ -848,10 +848,10 @@ fn resumed(s: &Session, mut w: Falls) -> Falls {
         w.built[i] = hh_core::modules::projects::completed(g, id);
     }
     w.copies = repeated(g);
-    // Quests a fall completes land on the tick after it (`Falls::tick`), and a state is saved
-    // on the falling tick: those are the last timeline's, not the resumed one's.
     // The Insight the state holds was not gained in the resumed timeline.
     w.reads.clear(g);
+    // Quests a fall completes land on the tick after it (`Falls::tick`), and a state is saved
+    // on the falling tick: those are the last timeline's, not the resumed one's.
     w.resumed = true;
     w
 }

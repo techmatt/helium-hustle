@@ -3,6 +3,7 @@
 
     python scripts/farm_pair.py BASE=FILE ARM=FILE ...           each arm against the first side
     python scripts/farm_pair.py win NAME=FILE ...                each side's first win
+    python scripts/farm_pair.py act1 BASE=FILE ARM=FILE ...      Act 1 by player, from farmed `generalist` lines
 
 The first prints a table an arm, a row a measure and a column a timeline: the base's mean, the arm's
 difference from it and, in brackets, that difference's SE. A last line names every measure that moved by
@@ -14,12 +15,16 @@ timeline (after `--stop-won` they are fewer each time: the `careers` row).
                  is the sim tiers' measure, 433)
     --keys K,K   only the measures whose names hold K; also `paid:PROJECT` or `paid:PROJECT:GOOD` (what a
                  timeline paid into a project, credits unless GOOD is named), `excess:PROJECT:GOOD` (how much
-                 of it was excess production, not a set rate) and `day:PROJECT` (the
-                 calendar day, counted from 2100, its first copy finished, over the pairs in which both sides finished it)
+                 of it was excess production, not a set rate), `day:PROJECT` and `quest:QUEST` (the
+                 calendar day, counted from 2100, its first copy finished, over the pairs in which both sides finished
+                 it) and `finished:ID` (a project or a quest: the share of careers that finished it)
 
 `win` prints the first timeline won (the Resonator beaten): the median, the 10th to 90th percentile, how
 many never won, the count by timeline, the first timelines whose waves 1 and 2 were won, and how many
 careers first won both in one timeline (of those that won wave 1).
+
+`act1` prints, for each player of the read, a row an Act 1 main quest: how many careers finished it on each
+side and, over the pairs where both did, the career day; then the runs taken and the days a building was short.
 
 The measures are `MEASURES`, each read off one record of `falls` (hh-sim's `timelines::Fall`), so it is
 also the list of where a number sits in that JSON. Both end with a line for each
@@ -40,7 +45,7 @@ from farm_diff import careers
 
 NEVER = 99
 MOVED_SE = 3
-PROJECTS = Path(__file__).resolve().parent.parent / "content" / "projects.json"
+CONTENT = Path(__file__).resolve().parent.parent / "content"
 # What a `--lean` read leaves empty: blank in the table, never a false 0.
 LEAN_EMPTY = ("market", "ship_funding", "projects_paid", "projects_excess")
 
@@ -52,6 +57,16 @@ def alert(f):
         return None
     full = float(levers["day"]["made_full"])
     return 100 * float(levers["day"]["made"]) / full if full else None
+
+
+def ratio(wave):
+    """The battle's ratio as its summary shows it (1 an even fight), None for a wave not fought."""
+    return lambda f: next((float(b["ratio"]) for b in f["battles"] if b["wave"] == wave), None)
+
+
+def even(f):
+    r = ratio(1)(f)
+    return None if r is None else r >= 1
 
 
 def drydocks(f):
@@ -115,35 +130,51 @@ MEASURES = {
     "science on research k": science("researched"),
     "research done": pinned("research"),
     "projects completed": pinned("project"),
-    "Insight kept": lambda f: float(f["end"]["insight"]) - float(f["end"].get("insight_start", 0)),
-    "Insight made": lambda f: float(f["end"]["insight"]) - float(f["end"].get("insight_start", 0)) + float(f["atlas"]["paid"]),
+    # (`end.insight` is what the timeline made less what ATLAS took, without what it started with.)
+    "Insight kept": lambda f: float(f["end"]["insight"]),
+    "Insight made": lambda f: float(f["end"]["insight"]) + float(f["atlas"]["paid"]),
     "days a building was short": lambda f: f.get("short_days", {}).get("days"),
     "days a Data Center was short": lambda f: f.get("short_days", {}).get("processors"),
     "Insight to ATLAS": lambda f: f["atlas"]["paid"],
     "Introspect processors": introspecting,
     "talent points at the peak": lambda f: f["cortex"]["peak_spent"],
+    "wave 1 ratio": ratio(1),
+    "wave 2 ratio": ratio(2),
+    "wave 3 ratio": ratio(3),
+    "wave 1 at even or better": even,
     "waves won": lambda f: sum(b["outcome"] == "won" for b in f["end"]["battles"]),
     "timeline won": lambda f: f["end"]["outcome"] == "won",
 }
 
 
-def project_measure(key):
-    """`paid:PROJECT[:GOOD]`, `excess:PROJECT:GOOD` or `day:PROJECT`; None for any other key."""
+KEYS = "paid:PROJECT[:GOOD], excess:PROJECT:GOOD, day:PROJECT, quest:QUEST, finished:ID"
+
+
+def rows_of(file):
+    return json.loads((CONTENT / file).read_text(encoding="utf-8"))
+
+
+def key_measure(key):
+    """A measure of one project or quest (`KEYS`); None for any other key."""
     kind, _, rest = key.partition(":")
-    project, _, good = rest.partition(":")
-    if kind in ("paid", "excess", "day") and all(p["id"] != project for p in json.loads(PROJECTS.read_text(encoding="utf-8"))):
-        sys.exit(f"--keys: {key}: no project {project!r} in content/projects.json")
+    thing, _, good = rest.partition(":")
+    files = {"paid": ["projects"], "excess": ["projects"], "day": ["projects"], "quest": ["events"], "finished": ["projects", "events"]}.get(kind)
+    if not files:
+        return None
+    if all(row["id"] != thing for file in files for row in rows_of(f"{file}.json")):
+        sys.exit(f"--keys: {key}: no {thing!r} in content/{' or '.join(files)}.json")
     if kind == "paid":
-        return lambda f: f["projects_paid"].get(project, {}).get(good or "credits", 0)
+        return lambda f: f["projects_paid"].get(thing, {}).get(good or "credits", 0)
     if kind == "excess":
         if not good:
-            sys.exit(f"--keys: {key}: name the good (excess:{project}:energy)")
-        return lambda f: float(f["projects_excess"].get(project, {}).get(good, 0))
-    if kind == "day":
-        return lambda f: next(
-            (p["at"]["day"] for p in f["end"]["chronicle"]["pins"] if p["kind"] == "project" and p["id"] == project), None
-        )
-    return None
+            sys.exit(f"--keys: {key}: name the good (excess:{thing}:energy)")
+        return lambda f: float(f["projects_excess"].get(thing, {}).get(good, 0))
+
+    def day(f):
+        pins = {"day": ("project",), "quest": ("quest",), "finished": ("project", "quest")}[kind]
+        return next((p["at"]["day"] for p in f["end"]["chronicle"]["pins"] if p["kind"] in pins and p["id"] == thing), None)
+
+    return (lambda f: day(f) is not None) if kind == "finished" else day
 
 
 def measures(keys):
@@ -152,10 +183,10 @@ def measures(keys):
         return MEASURES
     out = {}
     for key in keys.split(","):
-        own = project_measure(key)
+        own = key_measure(key)
         found = {key: own} if own else {k: g for k, g in MEASURES.items() if key.lower() in k.lower()}
         if not found:
-            sys.exit(f"--keys: no measure holds {key!r}; they are: {', '.join(MEASURES)}, paid:PROJECT[:GOOD], excess:PROJECT:GOOD, day:PROJECT")
+            sys.exit(f"--keys: no measure holds {key!r}; they are: {', '.join(MEASURES)}, {KEYS}")
         out.update(found)
     return out
 
@@ -172,11 +203,17 @@ def unused(name, tools):
             yield f"warning: {name}: {tool} {how} used by {tier}: {ceil(used)} {unit} in {timelines:g} timelines"
 
 
-def load(arg):
-    """NAME=FILE: the name, and each seed's timelines by number."""
+def side(arg):
+    """NAME=FILE: the name and the file."""
     name, eq, path = arg.partition("=")
     if not eq:
         sys.exit(f"{arg}: give NAME=FILE")
+    return name, path
+
+
+def load(arg):
+    """NAME=FILE: the name, and each seed's timelines by number."""
+    name, path = side(arg)
     out, tools = {}, {}
     for seed, r in careers(Path(path)).items():
         career = r.get("career") or r
@@ -189,12 +226,6 @@ def load(arg):
             sys.exit(f"{path}: seed {seed} has no `falls`: farm the read with --json")
         if career.get("lean"):
             falls = [{k: v for k, v in f.items() if k not in LEAN_EMPTY} for f in falls]
-        # The engine leaves out a start of 0: timeline 1's, or any where another timeline has one. In none at
-        # all, the build may not have written it (before 532), so those stay blank.
-        writes = any("insight_start" in f["end"] for f in falls)
-        for f in falls:
-            if writes or f["end"]["number"] == 1:
-                f["end"].setdefault("insight_start", 0)
         out[seed] = {f["end"]["number"]: f for f in falls}
     UNUSED.extend(unused(name, tools))
     return name, out
@@ -293,9 +324,44 @@ def wins(sides):
               f"{middle(waves[1])} | {middle(waves[2])} | {both} of {len(won) - waves[1].count(NEVER)} |")
 
 
+def act1(args):
+    """Act 1's main quests by player, each arm against the first side."""
+    reads = []
+    for name, path in map(side, args):
+        cs = careers(Path(path))
+        if any("act1" not in r for r in cs.values()):
+            sys.exit(f"{path}: no `act1`: not a farmed `generalist` read")
+        reads.append((name, {s: {p[0]: c for p, c in zip(r["players"], r["act1"])} for s, r in cs.items()}))
+    (base_name, xs), *arms = reads
+    # (`done` has a slot an Act 1 quest: the chain's first ones, as content/events.json lists them.)
+    titles = [e["title"] for e in rows_of("events.json") if e["category"] == "story"]
+    for name, ys in arms:
+        seeds = sorted(set(xs) & set(ys))
+        if not seeds:
+            sys.exit(f"{name} and {base_name} share no seed")
+        print(f"\n{name} against {base_name}: {len(seeds)} seeds\n\n| Player | Act 1 | finished | career day |\n|---|---|---|---|")
+        far = []
+
+        def row(player, what, got, note=""):
+            pairs = [(float(x), float(y)) for x, y in got if None not in (x, y)]
+            print(f"| {player} | {what} | {note} | {cell(pairs)} |")
+            if moved(pairs):
+                far.append(f"{what} ({player})")
+
+        for player in [p for p in xs[seeds[0]] if p in ys[seeds[0]]]:
+            both = [(xs[s][player], ys[s][player]) for s in seeds]
+            for i, title in enumerate(titles[:len(both[0][0]["done"])]):
+                got = [[c["done"][i] and c["done"][i][2] for c in pair] for pair in both]
+                counts = [sum(p[k] is not None for p in got) for k in (0, 1)]
+                row(player, title, got, f"{counts[0]} → {counts[1]}")
+            row(player, "runs taken", [(x["runs"], y["runs"]) for x, y in both])
+            row(player, "days a building was short", [(x["short_days"]["days"], y["short_days"]["days"]) for x, y in both])
+        print(f"\nMoved by more than {MOVED_SE} SE: {'; '.join(far) or 'nothing'}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("sides", nargs="+", metavar="NAME=FILE", help="or `win`, then NAME=FILE ...")
+    ap.add_argument("sides", nargs="+", metavar="NAME=FILE", help="or `win` or `act1`, then NAME=FILE ...")
     ap.add_argument("-t", type=span, metavar="A-B")
     ap.add_argument("--mean", type=span, metavar="A-B")
     ap.add_argument("--keys")
@@ -305,8 +371,10 @@ def main():
         wins([load(s) for s in args.sides[1:]])
         print(*UNUSED, sep="\n", end="\n" if UNUSED else "")
         return
-    if len(args.sides) < 2:
+    if len(args.sides) < (3 if args.sides[0] == "act1" else 2):
         ap.error("give a base and at least one arm")
+    if args.sides[0] == "act1":
+        return act1(args.sides[1:])
     base, *arms = [load(s) for s in args.sides]
     for arm in arms:
         last = max(t for side in (base, arm) for c in side[1].values() for t in c)

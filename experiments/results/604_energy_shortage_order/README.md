@@ -1,5 +1,7 @@
 # 604: who is paid first in a shortage
 
+(618: every "Insight made" and "Insight kept" here reads low from timeline 2 on, by the Insight the timeline began with; `scripts/farm_pair.py` is fixed.)
+
 Rules revision 267 against main at 17b1af43 (266). The rule: [economy.md](../../../docs/rules/economy.md), *Daily
 resolution*. No number was tuned. Each cell is base → 604 (the paired difference, its SE); **bold** is past 3 SE.
 

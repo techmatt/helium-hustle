@@ -1,4 +1,4 @@
-// How an adversary looks wherever it is drawn: its portrait and its name (its color is the theme's
+// How an adversary looks wherever it is drawn: its portrait, its name and its color (the theme's
 // `--adv-<id>`). The Adversaries view, the left column's tracker and a system card's picture
 // (CardPicture.tsx) all take them from here by id.
 
@@ -19,6 +19,9 @@ export function Portrait({ id }: { id: string }) {
     </div>
   );
 }
+
+/** The style that gives its card or row its color (style.css `--tone`). */
+export const toneOf = (id: string) => ({ '--tone': `var(--adv-${id})` });
 
 /** Its name: the `adversaries.name_<id>` row of content/panels.json. */
 export const adversaryName = (id: string): string => panelText(`adversaries.name_${id}`);

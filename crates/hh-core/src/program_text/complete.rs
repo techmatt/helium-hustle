@@ -203,9 +203,8 @@ fn text_given(
         return None;
     }
     let n = words.chars().count();
-    let same = |a: char, b: char| a == b || a.to_lowercase().eq(b.to_lowercase());
-    let begins = |x: &str| x.chars().count() >= n.max(1) && x.chars().zip(words.chars()).all(|(a, b)| same(a, b));
-    let text = texts(var).into_iter().find(|x| begins(x) && reads(&format!("{lead}{}", quoted(x))))?;
+    let text =
+        texts(var).into_iter().find(|x| !x.is_empty() && begins(x, words) && reads(&format!("{lead}{}", quoted(x))))?;
     let show = format!("{}\"", text.chars().skip(n).collect::<String>());
     // As the programs write it: its own capitals, and the opening quote where none was typed.
     Some(if open && text.starts_with(words) {
@@ -214,6 +213,12 @@ fn text_given(
         let insert = if open { format!("{text}\"") } else { quoted(&text) };
         Completion { show, back: words.encode_utf16().count(), insert }
     })
+}
+
+/// Whether `whole` begins with what is typed, in any capitals.
+fn begins(whole: &str, typed: &str) -> bool {
+    let same = |a: char, b: char| a == b || a.to_lowercase().eq(b.to_lowercase());
+    whole.chars().count() >= typed.chars().count() && whole.chars().zip(typed.chars()).all(|(a, b)| same(a, b))
 }
 
 /// (487) Whether `body` already holds, in its capitals, each variable `words` names: until then the
@@ -558,10 +563,8 @@ fn saved_name<'a>(
         return (known && end.starts_with(after) && reads(&sample(name)))
             .then(|| shown(end[after.len()..].to_string()))?;
     }
-    let same = |a: char, b: char| a == b || a.to_lowercase().eq(b.to_lowercase());
     let n = typed.chars().count();
-    let begins = |x: &str| x.chars().count() >= n && x.chars().zip(typed.chars()).all(|(a, b)| same(a, b));
-    let name = names.find(|x| begins(x)).filter(|x| reads(&sample(x)))?;
+    let name = names.find(|x| begins(x, typed)).filter(|x| reads(&sample(x)))?;
     let show = format!("{}{close}{end}", name.chars().skip(n).collect::<String>());
     // A saved name is matched as it is written: its own capitals replace the ones typed.
     Some(if name.starts_with(typed) {

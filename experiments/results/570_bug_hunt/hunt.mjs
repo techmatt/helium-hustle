@@ -3,7 +3,7 @@
 //   HH_URL=http://localhost:<port>/ HH_ONLY=ABCDEFGH node experiments/results/570_bug_hunt/hunt.mjs
 // HH_WIDTH (default 1280), HH_THEME (light|dark). Output (shots, log text) goes to
 // out/570_bug_hunt/hunt/<width>-<theme>/. Exit 1 on a FAIL. A step's state is built in Node by the
-// page's own engine (516's kit.mjs) and served as the Mid-Act 2 start. Steps:
+// page's own engine (web/scripts/engine.mjs) and served as the Mid-Act 2 start. Steps:
 //  A  pad lines (560, 561, 569) in Text, Blocks and the right panel: rows, hovers, results, red
 //     reasons, a good and a number changed in Blocks, completion typed with real keys, insertion
 //  B  the quest box (568): side quests progressing and finishing at 10x while it shows, popups, no
@@ -20,7 +20,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { launch, driver, capture, sleep, q, TAKEOVER_TILES } from '../../../web/scripts/cdp.mjs';
 import { AUDIT } from '../../../web/scripts/audit.mjs';
-import { m, start, act, edit, days, view as viewOf } from '../516_bug_hunt/kit.mjs';
+import { m, start, act, edit, days, view as viewOf } from '../../../web/scripts/engine.mjs';
 
 const WIDTH = Number(process.env.HH_WIDTH ?? 1280);
 const THEME = process.env.HH_THEME ?? 'light';

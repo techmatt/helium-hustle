@@ -28,7 +28,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `ideology_cross_mult` | Earth Tech (Unity), Cortex | Fund's cross-penalty on the other axes |
 | `credit_income_mult` | Fringe Dividends, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
 | `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), the Orbital Drydock's copies ([projects-rows.md](projects-rows.md)), Cortex, the Nationalist rank-10 passive ([ideology.md](ideology.md)), Achievements row 4 | Earth's warship points a year |
-| `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's and the swarm's intel growth ([scouts.md](scouts.md)) |
+| `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's ([production.md](production.md)) and the swarm's intel growth ([scouts.md](scouts.md)) |
 | `warship_strength_mult` | Earth Tech (Aerospace's track passive) | human ships' hull and fire |
 | `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Lasting research) | all the science made (499): Research Labs, projects, Theorize, Introspect's, the Cortex's and Scout Study's; never Buy Science's |
 | `nationalist_growth_mult` | Cortex | a Fund Nationalist's push to its own axis |
@@ -97,7 +97,7 @@ modifier key among them also takes the sources in the table above.
 | `speculator_wave_mult` | a speculator wave's size (`speculators::wave_mult`) |
 | `speculator_wave_cut_per_nationalist_rank` | a wave's size again × (1 − it × the positive Nationalist rank), never below 0 |
 | `atlas_price_mult` | the Insight ATLAS asks for an action, as it is announced ([atlas.md](atlas.md), *Announced*) |
-| `earth_concern_growth_mult`, `gap_concern_growth_mult` | the alert level a day; on a retirement's days too ([scouts.md](scouts.md)) |
+| `earth_concern_growth_mult`, `gap_concern_growth_mult` | the alert level a day; on a retirement's days too ([production.md](production.md)) |
 | `intel_growth_mult` | intel a scout adds a day |
 | `society_gain_mult`, `industry_gain_mult`, `fringe_gain_mult`, `space_gain_mult` | every point that track gains ([earth_tech.md](earth_tech.md)) |
 | `active_per_rank_add` | added to the multiplier on Active and Focus × the positive ideology ranks summed |

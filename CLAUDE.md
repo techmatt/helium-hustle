@@ -100,7 +100,8 @@ test*.
     (`npm test` in `web/`).
   - Before a commit that touches Rust, `content/` or `configs/`: also the full run,
     `cargo test-all`. Commit the debug checkpoints it rebuilds in `web/public/checkpoints/`
-    (docs/checkpoints.md).
+    (docs/checkpoints.md). For a rules change, `python scripts/rules_change.py` runs this and the
+    steps before it in order (docs/rules-changes.md).
   - No full run for a commit of Markdown or `web/` alone.
   - Nor for one that edits only story, help or UI text in `content/` (fingerprint and
     `RULES_REVISION` unmoved): run `python scripts/set_golden.py` (at most the golden content

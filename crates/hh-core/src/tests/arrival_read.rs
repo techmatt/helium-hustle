@@ -2,7 +2,7 @@
 //! game plays them (repair and production between). A read, on request only: it plays
 //! nothing unless `HH_ARRIVAL_READ` is set, so the full lane's `--ignored` passes
 //! over it. `HH_ARRIVAL_READ=1 cargo test -p hh-core --release arrival_read -- --ignored --nocapture`
-//! (`SEEDS=1,2`, `SIZES=10,40`, `TYPES=start|colors|all`).
+//! (`SEEDS=1,2` or `1-20`, `SIZES=10,40`, `TYPES=start|colors|all`).
 
 use super::{later, revealed, rules};
 use crate::action::{Action, Cheat};
@@ -66,7 +66,7 @@ fn read() {
         return;
     }
     let r = rules();
-    let seeds = list("SEEDS", "1,2,3,4,5,6");
+    let seeds = super::support::seeds(1..=6);
     // Fleets of each size as the yards build them: every type (`all`), the start's (`start`), or the
     // six in the three colors (`colors`).
     let types = std::env::var("TYPES").unwrap_or_else(|_| "all".into());

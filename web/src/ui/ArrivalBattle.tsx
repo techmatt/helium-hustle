@@ -172,7 +172,7 @@ export function ArrivalBattle({
       <div class={embedded ? 'space space-battle' : 'takeover arrival-battle'} role={embedded ? undefined : 'dialog'} aria-label={panelText('arrival.title')} data-testid="arrival-battle">
         <div class={embedded ? 'space-strip' : 'takeover-head'}>
           <span class="muted small" data-testid="battle-failed">
-            {year} · wave {fight.wave}: {failed}
+            <PanelLine id="arrival.no_replay" vars={{ year, wave: fight.wave, why: failed }} />
           </span>
           <button type="button" class="primary" data-testid="arrival-continue" onClick={onDone}>
             Continue
@@ -282,7 +282,7 @@ export function ArrivalBattle({
             <div class="space-card-big">{waves > 0 ? Math.max(0, waves - fight.wave) : '…'}</div>
             <div class="space-card-sentence">
               {lost ? (
-                <><PanelLine id="arrival.fell_on" vars={{ wave: fight.wave, of: waves > 0 ? ` of ${waves}` : '' }} /></>
+                <><PanelLine id="arrival.fell_on" vars={{ wave: fight.wave, of: waves > 0 ? ` ${panelText('arrival.of_waves', { waves })}` : '' }} /></>
               ) : waves > 0 ? (
                 <><PanelLine id="arrival.this_wave_of" vars={{ wave: fight.wave, waves, resonator: fight.wave === waves ? panelText('arrival.the_resonator') : '' }} /></>
               ) : (
@@ -328,7 +328,7 @@ export function ArrivalBattle({
     <div class="takeover arrival-battle" role="dialog" aria-label={panelText('arrival.title')} data-testid="arrival-battle">
       <div class="takeover-head">
         <h2>
-          {year}: {fight.wave === 1 ? panelText('arrival.arrives') : `wave ${fight.wave}`}
+          {year}: {fight.wave === 1 ? panelText('arrival.arrives') : panelText('arrival.wave_title', { wave: fight.wave })}
         </h2>
         <WatchControls skip={f?.outcome ? null : skip} ending={ending} />
         <button type="button" class="primary" data-testid="arrival-continue" {...(f?.outcome ? {} : tip(EARLY_CONTINUE()))} onClick={goOn}>

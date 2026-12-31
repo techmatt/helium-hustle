@@ -3,8 +3,8 @@
 Each bug hunt left the script that drove the page over what was new then. They are kept to run
 again when the same area changes. What `npm run qa` itself plays: [QA.md](QA.md).
 
-No browser: `516_bug_hunt/kit.mjs` is the built engine in Node (start a saved start or a scenario, act, play days,
-edit the state, write programs, read the view), for a script that checks numbers. Its header lists the calls.
+A script that only checks numbers needs no browser: `web/scripts/engine.mjs` is the built engine in Node
+([TESTING.md](TESTING.md)).
 
 Run one from the repo root against a `vite preview` of a static build:
 `HH_URL=http://localhost:<port>/ node experiments/results/<item>/<script>`. Unless a row says

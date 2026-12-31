@@ -1,6 +1,6 @@
 // The states 596's browser check starts from: the mid-Act 2 checkpoint, moved to 2168 with the
 // scouts, warships and keels asked for.
-import { start, edit, days, view } from '../516_bug_hunt/kit.mjs';
+import { start, edit, days, view } from '../../../web/scripts/engine.mjs';
 
 /** 2168, the year Matt played: day 0 of a timeline is 2100. */
 export const DAY = 68 * 365;

@@ -13,7 +13,8 @@
 //!   `rank5:<axis>` (the first this-run rank 5 on that axis), each once a career;
 //! - `event` (147): one happening, `<what>:<id>` (the list: [`Seen`]);
 //! - `run_end`: a run's days, credits earned and credits a day, and (147) why it ended
-//!   (`forced` or `chosen`) and its [`RunSummary`].
+//!   (`forced` or `chosen`, with its [`RunSummary`]; or the outcome of the timeline whose end cut it
+//!   short, `fell` or a win's: 618).
 //!
 //! The milestones and landmarks are the sim's own measure ([`Marks`]), so the human's
 //! record and a sim player's career read alike.
@@ -27,6 +28,9 @@ use serde::{Deserialize, Serialize};
 use crate::milestones::{last_retirement, Hit, Marks, Milestones};
 
 pub const FORMAT: &str = "hh-playrecord/1";
+
+/// The career log's kind of a timeline's end (`timeline::end_timeline`).
+const TIMELINE_END: &str = "timeline_end";
 
 /// Run days between snapshots: a log format choice (about 10 days, Matt), not a rule.
 pub const SNAPSHOT_DAYS: u64 = 10;
@@ -75,7 +79,8 @@ pub enum Line {
         day: u64,
         earned: i64,
         per_day: f64,
-        /// `forced` or `chosen` (none in a play log from before 147, which the sim still reads).
+        /// `forced`, `chosen` or a timeline's outcome (none in a play log from before 147, which the sim still
+        /// reads).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         reason: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -252,10 +257,26 @@ impl Recorder {
     pub fn observe(&mut self, ms: &Milestones, r: &Rules, g: &GameState, ticked: bool) -> Vec<Line> {
         let mut out = Vec::new();
         let mut ended = None;
-        let new_run = g.career.run_number != self.run;
+        // A timeline's end starts its next at run 1 again, and logs no retirement.
+        let cut_short = g.career.log.iter().skip(self.seen.log).any(|e| e.kind == TIMELINE_END);
+        let new_run = cut_short || g.career.run_number != self.run;
         let now = Seen::now(r, g);
         if new_run {
-            if let Some(e) = last_retirement(g) {
+            let mark = g.saga.history.last().and_then(|t| t.chronicle.runs.last()).filter(|_| cut_short);
+            if let Some(m) = mark {
+                let earned = m.credits;
+                let per_day = if m.days > 0 { earned.to_f64() / m.days as f64 } else { 0.0 };
+                out.push(Line::RunEnd {
+                    tick: g.tick,
+                    run: m.run,
+                    day: m.days,
+                    earned: whole(earned),
+                    per_day,
+                    reason: m.ended.clone(),
+                    summary: None,
+                });
+                ended = Some((m.run, m.days));
+            } else if let Some(e) = last_retirement(g) {
                 let per_day = if e.day > 0 { self.earned.to_f64() / e.day as f64 } else { 0.0 };
                 let reason = Some(if e.kind == "retired" { "chosen" } else { "forced" }.to_string());
                 // What completed on the run's last day is the ended run's.
@@ -569,5 +590,32 @@ mod tests {
             _ => None,
         });
         assert_eq!((done, rec.seen.run_projects), (Some(1), 0));
+    }
+
+    /// (618) The run a fall cuts short has its own `run_end`, once, though the next timeline's first run may
+    /// have its number.
+    #[test]
+    fn a_run_a_fall_ends_is_recorded_as_itself() {
+        let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
+        let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), "act2_start").unwrap();
+        let mut s = Session::resume(GameState::from_json(&cp.state).unwrap()).unwrap();
+        s.apply(&hh_core::Action::Cheat { cheat: hh_core::Cheat::ToArrival }).unwrap();
+        let (mut rec, _) = Recorder::new(&ms, &s.rules, &s.state, true);
+        let ended = s.state.saga.ended;
+        let mut ends = Vec::new();
+        for _ in 0..2_000 {
+            let (run, day) = (s.state.career.run_number, s.state.run.day);
+            rec.before(&s.state);
+            s.advance(1);
+            let lines = rec.observe(&ms, &s.rules, &s.state, true);
+            ends.extend(lines.into_iter().filter(|l| matches!(l, Line::RunEnd { .. })).map(|l| (l, run, day)));
+            if s.state.saga.ended > ended && s.state.run.day > 2 {
+                break;
+            }
+        }
+        assert_eq!(s.state.saga.ended, ended + 1, "the timeline fell");
+        let [(Line::RunEnd { run, day, reason, .. }, was, on)] = &ends[..] else { panic!("one end: {ends:?}") };
+        assert_eq!((run, reason.as_deref()), (was, Some("fell")));
+        assert!((*on..=on + 1).contains(day), "day {day} of {on}");
     }
 }

@@ -27,14 +27,22 @@ thread_local! {
     static TREE: RefCell<Option<Arc<Tree>>> = const { RefCell::new(None) };
 }
 
-/// `path` as the tree keys it: `/` for `\`, no leading `./`.
+/// `path` as the tree keys it: `/` for `\`, no leading `./`, a `..` after a folder resolved.
 pub fn key(path: &str) -> String {
     let p = path.replace('\\', "/");
     let mut s = p.as_str();
     while let Some(rest) = s.strip_prefix("./") {
         s = rest;
     }
-    s.to_string()
+    let mut parts: Vec<&str> = Vec::new();
+    for part in s.split('/') {
+        if part == ".." && parts.last().is_some_and(|p| *p != "..") {
+            parts.pop();
+        } else {
+            parts.push(part);
+        }
+    }
+    parts.join("/")
 }
 
 impl Tree {

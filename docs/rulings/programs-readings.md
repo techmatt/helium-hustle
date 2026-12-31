@@ -5,7 +5,7 @@ mean). Split from [programs.md](programs.md) in 345, since that part was at the 
 The readings as implemented: [rules/programs-readings.md](../rules/programs-readings.md).
 
 - **Readings (2026-11-22).** One reading per thing, only what the player has
-  unlocked ([rules/programs.md](../rules/programs.md)). A capped
+  unlocked ([rules/programs-locked.md](../rules/programs-locked.md)). A capped
   reading's number box has a % / amount unit toggle, no new entries. **Every reading opens
   with Conditional Logic but the run and timeline numbers (Matt, Dec 22; 452;
   [programs.md](programs.md), *Three researches*; before, a second research held most of

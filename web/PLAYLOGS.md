@@ -30,7 +30,8 @@ be replayed exactly and set against the sim players (`hh-sim playlog`, `hh-sim v
   written as the game plays, so a log stays readable after the rules change (nothing is
   recomputed later): `record_start`, a `snapshot` about every 10 run days, a `landmark` the first time each milestone,
   project completion and this-run rank 5 is met, an `event` per happening (kinds: `Seen`
-  in `playrecord.rs`), and a `run_end` (credits a day, `reason` forced or chosen, a `summary`).
+  in `playrecord.rs`), and a `run_end` (credits a day; `reason` forced or chosen, with a `summary`, or the outcome of the
+  timeline whose end cut the run short: before 618 that line carried the run before's figures, or was missing).
   The store feeds the recorder every state it reaches. A recorder that throws is turned off, never
   the game. It is saved with the game; a save without one starts one `resumed`.
 

@@ -2,7 +2,8 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [programs.md](programs.md) (517): what a line costs, what processors do, where the
-pointer goes and locked lines. The rules as built: [rules/programs.md](../rules/programs.md).
+pointer goes and locked lines. The rules as built: [rules/programs.md](../rules/programs.md),
+[rules/programs-locked.md](../rules/programs-locked.md).
 
 - **Every line costs the day (2026-11-22, 064; replaces 2026-11-20's free `if`).** Each line
   that runs costs its program's day (430, below), so play is easy to follow at 1×. A line with nothing to

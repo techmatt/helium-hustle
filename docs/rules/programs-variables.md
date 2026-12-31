@@ -25,7 +25,7 @@ a start value: it saves, loads, exports and goes unsaved with its program.
 
 **Which variables are declared** (`variables::walk`, kept in `Run.declared`): those by the programs
 in tabs, and by every saved program their `load "<program>"` lines name, or (616) their `load NEXT` lines
-could (*Text*, below), one in a `load {…}`
+could ([programs-variables-text.md](programs-variables-text.md)), one in a `load {…}`
 line's braces too, followed from program to program, each read once, so programs that load each
 other end. All programs share them.
 
@@ -119,23 +119,7 @@ running. `fund X` alone funds an ideology or a project, by X's type.
 **Comparing names:** `if GOOD = titanium` (the clause's `name`), `if AXIS = OTHER` (its `var`), by
 `=` alone. A resource variable left of a number (or a number variable) is its stock.
 
-**Text** (616, Matt): a variable that names a goal the other programs read, or what to load.
-
-- **Always in double quotes**, curly ones read as straight. Any characters but a double quote, a line
-  break or a tab, at most a line's `line_text_max` (`variables::text_ok`); empty is a text. Kept and shown as typed.
-- **Compared by `=` alone**, with a quoted text (the clause's `text`) or another text variable, capitals
-  aside: `if GOAL = "Max Ideology"`. No joining, and nothing is read inside the quotes.
-- **It stands where a quoted name does:** `load NEXT into B`, `load talents SETUP` (the line's `var`, its
-  `target` none), and nowhere else. The one rule above holds: the line does what it would with that text typed
-  in, read as it runs, so the name keeps its capitals as a quoted one does. A text that names nothing saved, an empty one
-  too, is the right type with the wrong value: the line fails, its `why` naming the text.
-- **What one could hold** (`variables::Texts`): with no joining, every text is written out, in its `var` lines,
-  its `X = "..."` lines, a list it is set from, the same for any variable it is copied from, or it is what it holds now.
-  The lines read are those of the programs that declare the variables (above), so a program found by `load NEXT` may give
-  NEXT more: they are read again until nothing new turns up. Where a tab holds such a program with unsaved
-  edits, its saved lines count too (617): they are the ones the `load` line loads.
-- **The typo warning:** a condition comparing it with a text it could never hold reads and runs, false, with the
-  warning (`variables::never_holds`, [programs-fund.md](programs-fund.md), *Fund up to N*): Nothing sets GOAL to "max ideolgy".
+**Text** (616; quoting, comparing, where a text stands, what one could hold, the typo warning): [programs-variables-text.md](programs-variables-text.md).
 
 **`X = value`** (`Op::Set`, JSON `{"op": "set", "variable": ..., "value": ...}`): costs the day
 and runs once per processor running, as any line (`COUNT = COUNT + 1` on three adds 3). X's type says
@@ -168,9 +152,9 @@ there, never at the load. The `load` line counts as naming each of them (`Entry:
 for removing one or changing its type, and for an unknown name or a
 wrong type, said on the `load` line ("in the braces, line 2: …").
 
-**Unlock.** Variables open for the career with the Metaprogramming research ([programs.md](programs.md),
+**Unlock.** Variables open for the career with the Metaprogramming research ([programs-locked.md](programs-locked.md),
 *Unlock*; 452). Until then a `var` line, and a line naming a variable,
-is locked (passed over free: [programs.md](programs.md), *Locked
+is locked (passed over free: [programs-locked.md](programs-locked.md), *Locked
 lines*). What `var` lines declare is there all the same: the Variables panel shows while it lists any.
 
 **Listed** (`VariableView.listed`): the declared variables, and (527) each that lasts though none of these

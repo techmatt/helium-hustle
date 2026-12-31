@@ -302,13 +302,13 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let v = r.view(&hurt).swarm.into_inner().expect("the swarm view once a scout was seen");
     assert_eq!(v.fleet_strength, scouts::fleet_strength(&r, &hurt));
     // 602: wave 1 is next, its strength told only once it has been fought in some timeline.
-    assert_eq!((v.next_wave, v.next_wave_strength, v.battle.makeup.len()), (1, None, 0), "never met");
+    assert_eq!((v.next_wave, v.battle.makeup.len()), (1, 0), "never met");
     let mut met = hurt.clone();
     cheat(&r, &mut met, Cheat::ToArrival);
     r.advance(&mut met, 1);
     let v = r.view(&met).swarm.into_inner().unwrap();
-    assert_eq!((v.next_wave, v.next_wave_strength), (1, Some(scouts::wave_strength(&r, &met, 1))), "met");
-    assert_eq!(v.battle.makeup.len(), 1);
+    let waves: Vec<_> = v.battle.makeup.iter().map(|w| (w.wave, w.strength)).collect();
+    assert_eq!((v.next_wave, waves), (1, vec![(1, scouts::wave_strength(&r, &met, 1))]), "met");
     g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
     assert!(scouts::wave_strength(&r, &g, 1) > w1, "intel raises it");
     // Busy Skies holds at its share of wave 1's.

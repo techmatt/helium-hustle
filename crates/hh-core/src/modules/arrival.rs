@@ -131,11 +131,20 @@ pub fn looks(r: &Rules, fleet: Fx, wave: Fx) -> Looks {
     }
 }
 
+/// Whether a fight of this timeline or an ended one `is` so.
+fn any_fight(g: &GameState, is: impl Fn(&WaveFight) -> bool) -> bool {
+    g.saga.timeline.as_ref().is_some_and(|t| t.battle.fights.iter().any(&is))
+        || g.saga.history.iter().any(|h| h.battles.iter().any(&is))
+}
+
 /// Wave `wave` has been fought in this timeline or an ended one, won or lost.
 pub fn met(g: &GameState, wave: u32) -> bool {
-    let is = |f: &WaveFight| f.wave == wave;
-    g.saga.timeline.as_ref().is_some_and(|t| t.battle.fights.iter().any(is))
-        || g.saga.history.iter().any(|h| h.battles.iter().any(is))
+    any_fight(g, |f| f.wave == wave)
+}
+
+/// Wave `wave` has been beaten in this timeline or an ended one.
+pub fn beaten(g: &GameState, wave: u32) -> bool {
+    any_fight(g, |f| f.wave == wave && f.won())
 }
 
 /// The swarm arrives today (`timeline::tick`): its first wave is due at once, and the career learns it came.

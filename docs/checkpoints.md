@@ -119,7 +119,8 @@ LOG` replays it from the seed, and `vs-human LOG --skilled` judges only what cam
 `<career>.jsonl` as the game plays, in `C:\Code\gdrive-sync\helium-hustle\playlogs\` on
 Matt's machine. The Menu's Developer section shows the career id. `python scripts/playlogs.py` tables the newest
 logs (rules revision, checkpoint, each run's days and credits earned, quests completed, what
-the last snapshot had paid into each project), so the log a prompt means is one read.
+the last snapshot had paid into each project), so the log a prompt means is one read; `--runs LOG` tables one
+log's runs (days, credits, Insight, ranks) from its lines, where `hh-sim playlog` replays it.
 
 ```
 cargo run --release -p hh-sim -- checkpoints vs telescope_run LOG.jsonl

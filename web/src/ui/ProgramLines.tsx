@@ -8,8 +8,9 @@ import { daysPerWake } from '../clock';
 import { capitalize, num, thisTabText } from '../format';
 import { breakLine, type Store } from '../store';
 
-import { RunGutter, entryStatus, freeTitle } from './Gutter';
-import { LogicBody, ProgramLine, VariableLine } from './ProgramLogic';
+import { GutterMark, entryStatus, freeTitle } from './Gutter';
+import { LogicBody, ProgramLine } from './ProgramLogic';
+import { VariableLine } from './ProgramText';
 import { lineText } from './programWords';
 import { canIndent, chainLine, depthOf, moveLines, removeLine, rowOf, setIndent } from './programEdit';
 import { editProgram } from './programStore';
@@ -17,6 +18,8 @@ import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText
 import { Grip, SlotReason, keptNote, loadBreakTip, passSentence } from './lineResult';
 import { panelText } from '../panelText';
 import { saidText } from '../said';
+
+type CommandEntry = Extract<Entry, { op: 'command' }>;
 
 /** The slot's color (style.css `.line-status`): amber for a lock, a partial and a need over the cap. */
 const slotTone = (n: Note) => (n.over_cap ? 'over-cap' : n.kind === 'locked' || n.kind === 'partial' ? n.kind : 'why');
@@ -71,40 +74,21 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
   // 492: the line's blank lines stay above it, whatever it becomes.
   const setLine = (i: number, e: Entry) => editProgram(program, (now) => now.map((x, j) => (j === i ? { ...e, gap: x.gap } : x)));
   const remove = (i: number) => editProgram(program, (now) => removeLine(now, i));
-  const bump = (i: number, by: number) =>
-    editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, count: Math.max(1, x.count + by) } : x)));
-  const setCount = (i: number, n: number) =>
-    editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, count: Math.max(1, n) } : x)));
+  const setCommandLine = (i: number, change: (x: CommandEntry) => Entry) =>
+    editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? change(x) : x)));
+  const bump = (i: number, by: number) => setCommandLine(i, (x) => ({ ...x, count: Math.max(1, x.count + by) }));
+  const setCount = (i: number, n: number) => setCommandLine(i, (x) => ({ ...x, count: Math.max(1, n) }));
   // 393: no target (a pad line on every pad) drops the field.
   const setTarget = (i: number, target: string) =>
-    editProgram(program, (now) =>
-      now.map((x, j) => {
-        if (j !== i || x.op !== 'command') return x;
-        const { target: _old, ...rest } = x;
-        return target ? { ...rest, target } : rest;
-      }),
-    );
+    setCommandLine(i, ({ target: _old, ...rest }) => (target ? { ...rest, target } : rest));
   // 431: a Fund line's `up to rank K` (none: the key dropped).
   const setRank = (i: number, rank: number | null) =>
-    editProgram(program, (now) =>
-      now.map((x, j) => {
-        if (j !== i || x.op !== 'command') return x;
-        const { up_to_rank: _old, ...rest } = x;
-        return rank === null ? rest : { ...rest, up_to_rank: rank };
-      }),
-    );
+    setCommandLine(i, ({ up_to_rank: _old, ...rest }) => (rank === null ? rest : { ...rest, up_to_rank: rank }));
   // 561: a Load Pads line's `above` (none: the key dropped).
   const setAbove = (i: number, above: Above | null) =>
-    editProgram(program, (now) =>
-      now.map((x, j) => {
-        if (j !== i || x.op !== 'command') return x;
-        const { above: _old, ...rest } = x;
-        return above === null ? rest : { ...rest, above };
-      }),
-    );
+    setCommandLine(i, ({ above: _old, ...rest }) => (above === null ? rest : { ...rest, above }));
   // 393: another command of the line's family (Fund, Overclock), its count kept.
-  const setCommand = (i: number, command: string) =>
-    editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, command } : x)));
+  const setCommand = (i: number, command: string) => setCommandLine(i, (x) => ({ ...x, command }));
   return (
       <ol class={`lines ${blocks ? 'block-lines' : 'side-lines'}`} data-testid={blocks ? 'block-lines' : undefined}>
         {entries.map((e, i) => {
@@ -117,10 +101,15 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           const sel = blocks?.selected === i;
           const depth = depthOf(e);
           const rowClass = `line ${outcome ? `out-${outcome}` : ''} ${current ? 'current' : ''} ${depth > 0 ? 'indented' : ''} ${locked ? 'is-locked' : ''}${sel ? ' selected' : ''}`;
-          const gutter = blocks && <RunGutter s={s} program={program} j={i} />;
+          const st = blocks ? entryStatus(v, s, program, i) : null;
+          const gutter = st && (
+            <span class="block-gutter" aria-hidden="true">
+              <GutterMark st={st} line={i} />
+            </span>
+          );
           // 614: Text's note beside an `if` or `while`, in its row's slot; the narrow right column
           // has it in the hover alone.
-          const checked = blocks && e.op !== 'command' ? entryStatus(v, s, program, i).checked : null;
+          const checked = st && e.op !== 'command' ? st.checked : null;
           const dragProps = {
             draggable: true,
             onDragStart: (ev: DragEvent) => {
@@ -282,7 +271,6 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               current={current}
               step={p.step}
               result={p.results?.[i] ?? null}
-              locked={locked}
               cardLocked={cardLocked}
               slot={slot && { note: slot, tone: `${slotTone(slot)}${old}` }}
               ranText={ranText}

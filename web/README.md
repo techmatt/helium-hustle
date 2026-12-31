@@ -137,9 +137,8 @@ keep its box.
   replay stays exact; any cheat marks the save cheated (debug info only), the autopilot
   ACCELERATED too. Grant, set boredom, complete research, jump ahead and the autopilot
   ([simulator-measuring.md](../docs/simulator-measuring.md#accelerators)) have no controls (213): scripts use
-  `window.hhDebug` (`src/debugHook.ts`, wrapped by `cdp.mjs`'s `driver`). A script buying a
-  Cortex talent clicks the node's inner `<g>` (`[data-node="id"] g`); removing is a
-  `contextmenu` event on the `[data-node]` group. Planner mode (432) is `#cortex-planner`; a
+  `window.hhDebug` (`src/debugHook.ts`, wrapped by `cdp.mjs`'s `driver`; its
+  `clickTalent` buys and removes a Cortex talent). Planner mode (432) is `#cortex-planner`; a
   planned node's number is its `.cx-plan-num` badge's `data-plan-number`. An Axiom mark that
   glows (434) has `data-lit="1"`, a capstone `data-axiom-glow="1"`.
 - **The autoplayer** (docs/rulings/sim-debug.md; `hh_sim::live`, wasm `Autoplayer`): Settings'

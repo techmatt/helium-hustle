@@ -1,7 +1,8 @@
-// `window.hhDebug`: the cheats the browser scripts (scripts/e2e.mjs, qa.mjs, cdp.mjs) drive
-// that the Cheats menu no longer has controls for (Matt, 213: grant, set boredom, complete
-// all research, jump ahead, the autopilot's targets). Each goes through the same path its
-// control did (`act`, `jumpAhead`, `runAutopilot`), so the record and replay are as before.
+// `window.hhDebug`: what the browser scripts (scripts/e2e.mjs, qa.mjs, cdp.mjs) drive and read
+// without the page's controls: any engine action; the cheats the Cheats menu no longer has controls
+// for (Matt, 213: grant, set boredom, complete all research, jump ahead, the autopilot's
+// targets); and what the page holds now, read only. Each action goes through the path its control
+// does or did (`act`, `jumpAhead`, `runAutopilot`), so the record and replay are as before.
 
 import { engine, type Action, type AutopilotTarget, type Entry } from './engine';
 import { newAct } from './ui/ProgramLogic';
@@ -18,6 +19,8 @@ export function installDebugHook(): void {
   (window as unknown as { hhDebug: unknown }).hhDebug = {
     /** A cheat action (`{ kind: 'grant', resource, amount }`, `set_boredom`, ...). */
     cheat: (cheat: Record<string, unknown>): boolean => act({ type: 'cheat', cheat } as Action),
+    /** Any engine action, as the page's own buttons send it; false when refused. */
+    act: (action: Action): boolean => act(action),
     /** Jump ahead `days` days. */
     jump: (days: number): void => jumpAhead(days),
     /** The autopilot (the default player and boost) toward `milestone`, `quest` or `end`;

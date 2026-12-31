@@ -110,18 +110,15 @@ impl Generalist {
             return id.map(|id| Judged { id, worth: Fx::ONE, price: Fx::ONE }).collect();
         }
         let Some(ahead) = self.ahead else { return Vec::new() };
-        let had = |x: &hh_core::view::ProjectView| {
-            let come_by = |r: &str| r == "credits" || owns_maker(v, r) || buyable(v, r);
-            x.costs.keys().all(|r| come_by(r) || owed(x, r) <= amount(v, r))
-        };
         let day = Calendar::read(r, g).map_or(0, |c| c.ran);
+        let want_from = self.want_year * v.saga.days_per_year.max(0) as u64;
         let mut out: Vec<Judged> = v
             .projects
             .iter()
             .filter(|x| crate::agents::fundable(x) && x.group != Some("ships") && !cases::shunned(x.id))
-            .filter(|x| !matches!(&self.aim, Aim::Project(id) if id == x.id) && had(x))
+            .filter(|x| !matches!(&self.aim, Aim::Project(id) if id == x.id) && obtainable(v, x))
             .filter_map(|x| self.judged(v, r, g, &ahead, x))
-            .filter(|j| if self.asked(v, j.id) { day >= self.want_from } else { j.id == ALWAYS || self.pays(j) })
+            .filter(|j| if self.asked(v, j.id) { day >= want_from } else { j.id == ALWAYS || self.pays(j) })
             .collect();
         // (Of equals, the content's order.)
         out.sort_by_key(|j| (!self.asked(v, j.id), j.id != ALWAYS, std::cmp::Reverse(j.percent())));

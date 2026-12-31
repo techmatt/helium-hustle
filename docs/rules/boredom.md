@@ -132,18 +132,4 @@ boredom brings either sooner.
 `boredom_modifiers` rewards; `content/commands.json` per-command `boredom`;
 `content/events.json`: Burnout (`boredom_phase` 2) and Running on Fumes (`boredom_near_cap`).
 
-## Port notes
-
-- Conflict: cap. The handoffs say 500 + 100 per Recreation Dome; the data's `boredom_max` is
-  1000. By ruling the base is 1000 in config (`base_cap`, as in the Godot build Matt played;
-  rules revision 3), and the dome's 100 is its content `store` effect.
-- Conflict: the phase 3 to 5 event texts' Dream figures: [dream.md](dream.md), *Port notes*;
-  the phases change only the growth rate.
-- Candidate: the day. A tick grows boredom at the run's current day, the day count rises at
-  the end (Godot's "advance day" last), forced retirement is checked after it, and the next
-  run starts at once.
-- Candidate: a project's command boredom values replace the commands' own (the AI
-  Consciousness Act's on Introspect since 283; Sell Cloud Compute's before); the handoffs say
-  only that it modifies them.
-- Changed: Sell Cloud Compute adds 0.5 boredom an execution (Matt, 191; 0.3 since 163, the
-  Godot data's 0.1 before): boredom is its deterrent.
+Port notes: [port-notes.md](port-notes.md#boredom).

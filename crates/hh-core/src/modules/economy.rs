@@ -161,44 +161,29 @@ pub fn full(r: &Rules, g: &GameState, products: &Amounts) -> bool {
     products.iter().any(|(res, &v)| v > Fx::ZERO && cap(r, g, res).is_some_and(|c| g.amount(res) >= c))
 }
 
-/// The fraction of `needs` the stock covers, at most 1: the scarcest input's (a
-/// command below 1 fails).
-pub fn input_fraction(g: &GameState, needs: &Amounts) -> Fx {
-    let mut frac = Fx::ONE;
-    for (res, &need) in needs {
-        if need > Fx::ZERO {
-            frac = frac.min(g.amount(res).max(Fx::ZERO) / need);
-        }
-    }
-    frac
-}
-
-/// Notes the demand a run of `needs` at `paid` (0 to 1) leaves unmet, for the
-/// day's rate (`Run.day_net`): on each input held short of its full need, the need less
-/// what is paid. An input held in full but left unused (another input ran
-/// short) is no shortage of it and counts nothing. Call before paying.
-pub fn note_unmet(g: &mut GameState, needs: &Amounts, paid: Fx) {
+/// Notes the demand a program line's run of `needs` leaves unmet, for the day's rate
+/// (`Run.day_net`): the whole of each input held short of its need, since a line is paid in full or
+/// not at all. An input held in full but left unused (another input ran short) is no shortage of it
+/// and counts nothing.
+pub fn note_unmet(g: &mut GameState, needs: &Amounts) {
     for (res, &need) in needs {
         if need > Fx::ZERO && g.amount(res) < need {
-            let left = need - need * paid;
-            if left > Fx::ZERO {
-                let u = g.run.today.unmet.entry(res.clone()).or_insert(Fx::ZERO);
-                *u = u.saturating_add(left);
-            }
+            g.unmet(res, need);
         }
     }
 }
 
-/// The input that limits a run of `needs` to `ran` (its first scarcest, in id
-/// order), for the breakdown's shortfalls.
-pub fn scarcest(g: &GameState, needs: &Amounts, ran: Fx) -> Option<Short> {
+/// The input that stops a program line's run of `needs` (its first scarcest, in id order), for the
+/// breakdown's shortfalls; `None` when the stock covers them all. The run then doesn't happen, so
+/// its `ran` is 0.
+pub fn scarcest(g: &GameState, needs: &Amounts) -> Option<Short> {
     let mut best: Option<(Fx, Short)> = None;
     for (res, &need) in needs {
         if need > Fx::ZERO {
             let had = g.amount(res).max(Fx::ZERO);
             let f = had / need;
             if f < Fx::ONE && best.as_ref().is_none_or(|(b, _)| f < *b) {
-                best = Some((f, Short { resource: res.clone(), need, had, ran }));
+                best = Some((f, Short { resource: res.clone(), need, had, ran: Fx::ZERO }));
             }
         }
     }
@@ -532,7 +517,7 @@ pub fn produce_free(r: &Rules, g: &mut GameState) -> Fx {
     resolve_stage(r, g, true)
 }
 
-/// The day's building production after programs (docs/rules/economy.md, *Daily resolution*):
+/// The day's building production after programs (docs/rules/upkeep.md, *Daily resolution*):
 /// the buildings that take upkeep pay and produce, all in full when the day has enough, by
 /// `content/upkeep_order.json`'s rows when it is short (`economy/upkeep.rs`). `free_energy`:
 /// what [`produce_free`] made today.
@@ -562,11 +547,21 @@ pub(crate) fn building_sources() -> &'static [String] {
     S.get_or_init(|| content().buildings.iter().map(|b| format!("building:{}", b.id)).collect())
 }
 
+/// The fraction of its upkeep the last building pass paid `building` (1 when nothing ran short).
+/// `Holding.unpaid` is this in whole copies.
+pub fn fraction_paid(g: &GameState, building: &str) -> Fx {
+    g.run.today.shorts.get(&format!("building:{building}")).map_or(Fx::ONE, |s| s.ran)
+}
+
 /// Whether `resource` keeps a hard cap, cut to it at the day's clamp however it got past:
 /// boredom (the forced-retirement line) and energy (Matt, message 8643: as before 267).
 pub fn hard_capped(resource: &str) -> bool {
     resource == BOREDOM || resource == ENERGY
 }
+
+// Three readings of a stock inside a day. `GameState::amount`: what is there now, what a cost is paid
+// from. `kept`: what the day's clamp would leave of it. `read_by_programs`: `kept`, but energy
+// without `today.morning_energy`: what a program line reads, or a hover says it reads.
 
 /// What the day's clamp would leave of `resource` now ([`clamp`]): over its cap, the cap
 /// or the stock less today's production, whichever is more (a [`hard_capped`] one: its

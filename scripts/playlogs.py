@@ -1,6 +1,7 @@
 """One line per play log: which log is which, without opening each.
 
     python scripts/playlogs.py [DIR] [--last N] [--checkpoint ID] [--revision N]
+    python scripts/playlogs.py --runs LOG.jsonl      one log's finished runs, a row each
 
 DIR defaults to where the web writes play logs, in vite's and warning_checks' order:
 `HH_PLAYLOG_DIR`, else Matt's synced C:\\Code\\gdrive-sync\\helium-hustle\\playlogs, else
@@ -10,6 +11,10 @@ in it (run: days, credits earned), the quests completed in it (the last is the f
 what its last snapshot had paid into each project under way. Reads the lines as written: no
 replay, so a log from any rules revision reads. `--last N` keeps the newest N (default 15);
 `--checkpoint` and `--revision` keep only matching logs.
+
+`--runs`: each run's days, credits, launches, research, Insight, processors, best rank and buildings,
+again from the log's lines alone (`hh-sim playlog` replays the log instead). Timelines are counted from
+the log's start: a new one begins where the run number starts over.
 """
 
 import json
@@ -71,8 +76,44 @@ def read(path):
     }
 
 
+def runs(path):
+    """The rows of `--runs`: a run is the lines up to its `run_end`. Its number and days come from its
+    snapshots, since before 618 the `run_end` a fall wrote carried the run before's."""
+    timeline, last, snaps, dream = 1, 0, [], "never"
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            try:
+                r = json.loads(raw)
+            except ValueError:
+                continue
+            kind = r.get("kind")
+            if kind == "snapshot":
+                snaps.append(r)
+            elif kind == "event" and r.get("event") == "research:dream_protocols":
+                dream = f"{r['day']:,}"
+            elif kind == "run_end" and snaps:
+                first, end = snaps[0], snaps[-1]
+                timeline += end["run"] <= last
+                last = end["run"]
+                insight = [(s["day"], float(s["resources"].get("insight") or 0)) for s in snaps]
+                day, held = insight[-1]
+                day_before, before = next(x for x in insight if x[0] >= day - 1000)
+                calm = max((s["day"] for s in snaps if float(s.get("boredom", 0)) < 100), default=0)
+                axis, rank = max((end.get("ranks") or {"-": 0}).items(), key=lambda x: x[1])
+                did = r.get("summary") or {}
+                yield (timeline, last, f"{r['tick'] - first['tick'] + first['day']:,}", f"{r['earned'] / 1000:.0f}",
+                       did.get("shipments", "-"), did.get("research", "-"), f"{insight[0][1]:,.0f} to {held:,.0f}",
+                       f"{(held - before) / max(1, day - day_before):.1f}", end["resources"].get("processors", "-"), dream,
+                       f"{calm:,}", f"{axis} {rank}", did.get("buildings_built", "-"))
+                snaps, dream = [], "never"
+
+
+RUN_HEADS = ("Timeline", "Run", "Days", "Credits k", "Launches", "Research", "Insight, start to end", "A day, last 1,000 days",
+             "Processors at the end", "Daydreaming researched, day", "Boredom under 100 until day", "Best rank", "Buildings")
+
+
 def main(argv):
-    opts = {"--last": "15", "--checkpoint": None, "--revision": None}
+    opts = {"--last": "15", "--checkpoint": None, "--revision": None, "--runs": None}
     args = []
     it = iter(argv)
     for a in it:
@@ -86,6 +127,11 @@ def main(argv):
             args.append(a)
     if len(args) > 1 or not opts["--last"].isdigit() or int(opts["--last"]) < 1:
         sys.exit(__doc__)
+    if opts["--runs"]:
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+        for row in (RUN_HEADS, ["---"] * len(RUN_HEADS), *runs(opts["--runs"])):
+            print("| " + " | ".join(map(str, row)) + " |")
+        return
     folder = args[0] if args else default_dir()
     if not os.path.isdir(folder):
         sys.exit(f"{folder}: not a folder")

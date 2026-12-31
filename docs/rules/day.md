@@ -25,7 +25,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
    once per processor running (an `if`, `while` or `until done` checked once) (programs, with shipments,
    demand, ideology and dream for their commands' effects, economy for `build`).
 7. **Buildings that take upkeep** resolve on what is left: all in full if the day has
-   enough, else row by row (economy, *Daily resolution*), Grid disruption draining its share of the energy they made
+   enough, else row by row ([upkeep.md](upkeep.md), *Daily resolution*), Grid disruption draining its share of the energy they made
    (atlas); the Meditation Gardens' effectiveness moves toward the share of their energy paid (dream); then what completed projects make a day (projects), then the **Cortex**'s daily credits, science and Insight (cortex).
 8. **Projects** drain their funding (projects).
 9. The **Mass Driver** loads and may launch, then returning **pads**' timers run down (shipments).
@@ -50,8 +50,8 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 17. **Timeline** (after the reveal): Earth Tech's day (earth_tech), the calendar moves a day,
     the swarm's scouts and Earth's warships have it (scouts), a card waiting on a scene fires (`events::fire_cards`); from the arrival date, repair
     and the wave due: Earth falls with its fleet, the timeline is won with the mothership (arrival).
-    A quest a timeline's end completes is checked at step 12 of the next tick, so it lands in
-    the next timeline.
+    A win checks the quests at once, last of all, as the new timeline opens (609, `events::check_goals`),
+    so Silence the Resonator's rewards land in it; after a fall they wait for step 12 of the next tick.
 18. The **activity feed** is cut to its newest `activity_kept` lines (events; display only).
     The same trim ends every applied action.
 
@@ -65,7 +65,8 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 `economy::clamp` (`sell_excess`, whose income is added to the day's rate, `projects::fund_excess`, the cut); 12
 `events::check`; 13 `achievements::check`; 14
 `ideology::track`, `cortex::promote`, `career::note_unlocked`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,
-`timeline::on_retire` for the gap, `new_run`); 17 `timeline::tick`; 18
+`timeline::on_retire` for the gap, `new_run`); 17 `timeline::tick` (a win's `events::check_goals` inside
+`end_timeline`); 18
 `events::trim_activity`. A run's income must land by step 10 for the day's rate to count it
 (`scout_study_science_lands_in_the_days_rate`). Two traps: a launch inside the tick (a
 program's Launch at step 6, the Mass Driver at step 9) comes before the clamp, so stock read

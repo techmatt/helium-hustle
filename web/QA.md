@@ -8,8 +8,8 @@ both themes, and audits the screen at each meaningful moment (a panel, a story t
 quest, a launch, the summary, a reload). Hunts' findings: `docs/qa-findings.md`. **Its
 checks and `HH_*` settings are the script's header**; the in-page checks themselves (overflow,
 overlap, hidden, text, contrast, assets) are `scripts/audit.mjs`'s `AUDIT`, which
-an item's own browser script imports too (`evaluate(AUDIT)` returns `[{ kind, what }]`; 252's
-`drive.mjs`, `odd.mjs`, `paths.mjs`). A pass is one seed's career, in a
+an item's own browser script imports too (`evaluate(AUDIT)` returns `[{ kind, what }]`; 617's
+`hunt.mjs`, its `audit`). A pass is one seed's career, in a
 fresh headless browser, played at one width; every moment is also audited and shot at the
 other widths, in the theme on screen (a resize, then back: findings there say `at <width>`).
 The played width and the theme cycle over seeds: 11 at 1280 light, 12 at 1920 light, 13 at

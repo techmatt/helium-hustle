@@ -1,13 +1,14 @@
-// The built engine in Node, for a hunt's scripts: no browser, no server. HH_WASM names a folder
+// The built engine in Node, for an item's own scripts: no browser, no server. HH_WASM names a folder
 // holding a copy of web/src/wasm (default: that folder itself), so a script keeps its engine
 // while the page's is rebuilt.
-//   import { m, start, scenario, view, act, can, day, days, edit, setRank, program, grant } from './kit.mjs'
-// Every state is the engine's own JSON string; `act` and `days` return the next one.
+//   import { m, start, scenario, view, act, can, day, days, edit, setRank, program, grant, eve } from '../../../web/scripts/engine.mjs'
+// Every state is the engine's own JSON string; `act` and `days` return the next one. cdp.mjs's
+// `serveState` opens one in the page.
 import { readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const pkg = resolve(process.env.HH_WASM ?? join(root, 'web', 'src', 'wasm'));
 export const m = await import(pathToFileURL(join(pkg, 'hh_wasm.js')).href);
 await m.default({ module_or_path: readFileSync(join(pkg, 'hh_wasm_bg.wasm')) });
@@ -58,9 +59,32 @@ export const setRank = (s, ranks) =>
   });
 export const grant = (s, resource, amount) => act(s, { type: 'cheat', cheat: { kind: 'grant', resource, amount: String(amount) } });
 
+const battle = JSON.parse(readFileSync(join(root, 'configs', 'battle.json'), 'utf8'));
+/** Each ship type's full hull, before any upgrade. */
+export const HULL = Object.fromEntries(battle.ships.map((x) => [x.id, Number(battle.classes[x.class].hull) * Number(battle.warships.combat_strength)]));
+const INTEL_PER_RANK = Number(JSON.parse(config).modules.scouts.params.intel_per_rank);
+/** The arrival's eve from checkpoint `from`: the fleet's ship types (`kinds`, one or more), each at
+ * `share` of its full hull, and the intel `rank`. `day` fights the wave; in the page, serveState then a
+ * day's jump (or at 1x) shows it. */
+export const eve = ({ from = 'act2_start', kinds, share = 1, rank = 0, seed }) => {
+  let s = m.rebase_config(start(from), config);
+  s = act(s, { type: 'cheat', cheat: { kind: 'warships', count: kinds.length } });
+  s = act(s, { type: 'cheat', cheat: { kind: 'to_arrival' } });
+  return edit(s, (g) => {
+    const { swarm } = g.saga.timeline;
+    swarm.ships = swarm.ships.slice(0, kinds.length);
+    swarm.ships.forEach((ship, i) => {
+      ship.kind = kinds[i];
+      ship.hull = (HULL[kinds[i]] * share).toFixed(6);
+    });
+    swarm.intel = (rank * INTEL_PER_RANK + 1).toFixed(6);
+    if (seed !== undefined) g.seed = String(seed);
+  });
+};
+
 /** Program `i` set from text and given processors (null: left as they are); throws on a red line. */
 export const program = (s, i, text, processors = null) => {
-  const p = JSON.parse(m.parse_program_text(s, text));
+  const p = JSON.parse(m.parse_program_text(s, text, i));
   const red = p.lines.map((x, k) => ({ ...x, line: k + 1 })).filter((x) => x.status === 'red');
   if (red.length) throw new Error(`red: ${red.map((x) => `${x.line}: ${x.reason}`).join('; ')}`);
   let next = act(s, { type: 'set_program', program: i, entries: p.entries });

@@ -27,7 +27,7 @@ Three columns, a status bar:
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
   Reset, Compact (a long program's lines in a short window, `useCompact`; Full turns it off) and an Editor link to the Programs view (whose Library panel, `Library.tsx`, saves and
   loads programs, 344); a line per
-  instruction (`ProgramLines.tsx`, row editors in `ProgramLogic.tsx`, their wording in
+  instruction (`ProgramLines.tsx`, row editors in `ProgramLogic.tsx` and, for typed text, `ProgramText.tsx`, their wording in
   `programWords.ts`), dragged to reorder,
   tinted by today's outcome, the next line framed. Above 10x a redraw covers several days:
   each line shows its outcome over them (`advance_run`'s `lines`). Below the program:

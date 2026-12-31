@@ -38,7 +38,7 @@ pub struct TrackLever {
     pub text: String,
 }
 
-/// An Earth Tech upgrade (`content/earth_tech.json`, docs/rules/earth_tech.md): it sits in
+/// An Earth Tech upgrade (`content/earth_tech.json`, docs/rules/earth_tech_rows.md): it sits in
 /// `row` of the grid every track shares (268: 1 to the config's `rows`) and is reached once
 /// its track's points come to that row's threshold (`earth_tech::threshold`). With `parts`
 /// it is a "Pick one" branch: its effects are the part picked.

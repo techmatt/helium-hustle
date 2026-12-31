@@ -19,6 +19,30 @@ use crate::modules::{economy, projects};
 use crate::state::{Amount, Condition, Entry, Holding, LineOutcome, Op, Tab, VarValue, Verb};
 use crate::{Action, Fx, GameState, Rules};
 
+/// A read's seeds: `SEEDS` (`1,2` or `1-200`), or `default`.
+pub(crate) fn seeds(default: std::ops::RangeInclusive<u64>) -> Vec<u64> {
+    let Ok(given) = std::env::var("SEEDS") else { return default.collect() };
+    match given.split_once('-') {
+        Some((a, b)) => (a.trim().parse().unwrap()..=b.trim().parse().unwrap()).collect(),
+        None => given.split(',').map(|x| x.trim().parse().unwrap()).collect(),
+    }
+}
+
+/// Quest `id` is completed.
+pub(crate) fn done(g: &GameState, id: &str) -> bool {
+    g.career.completed_quests.contains(id)
+}
+
+/// Why line `line` (from 0) of program 0 last went as it did.
+pub(crate) fn why(g: &GameState, line: usize) -> Option<String> {
+    g.run.programs[0].results.get(line).and_then(|x| x.why.as_ref().map(|w| w.plain()))
+}
+
+/// The timeline's calendar day.
+pub(crate) fn date(g: &GameState) -> u64 {
+    g.saga.timeline.as_ref().unwrap().day
+}
+
 /// The baseline with four Data Centers at every run's start: four processors that a fall and
 /// a won timeline keep (they wipe the talents).
 pub(crate) fn four_data_centers() -> Rules {

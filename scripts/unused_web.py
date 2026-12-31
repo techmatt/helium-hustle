@@ -6,11 +6,12 @@ verdict: always exits 0, builds nothing, ~2 s.
     python scripts/unused_web.py --help  this text
 
 engine.ts mirrors hh-core's `View` by hand (README, *Layout*), so a field that lost its last
-reader stays unseen (450 found ten, one grep at a time). A field counts as read when its name
-stands as a word, comments aside, in web/src (engine.ts itself aside), web/scripts or
-scripts/*.mjs. `(hh-sim)` or `(tests)` marks one that crates/hh-sim or hh-core's tests name
-after a dot or in quotes, so the engine side stays. Names shared by several interfaces hide
-each other: a field is listed only when no code uses the word at all.
+reader stays unseen (450 found ten, one grep at a time). A field counts as read when web/src names it
+after a dot, in quotes or in a destructuring pattern (in engine.ts itself, after a dot), comments
+aside. `(scripts)` marks one that web/scripts or scripts/*.mjs name so, `(hh-sim)` or `(tests)`
+one that crates/hh-sim or hh-core's tests name after a dot or in quotes, so the engine side
+stays. Names shared by several interfaces hide each other: a field is listed only when no code
+reads that name at all.
 
 A class counts as used when its name stands as a word in web/src's code, web/index.html or
 web/scripts, or when a template builds it: a literal piece ending or starting in `-` beside
@@ -37,18 +38,25 @@ def code_files():
     return src + sorted((WEB / "scripts").rglob("*.mjs")) + [WEB / "index.html"]
 
 
+def names_read(code):
+    """Names after a dot, in quotes, or in braces on one line before `=`, `:` or `)` (a destructuring)."""
+    braces = " ".join(re.findall(r"\{([^{}\n]*)\}\s*(?:=|:|\))", code))
+    return set(re.findall(r"\.(\w+)", code)) | set(re.findall(r"['\"](\w+)['\"]", code)) | set(re.findall(r"\w+", braces))
+
+
 def unread_fields():
     engine = WEB / "src" / "engine.ts"
-    code = read([p for p in code_files() if p != engine] + sorted((ROOT / "scripts").glob("*.mjs")))
-    words = set(re.findall(r"\w+", code))
+    files = [p for p in code_files() if p != engine]
+    page = [p for p in files if WEB / "src" in p.parents]
     # engine.ts's own functions may read a field: after a dot.
-    words |= set(re.findall(r"\.(\w+)", read([engine])))
+    words = names_read(read(page)) | set(re.findall(r"\.(\w+)", read([engine])))
     crates = ROOT / "crates"
     rust = {
         "(hh-sim)": (crates / "hh-sim").rglob("*.rs"),
         "(tests)": (crates / "hh-core" / "src" / "tests").rglob("*.rs"),
     }
-    marks = {k: set(re.findall(r'[."](\w+)', read(v))) for k, v in rust.items()}
+    marks = {"(scripts)": names_read(read([p for p in files if p not in page] + sorted((ROOT / "scripts").glob("*.mjs"))))}
+    marks |= {k: set(re.findall(r'[."](\w+)', read(v))) for k, v in rust.items()}
     text = engine.read_text(encoding="utf-8")
     owner = None
     for n, line in enumerate(text.split("\n"), 1):

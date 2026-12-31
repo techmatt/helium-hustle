@@ -68,6 +68,6 @@ read again with them (`TextEditor.tsx`).
   text by `=` with a text box or, from a dropdown beside it, another text variable (`TextPick`). Any other
   line that names a variable, an `X = value` line included, and (496) a list's line, shows as its text (the
   view's per-line `texts`), and why it failed after it. (607) Its **Edit** button opens the whole line in a text box (`ReadField`,
-  `ProgramLogic.tsx`), which the engine reads in the line's place in the program: Enter or leaving the box applies it, Escape
+  `ProgramText.tsx`), which the engine reads in the line's place in the program: Enter or leaving the box applies it, Escape
   leaves the line as it was, and text that doesn't read stays in the box with "doesn't read" beside it, the reason its hover. It can still be dragged, indented or
   removed like any row.

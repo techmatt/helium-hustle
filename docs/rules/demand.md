@@ -130,12 +130,4 @@ Load checks: one gain per octave with a positive sum, each `*_min` at most its `
 `target` the good, the group in `command_groups.json`). `content/projects.json`: the
 `demand_nudge` reward ([projects-rewards.md](projects-rewards.md)).
 
-## Port notes
-
-The level, its launches and Promote are this game's own (Matt, 483). What is left of the old
-build is the swing:
-
-- Conflict: noise frequencies were 0.025-0.07 in the handoffs, 0.018-0.05 in the data; the
-  engine takes the data.
-- Candidate: 4 octaves with gradients hashed from a per-good key drawn each run, all fixed point.
-- Candidate: the tiers shown before Market Awareness and their bounds (config).
+Port notes: [port-notes.md](port-notes.md#demand).

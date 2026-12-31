@@ -102,13 +102,14 @@ not only the read text, so a later item can replay it (`strategy read new --file
 `python experiments/results/207_telescope_10k_warm_start/keep_found.py SRC KEY DEST`.
 
 **Farm reads** (345): `python scripts/falls.py BASE.jsonl [ARM.jsonl ...]` reads `handsfree`
-text records and `timelines --json` records alike: each read's careers that fell the mothership
+and `timelines --json` records alike: each read's careers that fell the mothership
 (a timeline ending `won`), the first fall's median and mean (never = `--never`, default 9),
 Earth's ships and the player's own ships at it, own ships a timeline, and each arm's paired
 first fall against the first file with its SE; `--upto T` reads timelines 1-T, `--json` gives
 the rows. **Which of two reads is better**, timeline by timeline (credits, launches, strength, ships,
-Drydocks, Alert, waves, projects paid, science made and spent, research and projects done, Earth Tech rows), paired by seed with SEs: `python scripts/farm_pair.py BASE=F
-ARM=F ...`; `farm_pair.py win NAME=F ...` tables each read's first win, over the Resonator and over waves 1 and 2. Its `MEASURES` say where each
+Drydocks, Alert, waves, projects paid, science made and spent, research and projects done, Earth Tech rows, wave ratios, quest days), paired by seed with SEs: `python scripts/farm_pair.py BASE=F
+ARM=F ...`; `farm_pair.py win NAME=F ...` tables each read's first win, over the Resonator and over waves 1 and 2;
+`farm_pair.py act1 BASE=F ARM=F ...` pairs a farmed `generalist` read's Act 1: each main quest's day by player, runs, days short. Its `MEASURES` say where each
 number sits in a `falls` record: add one there, not in a script of the item's own.
 
 **From a frozen state** (366): `hh-sim handsfree --seeds A,B --save DIR` writes each career's
@@ -128,7 +129,7 @@ no tool at all `dream_any=0,dream_tool=0,cap_at=100,tool_at=100` (the Abstract T
 A content arm farms with `farm-seeds --at` on a commit made and reverted. Example arms:
 `experiments/results/370_break_boredom_tools_overnight/`. Any read's arms table, paired by
 seed against its first file: `python scripts/tab.py careers BASE.jsonl ARM.jsonl …` (370's
-`tab.py`; its `runs` and `left` modes in [experiments-costs.md](experiments-costs.md)).
+`tab.py`; its `runs` and `left` modes in [experiments-costs-careers.md](experiments-costs-careers.md)).
 
 ## Costs and recipes
 

@@ -3,9 +3,11 @@
 // silently restyled every building and project card). A selector repeated inside a list
 // (`.a, .a:hover { }` then `.a:hover { }`) is a deliberate cascade and passes, as do
 // rules inside @media and other at-rules.
-// Prints each clash and exits 1 on any.
+// And no `var(--x)` without a fallback reads a name nothing gives: `--x:` in the sheet, or `--x`
+// written in src's TypeScript (618: two such colors did nothing, unseen).
+// Prints each and exits 1 on any.
 //   node scripts/css.mjs [file]   (npm run unit runs it on src/style.css)
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -55,5 +57,19 @@ for (const [sel, rules] of lone) {
     }
   }
 }
+
+// Names put together as the page runs (Scene.tsx renames a crop's for each end of a pan).
+const COMPOSED = /^--(from|to)-s[xyz]$/;
+const src = resolve(here, '../src');
+const code = readdirSync(src, { recursive: true })
+  .filter((f) => /\.tsx?$/.test(f))
+  .map((f) => readFileSync(resolve(src, f), 'utf8'))
+  .join('\n');
+const given = new Set([...css.matchAll(/(--[\w-]+)\s*:/g), ...code.matchAll(/(--[a-z][\w-]*)/g)].map((m) => m[1]));
+for (const m of css.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) {
+  if (given.has(m[1]) || COMPOSED.test(m[1])) continue;
+  fails++;
+  console.log(`style.css: line ${css.slice(0, m.index).split('\n').length} reads ${m[1]}, which nothing sets`);
+}
 if (fails) process.exit(1);
-console.log(`css: ${lone.size} lone top-level selectors, no clashes`);
+console.log(`css: ${lone.size} lone top-level selectors, no clashes; every variable read is set`);

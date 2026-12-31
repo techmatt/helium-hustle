@@ -152,7 +152,7 @@ impl Agent for Generalist {
             self.engine_removal = hh_core::modules::speculators::engine_removal(r, g);
             self.markets = Markets::read(r, g);
         }
-        let grows = self.grows(p.view());
+        let grows = Self::act2(p.view());
         set_fed_steps(if grows { growth::FED_STEPS } else { u32::MAX });
         if self.broke(p.view()) {
             set_boredom_value(0);

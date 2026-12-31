@@ -23,21 +23,20 @@
 // loaded, so an object's field becomes a getter and a constant a function, called where it is
 // used in its file (an exported one's other files are named, to fix by hand).
 
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { parseSync } from 'vite';
+import { sources } from './content.mjs';
 
 const SRC = new URL('../src/', import.meta.url);
 const PANELS = new URL('../../content/panels.json', import.meta.url);
 /** Developer text, drawing code and generated code: not listed unless named. */
-const SKIP = /^(wasm|assets)\/|^(engine|autoplay|checkpoints|debugHook|playlog|reloadLog|main)\.tsx?$|^ui\/(Autoplay|cortexGlyphs|cortexCss|cortexDecor|battleDraw)\.tsx?$|^ui\/flock\//;
+const SKIP = /^(engine|autoplay|checkpoints|debugHook|playlog|reloadLog|main)\.tsx?$|^ui\/(Autoplay|cortexGlyphs|cortexCss|cortexDecor|battleDraw)\.tsx?$|^ui\/flock\//;
 /** JSX attributes that hold no text a player reads. */
 const QUIET = /^(class|className|id|d|key|style|viewBox|transform|points|fill|stroke.*|data-(?!tip).*|type|role|href|rel|for|name)$/;
 
-const files = (dir = SRC, pre = '') =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? files(new URL(`${e.name}/`, dir), `${pre}${e.name}/`) : /\.tsx?$/.test(e.name) ? [pre + e.name] : [],
-  );
+/** The client's files by name, from web/src. */
+const files = () => sources().map((f) => f.href.slice(SRC.href.length));
 
 const words = (t) => t.replace(/\{\w+\}/g, 'x').match(/[A-Za-z][A-Za-z'’]+/g) ?? [];
 

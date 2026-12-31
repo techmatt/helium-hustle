@@ -484,6 +484,13 @@ pub fn wave_threat(rules: &Rules, wave: usize) -> Fx {
     wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i)).map_or(Fx::ZERO, |w| w.threat)
 }
 
+/// Wave `wave`'s (1-based) units' strength, summed: before its threat, the swarm's scale and intel. 0 for no
+/// such wave.
+pub fn wave_units_strength(rules: &Rules, wave: usize) -> Fx {
+    let units = wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i)).map_or(&[][..], |w| &w.units);
+    units.iter().fold(Fx::ZERO, |s, u| s + unit_strength(rules, &u.unit).mul_int(i64::from(u.count)))
+}
+
 /// A ship's full hull in a battle at `combat_strength`: its row's hull times it.
 pub fn full_hull(rules: &Rules, ship: &str, combat_strength: Fx) -> Fx {
     rules.def_index(ship).map_or(Fx::ZERO, |d| rules.defs[d].hull * combat_strength)

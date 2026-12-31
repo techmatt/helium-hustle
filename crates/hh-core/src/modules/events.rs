@@ -55,13 +55,6 @@ pub fn falls(g: &GameState) -> usize {
     g.saga.history.iter().filter(|h| h.outcome == "fell").count()
 }
 
-/// The arrival's wave `wave` was beaten in this timeline or an ended one.
-fn wave_won(g: &GameState, wave: u32) -> bool {
-    let won = |f: &crate::state::WaveFight| f.wave == wave && f.won();
-    g.saga.timeline.as_ref().is_some_and(|t| t.battle.fights.iter().any(won))
-        || g.saga.history.iter().any(|h| h.battles.iter().any(won))
-}
-
 /// The active quest: the first quest in file order not yet completed whose
 /// trigger has happened. None while the next one's `fell` trigger waits for a timeline to
 /// end (Busy Skies in timeline 1).
@@ -153,7 +146,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::FleetShare { share } => {
             super::scouts::fleet_strength(r, g) >= super::scouts::wave_strength(r, g, 1) * *share
         }
-        Condition::WaveWon { wave } => wave_won(g, *wave),
+        Condition::WaveWon { wave } => super::arrival::beaten(g, *wave),
         Condition::ProjectCompleted { project } => super::projects::completed(g, project),
         Condition::AllNow { all } => all.iter().all(|c| holds(r, g, quest, c)),
         Condition::EarthBuilds { ship } => {
@@ -385,14 +378,6 @@ fn grant(g: &mut GameState, resource: &str, amount: Fx) {
     g.track(SOURCE, resource, amount, Fx::ZERO);
 }
 
-/// A quest's one-time relief (548, The Lunar Frontier's): `amount` off the run's boredom, never
-/// below 0, whatever no boredom is left to take lost (its flow tracked as the event's).
-fn relieve_boredom(g: &mut GameState, amount: Fx) {
-    let off = amount.min(g.amount(super::economy::BOREDOM)).max(Fx::ZERO);
-    g.add(super::economy::BOREDOM, -off);
-    g.track(SOURCE, super::economy::BOREDOM, Fx::ZERO, off);
-}
-
 /// The lowest of the career's best ranks over the axes.
 fn each_axis_best(g: &GameState) -> i64 {
     crate::content::AXES.iter().map(|a| best_rank(g, a)).min().unwrap_or(0)
@@ -470,7 +455,10 @@ fn complete_quietly(g: &mut GameState, q: &Event) {
     for u in &q.on_complete {
         match u {
             Unlock::Grant { resource, amount } => grant(g, resource, *amount),
-            Unlock::RelieveBoredom { amount } => relieve_boredom(g, *amount),
+            // A quest's one-time relief (548, The Lunar Frontier's).
+            Unlock::RelieveBoredom { amount } => {
+                g.relieve_boredom(SOURCE, *amount);
+            }
             _ => {}
         }
     }

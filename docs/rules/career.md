@@ -172,14 +172,4 @@ The starting resources and buildings are economy params (`configs/baseline.json`
 The panel id `retirement` is fixed in code (`career::RETIREMENT_PANEL`: retiring needs it
 enabled).
 
-## Port notes
-
-- Conflict: starting credits (the Selene stipend's share). The handoffs say best run credits / 100; the data's
-  `career_credits_bonus_fraction` is 0.02 (/50). The engine takes neither: its fraction is
-  sized so each run's head start makes up for the retirement gap's fewer runs (358).
-- Starting land, milestones and quests' run filter: [economy.md](economy.md#port-notes),
-  [events.md](events.md#port-notes).
-- Candidate: peak power is the gross energy buildings made in a day.
-- The port put every processor on Program A at a run's start; since 436 one, the rest free.
-- Candidate: the day. Forced retirement is checked after the day count rises, and the next
-  run starts at once, in the same tick.
+Port notes: [port-notes.md](port-notes.md#career).

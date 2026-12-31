@@ -36,8 +36,7 @@ import sys
 import tarfile
 from pathlib import Path
 
-from simbuild import ROOT
-
+from simbuild import ROOT, start
 
 
 def archive(rev, dest, paths=()):
@@ -55,11 +54,7 @@ def archive(rev, dest, paths=()):
 
 def build(cmd, cwd, env, what):
     """Runs `cmd` at below-normal priority; exits on failure."""
-    if os.name != "nt":
-        cmd = ["nice", "-n", "10", *cmd]
-    p = subprocess.Popen(cmd, cwd=cwd, env=env,
-                         creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
-    if p.wait() != 0:
+    if start(cmd, cwd=cwd, env=env).wait() != 0:
         sys.exit(f"baseline: {what} failed")
 
 

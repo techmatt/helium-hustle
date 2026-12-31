@@ -32,8 +32,10 @@ import math
 import os
 import statistics as st
 import sys
+from pathlib import Path
 
 from falls import first_fall
+from farm_diff import careers
 
 
 def timeline(f):
@@ -131,11 +133,8 @@ def table(arms, base_name):
 
 
 def records(path):
-    for line in open(path, encoding='utf-8'):
-        if not line.strip():
-            continue
-        r = json.loads(line)
-        yield r.get('career') or r
+    """Each seed's career: a `timelines --json` line holds it as `career`, `handsfree --json` its `falls` at the top."""
+    return {seed: r.get('career') or r for seed, r in careers(Path(path)).items()}
 
 
 def runs_table(paths, first):
@@ -145,7 +144,7 @@ def runs_table(paths, first):
         name = os.path.basename(path).rsplit('.', 1)[0]
         by_run = {}
         in_runs = []
-        for c in records(path):
+        for c in records(path).values():
             for f in c['falls'][first - 1:]:
                 e = f['end']
                 rs = e['chronicle']['runs'] if e.get('chronicle') else []
@@ -168,7 +167,7 @@ def left_table(paths, first):
         earned = paid = left = 0.0
         built = collections.Counter()
         left_by = collections.Counter()
-        for c in records(path):
+        for c in records(path).values():
             for f in c['falls'][first - 1:]:
                 s = f['ship_funding']
                 n += 1
@@ -210,14 +209,7 @@ def main():
     if a[0] == 'careers':
         for path in a[1:]:
             name = os.path.basename(path).rsplit('.', 1)[0]
-            items = {}
-            for line in open(path, encoding='utf-8'):
-                if not line.strip():
-                    continue
-                r = json.loads(line)
-                # `timelines --json` farms carry `career`; `handsfree --json` its `falls` at the top.
-                items[r['seed']] = career(r.get('career') or r, first)
-            arms[name] = items
+            arms[name] = {seed: career(c, first) for seed, c in records(path).items()}
         base_name = base_name or next(iter(arms))
     else:
         first = 1

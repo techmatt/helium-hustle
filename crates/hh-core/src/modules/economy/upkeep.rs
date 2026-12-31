@@ -1,4 +1,4 @@
-//! One stage of the day's building pass ([`resolve_stage`]; docs/rules/economy.md, *Daily
+//! One stage of the day's building pass ([`resolve_stage`]; docs/rules/upkeep.md, *Daily
 //! resolution*): who is paid its upkeep, in what order, and what each building ran at (604).
 
 use std::collections::BTreeMap;
@@ -277,7 +277,6 @@ fn note(g: &mut GameState, x: Run) {
     }
     g.run.today.stalls.insert(x.id.to_string(), Stall::InputStarved);
     for (res, v) in unmet.into_iter().filter(|(_, v)| *v > Fx::ZERO) {
-        let u = g.run.today.unmet.entry(res.to_string()).or_insert(Fx::ZERO);
-        *u = u.saturating_add(v);
+        g.unmet(res, v);
     }
 }

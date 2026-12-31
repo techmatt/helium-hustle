@@ -1,10 +1,10 @@
-//! (616) Text variables (docs/rules/programs-variables.md, *Text*): what a line may do with one, loading
+//! (616) Text variables (docs/rules/programs-variables-text.md, *Text*): what a line may do with one, loading
 //! by one, the texts one could hold, and what the editors say of it.
 
 use std::collections::BTreeSet;
 
 use super::complete::tab_at;
-use super::support::{everything_open, lines, put, put_ok, red, reds, var, write};
+use super::support::{everything_open, lines, put, put_ok, red, reds, var, why, write};
 use super::{all_lines_open, f, outcomes, rules};
 use crate::modules::career::new_run;
 use crate::modules::programs::variables;
@@ -47,10 +47,6 @@ fn said(r: &Rules, g: &GameState, text: &str) -> Vec<(usize, &'static str, Strin
             (status, _) => Some((i, status, l.reason.unwrap_or_default())),
         })
         .collect()
-}
-
-fn why(g: &GameState, line: usize) -> Option<String> {
-    g.run.programs[0].results.get(line).and_then(|x| x.why.as_ref().map(|w| w.plain()))
 }
 
 fn text(g: &GameState, name: &str) -> String {

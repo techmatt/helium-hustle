@@ -1,5 +1,5 @@
 // The states 595's browser check starts from, and the startup programs it runs.
-import { start, edit, program, act, m } from '../516_bug_hunt/kit.mjs';
+import { start, edit, program, act, m } from '../../../web/scripts/engine.mjs';
 
 export const MAIN = ['qpower_boot_sequence', 'qsmelting', 'qfirst_shipment', 'qfull_load', 'qtrade', 'qa_voice', 'qdeep_space_telescope', 'qexperiments_service', 'qartificial_cognition', 'qparallel_processing', 'qletting_go', 'qfeed_the_yards', 'qearths_armada', 'qbase_runs_itself'];
 

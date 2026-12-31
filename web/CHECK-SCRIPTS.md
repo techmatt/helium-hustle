@@ -10,7 +10,11 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   text pass starts from these, not from the sources.
 - **The page's handles:** a nav tile is `.nav-tile[data-nav="<panel id>"]` (`panel(id)`); `runOnly`
   and `pickCommand` take a content command id (`cloud_compute`); a building is bought by clicking
-  its card, `.card.building[data-id="<id>"]`.
+  its card, `.card.building[data-id="<id>"]`. In `writeProgram`'s text a command is its line as the game
+  writes it (`sell cloud compute`, not its id; samples: qa.mjs's `GRAMMAR`). The Commands panel puts a verb's
+  targets in one card with a list: `pickCommand(id)` picks one.
+- **The driver's `hover(sel)`** opens a hover card (`#help-card`): `sel` is the element with the `data-help` or
+  `data-tip`, as a row around it is wider and its center can miss.
 - **The driver's `speed()` repeats its click** (up to a second) until that speed shows
   pressed: a popup opening as a pause lands refuses it, and `autoStory` reading it resumes
   the speed before it.
@@ -21,7 +25,7 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   He-3 on both pads, launch by hand, grant He-3 and propellant as they run low (116's `check.mjs`).
 - **An item's check script** (`experiments/results/<item>/check.mjs`, 116's and 119's are
   short) uses `cdp.mjs`'s `launch` and `driver` (its header lists the helpers: scenarios,
-  programs written and saved, real keys; `toArrival({ warships })` reaches the arrival battle; one a second script needs goes there). Start from a scenario's numbers: cheat
+  programs written and saved, real keys; one a second script needs goes there). Start from a scenario's numbers: cheat
   grants refuse negative amounts, so nothing can be lowered. One-offs fire only under real play (the
   autopilot plays past popups): 112's `check_prop.mjs` takes two autopilot quest steps, then
   launches by hand with grants and 4-day jumps. What each scenario reaches is its
@@ -31,8 +35,17 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   A popup holds the clock, so a check reads it away (`autoStory`) before timing days.
 - **A system card** (603): any one-off is listed in Events, its popup a click away, once `editSave` puts its id in
   `g.run.events` (603's `check.mjs`); each one firing for real, after its scene or quest: 594's `check.mjs cards`.
-- **An arrival wave by cheats** (273's `check.mjs`): `warships` (opens Space), `to_arrival`,
-  then a year's scene can stop the jump: read it away, jump a day until `arrival-battle`.
+- **An arrival wave:** `toArrival({ warships })` from Act 2 with Cheats on opens the battle, unclicked;
+  `clearModals()` plays it out by Skip. A chosen fleet, hull or intel rank: `eve` in `scripts/engine.mjs`, opened by
+  `serveState(state, { id })` (`id` the checkpoint it was built from), then `jump(1)`.
+- **A state of your own:** `editSave` changes the game in play, `serveState(state)` opens one built in Node with
+  `scripts/engine.mjs` ([TESTING.md](TESTING.md)). `hhDebug.act({ type: 'set_active', building, active })` sends any
+  plain action, false when refused.
+- **A career at main quest X:** `mainBefore(X)` (`scripts/content.mjs`), added by `editSave` to
+  `career.completed_quests` (a sorted list). X opens once its own trigger holds too (Busy Skies waits for a fall). To go
+  back to X, also drop the quests from X on, but keep `qfirst_encounter` in a career that has won a wave 1, or the chain
+  skips to the quest after it. For a quest that counts only runs begun under it, `run.quest_at_start = X` lets this
+  one count (573's `check.mjs`).
 - **Act 2 and First Contact:** the driver's routes. `checkpoint(quest)` loads a quest's saved
   checkpoint (Set current quest), throwing on a stale one's `#notice`; `toAct2({ quest })`
   reaches Act 2 paused, a day in (default The Lunar Frontier's checkpoint, 2120; from an Act 1 one, such as
@@ -53,20 +66,23 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   `[data-testid="mode-blocks"]` first.
 - **Lines added in Blocks** (607's `check.mjs`): click `[data-testid="instructions"] [data-shape="<label>"]`, the label whole
   (`build <building> [up to N]`); a row's fields are inside `.block-lines .line[data-line="N"]`.
-- **The driver's `setValue` fires only `input`:** a NumberField commits on `change`, so dispatch one after it.
+- **The driver's `setValue`** fires `change` on a select and `input` on a field: a NumberField commits on `change`,
+  so dispatch one after it.
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then the driver's
-  `setIdeology({ humanist: 510 })`; anything else in the state, its `editSave`. That writes the state as given: data
-  centers added there run no programs until `run.resources.processors` is raised too.
+  `setIdeology({ humanist: 510 })`.
+- **Buildings by count:** the driver's `own({ data_center: 5, launch_pad: 2 })`, processors and pads with them; copies
+  short of upkeep stop paying the next day, so `grant` it. A loaded pad: `editSave` with
+  `g.run.pads[0] = { good: 'he3', paused: false, cargo: '100.000000', cooldown: 0 }`.
 - **A program on Tech levels** (438's `check.mjs`): the `mid_act2` checkpoint, then the
   cheat (it owns the program language already) `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
   row with no points; `hhDebug.program(0)` reads the pointer, outcomes and conditions per day.
   The `cortex` scenario refuses that cheat (it has no timeline). `completeResearch` also grants the
   hidden Modular Construction, a price growth cut: read prices before it (577).
-- **A Cortex talent bought while paused is a draft** (376): play a day before reading
-  `view().processors`. Click the shape drawn at the node's center: the `[data-node]` group itself takes no clicks (577). A forced retirement can stop on a story page: to reach the next run,
+- **A Cortex talent** is bought and given back by the driver's `clickTalent(id, { part, remove })`; while paused that is a
+  draft (376), so play a day before reading `view().processors`. A forced retirement can stop on a story page: to reach the next run,
   retire by hand through `[data-testid="retire"]` (436).
 - **The Space screen on a state of your own** (596's `states.mjs` and `page.mjs`): a checkpoint's state edited
-  in Node (scouts, warships, keels, alert level) and served as `mid_act2`. `window.hhDebug.field()` gives what the
+  in Node (scouts, warships, keels, alert level), opened by `serveState`. `window.hhDebug.field()` gives what the
   field drew last (labels, each scout's place, each ship's craft). One `evaluate` may wait 30 s at most, so record
   into a `window` variable and poll it; the career's first scout destroyed opens a story page, which holds the clock.
 - **Scouts from First Contact to the arrival** (608's `check.mjs`): `view().swarm` is null until the career's first scout.

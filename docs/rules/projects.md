@@ -143,14 +143,4 @@ condition) with Lunar Cartography (`project_enabled`). Act 1 has that and the Te
 `first_retirement` event, fired at Act 1's end, [events.md](events.md)), opens the panel with
 Blueprint Archive and Foundation Grant; the rank-5 projects open from Act 2.
 
-## Port notes
-
-- Changed: the first retirement enables Foundation Grant, and Friends in High Places' start
-  the Projects panel (the Godot data had Market Awareness, a quest no longer in the line).
-- Changed (246): Grid Recalibration is a research item ([research.md](research.md)); Market Cornering Analysis and Speculator Dossier are global,
-  with their Godot costs and effects kept (Matt judges their strength later).
-- Candidate: a `quest_active` gate holds while the quest is active or after it is
-  completed (the Deep Space Telescope stays fundable after its quest completes).
-- Candidate: a project's `command_boredom` values replace the commands' own boredom per
-  execution rather than adding to it; the AI Consciousness Act's only entry is Introspect's
-  (283; it replaced Cloud Compute's ×1.5).
+Port notes: [port-notes.md](port-notes.md#projects).

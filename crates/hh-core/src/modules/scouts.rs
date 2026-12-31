@@ -336,6 +336,11 @@ pub fn rank(r: &Rules, intel: Fx) -> u32 {
     u32::try_from((intel / r.p.scouts.intel_per_rank).floor_int().max(0)).unwrap_or(u32::MAX)
 }
 
+/// The swarm's intel rank today, 0 before Act 2's calendar.
+pub fn rank_now(r: &Rules, g: &GameState) -> u32 {
+    g.saga.timeline.as_ref().map_or(0, |t| rank(r, t.swarm.intel))
+}
+
 /// The swarm's strength against human ships at `rank`: `intel_rank_mult ^ rank`.
 pub fn strength(r: &Rules, rank: u32) -> Fx {
     r.p.scouts.intel_rank_mult.pow_int(i64::from(rank)).unwrap_or(Fx::MAX)
@@ -353,16 +358,13 @@ pub fn arrival_strength(r: &Rules, rank: u32) -> Fx {
 /// times the wave's threat (278) and the swarm's
 /// arrival strength at the rank ([`arrival_strength`]). Unrounded (281: the rescaled estimate's numbers are small).
 pub fn wave_strength(r: &Rules, g: &GameState, wave: usize) -> Fx {
-    wave_strength_at(r, wave, g.saga.timeline.as_ref().map_or(0, |t| rank(r, t.swarm.intel)))
+    wave_strength_at(r, wave, rank_now(r, g))
 }
 
 /// [`wave_strength`] at intel rank `rank`.
 pub fn wave_strength_at(r: &Rules, wave: usize, rank: u32) -> Fx {
     let rules = battle::shipped();
-    let Some(w) = wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i)) else { return Fx::ZERO };
-    let sum =
-        w.units.iter().fold(Fx::ZERO, |s, u| s + battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count)));
-    sum * w.threat * arrival_strength(r, rank)
+    battle::wave_units_strength(rules, wave) * battle::wave_threat(rules, wave) * arrival_strength(r, rank)
 }
 
 /// A warship's damage a calendar day to the scout it is on: the

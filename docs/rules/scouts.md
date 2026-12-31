@@ -43,24 +43,7 @@ travel_per_speed` days (its row's battle speed), rounded up, at least one: about
 light ship's from Earth. **A scout never leaves** (608, Matt): it stays until it is destroyed. The screen
 draws a dwelling scout drifting slowly round its point (display only).
 
-**The alert level** (226) is a bar of `concern_max`. It runs from every timeline's first day
-(timeline 1's: the reveal), one rule for every timeline (325, Matt), and
-starts at `concern_start` of the bar (0: no head start). Each day, after intel, it gains
-`telescope_concern_per_day` while the Deep Space Telescope counts as completed (its
-`telescope_alert` flag), plus, on a run's days only, each `concern_per_rank` axis's positive rank (Nationalist) times
-its rate, plus `concern_per_scout_day` for each scout here (there is no base rate), × `earth_concern_growth_mult` (Cortex keys, [cortex.md](cortex.md); Society's track passive, +2% a node reached, [earth_tech.md](earth_tech.md)), up to the full bar. It never falls for any reason within a timeline, a
-retirement included; the gap runs it day by day, the Telescope and the scouts adding (×
-`gap_concern_growth_mult`, a Cortex talent's) and rank nothing (489, Matt: rank counts only while a run is played). A fall starts it
-over with the timeline. The state keeps what built it (`concern_from`: the opening fill, each
-day's rise split over that day's terms by share, a talent's one-off add), for the Space view's
-alert hover; no rule reads it. **The Telescope's rate** is sized so a Telescope standing from a
-timeline's first day (timeline 1's always is) fills about 50% of the bar by the first scout (Matt, 598; room left under
-the bar keeps Nationalist ranks worth having):
-`telescope_concern_per_day ≈ 0.5 × concern_max / ((first_year − act2_year) × days_per_year)`.
-Rebuilt late, it gives less. The screen shows the bar from the first scout on (display only).
-**The Nationalist's rate** (489, Matt) is sized so rank 5 alone, with no Telescope or scouts and
-before growth bonuses, fills the whole bar in 15 years of runs:
-`concern_per_rank = concern_max / (15 × days_per_year × 5)`.
+**The alert level** (the bar scouts, the Telescope and Nationalist ranks fill): [production.md](production.md).
 
 **Production, the shipyards and Earth ship tech** (Earth's side of the calendar: what it
 builds, how fast, and how hard its ships hit) are their own page, [production.md](production.md).

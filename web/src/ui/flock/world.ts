@@ -8,7 +8,7 @@
 import { DEFS, FIELD, LOOK, defIndex, styleOf, type AbilityKind, type Def, type Style } from '../battleData';
 import { drawBackdrop, drawUnit } from '../battleDraw';
 import { earthGlobe } from '../earthGlobe';
-import { SPACE_ART } from '../spaceDraw';
+import { image } from '../spaceDraw';
 
 /** The flocks' look, fixed (Matt, Dec 11: no slider, no effects-quality setting). Craft a
  * flock at full hull: Earth's wings 8 (336's 6, grown with 337's ships three times stronger,
@@ -44,24 +44,20 @@ const many = (n: number) => {
 
 // ---------- sprites, scaled once into small canvases ----------
 
-const SPRITES = new Map<string, HTMLCanvasElement | null>();
+const SPRITES = new Map<string, HTMLCanvasElement>();
 function sprite(id: string): HTMLCanvasElement | null {
-  if (SPRITES.has(id)) return SPRITES.get(id) ?? null;
-  const url = SPACE_ART[id];
-  SPRITES.set(id, null);
-  if (!url) return null;
-  const im = new Image();
-  im.onload = () => {
-    const side = id === 'earth' || id === 'moon' || id === 'mothership' || id === 'aegis' ? 360 : 128;
-    const k = side / Math.max(im.naturalWidth, im.naturalHeight);
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(im.naturalWidth * k));
-    c.height = Math.max(1, Math.round(im.naturalHeight * k));
-    c.getContext('2d')?.drawImage(im, 0, 0, c.width, c.height);
-    SPRITES.set(id, c);
-  };
-  im.src = url;
-  return null;
+  const made = SPRITES.get(id);
+  if (made) return made;
+  const im = image(id);
+  if (!im) return null;
+  const side = id === 'earth' || id === 'moon' || id === 'mothership' || id === 'aegis' ? 360 : 128;
+  const k = side / Math.max(im.naturalWidth, im.naturalHeight);
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(im.naturalWidth * k));
+  c.height = Math.max(1, Math.round(im.naturalHeight * k));
+  c.getContext('2d')?.drawImage(im, 0, 0, c.width, c.height);
+  SPRITES.set(id, c);
+  return c;
 }
 
 // ---------- craft and flocks ----------
@@ -589,7 +585,7 @@ export class World {
     }
   }
 
-  /** The mothership releases drones into its clouds (drawn only: no rule spawns them). */
+  /** The mothership releases Shards into its clouds (drawn only: no rule spawns them). */
   private launch(g: Group, dt: number): void {
     if (!g.def.boss) return;
     g.launchIn -= dt;
@@ -739,7 +735,7 @@ export class World {
           maxSp = Math.max(maxSp, 340);
         } else c.mode = 0;
       } else if (g.style === 'cloud') {
-        // A loose, breathing cloud: each drone wanders round the center on its own curve.
+        // A loose, breathing cloud: each Shard wanders round the center on its own curve.
         const r = s * (1.2 + Math.sqrt(n) * 0.9);
         const ph = c.seed;
         tx = g.ax + Math.cos(this.t * (0.9 + (ph % 1)) + ph) * r * (0.5 + 0.5 * Math.sin(this.t * 0.7 + ph * 3));

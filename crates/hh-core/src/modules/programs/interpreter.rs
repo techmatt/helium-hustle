@@ -1,7 +1,8 @@
 //! The interpreter (docs/rules/programs.md): readings and conditions,
-//! the `build`, `buy land` and `act` instructions, `if`/`else`, `while` (311), and the day's pass over
-//! every program (`run`). Split from `programs.rs` (230), which keeps the tabs, processors and
-//! overclocks (commands: `commands.rs`; edits: `edit.rs`; checks: `checks.rs`).
+//! the `build`, `buy land` and `act` instructions, and the day's pass over every program (`run`).
+//! Split from `programs.rs` (230), which keeps the tabs, processors and overclocks (blocks and
+//! loops: `blocks.rs`; variables and lists: `variables.rs`, `lists.rs`; commands: `commands.rs`;
+//! edits: `edit.rs`; checks: `checks.rs`).
 
 use super::*;
 use crate::modules::shipments::PadWork;
@@ -258,7 +259,7 @@ fn build(r: &Rules, g: &mut GameState, building: &str, short: &str, why: &mut Op
                 short.to_string(),
                 crate::state::Short { resource: res.clone(), need, had: cap, ran: Fx::ZERO },
             );
-        } else if let Some(s) = crate::modules::economy::scarcest(g, &needs, Fx::ZERO) {
+        } else if let Some(s) = crate::modules::economy::scarcest(g, &needs) {
             g.run.today.shorts.insert(short.to_string(), s);
         }
     }
@@ -452,7 +453,7 @@ pub(super) fn goal_met(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
 fn buy_land(r: &Rules, g: &mut GameState, short: &str, why: &mut Option<Said>) -> LineOutcome {
     let needs =
         BTreeMap::from([(crate::modules::economy::CREDITS.to_string(), crate::modules::economy::land_price(r, g))]);
-    if let Some(s) = crate::modules::economy::scarcest(g, &needs, Fx::ZERO) {
+    if let Some(s) = crate::modules::economy::scarcest(g, &needs) {
         g.run.today.shorts.insert(short.to_string(), s);
     }
     outcome_of(crate::modules::economy::buy_land(r, g), why)
@@ -604,11 +605,11 @@ fn pad_line(r: &Rules, g: &mut GameState, c: &Command, work: PadWork, src: &str,
     };
     let short_of = if busy {
         let (costs, _) = flows(r, g, c);
-        if crate::modules::economy::input_fraction(g, &costs) >= Fx::ONE {
+        let Some(s) = crate::modules::economy::scarcest(g, &costs) else {
             return execute(r, g, c, src, short, work);
-        }
-        crate::modules::economy::note_unmet(g, &costs, Fx::ZERO);
-        crate::modules::economy::scarcest(g, &costs, Fx::ZERO)
+        };
+        crate::modules::economy::note_unmet(g, &costs);
+        Some(s)
     } else if launch {
         crate::modules::shipments::launch_short(r, g, work.good)
     } else {
@@ -743,7 +744,7 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             if let Some(it) = content().research_item(item) {
                 if !crate::modules::research::buyable(r, g, it) {
                     let needs = crate::modules::research::needs(r, g, it);
-                    if let Some(s) = crate::modules::economy::scarcest(g, &needs, Fx::ZERO) {
+                    if let Some(s) = crate::modules::economy::scarcest(g, &needs) {
                         g.run.today.shorts.insert(short.to_string(), s);
                     }
                 }
@@ -1157,7 +1158,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // (413) Blocks never fail: no result of their own.
         let block = matches!(op, Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {});
         // (430) Any line but a block runs once per processor running on the program today.
-        let buy = matches!(&op, Op::Command { count, .. } if *count > 0) && !pads_line(&op);
+        // A command but a pad line: done with no rank to reach, it was a `buy` found full (417).
+        let command = matches!(&op, Op::Command { count, .. } if *count > 0) && !pads_line(&op);
         // 431: a Fund line with `up to rank K`: done at its target ends the day's runs, as
         // an `up to N` line's does.
         let ranked = matches!(&op, Op::Command { up_to_rank: Some(_), .. });
@@ -1165,7 +1167,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // Why a done run had nothing to do, for a line that counts those apart.
         let idle = |g: &GameState| match &op {
             // 417: a `buy` at its cap.
-            _ if buy && !at_rank(g) => Some(Idle::Full),
+            _ if command && !at_rank(g) => Some(Idle::Full),
             Op::Command { above: Some(_), count: 1.., .. } => Some(Idle::AtReserve),
             _ => None,
         };
@@ -1192,7 +1194,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             run
         };
         // Free, never run, no outcome: notes, unparsed lines and lines this
-        // run hasn't unlocked (programs.md, *Locked lines*). A locked `if` or
+        // run hasn't unlocked (programs-locked.md, *Locked lines*). A locked `if` or
         // `while` passes over its body too.
         // An `else` reached here comes from its `if`'s body (a false `if`
         // jumps into its body): it passes over its own body.
@@ -1258,7 +1260,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             // Nothing left to do: the day's runs end here, a later one unmarked (the line
             // did what there was). 417: a `buy` found full is counted, each run.
             let spent = outcome == LineOutcome::Failed && unfit.is_some();
-            let ends = (outcome == LineOutcome::Done && (!buy || at_rank(g))) || spent;
+            let ends = (outcome == LineOutcome::Done && (!command || at_rank(g))) || spent;
             if ends && day.runs > 0 {
                 // 561: a Load short of energy after one that ran is a run skipped, and counted;
                 // pads left full by a Launch that ran are not named, as with one processor.
@@ -1389,10 +1391,12 @@ fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
             Op::Act { verb, target, resource, tab, amount: Some(Amount::N(n)), up_to }
         }
         // `X = X + STEP`: the step's value as it is (not rounded).
-        Op::Set { var, value: SetValue::Add(_) } => Op::Set { var, value: SetValue::Add(variables::value(g, v)) },
-        Op::Set { var, value: SetValue::Sub(_) } => Op::Set { var, value: SetValue::Sub(variables::value(g, v)) },
-        Op::Set { var, value: SetValue::Mul(_) } => Op::Set { var, value: SetValue::Mul(variables::value(g, v)) },
-        Op::Set { var, value: SetValue::Div(_) } => Op::Set { var, value: SetValue::Div(variables::value(g, v)) },
+        Op::Set { var, mut value } => {
+            if let Some(by) = value.step_mut() {
+                *by = variables::value(g, v);
+            }
+            Op::Set { var, value }
+        }
         op => op,
     }
 }

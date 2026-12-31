@@ -3,7 +3,7 @@
 //! effects and their even fall, his timeline, and the fall.
 
 use super::support::{hold, var};
-use super::{f, rules};
+use super::{f, rules, set};
 use crate::action::Action;
 use crate::fx::Fx;
 use crate::modules::cortex::INSIGHT;
@@ -521,12 +521,24 @@ fn grid_disruption_drains_every_source_and_the_timeline_counts_insight() {
     g.run.resources.insert("propellant".into(), f("100"));
     g.run.resources.insert(economy::ENERGY.into(), Fx::ZERO);
     let half = crate::state::AtlasEffect { peak: f("0.5"), full: f("0.5"), left: 100, days: 100 };
-    g.career.atlas.effects.insert(atlas::GRID_DISRUPTION.into(), half);
+    g.career.atlas.effects.insert(atlas::GRID_DISRUPTION.into(), half.clone());
     r.advance(&mut g, 1);
     let flow = |src: &str| g.run.today.flows[economy::ENERGY].get(src).copied().unwrap_or_default();
     let made = flow("building:fuel_cell").produced;
     assert!(made > Fx::ZERO, "the Fuel Cells ran");
     assert_eq!(flow("atlas").consumed, made * f("0.5"), "half the Fuel Cells' energy drained");
+
+    // 618: his card says what each took of the last day, Lunar fracking's off the buildings' regolith.
+    g.run.buildings.insert("excavator".into(), Holding::starting(4));
+    g.career.atlas.effects.insert(atlas::LUNAR_FRACKING.into(), half);
+    set(&mut g, economy::ENERGY, "100");
+    r.advance(&mut g, 1);
+    let mined = g.run.today.flows[atlas::REGOLITH]["building:excavator"].produced;
+    assert!(mined > Fx::ZERO, "the Excavators ran");
+    g.career.flags.insert(atlas::MET_FLAG.into());
+    let v = r.view(&g).atlas.unwrap();
+    let e = v.effects.iter().find(|e| e.action == atlas::LUNAR_FRACKING).unwrap();
+    assert_eq!(e.taken, Some(mined * e.size / (Fx::ONE - e.size)));
 
     // The timeline's count of Insight paid.
     let mut g = super::revealed(&r, 3);

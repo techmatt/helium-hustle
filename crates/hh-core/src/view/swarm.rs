@@ -84,12 +84,10 @@ pub struct SwarmView {
     /// ship tech), the arrival battle's own.
     pub combat_strength: Fx,
     /// Earth's fleet strength estimate at the hull it has now (258, 344, 348:
-    /// `scouts::fleet_strength`, the rules' own) and the next wave's at today's intel
-    /// (`scouts::wave_strength`; none for a wave not met yet, [`arrival::met`]). `next_wave` is 1
-    /// until a wave is beaten, 0 once none is left to come.
+    /// `scouts::fleet_strength`, the rules' own) and the next wave: 1 until a wave is beaten, 0 once
+    /// none is left to come. Its strength is `battle.makeup`'s, which leaves out a wave not met yet.
     pub fleet_strength: Fx,
     pub next_wave: u32,
-    pub next_wave_strength: Option<Fx>,
     /// Intel the Swarm Jammer takes a day (250; 0 unless complete).
     pub jammer_per_day: Fx,
     /// What intel will change by in a day as things stand (252): the scouts' gain less the
@@ -161,7 +159,7 @@ fn makeup(r: &Rules, g: &GameState, wave: usize) -> WaveMakeup {
         *count.entry(u.unit.as_str()).or_insert(0) += u.count;
     }
     let part = |id: &str, n: u32| battle::unit_strength(rules, id).mul_int(i64::from(n));
-    let total = count.iter().fold(Fx::ZERO, |s, (id, n)| s + part(id, *n));
+    let total = battle::wave_units_strength(rules, wave);
     let mut units: Vec<WaveUnitView> = rules
         .cfg
         .enemies
@@ -402,7 +400,6 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         combat_strength: ours,
         fleet_strength: scouts::fleet_strength(r, g),
         next_wave,
-        next_wave_strength: arrival::met(g, next_wave).then(|| scouts::wave_strength(r, g, next_wave as usize)),
         jammer_per_day: if crate::modules::career::flag_set(g, scouts::JAMMER_FLAG) {
             p.jammer_intel_per_day
         } else {

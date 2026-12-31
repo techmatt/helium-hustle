@@ -105,7 +105,7 @@ count as bought from day 0 of every run while the project counts as completed ([
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the
   text and block editors, the all-instructions panel), and Conditional Logic needs it; the right
   column's program, Add to Program and loadouts are open without it.
-  Two more open the program language ([programs.md](programs.md), *Unlock*; 452, Matt: three
+  Two more open the program language ([programs-locked.md](programs-locked.md), *Unlock*; 452, Matt: three
   researches, each bought once), category *Programs*: **Conditional Logic** (visible once
   `programming` is set, `requires` Programming) sets `logic_if`; **Metaprogramming** (visible
   once `logic_if` is set, in any act (563), `requires` Conditional Logic) sets `metaprogramming`.
@@ -116,7 +116,7 @@ count as bought from day 0 of every run while the project counts as completed ([
   the view's `speed_max` is the fastest open now, for the speed buttons, their keys and `set
   speed` (display only; no rule of play reads it). So all five are on sale in Act 1 from
   Friends in High Places' start, for science alone, and stay on sale until bought. Electrochemistry is
-  an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
+  an Industry Earth Tech row since 248 ([earth_tech_rows.md](earth_tech_rows.md)). The UI marks every
   career-flag item with the gold ∞ Kept chip.
 
 Items with no effect unlock things: a command or building whose `requires` is
@@ -146,9 +146,4 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 `content/research.json`: its groups, when each is revealed and when each row shows: [research-rows.md](research-rows.md).
 
-## Port notes
-
-- Godot's overclock cap text and data disagreed: the base cap is config
-  (`programs.overclock_base_cap`), Overclock Boost's `overclock_cap` raises it. Its research
-  `unlocks_commands` lists were dropped (a command's `requires` is the one home), and
-  Shipping Efficiency's per-Load base lives once, in `shipments.load_per_execution`.
+Port notes: [port-notes.md](port-notes.md#research).

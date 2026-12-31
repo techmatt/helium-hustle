@@ -131,7 +131,7 @@ fn taken(g: &GameState, action: &str, size: Fx) -> Option<Fx> {
         _ => {
             let made = g.run.today.flows.get(atlas::REGOLITH).map_or(Fx::ZERO, |by| {
                 by.iter()
-                    .filter(|(source, _)| crate::content::content().building(source).is_some())
+                    .filter(|(source, _)| source.starts_with("building:"))
                     .fold(Fx::ZERO, |sum, (_, f)| sum + f.produced)
             });
             let left = Fx::ONE - size;

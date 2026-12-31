@@ -8,14 +8,13 @@ listed with the timeline, day and quest it stopped at (`stopped`, in either reco
 
 Reads both record shapes a farm writes (docs/farming.md), one career a line:
 
-- `handsfree` records (`cmd` `handsfree`): the text's timeline lines, `tN OUTCOME ... | fleet N
-  ships str S intel I cost C own P | w1 OUTCOME xR kept a/b ...` (`own` from 337's hh-sim on).
-- `timelines --json` records (a `career`): each timeline's `fleet` (`ships`, `own_ships`) and its
-  `end` (`number`, `outcome`, `battles`).
+- records with `falls` (`timelines --json`, whose `career` holds it, and `handsfree --json`): each
+  timeline's `end` (`number`, `outcome`, `battles`, `fleet`: the ships that met wave 1) and its
+  `fleet` (`own_ships`).
+- `handsfree` records farmed without --json: the text's timeline lines, `tN OUTCOME ... | fleet N
+  ships str S intel I cost C own P | w1 OUTCOME xR kept a/b ...`.
 
-A fall is a timeline whose outcome is `won` (Earth's fleet beat wave 3), as 337's `falls.py` and
-339's `summ.py` count it. 340's `summ.py` counted the first outcome that is not `fell`: the same, now
-that a timeline ends no other way (609).
+A fall is a timeline whose outcome is `won` (Earth's fleet beat wave 3).
 
 Per file: careers that fell the mothership (fell n/N), the first fall's median and mean (a career
 with no fall counts as `--never`, default 9), how many first fell at timeline 2, Earth's ships and
@@ -24,9 +23,7 @@ the player's own ships at the first fall (the fleet as it met wave 1), the yards
 the paired first-fall mean difference and its SE on the seeds both files hold. `--upto T` reads
 only timelines 1-T (a first fall past T counts as never). `--json` prints one row per career.
 
-Standard library only. Replaces the per-item readers (326 ana.py, 330/337 falls.py, 339/340
-summ.py and the like), which stay with their write-ups; 339's `summ.py` also reads the battle
-achievements' bests. `first_fall` is the one first-fall rule: `scripts/tab.py` and
+Standard library only. `first_fall` is the one first-fall rule: `scripts/tab.py` and
 `scripts/farm_pair.py` import it.
 """
 import argparse
@@ -36,9 +33,12 @@ import os
 import re
 import statistics as st
 import sys
+from pathlib import Path
+
+from farm_diff import careers as records
 
 TL_LINE = re.compile(r'^t(\d+)\s+(\w+) ')
-FLEET = re.compile(r'fleet (\d+) ships str (\d+) intel (\d+) cost (\d+)(?: own (\d+))?')
+FLEET = re.compile(r'fleet (\d+) ships str \d+ intel \d+ cost \d+(?: own (\d+))?')
 WAVE = re.compile(r'w(\d) (\w+) x[\d.]+ kept (\d+)/(\d+)')
 
 
@@ -59,50 +59,47 @@ def hf_timelines(rec):
         f = FLEET.search(line)
         waves = {int(w): (o, int(a), int(b)) for w, o, a, b in WAVE.findall(line)}
         out.append(dict(n=int(m.group(1)), outcome=m.group(2), ships=int(f.group(1)),
-                        strength=int(f.group(2)), own=None if f.group(5) is None else int(f.group(5)),
+                        own=None if f.group(2) is None else int(f.group(2)),
                         waves=waves))
     return out
 
 
-def tl_timelines(rec):
-    """A timelines --json record's timelines, from its career."""
+def tl_timelines(falls):
+    """The timelines of a record's `falls`."""
     out = []
-    for t in rec['career']['falls']:
-        fl = t.get('fleet') or {}
+    for t in falls:
         end = t['end']
         waves = {b['wave']: (b['outcome'], b['ships_left'], len(b['start']['ships']))
                  for b in end.get('battles') or []}
-        out.append(dict(n=end['number'], outcome=end['outcome'], ships=fl.get('ships'),
-                        strength=fl.get('strength'), own=fl.get('own_ships'), waves=waves))
+        # (`end.fleet` met wave 1; `fleet.ships` in reads from before 618 is the last day played's.)
+        out.append(dict(n=end['number'], outcome=end['outcome'], ships=len(end['fleet']),
+                        own=(t.get('fleet') or {}).get('own_ships'), waves=waves))
     return out
 
 
 def careers(path, upto=None):
     """One row per career in a farm file: its timelines and its first fall."""
     rows = []
-    with open(path, encoding='utf-8') as fh:
-        for ln in fh:
-            if not ln.strip():
-                continue
-            rec = json.loads(ln)
-            if rec.get('cmd') == 'handsfree':
-                tls = hf_timelines(rec)
-            elif 'career' in rec:
-                tls = tl_timelines(rec)
-            else:
-                sys.exit(f'{path}: seed {rec.get("seed")}: neither a handsfree nor a timelines --json record')
-            if upto is not None:
-                tls = [t for t in tls if t['n'] <= upto]
-            first = first_fall((t, t['outcome']) for t in tls)
-            w3 = first['waves'].get(3) if first else None
-            rows.append(dict(file=path, seed=rec['seed'], cmd=rec.get('cmd'),
-                             fall=first['n'] if first else None,
-                             ships=first['ships'] if first else None,
-                             own=first['own'] if first else None,
-                             ships_w3=w3[2] if w3 else None,
-                             own_per_timeline=[t['own'] for t in tls if t['own'] is not None],
-                             timelines=len(tls),
-                             stopped=rec.get('stopped') or (rec.get('career') or {}).get('stopped')))
+    for seed, rec in records(Path(path)).items():
+        career = rec.get('career') or rec
+        if 'falls' in career:
+            tls = tl_timelines(career['falls'])
+        elif rec.get('cmd') == 'handsfree':
+            tls = hf_timelines(rec)
+        else:
+            sys.exit(f'{path}: seed {seed}: neither a handsfree nor a timelines --json record')
+        if upto is not None:
+            tls = [t for t in tls if t['n'] <= upto]
+        first = first_fall((t, t['outcome']) for t in tls)
+        w3 = first['waves'].get(3) if first else None
+        rows.append(dict(file=path, seed=seed, cmd=rec.get('cmd'),
+                         fall=first['n'] if first else None,
+                         ships=first['ships'] if first else None,
+                         own=first['own'] if first else None,
+                         ships_w3=w3[2] if w3 else None,
+                         own_per_timeline=[t['own'] for t in tls if t['own'] is not None],
+                         timelines=len(tls),
+                         stopped=rec.get('stopped') or career.get('stopped')))
     return rows
 
 

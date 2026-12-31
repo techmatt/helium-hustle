@@ -145,6 +145,7 @@ pub struct WaveAchievement {
     /// None: a record of the win alone (the Resonator's).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reward: Option<WaveReward>,
+    /// A note for the reader: the row's numbers are placeholders. No code uses it.
     #[serde(default)]
     pub placeholder: bool,
 }

@@ -61,7 +61,7 @@ too costly to represent is never reached.
   output factor above (522; its relief takes no rank: [commands.md](commands.md)). A building's or command's content `ideology` field names the axis whose tool it is. Exact, rounded only
   for display. Using a tool (a Dome purchase, a Dream or Theorize execution) moves no score: 129's
   nudges were removed in 242 (Matt; back, they would be a talent).
-- **Passive, positive ranks only:** Nationalist, the alert level's rise ([scouts.md](scouts.md));
+- **Passive, positive ranks only:** Nationalist, the alert level's rise ([production.md](production.md));
   Humanist, the next land purchase's price, × `1 − land_cut_per_rank × r`, the cut at most
   `land_cut_max` (`ideology::land_factor`; read at each purchase, so land already owned never
   changes: [economy.md](economy.md), *Land*); Rationalist, `research_per_rank × r` Earth Tech a day
@@ -175,11 +175,4 @@ The three axes are fixed ids in code (`content::AXES`), named by content rows:
 panel (Political Currents event).
 The passives are config (`passive_<axis>`); the milestone projects are content rows.
 
-## Port notes
-
-- Conflict: ranks. The handoffs make rank *n* cost 100 × 1.5^(n−1) (a geometric series); the
-  data has `rank_thresholds` 70/175/333/570/925. The engine is geometric: the item's design
-  doc and `handoff_active` ("formula has changed") make the thresholds stale. The base and
-  growth are config.
-- Decision (rounding): rank thresholds use exact whole powers (`Fx::pow_int`). Only the gap's
-  daily decay factor goes through `libm`.
+Port notes: [port-notes.md](port-notes.md#ideology).

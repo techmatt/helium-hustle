@@ -2,7 +2,7 @@
 //! is played by its own step (`timeline::tick`, the day's last), the rest of the day
 //! aside: the scouts read nothing of the run but Earth Tech's tracks.
 
-use super::support::{near, retire};
+use super::support::{near, retire, seeds};
 use super::{f, revealed, rules, set_rank};
 use crate::action::{Action, Cheat};
 use crate::battle;
@@ -51,7 +51,7 @@ fn default_read() {
     // Per flight: its scouts, those destroyed, their lives in years.
     let mut flights: std::collections::BTreeMap<u32, (u32, u32, Vec<f64>)> = Default::default();
     let (mut came, mut fell, mut here, mut rank, mut at_most, mut piled, mut days) = (0, 0, 0, 0, 0, 0, 0);
-    let seeds = seeds();
+    let seeds = seeds(1..=40);
     for &seed in &seeds {
         let mut g = revealed(&r, seed);
         crate::modules::projects::mark_completed(&mut g, TELESCOPE);
@@ -99,15 +99,6 @@ fn default_read() {
     }
 }
 
-/// A read's seeds: `SEEDS` (`1,2` or `1-200`), or 1 to 40.
-fn seeds() -> Vec<u64> {
-    let given = std::env::var("SEEDS").unwrap_or_else(|_| "1-40".into());
-    match given.split_once('-') {
-        Some((a, b)) => (a.trim().parse().unwrap()..=b.trim().parse().unwrap()).collect(),
-        None => given.split(',').map(|x| x.trim().parse().unwrap()).collect(),
-    }
-}
-
 /// A read's other values for the scouts' params: `HH_SCOUTS_SET=fight_seconds_per_day=0.0032,travel_per_speed=1.1`.
 fn set_params() -> Vec<(&'static str, &'static str, serde_json::Value)> {
     let set: &'static str = std::env::var("HH_SCOUTS_SET").unwrap_or_default().leak();
@@ -133,7 +124,7 @@ fn fleets_read() {
     ];
     edits.extend(set_params());
     let r = Rules::new(&super::baseline_with(&edits)).unwrap();
-    let seeds = seeds();
+    let seeds = seeds(1..=40);
     let kinds = ["tender", "hornet", "cutter"];
     let line = |what: &str, days: &mut Vec<u64>, here: usize| {
         days.sort();
@@ -578,7 +569,7 @@ fn the_telescope_raises_the_alert_level() {
     let to = day(&g) + 30;
     calendar_to(&r, &mut g, to);
     assert_eq!(concern(&g), held, "no Telescope: no rise, no fall");
-    // The relation the param is sized by (docs/rules/scouts.md): a Telescope standing from a
+    // The relation the param is sized by (docs/rules/production.md): a Telescope standing from a
     // timeline's first day fills about 50% of the bar by `first_year` (598, Matt).
     let days = (p.first_year - r.p.timeline.act2_year) * r.p.economy.days_per_year;
     let fill = (p.telescope_concern_per_day.mul_int(days) / p.concern_max).to_f64();
@@ -624,7 +615,7 @@ fn nationalist_rank_adds_concern() {
     );
 }
 
-/// The relation the param is sized by (docs/rules/scouts.md; Matt, Dec 24, 489): rank 5 alone,
+/// The relation the param is sized by (docs/rules/production.md; Matt, Dec 24, 489): rank 5 alone,
 /// no Telescope, no scouts and no growth bonus, fills the bar in 15 years of runs.
 #[test]
 fn nationalist_rank_5_fills_the_bar_in_15_years_of_runs() {

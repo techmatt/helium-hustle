@@ -3077,6 +3077,10 @@ You have nothing to research yet.
 
 Short of Science{why}.
 
+### `panels:research.short_under.text` 179f0001
+
+under 0.1
+
 ### `panels:research.click.text` 26b19819
 
 Click to research
@@ -3432,6 +3436,10 @@ Edit
 ### `panels:programs.edit_line_help.text` 203100d0
 
 Edit this line as text. Enter applies it, and Escape leaves it as it was.
+
+### `panels:programs.note_field.text` f63e34a0
+
+a note
 
 ### `panels:programs.clears_tab.text` 631d549b
 
@@ -4389,6 +4397,10 @@ Overclocks
 
 no boredom growth cut yet
 
+### `panels:stats.growth_cut.text` 64416d9c
+
+boredom growth −{cut}%
+
 ### `panels:stats.boredom_run.text` 0dbde8fd
 
 This run
@@ -5117,6 +5129,10 @@ Waves to come
 
 Earth fell on wave {wave}{of}.
 
+### `panels:arrival.of_waves.text` f43ef3e6
+
+of {waves}
+
 ### `panels:arrival.this_wave_of.text` 2aa47441
 
 This is wave {wave} of {waves}{resonator}.
@@ -5156,6 +5172,14 @@ third
 ### `panels:arrival.arrives.text` 5b8be754
 
 the swarm arrives
+
+### `panels:arrival.wave_title.text` 1a0015b3
+
+wave {wave}
+
+### `panels:arrival.no_replay.text` ea743634
+
+{year} · wave {wave}: {why}
 
 ### `panels:arrival.no_fleet.text` 064651f2
 
@@ -5333,6 +5357,14 @@ Watch Earth's fleet and the swarm's ships side by side.
 
 Wave {wave} of {waves} {outcome} in {time}.
 
+### `panels:space.wave_won.text` 55ff05b1
+
+beaten
+
+### `panels:space.wave_lost.text` 76f75e61
+
+lost
+
 ### `panels:space.swarm_here.text` 78029817
 
 The swarm is here.
@@ -5508,6 +5540,10 @@ Wave {wave}: ???
 ### `panels:space.scout_hull.text` 42f07e8d
 
 hull {percent} · {hull} / {max}
+
+### `panels:space.scout_flight.text` d48be23a
+
+Flight {wave}.
 
 ### `panels:space.on_the_way.text` 7a79db37
 
@@ -6072,6 +6108,10 @@ Insight to next talent point
 ### `panels:resources.needed.text` b0dc312f
 
 needed {need} {resource}, had {had}
+
+### `panels:resources.short_note.text` 95fb5d2c
+
+needs {resource}{need}, had {had}
 
 ### `panels:resources.ran_at.text` cf9b1169
 
@@ -7545,9 +7585,17 @@ Var: takes no day; it creates a variable and gives its start value
 
 List: takes no day; the program passes it, and its other lines can read it
 
+### `panels:gutter.note.text` d265b9da
+
+A note
+
 ### `panels:gutter.fired.text` 8149a2cf
 
 fired {fired}/{of}
+
+### `panels:gutter.days.text` 690f1d21
+
+{done}/{of} days
 
 ### `panels:gutter.earlier.text` 96c9f507
 

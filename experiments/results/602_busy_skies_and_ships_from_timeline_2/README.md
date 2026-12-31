@@ -1,5 +1,7 @@
 # 602: Busy Skies and the player's own ships start in timeline 2
 
+(618: every "Insight made" and "Insight kept" here reads low from timeline 2 on, by the Insight the timeline began with; `scripts/farm_pair.py` is fixed.)
+
 48 fresh seeds (7911-7958), each tier, timelines 1 and 2, Nationalist. Base: main at 8385e6d1 (revision 265). Each cell is
 base → 602, the paired difference with its SE; **bold** is past 3 SE. These replace 601's timeline 1 numbers for the
 final wave sizing. No price, wave or yard number was tuned.

@@ -13,7 +13,7 @@ use crate::fx::Fx;
 use crate::modules::{
     adversaries, atlas, career, demand, earth_tech, economy, ideology, programs, projects, research, shipments,
 };
-use crate::program_text::{clause_text, entry_text, norm, parse_line, thing_named, QUOTES};
+use crate::program_text::{clause_text, entry_text, inline_spans, norm, parse_line, thing_named, QUOTES};
 use crate::rules::Rules;
 use crate::said::{say, text, whole, Fill, Said};
 use crate::state::{
@@ -670,7 +670,7 @@ impl Line<'_> {
 
     /// A saved program's preview over its quoted name, and the tab.
     fn load_program(&mut self, target: Option<&str>, tab: Option<Tab>, from: usize, to: usize) {
-        let quote = |c: char| matches!(c, '"' | '\u{201c}' | '\u{201d}');
+        let quote = |c: char| QUOTES.contains(&c);
         let body = &self.text[from..to];
         let (Some(a), Some((b, close))) = (body.find(quote), body.char_indices().rev().find(|(_, c)| quote(*c))) else {
             return;
@@ -692,19 +692,9 @@ impl Line<'_> {
         self.tab_after(tab, close + 1, to);
         let was = (self.program, self.inline, self.locked.take());
         (self.program, self.inline) = (tab.map_or(was.0, |t| t.at(was.0)), true);
-        let mut start = open;
-        let mut quoted = false;
-        for (i, c) in self.text[open..close].char_indices() {
-            match c {
-                '"' | '\u{201c}' | '\u{201d}' => quoted = !quoted,
-                ';' if !quoted => {
-                    self.read(start, open + i);
-                    start = open + i + 1;
-                }
-                _ => {}
-            }
+        for piece in inline_spans(&self.text[open..close]) {
+            self.read(open + piece.start, open + piece.end);
         }
-        self.read(start, close);
         (self.program, self.inline, self.locked) = was;
     }
 

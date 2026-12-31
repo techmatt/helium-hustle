@@ -20,7 +20,8 @@
 //!   reasons), `rewards_told` (Stats' Project rewards as text), `research_cost` (a row's price),
 //!   `four_data_centers` (rules with four at every run's start), `hold` (a talent), `near`
 //!   (within a tolerance), `everything_open` (the `everything` scenario, every line open),
-//!   `Rand` (the fuzz tests' generator).
+//!   `Rand` (the fuzz tests' generator), `done` (a quest), `why` (a line's reason), `date` (the calendar's
+//!   day), `seeds` (a read's, from `SEEDS`).
 //!
 //! Which act a fixture stands in: `logic_open`, `all_lines_open` and `script_state` in Act 1, where
 //! nothing can retire; `revealed`, `with_tech` and `act_2_lines_open` in timeline 1; `later` in

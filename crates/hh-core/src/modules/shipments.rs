@@ -540,11 +540,7 @@ fn ease_boredom(g: &mut GameState) {
     if g.run.sandbox {
         return;
     }
-    let cut = super::cortex::bonus(g, "pad_launch_boredom_cut").min(g.amount(super::economy::BOREDOM));
-    if cut > Fx::ZERO {
-        g.add(super::economy::BOREDOM, -cut);
-        g.track(FULL_LAUNCH_SOURCE, super::economy::BOREDOM, Fx::ZERO, cut);
-    }
+    g.relieve_boredom(FULL_LAUNCH_SOURCE, super::cortex::bonus(g, "pad_launch_boredom_cut"));
 }
 
 /// A launch's pay and its marks, a pad's or the Mass Driver's (`src`, the credits' flow
@@ -684,28 +680,28 @@ pub fn set_driver_good(r: &Rules, g: &mut GameState, good: Option<&str>) -> Resu
     if g.run.driver.good.as_deref() == Some(good) {
         return Ok(());
     }
-    if let Some(old) = g.run.driver.good.clone() {
-        let cargo = std::mem::take(&mut g.run.driver.cargo);
-        if cargo > Fx::ZERO {
-            g.add(&old, cargo);
-            g.track(MASS_DRIVER, &old, cargo, Fx::ZERO);
-        }
-    }
+    unload_driver(g);
     g.run.driver.good = Some(good.to_string());
     Ok(())
 }
 
+/// The cargo aboard the Mass Driver goes back to its good's stockpile, past the cap if need be.
+fn unload_driver(g: &mut GameState) {
+    let Some(good) = g.run.driver.good.clone() else { return };
+    let cargo = std::mem::take(&mut g.run.driver.cargo);
+    if cargo > Fx::ZERO {
+        g.add(&good, cargo);
+        g.track(MASS_DRIVER, &good, cargo, Fx::ZERO);
+    }
+}
+
 /// The last Mass Driver segment sold (290): the cargo aboard returns to its good's stockpile,
-/// past the cap if need be, as a change of good does.
+/// as a change of good does.
 pub fn driver_sold(g: &mut GameState) {
     if g.owned(MASS_DRIVER) > 0 {
         return;
     }
-    let cargo = std::mem::take(&mut g.run.driver.cargo);
-    if let (Some(good), true) = (g.run.driver.good.clone(), cargo > Fx::ZERO) {
-        g.add(&good, cargo);
-        g.track(MASS_DRIVER, &good, cargo, Fx::ZERO);
-    }
+    unload_driver(g);
     // On No cargo with nothing aboard: no good.
     if std::mem::take(&mut g.run.driver.stopped) {
         g.run.driver.good = None;

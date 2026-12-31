@@ -21,7 +21,8 @@ export const SPACE_ART: Record<string, string> = stems(
 );
 
 const IMAGES: Record<string, HTMLImageElement> = {};
-function image(id: string): HTMLImageElement | null {
+/** The painting of `id` (`SPACE_ART`), once it has loaded; the first call starts it loading. */
+export function image(id: string): HTMLImageElement | null {
   const url = SPACE_ART[id];
   if (!url || typeof Image === 'undefined') return null;
   let im = IMAGES[id];

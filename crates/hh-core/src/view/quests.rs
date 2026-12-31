@@ -62,7 +62,7 @@ pub struct QuestIntelView {
 
 fn quest_intel(r: &Rules, g: &GameState, c: &Condition) -> Option<QuestIntelView> {
     let Condition::FleetShare { share } = c else { return None };
-    let rank = g.saga.timeline.as_ref().map_or(0, |t| scouts::rank(r, t.swarm.intel));
+    let rank = scouts::rank_now(r, g);
     (rank > 0)
         .then(|| QuestIntelView { base: scouts::wave_strength_at(r, 1, 0) * *share, mult: scouts::strength(r, rank) })
 }
@@ -148,7 +148,7 @@ pub struct StoryView {
     /// quest's payoff (shown as it completed): their panels, one modal page each.
     pub story: Vec<Text>,
     pub payoff: Vec<Text>,
-    /// The design doc's beat id, on quests that carry one.
+    /// Its number, on quests that carry one: a chain quest's from the chain, a side quest's from its row.
     pub beat: Option<Text>,
     /// A chain quest's act (`content/acts.json`); `None` for the rest.
     pub act: Option<u32>,

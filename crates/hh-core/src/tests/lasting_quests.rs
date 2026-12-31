@@ -2,15 +2,11 @@
 //! falls (2.e Known on Earth, 2.f Early Warning, 2.g Charged Start, 2.h Big Launch), with the
 //! debug grant a checkpoint uses.
 
-use super::support::{cheat, hold, own, retire};
+use super::support::{cheat, done, hold, own, retire};
 use super::{complete_chain_before, f, later, revealed, rules, set};
 use crate::action::Cheat;
 use crate::modules::{economy, research, shipments};
 use crate::{Fx, GameState, Rules};
-
-fn done(g: &GameState, id: &str) -> bool {
-    g.career.completed_quests.contains(id)
-}
 
 fn started(r: &Rules, g: &GameState, id: &str) -> bool {
     r.view(g).side_quests.iter().any(|q| q.id == id)

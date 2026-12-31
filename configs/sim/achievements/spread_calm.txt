@@ -1,0 +1,9 @@
+var CALM = 10
+
+pick building_energy_cut
+while boredom > CALM%
+  dream
+if credits > 4000 and energy < 60%
+  2x buy energy
+else
+  4x fund rationalists

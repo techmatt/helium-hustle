@@ -1,5 +1,7 @@
 # 614: a program's `energy` reads what the Resources panel shows
 
+(618: every "Insight made" and "Insight kept" here reads low from timeline 2 on, by the Insight the timeline began with; `scripts/farm_pair.py` is fixed.)
+
 Revision 275 against main 6e59e13f (274). The rule: `docs/rules/programs-readings.md`, *Energy*. A readout: nothing was tuned.
 
 ## The paired read

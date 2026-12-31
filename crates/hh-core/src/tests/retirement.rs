@@ -1,14 +1,10 @@
 //! A retirement's end of run and its gap (docs/rules/career.md): the scores fade by the days
 //! that pass, the passives a rank holds go with them, and goals met since the last day count.
 
-use super::support::{own, retire};
+use super::support::{date, own, retire};
 use super::{revealed, rules, set_rank};
 use crate::modules::{career, earth_tech, ideology, scouts, timeline};
 use crate::{Fx, GameState, Rules};
-
-fn day(g: &GameState) -> u64 {
-    g.saga.timeline.as_ref().unwrap().day
-}
 
 /// `score` after `days` days of the gap.
 fn faded(r: &Rules, g: &GameState, score: Fx, days: u64) -> Fx {
@@ -34,7 +30,7 @@ fn a_gap_the_arrival_cuts_short_fades_ideology_by_the_days_that_pass() {
     assert!(v.ideology_fades);
     let mut h = g.clone();
     retire(&r, &mut h);
-    assert_eq!(day(&h), arrival - 1);
+    assert_eq!(date(&h), arrival - 1);
     let now = ideology::score(&h, "humanist");
     assert_eq!(now, faded(&r, &g, score, 2 * year), "two years' fade");
     assert!(now > faded(&r, &g, score, career::gap_len(&r, &g)), "not eight");
@@ -149,7 +145,7 @@ fn a_rank_10_passive_stops_on_the_gap_day_its_rank_fades_away() {
         // A little over rank 10: it holds for some days, then not.
         g.run.ideology.insert(axis.into(), rank_10 * Fx::parse("1.1").unwrap());
         let score = ideology::score(&g, axis);
-        let days = timeline::gap_end(&r, &g).unwrap() - day(&g);
+        let days = timeline::gap_end(&r, &g).unwrap() - date(&g);
         let held = (1..=days).take_while(|&n| faded(&r, &g, score, n) >= rank_10).count() as u64;
         assert!(held > 1 && held < days, "{axis}: {held} of {days} days");
         let with = crate::modifiers::modifier(&r, &g, key);

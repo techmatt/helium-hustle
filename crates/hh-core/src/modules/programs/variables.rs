@@ -59,6 +59,11 @@ pub fn well_formed(name: &str) -> bool {
         && chars.all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
 }
 
+/// The name a repeat count's `x` follows (`BATCHx`), else the word whole.
+pub fn count_stem(word: &str) -> &str {
+    word.strip_suffix('x').filter(|s| well_formed(s)).unwrap_or(word)
+}
+
 /// (487) What a line's target holds is a variable's name, not a content id (ids are lowercase:
 /// a test holds content to it).
 pub fn is_name(id: &str) -> bool {

@@ -1,7 +1,7 @@
 //! (496) A program's lists (docs/rules/programs-lists.md): the line that writes one, free, and the
 //! line that reads one.
 
-use super::support::{assign, everything_open, own, put_ok, var, write};
+use super::support::{assign, everything_open, own, put_ok, var, why, write};
 use super::{f, outcomes, rules};
 use crate::fx::Fx;
 use crate::program_highlight::tokens;
@@ -23,10 +23,6 @@ fn game(r: &Rules) -> GameState {
 fn reds(r: &Rules, g: &GameState, text: &str) -> Vec<Option<String>> {
     let red = |l: crate::program_text::TextLine| (l.status == "red").then(|| l.reason.unwrap_or_default());
     parse(r, g, text).lines.into_iter().map(red).collect()
-}
-
-fn why(g: &GameState, line: usize) -> Option<String> {
-    g.run.programs[0].results.get(line).and_then(|x| x.why.as_ref().map(|w| w.plain()))
 }
 
 fn holds(g: &GameState, name: &str) -> VarValue {

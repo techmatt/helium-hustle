@@ -1,6 +1,6 @@
 //! (376) The career's unlocked set (`Career.unlocked`) and the Programs editor's lists: every
 //! option unlocked at any point this career, grayed when not available now; a line naming
-//! one not available now is passed over as any locked line (docs/rules/programs.md).
+//! one not available now is passed over as any locked line (docs/rules/programs-locked.md).
 
 use super::{logic_open, rules};
 use crate::modules::{programs, timeline};

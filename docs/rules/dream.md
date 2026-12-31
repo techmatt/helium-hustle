@@ -55,9 +55,4 @@ None of its own: Dream is queued in a program (`set_program`, programs-actions.m
 `ideology`); `content/buildings.json`: the Meditation Garden's `dream_relief`;
 `content/research.json`: Efficient Dreaming.
 
-## Port notes
-
-- Conflict: Dream. Handoffs: flat, -2 boredom x 1.05^humanist rank. Data: effect
-  `dream_echo`, and phase events say Dream effectiveness falls to 20/15/10%. Ruling: flat
-  Dream (module `dream`, variant `flat`); the phase events are gone (309). The rank factor is linear (Matt, 515:
-  [ideology.md](ideology.md)).
+Port notes: [port-notes.md](port-notes.md#dream).

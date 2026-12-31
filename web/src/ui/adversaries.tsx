@@ -11,7 +11,7 @@ import { calendarDateText, intelMult } from '../format';
 import { AtlasBody } from './AtlasCard';
 import { SpeculatorsBody } from './SpeculatorsCard';
 import { AdvStatus, PanelHeader, PanelLine, Section } from './common';
-import { PORTRAITS, Portrait, adversaryName } from './adversaryLook';
+import { PORTRAITS, Portrait, adversaryName, toneOf } from './adversaryLook';
 import { NavIcon } from './icons';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
@@ -23,7 +23,7 @@ import { panelText } from '../panelText';
 /** The speculators' card (483), once a wave has landed in the career. */
 function SpeculatorsCard({ v }: { v: View }) {
   return (
-    <div class="adv-card adv-tone-speculators" data-testid="adversary-speculators">
+    <div class="adv-card" style={toneOf('speculators')} data-testid="adversary-speculators">
       <Portrait id="speculators" />
       <SpeculatorsBody v={v} />
     </div>
@@ -74,7 +74,7 @@ function SwarmCard({ v }: { v: View }) {
   const sw = v.swarm!;
   const here = sw.scouts.length;
   return (
-    <div class="adv-card adv-tone-swarm" data-testid="adversary-swarm" data-count={here}>
+    <div class="adv-card" style={toneOf('swarm')} data-testid="adversary-swarm" data-count={here}>
       <Portrait id="swarm" />
       <div class="adv-body">
         <div class="adv-head">
@@ -112,7 +112,7 @@ function SwarmCard({ v }: { v: View }) {
 /** ATLAS's card (306, 477), from his meeting in the career. */
 function AtlasCard({ v }: { v: View }) {
   return (
-    <div class="adv-card adv-tone-atlas" data-testid="adversary-atlas" data-acted={v.atlas!.acted}>
+    <div class="adv-card" style={toneOf('atlas')} data-testid="adversary-atlas" data-acted={v.atlas!.acted}>
       <Portrait id="atlas" />
       <AtlasBody v={v} />
     </div>
@@ -123,7 +123,7 @@ function AtlasCard({ v }: { v: View }) {
  * next (null: a dash), worded by `when` on hover. */
 function CountdownRow({ id, countdown, when, open }: { id: string; countdown: number | null; when: string; open: (id: string) => void }) {
   return (
-    <button type="button" class={`adv-row adv-tone-${id}`} data-adversary={id} {...tip(panelText('adversaries.open'))} onClick={() => open('adversaries')}>
+    <button type="button" class="adv-row" style={toneOf(id)} data-adversary={id} {...tip(panelText('adversaries.open'))} onClick={() => open('adversaries')}>
       <span class="adv-row-icon">{PORTRAITS[id] ? <img src={PORTRAITS[id]} alt="" width={18} height={18} /> : <NavIcon id="adversaries" />}</span>
       <span class="adv-row-name">{adversaryName(id)}</span>
       <span class="adv-row-count num" {...tip(when)}>
@@ -142,7 +142,7 @@ export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => v
   return (
     <Section title="Adversaries" testid="adversary-tracker">
       {scouts > 0 && (
-        <button type="button" class="adv-row adv-tone-swarm" data-adversary="swarm" {...tip(panelText('adversaries.open_space'))} onClick={() => open('space')}>
+        <button type="button" class="adv-row" style={toneOf('swarm')} data-adversary="swarm" {...tip(panelText('adversaries.open_space'))} onClick={() => open('space')}>
           <span class="adv-row-icon">
             <NavIcon id="space" />
           </span>

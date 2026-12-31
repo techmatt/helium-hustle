@@ -1,6 +1,6 @@
 """The test lanes' hh-sim for the scripts that run it (`git grep simbuild
-scripts`): where Cargo puts it, and its build; and the repo's root and the branch's base for
-any script. Imported, not run.
+scripts`): where Cargo puts it, and its build; and the repo's root, the branch's base and a
+low-priority start for any script. Imported, not run.
 
 The lanes' build (320; `--profile test`, into target/debug), not --release: after `cargo
 test-fast` it is already built (an incremental rebuild after a content edit, where release
@@ -28,6 +28,13 @@ def target_dir():
     if not t:
         return ROOT / "target"
     return Path(t) if os.path.isabs(t) else ROOT / t
+
+
+def start(cmd, **options):
+    """`cmd` started at below-normal priority."""
+    if os.name != "nt":
+        cmd = ["nice", "-n", "10", *cmd]
+    return subprocess.Popen(cmd, creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0), **options)
 
 
 def build_sim(timeout=None):

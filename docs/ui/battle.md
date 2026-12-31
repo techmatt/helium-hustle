@@ -128,7 +128,7 @@ timeline's own warships (each at its hull) against the swarm at its intel's stre
   at once, replaying the wave's record while the calendar runs on (338): a wave beaten,
   Continue, a newer wave or the run's end closes it; the fleet wiped out, on to the fall's scene and the timeline summary; the
   mothership destroyed, on to the end of Act 2's scene (the first win only) and the timeline summary.
-- **What unlocks types**: Earth Tech's `ship` rows (232, [rules/earth_tech.md](../rules/earth_tech.md));
+- **What unlocks types**: Earth Tech's `ship` rows (232, [rules/earth_tech_rows.md](../rules/earth_tech_rows.md));
   Picket from the start.
 - **What a timeline keeps**: nothing; a fall wipes the fleet and intel
   ([rules/timeline.md](../rules/timeline.md)).

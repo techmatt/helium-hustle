@@ -106,7 +106,7 @@ const career = async (part) => {
     const battle = await d.toArrival({ warships: 12 });
     say('the wave arrives', battle);
     await d.speed(0);
-    const met = await view('v.swarm.next_wave_strength');
+    const met = await view('v.swarm.battle.makeup.find((w) => w.wave === v.swarm.next_wave)?.strength ?? null');
     say('from the arrival on its strength shows', met !== null, String(met));
     await shot('t1_battle');
     seen.length = 0;

@@ -9,11 +9,11 @@
 
 import { useState } from 'preact/hooks';
 import type { AxisFunding, AxisView, FundFactor, Fx, IdeologyEffect, LineMath, MilestoneView } from '../engine';
-import { boredomText, capitalize, fadeYears, num, otherFactions, percentChange, percentLess, sharePercent, signed } from '../format';
+import { boredomText, capitalize, fadeYears, num, otherFactions, percentChange, percentLess, sharePercent, signed, times2 } from '../format';
 import { storageGet, storageSet } from '../save';
 import { IDEOLOGY_BREAKDOWN_KEY as BREAKDOWN_KEY } from '../storageKeys';
 import type { Store } from '../store';
-import { Bar, PanelHeader, PanelLine, mathText, modText } from './common';
+import { Bar, PanelHeader, PanelLine, mathText } from './common';
 import { emblemArt } from './cardArt';
 import { Chip } from './icons';
 import { thingHelp, tip } from './helpText';
@@ -76,7 +76,7 @@ const factorName = (f: FundFactor): string => (f.label === 'record' ? panelText(
 
 /** A per-fund figure's named factors: " (record: 15% less, Unity ×0.50)", nothing with none. */
 function factorsText(fs: FundFactor[]): string {
-  return fs.length === 0 ? '' : ` (${fs.map((f) => (f.label === 'record' ? factorName(f) : `${f.label} ${modText(f.value)}`)).join(', ')})`;
+  return fs.length === 0 ? '' : ` (${fs.map((f) => (f.label === 'record' ? factorName(f) : `${f.label} ${times2(f.value)}`)).join(', ')})`;
 }
 
 /** A per-fund figure's formula: "0.5 × 0.85 (record: 15% less) = 0.425"; none with no factor on it. */

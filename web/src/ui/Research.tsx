@@ -89,7 +89,7 @@ export function ResearchCard({ v, r, fresh, readOnly = false }: { v: View; r: Re
       const more = Number(now.short ?? 0);
       // Rounded up, so the gap never reads smaller than it is (whole from 100 up, as num shows).
       const up = more >= 100 ? Math.ceil(more) : Math.ceil(more * 10) / 10;
-      const short = more > 0 ? ` (${more < 0.1 ? 'under 0.1' : num(up)} more)` : '';
+      const short = more > 0 ? ` (${more < 0.1 ? panelText('research.short_under') : num(up)} more)` : '';
       const over = now.over_cap.length > 0 ? `${needsStorage(store.view, now.over_cap)}.` : null;
       showHint(over ? over : panelText('research.short', { why: short }));
       return;

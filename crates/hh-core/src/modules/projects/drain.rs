@@ -113,8 +113,7 @@ pub fn drain(r: &Rules, g: &mut GameState) {
         let (takes, part) = share(&asks, stock);
         if let Some(part) = part {
             // Funding the stock couldn't cover counts as unmet demand (the day's rate).
-            let u = g.run.today.unmet.entry(res.clone()).or_insert(Fx::ZERO);
-            *u = u.saturating_add(total - stock);
+            g.unmet(&res, total - stock);
             g.run.project_share.insert(res.clone(), part);
         }
         for (a, take) in asks.iter().zip(takes) {

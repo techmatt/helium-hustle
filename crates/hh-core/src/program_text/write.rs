@@ -45,10 +45,10 @@ pub fn entry_text(e: &Entry) -> String {
             return format!("load {v} into {}", tab.unwrap_or(Tab::At(0)).text());
         }
         // `X = X + STEP`: the line's number is the step.
-        Op::Set { var: x, value: SetValue::Add(_) } => return format!("{x} = {x} + {v}"),
-        Op::Set { var: x, value: SetValue::Sub(_) } => return format!("{x} = {x} - {v}"),
-        Op::Set { var: x, value: SetValue::Mul(_) } => return format!("{x} = {x} * {v}"),
-        Op::Set { var: x, value: SetValue::Div(_) } => return format!("{x} = {x} / {v}"),
+        Op::Set { var: x, value } => {
+            let Some((sign, _)) = value.step() else { return op_text(&e.op) };
+            return format!("{x} = {x} {sign} {v}");
+        }
         _ => return op_text(&e.op),
     }
     op_text(&op).replace(&MARK.to_string(), v)

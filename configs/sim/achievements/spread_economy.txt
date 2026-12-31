@@ -1,0 +1,33 @@
+var SPARE = 8
+var RICH_TI = 2000
+var ENGINES = 2
+var OPENED = 0
+var OPEN_CREDITS = 3000
+var LABS = 6
+var CENTERS = 5
+var RICH = 8000
+var GROW = 1000000
+
+@include long_start
+@include long_open
+@include long_research
+@include long_rooms
+if energy per day > 2 or credits > GROW
+  if ice < 25
+    5x buy ice
+  build fabricator up to 1
+  build research_lab up to LABS
+  build data_center up to CENTERS
+  assign processors 4 all
+  build launch_pad up to 3
+  if launch_pad owned > 1
+    set pads circuits 1
+  if launch_pad owned > 2
+    set pads he3 2
+  build fabricator up to 2
+@include long_factory
+if dream_protocols researched
+  send science 100
+research proving_grounds_charter
+if proving_grounds_charter researched and energy per day > 3
+  build proving_grounds up to 8

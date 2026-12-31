@@ -83,10 +83,7 @@ pub(super) fn reward_gain(v: &View, insight: Fx, reward: &ProjectReward) -> Fx {
         ProjectReward::Modifier { key, value } if key == hh_core::modules::cortex::YIELD_KEY => {
             insight_a_day(v) * (*value - Fx::ONE) * insight
         }
-        ProjectReward::CommandCosts { command, costs } => {
-            let step = costs.iter().fold(Fx::ZERO, |a, (r, n)| a + *n * unit_price(r));
-            -(programmed(v, command) * step)
-        }
+        ProjectReward::CommandCosts { command, costs } => -(programmed(v, command) * priced(costs)),
         ProjectReward::BoredomModifiers { command_boredom, .. } => {
             let price = boredom_price(v);
             command_boredom.iter().fold(Fx::ZERO, |a, (c, x)| a - programmed(v, c) * *x * price)
@@ -94,9 +91,8 @@ pub(super) fn reward_gain(v: &View, insight: Fx, reward: &ProjectReward) -> Fx {
         ProjectReward::ProducePerDay { resource, amount } => *amount * made_price(v, resource),
         ProjectReward::ReplaceCommand { command, costs, produces } => {
             let Some(c) = content().command(command) else { return Fx::ZERO };
-            let paid = |x: &BTreeMap<String, Fx>| x.iter().fold(Fx::ZERO, |a, (r, n)| a + *n * unit_price(r));
             let made = |x: &BTreeMap<String, Fx>| x.values().fold(Fx::ZERO, |a, n| a + *n).max(Fx::EPSILON);
-            programmed(v, command) * (paid(&c.costs) - paid(costs) * made(&c.produces) / made(produces))
+            programmed(v, command) * (priced(&c.costs) - priced(costs) * made(&c.produces) / made(produces))
         }
         _ => Fx::ZERO,
     }
@@ -122,10 +118,7 @@ pub(super) fn step_credits(v: &View, c: &hh_core::content::Command) -> Fx {
 /// What one step of command `id` costs now, in credits (601): its energy at [`ENERGY_PRICE`], the rest at buy
 /// prices.
 pub(super) fn step_cost(v: &View, id: &str) -> Fx {
-    v.commands.iter().find(|c| c.id == id).map_or(Fx::ZERO, |c| {
-        let each = |r: &str| if r == "credits" { Fx::ONE } else { unit_price(r) };
-        c.costs.iter().fold(Fx::ZERO, |a, (r, n)| a + *n * each(r))
-    })
+    v.commands.iter().find(|c| c.id == id).map_or(Fx::ZERO, |c| priced(&c.costs))
 }
 
 /// A credit command's step in credits: [`step_fed`] less the energy it eats (601).
@@ -162,18 +155,21 @@ pub(super) fn boredom_price(v: &View) -> Fx {
     }
     let mult = BOREDOM_VALUE.with(std::cell::Cell::get);
     let days = Fx::from_int(v.day as i64);
-    let added = v
-        .boredom
-        .sources
-        .iter()
-        .filter(|(s, _, x)| s.starts_with("command:") && *x > Fx::ZERO)
-        .fold(Fx::ZERO, |a, (_, _, x)| a + *x);
     // Saturating (345): escalation saturates the rate at `Fx::MAX` deep into a long run.
-    let net = end_growth(v).saturating_add(added / days);
+    let net = end_growth(v).saturating_add(added_by_commands(v) / days);
     if net <= Fx::ZERO {
         return Fx::ZERO;
     }
     ((v.run_stats.credits_earned / days) / net).mul_int(mult) / Fx::from_int(100)
+}
+
+/// The boredom commands have added so far this run (their relief not counted).
+fn added_by_commands(v: &View) -> Fx {
+    v.boredom
+        .sources
+        .iter()
+        .filter(|(s, _, x)| s.starts_with("command:") && *x > Fx::ZERO)
+        .fold(Fx::ZERO, |a, (_, _, x)| a + *x)
 }
 
 /// The growth a day when boredom would reach its cap (430): the config's phases from today
@@ -188,13 +184,7 @@ pub(super) fn end_growth(v: &View) -> Fx {
         let i = (v.boredom.phase as usize).saturating_sub(1);
         let Some(&(_, base)) = p.get(i).filter(|(_, b)| *b > Fx::ZERO) else { return now };
         let days = Fx::from_int(i64::try_from(v.day.max(1)).unwrap_or(i64::MAX));
-        let added = v
-            .boredom
-            .sources
-            .iter()
-            .filter(|(s, _, x)| s.starts_with("command:") && *x > Fx::ZERO)
-            .fold(Fx::ZERO, |a, (_, _, x)| a + *x)
-            / days;
+        let added = added_by_commands(v) / days;
         let (mut day, mut amount) = (v.day, v.boredom.amount);
         for (k, &(_, rate)) in p.iter().enumerate().skip(i) {
             // Today's phase at today's rate; a later one at its base rate times today's
@@ -230,4 +220,66 @@ pub(super) fn set_boredom_value(percent: i64) {
 /// Sets the boredom phases [`end_growth`] reads (each phase's first day and base rate).
 pub(super) fn set_boredom_phases(phases: Vec<(u64, Fx)>) {
     BOREDOM_PHASES.with(|x| *x.borrow_mut() = phases);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hh_core::state::Entry;
+    use hh_core::Session;
+
+    /// The Mid-Act 2 checkpoint's game, Program A `lines` at two processors and every other tab stopped.
+    fn running(lines: &[&str]) -> Session {
+        let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), "mid_act2").unwrap();
+        let mut s = Session::resume(hh_core::GameState::from_json(&cp.state).unwrap()).unwrap();
+        for p in &mut s.state.run.programs {
+            p.processors = 0;
+        }
+        let a = &mut s.state.run.programs[0];
+        a.processors = 2;
+        a.entries = lines.iter().map(|l| Entry::new(hh_core::program_text::parse_line(l).unwrap().0)).collect();
+        s
+    }
+
+    fn fx(n: i64) -> Fx {
+        Fx::from_int(n)
+    }
+
+    /// A credit counts as one, energy at the one energy price, a good at its Buy price.
+    #[test]
+    fn a_cost_is_priced_in_credits() {
+        let costs = |x: &[(&str, i64)]| x.iter().map(|(r, n)| (r.to_string(), fx(*n))).collect::<BTreeMap<_, _>>();
+        assert_eq!(priced(&costs(&[("credits", 30)])), fx(30));
+        assert_eq!(priced(&costs(&[("credits", 3), ("energy", 2)])), fx(3 + 2 * ENERGY_PRICE));
+        assert_eq!(priced(&costs(&[("titanium", 4)])), unit_price("titanium").mul_int(4));
+    }
+
+    /// What a project's reward is worth a day, on programs that run its command twice a day or not at all.
+    #[test]
+    fn a_reward_is_worth_what_the_programs_would_save() {
+        let gain = |s: &Session, id: &str| {
+            let v = s.rules.view(&s.state);
+            content().project(id).unwrap().rewards.iter().fold(Fx::ZERO, |a, r| a + reward_gain(&v, Fx::ZERO, r))
+        };
+        // Buy Energy, 30 credits for 20 energy, comes to 40 for 40: 10 credits less for the same 20.
+        let c = content().command(roles::buy("energy")).unwrap();
+        assert_eq!((c.costs["credits"], c.produces["energy"]), (fx(30), fx(20)), "the figures below stand on these");
+        assert_eq!(gain(&running(&["buy energy"]), "microwave_receiver"), fx(20), "two steps a day");
+        assert_eq!(gain(&running(&["buy energy", "idle"]), "microwave_receiver"), fx(10), "one");
+        assert_eq!(gain(&running(&["idle"]), "microwave_receiver"), Fx::ZERO, "none");
+    }
+
+    /// A command's step: its credits less its costs, the energy at the one price, its boredom at `price`.
+    #[test]
+    fn a_step_is_worth_its_credits_less_its_costs() {
+        let s = running(&["idle"]);
+        let v = s.rules.view(&s.state);
+        let c = content().command("cloud_compute").unwrap();
+        let now = v.commands.iter().find(|x| x.id == c.id).unwrap();
+        let (credits, energy) = (now.produces["credits"], c.costs["energy"]);
+        assert_eq!(c.costs.len(), 1, "energy alone");
+        assert_eq!(step_worth(&v, c, Fx::ZERO), credits - energy.mul_int(ENERGY_PRICE));
+        assert_eq!(step_worth(&v, c, fx(5)), step_worth(&v, c, Fx::ZERO) - now.boredom.max(Fx::ZERO).mul_int(5));
+        assert_eq!(step_cost(&v, "cloud_compute"), energy.mul_int(ENERGY_PRICE));
+    }
 }

@@ -311,7 +311,7 @@ pub struct Today {
     pub overflow: BTreeMap<String, Fx>,
     /// Demand the day's tick left unmet, by resource: what buildings, program
     /// commands and projects wanted of an input they ran short of, less what
-    /// they got (`economy::note_unmet`; the day's rate).
+    /// they got ([`GameState::unmet`]; the day's rate).
     pub unmet: BTreeMap<String, Fx>,
     pub stalls: BTreeMap<String, Stall>,
     /// What each program line did the last time a processor ran it today:
@@ -357,8 +357,8 @@ pub struct Today {
     /// Processing's goal reads.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub steps: BTreeMap<u32, StepTally>,
-    /// Every flow by resource, then by source (display: the resource
-    /// breakdown). Sources: `building:<id>`, `program:<n>` (0-based), `command:<id>` (a
+    /// Every flow by resource, then by source: the resource breakdown, and
+    /// `achievements::program_energy_today`. Sources: `building:<id>`, `program:<n>` (0-based), `command:<id>` (a
     /// command's boredom, Dream's relief included), and one key a system; `source_label`
     /// (`view/breakdown.rs`) names every one.
     /// Player actions after the day's tick count in it too.
@@ -1003,7 +1003,15 @@ impl GameState {
         self.track("cap", resource, Fx::ZERO, over);
     }
 
-    /// Counts a flow in today's breakdown under `source` (display only).
+    /// Counts `v` of a resource wanted today and not had, for the day's rate.
+    pub(crate) fn unmet(&mut self, resource: &str, v: Fx) {
+        let u = slot(&mut self.run.today.unmet, resource);
+        *u = u.saturating_add(v);
+    }
+
+    /// Counts a flow in today's breakdown under `source`. Rules read two of them: boredom taken off
+    /// adds to `RunStats::boredom_relief`, a quest's condition, and the `program:` energy flows are
+    /// an achievement's (`achievements::program_energy_today`).
     pub(crate) fn track(&mut self, source: &str, resource: &str, produced: Fx, consumed: Fx) {
         if produced == Fx::ZERO && consumed == Fx::ZERO {
             return;
@@ -1021,8 +1029,9 @@ impl GameState {
         }
     }
 
-    /// Adds production: the resource, today's flow (by source) and the run's total.
-    /// Every resource made passes here, so the debug boost applies here alone.
+    /// Adds production, times the debug boost: the resource, today's flow (by source) and the run's
+    /// total. Science made here is the day's new Science (`Run.new_science`), which Earth's share is
+    /// taken from.
     /// Call `income::produce`, not this: credits made here directly don't count toward the
     /// speculators' waves.
     /// Production may pass a cap within the day; the day's clamp takes it back to the cap
@@ -1035,8 +1044,9 @@ impl GameState {
         }
     }
 
-    /// [`produce`](Self::produce) without the debug boost (the cheat building's
-    /// flat amount).
+    /// [`produce`](Self::produce) without the debug boost and without counting new Science: the cheat
+    /// building's flat amount, and the Science sent to Earth (`earth_tech::send_science`), boosted
+    /// when it was made.
     pub(crate) fn produce_unboosted(&mut self, source: &str, resource: &str, v: Fx) {
         if v <= Fx::ZERO {
             return;
@@ -1082,6 +1092,15 @@ impl GameState {
         if resource == crate::modules::economy::SCIENCE {
             self.run.new_science = self.run.new_science.saturating_add(-v);
         }
+    }
+
+    /// Takes up to `v` off boredom, never below zero, its flow tracked under `source`; what it took.
+    pub(crate) fn relieve_boredom(&mut self, source: &str, v: Fx) -> Fx {
+        use crate::modules::economy::BOREDOM;
+        let off = v.min(self.amount(BOREDOM)).max(Fx::ZERO);
+        self.add(BOREDOM, -off);
+        self.track(source, BOREDOM, Fx::ZERO, off);
+        off
     }
 
     /// Adds a milestone to the career log (and, but for retirements, which

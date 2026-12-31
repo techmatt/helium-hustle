@@ -15,8 +15,8 @@
 use serde::Serialize;
 
 use crate::content::content;
-use crate::modules::programs::variables::{not_a_game_word, well_formed};
-use crate::program_text::{norm, QUOTES};
+use crate::modules::programs::variables::{count_stem, not_a_game_word, well_formed};
+use crate::program_text::{inline_spans, norm, QUOTES};
 
 /// One colored span of a line, in UTF-16 code units (a JS string's indexes) from the
 /// line's start.
@@ -144,8 +144,11 @@ const SIGNS: [char; 10] = ['<', '>', '=', '≥', '≤', '+', '[', ']', '|', ',']
 const PRODUCT_SIGNS: [char; 2] = ['*', '/'];
 
 fn lex(line: &str) -> Vec<Word> {
-    let sets = line.split_once('=').is_some_and(|(x, _)| well_formed(x.trim()));
-    let sign = |c: char| SIGNS.contains(&c) || (sets && PRODUCT_SIGNS.contains(&c));
+    let set = line.split_once('=').map(|(x, _)| x.trim()).filter(|x| well_formed(x));
+    let sign = |c: char| SIGNS.contains(&c) || (set.is_some() && PRODUCT_SIGNS.contains(&c));
+    // (618) A minus is a sign only right after the line's own variable (`X=X-3`): elsewhere it may be
+    // part of a name (`helium-3`) or a number (`X = -3`).
+    let minus = |c: char| matches!(c, '-' | '\u{2212}');
     let mut at = 0usize;
     let cs: Vec<(usize, char)> = line
         .chars()
@@ -158,7 +161,7 @@ fn lex(line: &str) -> Vec<Word> {
     let end = at;
     let pos = |k: usize| cs.get(k).map_or(end, |x| x.0);
     let ch = |k: usize| cs.get(k).map(|x| x.1);
-    let mut out = Vec::new();
+    let mut out: Vec<Word> = Vec::new();
     let mut k = 0;
     while let Some(c) = ch(k) {
         if c.is_whitespace() {
@@ -203,6 +206,9 @@ fn lex(line: &str) -> Vec<Word> {
                 k += 1;
             }
             Lex::Word
+        } else if minus(c) && out.last().is_some_and(|w| w.to == pos(k) && Some(w.raw.as_str()) == set) {
+            k += 1;
+            Lex::Sign
         } else if sign(c) {
             k += 1;
             if matches!(c, '<' | '>' | '=') && ch(k) == Some('=') {
@@ -210,7 +216,10 @@ fn lex(line: &str) -> Vec<Word> {
             }
             Lex::Sign
         } else {
-            while ch(k).is_some_and(|x| !x.is_whitespace() && !sign(x) && !QUOTES.contains(&x)) {
+            let named = |k: usize| set.is_some_and(|x| cs[start..k].iter().map(|c| c.1).eq(x.chars()));
+            while ch(k)
+                .is_some_and(|x| !x.is_whitespace() && !sign(x) && !QUOTES.contains(&x) && !(minus(x) && named(k)))
+            {
                 k += 1;
             }
             // (493) A name's own percent sign apart (`LOW%`, `energy%`), but not a shape's `N%`.
@@ -241,7 +250,7 @@ fn is_number(raw: &str) -> bool {
 
 /// An ALL-CAPS name a variable may take, a repeat count's `x` after it allowed (`BATCHx`).
 fn is_variable(raw: &str) -> bool {
-    let stem = raw.strip_suffix('x').filter(|s| well_formed(s)).unwrap_or(raw);
+    let stem = count_stem(raw);
     well_formed(stem) && not_a_game_word(stem)
 }
 
@@ -403,19 +412,9 @@ fn inline_tokens(v: &Vocab, line: &str) -> Option<Vec<Token>> {
             ..t
         }));
     };
-    let mut start = open + 1;
-    let mut quoted = false;
-    for (i, ch) in line[open + 1..close].char_indices() {
-        match ch {
-            '"' | '\u{201c}' | '\u{201d}' => quoted = !quoted,
-            ';' if !quoted => {
-                piece(start, open + 1 + i, &mut out);
-                start = open + 2 + i;
-            }
-            _ => {}
-        }
+    for s in inline_spans(&line[open + 1..close]) {
+        piece(open + 1 + s.start, open + 1 + s.end, &mut out);
     }
-    piece(start, close, &mut out);
     let tail = lex(line.get(close + 1..).unwrap_or(""));
     if let [into, .., this] = tail.as_slice() {
         let word = tail.len() == 2 || (tail.len() == 3 && tail[1].low == "tab");

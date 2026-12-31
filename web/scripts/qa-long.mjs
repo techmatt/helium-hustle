@@ -1,9 +1,9 @@
 // qa.mjs's two long looks at one page, no pass over the game: a first visit left at 1x (HH_PACE) and
 // a career played for minutes (HH_LONG). Each takes `{ launch, outDir, url }` (`launch()`: a browser at
 // the first width) and returns `{ report, failures }`. Also the limits both files hold a page to.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { READY, q, sleep } from './cdp.mjs';
+import { READY, capture, q, sleep } from './cdp.mjs';
 import { FRAMES } from './audit.mjs';
 
 /** Act 1's fastest speed: 50x and 200x wait for their researches (docs/rulings/game.md,
@@ -40,8 +40,7 @@ export async function pace(seconds, { launch, outDir, url }) {
     }
     const d = await b.evaluate(`document.getElementById('day')?.textContent ?? ''`).catch(() => '');
     days.push(`${Math.round((Date.now() - t0) / 1000)} s: ${d}`);
-    const r = await b.send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(resolve(dir, `${String(i).padStart(2, '0')}.png`), Buffer.from(r.result.data, 'base64'));
+    await capture(b, resolve(dir, `${String(i).padStart(2, '0')}.png`));
   }
   const errs = b.errors.splice(0);
   b.close();
@@ -128,8 +127,7 @@ export async function longRun(minutes, { launch, outDir, url }) {
         checkpointsKb: Math.round((localStorage.getItem('hh.checkpoints') ?? '').length / 1024), autoplay: document.getElementById('autoplay')?.dataset.on ?? '-',
         notice: (document.getElementById('notice')?.textContent ?? '').slice(0, 80), worstFrame: Math.round(w) }; })()`);
     rows.push({ minute, heapMb: Math.round(heap / 1e5) / 10, ...row });
-    const r = await send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(resolve(dir, `${String(minute).padStart(2, '0')}.png`), Buffer.from(r.result.data, 'base64'));
+    await capture(b, resolve(dir, `${String(minute).padStart(2, '0')}.png`));
     console.log(`long: ${JSON.stringify(rows.at(-1))}`);
   }
   const errs = b.errors.splice(0);

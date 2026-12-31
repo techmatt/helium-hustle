@@ -8,7 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { launch, driver, capture, sleep, q } from '../../../web/scripts/cdp.mjs';
-import { start, edit } from '../516_bug_hunt/kit.mjs';
+import { start, edit } from '../../../web/scripts/engine.mjs';
 
 const QUEST = process.env.HH_QUEST;
 const here = resolve('out/573_first_day_save_counts/check', QUEST ?? 'both');

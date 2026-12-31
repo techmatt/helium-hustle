@@ -1,4 +1,4 @@
-// 570's bug hunt, the checks that need no browser: the built engine in Node (516's kit.mjs). From
+// 570's bug hunt, the checks that need no browser: the built engine in Node (web/scripts/engine.mjs). From
 // the repo root, ~20 s:   HH_ONLY=ABCDEFG node experiments/results/570_bug_hunt/engine.mjs
 // Exit 1 on a FAIL. Steps:
 //  A  `set pads <good> N`, `set pads all N` on random pads against a second reading of the rule
@@ -10,7 +10,7 @@
 //  E  every prefix of each line: the gray completion and the instruction panel's lines read clean
 //  F  `prioritize` with `set pads all`, with the priority set by hand, and across a retirement
 //  G  what ends a hands-free run by hand, and the teaching quests' reasons run by run
-import { m, start, view, act, can, days, day, edit } from '../516_bug_hunt/kit.mjs';
+import { m, start, view, act, can, days, day, edit } from '../../../web/scripts/engine.mjs';
 
 const ONLY = process.env.HH_ONLY ?? 'ABCDEFG';
 let failed = 0;

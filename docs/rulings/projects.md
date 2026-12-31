@@ -117,30 +117,14 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   20% cheaper, and Excavators make 15% more Regolith, on what they dig and never on Regolith bought.
 - **Projects left as they were on purpose (Matt, Dec 28; 538):** the late Earth Tech rows' (Fusion Accord,
   Broadcast Tower, Mining Charter, Swarm Jammer), for now.
-- **Player-built ships (Matt, Dec 8; 299).** One repeatable project per colored ship in a
-  collapsible Ships group: a flat price (no growth), each completion one ship of that class in
-  the timeline's fleet; every light ship from timeline 2 on, a heavy once Earth can build it, no Picket (Matt, 542). Built on the
-  Moon, no building needed, apart from Shipyard output. The group opens on timeline
-  2's first day and stays open for good (Matt, Dec 30; 602; was at Busy Skies' start), whatever quest is open. One card tells it; until then
-  nothing points at a ship the player can't build. Progress, counts and ships
-  are the timeline's. AEGIS moves into it, still once a timeline and the
-  dearest project. **Prices (Matt, Dec 28; 542, message #19889):** a light is 40,500 credits plus one
-  good worth today's Tender's titanium: 4,500 titanium, 1,800 circuits or 6,750 propellant for Industry,
-  Aerospace and Society, before `ship_price_mult` (1.5, so 60,750 credits a light; Matt, Dec 30; 608, [battle.md](battle.md)); a heavy three times that. *(defaults, 299)* AEGIS needs both the open group and its Earth Tech row;
-  how long a ship takes at its cap (550: the cap rises with the price, so about two years for a light, as before): [rules/projects-ships.md](../rules/projects-ships.md).
+- **Player-built ships** (299, 542, 602) and **excess production funding projects** (299, 506):
+  [projects-ships.md](projects-ships.md) (split in 618).
 - **Projects share a short resource evenly (Matt, Dec 26; 504).** When the stock can't cover what
   the funded projects ask for in a day, every one gets the same percentage of its rate, at most what it owes (516),
   ships included, each resource on its own; the rates set the priorities and no project comes before
   another. It replaced draining in the content file's order, a hidden mechanic: the actual rate's
-  hover now says why it is short and by how much. Excess production is shared by the same percentage too, funded projects before the rest (next). A sim player that
+  hover now says why it is short and by how much. Excess production is shared by the same percentage too, funded projects before the rest
+  ([projects-ships.md](projects-ships.md)). A sim player that
   wants one project first funds that one alone. *Default (504):* a rounding remainder never leaves a line
   one step short of paid, and goes by project id otherwise.
-- **Excess production funds projects (Matt, Dec 8; 299).** One global checkbox, "Send excess
-  production to projects", on by default and kept through retirements and falls. What the cap
-  would cut goes to the projects the player is funding first (a rate set on any cost), and only what
-  they can't take that day to the other open ones, ships included; each group shares it by the same
-  percentage of the most each may still take that day, up to what it owes (516) (Matt, Dec 26; 506, overruling 504's default of one group);
-  never below the cap; the daily limit covers set rates and excess together; credits and
-  science (no cap) only by set rates. The card shows it and counts it in "Done in N days".
-  A completed Power Export Treaty's energy never reaches them (613, *Power as a price*).
 - **The retirement gap and the swarm's clock:** [retirement.md](retirement.md) (split in 538).

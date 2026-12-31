@@ -4,8 +4,8 @@
 
 import type { ComponentChildren } from 'preact';
 import type { EndSummary, View } from '../engine';
-import { capitalize, num, otherFactions, percentLess, sharePercent as pct } from '../format';
-import { PanelLine, modText } from './common';
+import { capitalize, num, otherFactions, percentLess, sharePercent as pct, times2 } from '../format';
+import { PanelLine } from './common';
 import { Chip } from './icons';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
@@ -69,7 +69,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
   const push = (key: string, label: string, now: string, was: string) => {
     if (now !== was) changed.push({ key, label, now, was });
   };
-  push('credits', panelText('timeline.summary_credits'), modText(sum.after.credit_mult), modText(sum.before.credit_mult));
+  push('credits', panelText('timeline.summary_credits'), times2(sum.after.credit_mult), times2(sum.before.credit_mult));
   sum.after.axes.forEach((a, i) => {
     const b = sum.before.axes[i];
     const cut = percentLess(a.cross_factor);

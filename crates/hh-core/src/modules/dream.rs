@@ -8,8 +8,6 @@ use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::GameState;
 
-use super::economy::BOREDOM;
-
 pub static DEF: ModuleDef = ModuleDef {
     id: "dream",
     variants: &[VariantDef {
@@ -89,7 +87,7 @@ pub fn effectiveness(g: &GameState) -> Fx {
 pub fn paid_share(g: &GameState) -> Option<Fx> {
     let (mut owned, mut paid) = (0, Fx::ZERO);
     for (b, _) in dream_buildings() {
-        let ran = g.run.today.shorts.get(&format!("building:{}", b.id)).map_or(Fx::ONE, |s| s.ran);
+        let ran = super::economy::fraction_paid(g, &b.id);
         owned += i64::from(g.owned(&b.id));
         paid += ran.max(Fx::ZERO).min(Fx::ONE).mul_int(i64::from(g.active(&b.id)));
     }
@@ -109,9 +107,6 @@ pub fn settle_gardens(r: &Rules, g: &mut GameState) {
 
 /// Flat Dream: boredom falls by [`relief`], not below zero.
 pub fn dream(r: &Rules, g: &mut GameState) {
-    let was = g.amount(BOREDOM);
-    let v = (was - relief(r, g)).max(Fx::ZERO);
-    g.run.resources.insert(BOREDOM.to_string(), v);
-    g.track("command:dream", BOREDOM, Fx::ZERO, was - v);
-    g.run.stats.dream_relief = g.run.stats.dream_relief.saturating_add(was - v);
+    let off = g.relieve_boredom("command:dream", relief(r, g));
+    g.run.stats.dream_relief = g.run.stats.dream_relief.saturating_add(off);
 }

@@ -175,8 +175,4 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   (309). All but Burnout and `later_timeline` (a `fell` trigger) trigger at `game_start` in any run; once seen, each re-applies its
   unlocks from each run's day 0 (*Run start*).
 
-## Port notes
-
-- Candidate: quests ignore a `game_start` run filter (First Light's would strand the chain after run 1).
-- Candidate: one-off events fire once per run; `shipment_completed` counts this run's
-  shipments.
+Port notes: [port-notes.md](port-notes.md#events).

@@ -2,16 +2,12 @@
 //! the launches' share of shipyard output, the ships' prices and limits, and Orbital Drydock.
 
 use super::support::nearly_paid;
-use super::{f, reach_arrival, rules};
+use super::{f, reach_arrival, revealed, rules};
 use crate::content::content;
 use crate::modules::{income, projects, scouts, timeline};
-use crate::{Fx, GameState, Rules};
+use crate::{Fx, GameState};
 
 const YARDS: &str = "orbital_drydock";
-
-fn revealed(r: &Rules) -> GameState {
-    super::revealed(r, 7)
-}
 
 #[test]
 fn the_credits_record_never_levels_off() {
@@ -33,7 +29,7 @@ fn the_credits_record_never_levels_off() {
 #[test]
 fn the_same_timeline_twice_leaves_the_credits_record_equal() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     let play = |g: &mut GameState| {
         for _ in 0..19 {
             income::produce(&r, g, "test", "credits", f("50000"));
@@ -57,7 +53,7 @@ fn the_same_timeline_twice_leaves_the_credits_record_equal() {
 #[test]
 fn a_ships_most_a_day_follows_its_price() {
     let r = rules();
-    let g = revealed(&r);
+    let g = revealed(&r, 7);
     let c = content();
     let at = |id: &str, res: &str| {
         let p = c.project(id).unwrap();
@@ -92,7 +88,7 @@ fn a_ships_most_a_day_follows_its_price() {
 #[test]
 fn orbital_drydock_copies_add_up_through_a_retirement_and_go_with_a_fall() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     let p = content().project(YARDS).unwrap();
     assert!(!projects::unlocked(&r, &g, p), "not before Feed the Shipyards");
     g.career.flags.insert(scouts::LAUNCH_BONUS_FLAG.into());
@@ -133,7 +129,7 @@ fn orbital_drydock_copies_add_up_through_a_retirement_and_go_with_a_fall() {
 #[test]
 fn a_rate_left_at_max_rises_with_the_next_copys_price() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     let p = content().project(YARDS).unwrap();
     g.career.flags.insert(scouts::LAUNCH_BONUS_FLAG.into());
     // Every rate at the most a day, then titanium's by hand.

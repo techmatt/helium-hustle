@@ -23,6 +23,7 @@ import { daysPerWake } from '../clock';
 import { NoQuest, PanelLine, Quest, ResChip, Section, name, navShown, sideQuestName } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
+import { atlasPercent } from './AtlasCard';
 import { openPrograms } from './views';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
@@ -404,9 +405,9 @@ function tone(a: Activity): 'good' | 'bad' | 'info' {
   return ACTIVITY_KINDS[a.kind]?.tone ?? 'good';
 }
 
-/** An ATLAS action's size as it landed, a whole percent (477). */
+/** An ATLAS action's size as it landed (477), as his card says it. */
 function atlasSize(a: Activity): string {
-  return `${num(Number(a.amount ?? '0') * 100, 0)}%`;
+  return atlasPercent(a.amount ?? '0');
 }
 
 function describe(v: View, a: Activity): ComponentChildren {

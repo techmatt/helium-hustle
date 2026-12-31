@@ -2,7 +2,7 @@
 //! Processing, Letting Go, The Base Runs Itself, the side quest 2.i Electric Sheep),
 //! and the skip past them.
 
-use super::support::{assign, buy, cheat, execute, lines, own, retire};
+use super::support::{assign, buy, cheat, done, execute, lines, own, retire};
 use super::{act_2_lines_open, complete_chain_before, f, fall, later, open_meta, revealed, rules, set};
 use crate::action::{Action, Cheat};
 use crate::content::content;
@@ -16,10 +16,6 @@ const LETTING_GO: &str = "qletting_go";
 const BASE_RUNS: &str = "qbase_runs_itself";
 const FEED: &str = "qfeed_the_yards";
 const SHEEP: &str = "qelectric_sheep";
-
-fn done(g: &GameState, id: &str) -> bool {
-    g.career.completed_quests.contains(id)
-}
 
 fn active(g: &GameState) -> &'static str {
     active_quest(g).map_or("", |q| q.id.as_str())

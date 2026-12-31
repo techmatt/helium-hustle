@@ -46,7 +46,7 @@ impl Generalist {
         // (484: a project takes only so much a day; while credits pile up, the next classes too.)
         let mut fleet: Vec<&str> = ship.into_iter().collect();
         // (484: the lead ship first, as it takes longest: at most so much a day.)
-        let lone = self.grows(v) && !tabled && !self.simple_ships;
+        let lone = Self::act2(v) && !tabled && !self.simple_ships;
         let best = if lone { ship_project(v, reach) } else { None };
         if let Some(id) = best {
             fleet.retain(|x| *x != id);
@@ -67,7 +67,7 @@ impl Generalist {
                 spare -= Fx::from_int(SHIP_PILE);
             }
         }
-        if self.simple_ships && self.grows(v) && !tabled && piled {
+        if self.simple_ships && Self::act2(v) && !tabled && piled {
             for _ in 0..self.beside {
                 let more = next(&fleet);
                 fleet.extend(more);
@@ -94,16 +94,10 @@ pub(super) fn strength_per_1000(x: &hh_core::view::ProjectView) -> Option<Fx> {
 /// command open now (335's `ship_finish`; circuits have no buy, so a Ranger short of them
 /// with no Fabricator would hold the ship's place for good).
 pub(super) fn started_ship(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView) -> bool) -> Option<&'static str> {
-    let had = |x: &hh_core::view::ProjectView| {
-        x.costs.iter().all(|(r, n)| {
-            let owed = *n - x.progress.get(r).copied().unwrap_or(Fx::ZERO);
-            r == "credits" || owed <= amount(v, r) || owns_maker(v, r) || buyable(v, r)
-        })
-    };
     v.projects
         .iter()
         .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && super::super::fundable(x))
-        .filter(|x| x.progress.values().any(|n| *n > Fx::ZERO) && had(x) && reach(x))
+        .filter(|x| x.progress.values().any(|n| *n > Fx::ZERO) && obtainable(v, x) && reach(x))
         .map(|x| (priced(&x.progress) * Fx::from_int(1000) / priced(&x.costs).max(Fx::ONE), x.id))
         .max_by_key(|o| o.0)
         .map(|o| o.1)

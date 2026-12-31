@@ -80,7 +80,10 @@ the main story; the next timeline plays as any other.
 **No retirement from the arrival** (a retired AI is brought back online).
 
 **A wave's strength is unknown until met** (555, 602): the view gives none for a wave no timeline of the career has
-fought (`arrival::met`), wave 1 included, nor its makeup. It shows from the day the wave comes.
+fought (`arrival::met`), wave 1 included, nor its makeup. It shows from the day the wave comes. Five places show it, so a
+change to it looks at each: Space's matchup and wave cards (`battle.makeup`, `view/swarm.rs`), the battle ahead
+(`view/battle_ahead.rs`), the battle's summary (`view/battle_summary.rs`), and the quest bar of a `fleet_share` quest
+(`view/quests.rs`, `Condition::FleetShare`).
 
 **Fleet strength** (258, an estimate shown to the player and read by Busy Skies'
 `fleet_share`): a unit's is `√(hull × fire)`, fire its attacks' whole strength a second

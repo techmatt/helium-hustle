@@ -395,6 +395,11 @@ pub(super) fn owed(x: &hh_core::view::ProjectView, r: &str) -> Fx {
     x.costs.get(r).copied().unwrap_or(Fx::ZERO) - x.progress.get(r).copied().unwrap_or(Fx::ZERO)
 }
 
+/// Whether all project `x` still needs can be had: on hand, made, bought or credits.
+pub(super) fn obtainable(v: &View, x: &hh_core::view::ProjectView) -> bool {
+    x.costs.keys().all(|r| r == "credits" || owns_maker(v, r) || buyable(v, r) || owed(x, r) <= amount(v, r))
+}
+
 /// The share of its `r` project `x` has been paid; 1 where it costs none.
 pub(super) fn paid_share(x: &hh_core::view::ProjectView, r: &str) -> Fx {
     let need = x.costs.get(r).copied().unwrap_or(Fx::ZERO);

@@ -35,6 +35,14 @@ paid, and what the player reckoned they would cost against their price in credit
 battles, chronicle, records), `done`, `launches`, `spent`, `fleet`, `earth_tech`, `science`, `market`, `cortex`,
 `ship_funding`, `projects_paid`, `projects_excess` (613: its part from excess production) and more.
 
+**A timeline's Insight** (597), in the same record: `end.insight` is what was made and kept, after ATLAS's share and
+without the carry or any grant; `end.insight_start` the carry it began with (absent at 0), `cortex.start_insight` the next
+timeline's; `atlas.paid` what he took; `atlas.insight_gained` every rise in the stock, grants too, plus what he took;
+`market.command_runs.introspect` the times Introspect ran, which over `atlas.introspect_days` is the processors on it.
+
+**When a thing was done** (613): `end.chronicle.pins[]` is `{at: {day}, kind, id}`, `day` the calendar day counted from 2100's
+first (so no timeline's first day is 0: `timeline::first_day`); a pin with `at.act1` counts Act 1's own days.
+
 **What Focus gave a track** (447, `timelines --json` without `--lean`): each timeline's
 `falls[].earth_tech.focused`, by track, up to the arrival, gaps included; `tracks` beside it has
 the rows and points and `made` what the player sent. Side by side over farmed arms, with the

@@ -30,6 +30,35 @@ fn cutters(g: &GameState) -> usize {
     g.saga.timeline.as_ref().unwrap().swarm.ships.iter().filter(|w| w.kind == "cutter").count()
 }
 
+/// 611: what a timeline 1 player is offered names no ship project: the Projects panel, the instruction
+/// list, or a completion of its first letters. (A ship's name typed in full says what it requires.)
+#[test]
+fn timeline_1_offers_no_ship_to_build() {
+    use crate::program_text::{complete, instructions};
+    let r = rules();
+    let mut open = armada(&r);
+    let mut shut = super::act_2_lines_open(&r);
+    complete_chain_before(&mut shut, "qfirst_encounter");
+    r.advance(&mut shut, 1);
+    super::support::own(&mut open, "data_center", 1);
+    open.career.flags.extend(shut.career.flags.iter().cloned());
+    open.run.research.extend(shut.run.research.iter().cloned());
+    let offered = |g: &GameState, id: &str, name: &str| {
+        let list = serde_json::to_string(&instructions(&r, g, "", 0)).unwrap().to_lowercase();
+        let line = format!("fund {}", &name.to_lowercase()[..3]);
+        let shown = r.view(g).projects.iter().any(|p| p.id == id && p.unlocked);
+        let done =
+            complete(&r, g, &line, 0).is_some_and(|c| format!("{line}{}", c.show).contains(&name.to_lowercase()));
+        [shown, list.contains(&name.to_lowercase()), done]
+    };
+    let ships: Vec<_> = content().projects.iter().filter(|p| p.is_ship()).collect();
+    assert!(!ships.is_empty());
+    for p in ships {
+        assert_eq!(offered(&shut, &p.id, &p.name), [false; 3], "{}: panel, list, completion", p.id);
+    }
+    assert_eq!(offered(&open, "ship_cutter", "Cutter"), [true; 3], "the check finds an open one");
+}
+
 #[test]
 fn the_ships_group_opens_in_timeline_2_and_each_completion_adds_a_ship_at_a_flat_price() {
     let r = rules();

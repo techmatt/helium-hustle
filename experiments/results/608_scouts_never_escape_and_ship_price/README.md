@@ -1,5 +1,7 @@
 # 608: scouts never escape, then one sizing by ship price
 
+(618: every "Insight made" and "Insight kept" here reads low from timeline 2 on, by the Insight the timeline began with; `scripts/farm_pair.py` is fixed.)
+
 48 fresh seeds (8247-8294), paired, Nationalist: skilled over 4 timelines, medium 6, casual 8. Base: main at 895aa92c
 (revision 270). Each step holds the one before: part 1 (the scouts), parts 1 and 2 (A Ship of Your Own's 2,000 Science
 for its second ship), then the ship price 1.5 (was 2.04). The sim players are as they were.

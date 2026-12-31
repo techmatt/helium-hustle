@@ -114,7 +114,7 @@ also joins `ACTIVITY_GROUPS`); nothing checks either, and a kind with neither sh
 id's name under Other.
 
 **A change to ATLAS's rules** touches, besides his module and view, the pages that state them in
-prose: `docs/rules/atlas.md`, `day.md`, `career.md`, `economy.md`, `modifiers.md`, `cortex.md`,
+prose: `docs/rules/atlas.md`, `day.md`, `career.md`, `economy.md`, `upkeep.md`, `modifiers.md`, `cortex.md`,
 `shipments.md`, `speculators.md`, `timeline-records.md`,
 `programs-verbs.md` and `programs-readings.md`; `docs/rulings/adversaries.md` and
 `ui-adversaries.md`; the param descriptions; `content/panels.json` (`programs.pay_atlas_help`,

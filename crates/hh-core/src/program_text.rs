@@ -7,6 +7,7 @@
 //! text read from `to_text` reads back to the same lines.
 
 use std::cell::OnceCell;
+use std::ops::Range;
 use std::rc::Rc;
 
 use serde::Serialize;
@@ -345,6 +346,14 @@ fn tail_amount(words: &[&str]) -> (Vec<String>, Option<Amount>) {
             (rest.iter().map(|s| s.to_string()).collect(), Some(Amount::N(last.parse().unwrap_or(0))))
         }
         _ => (words.iter().map(|s| s.to_string()).collect(), None),
+    }
+}
+
+/// A program tab as the whole of `words` ([`tab_words`]).
+fn only_tab(words: &[&str]) -> Result<Tab, String> {
+    match tab_words(words)? {
+        (t, used) if used == words.len() => Ok(t),
+        _ => Err("words after the program tab".to_string()),
     }
 }
 
@@ -708,18 +717,22 @@ fn unquoted(code: &str) -> impl Iterator<Item = (usize, char)> + '_ {
     })
 }
 
-/// (410) Inline code's pieces: split at each `;` outside quotes, each trimmed, empty ones (a
-/// trailing `;`) dropped.
-fn inline_pieces(code: &str) -> Vec<&str> {
+/// (410) Where each piece of inline code stands: split at every `;` outside quotes, as typed, empty
+/// ones kept.
+pub(crate) fn inline_spans(code: &str) -> Vec<Range<usize>> {
     let mut out = Vec::new();
     let mut start = 0;
     for (i, _) in unquoted(code).filter(|(_, ch)| *ch == ';') {
-        out.push(code[start..i].trim());
+        out.push(start..i);
         start = i + 1;
     }
-    out.push(code[start..].trim());
-    out.retain(|s| !s.is_empty());
+    out.push(start..code.len());
     out
+}
+
+/// Inline code's pieces ([`inline_spans`]), each trimmed, empty ones (a trailing `;`) dropped.
+fn inline_pieces(code: &str) -> Vec<&str> {
+    inline_spans(code).into_iter().map(|s| code[s].trim()).filter(|s| !s.is_empty()).collect()
 }
 
 /// (410) What is wrong with line `k` (from 0) of the `n` in a `load {...}` line's braces, as the
@@ -796,13 +809,7 @@ fn load_inline(line: &str) -> Result<Option<Op>, String> {
     let tail = words_of(&inner[close + 1..]);
     let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
     let t = match tail.split_first() {
-        Some((&"into", tab)) if !tab.is_empty() => {
-            let (t, used) = tab_words(tab)?;
-            if used != tab.len() {
-                return Err("words after the program tab".to_string());
-            }
-            t
-        }
+        Some((&"into", tab)) if !tab.is_empty() => only_tab(tab)?,
         _ => return Err("load {...} into <tab letter | this>: which tab?".to_string()),
     };
     Ok(Some(Op::act(Verb::LoadInline, Some(&inline_text(&lines)), Some(t), None)))
@@ -845,11 +852,7 @@ fn load_named(line: &str) -> Result<Option<Op>, String> {
     }
     let tail = words_of(&rest[at + "into".len()..]);
     let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
-    let (t, used) = tab_words(&tail)?;
-    if used != tail.len() {
-        return Err("words after the program tab".to_string());
-    }
-    Ok(Some(Op::act(Verb::LoadProgram, Some(name), Some(t), None)))
+    Ok(Some(Op::act(Verb::LoadProgram, Some(name), Some(only_tab(&tail)?), None)))
 }
 
 /// One line (its text without indent, not blank, not a `#` note) as an instruction with

@@ -26,7 +26,9 @@ $S handsfree --programs configs/sim/achievements/big_earner --vars CALM=20   # a
 Shared parts (`@include`): `plain_opening.txt`, the plain programs' start of a run (two panels, Basic
 Blueprints, mines, a Refinery and a pad, by about day 300); `plain_advanced.txt`, Advanced Blueprints for the
 plain programs that build a Fabricator or a Lab; the `long_*.txt` files, the long-run set's tabs and
-the stretches of its economy; `opening.txt` and `base.txt`, the older sets' hypervisor and economy starts. The
+the stretches of its economy; `spread_*.txt` (Broad Front, Long Research, Twin Tracks), `vote_*.txt` (Conscience Vote,
+Platform Vote) and `earner_economy.txt` (Big Earner, First Profit), whole tabs those sets share; `opening.txt` and `base.txt`, the older sets' hypervisor and economy starts. The
+`full_roster` and `iron_wall` include the benchmark's own tabs (`configs/sim/handsfree/`), so a retune of it reaches them. The
 `@targets` line names the entries a set plays for, by id.
 
 Each career prints `targets:` (when each of the set's own entries was earned, or `not

@@ -179,7 +179,7 @@ pub struct View {
     pub swarm: Shown<Option<SwarmView>>,
     /// Earth's fleet by color (542), once the Ships group is open or the first scout has come.
     pub fleet_mix: Option<FleetMixView>,
-    /// The Cortex (cortex.md), once the unlock project is done.
+    /// The Cortex (cortex.md), once the quest Artificial Cognition has set `cortex::UNLOCK_FLAG`.
     pub cortex: Option<CortexView>,
     pub resources: Vec<ResourceView>,
     pub buildings: Vec<BuildingView>,

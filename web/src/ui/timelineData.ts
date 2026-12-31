@@ -4,7 +4,7 @@
 // Preact, so the unit checks import it.
 
 import type { Chronicle, EffectGroup, RecordsView, RunMark, TimelineEnd, TimelineRecord, View, When } from '../engine';
-import { capitalize, num, otherFactions, percentLess, sharePercent } from '../format.ts';
+import { capitalize, num, otherFactions, percentLess, sharePercent, times2 } from '../format.ts';
 import { panelText } from '../panelText.ts';
 
 /** A run: a solid segment on the bar. */
@@ -136,8 +136,6 @@ export function outcomeText(e: TimelineEnd): string {
   return `${e.outcome}, ${e.year}`;
 }
 
-/** "×1.02" from a factor. */
-const factor = (x: string) => `×${Number(x).toFixed(2)}`;
 const whole = (x: number) => num(x);
 
 /** A wave bonus, "×1.2" (324): at most two places, trailing zeros dropped. */
@@ -175,7 +173,7 @@ export function passesDown(rec: RecordsView, ended: number, hints?: View['saga']
   // One decimal when not whole (329): a step of 0.025 read "3% more".
   const rate = +(100 * n(rec.wave_step)).toFixed(1);
   if (rate > 0) out.push({ text: panelText('timeline.passes_waves', { share: rate }) });
-  if (rec.credits.timeline > 0) out.push({ text: panelText('timeline.passes_credits', { record: sourced(rec.credits, panelText('timeline.record_credits', { amount: whole(n(rec.credits.value)) })), mult: factor(rec.credit_mult) }), hint: hints?.credits });
+  if (rec.credits.timeline > 0) out.push({ text: panelText('timeline.passes_credits', { record: sourced(rec.credits, panelText('timeline.record_credits', { amount: whole(n(rec.credits.value)) })), mult: times2(rec.credit_mult) }), hint: hints?.credits });
   for (const a of rec.axes) {
     const ax = capitalize(a.axis);
     if (a.rank > 0) out.push({ text: panelText('timeline.passes_axis', { axis: ax, record: sourced(a.invested, panelText('timeline.record_rank', { rank: a.rank })), others: otherFactions(rec.axes, a.axis), cut: percentLess(a.cross_factor) }), hint: hints?.axis });

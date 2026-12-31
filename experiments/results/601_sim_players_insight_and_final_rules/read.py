@@ -46,7 +46,8 @@ def split(f):
 
 
 def kept(f):
-    return float(f["end"]["insight"]) - float(f["end"].get("insight_start", 0))
+    # (Without what the timeline started with, and less what ATLAS took.)
+    return float(f["end"]["insight"])
 
 
 def rebuilt(f):

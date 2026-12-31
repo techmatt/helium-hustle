@@ -46,6 +46,7 @@ import { baselineRead, readNow } from './events';
 import { clearIfHistory, noteIfTrue } from './ifHistory';
 import { calendarDateText, dateText } from './format';
 import {
+  PILOT_PLAYING,
   abortAutopilot,
   autoplayLeft,
   autoplayLive,
@@ -107,6 +108,7 @@ import {
   NO_POINTS,
   autosave,
   clashes,
+  dateStamp,
   initSaves,
   keepPoints,
   leaveTo,
@@ -847,8 +849,8 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   // timeline's first wave the clock runs at 1x too, until its battle is left (`clockSpeed`).
   const firstFlight = flightsBefore === 0 && (v.swarm?.waves ?? 0) > 0 && v.saga.timeline?.number === 1;
   if (firstFlight && !reset && !pilotRunning() && !clickingThrough()) slowToOne();
-  // Set, not `setSpeed`: that would play days owed in the middle of this refresh.
-  clock.speed = clockSpeed(store.speed);
+  // Put, not `setSpeed`: that would play days owed in the middle of this refresh.
+  putSpeed(store.speed);
   if (act1End && !pilotRunning()) {
     // A new run starts at Settings' "Speed after retirement" (435; 1x before, Matt, 117),
     // Act 1's end too (292: the scene's last page played Act 2's first run on at Act 1's
@@ -1079,16 +1081,22 @@ export function programLineHovers(program: number, line: number): LineHover[] {
 
 // ---- ticking and saves ----------------------------------------------------------------
 
-/** The clock's days (`runTicks`). When a bug stops the engine (612: a battle that never ends; the
- * view of the day before plays it too), the game goes back to the last day shown, paused, and
- * says why. */
+/** The clock's days (`runTicks`). */
 function playDays(ticks: number): void {
+  playSafely(() => runTicks(ticks));
+}
+
+/** Plays days by `run`. When a bug stops the engine (612: a battle that never ends; the
+ * view of the day before plays it too), the game goes back to the last day shown, paused, and
+ * says why: false. */
+function playSafely(run: () => void): boolean {
   const shown = game.state;
   const acted = game.actions.length;
-  // One already caught elsewhere (the recorder's) is not this wake's.
+  // One already caught elsewhere (the recorder's) is not this run's.
   engine.lastPanic();
   try {
-    runTicks(ticks);
+    run();
+    return true;
   } catch (e) {
     const why = engine.lastPanic();
     if (!why) throw e;
@@ -1096,11 +1104,11 @@ function playDays(ticks: number): void {
     game.state = shown;
     // The autoplayer's actions on the days taken back.
     game.actions.length = acted;
-    clock.speed = 0;
-    store.speed = 0;
+    putSpeed(0);
     store.notice = panelText('notice.engine_stopped', { why: why.slice(0, 200) });
     save();
     emit();
+    return false;
   }
 }
 
@@ -1474,7 +1482,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   // wave's replay.
   store.fall = null;
   store.wave = null;
-  clock.speed = store.speed;
+  putSpeed(store.speed);
   clearTold(told);
   save();
   refresh(true, 'intro');
@@ -1501,7 +1509,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
  * bands in Story replay them. The game is left paused. */
 export function setCurrentQuest(quest: string): void {
   if (stoodDown) return setNotice(ANOTHER_TAB());
-  if (pilotRunning()) return setNotice('The autopilot is playing: Stop it first.');
+  if (pilotRunning()) return setNotice(PILOT_PLAYING);
   // A saved checkpoint for the quest (193) loads instead: no play in the page.
   if (!checkpointsRead()) return setNotice('Set current quest: the saved checkpoints are still being read; pick again.');
   const saved = savedCheckpoints().find((c) => !c.named && c.quest === quest);
@@ -1707,6 +1715,12 @@ function clockSpeed(s: Speed): Speed {
   if (!store.wave || !battleNow(store)) return s;
   if (store.battleSpeed === 0) return 0;
   return store.wave.wave === 1 && !clickingThrough() ? Math.min(1, s) : s;
+}
+
+/** Puts the game at speed `s` without playing the days owed, which `setSpeed` settles first. */
+function putSpeed(s: Speed): void {
+  store.speed = s;
+  clock.speed = clockSpeed(s);
 }
 
 /** The clock at the speed it should have now (`clockSpeed`), the days owed at the old one played
@@ -1921,7 +1935,7 @@ export function jumpAhead(days: number): void {
   clock.wake();
   if (refused()) return;
   if (!act({ type: 'cheat', cheat: { kind: 'jump_ahead', days } })) return;
-  runTicks(days, false);
+  if (!playSafely(() => runTicks(days, false))) return;
   // The wall time the jump took to compute is no play time.
   clock.forgetTimeAway();
   // Pins the jump in the play log: its days took no real time.
@@ -1972,7 +1986,7 @@ let checkpointPick = 0;
  * save; its log then does not replay. Every scene of its quest's act counts as seen. */
 export function loadSavedCheckpoint(c: SavedCheckpoint): void {
   if (stoodDown) return setNotice(ANOTHER_TAB());
-  if (pilotRunning()) return setNotice('The autopilot is playing: Stop it first.');
+  if (pilotRunning()) return setNotice(PILOT_PLAYING);
   setNotice(`Loading checkpoint "${c.name}"…`);
   // The last pick wins (204: two picks in a row loaded whichever file came first).
   const mine = ++checkpointPick;
@@ -2103,7 +2117,7 @@ const savesHost = {
   when: (state: string): string => whenText(engine.view(state)),
   points: (): Points => points,
   blocked: (): string | null =>
-    saveHeld ? SAVE_HELD() : stoodDown ? ANOTHER_TAB() : pilotRunning() ? 'The autopilot is playing: Stop it first.' : null,
+    saveHeld ? SAVE_HELD() : stoodDown ? ANOTHER_TAB() : pilotRunning() ? PILOT_PLAYING : null,
   unreadable: saveUnreadable,
   settle: (): void => {
     stopAutoplay(false);
@@ -2181,7 +2195,7 @@ export function exportLibraries(): void {
     talents: store.view.talents,
     ...(marked === undefined ? {} : { startup: marked }),
   };
-  downloadText(JSON.stringify(file), `helium-hustle-libraries-${new Date().toISOString().slice(0, 10)}.json`);
+  downloadText(JSON.stringify(file), `helium-hustle-libraries-${dateStamp()}.json`);
 }
 
 /** The names a libraries file shares with the libraries (Import asks once for the lot). */
@@ -2249,8 +2263,7 @@ function standDown(): void {
   abortAutopilot();
   stopAutoplay(false);
   clock.stop();
-  clock.speed = 0;
-  store.speed = 0;
+  putSpeed(0);
   playlog.log('session_end', { reason: 'another tab took over' });
   playlog.close();
   setNotice(panelText('notice.tab_lost'));
@@ -2348,8 +2361,7 @@ export async function start(): Promise<void> {
       const normal = (x: unknown): x is Speed => isSpeed(loadedView, x);
       const offered = (x: Speed) => offeredSpeed(loadedView, x);
       const speed = offered(normal(s.speed) ? s.speed : 1);
-      clock.speed = speed;
-      store.speed = speed;
+      putSpeed(speed);
       if (s.resumeSpeed && normal(s.resumeSpeed)) resumeSpeed = offered(s.resumeSpeed);
       speedBeforeHold = s.speedBeforeHold !== undefined && normal(s.speedBeforeHold) ? offered(s.speedBeforeHold) : speed;
       // A story chain left mid-read shows its unread pages again, the clock held; its
@@ -2357,8 +2369,7 @@ export async function start(): Promise<void> {
       if (Array.isArray(s.storyPages) && s.storyPages.length > 0) {
         store.storyPages = s.storyPages;
         speedBeforeStory = s.speedBeforeStory !== undefined && normal(s.speedBeforeStory) ? offered(s.speedBeforeStory) : 1;
-        clock.speed = 0;
-        store.speed = 0;
+        putSpeed(0);
       }
       // The events whose popup this career has shown.
       told.seenPopups.clear();
@@ -2388,11 +2399,10 @@ export async function start(): Promise<void> {
       const wave = s.wave ?? null;
       store.wave = wave && (store.view.swarm?.battle.fights ?? []).some((f) => f.wave === wave.wave && f.day === wave.day) ? wave : null;
       if (store.fall) {
-        clock.speed = 0;
-        store.speed = 0;
+        putSpeed(0);
       }
       if (s.battlePaused === true && battleNow(store)) store.battleSpeed = 0;
-      clock.speed = clockSpeed(store.speed);
+      putSpeed(store.speed);
       stayPaused = s.stayPaused === true && held();
       store.summaryBase = (store.summary && s.summaryBase) || null;
       // Behind it, the ended run's last day, as before the reload (120).
@@ -2428,8 +2438,7 @@ export async function start(): Promise<void> {
     stoodDown = true;
     gameActionsInUse()?.stop();
     clock.stop();
-    clock.speed = 0;
-    store.speed = 0;
+    putSpeed(0);
     setNotice(loaded.unavailable);
     how = 'save unavailable';
   } else {

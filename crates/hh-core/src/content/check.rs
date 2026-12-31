@@ -647,7 +647,7 @@ impl Content {
         ] {
             need(set.contains(flag), format!("engine flag {flag:?}: nothing in content sets it"));
         }
-        // The engine sets these itself (programs.md, *Unlock*; scouts.md; atlas.md; career.md).
+        // The engine sets these itself (programs-locked.md, *Unlock*; scouts.md; atlas.md; career.md).
         set.extend([
             crate::modules::programs::LOGIC_FLAG,
             crate::modules::scouts::SEEN_FLAG,

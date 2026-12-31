@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { launch, driver, capture, sleep, q } from '../../../web/scripts/cdp.mjs';
-import { act, edit, program } from '../516_bug_hunt/kit.mjs';
+import { act, edit, program } from '../../../web/scripts/engine.mjs';
 import { LETTING, BASE, at } from './states.mjs';
 
 const QUEST = process.env.HH_QUEST;

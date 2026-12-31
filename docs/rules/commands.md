@@ -69,7 +69,7 @@ day's pass of the buildings that take upkeep: a stack run on day `d` lasts while
 below `d + days`. A category's overclock factor is the product of `1 + bonus` over its live
 stacks, capped at the overclock cap: `overclock_base_cap`, or the highest `overclock_cap`
 among researched items if higher. The factor multiplies production of every building of that
-category, and (Matt, 577) its upkeep of every good but energy (economy.md), so factories make more and use
+category, and (Matt, 577) its upkeep of every good but energy ([upkeep.md](upkeep.md), *Daily resolution*), so factories make more and use
 as much more material; extractors use none. The view fills a description's `{days}` with those days ("4 days",
 "1 day") and `{bonus}` with what a run made now is worth ("5%"); a building's card has the factor in its
 output and material lines, named by the command, and a resource's breakdown names it under the last day's flows.
@@ -116,11 +116,4 @@ panel's `buy <resource>`). `content/research.json`:
 `command_cost_override` and `overclock_cap` effects. `content/projects.json`:
 `boredom_modifiers` rewards.
 
-## Port notes
-
-- Conflicts, the engine's pick: the overclock cap is `overclock_base_cap`, raised by Overclock Boost (the text
-  said "+200%"); Buy Ice needs nothing (handoffs wanted an Ice Extractor); research
-  `unlocks_commands` is dropped for each command's `requires`.
-- Candidates (Godot port): a repeat count; the output-cap skip, on any product its output
-  would pass (Matt); every command needs its full cost, conversions too (Matt); one x1.05 overclock stack per execution; AI Consciousness Act's
-  boredom values replace the commands'.
+Port notes: [port-notes.md](port-notes.md#commands).

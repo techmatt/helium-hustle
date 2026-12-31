@@ -124,23 +124,32 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
 }
 
 /// `text` with each `@include NAME` line replaced by the text of `NAME.txt` in the folder
-/// above the set's (440: lines several sets share, `configs/sim/achievements/opening.txt`).
+/// above the set's (440: lines several sets share, `configs/sim/achievements/opening.txt`; 618: `NAME`
+/// may start `../`, and an included file may include others beside it, [`NESTED`] deep).
 /// A line number in a later error counts the included lines too.
 fn expand(dir: &str, text: &str) -> Result<String, String> {
-    let dir = crate::files::key(dir);
-    let above = dir.trim_end_matches('/').rsplit_once('/').map_or(".", |(a, _)| a);
-    let mut out = String::new();
-    for l in text.lines() {
-        match l.strip_prefix("@include ") {
-            Some(name) => {
-                out.push_str(crate::files::read(&format!("{above}/{}.txt", name.trim()))?.trim_end_matches('\n'))
+    fn lines(folder: &str, text: &str, depth: usize) -> Result<String, String> {
+        let mut out = String::new();
+        for l in text.lines() {
+            match l.strip_prefix("@include ") {
+                Some(_) if depth == NESTED => return Err(format!("`{l}`: includes nest more than {NESTED} deep")),
+                Some(name) => {
+                    let path = crate::files::key(&format!("{folder}/{}.txt", name.trim()));
+                    let beside = path.rsplit_once('/').map_or(".", |(a, _)| a);
+                    out.push_str(lines(beside, &crate::files::read(&path)?, depth + 1)?.trim_end_matches('\n'))
+                }
+                None => out.push_str(l),
             }
-            None => out.push_str(l),
+            out.push('\n');
         }
-        out.push('\n');
+        Ok(out)
     }
-    Ok(out)
+    let dir = crate::files::key(dir);
+    lines(dir.trim_end_matches('/').rsplit_once('/').map_or(".", |(a, _)| a), text, 0)
 }
+
+/// How deep `@include`s may nest: a file that includes itself is an error, not a hang.
+const NESTED: usize = 4;
 
 /// Reads a set's folder: every `*.txt`, exactly one marked `@startup` (from the farm's
 /// tree in a farm run, `files.rs`).

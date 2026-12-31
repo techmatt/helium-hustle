@@ -150,7 +150,7 @@ pub struct Generalist {
     /// with `want_row=1` its Earth Tech row's track is ticked until reached and its part picked.
     pub(super) no_project: Option<&'static str>,
     pub(super) want_project: Option<&'static str>,
-    pub(super) want_from: u64,
+    pub(super) want_year: u64,
     pub(super) want_row: bool,
     /// The project paid for first at the last look, if any.
     pub(super) granting: Option<&'static str>,
@@ -461,7 +461,7 @@ impl Generalist {
             projects: k.get("projects", 9).clamp(0, 100) as usize,
             no_project: nth_project(k.get("no_project", 0)),
             want_project: nth_project(k.get("want_project", 0)),
-            want_from: k.get("want_year", 0).clamp(0, 10_000) as u64 * 365,
+            want_year: k.get("want_year", 0).clamp(0, 10_000) as u64,
             want_row: k.get("want_row", 0) > 0,
             granting: None,
             judged: Vec::new(),

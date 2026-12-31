@@ -1,5 +1,5 @@
 // The in-page checks qa.mjs runs at each moment (its header lists them: overflow, hidden,
-// text, assets...), and the frame-gap recorder. Shared with item scripts (252's drive.mjs):
+// text, assets...), and the frame-gap recorder. Shared with item scripts (617's hunt.mjs):
 // `evaluate(AUDIT)` returns `[{ kind, what }]`; `evaluate(FRAMES)` once, then read
 // `window.__qaFrames.worst` (ms) and zero it.
 import { readdirSync } from 'node:fs';

@@ -87,7 +87,7 @@ the node opens in the active setup; otherwise it waits, funded by the points pen
 removals will free, and starts the first day both hold (`cortex::promote`, day step 14;
 a waiting Theorem likewise once its Axioms are free). A removal is pending: the talent works until the retirement and its
 point returns only then. Re-adding a pending removal cancels it, with no new payout. A
-split's switch and a respec wait too (a loaded setup does not: *Talents library*; a respec
+split's switch and a respec wait too (a loaded setup does not: [cortex-setups.md](cortex-setups.md), *Talents library*; a respec
 whose build holds every active talent again waits for nothing, 458); a Theorem is learned at once when the
 active setup has the Axioms free. At the retirement (`career::new_run`) the build becomes
 the active setup, then start-of-run talents pay.
@@ -107,37 +107,7 @@ build with the draft in it. The view marks each node and Theorem the draft chang
 `node`, `node#k` for a split's part, or a Theorem id, one per rank). Removing a rank drops its
 last entry; a split's switch changes its entry in place.
 
-**Talents library** (360). Saved setups have their own library (`Career.talents`, kept
-through retirements and falls, no cap), apart from programs: each a name (a saved program's
-rules) and a setup. `save_talents` writes the plan as shown (408): the build in order, an
-uncommitted *Draft* applied (a draft edits the build itself), or while a list loads the whole
-list, entries not yet taken too (`cortex::saved_setup`); saving commits no draft. New or over one; a new save under a name already held
-replaces the first setup of that name in place (389, as a saved program's). Loading a program never touches talents;
-a `load talents` line loads one by name ([programs-verbs.md](programs-verbs.md)).
-`load_talents` (a free respec into it) is refused only with the Cortex shut or no such
-setup; a setup bigger than the points held loads. It empties the build
-(the active setup's talents become pending removals, *Switching*) and sets the **loaded list**
-(`Career.cortex_auto`): the saved order. While a point (or the Axioms) is free in the build,
-its first entry the build can take is taken, entries skipped earlier tried again each time
-(`cortex::fill`, at each Cortex action, a run's start and each day step 14); each added rank then works by
-*Switching*'s rule. When a point is earned later the next entry is taken by itself. A hand take after a load appends to
-the list, or fills an entry that named no half of its "Pick one" (598; saving then writes the half); a hand removal drops its
-entry, a respec empties it and ends auto-spending; the list
-ends with the timeline. An entry the tree has no place for is skipped and not counted (598). While points sit
-free and the list can take nothing, `cortex::plan_wait` says why: the plan is complete, or it waits for a half
-to be picked (the row's `choose`), for a talent it doesn't list (the nearest one toward its next entry), or for Axioms.
-
-**Planner** (432; the view: [../ui/cortex.md](../ui/cortex.md)). A plan is a setup the client
-holds, in no game state. `cortex::plan_edit` (wasm `cortex_plan`) applies one edit (add,
-remove, learn, unlearn, load a saved setup, clear) by the rules above with the point limit
-lifted and only the plan's own Axioms (no Earth Tech's), and `view::cortex::plan` gives its
-view: each node's state and its ranks' numbers in the order. A plan is always a legal tree
-whose every entry can be taken once those before it are (`cortex::plan_from`; a removal
-settles the order again), so a load with fewer points takes its nodes in its order. A Theorem
-costs no point: `fill` learns one as soon as its Axioms are free (Earth Tech's count in a
-game), even ahead of earlier nodes the points don't reach yet.
-`save_talents` with a `plan` saves it, the build neither read nor changed; one that is not
-such a tree is refused.
+**Talents library** (saved setups and how a load fills in) and **Planner**: [cortex-setups.md](cortex-setups.md).
 
 **What carries.** A retirement keeps all Insight (`career::new_run` carries the stock) and
 applies the queued build (above). A fall wipes Insight, the setup and the build with the career; the history

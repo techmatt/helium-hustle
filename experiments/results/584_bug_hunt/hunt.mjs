@@ -3,7 +3,7 @@
 //   HH_URL=http://localhost:<port>/ HH_ONLY=ABCDEFGH node experiments/results/584_bug_hunt/hunt.mjs
 // HH_WIDTH (default 1280), HH_THEME (light|dark). Output (shots, log text) goes to
 // out/584_bug_hunt/hunt/<width>-<theme>/. Exit 1 on a FAIL. A step's state is built in Node by the
-// page's own engine (516's kit.mjs) and served as the Mid-Act 2 start. Steps:
+// page's own engine (web/scripts/engine.mjs) and served as the Mid-Act 2 start. Steps:
 //  A  Overclock (577): both commands to the limit, the cards, breakdown, Stats and Commands beside
 //     what the day did, with the talent and Overclock Boost
 //  B  Meditation Gardens (577): some switched off, run by a program, short of energy: the card,
@@ -21,7 +21,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { launch, driver, capture, sleep, q, TAKEOVER_TILES } from '../../../web/scripts/cdp.mjs';
 import { AUDIT } from '../../../web/scripts/audit.mjs';
-import { start, act, edit } from '../516_bug_hunt/kit.mjs';
+import { start, act, edit } from '../../../web/scripts/engine.mjs';
 
 const WIDTH = Number(process.env.HH_WIDTH ?? 1280);
 const THEME = process.env.HH_THEME ?? 'light';

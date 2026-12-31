@@ -45,7 +45,7 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   only an activity line ("Flight 4 has arrived: 3 scouts"); "Scouts Return" at a new
   timeline's first flight stays.
 - **Alert level (Matt, 2026-12-03; 226;
-  [rules/scouts.md](../rules/scouts.md)).** A bar of 10,000; warship
+  [rules/production.md](../rules/production.md)).** A bar of 10,000; warship
   output = shipyard output × the bar's fill. The battle screen shows the full shipyard
   output with the alert-level-reduced figure beside it. **The Telescope (Matt, Dec 10; 325;
   amendments 11354-11360):** the bar starts at 0 (`concern_start`, no head start) and runs

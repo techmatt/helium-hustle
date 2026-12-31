@@ -237,10 +237,7 @@ pub fn grow(r: &Rules, g: &mut GameState) {
     for (i, b) in content().buildings.iter().enumerate() {
         let cut = building_relief_of(r, g, b);
         if cut > Fx::ZERO {
-            let was = g.amount(BOREDOM);
-            let now = (was - cut).max(Fx::ZERO);
-            g.run.resources.insert(BOREDOM.to_string(), now);
-            g.track(&super::economy::building_sources()[i], BOREDOM, Fx::ZERO, was - now);
+            g.relieve_boredom(&super::economy::building_sources()[i], cut);
         }
     }
 }

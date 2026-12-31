@@ -3,7 +3,7 @@
 //! timeline records or career bests (achievements do count); switched off, play resumes from there.
 
 use super::rules;
-use super::support::cheat;
+use super::support::{cheat, date};
 use crate::action::{Action, Cheat};
 use crate::content::AXES;
 use crate::modules::economy::{BOREDOM, CREDITS};
@@ -16,10 +16,6 @@ fn setup(r: &Rules, seed: u64) -> GameState {
     g.run.enabled_panels.insert("retirement".into());
     g.career.flags.insert(boredom::BURNOUT_FLAG.into());
     g
-}
-
-fn date(g: &GameState) -> u64 {
-    g.saga.timeline.as_ref().unwrap().day
 }
 
 /// Days until the run retires (at most `most`), or `None`.

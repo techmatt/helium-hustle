@@ -4,13 +4,13 @@
 //! `HH_SPECULATORS_READ=1 cargo test -p hh-core speculators_read -- --ignored --nocapture`
 //! (one steady seller's launches, any goods, rate and engines: `hh-sim market`)
 //! (`CREDITS=400,800`: other `credits_per_speculator`; `ENGINE=0.5,1`: other `engine_removal`;
-//! `SEEDS=20`).
+//! `SEEDS=1-20`, or `1,2`).
 //!
 //! It plays the market's own rules a day at a time, as the tick orders them (a day's leavers,
 //! demand, Promotes, launches, the wave), and nothing else: no boredom, building or purchase.
 
 use super::rules;
-use super::support::hold;
+use super::support::{hold, seeds};
 use crate::fx::Fx;
 use crate::modules::economy::CREDITS;
 use crate::modules::{demand, income, shipments, speculators};
@@ -40,12 +40,12 @@ struct Seller {
 const GOODS: [&str; 4] = ["he3", "circuits", "titanium", "propellant"];
 
 /// Each year's launch pay over `seeds` games, and the mean demand level and crowd on Helium-3.
-fn play(r: &Rules, s: &Seller, seeds: u64) -> (Vec<Fx>, Fx, Fx) {
+fn play(r: &Rules, s: &Seller, seeds: &[u64]) -> (Vec<Fx>, Fx, Fx) {
     let mut pay = vec![Fx::ZERO; YEARS];
     let (mut level, mut crowd) = (Fx::ZERO, Fx::ZERO);
     let days = YEARS as u64 * YEAR;
     let cargo = shipments::pad_capacity(r, &r.new_game(1));
-    for seed in 1..=seeds {
+    for &seed in seeds {
         let mut g = r.new_game(seed);
         g.career.flags.insert("swarm_revealed".into());
         g.career.flags.insert("act2".into());
@@ -76,7 +76,7 @@ fn play(r: &Rules, s: &Seller, seeds: u64) -> (Vec<Fx>, Fx, Fx) {
             crowd += g.run.markets["he3"].speculators;
         }
     }
-    let n = Fx::from_int((days * seeds) as i64);
+    let n = Fx::from_int(days as i64 * seeds.len() as i64);
     (pay, level / n, crowd / n)
 }
 
@@ -92,7 +92,7 @@ fn speculators_read() {
     }
     let base = rules();
     let p = &base.p.speculators;
-    let seeds = std::env::var("SEEDS").map_or(20, |x| x.parse().unwrap());
+    let seeds = seeds(1..=20);
     let seller = |name, pads, goods, promotes, engines, side| Seller {
         name,
         pads,
@@ -133,7 +133,7 @@ fn speculators_read() {
                     let p = std::sync::Arc::make_mut(&mut r.p);
                     p.speculators.credits_per_speculator = credits;
                     p.speculators.engine_removal = engine;
-                    play(&r, s, seeds)
+                    play(&r, s, &seeds)
                 };
                 let ((got, level, crowd), (none, _, _)) = (with(credits), with(Fx::from_int(1_000_000_000)));
                 let kept: Vec<String> = got
@@ -141,7 +141,7 @@ fn speculators_read() {
                     .zip(&none)
                     .map(|(a, b)| format!("{:3}%", (*a / *b).mul_int(100).round_whole().floor_int()))
                     .collect();
-                let a_year = got[YEARS - 1] / Fx::from_int(seeds as i64);
+                let a_year = got[YEARS - 1] / Fx::from_int(seeds.len() as i64);
                 println!(
                     "  {:58} {}  ({} credits in year {YEARS}, mean level {:.2}, mean crowd {})",
                     s.name,

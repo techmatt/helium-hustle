@@ -19,11 +19,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { FleetMixView, Part, ScoutView, SwarmView, View } from '../engine';
 import { alertPercent, heldSome, intelMult, mult, num, signedSmall, small, span, yearOf } from '../format';
-import { arrivalBattleDone, battleNow, clickingThrough, playerPaused, type Store } from '../store';
+import { battleNow, playerPaused, type Store } from '../store';
 import { Bar, PanelLine, navShown, shipPoints, FromIntel } from './common';
-import { ArrivalBattle } from './ArrivalBattle';
-import { summaryFor } from './BattleSummary';
-import { WaveBattle } from './WaveBattle';
+import { FallBattle, WaveBattle } from './WaveBattle';
 import { artUrl, typeDoes, typeName } from './spaceDraw';
 import { SpaceFleet } from './flock/space';
 import type { Takeover } from './Takeover';
@@ -171,7 +169,7 @@ function CountdownMore({ sw, v }: { sw: SwarmView; v: View }) {
     <>
       {b.begun && (
         <div>
-          {last ? panelText('space.wave_result', { wave: last.wave, waves: b.waves, outcome: last.outcome === 'won' ? 'beaten' : 'lost', time: year(sw, v, last.day) }) : panelText('space.swarm_here')}
+          {last ? panelText('space.wave_result', { wave: last.wave, waves: b.waves, outcome: panelText(last.outcome === 'won' ? 'space.wave_won' : 'space.wave_lost'), time: year(sw, v, last.day) }) : panelText('space.swarm_here')}
         </div>
       )}
       <div><PanelLine id="space.arrives" vars={{ year: v.saga.arrival_year, waves: b.waves }} /></div>
@@ -444,7 +442,7 @@ function Matchup({ sw, mix }: { sw: SwarmView; mix: FleetMixView | null }) {
             <>
               <span class="space-vs"> · </span>
               <span class="space-swarm-text" data-testid="space-next-wave-strength">
-                {sw.next_wave_strength === null ? panelText('space.wave_unknown', { wave: sw.next_wave }) : panelText('space.wave_known', { wave: sw.next_wave, strength: num(sw.next_wave_strength, 0) })}
+                {next ? panelText('space.wave_known', { wave: sw.next_wave, strength: num(next.strength, 0) }) : panelText('space.wave_unknown', { wave: sw.next_wave })}
                 {next && <FromIntel base={next.base} mult={sw.strength} />}
               </span>
             </>
@@ -491,7 +489,7 @@ function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
   const darting = s.land > sw.day;
   const status = s.ships_here > 0 ? panelText('space.ships_fighting', { ships: s.ships_here }) : s.hunters > 0 ? panelText('space.on_the_way', { count: s.hunters }) : darting ? 'darting' : 'unopposed';
   const hover = [
-    `Flight ${s.wave}.`,
+    panelText('space.scout_flight', { wave: s.wave }),
     s.ships_here > 0 ? panelText('space.fighting', { count: s.ships_here, warships: s.ships_here === 1 ? 'warship' : 'warships', damage: small(s.damage_per_day, 2) }) : panelText('space.nobody_fighting'),
   ].join(' ');
   return (
@@ -546,22 +544,7 @@ function Scouts({ sw, v }: { sw: SwarmView; v: View }) {
 
 /** The arrival wave being fought now, on this screen (250). */
 function Battle({ s }: { s: Store }) {
-  if (s.wave) return <WaveBattle s={s} embedded />;
-  const end = s.fall?.summary.end;
-  if (!end || end.battles.length === 0) return null;
-  const fight = end.battles[end.battles.length - 1];
-  return (
-    <ArrivalBattle
-      key="fall"
-      year={end.year}
-      fight={fight}
-      onDone={arrivalBattleDone}
-      auto={clickingThrough()}
-      ending
-      embedded
-      {...summaryFor(s, fight)}
-    />
-  );
+  return s.wave ? <WaveBattle s={s} embedded /> : <FallBattle s={s} embedded />;
 }
 
 export function SpaceView({ s }: { s: Store }) {

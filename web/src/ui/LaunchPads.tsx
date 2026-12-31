@@ -2,13 +2,13 @@
 // Shows what the view has.
 
 import type { Fx, LineMath, View } from '../engine';
-import { num, numBelow, small } from '../format';
+import { num, numBelow, small, times2 } from '../format';
 import { act, store, type Store } from '../store';
 import { Bar, PanelHeader, PanelLine, ResChip, Section, mathText, name } from './common';
 import { padState } from './padState';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
-import { bonusTip, demandCell, demandTip, keptTip, timesCell } from './speculatorText';
+import { bonusTip, demandCell, demandTip, keptTip } from './speculatorText';
 import { panelText } from '../panelText';
 
 /** What is on hand of a resource short of its need, rounded down: 19.96 must not read as 20 / 20. */
@@ -204,7 +204,7 @@ export function LaunchPads({ s }: { s: Store }) {
                   <td data-pay="kept">
                     {m.speculators !== null && Number(m.speculators) > 0 ? (
                       <span class="help-term" tabIndex={0} data-speculators={small(m.speculators)} {...tip(keptTip(m))}>
-                        {timesCell(m.pay.kept)}
+                        {times2(m.pay.kept)}
                       </span>
                     ) : (
                       <span data-speculators={small(m.speculators ?? 0)}>×1</span>
@@ -214,7 +214,7 @@ export function LaunchPads({ s }: { s: Store }) {
                 <td data-pay="bonus">
                   {m.pay.bonuses.length > 0 ? (
                     <span class="help-term" tabIndex={0} {...tip(bonusTip(m))}>
-                      {timesCell(m.pay.bonus)}
+                      {times2(m.pay.bonus)}
                     </span>
                   ) : (
                     '×1'
@@ -258,13 +258,13 @@ export function LaunchPads({ s }: { s: Store }) {
   );
 }
 
-/** (513, Big Launch) What the run's first full launch sells for and why, until it is used; its math on hover. */
 /** What multiplies a launch's pay now, each named (594: ATLAS's Land tax among them). */
 function payTip(v: View, good: string | null): string | undefined {
   const m = v.markets.find((x) => x.good === good);
   return m && m.pay.bonuses.length > 0 ? bonusTip(m) : undefined;
 }
 
+/** (513, Big Launch) What the run's first full launch sells for and why, until it is used; its math on hover. */
 function TopPrice({ math }: { math: LineMath | null }) {
   if (!math) return null;
   return (

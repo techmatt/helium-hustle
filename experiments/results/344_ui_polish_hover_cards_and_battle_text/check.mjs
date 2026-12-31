@@ -268,7 +268,7 @@ try {
     await speedTo(0);
     await panel('space').catch(() => {});
     await settle();
-    const sw = await evaluate(`(() => { const s = window.hhDebug.swarm(); return s && { fleet: Number(s.fleet_strength), next: s.next_wave, nextStrength: Number(s.next_wave_strength),
+    const sw = await evaluate(`(() => { const s = window.hhDebug.swarm(); return s && { fleet: Number(s.fleet_strength), next: s.next_wave, nextStrength: Number(s.battle.makeup.find((w) => w.wave === s.next_wave)?.strength),
       hurt: s.ships.filter((u) => Number(u.hull) < Number(u.max_hull)).length, ships: s.ships.length }; })()`);
     note(`B after wave 1: ${JSON.stringify(sw)}`);
     const big = await text('[data-testid="space-card-matchup"] .space-card-big');

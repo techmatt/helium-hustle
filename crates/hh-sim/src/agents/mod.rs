@@ -674,6 +674,11 @@ pub fn pick_branches(p: &mut Player) {
     }
 }
 
+/// The cargo the active `launch_cargo` quest asks one launch to carry.
+fn launch_ask(v: &View) -> Option<Fx> {
+    v.quest.as_ref().filter(|q| q.kind == "launch_cargo").and_then(|q| q.progress.as_ref()).map(|x| x.target)
+}
+
 /// (405) Before Launch Pads opens (the hand launches of First Shipment and Full Load, [`hand_launch`]), a pad
 /// holds what it would launch (full, or the active `launch_cargo` quest's ask) and its fuel,
 /// but the energy on hand is short of a launch's draw: the player lets energy gather for it.
@@ -683,7 +688,7 @@ pub fn launch_waits_on_energy(v: &View) -> bool {
     if command_unlocked(v, roles::launch()) {
         return false;
     }
-    let ask = v.quest.as_ref().filter(|q| q.kind == "launch_cargo").and_then(|q| q.progress.as_ref()).map(|x| x.target);
+    let ask = launch_ask(v);
     v.pads.iter().any(|p| {
         p.active
             && p.good.is_some()
@@ -728,7 +733,7 @@ pub fn hand_launch(p: &mut Player) {
     if command_unlocked(v, roles::launch()) {
         return;
     }
-    let ask = v.quest.as_ref().filter(|q| q.kind == "launch_cargo").and_then(|q| q.progress.as_ref()).map(|x| x.target);
+    let ask = launch_ask(v);
     let pads: Vec<u32> = (0..v.pads.len())
         .filter(|&i| {
             let pad = &v.pads[i];

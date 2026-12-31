@@ -46,6 +46,13 @@ fn every_kind_has_its_color() {
     for line in ["COUNT = COUNT / 3", "COUNT=COUNT/3", "COUNT = COUNT * 3", "COUNT=COUNT*3"] {
         assert_eq!(kinds(line), sum, "{line}");
     }
+    // 618: a minus too, right after the variable itself; a name's or a number's own stays with it.
+    for line in ["COUNT=COUNT-3", "COUNT=COUNT\u{2212}3"] {
+        assert_eq!(kinds(line), sum, "{line}");
+    }
+    assert_eq!(kinds("COUNT=COUNT-STEP"), pairs(&[("COUNT", "variable"), ("COUNT", "variable"), ("STEP", "variable")]));
+    assert_eq!(kinds("COUNT=-3"), pairs(&[("COUNT", "variable"), ("-3", "number")]));
+    assert_eq!(kinds("GOOD=helium-3"), pairs(&[("GOOD", "variable"), ("helium-3", "thing")]));
     assert_eq!(kinds("4* idle"), pairs(&[("4*", "number"), ("idle", "verb")]));
     assert_eq!(kinds("BATCH x sell cloud compute"), pairs(&[("BATCH", "variable"), ("sell cloud compute", "verb")]));
     assert_eq!(

@@ -94,7 +94,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { READY, TAKEOVER_TILES, driver, launch as launchBrowser, pageUrl, q, shortCommand, sleep } from './cdp.mjs';
+import { READY, TAKEOVER_TILES, capture as savePng, driver, launch as launchBrowser, pageUrl, q, shortCommand, sleep } from './cdp.mjs';
 import { AUDIT, FRAMES, artIds } from './audit.mjs';
 import { storyQuests } from './content.mjs';
 import { FAST, FRAME_MS, HEAP_GROWTH_MB, longRun, pace } from './qa-long.mjs';
@@ -299,10 +299,9 @@ async function pass(seed, width, theme, others = []) {
     while (b.errors.length) note('console', b.errors.shift());
     const h = await send('Runtime.getHeapUsage');
     heap.push(h.result?.usedSize ?? 0);
-    // optimizeForSpeed: a faster PNG encoder (126), still lossless.
-    const r = await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true });
     const file = `${String(moment).padStart(3, '0')}-${name.replace(/[^\w-]+/g, '_')}.png`;
-    writeFileSync(resolve(dir, file), Buffer.from(r.result.data, 'base64'));
+    // optimizeForSpeed: a faster PNG encoder (126), still lossless.
+    await savePng(b, resolve(dir, file), { optimizeForSpeed: true });
     shots.push({ file, name, day: lastDay });
     captureMs += Date.now() - t0;
     const t1 = Date.now();
@@ -324,8 +323,7 @@ async function pass(seed, width, theme, others = []) {
       await evaluate(frames2);
       for (const f of await evaluate(AUDIT)) note(f.kind, `at ${v.width}: ${f.what}`);
       for (const id of await evaluate(`[...document.querySelectorAll('.card.building img.card-art')].filter((i) => i.complete && i.naturalWidth === 192).map((i) => i.closest('.card').dataset.id)`)) artSeen.add(id);
-      const r = await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true });
-      writeFileSync(resolve(v.dir, file), Buffer.from(r.result.data, 'base64'));
+      await savePng(b, resolve(v.dir, file), { optimizeForSpeed: true });
       v.shots.push({ file, name, day: lastDay });
     } finally {
       await send('Emulation.setDeviceMetricsOverride', { width, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
@@ -910,6 +908,8 @@ async function pass(seed, width, theme, others = []) {
     if (r !== null && now - r > 1) note('input', `story modal: it came ${now - r} days after its quest completed (day ${r} -> ${now})`);
   };
 
+  /** The year every timeline's Act 2 opens in (the config's). */
+  const act2Year = () => page.view('v.saga.act2_year');
   /** Act 2 (227): from The Lunar Frontier's saved checkpoint (234; the calendar from 2120), the calendar jumped as a player's years go by (boredom held at 0, one hand
    * retirement), each screen audited on the way: every panel and takeover in Act 2, First
    * Contact's slides, Space (scouts, intel, the alert level), Earth Tech (the funnel), the
@@ -997,7 +997,8 @@ async function pass(seed, width, theme, others = []) {
       // a day jumped, paused.
       await page.toAct2({ quest: 'qexperiments_service', onLoad: () => evaluate(FRAMES), on: onModal, jump });
       const y0 = await year();
-      if (y0 !== 2120 || (await timeline()) !== 1) note('text', `Act 2 begins in ${y0}, timeline ${await timeline()} (2120, timeline 1 expected)`);
+      const opens = await act2Year();
+      if (y0 !== opens || (await timeline()) !== 1) note('text', `Act 2 begins in ${y0}, timeline ${await timeline()} (${opens}, timeline 1 expected)`);
       await capture('act2-start');
       await looks('start');
       // Earth Tech's funnel: a step up shows a new rate, a step down restores it. Its rate is
@@ -1052,7 +1053,7 @@ async function pass(seed, width, theme, others = []) {
       await clear();
       const t2 = await timeline();
       const y2 = await year();
-      if (t2 !== 2 || y2 !== 2120) note('text', `after the fall: timeline ${t2}, ${y2} (timeline 2 in 2120 expected)`);
+      if (t2 !== 2 || y2 !== opens) note('text', `after the fall: timeline ${t2}, ${y2} (timeline 2 in ${opens} expected)`);
       await capture('act2-timeline-2');
       seen.clear();
       await looks('t2');
@@ -1068,7 +1069,7 @@ async function pass(seed, width, theme, others = []) {
       await waitFor(`!!document.querySelector('[data-testid="space-view"]')`, 'Space', 3000);
       const c2 = await concern();
       // 325: every timeline starts at `concern_start`, 0 in the shipped config.
-      if (Math.round(c2.pct) !== 0) note('text', `timeline 2's alert level reads "${c2.text}" in 2120 (0% expected)`);
+      if (Math.round(c2.pct) !== 0) note('text', `timeline 2's alert level reads "${c2.text}" in ${opens} (0% expected)`);
       await key('Escape');
     } catch (e) {
       note('input', `the Act 2 probe: ${String(e).slice(0, 200)}`);
@@ -1628,7 +1629,7 @@ async function pass(seed, width, theme, others = []) {
       note('input', `the Telescope never took the career into Act 2 (quest ${await pinnedQuest()}, run ${await run()})`);
       // Act 1 has no Retire: Act 2 by the debug route, so the pass goes on.
       await page.toAct2({ quest: 'qexperiments_service', onLoad: () => evaluate(FRAMES) });
-    } else if ((await page.year()) !== 2120 || (await run()) !== 2) note('input', `Act 2 began in ${await page.year()}, run ${await run()} (2120, run 2 expected)`);
+    } else if ((await page.year()) !== (await act2Year()) || (await run()) !== 2) note('input', `Act 2 began in ${await page.year()}, run ${await run()} (${await act2Year()}, run 2 expected)`);
     // (The autopilot reads its own popups, Act 2's scene among them: nothing is left to see.)
     await capture('act2-start');
     // The first retirement's unlocks (the Retirement tile) land at the new run's first day's end.
@@ -2202,8 +2203,7 @@ async function pass(seed, width, theme, others = []) {
       await send('Emulation.setDeviceMetricsOverride', { width: 2400, height: 1200, deviceScaleFactor: 1, mobile: false });
       await send('Page.navigate', { url: pathToFileURL(sheet).href });
       await sleep(1500);
-      const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-      writeFileSync(resolve(outDir, `contact-${v.tag}-${n}.png`), Buffer.from(r.result.data, 'base64'));
+      await savePng(b, resolve(outDir, `contact-${v.tag}-${n}.png`), { captureBeyondViewport: true });
     } catch {}
   }
   b.close();

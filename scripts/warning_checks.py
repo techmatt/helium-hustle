@@ -423,7 +423,8 @@ def check_links():
     check_sections(tracked)
 
 
-SECTION_REF = re.compile(r"([\w./\-]+\.md)\)?,? \*([^*\n]{2,80})\*")
+# (618) A reference may wrap a line, before the section's name or inside it, in a comment too.
+SECTION_REF = re.compile(r"([\w./\-]+\.md)\)?,?\s+(?:(?://[/!]?|#)\s*)?\*([^*]{2,80}?)\*")
 
 
 def md_sections(path, cache={}):
@@ -450,14 +451,15 @@ def check_sections(tracked):
             continue
         base = (ROOT / f).parent
         for m in SECTION_REF.finditer(text):
-            name, section = m.group(1), m.group(2).strip().strip("`").lower()
+            title = re.sub(r"\s*\n\s*(?://[/!]?|#)?\s*", " ", m.group(2))
+            name, section = m.group(1), title.strip().strip("`").lower()
             dirs = [base, ROOT, ROOT / "docs", ROOT / "docs" / "rules", ROOT / "docs" / "rulings"]
             page = next((d / name for d in dirs if (d / name).is_file()), None)
             if page is None:
                 continue
             if not any(s.startswith(section) or section in s for s in md_sections(page.resolve())):
                 line = text.count("\n", 0, m.start()) + 1
-                warn("docs", f"{f}:{line}: {name}, *{m.group(2)}*: no such section in {rel(page.resolve())}")
+                warn("docs", f"{f}:{line}: {name}, *{title}*: no such section in {rel(page.resolve())}")
 
 
 def check_balance():

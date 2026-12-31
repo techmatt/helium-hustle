@@ -9,7 +9,7 @@ condition as an `if` does (311). Verbs are in
 `<`, `>=`, `<=`, `=` (no words); the right side is a number (`value`, an `Fx`) in the
 reading's unit, or (328) a variable (`var`). A clause whose reading reads nothing (a cap of 0, a
 calendar reading before the calendar) is false. All open with Conditional Logic but the two
-marked Metaprogramming's (452); a line using one not open yet is locked ([programs.md](programs.md),
+marked Metaprogramming's (452); a line using one not open yet is locked ([programs-locked.md](programs-locked.md),
 *Unlock*). One reading per thing
 (`state::Reading`, JSON `kind`; read by `interpreter::reading`):
 
@@ -58,7 +58,7 @@ using one is locked ("its reading opens with Earth Tech").
 | Reading | Reads | Refused for |
 |---|---|---|
 | `ideology_rank` (`axis`) | The axis's rank (`ideology::rank`), negative below 0. Panel: Ideologies. | an unknown axis |
-| `tech_level` (`track`) | The track's Tech level, 0 to 12 ([earth_tech.md](earth_tech.md), *Tech level*). Panel: Earth Tech. | an unknown track |
+| `tech_level` (`track`) | The track's Tech level, 0 to 12 ([earth_tech_rows.md](earth_tech_rows.md), *Tech level*). Panel: Earth Tech. | an unknown track |
 
 **Research and projects** (472, Matt). Two yes-or-no readings (`Reading::yes_no`) and a count,
 open with Conditional Logic:

@@ -584,7 +584,11 @@ export function restart(which: keyof Points): Promise<void> {
   return leaveTo({ save, points: which === 'run' ? points : { run: p, timeline: p } }, which === 'run' ? panelText('saves.run_start') : panelText('saves.timeline_start'));
 }
 
-const stamp = () => new Date().toISOString().slice(0, 10);
+/** The local date in an exported file's name: "2026-12-31". */
+export function dateStamp(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 const fileName = (name: string) => name.replace(/[^A-Za-z0-9 _.-]+/g, '_').trim() || 'save';
 
 /** A row's Export: that save as a file. */
@@ -628,7 +632,7 @@ export function exportEverything(): Promise<void> {
     const saves: BackupFile['saves'] = [];
     for (const meta of await db.list()) saves.push({ meta, body: await bodyOf(meta.id) });
     const file: BackupFile = { format: BACKUP_FORMAT, at: Date.now(), rules_revision: host.revision(), game, saves, libraries: host.libraries(), settings: host.settings() };
-    host.download(JSON.stringify(file), `helium-hustle-backup-${stamp()}.json`);
+    host.download(JSON.stringify(file), `helium-hustle-backup-${dateStamp()}.json`);
   }).catch((e) => failed('Export everything', e));
 }
 

@@ -281,7 +281,7 @@ fn status(
         }
         let today = g.run.today.lines.get(&(i as u32));
         // The line in most trouble, the first of its kind: one that doesn't read, else one with a run
-        // that failed or was skipped, else one this run hasn't unlocked (skipped: programs.md, *Locked
+        // that failed or was skipped, else one this run hasn't unlocked (skipped: programs-locked.md, *Locked
         // lines*), else (581) one that fell short of its count. A line an `if`, a `while`, a `continue`
         // or a `break` passed over is a program working as written: never named (587, Matt).
         let lists = programs::lists::Lists::of(&p.entries);

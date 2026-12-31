@@ -6,9 +6,7 @@ import { boredomRate, calendarDateText, dateText, held, num, perDay, uptimeDays,
 import {
   allScenes,
   BATTLE_SPEEDS,
-  arrivalBattleDone,
   battleNow,
-  clickingThrough,
   justMoved,
   noteOpened,
   setAfterStory,
@@ -52,11 +50,9 @@ import { timelineTakeover } from './TimelineView';
 import { earthTechTakeover } from './EarthTechView';
 import { spaceTakeover } from './SpaceView';
 import { Beats } from './Beats';
-import { ArrivalBattle } from './ArrivalBattle';
-import { summaryFor } from './BattleSummary';
 import { Summary, TimelineSummary } from './RunSummary';
 import { StoryModal } from './StoryModal';
-import { WaveBattle } from './WaveBattle';
+import { FallBattle, WaveBattle } from './WaveBattle';
 import { setViewOpener } from './views';
 import { tip } from './helpText';
 import { panelText } from '../panelText';
@@ -261,14 +257,7 @@ export function App() {
           or modal), then the timeline summary, then the quest it opened (609). */}
       {!spaceBattle && !s.summary && s.fall?.phase === 'battle' && s.fall.summary.end.battles.length > 0 && (
         <div class="modal-back arrival-back">
-          <ArrivalBattle
-            year={s.fall.summary.end.year}
-            fight={s.fall.summary.end.battles[s.fall.summary.end.battles.length - 1]}
-            onDone={arrivalBattleDone}
-            auto={clickingThrough()}
-            ending
-            {...summaryFor(s, s.fall.summary.end.battles[s.fall.summary.end.battles.length - 1])}
-          />
+          <FallBattle s={s} />
         </div>
       )}
       {/* An arrival wave beaten (232): its battle, then the calendar plays on. */}

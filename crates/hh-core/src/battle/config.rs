@@ -12,7 +12,7 @@ use crate::fx::Fx;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AbilityKind {
-    /// Up to `targets` of the nearest enemies: flak, point defense, a drone's sting.
+    /// Up to `targets` of the nearest enemies: flak, point defense, a Shard's sting.
     Burst,
     /// The nearest enemy: a laser held on one target.
     Beam,
@@ -100,7 +100,7 @@ pub struct EnemyType {
     /// for its reader, no code uses it.
     pub placeholder: bool,
     /// (319) Turns a second it circles the ship it attacks, at its own aim offset: a
-    /// drone's strafing swarm. 0: it holds its spot once in reach.
+    /// Shard's strafing swarm. 0: it holds its spot once in reach.
     pub orbit: Fx,
     pub abilities: Vec<Ability>,
 }

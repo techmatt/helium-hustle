@@ -499,10 +499,7 @@ fn sized_to(rules: &Rules, ships: &[String], strength: Fx) -> Fx {
 
 /// Wave `n`'s strength (from 1) at swarm strength `swarm`.
 fn wave_strength(rules: &Rules, n: usize, swarm: Fx) -> Fx {
-    let units = rules.cfg.waves.list[n - 1].units.iter();
-    units.fold(Fx::ZERO, |s, u| s + hh_core::battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count)))
-        * swarm
-        * hh_core::battle::wave_threat(rules, n)
+    hh_core::battle::wave_units_strength(rules, n) * swarm * hh_core::battle::wave_threat(rules, n)
 }
 
 /// What the page would say of each wave in turn for a fleet of `fleet` that has met them all

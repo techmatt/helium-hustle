@@ -1985,8 +1985,8 @@ async function freshGame() {
   }
   await speed(0);
   const act2 = await evaluate(`({ year: document.querySelector('[data-testid="calendar-year"]')?.textContent ?? null,
-    quest: document.querySelector('[data-testid="quest"]')?.dataset.quest ?? null })`);
-  check(act2.year === '2120' && (await run()) === 2, `the Telescope retired the run into Act 2: calendar ${act2.year}, run ${await run()}, quest ${act2.quest}`);
+    quest: document.querySelector('[data-testid="quest"]')?.dataset.quest ?? null, opens: String(window.hhDebug.view().saga.act2_year) })`);
+  check(act2.year === act2.opens && (await run()) === 2, `the Telescope retired the run into Act 2: calendar ${act2.year}, run ${await run()}, quest ${act2.quest}`);
   // (The autopilot reads its own popups, Act 2's scene among them: what is left is checked.)
   check(!seen.some((s) => s.startsWith('summary')), `no run summary at Act 1's end (its scene stands in): ${seen.join(', ') || 'nothing left over'}`);
   // The first retirement's unlocks are there on the new run's day 0 (297: a day late).

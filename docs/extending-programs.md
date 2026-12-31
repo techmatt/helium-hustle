@@ -4,10 +4,11 @@ What a new reading, line, comparison, field or verb of the program language touc
 [extending.md](extending.md) (567; everything else a change to the engine touches, and how paths are written here). The rules:
 [rules/programs.md](rules/programs.md).
 
-**A new program reading** touches `state::Reading` (`describe`, and `researched` for a
-research-gated one), `programs/checks.rs` (`check_line`; `locked` for a gated one) and
-`programs/interpreter.rs` (`reading`), `program_text.rs` and `program_text/write.rs` (its text both ways), `view/programs.rs` (`readings`, the editor's
-list), the web
+**A new program reading** touches `state::Reading` (`describe`; `thing` and `thing_mut` if it names one; `panel`,
+`meta`, `yes_no` or `takes_modulo` where they apply), `programs/checks.rs` (`check_reading`, `names_exist`; `locked` for a
+gated one), `programs/interpreter.rs` (`reading`), `program_text.rs` and `program_text/write.rs` (its text both ways),
+`view/programs.rs` (`readings`, the editor's list; `reading_label`, `reading_section`, `reading_group`, `unread`),
+`program_hovers.rs` (`said`, its unit; `unread`, `reading_card`), `view/line_reason.rs` (`clause_read`, its unit; `many`), the web
 `Reading` type (`engine.ts`) and `readingLabel` (`ui/programWords.ts`), and
 `docs/rules/programs-readings.md`; `npm run check` is the only check on the web two.
 
@@ -40,10 +41,10 @@ In `web/src`: `Op` (`engine.ts`), `ui/programWords.ts` (`lineText`), `ui/Program
 `content/panels.json`. In `hh-sim`: `agents/loadout.rs` (`line`), `handsfree/set.rs` (`parse_program`),
 `handsfree/hand.rs` (`hand_actions`; `grant_without` for its own unlock flag), `timelines.rs` (`program_entries`, a program's length);
 a kind opened by its own research also gets a `kept_research` override in `configs/sim/checkpoints.json`. Docs:
-`rules/programs.md`, `rules/programs-actions.md` (what `set_program` refuses). `scenario.rs` takes command lines only.
+`rules/programs.md`, `rules/programs-locked.md` (what opens it), `rules/programs-actions.md` (what `set_program` refuses). `scenario.rs` takes command lines only.
 
 **A variable's view** (`VariableView`): the page reads `start` and `by` in `ui/VariablesPanel.tsx`, `by` and
-`start_name` in `ui/ProgramLogic.tsx`, `start` in `ui/programEdit.ts`.
+`start_name` in `ui/ProgramText.tsx`, `start` in `ui/programEdit.ts`.
 
 **A new variable type** (as 616's text) is a `state::VarType` and a `VarValue`; the compiler finds the `match`es on both.
 These it doesn't:

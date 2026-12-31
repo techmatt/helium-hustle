@@ -92,11 +92,6 @@ export function AxisMark({ v, axis, bare = false }: { v: View; axis: string; bar
   );
 }
 
-/** A multiplier as "×1.21" (two places). */
-export function modText(m: Fx): string {
-  return `×${Number(m).toFixed(2)}`;
-}
-
 /** A view's "Hide completed" checkbox (Research, Projects): kept per browser under `key`
  * (a UI preference like the Programs mode, not game state, so it outlives reloads, runs
  * and resets). Something completed while the view is open stays shown until the player
@@ -533,8 +528,7 @@ function hadText(s: ShortView): string {
 export function ShortNote({ v, s }: { v: View; s: ShortView }) {
   return (
     <span class="short-note">
-      needs <ResChip v={v} id={s.resource} />
-      {num(s.need)}, had {hadText(s)}
+      <PanelLine id="resources.short_note" vars={{ resource: <ResChip v={v} id={s.resource} />, need: num(s.need), had: hadText(s) }} />
     </span>
   );
 }

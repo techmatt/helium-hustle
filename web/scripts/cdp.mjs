@@ -7,17 +7,18 @@
 //   driver(b, opts)  page helpers on it (no `evaluate` or `send`: those are `launch()`'s; `load`
 //                    opens `opts.url` as given, so pass `pageUrl()`'s for `?dev`): waitFor, load, click, panel (a panel or a takeover:
 //                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant, ownKept (the program language and fast speeds, free)...,
-//                    startScenario, readScene, noticeText, padNumbers (a launch's fuel, a Load, a pad's capacity), closeTakeover, the Programs view's openText, programTab, writeProgram and
-//                    saveProgram, a real click and keys: clickAt, press and type,
+//                    startScenario, readScene, noticeText, padNumbers (a launch's fuel, a Load, a pad's capacity), view (the engine's view), closeTakeover, the Programs view's openText, programTab, writeProgram and
+//                    saveProgram, a real click, pointer and keys: clickAt, hover (a hover card), press and type, clickTalent (the Cortex),
 //                    and the Act 2 routes: clearModals, checkpoint (a quest id:
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
 //                    `act2_start`, `mid_act2`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival,
 //                    retire (to the run summary), endRun (either act, to the next run)
-//                    and the saved game's state changed: editSave (a function's source), setIdeology (ranks)
+//                    and the saved game's state changed: editSave (a function's source), setIdeology (ranks), own (buildings),
+//                    or a whole state of your own opened: serveState (one built with engine.mjs)
 //                    (a checkpoint the engine can't read any more, as after a config param is removed (524), loads
 //                    only once `hh-sim checkpoints make` has run and `npm run build` has copied them into `dist/`)
 //                    (526: a later Act 2 quest: namedCheckpoint('act2_start'), then editSave adding the quests
-//                    before it to career.completed_quests; the Space tile also needs career.flags' scouts_seen)
+//                    before it, content.mjs's mainBefore, to career.completed_quests; the Space tile also needs career.flags' scouts_seen)
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
 // A check, in the usual order (more: CHECK-SCRIPTS.md; experiments/results/549_programs_stay_across_runs/check.mjs is a short one):
@@ -35,13 +36,18 @@
 // keeps its tabs, less what the startup program loads over (549): over several runs, save it and mark it
 // (`loadout-menu-N`, then `loadout-startup-N`).
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { content } from './content.mjs';
 
 /** The research kept for good (the program language, the fast speeds): content's rows that set a career flag. */
-const KEPT = JSON.parse(readFileSync(new URL('../../content/research.json', import.meta.url), 'utf8'))
+const KEPT = content('research.json')
   .filter((r) => r.effect?.type === 'career_flag')
   .map((r) => r.id);
+/** Each building's id, and the processors one working copy grants. */
+const PROCESSORS = Object.fromEntries(
+  content('buildings.json').map((x) => [x.id, x.effects.filter((e) => e.type === 'grant' && e.resource === 'processors').reduce((n, e) => n + Number(e.amount), 0)]),
+);
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** A value quoted for an evaluated expression. */
@@ -266,7 +272,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
       return g.tick;
     })()`);
     await load();
-    const now = await evaluate('window.hhDebug.view().tick');
+    const now = await view('v.tick');
     if (now !== tick) throw new Error(`the edited save didn't load: tick ${now}, not ${tick}`);
     await clearModals();
     await speed(0);
@@ -274,6 +280,23 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   /** Sets ideology scores (`{ humanist: 510 }`; which score gives which rank: docs/tables/ideology.md). */
   const setIdeology = (scores) =>
     editSave(`(g) => { for (const [axis, x] of Object.entries(${q(scores)})) g.run.ideology[axis] = x.toFixed(6); }`);
+  /** Owns exactly these counts (`{ solar_panel: 60, battery: 10 }`), all active and taking no land; other
+   * buildings stay as they are. Processors follow the data centers, and each new Launch Pad has its pad
+   * (No cargo, empty). Stocks are the caller's: `grant` after, once the storage is there. */
+  const own = async (counts) => {
+    // The engine loads an unknown id without a word.
+    for (const id of Object.keys(counts)) if (!(id in PROCESSORS)) throw new Error(`own: no building ${id}`);
+    await editSave(`(g) => {
+      const grants = ${q(PROCESSORS)};
+      for (const [id, n] of Object.entries(${q(counts)})) {
+        const had = g.run.buildings[id];
+        const working = had ? had.active - had.unpaid : 0;
+        g.run.buildings[id] = { owned: n, active: n, bonus: 0, free: n, unpaid: 0 };
+        g.run.resources.processors = (Number(g.run.resources.processors) + grants[id] * (n - working)).toFixed(6);
+        if (id === 'launch_pad') g.run.pads = Array.from({ length: n }, (_, i) => g.run.pads[i] ?? { good: null, paused: false, cargo: '0.000000', cooldown: 0 });
+      }
+    }`);
+  };
   /** The Buildings panel's cards as the player reads them: owned, short of what, buyable. */
   const buildings = () =>
     evaluate(`(() => {
@@ -422,6 +445,8 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
       go();
     })()`);
   const text = (sel) => evaluate(`document.querySelector(${q(sel)})?.textContent ?? null`);
+  /** `expr` over the engine's view `v`, as the page holds it: view('v.saga.timeline.day'). */
+  const view = (expr) => evaluate(`(() => { const v = window.hhDebug.view(); return ${expr}; })()`);
   /** Act 2's calendar year (-1 before the calendar shows). */
   const year = () => evaluate(`Number(document.querySelector('[data-testid="calendar-year"]')?.textContent ?? -1)`);
   /** A jump with boredom held at 0 first (no forced retirement on the way). */
@@ -508,6 +533,22 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     // The page fetches the list after its first draw.
     await waitFor(`!!document.querySelector('.saved-checkpoint[data-checkpoint=${q(id)}]')`, `${id} in the Saves tab`);
     await reloadTo(() => click(`.saved-checkpoint[data-checkpoint=${q(id)}]`, `start from ${id}`), `checkpoint ${id}`, ms);
+  };
+  /** Opens the game on `state` (the engine's JSON string, as engine.mjs builds one), paused, its popups
+   * read: the page gets it in place of the named checkpoint `id`'s own, once. The page must be up (`load()`). */
+  const serveState = async (state, { id = 'mid_act2' } = {}) => {
+    await evaluate(`(() => {
+      const real = window.fetch;
+      window.fetch = async (u, o) => {
+        const r = await real(u, o);
+        if (!String(u).endsWith(${q(`/${id}.json`)})) return r;
+        window.fetch = real;
+        return new Response(JSON.stringify({ ...(await r.json()), state: ${q(state)}, actions: [] }), { headers: { 'Content-Type': 'application/json' } });
+      };
+    })()`);
+    await namedCheckpoint(id);
+    await clearModals();
+    await speed(0);
   };
   /** Runs `go` (a pick that reloads the page to a saved checkpoint) and waits for the page
    * after the reload; throws on a failed load's `#notice` or after `ms`. */
@@ -604,6 +645,39 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
       for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: n, modifiers });
     await sleep(120);
   };
+  /** The real pointer moved onto the center of `sel` (scrolled into view), and `ms` for its hover card
+   * (`#help-card`). `sel` names the element with the `data-help` or `data-tip`, not a wider row around it. */
+  const hover = async (sel, { ms = 500 } = {}) => {
+    const at = await evaluate(`(() => {
+      const e = document.querySelector(${q(sel)});
+      if (!e) return null;
+      e.scrollIntoView({ block: 'center' });
+      const r = e.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    if (!at) throw new Error(`nothing to hover at ${sel}`);
+    // Off it first, so a second hover of the same thing enters it again.
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+    await sleep(120);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at });
+    await sleep(ms);
+  };
+  /** Takes a rank of Cortex talent `id` (the Cortex open), or gives one back with `remove`. `part`: which
+   * half (0, 1) of a 'Pick one'. While paused it is a draft (376). A refused click changes nothing and
+   * says nothing here: returns the talent's rank after it. */
+  const clickTalent = async (id, { part = 0, remove = false } = {}) => {
+    // The shape drawn in the node takes the click, the node's group the right click.
+    const rank = await evaluate(`(async () => {
+      const node = document.querySelector(${q(`[data-node="${id}"]`)});
+      if (!node) return null;
+      const at = node.querySelector(':scope > [data-part="${part}"]') ?? node.querySelector(':scope > g:not(.cx-prereq)');
+      at.dispatchEvent(new MouseEvent(${q(remove ? 'contextmenu' : 'click')}, { bubbles: true, cancelable: true, button: ${remove ? 2 : 0} }));
+      await new Promise((r) => setTimeout(r, ${settle / 5}));
+      return Number(document.querySelector(${q(`[data-node="${id}"]`)}).dataset.rank);
+    })()`);
+    if (rank === null) throw new Error(`no Cortex talent ${id}`);
+    return rank;
+  };
   /** One real key (`Input.dispatchKeyEvent`: focus, defaults and the browser's own editing
    * as for a player's), by its `KeyboardEvent.key`. `text`: what it types ('\r' for Enter). `modifiers`: 1 Alt, 2 Ctrl, 8 Shift;
    * `commands`: the editing command a headless page needs beside it (Ctrl+Z: ['undo']; a
@@ -683,7 +757,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   };
   /** What a launch burns, one Load places and a pad holds now, from the page's view. */
   const padNumbers = () =>
-    evaluate(`(() => { const v = window.hhDebug.view(); return { fuel: Number(v.pad_math.fuel.value), load: Number(v.pad_math.load.value), capacity: Number(v.pads[0]?.capacity ?? 0) }; })()`);
+    view('({ fuel: Number(v.pad_math.fuel.value), load: Number(v.pad_math.load.value), capacity: Number(v.pads[0]?.capacity ?? 0) })');
   /** First Contact's scene on screen, by its id (381: its first slide's "nobody built",
    * matched here until 357 rewrote it, left qa's Act 2 phase short of First Contact). */
   const atFirstContact = () => exists('[data-testid="scene"][data-scene="scouts_first"]');
@@ -735,6 +809,8 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     buildings,
     editSave,
     setIdeology,
+    own,
+    view,
     noticeText,
     readScene,
     padNumbers,
@@ -761,6 +837,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     toArrival,
     checkpoint,
     namedCheckpoint,
+    serveState,
     toAct2,
     toAct2Plain,
     startScenario,
@@ -770,6 +847,8 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     writeProgram,
     saveProgram,
     clickAt,
+    hover,
+    clickTalent,
     press,
     type,
     atFirstContact,

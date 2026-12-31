@@ -180,6 +180,9 @@ let scouting = false;
 /** Stop pressed during the scout. */
 let scoutStop = false;
 
+/** Why something is refused while `pilotRunning`. */
+export const PILOT_PLAYING = 'The autopilot is playing: Stop it first.';
+
 /** An autopilot is playing (or Set current quest's scout, before it). */
 export function pilotRunning(): boolean {
   return pilot !== null || scouting;
@@ -189,7 +192,7 @@ export function pilotRunning(): boolean {
  * land on a state the next chunk replaces. */
 export function pilotBusy(): boolean {
   if (!pilot && !scouting) return false;
-  h.setNotice('The autopilot is playing: Stop it first.');
+  h.setNotice(PILOT_PLAYING);
   return true;
 }
 
@@ -392,7 +395,7 @@ export function autoplayLook(): boolean {
 export function setAutoplay(on: boolean): void {
   if (on === autoplay.on || h.stoodDown()) return;
   if (!on) return stopAutoplay(true);
-  if (pilotRunning()) return h.setNotice('The autopilot is playing: Stop it first.');
+  if (pilotRunning()) return h.setNotice(PILOT_PLAYING);
   try {
     live ={ ap: engine.autoplayer(h.game().state, autoplay.params), left: 0 };
   } catch (e) {

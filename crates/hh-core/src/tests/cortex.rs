@@ -987,7 +987,7 @@ fn a_plan_is_always_a_legal_tree() {
     assert_eq!(plan_step(&t, cortex::PlanEdit::Clear).unwrap(), CortexSetup::default());
 }
 
-/// What a load does with a Theorem past the points (docs/rules/cortex.md, *Planner*): the
+/// What a load does with a Theorem past the points (docs/rules/cortex-setups.md, *Planner*): the
 /// nodes fill in order and stop when the points run out, but a Theorem costs no point, so
 /// it is learned once its Axioms are free, ahead of the nodes still waiting.
 #[test]

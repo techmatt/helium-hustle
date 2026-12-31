@@ -1,5 +1,5 @@
 //! What a line may say and where it may stand ([`check_line`], [`Block`]), and what this run
-//! still locks ([`locked`]): docs/rules/programs.md.
+//! still locks ([`locked`]): docs/rules/programs.md, programs-locked.md.
 
 use super::*;
 use crate::state::{repeated_name, target_names, VarValue};
@@ -1000,9 +1000,7 @@ fn takes_var(op: &Op) -> bool {
         Op::Act { verb: Verb::SetGameSpeed, .. } => false,
         Op::Act { amount: Some(Amount::N(_)), .. } => true,
         Op::Act { target: None, .. } => op.loads_name(),
-        Op::Set { value, .. } => {
-            matches!(value, SetValue::Add(_) | SetValue::Sub(_) | SetValue::Mul(_) | SetValue::Div(_))
-        }
+        Op::Set { value, .. } => value.step().is_some(),
         _ => false,
     }
 }

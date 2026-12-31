@@ -476,7 +476,30 @@ fn clause_read(g: &GameState, c: &Clause, read: &ClauseRead) -> Said {
                 Reading::Demand { .. } | Reading::AlertLevel => Fill::Percent(v),
                 // Never "2,134".
                 Reading::Year => text(v.floor_int().to_string()),
-                _ => Fill::Amount(v),
+                // Every one written out, so a new reading has to choose its unit here.
+                Reading::Amount { .. }
+                | Reading::Variable { .. }
+                | Reading::PerDay { .. }
+                | Reading::FreeProcessors
+                | Reading::TotalProcessors
+                | Reading::FreeLand
+                | Reading::IdlePads
+                | Reading::ReturningPads
+                | Reading::Owned { .. }
+                | Reading::RunDay
+                | Reading::RunNumber
+                | Reading::Timeline
+                | Reading::YearsToArrival
+                | Reading::IdeologyRank { .. }
+                | Reading::TechLevel { .. }
+                | Reading::Speculators { .. }
+                | Reading::Countdown { .. }
+                | Reading::AtlasAsk
+                | Reading::AtlasNext { .. }
+                | Reading::WaveTarget { .. }
+                | Reading::Researched { .. }
+                | Reading::Complete { .. }
+                | Reading::Completed { .. } => Fill::Amount(v),
             };
             let fill = Fill::Against { value: Box::new(fill(*value)), against: Box::new(fill(*against)) };
             say(row, [reading, ("value", fill)])
@@ -493,7 +516,27 @@ fn many(r: &Reading) -> bool {
         | Reading::IdlePads
         | Reading::ReturningPads
         | Reading::Speculators { .. } => true,
-        _ => false,
+        // (Every other one written out, so a new reading has to choose.)
+        Reading::FreeLand
+        | Reading::PerDay { .. }
+        | Reading::Owned { .. }
+        | Reading::RunDay
+        | Reading::RunNumber
+        | Reading::Timeline
+        | Reading::Year
+        | Reading::YearsToArrival
+        | Reading::AlertLevel
+        | Reading::IdeologyRank { .. }
+        | Reading::TechLevel { .. }
+        | Reading::Demand { .. }
+        | Reading::Countdown { .. }
+        | Reading::AtlasAsk
+        | Reading::AtlasNext { .. }
+        | Reading::WaveTarget { .. }
+        | Reading::Researched { .. }
+        | Reading::Complete { .. }
+        | Reading::Completed { .. }
+        | Reading::Variable { .. } => false,
     }
 }
 

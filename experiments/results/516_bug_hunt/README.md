@@ -38,10 +38,9 @@ the old split, and the breakdown's rank note judged by the wrong lines.
   Cortex" was the checker's own fixed 300 ms wait (now it waits for the close). On seed 13 the debug
   autopilot stopped before the ending. One more pass on a late build (seed 21): frame gaps, and row 524.
 
-## kit.mjs and hunt.mjs
+## hunt.mjs
 
-`kit.mjs` is the built engine in Node: start a saved start or a scenario, act, play days, read the view.
-`HH_WASM=<folder>` keeps a script on a frozen copy of `web/src/wasm` while the page's is rebuilt.
+The built engine in Node that the engine checks ran on is now `web/scripts/engine.mjs`.
 
 `HH_URL=… HH_WIDTH=1920 HH_THEME=dark HH_ONLY=ABCDEFGH node experiments/results/516_bug_hunt/hunt.mjs`
 against a `vite preview`, about a minute; its header lists the steps. Shots and `result-<steps>.json`

@@ -84,7 +84,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   nothing the player does speeds one up and nothing is rolled (Matt, Dec 23; 477 for ATLAS, 483 for
   the speculators). **Balance rule:** a player who ignores an adversary still does okay, not great;
   beating it takes work, and beating it at least partly always pays (its read:
-  [experiments-costs.md](../experiments-costs.md), *An adversary's cost*). What an adversary does
+  [experiments-costs-careers.md](../experiments-costs-careers.md), *An adversary's cost*). What an adversary does
   grows with your success: credits for the speculators, land for ATLAS. Act 1 is a
   tutorial with no balance target, so its numbers may change freely, each change recorded.
 - **Threat Forecasting (Matt, Dec 9; 306).** Research bought each run (a run's research, kept

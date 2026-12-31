@@ -13,11 +13,11 @@ a param): no new mechanic, field, row, id or text. The steps, in place of the li
 2. `git grep` the old number beside the row's name in `docs/`, `content/`, `configs/sim/` and
    `web/src/ui`. A hand-written page that states it loses the number and links the table; a `content/` text
    that states it takes the new one, then `python scripts/prose.py export`.
-3. Regenerate, on the test lanes' build, which the first line makes:
-   `python scripts/set_golden.py`, `target/debug/hh-sim.exe params --write` (the cost and param
-   tables), `python scripts/design_tables.py`.
-4. The full tests once, `cargo test-all`: it writes the sim players' games and the checkpoints.
-   If the players' pins are red, `python scripts/set_pins.py`, then `cargo test-all -p hh-sim`.
+3. `python scripts/rules_change.py` (in the background: the full tests are most of it): regenerates the golden
+   constants, the cost, param and design tables and `prose.md`, runs the static warning checks, then the full
+   tests once, which write the sim players' games and the checkpoints, then clippy. It stops at the
+   first failure and names it.
+4. If only the players' pins are red, `python scripts/rules_change.py --pins` sets them and goes on from there.
    A red tiers' guard or "the career does not fit" isn't a broken rule either: do what its
    bullet below says.
 5. `python scripts/warning_checks.py`, then commit, checkpoints included. (It flags a number typed
@@ -38,6 +38,10 @@ so, and handle it as any rules change.
 **No hidden mechanics (Matt):** whatever changes a number the player gets is shown where that
 number is shown, in the same item; a balance goal that seems to need a hidden factor is asked,
 never added ([rulings.md](rulings.md)).
+
+**One script runs the steps that are commands**, the quick ones before the full tests:
+`python scripts/rules_change.py`, then `--pins` once you have said why each pinned game moved. The bump, the history
+row and the docs stay yours; the bullets below say what each step is for.
 
 The `golden_game` test (`crates/hh-core/src/tests/mod.rs`) pins the final
 state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` scenario).
@@ -60,7 +64,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   count a line's runs, and four were stale after 430) and greps the pages that state the
   rule in prose: `docs/ui/programs.md`, `docs/ui/programs-text-mode.md`, `docs/ui/programs-instructions.md`, `docs/rulings/programs-editor.md`,
   `docs/rulings/ui-cards.md` and the hovers in `web/src/ui/Commands.tsx` and
-  `ProgramLines.tsx`.
+  `ProgramLines.tsx`. A change to what a reading reads runs `cargo test-fast -p hh-core` with the
+  filters `logic`, `line_reasons` and `energy_reading`, one at a time, before the whole lane.
 - **What moves which constant:** the content hash moves with any byte of a `content/*.json`
   file or `configs/battle.json` (the game plays their rows; `prose*.md` and `panels.json`, the
   panels' intros and help lines, are not hashed: a text edit there moves no constant), the
@@ -98,7 +103,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   before: the new rule stalls a player; `hh-sim trace --player medium --seed 1 --retirements 3
   --max-ticks 8000` on both sides shows where, and where the prompt allows a retune, the stall is fixed for every
   seed, never tuned to one (501: a lone pad left on a good hardly made). Either way take the tiers' measure
-  (`scripts/farm_pair.py`, [experiments-costs.md](experiments-costs.md), *A tier's fleet*) and report it.
+  (`scripts/farm_pair.py`, [experiments-costs-careers.md](experiments-costs-careers.md), *A tier's fleet*) and report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane
   rebuilds stale debug checkpoints into the tree (another revision, config, spec, player

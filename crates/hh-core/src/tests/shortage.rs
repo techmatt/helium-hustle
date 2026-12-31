@@ -1,4 +1,4 @@
-//! Who is paid upkeep first on a short day (604, Matt; docs/rules/economy.md, *Daily resolution*):
+//! Who is paid upkeep first on a short day (604, Matt; docs/rules/upkeep.md, *Daily resolution*):
 //! `content/upkeep_order.json`'s rows, and that a base whose energy dipped climbs back by itself.
 //! `Order::Passes` plays the rule before 604 for the same games.
 

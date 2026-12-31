@@ -486,14 +486,6 @@ pub fn on_shipment(r: &Rules, g: &mut GameState, good: &str, revenue: Fx, runnin
     check_some(r, g, running);
 }
 
-/// What a fleet of these ship types cost in ship points (the battle config's `cost`).
-pub fn fleet_cost<'a>(kinds: impl IntoIterator<Item = &'a String>) -> Fx {
-    let cfg = &crate::battle::shipped().cfg;
-    kinds
-        .into_iter()
-        .fold(Fx::ZERO, |s, k| s + cfg.ships.iter().find(|x| &x.id == k).map_or(Fx::ZERO, |x| x.class.cost))
-}
-
 /// The share of the ships that met a wave still alive after it (0 for no fleet).
 pub fn ships_kept(f: &crate::state::WaveFight) -> Fx {
     let met = f.start.ships.len() as i64;

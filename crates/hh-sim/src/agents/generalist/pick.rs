@@ -54,7 +54,7 @@ impl Generalist {
     /// its owned buildings make most of a day, in credits at the pads' price (idle copies
     /// count: a glutted maker's good is what the driver is for).
     pub(super) fn driver_good(&self, v: &View) -> Option<String> {
-        let goods = if self.grows(v) { self.goods(v) } else { v.pad_goods.as_slice() };
+        let goods = if Self::act2(v) { self.goods(v) } else { v.pad_goods.as_slice() };
         goods
             .iter()
             .map(|g| (g, could_make_a_day(v, g) * self.prices.get(g).copied().unwrap_or(Fx::ZERO)))
@@ -124,7 +124,7 @@ impl Generalist {
         let waits = |b: &&BuildingView| !b.unlocked && building_research(v, b.id).is_some();
         let sold = |b: &&BuildingView| b.produces.keys().any(|r| self.goods(v).contains(r));
         let next: Vec<&BuildingView> = match aim {
-            Aim::Build(id) if !self.grows(v) => v.building(id).into_iter().filter(waits).collect(),
+            Aim::Build(id) if !Self::act2(v) => v.building(id).into_iter().filter(waits).collect(),
             _ if self.opening(v) && !v.buildings.iter().any(|b| sold(&b) && b.unlocked) => {
                 v.buildings.iter().filter(sold).filter(waits).collect()
             }
@@ -147,7 +147,7 @@ impl Generalist {
         let owned = |id: &str| v.building(id).map_or(0, |b| b.owned);
         // (484: under the growth rule the quest waits until its credits are on hand, or nothing
         // pays back soon: saved for from a run's first days, it kept the run from its first launch.)
-        let grows = self.grows(v);
+        let grows = Self::act2(v);
         let asked = match aim {
             Aim::Build(id) => v.building(id).filter(|b| b.unlocked && !b.at_limit),
             _ => None,
@@ -414,15 +414,14 @@ impl Generalist {
         if project {
             return None;
         }
-        // The table's own counts (297): ahead of the bit of everything.
-        if let Some((b, _)) = cases::builds().find(|(b, upto)| {
-            owned(b) < (if grows { self.pg_run.min(*upto) } else { *upto })
-                && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
-        }) {
-            return Some((b.to_string(), "a special case"));
-        }
         if grows {
             return growth.filter(|x| x.days <= Fx::from_int(self.slow_payback(v))).map(|x| (x.id, "slow growth"));
+        }
+        // The table's own counts (297): ahead of the bit of everything. (Act 2's are [`Self::pg_each_run`]'s.)
+        if let Some((b, _)) = cases::builds().find(|(b, upto)| {
+            owned(b) < *upto && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
+        }) {
+            return Some((b.to_string(), "a special case"));
         }
         let payback = |b: &BuildingView| Self::worth(v, b) / self.gain(v, b).max(Fx::ONE / Fx::from_int(100));
         let best = v.buildings.iter().filter(|b| useful(v, b) && (ships || b.id != pad)).min_by_key(|b| payback(b))?;
@@ -448,7 +447,7 @@ impl Generalist {
     /// credits pile up.
     pub(super) fn slowest_cost_maker(&self, v: &View, id: &str) -> Option<String> {
         let x = v.projects.iter().find(|x| x.id == id)?;
-        let paid = self.goal_goods && self.grows(v) && owed(x, "credits") <= Fx::ZERO;
+        let paid = self.goal_goods && Self::act2(v) && owed(x, "credits") <= Fx::ZERO;
         if Self::act2(v) && !self.rich(v) && !paid {
             return None;
         }
@@ -491,7 +490,7 @@ impl Generalist {
     /// makers of goods at their caps ate what its labs needed, every store too small for the next panel.
     pub(super) fn starved(&self, v: &View, aim: &Aim) -> Option<Vec<String>> {
         let Aim::Project(id) = aim else { return None };
-        if self.grows(v) || amount(v, "energy") >= Fx::from_int(i64::from(v.processors)) {
+        if Self::act2(v) || amount(v, "energy") >= Fx::from_int(i64::from(v.processors)) {
             return None;
         }
         let x = v.projects.iter().find(|x| x.id == *id && !x.completed && owed(x, "credits") <= Fx::ZERO)?;
@@ -520,7 +519,7 @@ impl Generalist {
             !b.produces.is_empty() && !b.produces.contains_key("energy") && b.upkeep.contains_key("energy")
         };
         // `grow` (484): short of energy, what earns least for it goes off.
-        let (off, bought) = if self.grows(v) { self.energy_plan(v) } else { (BTreeMap::new(), Fx::ZERO) };
+        let (off, bought) = if Self::act2(v) { self.energy_plan(v) } else { (BTreeMap::new(), Fx::ZERO) };
         let sets: Vec<Action> = v
             .buildings
             .iter()

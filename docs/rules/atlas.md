@@ -66,7 +66,7 @@ intervals), so a type never overlaps itself; two types can.
   pay; and after the buildings that take upkeep run (Fuel Cells, Fusion Plants), of the energy
   they made (and of any a project makes a day; none does yet). Only what it takes counts (source `atlas`), never a shortfall.
 - *Lunar fracking*: every building's regolith production × (1 − its share), one of the
-  resource's output factors ([economy.md](economy.md), *Daily resolution*). Upkeep and bought
+  resource's output factors ([upkeep.md](upkeep.md), *Daily resolution*). Upkeep and bought
   regolith are untouched.
 
 **Appeasement.** The player sets the share of new Insight that goes to him, 0 to 100%, 0%

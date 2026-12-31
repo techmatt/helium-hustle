@@ -9,22 +9,16 @@
 // `[data-testid^="x"]` and a script template (`add-${cmd}`) need only their fixed start to.
 // Prints each stale id and exits 1 on any.
 //   node scripts/testids.mjs   (npm run unit runs it)
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sources } from './content.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = ['qa.mjs', 'qa-long.mjs', 'e2e.mjs', 'cdp.mjs', 'audit.mjs'];
 /** Removed ids e2e checks stay gone (`!(await exists(...))`): no Text editor button in the
  * program panel (071), no Completed section in the right panel (112). */
 const GONE = new Set(['text-editor-open', 'events-completed']);
-
-const files = (dir) =>
-  readdirSync(dir).flatMap((n) => {
-    const p = join(dir, n);
-    if (statSync(p).isDirectory()) return n === 'wasm' ? [] : files(p);
-    return /\.(tsx?|jsx?)$/.test(n) ? [p] : [];
-  });
 
 /** The page's ids: exact names, and templates as anchored regexes. */
 const exact = new Set();
@@ -34,7 +28,7 @@ const props = new Set();
 const onProp = [];
 /** `${...}` holes become `.+`; the rest is matched literally. */
 const templateRe = (t) => new RegExp(`^${t.split(/\$\{[^}]*\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`);
-for (const f of files(resolve(here, '../src'))) {
+for (const f of sources()) {
   const src = readFileSync(f, 'utf8');
   // `data-testid`, and a prop a component writes to one whole (429: ListRow's `menuTestid`).
   const ID = String.raw`(?:data-testid|(?<![-\w])[a-z]+Testid)`;

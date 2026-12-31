@@ -3,8 +3,8 @@
 Part of Matt's standing rulings ([index](../rulings-growth.md): what **locked** and **default** mean).
 Split from [cortex.md](cortex.md) (517): the Talents library, loading a setup in order, when a
 removed or added talent takes effect, and changes made while paused. This page holds the
-decisions. How each works: [rules/cortex.md](../rules/cortex.md), *Switching*, *Draft*, *Order*
-and *Talents library*; the panel: [ui/cortex.md](../ui/cortex.md), *The Talents library*.
+decisions. How each works: [rules/cortex.md](../rules/cortex.md), *Switching*, *Draft*, *Order*,
+and [rules/cortex-setups.md](../rules/cortex-setups.md), *Talents library*; the panel: [ui/cortex.md](../ui/cortex.md), *The Talents library*.
 
 - **The Talents library (Matt, Dec 14; 360).** Talent setups have their own library, apart from
   programs, labeled "Talents" in the Cortex, in the Programs view's Library pattern (Overwrite beside

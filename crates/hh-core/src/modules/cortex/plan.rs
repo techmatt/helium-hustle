@@ -1,4 +1,4 @@
-//! The planner (432, Matt, Dec 20; docs/rules/cortex.md, *Planner*).
+//! The planner (432, Matt, Dec 20; docs/rules/cortex-setups.md, *Planner*).
 //!
 //! A plan is a setup the client holds as display state: nothing of it is in the game's
 //! state. These functions take no game: the tree's rules (its lines, pick-one sockets,

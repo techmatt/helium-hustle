@@ -1,6 +1,6 @@
 # Program blocks, loops and `until done:`
 
-Part of the `programs` module ([programs.md](programs.md): lines, processors, running, locked lines); split from it in 375.
+Part of the `programs` module ([programs.md](programs.md): lines, processors, running; [programs-locked.md](programs-locked.md): locked lines); split from it in 375.
 
 **Blocks** (nested since 311). A line has a `depth`: 0 at the top, one more than the `if`, `else if`,
 `else`, `while` or `until done` whose body holds it (the lines below a block line, one deeper). A line sits

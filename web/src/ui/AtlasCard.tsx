@@ -48,7 +48,7 @@ const CUTS: Record<AtlasAction, { of: string; resource: string }> = {
 };
 
 /** A share as a whole percent; one under 1% to a tenth, never less than 0.1%. */
-function percent(x: string): string {
+export function atlasPercent(x: string): string {
   const p = Number(x) * 100;
   return p > 0 && p < 1 ? `${num(Math.max(p, 0.1), 1)}%` : `${num(p, 0)}%`;
 }
@@ -60,7 +60,7 @@ function atlasEffectText(action: AtlasAction, size: string): string {
 
 /** What an effect takes, as a share off. */
 function signed(size: string): string {
-  return `−${percent(size)}`;
+  return `−${atlasPercent(size)}`;
 }
 
 /** ATLAS's card body, under his portrait and beside it (`adversaries.tsx` lays out the card). */

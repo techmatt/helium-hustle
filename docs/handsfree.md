@@ -134,7 +134,8 @@ One file per saved program. The file's stem is its name (`load economy into 1` n
   program logic and Conditional Logic, and the hand loads the program into Program A with every processor on
   each run's first day, and does nothing else. It takes no `--old-start` or `--without`.
 - `@include NAME` puts the lines of `NAME.txt`, from the folder above the set's, in its place
-  (440: the achievement sets' shared `opening.txt`).
+  (440: the achievement sets' shared `opening.txt`). `NAME` may start `../` (Full Roster and Iron Wall take the
+  benchmark's `../handsfree/economy`), and an included file may include others beside it.
 - `@targets id, ...` names the achievement entries (`content/achievements.json` ids) the set is
   for: each career then prints a `targets:` line, when each was earned or `not earned`.
 - `@cortex a, b#1, ...` saves a talent setup named after the program (talent ids, `#n` a

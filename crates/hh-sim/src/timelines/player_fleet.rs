@@ -22,7 +22,7 @@ use crate::agents::generalist::Weighed;
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct FleetRead {
     /// The strength of the fleet that met wave 1 (`end.fleet_strength`): what `own_strength`, `yards_strength`
-    /// and `added_strength` split. The rest here is read on the last day played before the arrival.
+    /// and `added_strength` split. The rest here, but `ships`, is read on the last day played before the arrival.
     pub strength: Fx,
     pub ship_tech: Fx,
     /// Unit strengths summed, before the mix: the player's own ships, and the yards'.
@@ -41,7 +41,7 @@ pub struct FleetRead {
     pub own_strength: Fx,
     pub yards_strength: Fx,
     pub added_strength: Fx,
-    /// (337) Ships in the fleet, and the player's own among them.
+    /// (337) Ships in the fleet that met wave 1, and the player's own on the last day played.
     pub ships: u32,
     pub own_ships: u32,
 }
@@ -193,10 +193,11 @@ impl Reads {
         f.added_strength = f.strength - f.own_strength - f.yards_strength;
     }
 
-    /// At a fall: `met`, the fleet that met wave 1. What it has over the last day played before it (often a whole
+    /// At a fall: `met`, the strength of the fleet that met wave 1, and its `ships`. What it has over the last day played before it (often a whole
     /// retirement's gap: 601) is ships Earth's yards finished since, split as the rest of theirs.
-    pub fn met(&mut self, met: Fx) {
+    pub fn met(&mut self, met: Fx, ships: u32) {
         let f = &mut self.fleet;
+        f.ships = ships;
         let theirs = f.yards_strength + f.added_strength;
         if met <= Fx::ZERO || theirs <= Fx::ZERO {
             return;
@@ -253,9 +254,10 @@ mod tests {
             ..FleetRead::default()
         };
         let mut reads = Reads { fleet, ..Reads::default() };
-        reads.met(fx(120));
+        reads.met(fx(120), 9);
         let f = &reads.fleet;
         assert_eq!(f.own_strength + f.yards_strength + f.added_strength, fx(120));
         assert_eq!((f.strength, f.own_strength, f.yards_strength), (fx(120), fx(20), fx(75)));
+        assert_eq!(f.ships, 9);
     }
 }

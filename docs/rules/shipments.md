@@ -176,18 +176,4 @@ Modifiers read ([modifiers.md](modifiers.md)): `launch_fuel_mult` and `launch_en
 - Fixed ids in code (`shipments.rs` constants): buildings `launch_pad` (one pad per copy)
   and `mass_driver`, and resource `propellant` (the fuel a launch burns).
 
-## Port notes
-
-- Conflict: load per execution was 5 in both the command effect and `game_config`; the engine
-  keeps one home, the config's `load_per_execution`.
-- Ruling (Matt, Dec 18; revision 155): the launch cooldown is a return timer, blocking loading
-  as well as launching (the handoff's 10-day launch-only cooldown before); its days
-  (revision 209) and the pad's capacity (revision 215) are Matt's numbers (Dec 26).
-- Candidate: a manual launch needs only some cargo (not a full pad) and fuel, and works on a
-  paused pad.
-- Ruling (revision 4; 267): a loaded pad may switch goods; its cargo returns to the stockpile,
-  past the cap if need be (an unload is a one-off transfer).
-- Ruling (Matt, 2026-11-23; revision 22): players must learn to pick a pad's cargo, so a new
-  pad, and every pad a run starts with, has No cargo; the quest First Shipment teaches it.
-- Candidate: `shipment_completed` events and the shipments-this-run achievement count this
-  run's shipments.
+Port notes: [port-notes.md](port-notes.md#shipments).

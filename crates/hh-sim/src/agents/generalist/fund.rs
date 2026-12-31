@@ -95,7 +95,7 @@ impl Generalist {
             Fx::ZERO
         } else {
             let least = v.research.iter().filter(|r| self.researchable(r)).map(|r| r.cost).min();
-            if self.grows(v) {
+            if Self::act2(v) {
                 // (498: what its next research costs.)
                 self.next_research(v).map_or(Fx::ZERO, |x| x.1)
             } else {
@@ -103,7 +103,7 @@ impl Generalist {
             }
         };
         // (484) The pads' own fuel is not the ship's: a launch for each active pad stays.
-        if self.grows(v) {
+        if Self::act2(v) {
             want.insert(FUEL.to_string(), self.fuel_stock(v));
             // (And a pad's cargo of each good it ships: projects take what is past one.)
             // (Not of one the store can't hold a cargo of: a hold past the cap is dropped below.)
@@ -174,7 +174,7 @@ impl Generalist {
                     Fx::ZERO
                 };
                 // (484: what stands at its cap is free: the timeline's open projects take it.)
-                if self.grows(v) && x.group != Some("ships") && res != "credits" && paid < *need && at_cap(v, res) {
+                if Self::act2(v) && x.group != Some("ships") && res != "credits" && paid < *need && at_cap(v, res) {
                     let room = (amount(v, res) - hold - spoken).max(Fx::ZERO) / Fx::from_int(self.gap.max(1) as i64);
                     rate = rate.max(room.min(most));
                 }

@@ -91,9 +91,9 @@ takes at its cap.
   **A resize restates these numbers here, and in no other doc but its rules-history row**; what else moves with a wave's size:
   [rules/arrival.md](rules/arrival.md), *Resizing a wave*; how they are read:
   [experiments-costs-battle.md](experiments-costs-battle.md), *A wave's size*. Targets (Matt, Dec 9): the generalist never wins
-  wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **When the Resonator falls (Matt, Dec 28; 542):** by about timeline 2 with
-  optimal play, 4 for an average player, 8 for a casual one; `σ` is sized to it (545), the
-  average player's 4 first, and wave 3's own units kept it there when wave 2 grew (559). **The last sizing (Matt, Dec 30; 608)** moved
+  wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **When the Resonator falls:** Matt's targets by skill are
+  [rulings/battle.md](rulings/battle.md), *Wave strength for strong play*; `σ` is sized to them (545), the
+  average player's first, and wave 3's own units kept it there when wave 2 grew (559). **The last sizing (Matt, Dec 30; 608)** moved
   `m` alone, to the dearest price at which about half of medium careers have first won by timeline 4 (skilled and casual are readouts), waves, yards
   and intel's rate as they were ([read](../experiments/results/608_scouts_never_escape_and_ship_price/README.md)). `m` is a strong
   lever: around 1.5, 0.1 of it moves that share by about 15 points.

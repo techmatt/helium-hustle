@@ -31,7 +31,7 @@ pub(super) struct Grid {
 impl Generalist {
     /// Buy Energy as a source (519), once it is open and its next days are paid for.
     pub(super) fn grid(&self, v: &View) -> Option<Grid> {
-        if !self.grid || !self.grows(v) || self.broke(v) {
+        if !self.grid || !Self::act2(v) || self.broke(v) {
             return None;
         }
         let c = v.commands.iter().find(|c| c.unlocked && Some(c.id) == roles::power())?;
@@ -59,7 +59,7 @@ impl Generalist {
         let sells = |g: &str| self.goods(v).iter().any(|x| x == g);
         // (498: a project's science too, the labs' alone to make: switched off, Artificial Cognition
         // waited for its 2,000 all timeline.)
-        let science = self.next_research(v).is_some() || (self.grows(v) && self.science_wanted(v) > Fx::ZERO);
+        let science = self.next_research(v).is_some() || (Self::act2(v) && self.science_wanted(v) > Fx::ZERO);
         let next = self.target.as_deref().and_then(|t| v.building(t));
         let stocked = |r: &str| {
             // (Not a good, nor what the next building is short of.)
@@ -181,21 +181,29 @@ impl Generalist {
             let spent = x.entries.iter().fold(Fx::ZERO, |a, e| a + costs(e).mul_int(i64::from(e.count())));
             a + spent.mul_int(i64::from(x.processors)) / Fx::from_int(days.max(1))
         });
-        let fuel = FUEL;
-        let sold = self.goods(v).iter().filter(|g| g.as_str() != fuel).fold(Fx::ZERO, |a, g| a + have(g).max(Fx::ZERO));
+        let sold = self.sold_a_day(v, &have);
         let launches = sold / self.markets.cargo.max(Fx::ONE);
         let drained = self.energy_gross(v) - self.energy_made(v);
         have("energy") - drained - tabs - launches * self.markets.energy
+    }
+
+    /// Units a day of what this player sells, propellant aside, at the balance `have` reads.
+    pub(super) fn sold_a_day(&self, v: &View, have: &dyn Fn(&str) -> Fx) -> Fx {
+        self.goods(v).iter().filter(|g| g.as_str() != FUEL).fold(Fx::ZERO, |a, g| a + have(g).max(Fx::ZERO))
+    }
+
+    /// Energy a unit sold takes: its loading and its share of a launch's.
+    pub(super) fn unit_energy(&self, v: &View) -> Fx {
+        let m = &self.markets;
+        let load = v.pads.iter().map(|p| p.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(m.load);
+        m.load_energy / load + m.energy / m.cargo.max(Fx::ONE)
     }
 
     /// The energy a day the owned buildings, the loads and the launches of what is sold leave.
     pub(super) fn spare_after_sales(&self, v: &View) -> Fx {
         let bal = self.balance(v);
         let have = |r: &str| bal.get(r).copied().unwrap_or(Fx::ZERO);
-        let fuel = FUEL;
-        let sold = self.goods(v).iter().filter(|g| g.as_str() != fuel).fold(Fx::ZERO, |a, g| a + have(g).max(Fx::ZERO));
-        let load = v.pads.iter().map(|p| p.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(self.markets.load);
-        have("energy")
-            - sold * (self.markets.load_energy / load + self.markets.energy / self.markets.cargo.max(Fx::ONE))
+        let sold = self.sold_a_day(v, &have);
+        have("energy") - sold * self.unit_energy(v)
     }
 }

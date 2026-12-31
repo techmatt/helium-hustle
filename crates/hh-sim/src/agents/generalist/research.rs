@@ -395,7 +395,7 @@ impl Generalist {
 
     /// Reads [`Self::choices`] for this look.
     pub(super) fn weigh_research(&mut self, v: &View) {
-        self.choices = if self.grows(v) && !self.opening(v) { self.choices(v) } else { Vec::new() };
+        self.choices = if Self::act2(v) && !self.opening(v) { self.choices(v) } else { Vec::new() };
     }
 
     /// Research worth its science is left (Act 2).
@@ -406,7 +406,7 @@ impl Generalist {
     /// Whether one more lab's science would be used: by return, while the labs owned make less than
     /// what is wanted within half the days the run has left.
     pub(super) fn lab_wanted(&self, v: &View) -> bool {
-        self.grows(v) && made_a_day(v, "science") * self.days_left(v) / Fx::from_int(2) < self.science_wanted(v)
+        Self::act2(v) && made_a_day(v, "science") * self.days_left(v) / Fx::from_int(2) < self.science_wanted(v)
     }
 
     /// Science the items worth buying still ask for, past what is on hand.
@@ -439,7 +439,7 @@ impl Generalist {
     /// The cheap item (at most `cheap` science) the run buys before growing on, once it has launched
     /// (Act 2): a blueprint, whose buildings the rest waits on.
     pub(super) fn cheap_first(&self, v: &View) -> Option<Fx> {
-        let on = self.grows(v) && !self.opening(v);
+        let on = Self::act2(v) && !self.opening(v);
         let (_, cost) = self.next_research(v).filter(|_| on)?;
         (cost <= Fx::from_int(self.cheap)).then_some(cost)
     }
@@ -474,7 +474,7 @@ impl Generalist {
             }
         }
         // (498) In Act 2 what returns most for its price.
-        if self.grows(v) {
+        if Self::act2(v) {
             return self.choices.first().map(|c| c.id);
         }
         if self.aim != Aim::Rank {
@@ -498,7 +498,7 @@ impl Generalist {
         let asked = open().find(|r| Some(r.id) == focus);
         let pick = if cheapest.cost <= Fx::from_int(self.cheap) {
             Some(cheapest)
-        } else if self.grows(v) {
+        } else if Self::act2(v) {
             // (Before the first launch nothing is priced: only what the quest asks for.)
             asked
         } else {

@@ -497,6 +497,25 @@ impl Reading {
 }
 
 impl SetValue {
+    /// The sign and number of a step (`X = X + N`, and `-`, `*`, `/`); none for any other value.
+    pub fn step(&self) -> Option<(char, Fx)> {
+        match self {
+            SetValue::Add(v) => Some(('+', *v)),
+            SetValue::Sub(v) => Some(('-', *v)),
+            SetValue::Mul(v) => Some(('*', *v)),
+            SetValue::Div(v) => Some(('/', *v)),
+            SetValue::Number(_) | SetValue::Reading(_) | SetValue::Name(_) | SetValue::Text(_) => None,
+        }
+    }
+
+    /// A step's number, to put a variable's in its place.
+    pub fn step_mut(&mut self) -> Option<&mut Fx> {
+        match self {
+            SetValue::Add(v) | SetValue::Sub(v) | SetValue::Mul(v) | SetValue::Div(v) => Some(v),
+            SetValue::Number(_) | SetValue::Reading(_) | SetValue::Name(_) | SetValue::Text(_) => None,
+        }
+    }
+
     /// Terse text of what an `X = value` line gives its variable `var`.
     pub fn describe(&self, var: &str) -> String {
         match self {
@@ -988,7 +1007,6 @@ pub(crate) fn quoted(text: &str) -> String {
 }
 
 /// (487) What a variable that isn't a number holds: a thing's id.
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Named {

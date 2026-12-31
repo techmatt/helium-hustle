@@ -67,14 +67,24 @@ fn a_set_includes_the_lines_it_shares() {
         [
             ("configs/s/open.txt", "# shared\nassign processors 2 1\nidle"),
             ("configs/s/one/hyper.txt", "@startup\n@include open\n\nretire\n"),
+            ("configs/s/both.txt", "@include open\ndream"),
+            ("configs/s/two/hyper.txt", "@startup\n@include ../t/rest\n@include both\n"),
+            ("configs/t/rest.txt", "@include more\n"),
+            ("configs/t/more.txt", "retire"),
+            ("configs/s/loop.txt", "@include loop"),
+            ("configs/s/three/hyper.txt", "@startup\n@include loop\n"),
         ]
         .map(|(k, v)| (k.to_string(), v.to_string()))
         .into(),
     );
     crate::files::with_tree(Some(Arc::new(tree)), || {
-        let lines: Vec<String> =
-            read_set("configs/s/one/").unwrap().programs[0].entries.iter().map(Entry::describe).collect();
-        assert_eq!(lines, ["assign_processors program B 1", "idle x1", "retire"]);
+        let lines = |set: &str| -> Vec<String> {
+            read_set(set).unwrap().programs[0].entries.iter().map(Entry::describe).collect()
+        };
+        assert_eq!(lines("configs/s/one/"), ["assign_processors program B 1", "idle x1", "retire"]);
+        // 618: from a folder beside, and an include inside an included file.
+        assert_eq!(lines("configs/s/two/"), ["retire", "assign_processors program B 1", "idle x1", "dream x1"]);
+        assert!(read_set("configs/s/three/").unwrap_err().contains("nest"));
     });
 }
 

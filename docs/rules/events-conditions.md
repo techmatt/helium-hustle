@@ -17,7 +17,7 @@ same conditions through `events::holds`.
 | `ideology_rank` | never in Act 1 (288); else opened and held as [projects.md](projects.md) says |
 | `project_enabled` | an event's `enable_project` enabled the project this run |
 | `quest_active` | the quest is active now or completed in any run |
-| `flag_set` | the flag holds: a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` ([earth_tech.md](earth_tech.md)) |
+| `flag_set` | the flag holds: a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` ([earth_tech_rows.md](earth_tech_rows.md)) |
 | `retirements` | the career's retirements, forced or chosen, reach `count` |
 | `adversary_present` | the adversary has shown itself (`adversaries::present`): a speculator wave has landed this run ([speculators.md](speculators.md)); ATLAS has been met in the career ([atlas.md](atlas.md)) |
 | `boredom_near_cap` | boredom is at least the boredom module's `fumes_share` of its cap; never in Act 1, which has no cap ([boredom.md](boredom.md); Running on Fumes) |
@@ -44,7 +44,7 @@ same conditions through `events::holds`.
 | `talents_spent` | (299) at least `count` talent points are spent in the Cortex's active build (2.c Know Thyself; [cortex.md](cortex.md)) |
 | `calendar_year` | a calendar runs and reads `year` or later (`act2_opened`'s 2100; [timeline.md](timeline.md)) |
 | `battle_won` | a timeline ended `won` ([arrival.md](arrival.md)) |
-| `earth_tech` | the Earth Tech row is held ([earth_tech.md](earth_tech.md)) |
+| `earth_tech` | the Earth Tech row is held ([earth_tech_rows.md](earth_tech_rows.md)) |
 | `scene_come` | (582, 594) the scene `scene` has come in this career, now or before (`timeline::scene_come`): an act's once its first quest opened, ATLAS's once he is met, a `year` or `scouts` one from its first occasion on, every later timeline past it (the moment stays on the scene row). The new systems' cards |
 | `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |
 

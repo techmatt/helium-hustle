@@ -26,9 +26,9 @@ run only in a bug hunt or when the prompt asks; an item that changes a helper
 they read still fixes it, unrun. One browser at a time on this machine: several exhaust
 its memory. No cargo job beside e2e: section 10's checks of a line's dots and bar fail on a page that stalls (553).
 
-**The engine in Node, no browser**: import `src/wasm/hh_wasm.js` and initialize it with the
-bytes, `await m.default({ module_or_path: readFileSync('src/wasm/hh_wasm_bg.wasm') })` (after
-`npm run wasm`); e.g. `experiments/results/209_space_battle_fleet_and_core/parity.mjs`.
+**The engine in Node, no browser** (after `npm run wasm`): `scripts/engine.mjs` starts a saved start or a
+scenario, acts, plays days, edits the state, writes programs and reads the view; `eve` sets up an arrival. Its header
+lists the calls, and `HH_WASM=<folder>` keeps a script on a copy of `src/wasm` while the page's is rebuilt.
 
 ## Browser check
 

@@ -8,7 +8,7 @@ from pathlib import Path
 from statistics import mean
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
-from farm_pair import MEASURES, cell, load, moved, number, project_measure, value  # noqa: E402
+from farm_pair import MEASURES, cell, load, moved, number, key_measure, value  # noqa: E402
 
 TIERS = ("skilled", "medium", "casual")
 PROJECTS = (("Laser Uplink", "lunar_laser_uplink"), ("Foundation Grant", "foundation_grant"))
@@ -33,8 +33,8 @@ def main():
     folder = Path(sys.argv[1])
     data = {tier: [load(f"{side}={folder / f'{side}.{tier}.jsonl'}")[1] for side in ("before", "after")] for tier in TIERS}
     for name, pid in PROJECTS:
-        day = project_measure(f"day:{pid}")
-        paid, excess = project_measure(f"paid:{pid}:energy"), project_measure(f"excess:{pid}:energy")
+        day = key_measure(f"day:{pid}")
+        paid, excess = key_measure(f"paid:{pid}:energy"), key_measure(f"excess:{pid}:energy")
         rows = []
         for tier, (xs, ys) in data.items():
             for t in (1, 2, 3):

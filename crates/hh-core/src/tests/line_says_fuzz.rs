@@ -12,13 +12,13 @@ use crate::{Action, Rules};
 const LINES: &[&str] = &[
     "idle",
     "2x idle",
-    "cloud compute",
-    "3x cloud compute",
+    "sell cloud compute",
+    "3x sell cloud compute",
     "buy ice",
     "3x buy ice",
     "5x buy regolith",
     "buy titanium",
-    "3x sell he3",
+    "3x promote helium-3",
     "build solar panel",
     "build solar panel up to 3",
     "build storage depot",
@@ -31,22 +31,39 @@ const LINES: &[&str] = &[
     "set pads titanium 3",
     "set pads all 2",
     "prioritize titanium",
-    "run 1 solar panel",
-    "assign processors A: 1, B: 2",
+    "run data center 1",
+    "assign processors A 1, B 2",
     "assign processors B 3",
     "research cheapest",
-    "fund society",
+    "fund cutter",
+    "fund humanists",
     "2x dream",
     "overclock mining",
     "overclock factories",
     "set speed 3x",
-    "load program \"none\" into B",
+    "load \"none\" into B",
+    "load NEXT into B",
+    "GOAL = \"max ideology\"",
+    "COUNT = COUNT + 1",
+    "COUNT = COUNT / 2",
     "continue",
     "breakpoint",
     "# a note",
-    "nonsense here",
+    NONSENSE,
 ];
-const IFS: &[&str] = &["credits > 50", "credits < 50", "run > 0", "energy > 1000", "ice > 10 and credits > 20"];
+/// The one line that doesn't read.
+const NONSENSE: &str = "nonsense here";
+/// What every program declares first: a text, a saved program's name and a number.
+const VARS: [&str; 3] = ["var GOAL = \"build ships\"", "var NEXT = \"none\"", "var COUNT = 1"];
+const IFS: &[&str] = &[
+    "credits > 50",
+    "credits < 50",
+    "run > 0",
+    "energy > 1000",
+    "ice > 10 and credits > 20",
+    "GOAL = \"Build Ships\"",
+    "COUNT > 2",
+];
 
 fn block(rng: &mut Rand, depth: usize, looped: bool, out: &mut Vec<String>) {
     let pad = "  ".repeat(depth);
@@ -210,15 +227,16 @@ fn play(seeds: std::ops::Range<u64>) {
     let mut bad = Vec::new();
     for seed in seeds {
         let mut rng = Rand(seed * 6151 + 584);
-        let mut text = Vec::new();
+        let mut text = VARS.map(String::from).to_vec();
         block(&mut rng, 0, false, &mut text);
         let mut g = act_2_lines_open(&r);
         own(&mut g, "data_center", 5);
         own(&mut g, "launch_pad", 2);
         let entries = parse(&r, &g, &text.join("\n")).entries;
-        if entries.len() > 60 || put(&r, &mut g, entries).is_err() {
+        if entries.len() > 60 {
             continue;
         }
+        put(&r, &mut g, entries).unwrap();
         assign(&r, &mut g, 0, 1 + rng.below(3) as u32);
         for day in 0..30 {
             set(&mut g, "credits", ["5", "30", "60", "300"][rng.below(4) as usize]);
@@ -232,12 +250,27 @@ fn play(seeds: std::ops::Range<u64>) {
                 let (entries, from) = changed(&r, &g, &mut rng);
                 let was = to_text(&g.run.programs[0].entries);
                 if r.apply(&mut g, &Action::EditProgram { program: 0, entries, from }).is_ok() {
+                    // The text gives the same lines back.
+                    let now = &g.run.programs[0].entries;
+                    assert_eq!(&parse(&r, &g, &to_text(now)).entries, now, "seed {seed} day {day}");
                     check(&r, &g, &|| format!("{}\n--- was\n{was}", what(&g, "edited")), &mut bad);
                 }
             }
         }
     }
     assert!(bad.is_empty(), "{} (at most 40 kept):\n{}", bad.len(), bad.join("\n\n"));
+}
+
+/// A line that stopped reading would leave its verb untested.
+#[test]
+fn every_line_but_one_reads() {
+    let ifs = IFS.iter().map(|when| format!("if {when}:"));
+    // (A comment is read by the editor's own path, not as an instruction.)
+    let lines = LINES.iter().filter(|x| !x.starts_with('#')).map(|x| x.to_string());
+    for line in lines.chain(VARS.map(String::from)).chain(ifs) {
+        let read = crate::program_text::parse_line(&line);
+        assert_eq!(read.is_ok(), line != NONSENSE, "{line}: {:?}", read.err());
+    }
 }
 
 #[test]

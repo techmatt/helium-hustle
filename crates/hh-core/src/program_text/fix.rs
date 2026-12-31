@@ -15,7 +15,7 @@ use std::ops::Range;
 use serde::Serialize;
 
 use super::*;
-use crate::modules::programs::variables::{self, kind_of, well_formed};
+use crate::modules::programs::variables::{self, count_stem, kind_of, well_formed};
 use crate::state::{Slot, VarLife, VarType};
 
 /// What a click does.
@@ -459,13 +459,9 @@ fn near(a: &str, b: &str) -> bool {
 fn misspelled(body: &str, offered: &Offered, g: &GameState, names: bool) -> Vec<String> {
     let mut out: Vec<(Op, Option<String>, String)> = Vec::new();
     // A saved program's name is not the game's to spell.
-    let quoted = |at: &Range<usize>| body[..at.start].matches(['"', '\u{201c}', '\u{201d}']).count() % 2 == 1;
+    let quoted = |at: &Range<usize>| body[..at.start].matches(QUOTES).count() % 2 == 1;
     // `BATCHx`: the name, and its count's sign.
-    let stem = |at: Range<usize>| {
-        let word = &body[at.clone()];
-        let end = word.strip_suffix('x').filter(|s| well_formed(s)).map_or(at.end, |s| at.start + s.len());
-        at.start..end
-    };
+    let stem = |at: Range<usize>| at.start..at.start + count_stem(&body[at]).len();
     let words: Vec<Range<usize>> = words_at(body).into_iter().filter(|at| !quoted(at)).map(stem).collect();
     for (k, at) in words.iter().enumerate() {
         let word = &body[at.clone()];

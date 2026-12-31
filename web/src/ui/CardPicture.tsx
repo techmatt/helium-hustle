@@ -9,7 +9,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { ShowsView, View } from '../engine';
 import { panelText } from '../panelText';
-import { Portrait, adversaryName } from './adversaryLook';
+import { Portrait, adversaryName, toneOf } from './adversaryLook';
 import { AdvStatus } from './common';
 import { CortexMiddle } from './CortexMiddle';
 import { EmblemDisc, color as trackColor } from './EarthTechNode';
@@ -72,7 +72,7 @@ function pagePiece(v: View, shows: ShowsView): ComponentChildren {
 /** Any adversary's card, from its portrait, name and color. */
 function AdversaryPiece({ id }: { id: string }) {
   return (
-    <div class="adv-card" style={{ '--tone': `var(--adv-${id})` }}>
+    <div class="adv-card" style={toneOf(id)}>
       <Portrait id={id} />
       <div class="adv-body">
         <div class="adv-head">

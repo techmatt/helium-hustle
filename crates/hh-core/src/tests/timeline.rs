@@ -1,17 +1,12 @@
 //! The timeline (docs/rules/timeline.md): the calendar, its end and what the next one
 //! keeps (Earth Tech: `tests/earth_tech.rs`).
 
-use super::{f, rules, set, th};
+use super::{f, revealed, rules, set, th};
 use crate::action::Action;
 use crate::modules::timeline;
 use crate::GameState;
 
 use super::reach_arrival;
-
-/// `super::revealed` on seed 7.
-fn revealed(r: &crate::Rules) -> GameState {
-    super::revealed(r, 7)
-}
 
 #[test]
 fn nothing_runs_before_the_reveal() {
@@ -28,7 +23,7 @@ fn nothing_runs_before_the_reveal() {
 #[test]
 fn every_beat_kind_counts() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     let base = timeline::beats_met(&r, &g);
     g.saga.timeline.as_mut().unwrap().swarm.waves = 1;
     let waved = timeline::beats_met(&r, &g);
@@ -69,7 +64,7 @@ fn every_beat_kind_counts() {
 #[test]
 fn the_calendar_starts_in_act2_year_and_retirements_cost_the_gap() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     r.advance(&mut g, 1);
     let t = g.saga.timeline.clone().unwrap();
     let act2 = timeline::day_of_year(&r, r.p.timeline.act2_year);
@@ -120,7 +115,7 @@ fn retire(r: &crate::Rules, g: &mut GameState, n: u64) {
 #[test]
 fn a_later_timeline_runs_from_2120_to_the_same_arrival() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     g.career.completed_quests.insert("qdeep_space_telescope".into());
     g.career.seen_events.insert("qdeep_space_telescope".into());
     finish(&r, &mut g, "deep_space_telescope");
@@ -169,7 +164,7 @@ fn a_later_timeline_runs_from_2120_to_the_same_arrival() {
 #[test]
 fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     g.career.retirements = 4;
     g.career.best_run_days = 900;
     g.career.achievements.insert("first_profit".into());
@@ -217,7 +212,7 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
 #[test]
 fn a_fall_wipes_research_but_the_eternal_unlocks() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     let fresh = r.new_game(7);
     let eternal =
         ["accelerated_scheduling", "conditional_logic", "metaprogramming", "priority_scheduling", "programming"];
@@ -246,7 +241,7 @@ fn a_fall_wipes_research_but_the_eternal_unlocks() {
 #[test]
 fn a_retirement_never_carries_the_calendar_past_the_arrival() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     let arrival = g.saga.timeline.as_ref().unwrap().arrival;
     g.saga.timeline.as_mut().unwrap().day = arrival - 100;
     retire(&r, &mut g, 1);
@@ -265,7 +260,7 @@ fn a_retirement_never_carries_the_calendar_past_the_arrival() {
 fn a_forced_retirement_into_the_fall_keeps_its_run_record() {
     for before in [100, 3 * 365] {
         let r = rules();
-        let mut g = revealed(&r);
+        let mut g = revealed(&r, 7);
         let arrival = g.saga.timeline.as_ref().unwrap().arrival;
         g.saga.timeline.as_mut().unwrap().day = arrival - before;
         let run = g.career.run_number;
@@ -298,7 +293,7 @@ fn act_1_funding_counts_toward_no_record() {
 #[test]
 fn every_arrival_is_fought_whatever_earth_tech_was_made() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     for n in 1..=3 {
         if n == 3 {
             for q in crate::content::content().events.iter().filter(|e| e.is_chain()) {
@@ -322,7 +317,7 @@ fn every_arrival_is_fought_whatever_earth_tech_was_made() {
 fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     use crate::modules::ideology;
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     assert_eq!(timeline::credit_mult(&r, &g), f("1"));
     // Funding pays into the record; what funding another axis takes doesn't.
     for _ in 0..600 {
@@ -399,7 +394,7 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
 #[test]
 fn a_wave_run_with_fewer_credits_takes_the_credits_record_on_its_boosted_effect() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     reach_arrival(&r, &mut g);
     reach_arrival(&r, &mut g);
     let p = &r.p.timeline;
@@ -460,7 +455,7 @@ fn a_wave_run_with_fewer_credits_takes_the_credits_record_on_its_boosted_effect(
 #[test]
 fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     let yield_mult = |g: &GameState| crate::modifiers::modifier(&r, g, crate::modules::cortex::YIELD_KEY);
     let base = yield_mult(&g);
     assert!(!crate::modules::cortex::unlocked(&g));
@@ -490,7 +485,7 @@ fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built
 #[test]
 fn a_timeline_end_clears_timeline_projects_and_what_they_replace_but_keeps_finished_forever_ones() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     let replaced = |g: &GameState| crate::modules::projects::replaced_command(g, "buy_energy").is_some();
     assert!(!replaced(&g));
     g.career.projects.completions.insert("microwave_receiver".into(), 1);
@@ -559,7 +554,7 @@ fn finish(r: &crate::Rules, g: &mut GameState, id: &str) {
 fn global_projects_effects_last_as_long_as_their_completion() {
     use crate::modules::career;
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     for q in ["qa_voice", "qdeep_space_telescope"] {
         g.career.completed_quests.insert(q.into());
         g.career.seen_events.insert(q.into());
@@ -611,7 +606,7 @@ fn global_projects_effects_last_as_long_as_their_completion() {
 #[test]
 fn a_telescope_leaves_nationalist_funding_alone() {
     let r = rules();
-    let mut g = revealed(&r);
+    let mut g = revealed(&r, 7);
     let before = crate::modules::ideology::score(&g, "nationalist");
     crate::modules::ideology::fund(&r, &mut g, "nationalist");
     let plain = crate::modules::ideology::score(&g, "nationalist") - before;
@@ -668,7 +663,7 @@ fn a_rank_on_one_axis_shows_its_progress() {
 fn a_run_lasting_to_the_fall_sets_the_longest_run() {
     let r = rules();
     for sandboxed in [false, true] {
-        let mut g = revealed(&r);
+        let mut g = revealed(&r, 7);
         g.career.best_run_days = 900;
         g.run.day = 5000;
         if sandboxed {

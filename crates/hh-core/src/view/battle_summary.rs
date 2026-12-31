@@ -216,11 +216,8 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     // The swarm: the wave's units.
     let mut units: BTreeMap<String, u32> = BTreeMap::new();
     let own = f.wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i as usize));
-    let threat = battle::wave_threat(rules, f.wave as usize);
-    let mut wave_base = Fx::ZERO;
     for u in own.iter().flat_map(|w| &w.units) {
         *units.entry(u.unit.clone()).or_insert(0) += u.count;
-        wave_base += battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count));
     }
     let ss = s.swarm_strength;
     // A rank multiplier of 1 gives every rank the same strength: no rank to read back.
@@ -239,7 +236,8 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     };
     // The threat and the scale are the wave's own size: both sit inside its points.
     let intel = intel_rank.map_or_else(|| ss / scale, |k| scouts::strength(r, k));
-    let wave_base = wave_base * threat * scale;
+    let wave = f.wave as usize;
+    let wave_base = battle::wave_units_strength(rules, wave) * battle::wave_threat(rules, wave) * scale;
     let swarm_strength = wave_base * intel;
     let (mut swarm_rows, wave_total) = rows(&[("wave", wave_base), ("intel_rank", swarm_strength)]);
     let intel_points = wave_total - whole(wave_base);

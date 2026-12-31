@@ -92,7 +92,7 @@ impl Generalist {
         let on_dream = self.tool_seats(v, total.saturating_sub(on_fund + on_insight + 1));
         let on_tool = on_insight + on_dream;
         // `grow` (484): one seat promotes the goods shipped, turn by turn, all day.
-        let mut promoted: Vec<Entry> = if self.grows(v) && self.promote && !hold && total > on_fund + on_tool + 1 {
+        let mut promoted: Vec<Entry> = if Self::act2(v) && self.promote && !hold && total > on_fund + on_tool + 1 {
             Self::shipped(v)
                 .into_iter()
                 .map(roles::promote)
@@ -130,12 +130,12 @@ impl Generalist {
         let full = days(i64::from(EARN_COUNT));
         // (498: the science command in the credit command's place while research worth buying lacks
         // science: a step of it saves what the science would cost.)
-        let makes = science_command(v).filter(|_| self.grows(v) && !self.broke(v) && self.science_wanted(v) > Fx::ZERO);
+        let makes = science_command(v).filter(|_| Self::act2(v) && !self.broke(v) && self.science_wanted(v) > Fx::ZERO);
         // (498: with the energy out and the project's credits paid, a step that eats energy waits.)
         let out = self.starved(v, aim).is_some();
         let pick = if hold || out { earner_at(v, true) } else { makes.or_else(|| earner(v)) };
         // `grow` (484): the steps the buildings' energy can't feed rest, so the makers run.
-        let earn = if self.grows(v) && !hold { self.fed_days(v, full, per_day) } else { full };
+        let earn = if Self::act2(v) && !hold { self.fed_days(v, full, per_day) } else { full };
         if let Some(e) = pick.filter(|_| earn > 0) {
             lines.push(Entry::command(e, earn));
         }
@@ -215,7 +215,7 @@ impl Generalist {
         let load = loads > 0 && !hold && command_unlocked(v, roles::load());
         // (484: energy bought first, what the store has room for, while credits pass what is held.)
         // (One more where most of it fits: 513. Since 525 it pays only for the part that does.)
-        if let Some(cmd) = roles::power().filter(|c| self.grows(v) && command_unlocked(v, c)) {
+        if let Some(cmd) = roles::power().filter(|c| Self::act2(v) && command_unlocked(v, c)) {
             let made = v.commands.iter().find(|c| c.id == cmd).and_then(|c| c.produces.get("energy").copied());
             let room = (cap(v, "energy").unwrap_or(Fx::ZERO) - amount(v, "energy")).max(Fx::ZERO);
             let n = made.filter(|m| *m > Fx::ZERO).map_or(0, |m| ((room + m / Fx::from_int(2)) / m).floor_int());
@@ -227,7 +227,7 @@ impl Generalist {
             lines.push(Entry::command(roles::launch(), 1));
         }
         // (484: a good the next building waits on isn't loaded while it is soon made.)
-        let kept = if self.grows(v) { self.kept_goods(v, target) } else { Vec::new() };
+        let kept = if Self::act2(v) { self.kept_goods(v, target) } else { Vec::new() };
         if load && kept.is_empty() {
             lines.push(Entry::command(roles::load(), days(loads.min(MAX_LOADS))));
         } else if load {
@@ -245,7 +245,7 @@ impl Generalist {
         // launch lowers its good's demand level, so more pads need more Promotes. Act 1 too,
         // once Trade Promotion is had (its research and the engines wait for Act 2). (Not under
         // `energy_hold`: each costs energy.)
-        if self.promote && !hold && !self.grows(v) {
+        if self.promote && !hold && !Self::act2(v) {
             for good in Self::shipped(v) {
                 let cmd = roles::promote(good);
                 let pads = v.pads.iter().filter(|x| x.active && x.good.as_deref() == Some(good)).count();
@@ -300,7 +300,7 @@ impl Generalist {
                 want(res, (used - supply).mul_int(BUY_COVER_DAYS));
             }
         }
-        for (res, n) in cases::stocks().filter(|_| !self.grows(v)) {
+        for (res, n) in cases::stocks().filter(|_| !Self::act2(v)) {
             let asked = v.buildings.iter().any(|b| b.unlocked && b.cost.contains_key(res));
             if asked && !owns_maker(v, res) {
                 want(res, Fx::from_int(n));
@@ -320,7 +320,7 @@ impl Generalist {
             v.pads.iter().find(|x| x.active && (half(x) || (self.fuel_line && Self::act2(v) && !self.opening(v))));
         if let Some(x) = waiting {
             // (484: a launch's for every active pad, and the Fuel Cells'.)
-            want(fuel, if self.grows(v) { self.fuel_stock(v) } else { x.fuel });
+            want(fuel, if Self::act2(v) { self.fuel_stock(v) } else { x.fuel });
         }
         // (484) While credits pile up, what the funded projects take of what can be bought,
         // for the days to the next look.
@@ -337,11 +337,11 @@ impl Generalist {
             for x in &v.projects {
                 let all = (rich && paying(x)) || paid(x);
                 let due = |r: &str| r != "credits" && (all || (spare && self.lags(x, r)));
-                for (res, need) in x.costs.iter().filter(|(r, _)| due(r)) {
-                    let owed = (*need - x.progress.get(res).copied().unwrap_or(Fx::ZERO)).max(Fx::ZERO);
+                for res in x.costs.keys().filter(|r| due(r)) {
+                    let left = owed(x, res);
                     let most = x.max_rates.get(res).copied().unwrap_or(Fx::ZERO).mul_int(self.gap.max(1) as i64);
-                    if owed > Fx::ZERO && !roles::buy(res).is_empty() {
-                        want(res, amount(v, res) + owed.min(most));
+                    if left > Fx::ZERO && !roles::buy(res).is_empty() {
+                        want(res, amount(v, res) + left.min(most));
                     }
                 }
             }
@@ -403,7 +403,7 @@ impl Generalist {
             let budget = if self.fuel_line && Self::act2(v) && res == fuel { room * unit_price(res) } else { budget };
             let unit = if res == "science" { science_price(v) } else { unit_price(res) };
             // (498: made by the science command while it is open; bought too only once credits pile up.)
-            if res == "science" && self.grows(v) {
+            if res == "science" && Self::act2(v) {
                 if let Some(make) = science_command(v) {
                     let runs = (room / science_made(v, make)).ceil_int();
                     lines.push(Entry::command(make, days(runs).min(THEORIZE_DAYS)));
@@ -422,7 +422,7 @@ impl Generalist {
             if n > 0 {
                 credits -= unit.mul_int(n);
                 let most = match res {
-                    _ if !self.grows(v) => u32::MAX,
+                    _ if !Self::act2(v) => u32::MAX,
                     "science" if self.research_credits(v) > Fx::ZERO => SAVED_DAYS,
                     "science" => SCIENCE_DAYS,
                     _ => LINE_DAYS,

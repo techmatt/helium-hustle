@@ -37,8 +37,8 @@ Costs (Matt, 542): every ship of a size costs the same credits plus its color's 
 equal in trade value: titanium for Industry, circuit boards for Aerospace, propellant for Society. A heavy costs
 three lights and is 3.6 as strong. The rows' costs:
 [costs.md](costs.md), *Projects*; every cost the game charges is a row's times `projects.ship_price_mult` (327, Matt:
-one knob for every ship, so Earth's yards build most of the fleet; 1.5 since 608:
-60,750 credits a light).
+one knob for every ship, so Earth's yards build most of the fleet; its value:
+[projects.md](projects.md), *Params*).
 These prices are independent of Earth's yard `cost` (production points, `configs/battle.json`:
 [arrival-fleets.md](arrival-fleets.md), *Ship costs*): one is the player's price, the other
 Earth's.

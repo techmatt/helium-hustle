@@ -106,7 +106,7 @@ export function resistanceCut(m: Fx | number): number {
  * than an idle one (the view's multiplier, only formatted). */
 export function resistanceText(days: number, m: Fx | number, daysPerYear: number): string {
   const cut = num(resistanceCut(m));
-  return `${uptimeText(days, daysPerYear)} · ${cut === '0' ? panelText('stats.no_growth_cut') : `boredom growth −${cut}%`}`;
+  return `${uptimeText(days, daysPerYear)} · ${cut === '0' ? panelText('stats.no_growth_cut') : panelText('stats.growth_cut', { cut })}`;
 }
 
 /** `num`, but a positive figure too small to show reads "<0.1" (at 1 digit), never "0":
@@ -223,6 +223,11 @@ export function boredomRate(x: Fx | number): string {
 export function mult(x: Fx | number): string {
   const n = typeof x === 'number' ? x : Number(x);
   return `×${trim(n.toFixed(3))}`;
+}
+
+/** A multiplier always at two places: "×1.21", "×1.40". */
+export function times2(x: Fx | number): string {
+  return `×${Number(x).toFixed(2)}`;
 }
 
 /** The swarm's intel multiplier, one way everywhere it shows (599): two places, "1.30". */

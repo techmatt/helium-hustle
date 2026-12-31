@@ -158,5 +158,5 @@ keeps a small job local, and the first rate guess); the planner owns both.
   to the main box while the laptop is busy (339). `--shard-seeds 3` keeps a 24-seed read
   mostly on the laptop.
 
-What a career and a farmed read cost: [experiments-costs.md](experiments-costs.md); 308's proof
+What a career and a farmed read cost: [experiments-costs.md](experiments-costs.md), [experiments-costs-careers.md](experiments-costs-careers.md); 308's proof
 read and its tables: `experiments/results/308_farm_careers/`.

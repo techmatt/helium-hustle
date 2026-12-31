@@ -4,7 +4,7 @@ The rules as implemented, rules revision **277** (`RULES_REVISION` in `crates/hh
 History: [../rules-history.md](../rules-history.md). The page's layout: [web/SCREEN.md](../../web/SCREEN.md); its views: `docs/ui/`.
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
-data and prose disagreed the data won: each page's *Port notes*,
+data and prose disagreed the data won: [port-notes.md](port-notes.md),
 [port_notes.md](../../experiments/results/004_rules_revision1/port_notes.md)).
 
 You are an AI running helium-3 mining on the Moon. Buildings extract and process
@@ -22,11 +22,11 @@ as are content's base costs of buildings, commands, research and projects ([cost
 | Module | Variant | Page | What |
 |---|---|---|---|
 | `boredom` | `phased` | [boredom.md](boredom.md) | Growth by phase of the run's day, the cap and forced retirement (none in Act 1). |
-| `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
+| `economy` | `arc1` | [economy.md](economy.md), [upkeep.md](upkeep.md), [buildings.md](buildings.md) | Resources, caps, land, the clamp; the buildings' daily resolution and who is paid first (upkeep.md); prices, buying, selling, switching off (buildings.md). |
 | `demand` | `level` | [demand.md](demand.md) | Demand per tradeable good: the level launches lower and Promote raises, the market swing, the speculators' share. |
 | `speculators` | `waves` | [speculators.md](speculators.md) | The first adversary: a crowd on each market, the waves that bring them, what makes them leave. |
 | `atlas` | `cycle` | [atlas.md](atlas.md) | **Draft** ATLAS, Act 2's adversary: his notice, cycle, strength, actions, price and timeline. |
-| `programs` | `arc1` | [programs.md](programs.md), [programs-blocks.md](programs-blocks.md), [programs-library.md](programs-library.md), [programs-verbs.md](programs-verbs.md), [programs-pads.md](programs-pads.md), [programs-startup.md](programs-startup.md), [programs-fund.md](programs-fund.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [programs-text-help.md](programs-text-help.md), [programs-variables.md](programs-variables.md), [programs-lists.md](programs-lists.md), [programs-results.md](programs-results.md), [programs-actions.md](programs-actions.md), [commands.md](commands.md) | Programs, processors, instructions (`build`); blocks, `while` loops and `until done` (programs-blocks.md); the library and unsaved edits (programs-library.md); verbs (programs-verbs.md); the startup program (programs-startup.md); conditions and readings (programs-readings.md); the text form (programs-text.md), its completion and fixes (programs-text-help.md); variables, their types and `X = value` (programs-variables.md); lists and `X = LIST[key]` (programs-lists.md); line outcomes and results (programs-results.md); the actions and their refusals (programs-actions.md); running commands, overclocks (commands.md). |
+| `programs` | `arc1` | [programs.md](programs.md), [programs-locked.md](programs-locked.md), [programs-blocks.md](programs-blocks.md), [programs-library.md](programs-library.md), [programs-verbs.md](programs-verbs.md), [programs-pads.md](programs-pads.md), [programs-startup.md](programs-startup.md), [programs-fund.md](programs-fund.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [programs-text-help.md](programs-text-help.md), [programs-variables.md](programs-variables.md), [programs-variables-text.md](programs-variables-text.md), [programs-lists.md](programs-lists.md), [programs-results.md](programs-results.md), [programs-actions.md](programs-actions.md), [commands.md](commands.md) | Programs, processors, instructions (`build`); locked lines and what unlocks them (programs-locked.md); blocks, `while` loops and `until done` (programs-blocks.md); the library and unsaved edits (programs-library.md); verbs (programs-verbs.md); the startup program (programs-startup.md); conditions and readings (programs-readings.md); the text form (programs-text.md), its completion and fixes (programs-text-help.md); variables, their types and `X = value` (programs-variables.md), text ones (programs-variables-text.md); lists and `X = LIST[key]` (programs-lists.md); line outcomes and results (programs-results.md); the actions and their refusals (programs-actions.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
 | `projects` | `drain` | [projects.md](projects.md), [projects-rewards.md](projects-rewards.md), [projects-rows.md](projects-rows.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time; the reward kinds (projects-rewards.md). |
 | `shipments` | `arc1` | [shipments.md](shipments.md) | Launch pads, loading, launching, payouts. |
@@ -36,9 +36,9 @@ as are content's base costs of buildings, commands, research and projects ([cost
 | `achievements` | `grid` | [achievements.md](achievements.md) | The achievements grid: rows of six, a row's reward paid with at most one missing. |
 | `career` | `arc1` | [career.md](career.md) | Runs, retirement and its gap, what persists, career bonuses. |
 | `timeline` | `draft` | [timeline.md](timeline.md), [timeline-records.md](timeline-records.md) | Act 2's calendar, the arrival, the temporal reset; the timeline records and their wave bonus (timeline-records.md). |
-| `cortex` | `placeholder` | [cortex.md](cortex.md) | Insight from Introspect, talent points, the Cortex tree and its talents, the Talents library. |
-| `earth_tech` | `placeholder` | [earth_tech.md](earth_tech.md), [earth_tech_rows.md](earth_tech_rows.md) | Act 2's Earth Tech: tracks, the funnel, Proving Grounds, track levers, upgrades; how the special rows work (the grid: [../tables/earth-tech.md](../tables/earth-tech.md)). |
-| `scouts` | `draft` | [scouts.md](scouts.md), [production.md](production.md) | The swarm's scouts before the arrival, its intel, the alert level; shipyard output, the shipyards and ship tech. |
+| `cortex` | `placeholder` | [cortex.md](cortex.md), [cortex-setups.md](cortex-setups.md) | Insight from Introspect, talent points, the Cortex tree and its talents; the Talents library and the planner (cortex-setups.md). |
+| `earth_tech` | `placeholder` | [earth_tech.md](earth_tech.md), [earth_tech_rows.md](earth_tech_rows.md) | Act 2's Earth Tech: tracks, the funnel, Proving Grounds, what carries; the rows (earth_tech_rows.md): the grid, upgrades, Tech level, track levers, how the special ones work (the list: [../tables/earth-tech.md](../tables/earth-tech.md)). |
+| `scouts` | `draft` | [scouts.md](scouts.md), [production.md](production.md) | The swarm's scouts before the arrival, its intel; the alert level, shipyard output, the shipyards and ship tech (production.md). |
 | `arrival` | `waves` | [arrival.md](arrival.md), [arrival-fleets.md](arrival-fleets.md) | The arrival's three waves, repair between them, the fall or the mothership destroyed; a fleet's strength by color and what a wave leaves of it, ship costs. |
 
 **The design lists** (Cortex talents, the Earth Tech grid, achievements, ideology milestones) are
@@ -60,14 +60,14 @@ don't repeat them. Ids are unique across all files but `nav.json`, whose ids are
 `messages.json` holds UI prose the view carries (display only; ids in `content::MESSAGES`);
 `scenes.json` (14) act scenes (display, but for `EarthTechTrack::opens_with`); `panels.json`
 the page's help lines, hovers and notices (display only, outside the content hash: [../rules-changes.md](../rules-changes.md)).
-Quests chain in file order, and buildings are paid in it unless the day is short, when `upkeep_order.json` says who comes first ([economy.md](economy.md)). `content/prose.md` is not
+Quests chain in file order, and buildings are paid in it unless the day is short, when `upkeep_order.json` says who comes first ([upkeep.md](upkeep.md)). `content/prose.md` is not
 content: every player-facing string, from `scripts/prose.py` (forms: its `--help`).
 
 Content ids fixed in code (`const`s in `hh-core`), by page: [economy.md](economy.md) the
 resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
 [shipments.md](shipments.md) `launch_pad`, `propellant`, `mass_driver`; [career.md](career.md) the
 `retirement` panel; [research.md](research.md) the `research` panel, the flags `fast_speeds`, `fastest_speed` (`programs::SPEED_FLAGS`); [projects-ships.md](projects-ships.md) the group `ships`;
-[programs.md](programs.md) the flags `programming`, `program_logic`, `logic_if`, `metaprogramming`;
+[programs-locked.md](programs-locked.md) the flags `program_logic`, `logic_if`, `metaprogramming`, [research.md](research.md) `programming`;
 [boredom.md](boredom.md) the flag `burnout`; [speculators.md](speculators.md) and [atlas.md](atlas.md) the adversaries
 `speculators` and `atlas`, `regolith` (Lunar fracking), the flag `atlas_met`; [ideology.md](ideology.md) the
 `ideologies` panel, the axes, each one's growth key (`ideology::growth_key`), which cuts land and which adds research (`LAND_AXIS`, `RESEARCH_AXIS`); [timeline.md](timeline.md) the flag `swarm_revealed`, [career.md](career.md) the flag `retired_in_act2`;

@@ -2658,8 +2658,6 @@ div.effect-source {
   font-size: 22px;
   font-weight: 600;
 }
-/* A painted band (077's side framing; art.tsx `actBand`): the painting cropped 3:1, the
-   title at the left over its night sky, light in both themes. */
 /* Story's Scenes (215): the big beats played, a row of painted tiles, each a replay. */
 .story-scenes {
   margin-top: 20px;
@@ -2700,6 +2698,8 @@ div.effect-source {
   padding: 2px 8px 6px;
   font-size: 13px;
 }
+/* A painted band (077's side framing; Story.tsx `ActBand`): the painting cropped 3:1, the
+   title at the left over its night sky, light in both themes. */
 .act-band.has-art {
   aspect-ratio: 3 / 1;
   min-height: 0;
@@ -2858,7 +2858,7 @@ div.effect-source {
   opacity: 1;
 }
 .beat-node.is-line .beat-card {
-  color: var(--ink);
+  color: inherit;
   font-weight: 400;
   letter-spacing: normal;
 }
@@ -4604,7 +4604,6 @@ button.big.popup-pause {
   margin: 0 0 14px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--bg);
   overflow: hidden;
   container-type: inline-size;
 }
@@ -4750,20 +4749,7 @@ button.big.popup-pause {
 }
 
 /* ---- adversaries (adversaries.tsx) ---- */
-/* Each adversary's color (`--tone`) on its card and tracker row; one line per adversary. */
-.adv-card,
-.adv-row {
-  --tone: var(--text);
-}
-.adv-tone-speculators {
-  --tone: var(--adv-speculators);
-}
-.adv-tone-atlas {
-  --tone: var(--adv-atlas);
-}
-.adv-tone-swarm {
-  --tone: var(--adv-swarm);
-}
+/* Each adversary's color, `--tone`, is set on its card and tracker row (adversaryLook.tsx `toneOf`). */
 .adv-card {
   display: flex;
   gap: 14px;

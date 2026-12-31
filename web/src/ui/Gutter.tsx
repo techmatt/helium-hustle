@@ -26,8 +26,9 @@ export interface LineStatus {
   note: string | null;
   /** (543) A line that runs: its kept trouble, whose words `note` is, its color and strength. */
   kept?: KeptNote | null;
-  title: string;
-  /** (468) What the engine says of the line (581), a sentence: its hover, its `title` too; null
+  /** The mark's hover where it isn't `pass`: what a line that is always free does. */
+  title?: string;
+  /** (468) What the engine says of the line (581), a sentence: its hover, its mark's too; null
    * for a line that never runs. */
   pass: string | null;
   /** An `if` line's days true of the last few. */
@@ -93,7 +94,7 @@ export function freeTitle(e: Entry | undefined): string | null {
 }
 
 /** A note's title. */
-export const NOTE_TITLE = 'A note';
+const NOTE_TITLE = () => panelText('gutter.note');
 
 /** A repeated line's pass: the one in progress at the pointer, else its last one, whole
  * (a line the pointer loops straight back to still shows its finished pass); only a
@@ -112,7 +113,7 @@ function varCount(v: View, name: string): number {
 }
 
 /** A line that never runs: a note, or a free line (with its `freeTitle`). */
-export function noteStatus(title: string = NOTE_TITLE): LineStatus {
+export function noteStatus(title: string = NOTE_TITLE()): LineStatus {
   return { dot: 'note', note: null, title, pass: null, fired: null, checked: null, repeat: null };
 }
 
@@ -120,11 +121,11 @@ export function noteStatus(title: string = NOTE_TITLE): LineStatus {
  * program doesn't hold yet (a draft's new line). `says`: the engine's words for it, its reason the note. */
 export function readStatus(dot: 'red' | 'amber' | 'none', says: LineSays | null): LineStatus {
   const pass = `${passSentence(says)}.`;
-  return { dot, note: says?.note ? saidText([says.note.text]) : null, title: pass, pass, fired: null, checked: null, repeat: null };
+  return { dot, note: says?.note ? saidText([says.note.text]) : null, pass, fired: null, checked: null, repeat: null };
 }
 
 /** Program line `j`'s status in the gutter: locked or unparsed as the view says, else a dot
- * for what it did on the last day (or over the redraw's days above 10x), its title what this
+ * for what it did on the last day (or over the redraw's days above 10x), its `pass` what this
  * pass did at it (468: the same at every speed), its note the trouble of its last run (543:
  * there until it runs again). */
 export function entryStatus(v: View, s: Store, program: number, j: number): LineStatus {
@@ -158,7 +159,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const of = e.op !== 'command' ? 0 : e.var ? varCount(v, e.var) : e.count;
   const repeat = e.op === 'command' && of > 1 ? repeatOf(p, j, of) : null;
   const pass = `${passSentence(says)}.`;
-  return { dot, note: kept ? saidText([kept.text]) : null, kept, title: pass, pass, fired, checked, repeat };
+  return { dot, note: kept ? saidText([kept.text]) : null, kept, pass, fired, checked, repeat };
 }
 
 /** Most days drawn as dots; past it, a bar. */
@@ -167,12 +168,13 @@ const MAX_DOTS = 8;
 /** One line's gutter: its status dot, or its days on a repeated line. */
 export function GutterMark({ st, line }: { st: LineStatus | null; line: number }) {
   const r = st?.repeat;
+  const says = st?.title ?? st?.pass;
   // A red or amber line shows its status, never its runs.
   if (r && st && st.dot !== 'red' && st.dot !== 'amber') {
     // Not run on the last day (jumped with its `if`, or not reached): the last pass, muted.
     // A gray with a fresh note (skipped at its cap) was reached today: its pass is current.
     const stale = (st.dot === 'gray' && !st.kept?.fresh) || st.dot === 'none' ? ' rep-stale' : '';
-    const title = `${r.done}/${r.of} days${r.failed > 0 ? panelText('gutter.failed', { count: r.failed }) : ''}${r.partial > 0 ? panelText('gutter.in_part', { count: r.partial }) : ''}${r.skipped > 0 ? panelText('gutter.skipped', { count: r.skipped }) : ''}${stale ? ` ${panelText('gutter.earlier')}` : ''}. ${st.title}`;
+    const title = `${panelText('gutter.days', { done: r.done, of: r.of })}${r.failed > 0 ? panelText('gutter.failed', { count: r.failed }) : ''}${r.partial > 0 ? panelText('gutter.in_part', { count: r.partial }) : ''}${r.skipped > 0 ? panelText('gutter.skipped', { count: r.skipped }) : ''}${stale ? ` ${panelText('gutter.earlier')}` : ''}. ${says}`;
     if (r.of <= MAX_DOTS) {
       return (
         <span class={`rep-dots${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} {...tip(title)}>
@@ -201,17 +203,7 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
       data-line={line}
       data-line-status={st?.dot ?? 'blank'}
       data-fired={st?.fired ? `${st.fired.fired}/${st.fired.of}` : undefined}
-      {...tip(st?.title)}
+      {...tip(says)}
     />
-  );
-}
-
-/** The Blocks mode's gutter cell for program line `j`. */
-export function RunGutter({ s, program, j }: { s: Store; program: number; j: number }) {
-  const st = entryStatus(s.view, s, program, j);
-  return (
-    <span class="block-gutter" aria-hidden="true">
-      <GutterMark st={st} line={j} />
-    </span>
   );
 }

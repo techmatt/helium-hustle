@@ -228,12 +228,10 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     }
     // Every command needs its full cost, or the execution doesn't happen: no
     // partial runs. Checked first, so a line it can't afford always says what's short.
-    if crate::modules::economy::input_fraction(g, &costs) < Fx::ONE {
-        if let Some(s) = crate::modules::economy::scarcest(g, &costs, Fx::ZERO) {
-            g.run.today.shorts.insert(short.to_string(), s);
-        }
+    if let Some(s) = crate::modules::economy::scarcest(g, &costs) {
+        g.run.today.shorts.insert(short.to_string(), s);
         // What it wanted counts, unmet (the day's rate, `Run.day_net`).
-        crate::modules::economy::note_unmet(g, &costs, Fx::ZERO);
+        crate::modules::economy::note_unmet(g, &costs);
         return LineOutcome::Failed;
     }
     if no_room {
@@ -261,9 +259,7 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
         g.track(&bsrc, BOREDOM, b, Fx::ZERO);
     } else if b < Fx::ZERO {
         // A negative flat boredom relieves it (Theorize), never below zero.
-        let relief = (-b).min(g.amount(BOREDOM));
-        g.add(BOREDOM, -relief);
-        g.track(&bsrc, BOREDOM, Fx::ZERO, relief);
+        g.relieve_boredom(&bsrc, -b);
     }
     g.career.used_commands.insert(c.id.clone());
     match &c.effect {
@@ -296,8 +292,7 @@ pub(super) fn no_room(r: &Rules, g: &GameState, c: &Command) -> Option<Said> {
 fn fit(r: &Rules, g: &GameState, costs: &mut BTreeMap<String, Fx>, produces: &mut BTreeMap<String, Fx>) {
     for res in produces.keys().cloned().collect::<Vec<_>>() {
         let made = produces[&res];
-        let Some(cap) = crate::modules::economy::cap(r, g, &res) else { continue };
-        let room = (cap - g.amount(&res)).max(Fx::ZERO);
+        let Some(room) = crate::modules::economy::room(r, g, &res) else { continue };
         if made > room {
             for v in costs.values_mut().chain(produces.values_mut()) {
                 *v = v.mul_div(room, made);

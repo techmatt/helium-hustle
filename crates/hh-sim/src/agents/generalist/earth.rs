@@ -43,9 +43,9 @@ impl Generalist {
         }
         let number = p.session().state.saga.timeline.as_ref().map_or(0, |t| t.number);
         // `fringe_years` (447): the points the ticked tracks get over that many years, by halves.
+        let year = p.view().saga.days_per_year;
         let fringe_reach = (self.fringe_years > 0).then(|| {
             let (r, g) = (&p.session().rules, &p.session().state);
-            let year = r.config.module("economy").map_or(365, |e| e.int("days_per_year")).max(1);
             directed_a_day(r, g).mul_int(self.fringe_years as i64 * year) / Fx::from_int(2)
         });
         let v = p.view();

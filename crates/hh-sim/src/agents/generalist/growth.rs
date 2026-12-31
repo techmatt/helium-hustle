@@ -34,11 +34,6 @@ pub(super) struct Growth {
 }
 
 impl Generalist {
-    /// Whether the growth rule plays now: in Act 2.
-    pub(super) fn grows(&self, v: &View) -> bool {
-        Self::act2(v)
-    }
-
     /// The goods this player sells: with `steer=0` the loading order's first only.
     pub(super) fn goods<'v>(&self, v: &'v View) -> &'v [String] {
         &v.pad_goods[..if self.steer { v.pad_goods.len() } else { v.pad_goods.len().min(1) }]
@@ -47,12 +42,12 @@ impl Generalist {
     /// Before the run's first launch (with the growth rule): nothing but the export line is
     /// paid for.
     pub(super) fn opening(&self, v: &View) -> bool {
-        self.grows(v) && v.run_stats.shipments == 0
+        Self::act2(v) && v.run_stats.shipments == 0
     }
 
     /// Credits the launches' propellant still costs: every active pad's, less what is on hand.
     pub(super) fn fuel_due(&self, v: &View) -> Fx {
-        if !self.grows(v) || (v.run_stats.shipments == 0 && !v.pads.iter().any(|x| x.cargo.mul_int(2) >= x.capacity)) {
+        if !Self::act2(v) || (v.run_stats.shipments == 0 && !v.pads.iter().any(|x| x.cargo.mul_int(2) >= x.capacity)) {
             return Fx::ZERO;
         }
         let fuel = FUEL;
@@ -65,7 +60,7 @@ impl Generalist {
         let buys = (self.markets.fuel - amount(v, FUEL)).max(Fx::ZERO);
         // (519: a day's own power past two launches' has the launch's in it: a grown run shut every maker,
         // and loaded nothing, for each full pad.)
-        self.grows(v)
+        Self::act2(v)
             && self.energy_made(v) < self.markets.energy.mul_int(2)
             && v.pads.iter().any(|x| x.active && x.cooldown == 0 && x.cargo >= x.capacity)
             && amount(v, "energy") < self.markets.energy + buys
@@ -92,7 +87,7 @@ impl Generalist {
 
     /// Credits pile up (with the growth rule): slower purchases and every project are paid for.
     pub(super) fn rich(&self, v: &View) -> bool {
-        self.grows(v) && self.idle_credits(v, self.target.as_deref()) > Fx::from_int(RICH)
+        Self::act2(v) && self.idle_credits(v, self.target.as_deref()) > Fx::from_int(RICH)
     }
 
     /// The days a purchase past the growing may take to pay back.
@@ -107,7 +102,7 @@ impl Generalist {
     /// The days a purchase may take to pay back so that it earns its price `returns` times over the
     /// days the run has left (498); 0 with the knob off.
     fn run_payback(&self, v: &View) -> i64 {
-        if self.returns > 0 && self.grows(v) {
+        if self.returns > 0 && Self::act2(v) {
             self.days_left(v).floor_int() / self.returns
         } else {
             0
@@ -127,7 +122,7 @@ impl Generalist {
     /// owning one is what shows most research.
     pub(super) fn first_lab(&self, v: &View) -> Option<&'static str> {
         let b = v.building(roles::maker("science"))?;
-        let ready = self.grows(v) && (!self.opening(v) || self.rich(v));
+        let ready = Self::act2(v) && (!self.opening(v) || self.rich(v));
         (ready && b.owned == 0 && b.unlocked && !b.at_limit && reachable(v, b)).then_some(b.id)
     }
 
@@ -169,11 +164,8 @@ impl Generalist {
         let promotes = self.promotes(v);
         let fuel = FUEL;
         let sells = |g: &str| self.goods(v).iter().any(|x| x == g);
-        let sold: Fx =
-            self.goods(v).iter().filter(|g| g.as_str() != fuel).fold(Fx::ZERO, |a, g| a + have(g).max(Fx::ZERO));
-        // Energy a unit sold takes: its loading and its share of a launch's.
-        let load = v.pads.iter().map(|p| p.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(m.load);
-        let unit_energy = m.load_energy / load + m.energy / m.cargo;
+        let sold = self.sold_a_day(v, &have);
+        let unit_energy = self.unit_energy(v);
         let steps = step_energy(v).mul_int(i64::from(v.processors.min(FED_STEPS)));
         let spare = have("energy") - sold * unit_energy - steps;
         let power = v
@@ -382,14 +374,7 @@ impl Generalist {
         for res in ["titanium", FUEL, "regolith", "ice"] {
             let buy = roles::buy(res);
             let made = v.commands.iter().find(|c| *c.id == *buy).and_then(|c| c.produces.get(res).copied());
-            let steps =
-                v.programs.iter().filter(|x| x.processors > 0 && !x.entries.is_empty()).fold(Fx::ZERO, |a, x| {
-                    let days: i64 = x.entries.iter().map(|e| i64::from(e.count())).sum();
-                    let ours =
-                        x.entries.iter().filter(|e| e.command_id() == Some(buy)).map(|e| i64::from(e.count())).sum();
-                    a + Fx::from_int(ours).mul_int(i64::from(x.processors)) / Fx::from_int(days.max(1))
-                });
-            let now = steps * made.unwrap_or(Fx::ZERO);
+            let now = programmed(v, buy) * made.unwrap_or(Fx::ZERO);
             let e = self.buying.entry(res).or_insert(now);
             *e += (now - *e) / Fx::from_int(BUYING_LOOKS);
         }

@@ -1,4 +1,4 @@
-//! Saved talent setups (360; docs/rules/cortex.md): saved, renamed, deleted, imported and
+//! Saved talent setups (360; docs/rules/cortex-setups.md): saved, renamed, deleted, imported and
 //! loaded, a load filling in order as points come.
 
 use super::*;
