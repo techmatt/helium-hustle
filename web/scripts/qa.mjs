@@ -982,7 +982,7 @@ async function pass(seed, width, theme, others = []) {
       const endless = lost && (await evaluate('(({ end }) => end.number === 1 && end.battles.length === 2)(window.hhDebug.view().saga.last_end ?? { end: {} })'));
       if (lost && (!r.why || (!r.helps && !endless))) note('text', `the battle summary: a lost wave without ${r.why ? 'what would help' : 'a reason'}`);
       // 555: how the wave looked beforehand; nothing on timeline 1's second.
-      if (endless ? r.looked : !/^This looked (like a clear win, with about [\d,]+ strength left|too close to call(, with about [\d,]+ strength left if you won)?|likely to be lost)\.$/.test(r.looked)) note('text', `the battle summary: how it looked reads "${r.looked}"`);
+      if (endless ? r.looked : !/^This looked (like a clear win, with about [\d,]+ strength left|too close to call(, with about [\d,]+ strength left if Earth's fleet won)?|likely to be lost)\.$/.test(r.looked)) note('text', `the battle summary: how it looked reads "${r.looked}"`);
       if (!lost && (r.why || r.helps)) note('text', `the battle summary: a won wave names a reason: ${(r.why ?? r.helps).slice(0, 120)}`);
     };
     const clear = (until) => page.clearModals({ until, on: onModal });

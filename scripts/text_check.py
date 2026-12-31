@@ -15,7 +15,7 @@ against its card's effect lines), 14 (the only AI), 15 (a fragment's opening), 1
 a story), 18 (our words for things, JARGON, and an item number in parentheses), 19 (except, unless),
 20 (while something stands), 21 (British spellings), 22 (a text
 or a sentence that nearly repeats another), 23 (traders), 24 (a page of a sentence or two), 25
-(for the first time). An engine sentence is read as help text, one string at a time (not 13 or 22).
+(for the first time), 27 (your fleet, our fleet, our ships). An engine sentence is read as help text, one string at a time (not 13 or 22).
 The others (2-5, 9, 11, 12, 16) and the rest of 18 need a reader. It prefers silence to a false flag: no flag does not mean a text follows a rule.
 
 A flag Matt accepts goes in scripts/text_check.json: the string's id (an engine sentence's is `engine:` and
@@ -63,6 +63,7 @@ PATTERNS = [
     (20, "a condition that can't change", re.compile(r'\b(?:while|as long as) (?:the|your) (?:\w+ ){1,3}stands\b')),
     (23, 'speculators by another name', re.compile(r'\b(?:[Tt]raders?|[Ii]nvestors?|market makers?)\b')),
     (25, '"for the first time"', re.compile(r'\b(?:for the first time|never before|first ever)\b', re.I)),
+    (27, "Earth's fleet by another name", re.compile(r'\b(?:(?:your|our) fleets?|our (?:war)?ships?)\b', re.I)),
 ]
 # Rule 18's part a pattern can judge, in every kind of text: words the code and docs use where the game
 # says ideology, upgrade or talent, science sent, instruction; and an item number left in ("(258)"; a year

@@ -3,7 +3,6 @@
   {"id": "events:earth_tech_card.body", "rule": 17, "why": "Matt's own text (594): a new system's card says how it works (rule 17's exception)."},
   {"id": "events:cortex_card.body", "rule": 17, "why": "Matt's own text (594): a new system's card says how it works (rule 17's exception)."},
   {"id": "earth_tech:artificial_cognition_tech.description", "rule": 13, "why": "Matt's own example of an effect sentence that stays (421): the card prints only Opens project."},
-  {"id": "panels:earth_tech.directed_mult.text", "rule": 15, "why": "A full sentence: What you direct is its subject, counts its verb."},
   {"id": "cortex_effects:theorem-unified.text", "rule": 19, "why": "Kept in Matt's review of 508's batches: the exception is what the talent does, not a footnote to it."},
   {"id": "panels:saves.no_run_start.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: the notice after a failed restart, and the hover before one."},
   {"id": "panels:saves.no_timeline_start.text", "rule": 22, "why": "Kept in Matt's review of 508's batches: the notice after a failed restart, and the hover before one."},
@@ -14,5 +13,7 @@
   {"id": "panels:programs.lookup_help.text", "rule": 22, "why": "Accepted by Matt (580): one help line's later version and its Act 1 one, never both on screen."},
   {"id": "scenes:swarm_due.slides.drones.text", "rule": 8, "why": "Matt's words, exactly (609): the fleet \"Earth has assembled\"."},
   {"id": "panels:variables.lasts.text", "rule": 15, "why": "A hover's title over its lines, not a sentence."},
-  {"id": "panels:variables.life.text", "rule": 22, "why": "Accepted by Matt (580): one hover's later version and its Act 1 one, never both on screen."}
+  {"id": "panels:variables.life.text", "rule": 22, "why": "Accepted by Matt (580): one hover's later version and its Act 1 one, never both on screen."},
+  {"id": "panels:programs.var_help.text", "rule": 22, "why": "Kept by Matt (626): one help card's later version and its Act 1 one, never both on screen."},
+  {"id": "panels:battle.why_reinforcements.text", "rule": 27, "why": "Matt's own words (605, 609), which his ruling on Earth's fleet leaves (626)."}
 ]

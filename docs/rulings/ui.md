@@ -135,7 +135,7 @@ the screen: [web/SCREEN.md](../../web/SCREEN.md).
   only the longest run outlasts it, so that has its own tile, "kept across timelines". *Defaults (535):* the
   best is per figure, over the timeline's finished runs, leaving out Act 1's and any with over one Sandbox day, while
   the total counts Act 1's; no Runs compared before the calendar is revealed; the peak has no total; a
-  source whose name is only its effect goes by where it is from ("Serenity talent (Cortex)", "Industry
+  source whose name is only its effect goes by where it is from ("Industry
   track upgrade"); packed cards stay put until a real hole opens.
 - **The autoplayer toolbar (Matt, 2026-11-28; 158):** [sim-debug.md](sim-debug.md), *The live autoplayer*.
 - **Screenshots stay out of git (2026-11-22; changed 2026-12-04, 245, 2026-12-08, 298,

@@ -151,7 +151,10 @@ fn talents_already_cut_off_block_no_removal() {
         g.career.cortex.order.push(n.into());
     }
     let err = r.apply(&mut g, &Action::CortexRemove { node: "logic-root".into() }).unwrap_err();
-    assert!(err.contains("Rationalist") && !err.contains("Retirement"), "{err}");
+    assert!(
+        err.contains("Cool Reason (Rationalist ideology gain +20%) depends on it") && !err.contains("Early Riser"),
+        "{err}"
+    );
     for n in ["logic-rational", "serenity-retire", "vigilance-intel", "logic-root"] {
         r.apply(&mut g, &Action::CortexRemove { node: n.into() }).unwrap_or_else(|e| panic!("{n}: {e}"));
     }
@@ -441,7 +444,7 @@ fn start_of_run_talents_pay_once_a_run_and_a_readd_cancels_a_removal() {
     let credits = g.amount("credits");
     let earned = g.run.stats.credits_earned;
     add(&r, &mut g, "logistics-head", None).unwrap();
-    assert_eq!(g.amount("credits") - credits, f("500"), "Head start pays at once");
+    assert_eq!(g.amount("credits") - credits, f("500"), "Head Start pays at once");
     // Granted as starting credits are (234): no credits earned, no production counted.
     assert_eq!(g.run.stats.credits_earned, earned, "the grant is not credits earned");
     assert!(!g.run.stats.produced.contains_key("regolith"), "nor production");
@@ -554,11 +557,11 @@ fn the_plan_names_the_entry_the_next_point_takes() {
     r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
     let auto = r.view(&g).cortex.unwrap().auto.unwrap();
     assert_eq!(auto.waiting, 2);
-    assert_eq!(auto.next, Some(cortex::talent_name("logic-root")), "not the entry that needs it");
+    assert_eq!(auto.next, Some(cortex::talent_and_effect("logic-root")), "not the entry that needs it");
     set(&mut g, cortex::INSIGHT, "10");
     r.advance(&mut g, 1);
     assert_eq!(g.career.cortex.order, ["logic-root"], "where the point went");
-    assert_eq!(r.view(&g).cortex.unwrap().auto.unwrap().next, Some(cortex::talent_name("logic-rational")));
+    assert_eq!(r.view(&g).cortex.unwrap().auto.unwrap().next, Some(cortex::talent_and_effect("logic-rational")));
 }
 
 /// While a list is loaded, a hand take goes on the end of it and a removal drops its entry
@@ -666,9 +669,10 @@ fn a_loaded_plan_says_why_its_points_stay_unspent() {
     assert_eq!(cortex::target(&g).picks.get("logic-science"), Some(&1));
     assert_eq!((cortex::spent(cortex::target(&g)), wait(&r, &g)), (3, Some(cortex::PlanWait::Complete)));
     // Shut, and nothing on the way to it listed: the nearest talent that can be taken.
-    let take = |id: &str| Some(cortex::PlanWait::Take { talent: cortex::talent_name(id) });
+    let take = |id: &str| Some(cortex::PlanWait::Take { talent: cortex::talent_and_effect(id) });
     let mut g = load(&["logic-rational"], "10");
     assert_eq!(wait(&r, &g), take("logic-root"));
+    assert_eq!(cortex::talent_and_effect("logic-root"), "Spare Thoughts: +3 processors");
     set(&mut g, cortex::INSIGHT, "21.5");
     add(&r, &mut g, "logic-root", None).unwrap();
     assert!(cortex::target(&g).rank("logic-rational") == 1, "and it goes on by itself");
@@ -701,7 +705,7 @@ fn loading_a_different_build_swaps_at_the_retirement() {
     assert_eq!(g.career.cortex.order, ["logic-root"]);
 }
 
-/// Matt (Dec 15; 376): Cortex changes made while paused are a draft. Buying Head start,
+/// Matt (Dec 15; 376): Cortex changes made while paused are a draft. Buying Head Start,
 /// removing it and buying it again while paused grants nothing and spends no once-a-run
 /// limit; Resume (the next day played) commits the draft and pays once.
 #[test]
@@ -727,7 +731,7 @@ fn a_paused_draft_grants_nothing_until_resume_which_pays_once() {
     assert_eq!(r.view(&g).cortex.unwrap().draft_changes, 0);
     add(&r, &mut g, "logistics-head", None).unwrap();
     assert_eq!(g.amount("credits"), credits, "still nothing");
-    // Resume: the draft commits before the day plays, and Head start pays once.
+    // Resume: the draft commits before the day plays, and Head Start pays once.
     let mut c = g.clone();
     cortex::commit_draft(&r, &mut c);
     assert_eq!(c.amount("credits") - credits, f("500"), "pays once at Resume");

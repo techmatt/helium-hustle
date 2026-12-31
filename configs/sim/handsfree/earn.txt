@@ -1,5 +1,5 @@
 # Earner (Program B): every processor but two of those a run opens with.
-# In timeline 1 a run first introspects to BOOT Insight, past the price of Head start (the
+# In timeline 1 a run first introspects to BOOT Insight, past the price of Head Start (the
 # hypervisor's second talent): nothing else gets a base going from an empty start. Insight is
 # kept between a timeline's runs, so this passes at once afterwards.
 # After that, compute is sold and Introspect run only above ENERGY_FLOOR. It is 0: `energy`

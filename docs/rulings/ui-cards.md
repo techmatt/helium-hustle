@@ -48,7 +48,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   hover gives the base, one line per modifier naming its source, then the result. Stalls and
   shortages stay out of the number and keep their chips; a live overclock is in (Matt, 577;
   145 left it out). A price's hover breaks it down too: base, × per
-  copy counted, × a talent's cut (Lean grid's), + a research surcharge (Grid Recalibration's, 289). The engine's
+  copy counted, × a talent's cut (Lean Grid's), + a research surcharge (Grid Recalibration's, 289). The engine's
   view computes it all (`BuildingView::lines`, `cost_math`, `effects`).
 
 - **Cards show what is really paid (Matt, Dec 24; 489).** A command's credits, the Power Export

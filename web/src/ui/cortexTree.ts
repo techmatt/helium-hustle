@@ -11,14 +11,12 @@ import { panelText } from '../panelText.ts';
 // ---- the tree's drawing, by node id; its rules (ranks, lines, kinds, parts, effects)
 // come from the engine's view (`View.cortex`, content/cortex.json) ----
 type Kind = CortexNodeKind;
-/** `name` is the engine's: a real name when `named`, else the effect text. */
-export type Part = { name: string; named: boolean; text: string; lines: EffectGroup[]; glyph: string };
+export type Part = { name: string; text: string; lines: EffectGroup[]; glyph: string };
 export type Node = {
   id: string;
   sector: string;
   kind: Kind;
   name: string;
-  named: boolean;
   text: string;
   /** Its effect as effect lines (289: the engine's, one rank's). */
   lines: EffectGroup[];
@@ -64,14 +62,13 @@ export function layout(cx: CortexView): void {
       sector: v.sector,
       kind: v.kind,
       name: v.name,
-      named: v.named,
       text: effectText(v.effect),
       lines: effectLines(v.effect),
       glyph: sp?.g ?? 'bridge',
       ranks: v.ranks,
       req: v.req,
       near: v.near,
-      parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, named: p.named, text: effectText(p.effect), lines: effectLines(p.effect), glyph: sp?.pg?.[k] ?? 'axiom' })) : undefined,
+      parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, text: effectText(p.effect), lines: effectLines(p.effect), glyph: sp?.pg?.[k] ?? 'axiom' })) : undefined,
       x: place[0],
       y: place[1],
       size: SIZE[v.kind],

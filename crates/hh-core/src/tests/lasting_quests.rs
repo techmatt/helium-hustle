@@ -73,7 +73,7 @@ fn the_lunar_frontier_removes_400_boredom_once() {
         super::set_rank(&r, &mut g, "humanist", 5);
         set(&mut g, "boredom", boredom);
         let line = r.view(&g).quest.map(|q| (q.id, q.reward));
-        assert_eq!(line, Some((QUEST, "Removes 400 boredom, once.")));
+        assert_eq!(line, Some((QUEST, "Your boredom drops by 400, once.")));
         own(&mut g, "proving_grounds", 1);
         let mut without = g.clone();
         without.career.completed_quests.insert(QUEST.into());
@@ -87,7 +87,7 @@ fn the_lunar_frontier_removes_400_boredom_once() {
     assert!(now >= f("200") && now < f("202"), "200 and the day's growth: {now}");
     assert_eq!(left("100").1, Fx::ZERO, "the rest is lost");
     let told = r.view(&g).story.into_iter().find(|q| q.id == QUEST).unwrap();
-    assert_eq!(told.reward, "Removes 400 boredom, once.");
+    assert_eq!(told.reward, "Your boredom drops by 400, once.");
     // A later timeline: the same goal met again pays nothing.
     super::fall(&r, &mut g);
     set(&mut g, "boredom", "600");
@@ -97,7 +97,7 @@ fn the_lunar_frontier_removes_400_boredom_once() {
     // The line's amount is the reward's.
     let e = crate::content::content().event(QUEST).unwrap();
     assert!(matches!(&e.on_complete[..], [crate::content::Unlock::RelieveBoredom { amount }]
-        if e.reward.contains(&format!(" {} ", amount.floor_int()))));
+        if e.reward.contains(&format!(" by {},", amount.floor_int()))));
 }
 
 const BIG: &str = "qbig_launch";

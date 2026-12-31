@@ -10,7 +10,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 
 | Name | Goal |
 |---|---|
-| Set in Stone | Have a hands-free run last 5 years. |
+| Set in Stone | Keep a hands-free run going for 5 years. |
 | Year of Rails | Earn 1,700 credits by day 365 of a hands-free run. |
 | Autopilot Fortune | Earn 15,000 credits in a hands-free run. |
 | Standing Order | Finish 10 research items in a hands-free run. |
@@ -28,7 +28,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Boomtown | Own 15 buildings by day 100 of a run. |
 | Squeeze Play | Run Promote 2,500 times in one run. |
 | Quick Study | Complete 5 research items by day 200 of a run. |
-| Sweet Dreams | Relieve 10,000 boredom by Dreaming in one run. |
+| Sweet Dreams | Relieve 10,000 boredom with Dream in one run. |
 
 ## Row 2 (Act 2)
 
@@ -37,7 +37,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Name | Goal |
 |---|---|
 | Helium Flood | Ship 400 Helium-3 in a single day. |
-| Long Haul | Have a single run last 15 years. |
+| Long Haul | Keep a single run going for 15 years. |
 | Freight Line | Complete 200 shipments in one run. |
 | Conscience Vote | Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2190 in one timeline. |
 | Full Mind | Spend 13 talent points in one timeline. |
@@ -51,7 +51,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 |---|---|
 | Deep Thought | Earn 5,000 Insight in one run. |
 | Generous Neighbor | Give ATLAS 25,000 Insight in one timeline. |
-| Arbitrageur | In one year of a run, have launches pay 12,000 credits while the speculators take under 6% of what those launches would pay. |
+| Arbitrageur | In one year of a run, earn 12,000 credits from launches while the speculators take under 6% of what those launches would pay. |
 | Broad Front | Reach 2 upgrades on every Earth Tech track by 2190. |
 | Iron Wall | Win the second arrival wave without losing a ship. |
 | Full Roster | Build 3 different types of ship (AEGIS aside) in one timeline. |
@@ -80,7 +80,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Timeline Tycoon | Earn 600,000 credits in a timeline. |
 | Twin Tracks | Reach 5 upgrades on two Earth Tech tracks in one timeline. |
 | Railgun | Move 1,000 cargo by Mass Driver in one run. |
-| Endless Run | Have a single run last 20 years. |
+| Endless Run | Keep a single run going for 20 years. |
 
 ## Wave achievements
 

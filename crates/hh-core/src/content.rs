@@ -111,7 +111,7 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "raw_gathering_mult",
     "energy_output_mult",
     "propellant_output_mult",
-    // 449: Steady supply's three goods (Titanium, Circuit Boards, Propellant).
+    // 449: Steady Supply's three goods (Titanium, Circuit Boards, Propellant).
     "processed_output_mult",
     "titanium_output_mult",
     "epiphany_output_mult",
@@ -290,7 +290,7 @@ pub struct Building {
     /// (449) Talent sums on one copy's own rates (`economy::base_changes`). Absent: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub talent_rates: Vec<TalentRate>,
-    /// Modifier keys multiplying its price, never its land (266: Lean grid's). Absent: none.
+    /// Modifier keys multiplying its price, never its land (266: Lean Grid's). Absent: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cost_modifiers: Vec<String>,
     pub description: String,

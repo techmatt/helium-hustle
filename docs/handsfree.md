@@ -80,7 +80,7 @@ ratio (1.0 is an even fight), waves won and how far the arrival got.
 timelines against a much weaker swarm (484, rules 194); 619 fitted three of its numbers to the energy rules
 (`experiments/results/619_handsfree_retune_and_program_leftovers/`), and no pass has fitted it to the swarm since. Its main variables (the rest
 are at the head of each file): `BOOT` (Insight that timeline 1's
-first runs gather for Head start), `OPENED` (the opening is over), `CLIMBED` (the earner's
+first runs gather for Head Start), `OPENED` (the opening is over), `CLIMBED` (the earner's
 flag that frees the economy's research), `PG_WAIT` (how long timeline 1 waits for a Proving
 Grounds), `FUNNEL_DAY` (all unspent new science to Earth from that day), `RICH` (ships are funded only
 above it), `MIN_DEMAND` (the shipper's) and `SPACE_TIMELINE` / `SPACE_RUN` (Focus turns from

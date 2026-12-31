@@ -27,7 +27,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
     and it drifts back to the middle. Demand is the level × the
     market swing, divided by the crowd. Goods don't affect one another.
   - **Each run starts fresh:** the level at rest, no crowds, no credits counted.
-  - **What hangs off it:** the Vigilance talent and Patriotic cover make waves smaller, the
+  - **What hangs off it:** the Vigilance talent and Patriotic Cover make waves smaller, the
     Serenity one has ATLAS ask for less Insight, and none weakens ATLAS. Speculator Analysis makes engines remove more, Speculator Dossier
     spaces waves further apart, Threat Forecasting shows the next wave and its split.
   - *Defaults (483):* demand moves at once after each launch and each Promote, so launches of a good

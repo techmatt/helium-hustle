@@ -43,7 +43,7 @@ import { tally } from './setup.mjs';
   const lines = (m, promotes = true, reads = true) => demandTip(m, promotes, reads).split('\n');
   assert.deepEqual(lines(market), [
     'Demand level 42%',
-    '× 1.10 (market swing)',
+    "× 1.10 (the market's own rise and fall)",
     '= 46.2%',
     'With the 45 speculators on it, programs read a demand of 31.8%.',
     'Each launch lowers the level, and each Promote raises it.',

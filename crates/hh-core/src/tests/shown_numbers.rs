@@ -354,7 +354,7 @@ fn the_level_off_hovers_state_the_params() {
     );
     assert_eq!(
         h.axis,
-        "This bonus levels off. Before the bonus for waves won, a rank 5 record gives 9% less, a rank 10 one 17% less, and each further rank helps less."
+        "This bonus levels off. Before the bonus for waves won, a rank 5 record cuts the loss by 9%, a rank 10 one by 17%, and each further rank adds less."
     );
     assert_eq!(
         h.earth_tech,

@@ -845,12 +845,16 @@ fn remove_blocker_in(g: Option<&GameState>, setup: &CortexSetup, n: &CortexNode)
     }
     let sup = supported(&setup);
     let c = &content().cortex;
-    let stranded: Vec<&str> = setup
+    // 626: with their effects, since the tree draws no names; a split by its picked half.
+    let stranded: Vec<String> = setup
         .ranks
         .keys()
         .filter(|x| !sup.contains(x.as_str()) && reached.contains(x.as_str()))
-        .filter_map(|x| c.node(x))
-        .map(|m| m.label.as_str())
+        .map(|x| {
+            let talent = setup.picks.get(x).map_or(x.clone(), |k| format!("{x}#{k}"));
+            let effect = c.effect(&talent).map_or(String::new(), |e| format!(" ({})", e.text));
+            format!("{}{effect}", talent_name(&talent))
+        })
         .collect();
     if !stranded.is_empty() {
         let one = stranded.len() == 1;
@@ -912,7 +916,7 @@ pub fn learn_blocker(g: &GameState, id: &str) -> Option<String> {
 /// [`learn_blocker`] for Theorem `t` in `setup` (`g` none: a plan's own Axioms).
 fn learn_blocker_in(g: Option<&GameState>, setup: &CortexSetup, t: &crate::content::Theorem) -> Option<String> {
     if setup.theorems.contains(&t.id) {
-        return Some(format!("{}: learned already", t.label));
+        return Some(format!("{}: learned already", t.name));
     }
     let missing = missing_axioms(g, setup, t);
     (!missing.is_empty()).then(|| {
@@ -922,7 +926,7 @@ fn learn_blocker_in(g: Option<&GameState>, setup: &CortexSetup, t: &crate::conte
             [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
             [] => unreachable!(),
         };
-        format!("{}: needs a free {names} Axiom (one of each of its branches)", t.label)
+        format!("{}: needs a free {names} Axiom (one of each of its branches)", t.name)
     })
 }
 
@@ -960,10 +964,10 @@ pub fn unlearn(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     open_check(g)?;
     let t = content().cortex.theorem(id).ok_or_else(|| format!("cortex: no theorem {id:?}"))?;
     if !target(g).theorems.contains(id) {
-        return Err(format!("{}: not learned", t.label));
+        return Err(format!("{}: not learned", t.name));
     }
     if !can_unlearn(g, id) {
-        return Err(format!("{}: it works already. Respec frees it.", t.label));
+        return Err(format!("{}: it works already. Respec frees it.", t.name));
     }
     let build = target_mut(g);
     build.theorems.remove(id);
@@ -1126,32 +1130,28 @@ pub fn day(r: &Rules, g: &mut GameState) {
     }
 }
 
-/// (535) The branch of a talent Matt has not named, whose [`talent_name`] is its effect's text;
-/// none for a named one.
-pub fn unnamed_branch(talent: &str) -> Option<&'static str> {
-    let c = &content().cortex;
-    let (id, part) = talent.split_once('#').map_or((talent, None), |(id, k)| (id, k.parse::<usize>().ok()));
-    let n = c.node(id)?;
-    let named = part.map_or(n.name.is_some(), |k| n.parts.get(k).is_some_and(Option::is_some));
-    let branch = c.sectors.iter().find(|s| s.id == n.sector)?;
-    (!named).then_some(branch.name.as_str())
-}
-
-/// A talent's display name: its name ("Head start", "Epiphany"), a part's ("Overclock"), or for
-/// an unnamed one its effect's text ("Boredom cap +1000") or a pair's sectors ("Serenity + Logic").
+/// A talent's display name ("Head Start", "Epiphany"), a part's ("Overclock"), or a whole
+/// split's ("Pick one: Launch Day or Wandering Mind").
 pub fn talent_name(talent: &str) -> String {
     let c = &content().cortex;
     if let Some(t) = c.theorem(talent) {
-        return t.label.clone();
+        return t.name.clone();
     }
     match talent.split_once('#') {
         Some((id, k)) => {
             let n = c.node(id);
-            let part = n.and_then(|n| k.parse::<usize>().ok().and_then(|k| n.part_labels.get(k)));
+            let part = n.and_then(|n| k.parse::<usize>().ok().and_then(|k| n.parts.get(k)));
             part.map_or_else(|| talent.to_string(), |p| p.clone())
         }
         None => c.node(talent).map_or(talent, |n| &n.label).to_string(),
     }
+}
+
+/// Its name, then its effect ("Vast Patience: Boredom cap +1000"): for a line that sends the player
+/// to it, since the tree draws no names (626).
+pub fn talent_and_effect(talent: &str) -> String {
+    let name = talent_name(talent);
+    content().cortex.effect(talent).map_or(name.clone(), |e| format!("{name}: {}", e.text))
 }
 
 /// The record a fall passes down: the ended timeline whose Insight times its wave bonus is

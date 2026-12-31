@@ -168,7 +168,13 @@ doesn't cover.
 - Bad: Build, sell and switch off your buildings.
 - Good: Build, sell, and switch off your buildings.
 
+**27. The whole fleet is "Earth's fleet"** (all, terse, names). Everything that meets the swarm, whoever built it:
+"Earth's fleet" or "Earth's ships". "Your ships" are only those the player built. "Our" is for the rare line that has
+to set the whole fleet apart from the player's own ships. Where a line splits the strength, its parts say who built them.
+- Bad: Our fleet 120. Your ships came in damaged.
+- Good: Earth's fleet 120. Earth's ships came in damaged. Industry: 80 from Earth's shipyards, 40 from your ships.
+
 *Rules 1-15 are the Voice list (1, 7, 9, 12 and 15 as Matt settled them against other rules, Dec 26;
-504), 16-21 Matt's of Dec 26, 22-25 older rulings, 26 his of Dec 30 ([rulings/game.md](rulings/game.md), *Prose
+504), 16-21 Matt's of Dec 26, 22-25 older rulings, 26 his of Dec 30, 27 his of Dec 31 (626) ([rulings/game.md](rulings/game.md), *Prose
 round-trip*; [rulings/ui-adversaries.md](rulings/ui-adversaries.md); [rulings/story-ui.md](rulings/story-ui.md), *Story voice and page breaks* and *Act 1's faint
 transits*).*

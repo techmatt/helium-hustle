@@ -31,7 +31,7 @@ Split from [ui.md](ui.md) in 440. The rest of the UI rulings are there.
   says which (`keep`); `ScopeIcon` in `icons.tsx`. *Default (099):* placeholder glyphs ◆ and ∞
   on the amber accent; the icon shows done or not; a side quest with no reward of its own would have none (none does today).
   *Projects (Matt, 352):* no Legacy icon (every project outlasts a retirement); a
-  `forever` one shows Eternal ("Once finished, it is kept across timelines.") from the reveal, and until
+  `forever` one shows Eternal ("Once you finish this project, it stays finished in every later timeline.") from the reveal, and until
   it is finished its card says that a timeline's end loses what was paid in (Matt, Dec 29; 558).
 - **Kept research (Matt, 2026-11-28; 140).** Kept (legacy) research stands out: a gold left
   edge, a faint gold tint, and a small gold **∞** chip where ✓ Done sits, reading "✓ ∞ Kept"

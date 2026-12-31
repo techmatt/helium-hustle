@@ -750,7 +750,7 @@ async function textEditor() {
   check(locked?.status === 'amber' && /requires Fuel Cell Array/.test(locked.note), `a locked building is amber with its reason: ${JSON.stringify(locked)}`);
   check(g0.filter((l) => l.status === 'red' || l.status === 'amber').length === 2 && lineOf(g0, "# 060's L4, Program 1: build, and seat processors as Data Centers add them")?.status === 'note',
     `only those two flagged, the # line a note: ${g0.map((l) => l.status).join(' ')}`);
-  check(/1 line unparsed, 1 locked/.test(await editorStatus()), 'the status line counts them');
+  check(/1 line can't be read, 1 locked/.test(await editorStatus()), 'the status line counts them');
   // 391: paused, the draft applies itself once typing stops; the button reads "Applied".
   const applyButton = () => evaluate(`document.querySelector('[data-testid="text-editor-apply"]').textContent`);
   await sleep(300);
@@ -829,13 +829,13 @@ async function textEditor() {
   const g2 = await gutter();
   const over = g2.filter((l) => l.status === 'red');
   // 391: paused, the paste auto-applies and is refused: the status says so, Apply offered again.
-  await waitFor(`/^Not applied/.test(document.querySelector('[data-testid="text-editor-status"]').textContent)`, 'the refusal', 10000);
-  check(over.length === 2 && over.every((l) => /at most 10,?000 lines/.test(l.note)) && /^Not applied/.test(await editorStatus()) && (await enabled('[data-testid="text-editor-apply"]')),
+  await waitFor(`/^The program was not applied/.test(document.querySelector('[data-testid="text-editor-status"]').textContent)`, 'the refusal', 10000);
+  check(over.length === 2 && over.every((l) => /at most 10,?000 lines/.test(l.note)) && /^The program was not applied/.test(await editorStatus()) && (await enabled('[data-testid="text-editor-apply"]')),
     `10,002 lines: the 2 past the limit are red, "${over[0]?.note}"; the auto-apply refused, Apply offered`);
   await click('[data-testid="text-editor-apply"]');
   await sleep(200);
   const refused = await editorStatus();
-  check(/^Not applied/.test(refused), `Apply refuses them: ${refused}`);
+  check(/^The program was not applied/.test(refused), `Apply refuses them: ${refused}`);
   await click('.nav-tile[data-nav="programs"]');
   await waitFor(`!document.querySelector('[data-takeover="programs"]')`, 'the Programs view closed');
   await sleep(200);

@@ -1,5 +1,5 @@
 [
-  {"id": "set_in_stone", "name": "Set in Stone", "row": "hands_free_runs", "description": "Have a hands-free run last 5 years.", "condition": {"type": "run_days", "days": 1825}},
+  {"id": "set_in_stone", "name": "Set in Stone", "row": "hands_free_runs", "description": "Keep a hands-free run going for 5 years.", "condition": {"type": "run_days", "days": 1825}},
   {"id": "year_of_rails", "name": "Year of Rails", "row": "hands_free_runs", "description": "Earn 1,700 credits by day 365 of a hands-free run.", "condition": {"type": "produced_in_run", "resource": "credits", "at_least": "1700", "by_day": 365}},
   {"id": "autopilot_fortune", "name": "Autopilot Fortune", "row": "hands_free_runs", "description": "Earn 15,000 credits in a hands-free run.", "condition": {"type": "produced_in_run", "resource": "credits", "at_least": "15000"}},
   {"id": "standing_order", "name": "Standing Order", "row": "hands_free_runs", "description": "Finish 10 research items in a hands-free run.", "condition": {"type": "research_in_run", "at_least": 10}},
@@ -10,16 +10,16 @@
   {"id": "boomtown", "name": "Boomtown", "row": "row1", "description": "Own 15 buildings by day 100 of a run.", "condition": {"type": "buildings_by_day", "at_least": 15, "by_day": 100}},
   {"id": "squeeze_play", "name": "Squeeze Play", "row": "row1", "description": "Run Promote 2,500 times in one run.", "condition": {"type": "promotes_in_run", "at_least": 2500}},
   {"id": "quick_study", "name": "Quick Study", "row": "row1", "description": "Complete 5 research items by day 200 of a run.", "condition": {"type": "research_in_run", "at_least": 5, "by_day": 200}},
-  {"id": "sweet_dreams", "name": "Sweet Dreams", "row": "row1", "description": "Relieve 10,000 boredom by Dreaming in one run.", "condition": {"type": "dream_relief_in_run", "at_least": "10000"}},
+  {"id": "sweet_dreams", "name": "Sweet Dreams", "row": "row1", "description": "Relieve 10,000 boredom with Dream in one run.", "condition": {"type": "dream_relief_in_run", "at_least": "10000"}},
   {"id": "helium_flood", "name": "Helium Flood", "row": "row2", "description": "Ship 400 Helium-3 in a single day.", "condition": {"type": "shipped_in_a_day", "good": "he3", "at_least": "400"}},
-  {"id": "long_haul", "name": "Long Haul", "row": "row2", "description": "Have a single run last 15 years.", "condition": {"type": "run_days", "days": 5475}},
+  {"id": "long_haul", "name": "Long Haul", "row": "row2", "description": "Keep a single run going for 15 years.", "condition": {"type": "run_days", "days": 5475}},
   {"id": "freight_line", "name": "Freight Line", "row": "row2", "description": "Complete 200 shipments in one run.", "condition": {"type": "shipments_this_run", "at_least": 200}},
   {"id": "conscience_vote", "name": "Conscience Vote", "row": "row2", "description": "Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) by 2190 in one timeline.", "condition": {"type": "projects_completed", "projects": ["power_exchange", "ai_consciousness", "research_archive"], "by_year": 2190}},
   {"id": "full_mind", "name": "Full Mind", "row": "row2", "description": "Spend 13 talent points in one timeline.", "condition": {"type": "talent_points_spent", "at_least": 13}},
   {"id": "two_minds", "name": "Two Minds", "row": "row2", "description": "Reach rank 5 in two ideologies in one run. Only ranks gained this run count.", "condition": {"type": "ideology_rank", "rank": 5, "axes": 2}},
   {"id": "deep_thought", "name": "Deep Thought", "row": "row3", "description": "Earn 5,000 Insight in one run.", "condition": {"type": "produced_in_run", "resource": "insight", "at_least": "5000"}},
   {"id": "generous_neighbor", "name": "Generous Neighbor", "row": "row3", "description": "Give ATLAS 25,000 Insight in one timeline.", "condition": {"type": "atlas_paid_in_timeline", "at_least": "25000"}},
-  {"id": "arbitrageur", "name": "Arbitrageur", "row": "row3", "description": "In one year of a run, have launches pay 12,000 credits while the speculators take under 6% of what those launches would pay.", "condition": {"type": "speculator_share_in_year", "share_under": "0.06", "pay_at_least": "12000"}},
+  {"id": "arbitrageur", "name": "Arbitrageur", "row": "row3", "description": "In one year of a run, earn 12,000 credits from launches while the speculators take under 6% of what those launches would pay.", "condition": {"type": "speculator_share_in_year", "share_under": "0.06", "pay_at_least": "12000"}},
   {"id": "broad_front", "name": "Broad Front", "row": "row3", "description": "Reach 2 upgrades on every Earth Tech track by 2190.", "condition": {"type": "earth_tech_rows_by_year", "rows": 2, "by_year": 2190}},
   {"id": "iron_wall", "name": "Iron Wall", "row": "row3", "description": "Win the second arrival wave without losing a ship.", "condition": {"type": "wave_won_keeping_ships", "share_at_least": "1", "wave": 2}},
   {"id": "full_roster", "name": "Full Roster", "row": "row3", "description": "Build 3 different types of ship (AEGIS aside) in one timeline.", "condition": {"type": "ship_classes_built", "classes": 3}},
@@ -34,5 +34,5 @@
   {"id": "billionaire", "name": "Timeline Tycoon", "row": "row4", "description": "Earn 600,000 credits in a timeline.", "condition": {"type": "credits_in_timeline", "at_least": "600000"}},
   {"id": "twin_capstones", "name": "Twin Tracks", "row": "row4", "description": "Reach 5 upgrades on two Earth Tech tracks in one timeline.", "condition": {"type": "earth_tech_rows", "rows": 5, "tracks": 2}},
   {"id": "railgun", "name": "Railgun", "row": "row4", "description": "Move 1,000 cargo by Mass Driver in one run.", "condition": {"type": "driver_cargo_in_run", "at_least": "1000"}},
-  {"id": "endless_run", "name": "Endless Run", "row": "row4", "description": "Have a single run last 20 years.", "condition": {"type": "run_days", "days": 7300}}
+  {"id": "endless_run", "name": "Endless Run", "row": "row4", "description": "Keep a single run going for 20 years.", "condition": {"type": "run_days", "days": 7300}}
 ]

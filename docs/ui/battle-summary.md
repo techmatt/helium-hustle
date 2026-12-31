@@ -50,7 +50,7 @@ After a loss, also:
   credits of the cheapest ship the player could build. Credits a retirement already sent to the
   shipyards aren't held.
 
-**What built your fleet,** folded: full shipyard output a year (before the alert level), its
+**What built Earth's fleet,** folded: full shipyard output a year (before the alert level), its
 multiplier's sources, the alert level and what it gains a day.
 
 What the summary says of the day (sources, output, credits, the ways to lower intel) is the

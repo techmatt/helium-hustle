@@ -36,7 +36,7 @@ export type SectorDef = { id: string; name: string; specs: Spec[] };
 const EXCHANGE: Spec = { s: 'exchange', g: 'exchange', at: [0, 5] };
 const CAPSTONE: Spec = { s: 'x', g: 'axiom', at: [0, 6] };
 
-/** The five sectors: places and glyphs only; the engine names nodes (unnamed ones show their effect). */
+/** The five sectors: places and glyphs only; the engine names nodes. */
 export const SECTOR_DEFS: SectorDef[] = [
   {
     id: 'serenity',

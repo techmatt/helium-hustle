@@ -235,8 +235,11 @@ function AtlasTimeline({ a, daysPerYear }: { a: AtlasView; daysPerYear: number }
   const y = (h: string) => BASE - Number(h) * PLOT;
   // A spike's end may lie past the right edge: the drawing box clips it.
   const shape = (s: AtlasSpike, h: string) => `${x(s.from)},${BASE} ${x(s.from)},${y(h)} ${x(s.to)},${BASE}`;
-  const words = (s: AtlasSpike) =>
-    panelText('atlas.spike', { action: ATLAS_ACTIONS[s.action], when: s.from === 0 ? 'now' : `in ${days(s.from)}`, size: atlasEffectText(s.action, s.size), full: s.size === s.full ? '' : ` ${panelText('atlas.nothing_paid', { full: atlasEffectText(s.action, s.full) })}`, time: days(s.to) });
+  const words = (s: AtlasSpike) => {
+    const vars = { action: ATLAS_ACTIONS[s.action], size: atlasEffectText(s.action, s.size), full: s.size === s.full ? '' : ` ${panelText('atlas.nothing_paid', { full: atlasEffectText(s.action, s.full) })}`, time: days(s.to) };
+    // Day 0 is an effect under way, which may have begun months ago (626).
+    return s.from === 0 ? panelText('atlas.spike_now', vars) : panelText('atlas.spike', { ...vars, when: `in ${days(s.from)}` });
+  };
   const spots = labelSpots(t.spikes.map((s) => ({ x: x(s.from), y: y(s.full_height) })), W);
   const halfYears = Array.from({ length: Math.floor((t.days * 2) / daysPerYear) + 1 }, (_, i) => i);
   const when = (i: number) => (i === 0 ? 'now' : i === 1 ? '6 months' : i === 2 ? '1 year' : `${i / 2} years`);

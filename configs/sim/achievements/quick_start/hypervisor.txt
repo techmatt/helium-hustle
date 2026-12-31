@@ -5,7 +5,7 @@
 # (no pad yet) and the earner the rest: Boomtown is bought with compute's credits. The
 # economy gives the shipper its processor at the opening's end.
 # Cortex: logic-root first (its processors), then logistics-head (Head
-# start: 500 credits and 100 of every other basic good each run, the titanium, circuits and regolith the opening
+# Start: 500 credits and 100 of every other basic good each run, the titanium, circuits and regolith the opening
 # is priced in), then rhetoric-income's credits a day; the rest as 328's shipped set.
 # (430) A program moves one line a day, so the order is by what waits longest: the seats,
 # then the tab that takes every spare processor, then the other tabs and the one-off lines.

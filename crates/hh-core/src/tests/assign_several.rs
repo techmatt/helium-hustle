@@ -91,7 +91,7 @@ fn a_shortage_serves_the_first_named_first() {
     assert_eq!(held(&g), [1, 0, 0, 3, 1]);
     r.advance(&mut g, 1);
     assert_eq!(outcomes(&g)[0], Some(O::Done), "it gives what it can and rests there");
-    assert!(why(&r, &g).is_some_and(|w| w.contains("fewer than its numbers")), "{:?}", why(&r, &g));
+    assert!(why(&r, &g).is_some_and(|w| w.contains("too few processors are free")), "{:?}", why(&r, &g));
     assert_eq!(run(&r, &mut g, "assign processors C all, E 3, D 3"), O::Ran);
     assert_eq!(held(&g), [1, 0, 0, 1, 3]);
 }

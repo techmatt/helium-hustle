@@ -1,6 +1,6 @@
 //! The Cortex tree's shape and its newest effects (449; docs/rules/cortex.md, *The tree*):
 //! what each capstone costs by which routes, lines that work both ways (455) and bridges as
-//! crossings on a played state, 455's changed talents, and War Footing, Steady supply, Battery Energy, the Fabricator's upkeep and Head start in play.
+//! crossings on a played state, 455's changed talents, and War Footing, Steady Supply, Battery Energy, the Fabricator's upkeep and Head Start in play.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -472,7 +472,7 @@ fn cold_fabrication_cuts_a_fabricators_energy_and_raises_its_output() {
     assert_eq!(l.math.factors.iter().map(|x| (x.value, x.add)).collect::<Vec<_>>(), [(f("-1"), true)]);
 }
 
-/// Steady supply: Titanium, Circuit Boards and Propellant +10%, and none of the three raw
+/// Steady Supply: Titanium, Circuit Boards and Propellant +10%, and none of the three raw
 /// goods `logistics-gather` raises.
 #[test]
 fn steady_supply_raises_the_three_processed_goods_alone() {
@@ -487,7 +487,7 @@ fn steady_supply_raises_the_three_processed_goods_alone() {
     assert_eq!(factors(&g), [up, up, up, Fx::ONE, Fx::ONE, Fx::ONE]);
 }
 
-/// Head start: 500 more credits at a run's start, still 100 of each other basic good (a
+/// Head Start: 500 more credits at a run's start, still 100 of each other basic good (a
 /// grant, over a new run's lower caps too).
 #[test]
 fn head_start_gives_500_credits_a_run() {

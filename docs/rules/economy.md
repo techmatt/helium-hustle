@@ -20,7 +20,7 @@ Recreation Domes' `store`; see boredom.md).
 **Over-cap stock** (267). A stock may sit above its cap, and never decays. Production
 (buildings, commands, the cheat building) adds only up to the cap, judged at the clamp; a sold
 building's refund as it lands (`GameState::add_upto`). One-off transfers add in full and may
-push a stock over: starting resources and start-of-run talents (Head start), pad switch
+push a stock over: starting resources and start-of-run talents (Head Start), pad switch
 returns, quest, event and timeline grants. Energy and boredom keep a hard cap
 (`economy::hard_capped`; energy, Matt's message 8643).
 

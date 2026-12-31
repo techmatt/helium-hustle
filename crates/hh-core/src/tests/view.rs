@@ -263,26 +263,19 @@ fn the_timelines_runs_are_compared_and_start_again_after_a_fall() {
     assert!(v.career.best_run_days >= 50, "the longest run is the career's");
 }
 
-/// (535) Stats' Active modifiers name a source without saying its effect again.
+/// (535) Stats' Active modifiers name a source without saying its effect again; 626: a line with no
+/// size of the bonus says it.
 #[test]
-fn an_unnamed_talent_goes_by_its_branch_beside_its_effect() {
+fn a_source_is_named_with_its_effect_only_where_nothing_says_it() {
     use crate::modifiers::Source;
-    let c = &crate::content::content().cortex;
-    for n in &c.nodes {
-        let ids: Vec<String> = if n.parts.is_empty() {
-            vec![n.id.clone()]
-        } else {
-            (0..n.parts.len()).map(|k| format!("{}#{k}", n.id)).collect()
-        };
-        for id in ids {
-            let id: &'static str = Box::leak(id.into_boxed_str());
-            let named = crate::modules::cortex::unnamed_branch(id).is_none();
-            let (long, short) = (Source::Cortex(id).label(), Source::Cortex(id).short_label());
-            assert_eq!(named, long == short, "{id}: {short}");
-            assert!(named || short.ends_with(" talent (Cortex)"), "{id}: {short}");
-        }
+    for e in &crate::content::content().cortex.effects {
+        let s = Source::Cortex(&e.talent);
+        assert!(!s.label().contains(&e.text), "{}: {}", e.talent, s.label());
+        assert_eq!(s.short_label(), s.label());
+        assert!(s.label_and_effect().ends_with(&format!(" (Cortex: {})", e.text)), "{}", s.label_and_effect());
     }
-    assert_eq!(Source::Cortex("serenity-dream").short_label(), "Serenity talent (Cortex)");
+    assert_eq!(Source::Cortex("serenity-dream").label(), "Light Sleeper (Cortex)");
+    assert_eq!(Source::Cortex("logistics-power#1").label(), "Full Tanks (Cortex)");
     // An upgrade or research named by its percent, by its track or group.
     assert_eq!(Source::EarthTech("building_energy_cut").short_label(), "Industry track upgrade");
     assert_eq!(Source::EarthTech("heavy_lift").short_label(), "Heavy Lift");

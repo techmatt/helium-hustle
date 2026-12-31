@@ -111,7 +111,8 @@ fn buy_science_costs_what_its_talents_text_says() {
     assert_eq!(price(&g), f("15"));
     hold(&mut g, "logic-science", Some(1));
     assert_eq!(price(&g), f("10"));
-    assert_eq!(crate::modules::cortex::talent_name("logic-science#1"), "Buy Science costs 10 credits");
+    let said = crate::modules::cortex::talent_and_effect("logic-science#1");
+    assert_eq!(said, "Journal Subscription: Buy Science costs 10 credits");
 }
 
 #[test]

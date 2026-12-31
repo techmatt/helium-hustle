@@ -241,7 +241,11 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
                 crate::modifiers::modifier_sources(r, g, key).into_iter().map(|(s, _)| s.label()).collect();
             by.join(", ")
         }
-        Origin::Talent(id) => format!("{} (Cortex)", cortex::talent_name(id)),
+        // 626: a grant's rows are its effect; any other talent's effect stands beside its name.
+        Origin::Talent(id) => match c.cortex.effect(id) {
+            Some(e) if e.grant.is_empty() => crate::modifiers::Source::Cortex(&e.talent).label_and_effect(),
+            _ => format!("{} (Cortex)", cortex::talent_name(id)),
+        },
         Origin::QueuedTalents => "Talents that start with the run (Cortex)".to_string(),
         Origin::Buildings => "The buildings you start with".to_string(),
         Origin::Startup => "Your startup program".to_string(),

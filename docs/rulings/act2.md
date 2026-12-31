@@ -118,7 +118,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   Achievements section, "??" until the arrival has been seen, shown by cheats
   ([rules/achievements.md](../rules/achievements.md)). *(defaults, 290)* Earned on the wave's
   first win in any timeline; wave 1's credits apply from the next timeline's first run. **Fleet strength** shown is
-  an estimate (since 555 its three colors combined, [battle-fleets.md](battle-fleets.md)): the Space screen's strength card "Our fleet N ·
+  an estimate (since 555 its three colors combined, [battle-fleets.md](battle-fleets.md)): the Space screen's strength card "Earth's fleet N ·
   Wave K ≈ M" (344), the timeline summary the fleet's at the arrival. **One estimate (Matt
   approved 345's E1; 348):** each ship at its hull now (√ of its hull share), for Busy Skies'
   `fleet_share`, the chart, the summary and the Space screen alike. **The Countdown modal** (HELIOS's

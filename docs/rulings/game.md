@@ -91,7 +91,7 @@ launches theirs ([launches.md](launches.md)).
 - **Selene stipend (Matt, Dec 27; 536).** Every run after Act 1, each later timeline's first
   included, starts with 10% of the best run's credits this timeline, and at least 1,000. *Why:*
   getting off the ground with less is brutal for an inexperienced player. Act 1's one run gets
-  nothing, for now: its quests teach earning the first credits. Wave 1's credits and Head start
+  nothing, for now: its quests teach earning the first credits. Wave 1's credits and Head Start
   add on top. It is granted, never earned: no credit quest or record counts it. The player reads
   that name wherever the amount shows, with its rule. **And 20 propellant (Matt, Dec 28; 541)**, granted alike: Selene
   sends you off with credits and the fuel for a first launch.
@@ -136,7 +136,7 @@ launches theirs ([launches.md](launches.md)).
 - **Over-cap stock (Matt, Dec 5; 267).** Replaces the end-of-day clamp. A stock may sit above
   its cap, with no decay. Production adds only up to the cap: buildings, command output, Buy
   commands and the refund from selling a building; the overflow is counted there. One-off
-  transfers may push a stock over: start grants (Head start), unloading a launch pad, project and
+  transfers may push a stock over: start grants (Head Start), unloading a launch pad, project and
   quest rewards; the launch-pad load/unload pump is accepted. Boredom keeps its hard cap (the
   forced-retirement line). *Answers (Matt, Dec 5):* production is cut at the day's end, only
   what it added past the cap (a stock over its cap keeps what it held without it), since a cut

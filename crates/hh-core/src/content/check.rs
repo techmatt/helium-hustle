@@ -884,6 +884,11 @@ impl Content {
                 format!("{w}: a split, and only a split, has parts"),
             );
             need(
+                (n.kind == NodeKind::Split) == n.name.is_none(),
+                format!("{w}: every talent has a name, a split its parts' alone"),
+            );
+            need(n.name.iter().chain(&n.parts).all(|x| !x.trim().is_empty()), format!("{w}: a blank name"));
+            need(
                 (n.kind == NodeKind::Split) == n.choose.is_some(),
                 format!("{w}: a split, and only a split, has `choose`"),
             );
@@ -906,6 +911,7 @@ impl Content {
                     && t.sectors.iter().collect::<std::collections::BTreeSet<_>>().len() == t.sectors.len(),
                 format!("cortex theorem {:?}: bad sectors (its cost is one Axiom of each)", t.id),
             );
+            need(!t.name.trim().is_empty(), format!("cortex theorem {:?}: a blank name", t.id));
             talents.push(t.id.clone());
         }
         for t in &talents {

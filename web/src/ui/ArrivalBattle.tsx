@@ -183,7 +183,7 @@ export function ArrivalBattle({
   }
   if (embedded) {
     // 250: fought on the Space screen. The card column is a slim strip of battle cards
-    // (our ships, theirs, the strength matchup, the waves to come); the fight takes the rest;
+    // (Earth's fleet, the swarm, the strength matchup, the waves to come); the fight takes the rest;
     // at the end a result banner with Continue.
     const alive = (human: boolean) => {
       const m = new Map<number, number>();

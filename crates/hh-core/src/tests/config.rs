@@ -161,6 +161,20 @@ fn content_check_refuses_unknown_ids_in_conditions() {
     assert!(c.check().is_err_and(|e| e.contains("condition names something unknown")));
 }
 
+/// (626) A talent, a split's half, or a Theorem without a name does not load.
+#[test]
+fn content_check_refuses_a_talent_with_no_name() {
+    use crate::content::{content, Content};
+    let refused = |edit: fn(&mut Content)| {
+        let mut c = content().clone();
+        edit(&mut c);
+        c.check().is_err_and(|e| e.contains("name"))
+    };
+    assert!(refused(|c| c.cortex.nodes[0].name = None));
+    assert!(refused(|c| c.cortex.nodes.iter_mut().find(|n| !n.parts.is_empty()).unwrap().parts[1].clear()));
+    assert!(refused(|c| c.cortex.theorems[0].name.clear()));
+}
+
 /// docs/rules/README.md *Content* counts each file's rows: the counts stay
 /// right (they had gone stale before).
 #[test]

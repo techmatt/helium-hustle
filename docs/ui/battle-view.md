@@ -9,7 +9,7 @@ and banners `BattleView.tsx`, shapes `battleDraw.ts`). Split from [battle.md](ba
 The game's only battle view is the arrival's replay.
 
 - **Readouts and banners** (`BattleView.tsx`, the arrival takeover's side column): wave N
-  of M, the share destroyed, the next wave's countdown, our ships left by type with each
+  of M, the share destroyed, the next wave's countdown, Earth's ships left by type with each
   type's icon, its color's mark and what it does, the enemy on the field, damage and repair a second; a wave's
   size as a banner as it enters; the end panel (Earth falls, the wave beaten or the
   Resonator destroyed) with the result's fingerprint (hh-sim's for the same inputs). On the

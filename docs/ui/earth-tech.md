@@ -19,7 +19,7 @@ Logic's green, Fringe Vigilance's violet), `--et-<id>` in `style.css`. A track a
 all until it opens (Matt, 2026-12-07; 289): no row, tick box, lever line, breakdown row or name
 in the targets text; nothing upcoming telegraphed. The view knows one by the engine's track
 `hidden` (`earthTechData.ts`, `hiddenTrack`). Fringe,
-open, says "Grows only from Focus, its own project and the Earth Tech you direct." under its points (444). Every track ends in its
+open, says "This track grows only from Focus, its own project, and the Earth Tech you direct." under its points (444). Every track ends in its
 **capstone** (248): a larger node with a gold glow and a "Capstone" tag.
 
 ## The view
@@ -83,7 +83,7 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   reached node: on for the rest of the timeline; none for a node still to come, its top line
   says it).
 - **By track** (368: the old income breakdown, the rest of it now in the top): collapsible,
-  folded at first; each track's rate a day by source (Earth's own, Focus, funnel, Proving
+  folded at first; each track's rate a day by source (Earth's scientists, Focus, funnel, Proving
   Grounds, a project's daily grant), with each column's sum.
 - **Unlock popup:** an upgrade reached while the view is open pops up briefly.
 - **Cheats' reveal** (Matt, 2026-12-07; 289): with Cheats on, every "??" node shows its name,

@@ -3,8 +3,7 @@
 // rule (points, ranks, what opens, what a removal would strand, Axioms) comes from the
 // engine's view (`View.cortex`) and every click is an engine action; this file holds only the
 // drawing: each node's place, glyph and lines, by its content id (`cortexLayout.ts`). Talent
-// effects come from content/cortex_effects.json through the view; an unnamed talent's view
-// name is its effect text. The nodes and what the engine says of them are `cortexTree.ts`, the
+// effects come from content/cortex_effects.json through the view. The nodes and what the engine says of them are `cortexTree.ts`, the
 // glyphs `cortexGlyphs.ts`, a node's drawing `CortexSocket.tsx`,
 // the hover text `CortexTip.tsx`, the Theorems `CortexTheorems.tsx`.
 // It follows the app's theme: its

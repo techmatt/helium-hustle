@@ -1727,10 +1727,8 @@ export interface CortexNodeView {
   id: string;
   sector: string;
   kind: CortexNodeKind;
-  /** Its name, or for an unnamed node its effect's text (a split: "Pick one: A or B"). */
+  /** Its name (a split: "Pick one: A or B"). */
   name: string;
-  /** Whether `name` is a real name (266: Matt names talents later). */
-  named: boolean;
   ranks: number;
   /** Its rank in the build (the queued plan, or the active setup with none queued). */
   rank: number;
@@ -1749,8 +1747,7 @@ export interface CortexNodeView {
   req: string[];
   /** Every talent a line joins it to: any one at full rank opens it (455). */
   near: string[];
-  /** Each part's name, or for an unnamed part its effect's text (`named` says which). */
-  parts: { name: string; named: boolean; effect: CortexEffectView | null }[];
+  parts: { name: string; effect: CortexEffectView | null }[];
   pick: number | null;
   state: CortexNodeState;
   effect: CortexEffectView | null;
@@ -1759,9 +1756,7 @@ export interface CortexNodeView {
 
 export interface CortexTheoremView {
   id: string;
-  /** Its name, or for an unnamed pair its sectors' ("Serenity + Logic"). */
   name: string;
-  named: boolean;
   sectors: string[];
   axioms: number;
   /** Learned in the build, and in the active setup (working now). */
@@ -1844,7 +1839,7 @@ export interface CortexView {
   earth_tech_points: { name: string; points: number }[];
   /** A free point some open talent could take: the nav tile's green dot (290). */
   spendable: boolean;
-  /** A loaded setup's list is the plan (290): `waiting` entries not yet taken, the `next` one's name,
+  /** A loaded setup's list is the plan (290): `waiting` entries not yet taken, the `next` one's name and effect,
    * the `name` of the setup it was loaded from and why free points stay unspent (`wait`; 598). */
   auto: { name: string | null; wait: PlanWait | null; waiting: number; next: string | null } | null;
   next_cost: Fx;

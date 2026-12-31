@@ -139,7 +139,7 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         ("programs/commands.rs", "science: Theorize; output: what a command makes"),
         ("programs/interpreter.rs", "none: a program line's reading of a rank"),
         ("scouts.rs", "concern"),
-        ("speculators.rs", "none: a Cortex talent's (Patriotic cover), told on its Cortex node (266)"),
+        ("speculators.rs", "none: a Cortex talent's (Patriotic Cover), told on its Cortex node (266)"),
         ("timeline.rs", "none: the records' cross penalty, on the Timeline view (242)"),
     ];
     let root = std::path::PathBuf::from("src").join("modules");

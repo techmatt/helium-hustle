@@ -2,7 +2,7 @@
 # opening (OPENING, economy.txt) it only sells compute: the opening's buildings cost ~1,500
 # credits by day 100. Then, in timeline 1, it funds Artificial Cognition (its completion
 # opens the later quests and leaves a talent point), and splits its steps between credits and
-# Insight: the Cortex's points (Head start first) are what make the opening affordable.
+# Insight: the Cortex's points (Head Start first) are what make the opening affordable.
 while run day < OPENING
   sell cloud compute
 if timeline = 1

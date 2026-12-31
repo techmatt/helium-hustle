@@ -128,26 +128,18 @@ def talents(d):
     nodes = {r["id"]: r for r in rows if r["type"] == "node"}
     texts = {e["talent"]: e["text"] for e in load("cortex_effects")}
 
-    def named(name, text):
-        return f"**{name}**: {text}" if name else text
-
     def effect(n):
         if n["kind"] != "split":
             return texts[n["id"]]
         return "Pick one: " + " **or** ".join(
-            named(p, texts[f"{n['id']}#{k}"]) for k, p in enumerate(n["parts"]))
+            f"**{p}**: {texts[f'{n["id"]}#{k}']}" for k, p in enumerate(n["parts"]))
 
     def ref(id, home):
-        """A talent as another row names it: its name, else its effect in quotes."""
+        """A talent as another row names it: its name, or a "Pick one"'s two."""
         n = nodes[id]
         if n["kind"] == "bridge":
             return f"the bridge {n['name']}"
-        if n.get("name"):
-            text = n["name"]
-        elif n["kind"] == "split":
-            text = "\"" + " / ".join(p or texts[f"{id}#{k}"] for k, p in enumerate(n["parts"])) + "\""
-        else:
-            text = f"\"{texts[id]}\""
+        text = "\"" + " / ".join(n["parts"]) + "\"" if n["kind"] == "split" else n["name"]
         return text if n["sector"] == home else f"{sectors[n['sector']]}{"'" if sectors[n['sector']].endswith('s') else "'s"} {text}"
 
     # Every talent a line joins it to: any one opens it, whichever is farther from the core (455).
@@ -172,7 +164,7 @@ def talents(d):
         body = []
         for n in sorted((n for n in nodes.values() if n["sector"] == s and n["kind"] != "bridge"),
                         key=lambda n: tiers[n["id"]]):
-            name = n.get("name") or ("Capstone" if n["kind"] == "end" else "")
+            name = n.get("name", "") + (" (capstone)" if n["kind"] == "end" else "")
             text = effect(n)
             if n["kind"] == "end":
                 text += f"; gives 1 {sname} Axiom"
@@ -192,14 +184,14 @@ def talents(d):
     for t in (r for r in rows if r["type"] == "theorem"):
         names = [sectors[s] for s in t["sectors"]]
         unified = len(names) == len(sectors)
-        theorems.append([t.get("name", "") + (" (the Unified Theorem)" if unified else ""), texts[t["id"]],
+        theorems.append([t["name"] + (" (the Unified Theorem)" if unified else ""), texts[t["id"]],
                          ", ".join(f"1 {n}" for n in names)])
     blocks.append("## Grand Theorems\n\nBought with Axioms, never talent points.\n\n"
                   + table(["Name", "Effect", "Axioms"], theorems))
     return {"talents.md": page(
         "Cortex talents",
-        "Every talent costs 1 point a rank, and has 1 rank unless its row says more. A blank name is a talent "
-        "Matt has not named; other rows call it by its effect. Rules: [../rules/cortex.md](../rules/cortex.md); "
+        "Every talent costs 1 point a rank, and has 1 rank unless its row says more. A blank name is a "
+        "\"Pick one\", whose two halves are named beside their effects. Rules: [../rules/cortex.md](../rules/cortex.md); "
         "rulings: [../rulings/cortex.md](../rulings/cortex.md). Edit: `content/cortex.json` (names, connections), "
         "`content/cortex_effects.json` (effects).", *blocks)}
 

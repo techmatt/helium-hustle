@@ -56,7 +56,7 @@ Lessons from 294's and 296's passes, all still true of the rules:
   past it come after. A timeline 1 with none leaves them shut through timeline 2
   too, as Artificial Cognition is a project of its timeline and the set pays for it only in the
   first. Its 100 energy is rarely in store by chance: a `while` holds the economy tab for it.
-- **Open in steps (484):** a run without Head start (`logistics-head`) sits at 0 energy on one
+- **Open in steps (484):** a run without Head Start (`logistics-head`) sits at 0 energy on one
   panel. Take it second, after `logic-root`, and open with `while` loops, each holding the tab
   until its step is done: panels, the mines and the Blueprints, then one Refinery, Smelter and pad.
 - **Buy the first science (519):** nothing is researched by itself (502), and an opening waits for
@@ -85,7 +85,7 @@ Lessons from 294's and 296's passes, all still true of the rules:
   fills Alert; 331). Removals are not additive, so confirm a combination on six seeds.
 - **The Cortex setup's order matters:** on the one-pad set, moving `vigilance-nationalist` from
   third, or reaching for the branch tips (`logic-x`, `vigilance-x`, `logistics-x`), halved the
-  arrival fleet. Since 484 it is fourth, behind Head start.
+  arrival fleet. Since 484 it is fourth, behind Head Start.
 - **Research in order:** `if <research> researched` (472) reads whether one is done; without it
   a later one waits for a stock its forerunner would have spent.
 - **Energy spirals.** A Data Center short of energy stops its processor; gate consumers on

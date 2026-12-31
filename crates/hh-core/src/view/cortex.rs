@@ -47,7 +47,7 @@ pub struct CortexView {
     /// tile's green dot.
     pub spendable: bool,
     /// A loaded loadout's list is the plan (290): each new point goes to its first entry
-    /// the build can take. `waiting` counts its entries not yet taken, `next` names the first;
+    /// the build can take. `waiting` counts its entries not yet taken, `next` is the first, name and effect;
     /// (598) `name` is the setup's it was loaded from, `wait` why free points stay unspent.
     pub auto: Option<AutoView>,
     /// Insight the next point costs, how much of it is held, and how much is still to go.
@@ -106,9 +106,7 @@ pub struct EffectView {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct PartView {
-    /// Its name, or for an unnamed part its effect's text; `named` says which.
     pub name: Text,
-    pub named: bool,
     pub effect: Option<EffectView>,
 }
 
@@ -117,10 +115,8 @@ pub struct NodeView {
     pub id: Text,
     pub sector: Text,
     pub kind: NodeKind,
-    /// Its name, or for an unnamed node its effect's text (a split: "Pick one: A or B");
-    /// `named` says which (266: Matt names talents later).
+    /// Its name (a split: "Pick one: A or B").
     pub name: Text,
-    pub named: bool,
     pub ranks: u32,
     /// Its rank in the build; the active setup's rank and pick (what works now); what the
     /// next retirement changes, if anything.
@@ -160,9 +156,7 @@ pub enum Pending {
 #[derive(Debug, Clone, Serialize)]
 pub struct TheoremView {
     pub id: Text,
-    /// Its name, or for an unnamed pair its sectors' ("Serenity + Logic"); `named` says which.
     pub name: Text,
-    pub named: bool,
     pub sectors: &'static [String],
     pub axioms: u32,
     /// Learned in the build, and in the active setup (working now).
@@ -330,18 +324,13 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
                 .parts
                 .iter()
                 .enumerate()
-                .map(|(k, p)| PartView {
-                    name: &n.part_labels[k],
-                    named: p.is_some(),
-                    effect: effect_view(c.effect(&format!("{}#{k}", n.id)), skip),
-                })
+                .map(|(k, p)| PartView { name: p, effect: effect_view(c.effect(&format!("{}#{k}", n.id)), skip) })
                 .collect();
             NodeView {
                 id: &n.id,
                 sector: &n.sector,
                 kind: n.kind,
                 name: &n.label,
-                named: n.name.is_some(),
                 ranks: n.ranks,
                 rank,
                 active_rank,
@@ -370,8 +359,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         .iter()
         .map(|t| TheoremView {
             id: &t.id,
-            name: &t.label,
-            named: t.name.is_some(),
+            name: &t.name,
             sectors: &t.sectors,
             axioms: t.sectors.len() as u32,
             learned: setup.theorems.contains(&t.id),
@@ -423,7 +411,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
                 name: cortex::plan_name(g).map(str::to_string),
                 wait: cortex::plan_wait(r, g),
                 waiting: left.len() as u32,
-                next: next.as_deref().map(cortex::talent_name),
+                next: next.as_deref().map(cortex::talent_and_effect),
             }
         }),
         next_cost: pts.next_cost,

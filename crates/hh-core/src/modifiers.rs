@@ -158,9 +158,20 @@ impl Source {
         }
     }
 
-    /// (535) Its name beside an effect already said (Stats' Active modifiers): a talent Matt
-    /// has not named goes by its branch, an upgrade or research named by its percent ("Building
-    /// energy −20%") by its track or group, since its label is the effect again.
+    /// Its name where nothing beside it says the size of its bonus (626): a talent's with its effect.
+    pub fn label_and_effect(self) -> String {
+        match self {
+            Source::Cortex(id) => {
+                let effect = content().cortex.effect(id).map_or("", |e| &e.text);
+                format!("{} (Cortex: {effect})", crate::modules::cortex::talent_name(id))
+            }
+            _ => self.label(),
+        }
+    }
+
+    /// (535) Its name beside an effect already said (Stats' Active modifiers): an upgrade or
+    /// research named by its percent ("Building energy −20%") goes by its track or group, since
+    /// its label is the effect again.
     pub fn short_label(self) -> String {
         let c = content();
         match self {
@@ -171,10 +182,6 @@ impl Source {
             Source::Research(id) => match c.research_item(id) {
                 Some(x) if x.name.contains('%') => format!("{} research", x.category),
                 _ => self.label(),
-            },
-            Source::Cortex(id) => match crate::modules::cortex::unnamed_branch(id) {
-                Some(branch) => format!("{branch} talent (Cortex)"),
-                None => self.label(),
             },
             _ => self.label(),
         }

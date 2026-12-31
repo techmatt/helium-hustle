@@ -381,19 +381,19 @@ fn the_hovers_say_what_stays() {
     let mut g = game(&r, &["titanium", "circuits"]);
     let caps = [("titanium", "Titanium"), ("circuits", "Circuit Boards")].map(|(id, name)| {
         let half = economy::cap(&r, &g, id).unwrap().mul_div(f("50"), f("100"));
-        format!("Keeps {} {name} in reserve now", crate::program_text::number(half))
+        format!("This line keeps {} {name} in reserve now", crate::program_text::number(half))
     });
-    let each = format!("Keeps 50% of each good's storage in reserve | {}", caps.join(" | "));
+    let each = format!("This line keeps 50% of each good's storage in reserve | {}", caps.join(" | "));
     assert_eq!(said(&r, &g, "load pads above 50%", "50%"), each);
     assert_eq!(said(&r, &g, "load pads titanium above 50%", "above"), caps[0]);
-    assert_eq!(said(&r, &g, "2x load pads above 100", "100"), "Keeps 100 of each good in reserve");
+    assert_eq!(said(&r, &g, "2x load pads above 100", "100"), "This line keeps 100 of each good in reserve");
     var(&r, &mut g, "RESERVE", f("30"));
-    assert_eq!(said(&r, &g, "load pads titanium above RESERVE", "above"), "Keeps 30 Titanium in reserve now");
+    assert_eq!(said(&r, &g, "load pads titanium above RESERVE", "above"), "This line keeps 30 Titanium in reserve now");
     var(&r, &mut g, "ABOVE", f("7"));
-    assert_eq!(said(&r, &g, "load pads titanium above ABOVE", "above"), "Keeps 7 Titanium in reserve now");
+    assert_eq!(said(&r, &g, "load pads titanium above ABOVE", "above"), "This line keeps 7 Titanium in reserve now");
     assert_eq!(said(&r, &g, "load pads above 25 %", "above"), said(&r, &g, "load pads above 25%", "above"));
     for text in ["load pads", "load pads above 100"] {
-        assert!(said(&r, &g, text, "load pads").starts_with("Loads any good"), "{text}");
+        assert!(said(&r, &g, text, "load pads").starts_with("This line loads any good"), "{text}");
     }
     for text in ["load pads titanium", "launch pads"] {
         assert!(!said(&r, &g, text, "pads").contains("any good"), "{text}");

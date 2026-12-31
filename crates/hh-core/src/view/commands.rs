@@ -271,7 +271,7 @@ fn promote_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Opti
         factors.push(super::Factor { label: label.into(), value, add });
     };
     let kept = speculators::kept(r, was.speculators);
-    factor("market swing", was.swing, false);
+    factor("the market's own rise and fall", was.swing, false);
     if kept != Fx::ONE {
         factor("what the speculators leave", kept, false);
     }

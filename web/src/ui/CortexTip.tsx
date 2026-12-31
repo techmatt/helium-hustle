@@ -89,12 +89,12 @@ export function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | 
   const tone = refusal ? 'cx-tip-bad' : keep || st === 'buyable' || (st === 'partial' && tpFree >= 1) || switchable ? 'cx-tip-ok' : st === 'owned' ? 'cx-tip-own' : 'cx-tip-muted';
   return (
     <>
-      {/* The title only (Matt, Dec 15; 373): its name, or an unnamed talent's effect; the
+      {/* The title only (Matt, Dec 15; 373): its name; the
           sector shows by its color (a bridge, between two, in the plain ink). */}
       <div class="cx-tip-name" style={{ color: n.kind === 'bridge' ? undefined : `color-mix(in srgb, ${color(s.id)} var(--cx-ink-mix), var(--cx-strong))` }}>
         {pp ? pp.name : n.name}
       </div>
-      {n.parts?.some((q) => q.named) && (
+      {n.parts && (
         <div class="cx-tip-parts">
           {n.parts.map((q, i) => (
             <span key={i} class={`${i === part ? 'cx-cur' : ''}${live.picks[n.id] === i ? ' cx-picked' : ''}`}>

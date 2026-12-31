@@ -48,12 +48,12 @@ and [rules/cortex-setups.md](../rules/cortex-setups.md), *Talents library*; the 
   talents pay when bought, at most once a run. The view shows pending removals and additions.
   *(defaults, 224)* A split's switch and a respec wait for the retirement too (a loaded setup
   takes what it can at once, 290); a Theorem is learned at once when the working setup has its
-  Axioms; the start-of-run talent is Head start. A Theorem learned while paused comes back by a
-  right-click, as a drafted talent does (Matt, Dec 23; 461). Head start's grant is given as starting
+  Axioms; the start-of-run talent is Head Start. A Theorem learned while paused comes back by a
+  right-click, as a drafted talent does (Matt, Dec 23; 461). Head Start's grant is given as starting
   credits are, not counted as credits earned (Matt, Dec 3; 234).
 - **Changes while paused are a draft (Matt, Dec 15; 376).** Goal: try out and undo Cortex
   choices freely while paused; nothing locks in until play resumes. A draft pays no grant and uses
-  up no once-a-run limit (Head start's), and undoing a pick made in the same pause refunds its point at
+  up no once-a-run limit (Head Start's), and undoing a pick made in the same pause refunds its point at
   once. Removing a talent committed before the pause follows *Switching*. Unpaused play is
   unchanged. The view marks the uncommitted changes. *(defaults, 376)* A draft opens on a
   Cortex edit while the player has paused (speed 0, no modal holding the clock); the next day

@@ -310,7 +310,7 @@ fn a_stock_may_sit_over_its_cap_and_production_adds_nothing_there() {
     let mut g = r.new_game(1);
     g.run.research.insert("basic_blueprints".into());
     own(&mut g, "excavator", 1);
-    // A one-off transfer past the cap (Head start's kind) stays; production adds nothing.
+    // A one-off transfer past the cap (Head Start's kind) stays; production adds nothing.
     set(&mut g, "regolith", "150");
     r.advance(&mut g, 1);
     assert_eq!(g.amount("regolith"), f("150"));

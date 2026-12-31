@@ -96,11 +96,11 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   small panel over the view. The cards,
   top down: shipyard output (realized ship points a year; full
   output and its sources); shipyards (each ship under construction with type, progress and
-  ETA; the fleet as ship icons by type); the strength matchup ("Our fleet N · Wave K ≈ M" since 344,
+  ETA; the fleet as ship icons by type); the strength matchup ("Earth's fleet N · Wave K ≈ M" since 344,
   intel's rank, its bar to the next and "+N a day from K scouts"; each source); the scouts
   here. **Clearer cards (Matt, Dec 30; 596):** the
   scouts' card goes first while any is here; the fleet's strength stands in one place, the
-  matchup's headline ("Our fleet 8, 16 with ships being built"), with 542's color bar under it (its strip
+  matchup's headline ("Earth's fleet 8, 16 with ships being built"), with 542's color bar under it (its strip
   stays on Projects only) and "Uneven colors lower the total." while they are; a ship output
   can't fund at full speed says so; a line explains a light ship's wing; no number is said twice. **Key beats:** a scout's arrival, a wave
   closing, a ship launched and a battle starting show a banner across the top of every view;
@@ -108,7 +108,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   **Battle here:** an arrival wave is fought on the Space screen, not a separate panel: on its
   day the game switches to Space, the calendar pauses while it plays (until 338: it runs on,
   *Flocks* below), the cards collapse to a
-  slim strip of battle cards (our ships, theirs, the strength matchup as combined strengths
+  slim strip of battle cards (Earth's fleet, the swarm, the strength matchup as combined strengths
   (Matt, Dec 12; 344), waves to come) so the
   fight gets most of the screen, then a result banner with Continue (or the fall's scene).
   Continue works from the start, skipping to the result (Matt via 398, 322's deferred row;

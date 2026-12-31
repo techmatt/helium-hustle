@@ -6,6 +6,7 @@ import { axGlow, color, drawPick, drawRank, live, nextSector, partMid, rank, sec
 import { GLYPHS } from './cortexGlyphs';
 import { f1, pt } from './cortexDecor';
 import { planNumbers } from './cortexPlanner';
+import { panelText } from '../panelText';
 
 /** A talent joined to a hovered locked node, which would open it: at full rank, or still missing. */
 export type Need = 'have' | 'miss';
@@ -170,7 +171,7 @@ export function Socket({
       data-need={need ?? ''}
       role="button"
       tabIndex={0}
-      aria-label={n.named ? `${n.name}: ${n.parts ? n.parts.map((pp) => pp.name).join(' / ') : n.text}` : n.name}
+      aria-label={n.parts ? `${panelText('earth_tech.pick_one_of')} ${n.parts.map((pp) => `${pp.name} (${pp.text})`).join(' or ')}` : `${n.name}: ${n.text}`}
       onMouseLeave={onLeave}
       onContextMenu={ctx}
       // A click doesn't focus the node (292): an unseen focus took the page's keys, so Space

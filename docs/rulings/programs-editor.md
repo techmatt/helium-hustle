@@ -30,7 +30,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   typing stops (Apply's own apply, red lines kept), the button disabled reading "Applied".
   Running, they wait for Apply, leaving Text mode or any game-speed change the player makes
   (a speed button or key, pause or resume included); a program's `set speed` never
-  applies the draft. *Defaults (391):* a failed auto-apply shows "Not applied" and offers
+  applies the draft. *Defaults (391):* a failed auto-apply shows "The program was not applied" and offers
   Apply again; a program's own pause doesn't apply a draft typed while running (only typing
   starts the timer), Apply offered for it; an auto-apply keeps the text as typed.
   *Default (458):* a block line half typed over waits too, so the program keeps its place in it.
@@ -137,7 +137,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   program's own actions. No Add row there: existing `if`/`while` lines stay editable in it
   (dropdowns, values, delete, reorder). Commands is the beginner page: Build is a card there
   (a building dropdown, once program instructions open), with a hint line pointing to
-  Programs for If, While and other control flow. Buy Land is not a Commands card: it spends
+  Programs for If, While and other lines that decide what runs next. Buy Land is not a Commands card: it spends
   every credit, so it stays in Programs, the advanced mode that can run any command.
   *Default (348):* the hint shows only once program instructions and the Programs view are
   both open, naming If and While only once `if` is open (before, Buy Land).

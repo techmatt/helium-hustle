@@ -124,7 +124,8 @@ pub enum PlanWait {
     Complete,
     /// It waits for the player to pick a half of a "Pick one" (its `choose`).
     Choose { what: &'static str },
-    /// It waits for a talent it doesn't list, the nearest the player can take toward its next.
+    /// It waits for a talent it doesn't list, the nearest the player can take toward its next: its name
+    /// and effect.
     Take { talent: String },
     /// Only Theorems are left, and their Axioms aren't free.
     Axioms { theorem: String },
@@ -151,7 +152,7 @@ pub fn plan_wait(r: &Rules, g: &GameState) -> Option<PlanWait> {
     };
     Some(match &n.choose {
         Some(what) => PlanWait::Choose { what },
-        None => PlanWait::Take { talent: n.label.clone() },
+        None => PlanWait::Take { talent: super::talent_and_effect(&n.id) },
     })
 }
 

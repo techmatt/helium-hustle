@@ -48,7 +48,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   **Knowledge Exchange** is the same node in all five (name, icon, effect), moved out of the
   capstones, which give their own bonus and their Axiom. New with it: War Footing (the sliders
   and `fund ... max` follow it), Passive Thermal Regeneration, Cold Fabrication, and a bigger
-  Head start; Steady supply covers only processed goods, so it doesn't overlap Logistics'
+  Head Start; Steady Supply covers only processed goods, so it doesn't overlap Logistics'
   gathering talent. No special handling for
   old saved setups or saves. The view: laid out radially, tier by tier outward, no line crossing another or running under a talent it doesn't join.
 - **Lines work both ways (Matt, Dec 22; 455).** A talent opens if any talent it shares a line
@@ -59,16 +59,21 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   outlines every talent that would open it, and lists none (481, below). The capstone costs above stand, and no single talent
   got cheaper (both tested). The long curved line in Vigilance, to the Fund
   Nationalists talent, is gone from the rule and the view.
-- **The Proving Grounds talent replaces Low profile (Matt, Dec 23; 481).** In place (the same
-  node, place, cost and lines), unnamed: each Proving Grounds makes 0.5 more Earth Tech a day,
+- **The Proving Grounds talent replaces an older one (Matt, Dec 23; 481).** In place (the same
+  node, place, cost and lines): each Proving Grounds makes 0.5 more Earth Tech a day,
   energy unchanged.
+- **Every talent has a name (Matt, Dec 31; 626),** in `content/cortex.json`, and one without is a load error. A name
+  shows in the talent's hover and in Stats, never on the tree; a Grand Theorem's plaque, beside the tree, keeps its name. A line
+  that sends the player to a talent (Insight's bar, the Cortex bar's "next") gives the name, then the effect, since the
+  tree doesn't show which one it is. So does a line with no size of the bonus: Retirement's list, but for a talent that grants
+  starting goods, whose rows are its amounts (Head Start), and the alert level's daily rise.
 - **No "Locked: needs" on a talent (Matt, Dec 23; 481).** A locked talent's or bridge's tooltip
   says nothing about being locked, planner mode too: players know how talent trees work, and the
   hover highlights the connections. Other screens' "Locked: requires X" lines stay.
 - **No talent may plainly eclipse another (Matt, Dec 22; 455);** Axioms and Theorems are exempt.
   Two effects changed for it: gathering of every good became Ice Extractors +50%, and Credits per
   ideology rank became Insight, flat (no yield bonus multiplies it; played days only). With them:
-  Calm industry's upkeep cut is 15%, and Refinery, now unnamed, is Propellant output alone, meant to
+  Calm Industry's upkeep cut is 15%, and Full Tanks is Propellant output alone, meant to
   beat Overclock's Energy for launch-heavy and Fuel Cell builds and lose otherwise. **Raised to +50%
   (Matt, Dec 23; 472)** so a base of many Fuel Cells gets a lot of power cheaply, with propellant to
   spare; Overclock stays.
@@ -97,8 +102,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   - A growth cut scales only the growth above ×1 (a ×1.15 step at −10% becomes ×1.135); "grows
     X% slower" does the same for a daily rate.
   - **No longer placeholders (Matt, Dec 15; 373):** the talents and their numbers are Matt's (some
-    since 497), unmarked. Only Matt's names are used; an
-    unnamed node stays unnamed. No story gates (Matt, 2026-12-08): the three never opened and
+    since 497), unmarked. No story gates (Matt, 2026-12-08): the three never opened and
     were removed.
   - One grammar: every drawn line opens a talent and every line that does is drawn;
     picks are split sockets; no scrolling.
@@ -109,7 +113,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
     Introspect's Science) is added after it. Ideology decaying slower across a retirement cuts
     the daily loss. Epiphany boosts production (every resource but Energy and
     Credits) in each run once the career has retired, decaying smoothly by the run's days
-    (×0.75 a year). Head start is a start-of-run grant. Lean grid's cut is the Data
+    (×0.75 a year). Head Start is a start-of-run grant. Lean Grid's cut is the Data
     Center's price only.
 - **The view (Matt).** The takeover view, its header lines, the Available Axioms box and the
   Axiom marks (434: full color always, glowing when active): [cortex-view.md](cortex-view.md),
@@ -119,5 +123,5 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   whenever its Axioms are free. *(defaults, 449, 484, 498)* Skilled's path: `logic-root`, War Footing,
   `serenity-cap`, Rhetoric's credits and sale price talents, then Logistics to its capstone, the
   propellant pick on the way. Medium's
-  and casual's (`simple_talents`): `logic-root`, Head start, `serenity-cap`, then Rhetoric to its
+  and casual's (`simple_talents`): `logic-root`, Head Start, `serenity-cap`, then Rhetoric to its
   capstone, without War Footing: which talent pays for ships is something to know.

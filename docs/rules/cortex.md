@@ -40,8 +40,7 @@ each two entrances from the core, talents of tiers 2 to 4, its **Knowledge Excha
 by any tier 4 talent) and its capstone (449). Nodes are of kind `node`, `split` (a "Pick one" socket, an OR
 block: one part lit, switching parts free once owned), `end` (the capstone: an Axiom at full
 rank) and `bridge` (a crossing between the tier 3 talents
-of two neighbors). A node, part or Theorem without a `name` is
-unnamed (the view calls it by its effect's text, a pair Theorem by its sectors). A node costs
+of two neighbors). Every node, part, and Theorem has a name, and a missing one is a load error; a split has only its parts'. A node costs
 one point a rank (`ranks`, 1 by default). **Lines work both ways** (455): it opens once any one
 talent a line joins it to is at full rank, whichever of the two is farther from the core; an
 entrance (no `req`) opens from the core. `req` lists the lines drawn from nearer the core, `near`
@@ -70,7 +69,7 @@ nothing before its first retirement. **Income a day** (`cortex::day`) is produce
 none in a retirement's gap; its Insight (per positive ideology rank) is flat, multiplied by no
 `insight_yield_mult` source and no rank's output factor. A **growth cut** scales only a curve's step above ×1: a step `s`
 becomes 1 + (`s` − 1) × the key (`economy::cut_step`). A row may add a
-`grant` a rank (a **start-of-run talent**: Head start): paid at each run's start and when
+`grant` a rank (a **start-of-run talent**: Head Start): paid at each run's start and when
 bought, at most once a run per rank (`Run.cortex_paid`), so one bought on a timeline's first
 day works at once. It is added as the Selene stipend is (234): no credits earned (best run,
 credit quests, the timeline record) and no production.
@@ -99,7 +98,7 @@ client sends `cortex_draft` before the first, which keeps the build as it stands
 added in the draft is only a build entry, so taking it back frees its point (a Theorem's its Axioms, 461) at once, and
 removing a talent active before the draft is pending as above. The next day played commits
 it first (`cortex::commit_draft`, in `Rules::advance`, before the day): the build's additions
-start by the rule above and Head start pays then. A retirement while paused applies the
+start by the rule above and Head Start pays then. A retirement while paused applies the
 build with the draft in it. The view marks each node and Theorem the draft changed
 (`draft`), and its one-day peek for rates counts nothing of the draft.
 

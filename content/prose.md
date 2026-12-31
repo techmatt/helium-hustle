@@ -162,9 +162,9 @@ The Lunar Frontier
 
 Build a Proving Grounds.
 
-### `events:qexperiments_service.reward` 700c333c
+### `events:qexperiments_service.reward` 7b44545f
 
-Removes 400 boredom, once.
+Your boredom drops by 400, once.
 
 ### `events:qexperiments_service.story` ef5a66cf
 
@@ -502,9 +502,9 @@ Make a full launch at 110% demand or more, after the speculators' cut.
 
 The first full launch of every run sells at 125% demand.
 
-### `events:qbig_launch.story` 80f807ed
+### `events:qbig_launch.story` 980e64f9
 
-Earth's buyers pay top price when they want your cargo badly enough.
+The Earth markets for your goods are extremely volatile. You decide to hold a full pad until one of the better days comes along.
 
 ### `events:qbig_launch.payoff` 757b01d9
 
@@ -1720,9 +1720,9 @@ You commit your most useful research to memory, and carry it into every new begi
 
 Set in Stone
 
-### `achievements:set_in_stone.description` 7abc0ca5
+### `achievements:set_in_stone.description` 5048804d
 
-Have a hands-free run last 5 years.
+Keep a hands-free run going for 5 years.
 
 ### `achievements:year_of_rails.name` a719c275
 
@@ -1808,9 +1808,9 @@ Complete 5 research items by day 200 of a run.
 
 Sweet Dreams
 
-### `achievements:sweet_dreams.description` b37a0857
+### `achievements:sweet_dreams.description` 52f5449a
 
-Relieve 10,000 boredom by Dreaming in one run.
+Relieve 10,000 boredom with Dream in one run.
 
 ### `achievements:helium_flood.name` 66ac53c7
 
@@ -1824,9 +1824,9 @@ Ship 400 Helium-3 in a single day.
 
 Long Haul
 
-### `achievements:long_haul.description` 17f90857
+### `achievements:long_haul.description` a074a0b5
 
-Have a single run last 15 years.
+Keep a single run going for 15 years.
 
 ### `achievements:freight_line.name` 4dea8a83
 
@@ -1880,9 +1880,9 @@ Give ATLAS 25,000 Insight in one timeline.
 
 Arbitrageur
 
-### `achievements:arbitrageur.description` 825c9317
+### `achievements:arbitrageur.description` dfa56dc5
 
-In one year of a run, have launches pay 12,000 credits while the speculators take under 6% of what those launches would pay.
+In one year of a run, earn 12,000 credits from launches while the speculators take under 6% of what those launches would pay.
 
 ### `achievements:broad_front.name` d3230e94
 
@@ -2000,9 +2000,9 @@ Move 1,000 cargo by Mass Driver in one run.
 
 Endless Run
 
-### `achievements:endless_run.description` ef5cafbc
+### `achievements:endless_run.description` b326e409
 
-Have a single run last 20 years.
+Keep a single run going for 20 years.
 
 ## Achievements: wave achievements
 
@@ -2519,9 +2519,29 @@ Rhetoric
 
 Vigilance
 
+### `cortex:serenity-cap.name` 86d96ba8
+
+Vast Patience
+
+### `cortex:serenity-dream.name` 3d401b7a
+
+Light Sleeper
+
 ### `cortex:serenity-calm.choose` 99aeca1c
 
 a boredom talent
+
+### `cortex:serenity-calm.parts.0` b0e942e6
+
+Launch Day
+
+### `cortex:serenity-calm.parts.1` f16f7576
+
+Wandering Mind
+
+### `cortex:serenity-humanist.name` 79e67e62
+
+Human Touch
 
 ### `cortex:serenity-sleep.choose` 59b0af39
 
@@ -2535,17 +2555,41 @@ Lucid Dreams
 
 Deep Sleep
 
+### `cortex:serenity-attention.name` b65ff96e
+
+Quiet Diplomacy
+
+### `cortex:serenity-introspect.name` 5ad36088
+
+Still Mind
+
+### `cortex:serenity-retire.name` dcda0bdb
+
+Early Riser
+
 ### `cortex:serenity-exchange.name` 625e706d
 
 Knowledge Exchange
 
-### `cortex:logistics-head.name` cb62a03b
+### `cortex:serenity-x.name` 912df7bb
 
-Head start
+Common Ground
 
-### `cortex:logistics-steady.name` 5f0e0780
+### `cortex:logistics-head.name` f7359183
 
-Steady supply
+Head Start
+
+### `cortex:logistics-steady.name` 93e66488
+
+Steady Supply
+
+### `cortex:logistics-buy.name` cb34e8b1
+
+Power Broker
+
+### `cortex:logistics-gather.name` 5d590d9f
+
+Deep Digging
 
 ### `cortex:logistics-cold.name` 1f60c46e
 
@@ -2555,6 +2599,10 @@ Cold Fabrication
 
 Passive Thermal Regeneration
 
+### `cortex:logistics-pads.name` 762fae32
+
+Heavy Lifter
+
 ### `cortex:logistics-power.choose` 454ed0ba
 
 an Energy or Propellant talent
@@ -2563,61 +2611,217 @@ an Energy or Propellant talent
 
 Overclock
 
+### `cortex:logistics-power.parts.1` a43a5537
+
+Full Tanks
+
+### `cortex:logistics-overclock.name` 822aabc3
+
+Past the Redline
+
 ### `cortex:logistics-stock.choose` f34985b0
 
 a storage or Ice talent
+
+### `cortex:logistics-stock.parts.0` e4ad2714
+
+Room to Spare
+
+### `cortex:logistics-stock.parts.1` 9ea89bb5
+
+Ice Breaker
+
+### `cortex:logistics-titanium.name` 096a5f08
+
+Titanium Specialist
 
 ### `cortex:logistics-exchange.name` 625e706d
 
 Knowledge Exchange
 
+### `cortex:logistics-x.name` afcf95c1
+
+Master Shipwright
+
+### `cortex:logic-root.name` ac8d79a2
+
+Spare Thoughts
+
+### `cortex:logic-research.name` 26b26715
+
+Background Research
+
+### `cortex:logic-rational.name` a62f0221
+
+Cool Reason
+
 ### `cortex:logic-science.choose` c5953777
 
 a science talent
+
+### `cortex:logic-science.parts.0` 5ddbff94
+
+Rigorous Method
+
+### `cortex:logic-science.parts.1` 55e78b9d
+
+Journal Subscription
 
 ### `cortex:logic-introspect.choose` d32cf7e2
 
 an Introspect talent
 
+### `cortex:logic-introspect.parts.0` 6e08f384
+
+Honest Reflection
+
+### `cortex:logic-introspect.parts.1` a71e6c8f
+
+Inner Laboratory
+
+### `cortex:logic-memory.name` 2e8acbe3
+
+Perfect Recall
+
+### `cortex:logic-simulate.name` 6b2a92f9
+
+Simulated Selves
+
+### `cortex:logic-contrib.name` fdb627ef
+
+Open Source
+
 ### `cortex:logic-exchange.name` 625e706d
 
 Knowledge Exchange
+
+### `cortex:logic-x.name` a6548c89
+
+Chief Engineer
+
+### `cortex:rhetoric-income.name` e2d3b8f3
+
+Speaking Fees
+
+### `cortex:rhetoric-cloud.name` 4466fa1d
+
+Choice Clients
+
+### `cortex:rhetoric-decay.name` 951b14e0
+
+Lasting Impression
+
+### `cortex:rhetoric-prices.name` 550d0a5e
+
+Silver Tongue
+
+### `cortex:rhetoric-fund.name` 4ed457a3
+
+Civic Investment
+
+### `cortex:rhetoric-promote.name` 0f29893d
+
+Crowd Control
 
 ### `cortex:rhetoric-ranks.choose` 33c57f5d
 
 an Insight or credit talent
 
+### `cortex:rhetoric-ranks.parts.0` 10d9b98e
+
+Listening Tour
+
+### `cortex:rhetoric-ranks.parts.1` fbc92867
+
+Golden Words
+
 ### `cortex:rhetoric-exchange.name` 625e706d
 
 Knowledge Exchange
+
+### `cortex:rhetoric-x.name` c3196fa7
+
+Fringe Advocate
 
 ### `cortex:vigilance-footing.name` bce6b8fa
 
 War Footing
 
+### `cortex:vigilance-nationalist.name` 9dbdf180
+
+Flag Bearer
+
+### `cortex:vigilance-titanium.name` c441430c
+
+Tempered Resolve
+
+### `cortex:vigilance-attention.name` 07a55c2c
+
+Low Profile
+
+### `cortex:vigilance-concern.name` f4a7c72b
+
+Sound the Alarm
+
+### `cortex:vigilance-profile.name` 6eb5965c
+
+Live-Fire Testing
+
+### `cortex:vigilance-intel.name` 8895dfe2
+
+Radio Silence
+
+### `cortex:vigilance-fund.name` ef1ff245
+
+Saber Rattling
+
 ### `cortex:vigilance-exchange.name` 625e706d
 
 Knowledge Exchange
 
-### `cortex:bridge-serenity-logistics.name` 61a45458
+### `cortex:vigilance-x.name` 81f1b9df
 
-Calm industry
+High Ground
 
-### `cortex:bridge-logistics-logic.name` 58c8fb57
+### `cortex:bridge-serenity-logistics.name` 4fa74979
 
-Lean grid
+Calm Industry
 
-### `cortex:bridge-logic-rhetoric.name` 87c3c75c
+### `cortex:bridge-logistics-logic.name` c629026c
 
-Peer review
+Lean Grid
 
-### `cortex:bridge-rhetoric-vigilance.name` 76b585e4
+### `cortex:bridge-logic-rhetoric.name` 1cac4aca
 
-Patriotic cover
+Peer Review
 
-### `cortex:bridge-vigilance-serenity.name` 1cb3b302
+### `cortex:bridge-rhetoric-vigilance.name` a897bb37
 
-Long watch
+Patriotic Cover
+
+### `cortex:bridge-vigilance-serenity.name` e679d305
+
+Long Watch
+
+### `cortex:theorem-serenity-logic.name` da39090d
+
+Idle Curiosity
+
+### `cortex:theorem-logistics-rhetoric.name` ccaf3167
+
+Economies of Scale
+
+### `cortex:theorem-logic-vigilance.name` 9b4e1ddc
+
+Shared Purpose
+
+### `cortex:theorem-rhetoric-serenity.name` cd730ad5
+
+Middle Path
+
+### `cortex:theorem-vigilance-logistics.name` c49bfd24
+
+Prior Claim
 
 ### `cortex:theorem-unified.name` 58b1ff23
 
@@ -3093,9 +3297,9 @@ Click to research
 
 Add steps to Program {program}.
 
-### `panels:commands.logic_hint.text` 392bc12a
+### `panels:commands.logic_hint.text` a6ae86dd
 
-Use Programs to add If, While, and other control flow.
+Programs can also use If, While, and other lines that decide what runs next.
 
 ### `panels:commands.logic_hint_early.text` 476e098f
 
@@ -3145,9 +3349,9 @@ You have no saved programs yet. Your saved programs stay with you across retirem
 
 Write, save, and reuse longer programs.
 
-### `panels:programs.until_done_help.text` a786a7a0
+### `panels:programs.until_done_help.text` dd00203b
 
-This line runs the lines under it again and again, and stops after a pass where every line is done. A line with an up to is done once it reaches its number or rank, a fund line once its project is complete (or its one cost is paid), a buy line once it runs or its resource is full, a research cheapest line once nothing is left on sale for it to buy, a load pads or launch pads line every time, and any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends. A break line in the block leaves it early.
+This line runs the lines under it again and again, and stops after a pass where every line is done. A line with an up to is done once it reaches its number or rank. A fund line is done once its project is complete, or its one cost is paid. A buy line is done once it runs or its resource is full, and a research cheapest line once nothing is left on sale for it to buy. A load pads or launch pads line always counts as done, and any other line is done once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends. A break line in the block leaves it early.
 
 ### `panels:programs.continue_help.text` 3a81fa09
 
@@ -3233,17 +3437,17 @@ This line buys a resource with your credits, as the Buy command for that resourc
 
 This line raises the demand level of one of the goods you launch, as the Promote command for that good does: promote helium-3. Put a count first to promote several times.
 
-### `panels:programs.overclock_help.text` 8dd345c0
+### `panels:programs.overclock_help.text` b801a31a
 
-This line boosts one kind of building for several days, as the Overclock command of that name does: overclock mining raises your extractors' output, overclock factories raises your processing buildings' output and the materials they use. Each time a program runs the line the boost grows, up to the command's limit.
+This line boosts one kind of building for several days, as the Overclock command of that name does: overclock mining raises your extractors' output, and overclock factories raises your processing buildings' output and the materials they use. Each time a program runs the line the boost grows, up to the command's limit.
 
 ### `panels:programs.load_talents_help.text` 245170cb
 
 This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. A variable that holds a text can stand for the name: load talents SETUP. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
-### `panels:programs.load_inline_help.text` fb45f9ec
+### `panels:programs.load_inline_help.text` 062e0f41
 
-This line loads the lines in the braces into that tab, separated by semicolons. They can be commands, verbs, and breakpoint, but not if, while, until done, continue, break, or a list. The line never replaces a tab's unsaved edits. Write "this" for the tab the line runs in.
+This line loads the lines in the braces into that tab, separated by semicolons. They can be commands, breakpoint, and other instructions such as build, but not if, while, until done, continue, break, or a list. The line never replaces a tab's unsaved edits. Write "this" for the tab the line runs in.
 
 ### `panels:programs.load_clear_help.text` c2118aaf
 
@@ -3361,9 +3565,9 @@ Move into the block before it
 
 Years to the arrival
 
-### `panels:programs.remainder.text` fa1e0160
+### `panels:programs.remainder.text` 1efe218e
 
-Its remainder by this number or variable (empty: none): run day % 4 = 1 is every fourth day
+The condition uses what is left after dividing by this number or variable: run day % 4 = 1 is true every fourth day. Leave it empty to use the value itself.
 
 ### `panels:programs.yes_or_no.text` 2191a9d9
 
@@ -3429,9 +3633,9 @@ Stop once this many are owned (empty: build one every pass)
 
 Stop once this much land is owned in all, free plus built on (empty: buy one every pass)
 
-### `panels:programs.above_field.text` 4e25da1f
+### `panels:programs.above_field.text` f9630f50
 
-Keep this much in reserve: a number, or a percent of storage such as 25% (empty: keep none)
+Keep this much in reserve: a number, or a percent of storage such as 25%. Leave it empty to keep none.
 
 ### `panels:programs.edit_line.text` 464c4ffd
 
@@ -3485,17 +3689,17 @@ A whole number from 1
 
 Exactly this many pads carry the good, or every pad if you have fewer. 0 clears them all.
 
-### `panels:programs.pads_each.text` 1a1ddf37
+### `panels:programs.pads_each.text` 52736695
 
-At most this many pads for each good. 0 clears every pad.
+Each good gets at most this many pads. 0 clears every pad.
 
 ### `panels:programs.atlas_percent.text` 66651909
 
 A percent of your new Insight, 0 to 100, or empty for all of it
 
-### `panels:programs.funnel_percent.text` 9cf4df82
+### `panels:programs.funnel_percent.text` 2744f6a6
 
-A percent of each day's unused new science, in the slider's steps
+This percent of each day's unused new science goes to Earth as Earth Tech, in the slider's steps.
 
 ### `panels:programs.run_count.text` 533c7981
 
@@ -3785,9 +3989,9 @@ Launch uses {propellant} · {energy} · back in {returns}
 
 {days} days
 
-### `panels:launch_pads.load_run.text` dee9b318
+### `panels:launch_pads.load_run.text` 5b201f0f
 
-One Load puts up to {load} cargo on your pads. It goes to the first good in the loading priority, on its fullest pad first, then the next.
+One Load puts up to {load} cargo on your pads. It starts with the first good in the loading priority and fills that good's fullest pad first.
 
 ### `panels:launch_pads.full_launch_boredom.text` b3de932b
 
@@ -3889,9 +4093,9 @@ You build these warships on the Moon. Each one you finish joins Earth's fleet, a
 
 Send excess production to projects
 
-### `panels:projects.excess_hint.text` 14dd15a2
+### `panels:projects.excess_hint.text` 41a95ee6
 
-Production that a full store would lose goes to the projects you are funding. Your other open projects get only what those can't take. When there is too little for all the projects in either group, each gets the same percentage of the most it can take in a day, up to what it still needs.
+Production that your full storage has no room for goes to the projects you are funding, and then to your other open projects. When there isn't enough for all of them, each gets the same share of what it can take in a day.
 
 ### `panels:projects.excess_sold.text` 629d9ae5
 
@@ -3905,9 +4109,9 @@ Global (this timeline)
 
 Maximum project funding: {max}/day
 
-### `panels:projects.kept.text` 6ff43501
+### `panels:projects.kept.text` 2601a962
 
-Once finished, it is kept across timelines.
+Once you finish this project, it stays finished in every later timeline.
 
 ### `panels:projects.one_timeline.text` f3f618b6
 
@@ -4485,9 +4689,9 @@ Earth Tech made
 
 {fleet} at the arrival
 
-### `panels:timeline.summary_fleet_help.text` 7963781d
+### `panels:timeline.summary_fleet_help.text` b14de7b7
 
-An estimate from each warship's hull and fire, combined over the fleet's three colors
+This is an estimate from each warship's hull and fire, combined over the fleet's three colors.
 
 ### `panels:timeline.summary_achievements.text` 84bf65f5
 
@@ -4833,9 +5037,9 @@ not growing now
 
 Nothing reaches it now.
 
-### `panels:earth_tech.directed_mult.text` befa7fb2
+### `panels:earth_tech.directed_mult.text` 8fe838d8
 
-What you direct (Focus, the science you send, and your Proving Grounds) counts {mult}: a Cortex Theorem's part per positive rank on any faction. The rates shown here include it.
+The Earth Tech you direct (Focus, the science you send, and your Proving Grounds) counts {mult}, because a Grand Theorem adds to it for each ideology rank above 0. The rates shown here include it.
 
 ### `panels:earth_tech.own_title.text` 0f9d6627
 
@@ -4901,9 +5105,9 @@ no open track
 
 Each upgrade reached: {effect}
 
-### `panels:earth_tech.fringe_grows.text` 4b5ef804
+### `panels:earth_tech.fringe_grows.text` 48203f8a
 
-Grows only from Focus, its own project, and the Earth Tech you direct.
+This track grows only from Focus, its own project, and the Earth Tech you direct.
 
 ### `panels:earth_tech.levels.text` adbbf9a2
 
@@ -4989,9 +5193,9 @@ Pick one:
 
 Upgrade reached · {track}
 
-### `panels:earth_tech.from_earth.text` db695a71
+### `panels:earth_tech.from_earth.text` 6a4ad14f
 
-Earth's own
+Earth's scientists
 
 ### `panels:earth_tech.fund_commands.text` 7e7cc8b9
 
@@ -5109,13 +5313,13 @@ Skip to the result and go on
 
 The battle at the arrival
 
-### `panels:arrival.strength.text` 84de1058
+### `panels:arrival.strength.text` b7c163f9
 
-Our fleet's combined strength against the wave's, as it began: an estimate.
+The combined strength of Earth's fleet against the wave's, as it began: an estimate.
 
-### `panels:arrival.strength_group.text` 102705f4
+### `panels:arrival.strength_group.text` 0ebc81ce
 
-Our fleet's combined strength as the battle began against this group's: an estimate.
+The combined strength of Earth's fleet against this group's, as the battle began: an estimate.
 
 ### `panels:arrival.stronger.text` 8f6b2476
 
@@ -5141,9 +5345,9 @@ This is wave {wave} of {waves}{resonator}.
 
 This is wave {wave}.
 
-### `panels:arrival.fleet_gone.text` 2c5f02fe
+### `panels:arrival.fleet_gone.text` c9d9c00e
 
-The {wave} wave destroyed your fleet
+The {wave} wave destroyed Earth's fleet
 
 ### `panels:arrival.no_ships.text` 5e528d9e
 
@@ -5221,9 +5425,9 @@ Humanity dealing {dealt}/s, repairing {repaired}/s · taking {taken}/s · {secon
 
 More of the swarm arrives in {seconds} s
 
-### `panels:arrival.our_ships.text` 0c3125da
+### `panels:arrival.our_ships.text` dcd29388
 
-Our ships
+Earth's fleet
 
 ### `panels:arrival.of_left.text` b923c529
 
@@ -5297,9 +5501,9 @@ Ships under construction are counted here.
 
 A ship with no color counts for {percent} of a colored one, spread evenly over the three colors.
 
-### `panels:fleet.split.text` eda8e9af
+### `panels:fleet.split.text` 7132e884
 
-{color}: Earth's {earth}, yours {yours}
+{color}: {earth} from Earth's shipyards, {yours} from your ships
 
 ### `panels:fleet.next.text` 02d00878
 
@@ -5469,9 +5673,9 @@ Each light ship flies as a wing of several craft.
 
 None launched yet.
 
-### `panels:space.strength_help.text` a86fdb0d
+### `panels:space.strength_help.text` da7ef2a3
 
-An estimate from each ship's fire and the hull it has now, combined over the three colors
+This is an estimate from each ship's fire and current hull, combined over the three colors.
 
 ### `panels:space.intel_rank.text` d1b4fb89
 
@@ -5481,13 +5685,13 @@ Swarm intel rank {rank} ({strength} strength): {net} a day from {count} {scouts}
 
 and the Swarm Jammer
 
-### `panels:space.strength_estimate.text` adfdccfa
+### `panels:space.strength_estimate.text` 9c91c9f0
 
-Strength is an estimate from each ship's hull and fire, combined over the fleet's three colors. Our ships count at the hull they have now; the next wave's strength grows with the swarm's intel.
+Strength is an estimate from each ship's hull and fire, combined over the fleet's three colors. Earth's ships count at the hull they have now; the next wave's strength grows with the swarm's intel.
 
-### `panels:space.our_strength.text` 44be0e1b
+### `panels:space.our_strength.text` b61c0448
 
-Our ships: combat strength {strength}, Earth's base times ship tech (Aerospace track) {tech}
+Earth's fleet: combat strength {strength}, its base times ship tech (Aerospace track) {tech}
 
 ### `panels:space.swarm_strength.text` e895c14e
 
@@ -5501,9 +5705,9 @@ Ship tech, on hull and fire
 
 No ship tech yet: each row the Aerospace track reaches raises it.
 
-### `panels:space.intel_more.text` 46e97d13
+### `panels:space.intel_more.text` 39da604d
 
-{intel} Each intel rank makes every ship of the arrival {each} as strong against ours. It adds no ships.
+{intel} Each intel rank makes every ship of the arrival {each} as strong against Earth's. It adds no ships.
 
 ### `panels:space.intel_bar.text` 3a685b13
 
@@ -5589,13 +5793,13 @@ ships building
 
 Strength matchup
 
-### `panels:space.our_fleet.text` 62be2671
+### `panels:space.our_fleet.text` 29b2df4a
 
-Our fleet {strength}
+Earth's fleet {strength}
 
-### `panels:space.our_fleet_building.text` 7b63487d
+### `panels:space.our_fleet_building.text` cea18213
 
-Our fleet {strength}, {total} with ships being built
+Earth's fleet {strength}, {total} with ships being built
 
 ### `panels:space.uneven.text` 8b11ca12
 
@@ -5617,13 +5821,13 @@ Scouts here
 
 {ships} fighting
 
-### `panels:ahead.fleet.text` fb37023d
+### `panels:ahead.fleet.text` 62156fc6
 
-Your fleet, if the swarm came today
+Earth's fleet, if the swarm came today
 
-### `panels:ahead.fleet_now.text` 3750b296
+### `panels:ahead.fleet_now.text` 2f8a4487
 
-Your fleet as it stands
+Earth's fleet as it stands
 
 ### `panels:ahead.ships.text` 3e2b3e22
 
@@ -5677,21 +5881,21 @@ Too close to call
 
 Likely lost
 
-### `panels:ahead.left.text` 92685949
+### `panels:ahead.left.text` 9ef56a82
 
-If you win, about {left} of your {fleet} strength would be left.
+If Earth's fleet wins, about {left} of its {fleet} strength would be left.
 
-### `panels:ahead.none_left.text` 30b22049
+### `panels:ahead.none_left.text` b156af9c
 
-Your fleet meets it at {fleet}, with nothing expected to be left.
+Even if Earth's fleet wins, almost none of its {fleet} strength would be left.
 
-### `panels:ahead.mended.text` 5282ccc0
+### `panels:ahead.mended.text` 146b1f74
 
-This counts the repairs your ships make before the wave comes.
+This counts the repairs Earth's ships make before the wave comes.
 
-### `panels:ahead.not_reached.text` 398c5fd8
+### `panels:ahead.not_reached.text` 4c6f5a0c
 
-Your fleet isn't expected to get this far.
+Earth's fleet isn't expected to get this far.
 
 ### `panels:cortex.help.text` bdc790d5
 
@@ -6253,13 +6457,13 @@ Sell {what}? You get back the land and half the average price you paid; free cop
 
 Buy Land
 
-### `panels:buildings.not_affordable.text` 49993458
+### `panels:buildings.not_affordable.text` cfd9a3cc
 
-Not affordable.
+You can't afford this.
 
-### `panels:buildings.short_of.text` 1cf680b3
+### `panels:buildings.short_of.text` b2b0fff2
 
-Short of {resources}.
+You are short of {resources}.
 
 ### `panels:buildings.running_owned.text` ee4f381f
 
@@ -7089,9 +7293,13 @@ Grid disruption
 
 Lunar fracking
 
-### `panels:atlas.spike.text` 15033100
+### `panels:atlas.spike.text` 6fe71867
 
-{action}, {when}: {size}{full}, gone in {time}
+{action} starts {when}: {size}{full}, and ends in {time}
+
+### `panels:atlas.spike_now.text` 6785aeac
+
+{action} is happening now: {size}{full}, and ends in {time}
 
 ### `panels:atlas.nothing_ahead.text` c1df1b2b
 
@@ -7101,9 +7309,9 @@ nothing ahead
 
 no weapons: it watches
 
-### `panels:battle.your_fleet.text` 883cc52f
+### `panels:battle.your_fleet.text` dcd29388
 
-Your fleet
+Earth's fleet
 
 ### `panels:battle.total.text` c9b3c382
 
@@ -7117,9 +7325,9 @@ Wave {wave}
 
 Damaged hulls
 
-### `panels:battle.row_hull_help.text` 81e19b65
+### `panels:battle.row_hull_help.text` 7fe062b3
 
-Your ships began this wave at {hull} of their full strength, after the last one.
+Earth's ships began this wave at {hull} of their full strength, after the last one.
 
 ### `panels:battle.row_reinforcements.text` 66c6d3c2
 
@@ -7137,9 +7345,9 @@ The swarm's intel makes every ship of its wave {mult} as strong.
 
 This looked like a clear win, with about {left} strength left.
 
-### `panels:battle.looked_close.text` 93b42c7e
+### `panels:battle.looked_close.text` 17cb0a98
 
-This looked too close to call, with about {left} strength left if you won.
+This looked too close to call, with about {left} strength left if Earth's fleet won.
 
 ### `panels:battle.looked_even.text` 63f7714c
 
@@ -7153,37 +7361,37 @@ This looked likely to be lost.
 
 Why
 
-### `panels:battle.why_intel_even.text` e41d1879
+### `panels:battle.why_intel_even.text` 2083acad
 
-Without its intel, the swarm would have been an even match for your fleet.
+Without its intel, the swarm would have been an even match for Earth's fleet.
 
-### `panels:battle.why_intel_weaker.text` ab571e0d
+### `panels:battle.why_intel_weaker.text` 97370b6a
 
-Without its intel, the swarm would have been weaker than your fleet.
+Without its intel, the swarm would have been weaker than Earth's fleet.
 
-### `panels:battle.why_hull.text` 0b99bfbe
+### `panels:battle.why_hull.text` 89194991
 
-Your ships came in damaged. At full hull they would have matched the swarm.
+Earth's ships came in damaged. At full hull they would have matched the swarm.
 
 ### `panels:battle.row_mix.text` b10390ae
 
 Uneven colors
 
-### `panels:battle.row_mix_help.text` aaf6dd7a
+### `panels:battle.row_mix_help.text` 98e393ec
 
-Your fleet was short of {colors}, so its colors combined to {percent} of what an even fleet's would.
+Earth's fleet was short of {colors}, so its colors combined to {percent} of what an even fleet's would.
 
-### `panels:battle.row_mix_help_none.text` d4639443
+### `panels:battle.row_mix_help_none.text` 6505ef9d
 
-Too few of your ships had a color, so your fleet was worth {percent} of an even one.
+Too few of Earth's ships had a color, so the fleet was worth {percent} of an even one.
 
-### `panels:battle.why_mix.text` 5a3ee7c2
+### `panels:battle.why_mix.text` dbc102e3
 
-Your fleet was short of {colors}. The same strength in even colors would have matched the swarm.
+Earth's fleet was short of {colors}. The same strength in even colors would have matched the swarm.
 
-### `panels:battle.why_mix_none.text` 32f1fe8b
+### `panels:battle.why_mix_none.text` eb5da285
 
-Too few of your ships had a color. The same strength in even colors would have matched the swarm.
+Too few of Earth's ships had a color. The same strength in even colors would have matched the swarm.
 
 ### `panels:battle.help_mix_none.text` 80560d29
 
@@ -7193,21 +7401,21 @@ Ships with a color: even colors would have added {points}
 
 More {colors}: even colors would have added {points}
 
-### `panels:battle.why_few.text` 0b708742
+### `panels:battle.why_few.text` 59764de0
 
-You had too few ships for this wave.
+Earth had too few ships for this wave.
 
-### `panels:battle.why_few_intel.text` 44a0d87a
+### `panels:battle.why_few_intel.text` 948ff4ae
 
-You had too few ships: the swarm would have been stronger even without its intel.
+Earth had too few ships: the swarm would have been stronger even without its intel.
 
-### `panels:battle.why_none.text` 4573f367
+### `panels:battle.why_none.text` ff853e84
 
-You had no ships to meet this wave.
+Earth had no ships to meet this wave.
 
-### `panels:battle.why_chance.text` b87f238c
+### `panels:battle.why_chance.text` 6539622b
 
-Your fleet was stronger and still lost, because strength is only an estimate.
+Earth's fleet was stronger and still lost, because strength is only an estimate.
 
 ### `panels:battle.why_reinforcements.text` 70532f59
 
@@ -7217,21 +7425,21 @@ More of the swarm arrived than your fleet could stop.
 
 What would help
 
-### `panels:battle.short.text` 536a0123
+### `panels:battle.short.text` ecebbec7
 
-You were {points} {word} short of an even fight.
+Earth's fleet was {points} {word} short of an even fight.
 
-### `panels:battle.help_ships.text` 124a61e3
+### `panels:battle.help_ships.text` c758a0c8
 
-More ships: about {count} more like yours
+More ships: about {count} more of the fleet's average strength
 
-### `panels:battle.help_ships_each.text` 64b965b9
+### `panels:battle.help_ships_each.text` e052e6bf
 
-More ships: each one like yours adds about {points}
+More ships: each one of the fleet's average strength adds about {points}
 
-### `panels:battle.help_ships_none.text` b078c52d
+### `panels:battle.help_ships_none.text` 27012b2a
 
-More ships: you had none
+More ships: Earth had none
 
 ### `panels:battle.help_intel.text` 9a7540d6
 
@@ -7253,21 +7461,21 @@ The Swarm Jammer and a Vigilance talent help too.
 
 Ship tech: up to +{points} more in a timeline
 
-### `panels:battle.help_shipyards.text` 6b8e2c5a
+### `panels:battle.help_shipyards.text` 82aa7ab3
 
-Shipyard output: up to +{points} more, with the Earth Tech upgrades you hadn't reached held all timeline
+Shipyard output: up to +{points} more from the Earth Tech upgrades you missed, if you had held them all timeline
 
-### `panels:battle.help_alert.text` f01ad364
+### `panels:battle.help_alert.text` afbed4a7
 
-Alert level: up to +{points} more, kept full all timeline
+Alert level: up to +{points} more if you had kept it full all timeline
 
 ### `panels:battle.unspent.text` ef77a5a9
 
 You still held {credits} credits.
 
-### `panels:battle.built_by.text` 8a326356
+### `panels:battle.built_by.text` d721d5c0
 
-What built your fleet
+What built Earth's fleet
 
 ### `panels:battle.full_output.text` ff38c88b
 
@@ -7521,9 +7729,9 @@ Draft: kept as it works now.
 
 Draft: taken back, so it will not start.
 
-### `panels:cortex_tip.draft_new_now.text` 95924373
+### `panels:cortex_tip.draft_new_now.text` a2b97ead
 
-A draft until you resume, when it starts.
+Draft: it starts when you resume.
 
 ### `panels:cortex_tip.draft_new.text` a7664946
 
@@ -7661,9 +7869,9 @@ Save this talent setup over this one, keeping its name
 
 You hold
 
-### `panels:talents.cannot_load.text` 187a7d48
+### `panels:talents.cannot_load.text` c1c5764e
 
-Can’t load: {why}
+You can't load this talent setup: {why}
 
 ### `panels:talents.deleted.text` abaa7e46
 
@@ -7737,9 +7945,9 @@ Press again to replace Program {program}'s lines, unsaved edits and all, with th
 
 Open folder
 
-### `panels:library.open_folder_tip.text` d2418e95
+### `panels:library.open_folder_tip.text` 013a2cb2
 
-Open {folder}. The game keeps a file there for each one you save, and moves older versions to its old folder. Changing a file does not change the game.
+Open {folder}. The game keeps a file there for each one you save, and moves older versions into a folder there named old. Changing a file does not change the game.
 
 ### `panels:light.processor.text` 4a9b144d
 
@@ -8021,9 +8229,9 @@ the active quest doesn't allow {resource} on a pad
 
 no other processor is free, so {program} keeps {have}
 
-### `panels:line.processors_shared.text` ca12f64f
+### `panels:line.processors_shared.text` 769d98be
 
-the free processors and those on its tabs are fewer than its numbers, so the first tabs it names come first
+too few processors are free for every tab it names, so the tabs it names first get theirs first
 
 ### `panels:line.funding.text` 2514e147
 
@@ -8329,9 +8537,9 @@ Every day the level drifts back toward its usual value.
 
 Demand level {level}%
 
-### `panels:demand.swing.text` 91818f71
+### `panels:demand.swing.text` ac5a9385
 
-× {factor} (market swing)
+× {factor} (the market's own rise and fall)
 
 ### `panels:demand.is.text` 6c1eee18
 
@@ -8381,17 +8589,17 @@ Unsaved: Apply, change the game speed, or leave the view, to save.
 
 Program {program} as text
 
-### `panels:editor.not_applied.text` 306f48b8
+### `panels:editor.not_applied.text` 14db6e7f
 
-not applied
+the game refused it
 
 ### `panels:editor.nothing_changed.text` 0ba2a573
 
 Nothing changed
 
-### `panels:editor.not_applied_why.text` 553332d3
+### `panels:editor.not_applied_why.text` 7da93cb1
 
-Not applied: {why}
+The program was not applied: {why}
 
 ### `panels:editor.fix_add.text` eadea1fa
 
@@ -8409,17 +8617,17 @@ Click to add this line at the top of the program: {line}
 
 Click to change this line to "{line}".
 
-### `panels:editor.unparsed.text` 7c0a6cc7
+### `panels:editor.unparsed.text` 1fded65b
 
-{count} {lines} unparsed
+{count} {lines} can't be read
 
 ### `panels:variables.empty.text` f4c251ef
 
 You have no variables yet. Add one here, or write a line such as var RESERVE = 3000 at the top of a program.
 
-### `panels:variables.type.text` 2632a136
+### `panels:variables.type.text` 4ca15bbc
 
-What {name} holds. It can change only while no other line uses or declares {name_again}, and the start value is then reset.
+This is the kind of value {name} holds. You can change it only while no other line uses or declares {name_again}, and changing it resets the start value.
 
 ### `panels:variables.life_act1.text` 79b9ba0c
 
@@ -8501,9 +8709,9 @@ Variable's name
 
 {name} now, as your programs have set it{type}.
 
-### `panels:variables.remove.text` 3c5cee45
+### `panels:variables.remove.text` cdb34cca
 
-Remove {name}'s var line; if no other program declares it, its value goes too (only while no other line uses it)
+Remove {name}'s var line. You can do this only while no other line uses it, and the value goes too if no other program declares it.
 
 ### `panels:variables.new_name.text` 5bbb1987
 
@@ -8517,9 +8725,9 @@ New variable's type
 
 New variable's start value
 
-### `panels:variables.add.text` b298228f
+### `panels:variables.add.text` d108d84a
 
-Add the variable as a var line at the top of this program (capital letters, digits, and underscores, starting with a letter, at least two characters)
+Add the variable as a var line at the top of this program. Its name takes capital letters, digits, and underscores, starts with a letter, and has at least two characters.
 
 ### `panels:variables.start_value.text` 4be59d6d
 
@@ -8593,9 +8801,9 @@ This line is locked: {why}.
 
 {reading} {value}; a remainder by {by} has no value.
 
-### `panels:now.pad_split.text` 6078d382
+### `panels:now.pad_split.text` e2843127
 
-Splits your pads as: {split}
+This line splits your pads as: {split}
 
 ### `panels:now.have.text` e32acfd5
 
@@ -8609,21 +8817,21 @@ Rank {have} of {target} now
 
 Completed {have} of {target} now
 
-### `panels:now.reserve.text` 590cfa25
+### `panels:now.reserve.text` f65f37a5
 
-Keeps {amount} {good} in reserve now
+This line keeps {amount} {good} in reserve now
 
-### `panels:now.reserve_each.text` 6b9e9fb2
+### `panels:now.reserve_each.text` 2cb2c53f
 
-Keeps {amount} of each good in reserve
+This line keeps {amount} of each good in reserve
 
-### `panels:now.reserve_each_percent.text` 1792c9f9
+### `panels:now.reserve_each_percent.text` 0d9f17cf
 
-Keeps {percent} of each good's storage in reserve
+This line keeps {percent} of each good's storage in reserve
 
-### `panels:now.any_good.text` 9b17f584
+### `panels:now.any_good.text` 8288bff5
 
-Loads any good, in the order of the loading priority. Name a good to load only that one.
+This line loads any good, in the order of the loading priority. Name a good to load only that one.
 
 ### `panels:now.all.text` 5a064650
 
@@ -8713,9 +8921,9 @@ Three times as fast (key 2)
 
 {speed} (key {key})
 
-### `panels:nav.something_new.text` 448962ce
+### `panels:nav.something_new.text` 10cd7d0a
 
-Something new
+This page has something new.
 
 ### `panels:lists.new_name.text` 04eea2a4
 
@@ -8749,13 +8957,13 @@ This run counts: it began with your startup program, and it is still hands-free.
 
 This run started before the quest opened.
 
-### `panels:quests.run_locked.text` 183ea56b
+### `panels:quests.run_locked.text` eece0c66
 
-This run can't count: it takes a startup program, and Metaprogramming, on the Research page, opens that. The next run after you set one can count.
+This run can't count: you can't set a startup program until you research Metaprogramming. Your next run after you set one can.
 
-### `panels:quests.run_not_yet.text` 2335ba21
+### `panels:quests.run_not_yet.text` a776e437
 
-This run doesn't count yet, but it can until its first day ends.
+This run doesn't count yet, but you can change that before its first day ends.
 
 ### `panels:quests.run_first_day_save_over.text` be8c6068
 
@@ -8785,9 +8993,9 @@ Write a program in Program A, save it to the Library, then mark it as Startup.
 
 This run can't count: you have no startup program. Mark a saved program as Startup in the Library, and your next run can.
 
-### `panels:quests.run_not_loaded.text` d6a51037
+### `panels:quests.run_not_loaded.text` 146a4ccb
 
-This run can't count: your startup program didn't load when it began. Your next run can.
+This run can't count: it began without your startup program loaded. Your next run can.
 
 ### `panels:quests.run_needs_startup.text` 9c7ab23a
 
@@ -8809,6 +9017,6 @@ You won before you finished these quests, so they are complete too.
 
 Esc skips
 
-### `panels:cards.scaled_by.text` 4e82b8cb
+### `panels:cards.scaled_by.text` e5962e7c
 
-Scaled by {axis}{share}
+Your {axis} rank changes this number{share}.
