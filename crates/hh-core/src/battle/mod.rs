@@ -24,7 +24,7 @@ use grid::{Grid, Near};
 use serde::{Deserialize, Serialize};
 
 pub use config::{Ability, AbilityKind, BattleConfig, Size};
-pub use result::{play, play_out, BattleResult, Frame, UnitRow};
+pub use result::{ended, play, play_out, BattleResult, Frame, UnitRow};
 
 use crate::fx::{Fx, Sq};
 use crate::math;
@@ -192,10 +192,14 @@ pub struct BattleStart {
     #[serde(default, skip_serializing, deserialize_with = "dropped")]
     pub extra: (),
     /// (299) Timeline 1's wave 1 (one-wave battles only): each time the wave is wiped out it
-    /// comes again, `gap_ticks` later, until humanity's ships are all gone (the first fall
-    /// is certain). Its repeats enter no estimate.
+    /// comes again, `gap_ticks` later and `again_growth` times as strong (612), until humanity's
+    /// ships are all gone (the first fall is certain). Its repeats enter no estimate.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub endless: bool,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 pub(crate) fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
@@ -275,6 +279,9 @@ pub struct Battle {
     pub wave_arrived_at: u64,
     pub wave_size: u32,
     pub wave_killed: u32,
+    /// How many times an endless wave has come again (0: its first group, and any other wave's).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub group: u32,
     /// The tick the next wave arrives; none once the last has come.
     pub next_wave_at: Option<u64>,
     /// The current wave is cleared.
@@ -356,6 +363,7 @@ pub fn new_battle(rules: &Rules, start: &BattleStart) -> Result<Battle, String> 
         wave_arrived_at: 0,
         wave_size: 0,
         wave_killed: 0,
+        group: 0,
         next_wave_at: Some(rules.cfg.waves.lead_ticks),
         cleared: true,
         outcome: None,
@@ -512,9 +520,27 @@ fn in_disc(rng: &mut Stream, r: Fx) -> (Fx, Fx) {
     }
 }
 
+/// What an endless wave's group multiplies the start's swarm strength by (612): `again_growth` once
+/// for each time the wave has come again, 1 for the first group. `Fx` panics on overflow, which takes
+/// about 80 groups: a fleet that beat those would be some 10^8 times the wave.
+pub fn group_growth(rules: &Rules, group: u32) -> Fx {
+    (0..group).fold(Fx::ONE, |x, _| x * rules.cfg.waves.again_growth)
+}
+
+/// The strength the swarm on the field fights at, hull and fire: the start's, times its group's
+/// growth. A group comes only once the field is clear, so all of it is of one group.
+fn swarm_strength(rules: &Rules, b: &Battle) -> Fx {
+    b.start.swarm_strength * group_growth(rules, b.group)
+}
+
 fn spawn_wave(rules: &Rules, b: &mut Battle) {
     let cfg = &rules.cfg;
     b.wave += 1;
+    // A one-wave battle's wave spawns twice only when it is endless.
+    if b.start.wave > 0 && b.wave_size > 0 {
+        b.group += 1;
+    }
+    let strength = swarm_strength(rules, b);
     let w = &cfg.waves.list[b.wave as usize - 1];
     // The pattern (232): the entries evenly round the edge from a seeded turn, each nudged
     // by up to a quarter of the spacing, so one point, a few vectors and a spread ring
@@ -545,7 +571,7 @@ fn spawn_wave(rules: &Rules, b: &mut Battle) {
             };
             let aim = in_disc(&mut b.rng, Fx::ONE);
             let wake = b.tick + u64::from(b.rng.below(cfg.waves.stagger_ticks + 1));
-            let hull = rules.defs[def].hull * b.start.swarm_strength;
+            let hull = rules.defs[def].hull * strength;
             add_unit(rules, b, def, (cx + dx, cy + dy), hull, b.wave, aim, wake);
         }
     }
@@ -631,6 +657,7 @@ fn fire(rules: &Rules, b: &mut Battle, look: Look) -> (Vec<Fx>, Vec<Fx>) {
     // Nobody moves while they fire: the grid holds them where they are.
     let grid = look.grid(b.units.len()).then(|| Grid::build(&b.units, Fx::ZERO));
     let near = grid.as_ref().map_or(Near::All, Near::Grid);
+    let swarm = swarm_strength(rules, b);
     for i in 0..n {
         if b.tick < b.units[i].wake {
             continue;
@@ -644,7 +671,7 @@ fn fire(rules: &Rules, b: &mut Battle, look: Look) -> (Vec<Fx>, Vec<Fx>) {
             if targets.is_empty() {
                 continue;
             }
-            let amount = def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_strength };
+            let amount = def.per_target[a] * if def.human { b.start.combat_strength } else { swarm };
             for &j in &targets {
                 let tdef = b.units[j].def as usize;
                 if ab.kind == AbilityKind::Repair {

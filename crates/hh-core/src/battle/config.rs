@@ -202,6 +202,9 @@ pub struct Waves {
     /// (`scouts::arrival_strength`), so it scales every wave's hull and fire and its estimate
     /// alike, and the shown ratio still reads the fight. Never a unit's estimate.
     pub swarm_scale: Fx,
+    /// (612, Matt) Timeline 1's endless wave (`BattleStart::endless`): each group that comes is this
+    /// many times as strong as the one before it, hull and fire.
+    pub again_growth: Fx,
     pub list: Vec<Wave>,
 }
 
@@ -246,7 +249,8 @@ impl Colors {
 pub struct BattleConfig {
     pub name: String,
     pub ticks_per_second: u32,
-    /// `play` gives up (unfinished) after this many ticks.
+    /// A guard, not a rule (612): a battle still on after this many ticks is a bug, and `play_out`
+    /// returns an error.
     pub max_ticks: u64,
     pub field: Field,
     pub colors: Colors,
@@ -446,6 +450,10 @@ impl BattleConfig {
         }
         if self.waves.swarm_scale <= Fx::ZERO {
             errors.push("waves.swarm_scale: must be positive".into());
+        }
+        // At 1 a strong fleet would never fall to timeline 1's wave.
+        if self.waves.again_growth <= Fx::ONE {
+            errors.push("waves.again_growth: must be above 1".into());
         }
         if self.warships.combat_strength <= Fx::ZERO {
             errors.push("warships.combat_strength: must be positive".into());

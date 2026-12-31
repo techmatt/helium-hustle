@@ -102,12 +102,12 @@ Browser check: `experiments/results/555_fleet_strength_and_battle_view/check.mjs
 wave holds no clock, a fall's still does (Matt, Dec 11). `ArrivalBattle` (embedded) replaces the cards with a slim strip (our
 ships by type, the swarm's, the strength matchup, waves to come, Skip) and the fight takes the rest
 (the matchup: each side's combined strength as the wave began, "224 vs 100"; Matt,
-Dec 12, 344; never the reinforcements the summary counts after timeline 1's fall, 605); at
+Dec 12, 344; when timeline 1's wave comes again, the swarm's is the group now there, with "(100 × 1.25
+stronger)" under it, and nothing says that more will come, 612); at
 the end a result banner with the battle summary (273, 528: both sides' points, why a wave was lost
 and what would help; [battle-summary.md](battle-summary.md); the strip's matchup goes while it
 shows, 528) and Continue (after a
 fall, on to its scene). The strip's Continue works while the wave plays (398): it skips to
 the result and goes on at once. Without the Space
-tile (a cheat's arrival before any scout) it keeps the old panel. A wave the rules left
-`unfinished` ends at its recorded tick, lost; behind a fall's fight and story the fallen
+tile (a cheat's arrival before any scout) it keeps the old panel. Behind a fall's fight and story the fallen
 timeline's last day stays on screen (252).

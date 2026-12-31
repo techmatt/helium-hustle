@@ -4,7 +4,7 @@
 // through wasm): these only show them and hold no rules. Spec: docs/ui/battle-view.md.
 
 import { useEffect, useRef } from 'preact/hooks';
-import { setNotice } from '../store';
+import { setNotice, store } from '../store';
 import type { BattleFrame, BattleResult } from '../engine';
 import { DEFS, SHIP_IDS, TICKS_PER_SECOND, defIndex } from './battleData';
 import { drawIcon } from './battleDraw';
@@ -38,7 +38,7 @@ export function Arrival({ f }: { f: BattleFrame }) {
   if (f.outcome || f.wave === 0 || f.tick - f.wave_arrived_at > 2.5 * TICKS_PER_SECOND) return null;
   const ms = f.wave === f.waves;
   return (
-    <div class={`battle-arrival${ms ? ' battle-arrival-ms' : ''}`} data-testid="battle-arrival">
+    <div class={`battle-arrival${ms ? ' battle-arrival-ms' : ''}${store.battleSpeed === 0 ? ' battle-paused' : ''}`} data-testid="battle-arrival">
       <div class="battle-arrival-head">{ms ? 'The Resonator' : `Wave ${f.wave}`}</div>
       <div><PanelLine id="arrival.incoming" vars={{ count: f.wave_size }} /></div>
     </div>

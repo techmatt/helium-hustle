@@ -192,7 +192,10 @@ export interface ProgramBreak {
 
 export interface Store {
   view: View;
+  /** The game's speed: under an arrival wave's battle the clock may run slower (`clockSpeed`). */
   speed: Speed;
+  /** (612) The speed an arrival wave's battle is shown at: one of `BATTLE_SPEEDS`, 1 as each starts. */
+  battleSpeed: BattleSpeed;
   notice: string | null;
   /** The finished run's summary, shown until Continue (the clock is paused meanwhile). */
   summary: LastRun | null;
@@ -281,7 +284,7 @@ let backdropState: string | null = null;
 let ranLines: LinesRun | null = null;
 const baseline = new Set<string>();
 const listeners = new Set<() => void>();
-export const clock = new Clock(runTicks);
+export const clock = new Clock(playDays);
 
 export { autoplay, clickingThrough, pilotStatus, runAutopilot, setAutoplay, setAutoplayClickThrough, setAutoplayParam, stopAutopilot } from './autoplay';
 initAutoplay({
@@ -304,6 +307,7 @@ initAutoplay({
 export const store: Store = {
   view: undefined as unknown as View,
   speed: 1,
+  battleSpeed: 1,
   notice: null,
   summary: null,
   fall: null,
@@ -454,7 +458,7 @@ function openStory(pages: StoryPage[]): void {
 /** Stops the clock for a modal (a story chain, the run summary) and returns the speed it
  * had. Call it once the modal's gate is set: setSpeed's settling wake then plays nothing. */
 function holdClock(): Speed {
-  const was = clock.speed;
+  const was = store.speed;
   clock.setSpeed(0);
   store.speed = 0;
   return was;
@@ -796,6 +800,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     // timeline summary; the clock is held throughout and Continue starts the new timeline's
     // first run at Settings' "Speed after retirement" (435).
     store.fall = { phase: v.saga.last_end.end.battles.length > 0 ? 'battle' : 'summary', summary: v.saga.last_end };
+    store.battleSpeed = 1;
     store.wave = null;
     // Behind its battle and story the screen keeps the fallen timeline's last day, as a run
     // summary keeps its run's (252: the new timeline's first day showed under the fight).
@@ -814,6 +819,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     // An arrival wave beaten (232): its battle takes over the Space screen while the
     // calendar plays on (338); a wave still showing gives way to the new one.
     store.wave = fights[fights.length - 1];
+    store.battleSpeed = 1;
     store.waveBehind = v.swarm ?? null;
     movedAt = performance.now();
     playlog.log('arrival_wave', { wave: store.wave.wave, outcome: store.wave.outcome });
@@ -835,12 +841,13 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     store.backdrop = null;
   }
   // 355 (Matt): the game drops to 1x at the career's first scouts (timeline 1's first
-  // flight, after First Contact's slides) and as each timeline's arrival brings its first
-  // wave, so the moment, the battle and a fall play at a readable speed. Later flights and
-  // waves leave the speed alone; the player can speed up again at once.
+  // flight, after First Contact's slides), so the moment plays at a readable speed. Later
+  // flights leave the speed alone; the player can speed up again at once. Under each
+  // timeline's first wave the clock runs at 1x too, until its battle is left (`clockSpeed`).
   const firstFlight = flightsBefore === 0 && (v.swarm?.waves ?? 0) > 0 && v.saga.timeline?.number === 1;
-  const firstWave = wavesBefore === 0 && fights.length > 0;
-  if ((firstFlight || firstWave) && !reset && !pilotRunning() && !clickingThrough()) slowToOne();
+  if (firstFlight && !reset && !pilotRunning() && !clickingThrough()) slowToOne();
+  // Set, not `setSpeed`: that would play days owed in the middle of this refresh.
+  clock.speed = clockSpeed(store.speed);
   if (act1End && !pilotRunning()) {
     // A new run starts at Settings' "Speed after retirement" (435; 1x before, Matt, 117),
     // Act 1's end too (292: the scene's last page played Act 2's first run on at Act 1's
@@ -1065,6 +1072,31 @@ export function programLineHovers(program: number, line: number): LineHover[] {
 }
 
 // ---- ticking and saves ----------------------------------------------------------------
+
+/** The clock's days (`runTicks`). When a bug stops the engine (612: a battle that never ends; the
+ * view of the day before plays it too), the game goes back to the last day shown, paused, and
+ * says why. */
+function playDays(ticks: number): void {
+  const shown = game.state;
+  const acted = game.actions.length;
+  // One already caught elsewhere (the recorder's) is not this wake's.
+  engine.lastPanic();
+  try {
+    runTicks(ticks);
+  } catch (e) {
+    const why = engine.lastPanic();
+    if (!why) throw e;
+    console.error(why, e);
+    game.state = shown;
+    // The autoplayer's actions on the days taken back.
+    game.actions.length = acted;
+    clock.speed = 0;
+    store.speed = 0;
+    store.notice = panelText('notice.engine_stopped', { why: why.slice(0, 200) });
+    save();
+    emit();
+  }
+}
 
 /** Plays `ticks` days, stopping after a forced retirement, and (the clock's wakes, not a
  * jump: `toQuest`) after a quest change, so its story modal holds the clock on the day it
@@ -1308,7 +1340,7 @@ function currentSave(): Save {
     actions: game.actions,
     // An open story modal is saved with the speed its last page resumes (the clock is
     // held meanwhile), so a reload mid-chain shows its unread pages again.
-    speed: clock.speed,
+    speed: store.speed,
     summary: store.summary,
     fall: store.fall && { phase: store.fall.phase },
     wave: store.wave,
@@ -1434,6 +1466,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   // wave's replay.
   store.fall = null;
   store.wave = null;
+  clock.speed = store.speed;
   clearTold(told);
   save();
   refresh(true, 'intro');
@@ -1619,7 +1652,7 @@ function playAt(s: Speed): void {
   // 425: those ticks passed a `breakpoint` or failed a load: it paused the game just now
   // (`breakAt`), and that pause stands over the speed asked for.
   if (store.programBreak && store.programBreak !== breakBefore) return;
-  clock.setSpeed(s);
+  clock.setSpeed(clockSpeed(s));
   // `speed` on a line is the speed from then on.
   if (s !== store.speed) playlog.log('speed', { from: store.speed, speed: s });
   store.speed = s;
@@ -1647,8 +1680,53 @@ function slowToOne(): void {
   lower();
 }
 
+/** An arrival wave being fought now (232; 250: on the Space screen): the wave beaten and
+ * replayed, or a timeline's last wave before its fall or win. */
+export function battleNow(s: Store): boolean {
+  return !s.summary && (!!s.wave || (s.fall?.phase === 'battle' && s.fall.summary.end.battles.length > 0));
+}
+
+/** (612, Matt) The speeds a battle plays at, in the speed bar's order: they change only how the
+ * fight is shown, since the engine already holds its result. */
+export const BATTLE_SPEEDS = [0, 1, 3] as const;
+export type BattleSpeed = (typeof BATTLE_SPEEDS)[number];
+
+/** The speed the clock runs at for a game speed of `s` (612). The calendar plays on under a beaten
+ * wave's battle (338), but stands still while the battle is paused, and goes at 1x at most under a
+ * timeline's first wave (355), but for the autoplayer's Click through. The game's own speed is
+ * kept, for when the battle is left. */
+function clockSpeed(s: Speed): Speed {
+  if (!store.wave || !battleNow(store)) return s;
+  if (store.battleSpeed === 0) return 0;
+  return store.wave.wave === 1 && !clickingThrough() ? Math.min(1, s) : s;
+}
+
+/** The clock at the speed it should have now (`clockSpeed`), the days owed at the old one played
+ * first: they may pause or hold the game, or bring the next wave. */
+function syncClock(): void {
+  clock.wake();
+  const s = clockSpeed(store.speed);
+  if (clock.speed !== s) clock.setSpeed(s);
+}
+
+/** Before a battle's Pause: what its Space key goes back to. */
+let battleResume: BattleSpeed = 1;
+
+export function setBattleSpeed(s: BattleSpeed): void {
+  // A story page over the wave holds it, as it holds the game.
+  if (stoodDown || (store.storyPages.length > 0 && !store.fall)) return;
+  if (s === 0 && store.battleSpeed !== 0) battleResume = store.battleSpeed;
+  store.battleSpeed = s;
+  syncClock();
+  emit();
+}
+
+export function toggleBattlePause(): void {
+  setBattleSpeed(store.battleSpeed === 0 ? battleResume : 0);
+}
+
 /** The player paused the game (357): speed 0 with nothing holding the clock (a modal, a
- * fall). The battle animations stand still then. */
+ * fall). The Space screen's animations stand still then. */
 export function playerPaused(): boolean {
   return store.speed === 0 && !held();
 }
@@ -1742,6 +1820,7 @@ export function waveBattleDone(): void {
   if (stoodDown || !store.wave) return;
   movedAt = performance.now();
   store.wave = null;
+  syncClock();
   playlog.log('arrival_wave_done');
   emit();
 }
@@ -2303,6 +2382,7 @@ export async function start(): Promise<void> {
         clock.speed = 0;
         store.speed = 0;
       }
+      clock.speed = clockSpeed(store.speed);
       stayPaused = s.stayPaused === true && held();
       store.summaryBase = (store.summary && s.summaryBase) || null;
       // Behind it, the ended run's last day, as before the reload (120).

@@ -465,8 +465,7 @@ function describe(v: View, a: Activity): ComponentChildren {
     // Earth's yards (250): `launched_<type>`.
     case 'warships':
       return panelText('activity.warship', { ship: typeName(a.id.replace(/^launched_/, '')) });
-    // The arrival's battle (232): `arrived`, `won_<wave>`, `lost_<wave>` (a wave unfinished
-    // at the battle's tick limit is a loss too).
+    // The arrival's battle (232): `arrived`, `won_<wave>`, `lost_<wave>`.
     case 'battle': {
       if (a.id === 'arrived') return panelText('activity.battle_begins');
       const [what, w] = a.id.split('_');

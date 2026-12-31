@@ -91,7 +91,7 @@ keep its box.
   Priority Scheduling is (a pick or save past the fastest open drops to it); at 1x a day a
   second. Each timer wake (100 ms) runs the ticks owed since the last, so a throttled tab
   catches up (stopping at a retirement, fall, wave or beat); a closed page is paused. Keys: space
-  pauses or resumes, 1 to 5 pick 1x to 200x; a card reached with Tab buys on Enter.
+  pauses or resumes, 1 to 5 pick 1x to 200x (the battle's Pause, 1x and 3x while a wave is on screen, 612); a card reached with Tab buys on Enter.
 - **Actions** apply between ticks, stamped with the current tick; an illegal one shows the
   engine's reason in the notice line.
 - **The game in play:** `localStorage` `hh.save`, written at most once a second while

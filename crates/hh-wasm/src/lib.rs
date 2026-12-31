@@ -39,11 +39,32 @@ fn parse<T: serde::de::DeserializeOwned>(json: &str, what: &str) -> Result<T, Js
 // time). Neither changes a result: the rules are rebuilt from an equal config, and a
 // state's JSON parses back to an equal state (`cached_state_matches_a_fresh_parse`).
 thread_local! {
+    /// What the last panic said, until read ([`last_panic`]).
+    static PANIC: RefCell<String> = const { RefCell::new(String::new()) };
     /// The rules last built, reused while states carry an equal config.
     static RULES: RefCell<Option<Rules>> = const { RefCell::new(None) };
     /// The last state handed out as JSON, with that JSON: a call on the same string
     /// takes a copy instead of parsing it.
     static LAST: RefCell<Option<(String, GameState)>> = const { RefCell::new(None) };
+}
+
+/// Keeps what a panic says for [`last_panic`]: the page itself sees only wasm's "unreachable".
+#[wasm_bindgen(start)]
+pub fn keep_panics() {
+    std::panic::set_hook(Box::new(|info| {
+        let said = info.to_string();
+        PANIC.with(|p| {
+            if let Ok(mut p) = p.try_borrow_mut() {
+                *p = said;
+            }
+        });
+    }));
+}
+
+/// (612) What the last panic said, once; empty when there was none.
+#[wasm_bindgen]
+pub fn last_panic() -> String {
+    PANIC.take()
 }
 
 /// The rules for a state's config, built once per config.

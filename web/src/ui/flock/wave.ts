@@ -1,12 +1,11 @@
 // An arrival wave replayed for the flock picture (336, the game's since 338): the wave's
-// record (`WaveFight.start`) stepped through `engine.battleSession` a tick at a time, ended as
-// the record was (`asRecorded`), with each tick's units interpolated for a smooth frame.
+// record (`WaveFight.start`) stepped through `engine.battleSession` a tick at a time, with
+// each tick's units interpolated for a smooth frame.
 // The fight is the engine's; `world.ts` only draws it.
 
 import { engine, type BattleFrame, type BattleResult, type WaveFight } from '../../engine';
 import type { BattleSession } from '../../wasm/hh_wasm.js';
 import { BATTLE_CONFIG, DEFS, TICKS_PER_SECOND } from '../battleData';
-import { asRecorded } from '../battleReplay';
 import type { DeathIn, ShotIn, UnitIn } from './world';
 
 type Row = BattleFrame['units'][number];
@@ -37,8 +36,7 @@ export class WaveReplay {
     return !!this.frame.outcome && this.after >= this.afterTicks;
   }
   private stepOnce(): BattleFrame {
-    // A wave the engine's fight left unfinished at its tick limit ends there (252).
-    const f = asRecorded(JSON.parse(this.s.step()) as BattleFrame, this.fight);
+    const f = JSON.parse(this.s.step()) as BattleFrame;
     if (this.frame.outcome) this.after++;
     this.frame = f;
     this.prev = this.cur;
@@ -68,13 +66,13 @@ export class WaveReplay {
    * picture picks up at its ending. */
   skip(): void {
     if (!this.frame.outcome) {
-      // In wasm, to the record's last tick (an unfinished wave ends there, 252); one frame back.
-      const f = asRecorded(JSON.parse(this.s.skip_to(this.fight.ticks)) as BattleFrame, this.fight);
+      // In wasm, to the record's last tick; one frame back.
+      const f = JSON.parse(this.s.skip_to(this.fight.ticks)) as BattleFrame;
       this.frame = f;
       this.cur = new Map(f.units.map((r) => [r[0], toUnit(r)]));
       if (f.outcome && !this.result) this.result = JSON.parse(this.s.result()) as BattleResult;
     }
-    // A record the replay didn't end (it can't: the fight is the record's) steps on as before.
+    // A fight from an older save may play longer than its record: it steps on to its end.
     while (!this.frame.outcome) this.stepOnce();
     this.prev = this.cur;
     this.clock = 0;

@@ -441,7 +441,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
       if (await until()) return;
       if (await exists('[data-testid="arrival-continue"]')) {
         await on('arrival', {});
-        // A wave plays at one watchable speed (338): its Skip goes to the ending.
+        // A wave plays at 1x until the bar says otherwise (612): its Skip goes to the ending.
         if (await exists('[data-testid="battle-skip"]')) await click('[data-testid="battle-skip"]', 'the battle Skip');
         const t0 = Date.now();
         await waitFor(`!!document.querySelector('[data-testid="battle-ending"]') || !document.querySelector('[data-testid="battle-canvas"]')`, 'the arrival battle ends', arrivalMs);

@@ -23,11 +23,12 @@ and the ended timeline's (`saga.last_end.battle_summaries`). The engine computes
   points. Hovers: the ships by class, the multipliers and where ship tech comes from.
 
 **Reinforcements** (605): in timeline 1 the first wave comes again until Earth's fleet is gone
-([rules/arrival.md](../rules/arrival.md)). The row is every further group that came
-(`WaveFight.came_again`), each whole at the wave's strength with its intel; its hover, their ships by
-class. The column's total, the bar and the big number count them (`swarm.total`). Nothing else does: the
-strip's Strength card, up while the fight plays, shows the wave and its intel (`swarm.wave_total`), and
-`swarm.strength` and `ratio` are the wave's own.
+([rules/arrival.md](../rules/arrival.md)), each group 25% stronger than the one before it (612). The row is every
+further group that came (`WaveFight.came_again`), each whole at its own strength: the sum of
+`swarm.groups` after the first. Its hover: their ships by class, and that each group was 25% stronger. The
+column's total, the bar and the big number count them (`swarm.total`). The
+strip's Strength card, up while the fight plays, shows the group now there and never a sum
+([space.md](space.md), *The arrival*); `swarm.strength` and `ratio` are the first wave's own.
 
 After a loss, also:
 

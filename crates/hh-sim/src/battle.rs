@@ -182,6 +182,7 @@ fn play_one(rules: &Rules, start: &BattleStart) -> Result<Played, String> {
             kinds_sum += kinds.len() as u64;
         }
     }
+    let b = hh_core::battle::ended(rules, b)?;
     let (survivors, won) = (b.survivors(), b.outcome == Some(hh_core::battle::Outcome::Won));
     Ok(Played { result: b.result(), firing_ticks, kinds_sum, survivors, won })
 }
@@ -291,10 +292,8 @@ struct ArrivalRun {
     lost_on: Option<u32>,
     /// Waves beaten plus the share of the losing wave destroyed.
     progress: f64,
-    /// Ships left at the end: a win's survivors, or an unfinished wave's.
+    /// Ships left at the end: a win's survivors.
     ships_left: u32,
-    /// Lost because the wave was still on at the battle's `max_ticks`.
-    unfinished: bool,
     /// Ticks humanity fired in, and the distinct ability kinds firing summed over them (every wave).
     firing_ticks: u64,
     kinds_sum: u64,
@@ -347,18 +346,16 @@ fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], cs: Fx, r
             wave,
             ..BattleStart::mock(kinds.clone(), cs, arrival::wave_seed(seed, 1, wave))
         };
-        let p = play_one(rules, &start).expect("ships checked");
+        let p = play_one(rules, &start).unwrap_or_else(|e| panic!("{e}"));
         firing_ticks += p.firing_ticks;
         kinds_sum += p.kinds_sum;
         if !p.won {
             let r = p.result;
             let share = if r.wave_size == 0 { 0.0 } else { f64::from(r.wave_killed) / f64::from(r.wave_size) };
-            let unfinished = r.outcome == "unfinished";
             return ArrivalRun {
                 lost_on: Some(wave),
                 progress: f64::from(wave - 1) + share,
                 ships_left: r.ships_left,
-                unfinished,
                 firing_ticks,
                 kinds_sum,
                 left_by_wave,
@@ -381,7 +378,6 @@ fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], cs: Fx, r
         lost_on: None,
         progress: f64::from(waves),
         ships_left: kinds.len() as u32,
-        unfinished: false,
         firing_ticks,
         kinds_sum,
         left_by_wave,
@@ -561,7 +557,7 @@ fn left(o: &Opts, rules: &Rules) -> Result<String, Fail> {
                 wave: w as u32 + 1,
                 ..BattleStart::mock(ships.clone(), cs, arrival::wave_seed(o.first_seed + s, 1, w as u32 + 1))
             };
-            let p = play_one(rules, &start).expect("ships checked");
+            let p = play_one(rules, &start).unwrap_or_else(|e| panic!("{e}"));
             if !p.won {
                 continue;
             }
@@ -661,7 +657,6 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
         let progress = mine.iter().map(|r| r.progress).sum::<f64>() / n;
         let left = mine.iter().map(|r| f64::from(r.ships_left)).sum::<f64>() / n;
         let ships: u32 = fl.fleet.values().sum();
-        let unfinished = mine.iter().filter(|r| r.unfinished).count();
         let (ft, ks) = mine.iter().fold((0u64, 0u64), |a, r| (a.0 + r.firing_ticks, a.1 + r.kinds_sum));
         let at_once = if ft == 0 { 0.0 } else { ks as f64 / ft as f64 };
         // Each wave's mean ships left by type, over every seed (0 where the wave was lost).
@@ -686,7 +681,7 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
         if o.json {
             let mut json = serde_json::json!({
                 "name": fl.name, "fleet": fl.fleet, "ships": ships, "seeds": mine.len(), "wins": wins,
-                "lost_on_wave": lost_on, "unfinished": unfinished, "progress": progress, "ships_left": left,
+                "lost_on_wave": lost_on, "progress": progress, "ships_left": left,
                 "kinds_at_once": at_once,
             });
             if o.per_wave {
@@ -702,7 +697,7 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
         let lost: Vec<String> = lost_on.iter().map(|(w, c)| format!("w{w}:{c}")).collect();
         let _ = writeln!(
             out,
-            "{:<24} ships {ships:>3}  wins {wins:>3}/{:<3} lost {:<16} unfinished {unfinished:>2}  progress {progress:.2}  left {left:>5.1}  kinds {at_once:.2}{}",
+            "{:<24} ships {ships:>3}  wins {wins:>3}/{:<3} lost {:<16} progress {progress:.2}  left {left:>5.1}  kinds {at_once:.2}{}",
             fl.name,
             mine.len(),
             if lost.is_empty() { "-".to_string() } else { lost.join(" ") },

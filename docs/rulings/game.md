@@ -23,7 +23,11 @@ launches theirs ([launches.md](launches.md)).
   now, chosen or saved, plays at the fastest that is. A new run
   starts at Settings' Speed after retirement, paused by default (Matt, Dec 21; 435:
   [ui-options.md](ui-options.md)), and a new
-  career at 1x (Matt, Dec 14; 368).
+  career at 1x (Matt, Dec 14; 368). **While an arrival wave is on screen the bar is the battle's (Matt, Dec 30; 612):**
+  only ❚❚ 1x 3x, by click or key, from 1x at every wave; when the battle is left, the game's speeds are back, at the speed it had
+  before. *Why:* the bar did nothing there, and growing reinforcements make longer fights. Display only: no speed changes a
+  fight. *(defaults, 612)* Under a beaten wave the battle's Pause stops the calendar too, and 1x and 3x leave it
+  alone; after a fall Speed after retirement decides, its Keep previous being the speed before the battle; the bar's label is "Battle Speed".
 - **Run-1 real time.** 1x stays 1 tick a second; the 25-35 real-minute target for run 1 is what
   moves ([principles.md](../principles.md)).
 - **Tuning.** Every number is open. Matt plays the UI build and decides where fine-tuning

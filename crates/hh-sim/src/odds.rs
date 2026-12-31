@@ -160,7 +160,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 f.start = scaled(&f.start, n);
                 f.start.seed = mix(s.fight.start.seed, (k as u64) << 8 | u64::from(w), (ti as u64) << 16 | j);
                 let ratio = summarize(&game, &f).ratio;
-                let b = battle::play_out(rules, &f.start).ok()?;
+                let b = battle::play_out(rules, &f.start).unwrap_or_else(|e| panic!("{e}"));
                 let won = b.outcome == Some(Outcome::Won);
                 Some(format!(
                     "{k},{},{},{w},{t},{n},{:.4},{},{}",

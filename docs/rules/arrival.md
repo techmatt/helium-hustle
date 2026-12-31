@@ -25,8 +25,10 @@ calendar untouched), multiplies its hull and fire. That is all intel does to a w
 units at every rank (Matt, 599).
 Its seed is drawn from the game's seed, the timeline's number and the wave's (no hidden
 fortune since 281: [arrival-fleets.md](arrival-fleets.md), *Strength left after a wave*). The battle ends
-when one side is wiped out (the mothership's fall ends its wave); one not over by the battle's
-`max_ticks` (600 s) counts as lost. The survivors keep their hull; the dead leave the fleet.
+when one side is wiped out (the mothership's fall ends its wave), and never by a clock (Matt, 612).
+`max_ticks` in `configs/battle.json` (60,000, 6,000 s; the longest fight seen is under 250 s) only keeps
+a simulation from hanging: a battle that reaches it is a bug, and the engine stops with an error
+(`battle::ended`) instead of a result; the page pauses on the last day it showed and says why. The survivors keep their hull; the dead leave the fleet.
 
 **Patterns.** Each wave's units come in at evenly spaced entry points round the field's edge,
 the first at a seeded angle and each nudged by up to a quarter of the spacing: `point` (one
@@ -47,16 +49,20 @@ Scout and Surveyor as they were).
 side alone again by k = 3, the hands-free set's median ships at wave 3 of its first fall on 336's
 rules (45) over Matt's 15: each ship's hull, fire and `cost` × 3, and the Ships projects' prices × 3. The battle draws most types as flocks of craft (338).
 
-**Earth falls** when its fleet is wiped out (an empty fleet loses at once) or a wave is
-unfinished: the timeline ends
+**Earth falls** when its fleet is wiped out (an empty fleet loses at once): the timeline ends
 `fell` (the temporal reset, [timeline.md](timeline.md)).
 **Timeline 1's loss is certain** (Matt, 299): in timeline 1 only, wave 1 never ends while
 Earth has a ship: each time its field is cleared, it spawns again after the wave gap
-(`BattleStart.endless`, `battle::step_by`), until Earth's fleet is gone. The repeats are not
-in the wave's displayed strength or Busy Skies' `fleet_share`, and never come in a later
-timeline; the replay rebuilds them from the same `BattleStart`. The fight records how many came
-(`WaveFight.came_again`, 605), which the battle summary alone shows, as Reinforcements
-([ui/battle-summary.md](../ui/battle-summary.md)).
+(`BattleStart.endless`, `battle::step_by`), until Earth's fleet is gone. **Each group is
+`waves.again_growth` (1.25) times as strong as the one before it** (Matt, 612): the same units, their
+hull and fire multiplied together, as intel does it (`battle::group_growth`). So any fleet falls in the
+end, however strong: 0 to 4 groups after the first for a fleet up to twice the wave's strength,
+19 at 89 times it. The later groups are not
+in the wave's displayed strength before the fight or Busy Skies' `fleet_share`, and never come in a later
+timeline; the replay rebuilds them from the same `BattleStart`. The card beside the fight shows
+each group's strength once it is there ([ui/space.md](../ui/space.md), *The arrival*). The fight records how
+many came (`WaveFight.came_again`, 605), and the battle summary adds up their strengths, as
+Reinforcements ([ui/battle-summary.md](../ui/battle-summary.md)).
 
 **A wave beaten**: the calendar runs on. Production goes on as before the arrival (ships
 under construction keep building; 250's build time is longer than the gap), and every

@@ -1366,7 +1366,7 @@ async function pass(seed, width, theme, others = []) {
       if (f2.out > 0.02) note('hidden', `the arrival battle after a resize: the follow camera left ${Math.round(f2.out * 100)}% of the craft off the canvas`);
       await resetFrames();
       await capture('new-battle-resized-back');
-      // Its end by Skip (338: a wave plays at one watchable speed), the summary shot, every
+      // Its end by Skip (a wave plays at 1x until the bar says otherwise, 612), the summary shot, every
       // screen after it cleared (each later wave skipped too).
       const fastest = () => evaluate(`document.querySelector('[data-testid="battle-skip"]')?.click()`);
       await fastest();

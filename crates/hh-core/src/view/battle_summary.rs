@@ -107,15 +107,26 @@ pub struct Built {
     pub concern_max: Fx,
 }
 
+/// One group of a wave: its strength as shown, and that over the first group's.
+#[derive(Debug, Clone, Serialize)]
+pub struct Group {
+    pub points: i64,
+    pub times: Fx,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct SwarmSide {
     /// Combined strength as the wave began (intel's strength included), its reinforcements not.
     pub strength: Fx,
-    /// It as shown: the strength card's figure while the fight plays, which mustn't tell that more
-    /// will come.
+    /// It as shown.
     pub wave_total: i64,
+    /// (612) Each group that came, the first (`wave_total`) included: the strength card shows each
+    /// as it arrives, and never that more will come.
+    pub groups: Vec<Group>,
+    /// How many times as strong as the one before it each group was (`waves.again_growth`).
+    pub again_growth: Fx,
     /// `wave_total` and every reinforcement (605), and its rows: `wave`, `intel_rank` and
-    /// `reinforcements` (each further group that came, whole, at `wave_total`).
+    /// `reinforcements` (each further group that came, as `groups` has it).
     pub total: i64,
     pub rows: Vec<Row>,
     pub units: u32,
@@ -232,7 +243,11 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let swarm_strength = wave_base * intel;
     let (mut swarm_rows, wave_total) = rows(&[("wave", wave_base), ("intel_rank", swarm_strength)]);
     let intel_points = wave_total - whole(wave_base);
-    let reinforcements = wave_total * i64::from(f.came_again);
+    let groups: Vec<Group> = (0..=f.came_again)
+        .map(|k| battle::group_growth(rules, k))
+        .map(|times| Group { points: whole(swarm_strength * times), times })
+        .collect();
+    let reinforcements = groups[1..].iter().map(|x| x.points).sum::<i64>();
     if reinforcements > 0 {
         swarm_rows.push(Row { key: "reinforcements", points: reinforcements });
     }
@@ -245,6 +260,8 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let swarm = SwarmSide {
         strength: swarm_strength,
         wave_total,
+        groups,
+        again_growth: rules.cfg.waves.again_growth,
         total: wave_total + reinforcements,
         rows: swarm_rows,
         units: units.values().sum(),

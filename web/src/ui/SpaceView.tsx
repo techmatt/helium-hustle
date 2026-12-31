@@ -19,7 +19,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { FleetMixView, Part, ScoutView, SwarmView, View } from '../engine';
 import { alertPercent, heldSome, intelMult, mult, num, signedSmall, small, span, yearOf } from '../format';
-import { arrivalBattleDone, clickingThrough, playerPaused, type Store } from '../store';
+import { arrivalBattleDone, battleNow, clickingThrough, playerPaused, type Store } from '../store';
 import { Bar, PanelLine, navShown, shipPoints, FromIntel } from './common';
 import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
@@ -45,12 +45,6 @@ export const spaceTakeover: Takeover = {
   shown: (s) => navShown(s.view, 'space'),
   render: (s) => <SpaceView s={s} />,
 };
-
-/** An arrival wave being fought now (232; 250: on this screen): the wave beaten and
- * replayed, or a timeline's last wave before its fall or win. */
-export function battleNow(s: Store): boolean {
-  return !s.summary && (!!s.wave || (s.fall?.phase === 'battle' && s.fall.summary.end.battles.length > 0));
-}
 
 const year = (sw: SwarmView, v: View, day: number) => yearOf(day, v.saga.start_year, sw.days_per_year);
 

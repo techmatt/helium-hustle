@@ -24,7 +24,6 @@ import {
   toGoText,
   upgradeLabel,
 } from '../../src/ui/earthTechData.ts';
-import { asRecorded } from '../../src/ui/battleReplay.ts';
 import { tally } from './setup.mjs';
 
 // The Timeline view's data from the engine's view (243): a hand-built `View.saga` with a
@@ -196,17 +195,4 @@ import { tally } from './setup.mjs';
   const rowed = track('fringe', '0', '0', [up('r1', '1', { row: 1 }), up('r3', '3', { row: 3 })]);
   assert.deepEqual(slotsOf(rowed, 4).map((u) => u && u.id), ['r1', null, 'r3', null]);
   tally.n += 28;
-}
-
-// 252: an arrival wave the engine's fight left unfinished at its tick limit ends in the replay
-// at the record's last tick, lost; a finished one plays as stepped.
-{
-  const unfinished = { outcome: 'unfinished', ticks: 6000 };
-  const frame = (tick, outcome = null) => ({ tick, outcome, ended_at: null });
-  assert.equal(asRecorded(frame(5999), unfinished).outcome, null);
-  assert.deepEqual(asRecorded(frame(6000), unfinished), { tick: 6000, outcome: 'lost', ended_at: 6000 });
-  assert.equal(asRecorded(frame(6400), unfinished).outcome, 'lost');
-  assert.equal(asRecorded(frame(9000), { outcome: 'won', ticks: 900 }).outcome, null);
-  assert.equal(asRecorded(frame(900, 'won'), { outcome: 'won', ticks: 900 }).outcome, 'won');
-  tally.n += 5;
 }

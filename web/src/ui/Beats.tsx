@@ -7,8 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { Activity } from '../engine';
-import type { Store } from '../store';
-import { battleNow } from './SpaceView';
+import { battleNow, type Store } from '../store';
 import { typeName } from './spaceDraw';
 import { panelText } from '../panelText';
 

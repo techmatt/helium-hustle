@@ -5097,6 +5097,14 @@ The battle at the arrival
 
 Our fleet's combined strength against the wave's, as it began: an estimate.
 
+### `panels:arrival.strength_group.text` 102705f4
+
+Our fleet's combined strength as the battle began against this group's: an estimate.
+
+### `panels:arrival.stronger.text` 8f6b2476
+
+({base} × {mult} stronger)
+
 ### `panels:arrival.waves_to_come.text` b25017d4
 
 Waves to come
@@ -5112,10 +5120,6 @@ This is wave {wave} of {waves}{resonator}.
 ### `panels:arrival.this_wave.text` fe2a03de
 
 This is wave {wave}.
-
-### `panels:arrival.undecided.text` 7e4a3f7e
-
-wave {wave} of {waves}: still undecided at the battle's time limit, and Earth falls
 
 ### `panels:arrival.fleet_gone.text` 2c5f02fe
 
@@ -5313,9 +5317,9 @@ No scout has come this timeline.
 
 Each scout here adds {amount} a day to the swarm's intel.
 
-### `panels:space.between_waves.text` 3d9fb480
+### `panels:space.between_waves.text` 8e2d3d3b
 
-You can't retire now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if Earth's fleet is wiped out, or if a wave is still undecided at the battle's time limit; the Resonator comes in wave {waves}.
+You can't retire now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if Earth's fleet is wiped out; the Resonator comes in wave {waves}.
 
 ### `panels:space.intro.text` a81821e0
 
@@ -5329,9 +5333,9 @@ Wave {wave} of {waves} {outcome} in {time}.
 
 The swarm is here.
 
-### `panels:space.arrives.text` 58cb364c
+### `panels:space.arrives.text` 82fea22a
 
-The swarm arrives in {year} in {waves} waves; the Resonator comes in the last. Earth falls if Earth's fleet is wiped out, or if a wave is still undecided at the battle's time limit.
+The swarm arrives in {year} in {waves} waves; the Resonator comes in the last. Earth falls if Earth's fleet is wiped out.
 
 ### `panels:space.scouts_so_far.text` 2d45ac40
 
@@ -6553,13 +6557,13 @@ Helium Hustle, version {version}, rules revision {revision}.
 
 Built {stamp}.
 
-### `panels:menu.key_pause.text` 9371261b
+### `panels:menu.key_pause.text` 9332d039
 
-Pauses the game, or resumes it at the last speed.
+Pauses the game, or resumes it at the last speed. During a battle it pauses the battle.
 
-### `panels:menu.key_speed.text` 1701c6d9
+### `panels:menu.key_speed.text` bfe5e379
 
-Sets the game's speed, 1 for the slowest.
+Sets the game's speed, 1 for the slowest. During a battle, 1 or 2 sets the battle's speed.
 
 ### `panels:menu.key_close.text` 94df82b7
 
@@ -6829,6 +6833,10 @@ The saved game did not load, because your browser did not open its storage on th
 
 Autosave failed ({why}): progress since is not kept in this browser.
 
+### `panels:notice.engine_stopped.text` 4d4c7a66
+
+The game paused because of a bug. Please report it: {why}
+
 ### `panels:notice.run_ended.text` a06e541f
 
 The run ended just before that: nothing was done.
@@ -7076,6 +7084,10 @@ Your ships began this wave at {hull} of their full strength, after the last one.
 ### `panels:battle.row_reinforcements.text` 66c6d3c2
 
 Reinforcements
+
+### `panels:battle.row_reinforcements_help.text` dcf385b0
+
+Each group was {percent} stronger than the one before it.
 
 ### `panels:battle.intel_rank_help.text` 741857fa
 
@@ -8532,6 +8544,18 @@ Pause (space)
 ### `panels:speed.title.text` 08e7f4a9
 
 Game Speed
+
+### `panels:speed.battle.text` ad1d92c3
+
+Battle Speed
+
+### `panels:speed.battle_1.text` 0a32b117
+
+Normal speed (key 1)
+
+### `panels:speed.battle_3.text` 30f32648
+
+Three times as fast (key 2)
 
 ### `panels:speed.days.text` bc3dc417
 

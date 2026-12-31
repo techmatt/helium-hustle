@@ -252,6 +252,8 @@ export class World {
   camX = 0;
   camY = 0;
   lastDraw = 0;
+  /** The shake as last drawn: a paused battle keeps it. */
+  private jolt = [0, 0];
   /** The turning Earth's clock, and the battle's time it was last moved at. */
   private globe = { t: 0, clock: 0 };
   /** Blasts still to come (a big ship's chain). */
@@ -870,7 +872,8 @@ export class World {
     this.layers(ctx);
   }
 
-  draw(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  /** `rate`: battle seconds a real second, for the camera; 0 holds the picture still. */
+  draw(ctx: CanvasRenderingContext2D, w: number, h: number, rate = 1): void {
     // 357 (Matt): the Earth view's box, Earth and the Moon with room round them at the
     // canvas's shape; units and craft are kept in it (`bounds`), the camera never past it.
     const bw = BOX_HALF_W;
@@ -901,9 +904,9 @@ export class World {
     const least = Math.max(1, Math.min(w, h)) / 2200;
     const tScale = clamp(Math.min(w / (x1 - x0 + pad * 2), h / (y1 - y0 + pad * 2)), least, Math.max(1, Math.min(w, h)) / 700);
     const now = performance.now();
-    const k = this.lastDraw ? clamp((now - this.lastDraw) / 1000, 0, 0.1) : 1;
+    const snap = !this.lastDraw;
+    const k = snap ? 1 : clamp((now - this.lastDraw) / 1000, 0, 0.1) * rate;
     this.lastDraw = now;
-    const snap = k >= 1;
     // Out quickly, in slowly.
     this.scale = snap ? tScale : this.scale + (tScale - this.scale) * clamp(k * (tScale < this.scale ? 3 : 0.7), 0, 1);
     this.camX = snap ? tx : this.camX + (tx - this.camX) * clamp(k * 1.5, 0, 1);
@@ -920,7 +923,8 @@ export class World {
     const S = this.scale;
     ctx.save();
     const sh = this.shake;
-    ctx.translate(w / 2 + rnd(-sh, sh), h / 2 + rnd(-sh, sh));
+    if (rate > 0) this.jolt = [rnd(-sh, sh), rnd(-sh, sh)];
+    ctx.translate(w / 2 + this.jolt[0], h / 2 + this.jolt[1]);
     ctx.scale(S, S);
     ctx.translate(-this.camX, -this.camY);
 

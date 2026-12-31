@@ -123,7 +123,7 @@ Continue (a fall or a won timeline) and the last page of Act 1's end scene take 
 setting, where they played 1x before. The new run then stands on its first day, the
 startup program loaded (unless Program A has unsaved edits, 549) and no line run.
 
-- **Keep previous** is the speed set before the summary held the clock; a pause stays one
+- **Keep previous** is the speed set before the summary held the clock (after a fall, the one before the battle, 612); a pause stays one
   (a `breakpoint` on the run's last day does not count as one).
 - **A chosen speed not offered now** (50x or 200x before its research) plays at
   the fastest that is, and stays listed in the row.
@@ -132,7 +132,7 @@ startup program loaded (unless Program A has unsaved edits, 549) and no line run
   anyway) starts that run paused, the setting unchanged; Resume as above.
 - **The live autoplayer on:** the setting is skipped; Continue resumes the speed before,
   by hand or by Click through.
-- A program's `set speed` line and the story's drops to 1x (355) work as before. A break
+- A program's `set speed` line and the drop to 1x at the first scouts (355) work as before. A break
   still standing from the ended run is dropped at Continue.
 - The browser lanes run at 1x: `cdp.mjs` `launch` stores it where a script stores none.
 

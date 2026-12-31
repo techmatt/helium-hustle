@@ -153,7 +153,8 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
     }
     if (x.key === 'reinforcements') {
       const more = Object.fromEntries(Object.entries(w.by_type).map(([id, n]) => [id, n * w.came_again]));
-      return { label: panelText('battle.row_reinforcements'), hover: typesText(more) };
+      const percent = `${Math.round((Number(w.again_growth) - 1) * 100)}%`;
+      return { label: panelText('battle.row_reinforcements'), hover: `${typesText(more)}\n${panelText('battle.row_reinforcements_help', { percent })}` };
     }
     return { label: panelText('battle.wave_row', { wave: s.wave }), hover: typesText(w.by_type) };
   };

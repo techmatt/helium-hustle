@@ -27,8 +27,10 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   measurably weaker than wave 1 in most careers. *(defaults, 232)* wave sizes sized so timeline 1's own fleet falls in wave 1
   (since 239 a third of 232's, each unit three times as strong); a
   forced retirement after the arrival has no gap (overriding the one-gap ruling of
-  2026-11-24 for this case, [retirement.md](retirement.md)); a wave unfinished at the battle's
-  tick limit counts as lost (none seen in reads); the unlock thresholds.
+  2026-11-24 for this case, [retirement.md](retirement.md)); the unlock thresholds. **No battle is decided by a clock (Matt, Dec 30; 612;
+  replaces 232's default that a wave unfinished at the tick limit is lost):** a wave ends when a side is gone.
+  *Why:* a strong timeline 1 fleet could last to the limit, and "still undecided" is no ending. A very high cap stays so a
+  sim can't hang; reaching it is a bug and an error, never a result a player sees (the engine stops).
 - **Earth's ship production (Matt, 2026-12-04; 236;
   [rules/scouts.md](../rules/scouts.md)).** The player doesn't choose what Earth builds; the
   goals: unlocking a ship type is rewarded, and battles look diverse on both sides. **What it
@@ -86,7 +88,13 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   again, a "Reinforcements" row counts every further group and the reason is "More of the swarm arrived than
   your fleet could stop." While the next group is on its way the swarm's card counts down to it: "More of the swarm
   arrives in 3 s" (Matt; 609). Story and this summary say "the swarm" or "ships", never a ship type (609). The row is an honest count, never adjusted, even if the total reads below the fleet's.
-  "What would help" and how the wave looked stay out: nothing would have been enough. Only this summary shows them.
+  "What would help" and how the wave looked stay out: nothing would have been enough.
+  **Timeline 1's reinforcements grow (Matt, Dec 30; 612):** each group is 25% stronger than the one before it, hull and
+  fire, with the same ships; timeline 1's wave only. *Why:* at one strength a strong fleet could hold them off for good; growing,
+  they always end the fight. The Reinforcements row adds up the groups' real strengths. The swarm's strength beside the
+  fight is the group's now there (replaces 605's first wave and its intel only), so the growth is seen; it never shows
+  a total still to come, nor says that more will. *(default, 612)* A later group reads "(130 × 1.25 stronger)",
+  then "(130 × 1.56 stronger)", against the first group's strength; the fleet's number stays as the battle began.
 - **Strength left, not odds (Matt, Dec 29; 555; replaces 278's and 281's shown odds;
   [rules/arrival-fleets.md](../rules/arrival-fleets.md), *Strength left after a wave*).** No screen shows a
   percent chance: 552 found it badly wrong for uneven fleets. In its place the strength the fleet would have left

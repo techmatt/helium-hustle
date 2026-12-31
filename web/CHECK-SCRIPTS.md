@@ -91,8 +91,9 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
 quest gives no popup when it opens, only a cell in the side quests' block (`[data-side-quest]`, a click
 shows it); `hhDebug.swarm()` is null until `scouts_seen` (a `warships` cheat sets it); the
 Cortex's panel has no `data-panel` (wait on `[data-testid="cortex"]`, not `panel('cortex')`);
-a timeline-1 arrival can run to the battle's time limit, so `clearModals` clicks the battle's
-Skip (`battle-skip`, 338). A paused game holds the battle: call `speed(1)` once it opens. An arrival wave holds no clock: `hhDebug.screens()` reads what
+a timeline-1 arrival can play for minutes with a strong fleet, so `clearModals` clicks the battle's
+Skip (`battle-skip`, 338). While a wave is on screen the speed bar is the battle's (`speed-bar`, `data-for="battle"`:
+0, 1 and 3 only, 612), so press the game's speeds before or after it. An arrival wave holds no clock: `hhDebug.screens()` reads what
 holds or shows. `complete_quest` meets only the main quest; a
 goal already met (Busy Skies' fleet share after a `warships` cheat) completes on the next day.
 A card shortens a number from 10,000 up ("82.6K"), so read an exact cost from `hhDebug.view().projects` (600).

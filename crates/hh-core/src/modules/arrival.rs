@@ -177,8 +177,8 @@ pub fn day(r: &Rules, g: &mut GameState) -> Day {
 }
 
 /// Wave `wave` is fought today: a tick battle of that wave against the fleet as it is.
-/// The survivors keep their hull; the dead leave the fleet. A wave not over by the battle's
-/// `max_ticks` (`unfinished`) counts as lost: Earth falls.
+/// The survivors keep their hull; the dead leave the fleet. Every battle ends by itself: one that
+/// didn't is a bug, and stops the engine (612).
 fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
     let rules = battle::shipped();
     let seed = wave_seed(g.seed, g.saga.timeline.as_ref().map_or(0, |t| t.number), wave);
@@ -189,7 +189,8 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
     let levers = super::scouts::levers(r, g);
     let t = g.saga.timeline.as_mut().expect("arrived");
     let rank = super::scouts::rank(r, t.swarm.intel);
-    // 299: timeline 1's loss is certain: its wave 1 comes again until the fleet is gone.
+    // 299: timeline 1's loss is certain: its wave 1 comes again, stronger each time (612), until
+    // the fleet is gone.
     let endless = t.number == 1 && wave == 1;
     let start = BattleStart {
         endless,
@@ -201,7 +202,7 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
         wave,
         extra: (),
     };
-    let b = battle::play_out(rules, &start).expect("the game's warships are battle rows");
+    let b = battle::play_out(rules, &start).unwrap_or_else(|e| panic!("wave {wave}: {e}"));
     let won = b.outcome == Some(Outcome::Won);
     let survivors = b.survivors();
     let ships = std::mem::take(&mut t.swarm.ships);
@@ -220,7 +221,7 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
         start,
         outcome: res.outcome.clone(),
         ships_left: survivors.len() as u32,
-        came_again: b.came_again(rules),
+        came_again: b.group,
         ticks: res.ticks,
         fingerprint: res.fingerprint,
         levers,

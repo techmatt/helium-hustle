@@ -121,8 +121,7 @@ pub struct WaveFight {
     /// Everything that decides it: the fleet (each ship's hull), both sides' strengths,
     /// the seed.
     pub start: crate::battle::BattleStart,
-    /// `won` (wiped out, or the mothership destroyed), `lost` (Earth's fleet wiped out) or
-    /// `unfinished` (undecided at the battle's tick limit: Earth falls all the same).
+    /// `won` (wiped out, or the mothership destroyed) or `lost` (Earth's fleet wiped out).
     pub outcome: String,
     pub ships_left: u32,
     /// How many times the wave came again before the fight ended (605: timeline 1's first wave,

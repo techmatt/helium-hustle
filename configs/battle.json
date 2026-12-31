@@ -1,7 +1,7 @@
 {
   "name": "battle_placeholder",
   "ticks_per_second": 10,
-  "max_ticks": 6000,
+  "max_ticks": 60000,
   "field": {
     "radius": "1000",
     "earth_radius": "62",
@@ -72,6 +72,7 @@
     "stagger_ticks": 20,
     "strength_scale": "0.025459",
     "swarm_scale": "7.5",
+    "again_growth": "1.25",
     "list": [
       { "pattern": "point", "entries": 1, "units": [ { "unit": "scout", "count": 1 }, { "unit": "monolith", "count": 3 }, { "unit": "lancer", "count": 6 }, { "unit": "drone", "count": 26 } ], "threat": "0.3232" },
       { "pattern": "spread", "entries": 12, "units": [ { "unit": "scout", "count": 1 }, { "unit": "monolith", "count": 5 }, { "unit": "lancer", "count": 9 }, { "unit": "drone", "count": 40 } ], "threat": "0.320" },

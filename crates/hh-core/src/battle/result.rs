@@ -11,7 +11,7 @@ use crate::hash::{fnv1a64, hex};
 /// must agree on.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BattleResult {
-    /// `won`, `lost` or `unfinished` (past `max_ticks`).
+    /// `won` or `lost`; `unfinished` while it is still on.
     pub outcome: String,
     /// The wave reached, and how much of it was destroyed.
     pub wave: u32,
@@ -24,16 +24,33 @@ pub struct BattleResult {
     pub fingerprint: String,
 }
 
-/// A whole battle without the view, to its end or `max_ticks`: its last state.
+/// A whole battle without the view, to its end: its last state. One still on at `max_ticks` is a bug
+/// and an error (612): no battle is decided by a clock.
 pub fn play_out(rules: &Rules, start: &BattleStart) -> Result<Battle, String> {
     let mut b = new_battle(rules, start)?;
     while b.outcome.is_none() && b.tick < rules.cfg.max_ticks {
         step(rules, &mut b);
     }
-    Ok(b)
+    ended(rules, b)
 }
 
-/// A whole battle without the view, to its end or `max_ticks`.
+/// `b` if it ended, or the error for one that reached `max_ticks` still on.
+pub fn ended(rules: &Rules, b: Battle) -> Result<Battle, String> {
+    if b.outcome.is_some() {
+        return Ok(b);
+    }
+    let ships = b.units.iter().filter(|u| u.human).count();
+    Err(format!(
+        "battle: still on at max_ticks ({}), which no battle should reach: wave {}, come again {} times, {ships} ships against {}; its start: {}",
+        rules.cfg.max_ticks,
+        b.wave,
+        b.group,
+        b.units.len() - ships,
+        serde_json::to_string(&b.start).expect("serializable")
+    ))
+}
+
+/// A whole battle without the view, to its end.
 pub fn play(rules: &Rules, start: &BattleStart) -> Result<BattleResult, String> {
     play_out(rules, start).map(|b| b.result())
 }
@@ -50,6 +67,8 @@ pub struct Frame<'a> {
     pub wave_arrived_at: u64,
     pub wave_size: u32,
     pub wave_killed: u32,
+    /// How many times an endless wave has come again (`BattleStart::endless`).
+    pub group: u32,
     pub next_wave_at: Option<u64>,
     pub cleared: bool,
     pub outcome: Option<Outcome>,
@@ -91,14 +110,6 @@ impl Battle {
         self.units.iter().filter(|u| u.human).map(|u| (u.id as usize - 1, u.hp)).collect()
     }
 
-    /// How many times a one-wave battle's wave came again (`BattleStart::endless`): the swarm's
-    /// units so far, destroyed or on the field, in whole waves, less the first.
-    pub fn came_again(&self, rules: &Rules) -> u32 {
-        let destroyed: u32 = self.lost.iter().zip(&rules.defs).filter(|(_, d)| !d.human).map(|(n, _)| n).sum();
-        let here = len_u32(self.units.iter().filter(|u| !u.human).count());
-        (destroyed + here).checked_div(self.wave_size).unwrap_or(0).saturating_sub(1)
-    }
-
     pub fn frame(&self, rules: &Rules) -> Frame<'_> {
         Frame {
             tick: self.tick,
@@ -107,6 +118,7 @@ impl Battle {
             wave_arrived_at: self.wave_arrived_at,
             wave_size: self.wave_size,
             wave_killed: self.wave_killed,
+            group: self.group,
             next_wave_at: self.next_wave_at,
             cleared: self.cleared,
             outcome: self.outcome,

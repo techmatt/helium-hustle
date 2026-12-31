@@ -6,22 +6,18 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type BattleSummary, type SwarmView, type WaveFight } from '../engine';
 import { BattleSummaryPanel } from './BattleSummary';
-import { num } from '../format';
+import { intelMult, num } from '../format';
 import { DEFS, TICKS_PER_SECOND } from './battleData';
 import { ColorMark } from './FleetMix';
 import { Bar, PanelLine, FromIntel } from './common';
 import { AFTER_END_TICKS, Arrival, Ending, Readouts, TypeIcon, replayFailed } from './BattleView';
 import { tip } from './helpText';
 import { WaveReplay } from './flock/wave';
-import { playerPaused } from '../store';
+import { store } from '../store';
 import { World } from './flock/world';
 import { fitCanvas } from './battleDraw';
 import { panelText } from '../panelText';
 import { DEV } from '../dev';
-
-/** Sim seconds a real second: a wave plays at this one watchable speed whatever the game's
- * (Matt, Dec 11), with Skip. */
-const WATCH_SPEED = 1;
 
 /** An arrival wave's place in words (there are three). */
 const ordinal = (wave: number): string => panelText(wave === 1 ? 'arrival.first' : wave === 2 ? 'arrival.second' : 'arrival.third');
@@ -126,17 +122,19 @@ export function ArrivalBattle({
     const loop = (now: number) => {
       // The next frame first: a throw in this one can't stop the loop.
       raf = requestAnimationFrame(loop);
-      // 357 (Matt): the player's pause stands the fight still (drawn, not played).
-      const real = playerPaused() ? 0 : Math.min(0.1, Math.max(0, (now - last) / 1000));
+      // 612 (Matt): sim seconds a real second, by the speed bar: 1, 3, or 0, which stands the
+      // fight still (drawn, not played).
+      const speed = store.battleSpeed;
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)) * speed;
       last = now;
       const r = replay.current;
       const w = world.current;
       if (!r || holding.current) return;
       if (!r.done) {
-        const { shots, deaths } = r.advance(real * WATCH_SPEED);
+        const { shots, deaths } = r.advance(dt);
         w.lost = r.frame.outcome === 'lost';
-        w.update(r.units(), shots, deaths, real * WATCH_SPEED, true);
-      } else w.update(r.units(), [], [], real * WATCH_SPEED, true);
+        w.update(r.units(), shots, deaths, dt, true);
+      } else w.update(r.units(), [], [], dt, true);
       if (r.frame.tick !== shown) {
         shown = r.frame.tick;
         setFrame((n) => n + 1);
@@ -146,7 +144,7 @@ export function ArrivalBattle({
       const ctx = c?.getContext('2d');
       if (c && ctx) {
         const [cw, ch] = fitCanvas(c, ctx);
-        if (cw > 1 && ch > 1) w.draw(ctx, cw, ch);
+        if (cw > 1 && ch > 1) w.draw(ctx, cw, ch, speed);
       }
     };
     raf = requestAnimationFrame(loop);
@@ -201,6 +199,8 @@ export function ArrivalBattle({
     const shipsLeft = total(ours);
     // The wave's whole size from its first tick (its units enter staggered), less those destroyed.
     const swarmLeft = f ? Math.max(0, f.wave_size - f.wave_killed) : 0;
+    // The group on the field, or the last one there while the next is on its way (612).
+    const group = summary?.swarm.groups[Math.min(f?.group ?? 0, summary.swarm.groups.length - 1)];
     // An endless wave cleared, its next coming (timeline 1): the field is empty a while. Not
     // the opening's lead-in, before any wave came (341: it read "0 s" at every
     // wave's start, and all the while a story page held it).
@@ -252,8 +252,8 @@ export function ArrivalBattle({
               ))}
             </div>
           </div>
-          {/* 344 (Matt): each side's combined strength as the wave began, without the reinforcements
-              the summary will count (605: the fight isn't told ahead); gone once the summary itself shows them (528). */}
+          {/* 344 (Matt): each side's combined strength as the wave began, and in timeline 1's first wave
+              each group's as it arrives (612), never that more will come; gone once the summary itself shows them (528). */}
           {!(f?.outcome && summary) && (
             <div class="space-card space-card-slim" data-testid="battle-matchup">
               <div class="space-card-title">Strength</div>
@@ -262,10 +262,16 @@ export function ArrivalBattle({
                   <div class="space-card-big space-matchup-slim">
                     <span class="space-earth-text">{num(summary.earth.total)}</span>
                     <span class="space-vs"> vs </span>
-                    <span class="space-swarm-text">{num(summary.swarm.wave_total)}</span>
+                    <span class="space-swarm-text" data-testid="battle-swarm-strength">{num(group?.points ?? summary.swarm.wave_total)}</span>
                   </div>
-                  <div class="space-swarm-text"><FromIntel base={summary.swarm.rows.find((x) => x.key === 'wave')?.points ?? 0} mult={summary.swarm.swarm_strength} /></div>
-                  <div class="space-card-sentence"><PanelLine id="arrival.strength" /></div>
+                  <div class="space-swarm-text">
+                    {group && f && f.group > 0 ? (
+                      <span class="from-intel" data-testid="battle-stronger">{panelText('arrival.stronger', { base: num(summary.swarm.wave_total), mult: intelMult(group.times) })}</span>
+                    ) : (
+                      <FromIntel base={summary.swarm.rows.find((x) => x.key === 'wave')?.points ?? 0} mult={summary.swarm.swarm_strength} />
+                    )}
+                  </div>
+                  <div class="space-card-sentence"><PanelLine id={f && f.group > 0 ? 'arrival.strength_group' : 'arrival.strength'} /></div>
                 </>
               )}
             </div>
@@ -300,9 +306,7 @@ export function ArrivalBattle({
               <div>
                 {year} ·{' '}
                 {lost
-                  ? fight.outcome === 'unfinished'
-                    ? panelText('arrival.undecided', { wave: fight.wave, waves })
-                    : panelText(start.ships.length > 0 ? 'arrival.fleet_gone' : 'arrival.no_ships', { wave: ordinal(fight.wave) })
+                  ? panelText(start.ships.length > 0 ? 'arrival.fleet_gone' : 'arrival.no_ships', { wave: ordinal(fight.wave) })
                   : panelText('arrival.ships_left', { left: shipsLeft, ships: start.ships.length, next: last ? '' : ` ${panelText('arrival.next_wave', { wave: fight.wave + 1 })}` })}
               </div>
               {DEV && result && (

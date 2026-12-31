@@ -5,7 +5,7 @@ import { Fragment, type ComponentChildren } from 'preact';
 import type { CortexView } from '../engine';
 import { speedsOffered } from '../clock';
 import { boredomRate, capitalize, compact, held, num, perDay, signed } from '../format';
-import { navHasNews, playerSetSpeed, seen, type Store } from '../store';
+import { BATTLE_SPEEDS, type BattleSpeed, battleNow, navHasNews, playerSetSpeed, seen, setBattleSpeed, type Store } from '../store';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Breakdown } from './Breakdown';
 import { Section, navShown, risingIsBad, PanelLine } from './common';
@@ -34,6 +34,31 @@ function speedTip(speeds: readonly number[], sp: number): string {
   const key = speeds.indexOf(sp);
   const text = panelText('speed.days', { count: sp, days: sp === 1 ? 'day' : 'days' });
   return key >= 1 && key <= 9 ? panelText('speed.key', { speed: text, key }) : text;
+}
+
+/** The same during an arrival wave's battle (612). */
+const battleTip = (sp: BattleSpeed): string => panelText(sp === 0 ? 'speed.pause' : sp === 1 ? 'speed.battle_1' : 'speed.battle_3');
+
+/** The speed bar: the game's speeds, or while an arrival wave is fought on screen the battle's
+ * own (612, Matt). */
+function SpeedBar({ s }: { s: Store }) {
+  const v = s.view;
+  const battle = battleNow(s);
+  const buttons = battle
+    ? BATTLE_SPEEDS.map((sp) => ({ sp, on: s.battleSpeed === sp, says: battleTip(sp), pick: () => setBattleSpeed(sp) }))
+    : speedsOffered(v).map((sp) => ({ sp, on: s.speed === sp, says: speedTip(v.game_speeds, sp), pick: () => playerSetSpeed(sp) }));
+  return (
+    <div class="speed" data-testid="speed-bar" data-for={battle ? 'battle' : 'game'}>
+      <div class="label"><PanelLine id={battle ? 'speed.battle' : 'speed.title'} /></div>
+      <div class="speeds" id="speeds" role="group" aria-label="Speed">
+        {buttons.map((b) => (
+          <button type="button" key={b.sp} data-speed={b.sp} aria-pressed={b.on} {...buttonTip(b.says)} onClick={b.pick}>
+            {b.sp === 0 ? '❚❚' : `${b.sp}x`}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 /** Below this window height Ideology starts folded, so a late career's column fits
@@ -121,23 +146,7 @@ export function Left({
           </button>
         ))}
       </nav>
-      <div class="speed">
-        <div class="label"><PanelLine id="speed.title" /></div>
-        <div class="speeds" id="speeds" role="group" aria-label="Speed">
-          {speedsOffered(v).map((sp) => (
-            <button
-              type="button"
-              key={sp}
-              data-speed={sp}
-              aria-pressed={s.speed === sp}
-              {...buttonTip(speedTip(v.game_speeds, sp))}
-              onClick={() => playerSetSpeed(sp)}
-            >
-              {sp === 0 ? '❚❚' : `${sp}x`}
-            </button>
-          ))}
-        </div>
-      </div>
+      <SpeedBar s={s} />
       <Section title="Resources" testid="resources">
         <table class="res-table">
           {resourceGroups(v.resources.filter((r) => r.visible)).map((group, gi) => (

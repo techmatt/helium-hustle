@@ -6296,6 +6296,9 @@ button.big.popup-pause {
   animation: bt-arrive 0.4s ease-out;
   text-shadow: 0 0 6px #000;
 }
+.battle-paused {
+  animation-play-state: paused;
+}
 .battle-arrival-head {
   font-family: var(--font-head);
   font-size: 26px;

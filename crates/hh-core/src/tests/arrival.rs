@@ -387,7 +387,7 @@ fn a_timeline_won_outright_moves_the_chain_past_first_encounter() {
 }
 
 /// 299: timeline 1's loss is certain. A fleet that beats every wave in a later timeline still
-/// falls to wave 1 in timeline 1: the wave comes again each time it is wiped out. The record
+/// falls to wave 1 in timeline 1: the wave comes again, stronger (612), each time it is wiped out. The record
 /// replays exactly, and its start says so (`endless`); the displayed wave strength is the
 /// config's, untouched.
 #[test]
@@ -407,7 +407,8 @@ fn timeline_1_falls_even_with_a_very_strong_fleet() {
     assert_eq!(end.outcome, "fell");
     assert_eq!(end.battles.len(), 1, "wave 1 only");
     let w = &end.battles[0];
-    assert!(w.start.endless && w.outcome != "won", "{}", w.outcome);
+    assert!(w.start.endless && w.came_again > 0);
+    assert_eq!(w.outcome, "lost");
     let res = crate::battle::play(crate::battle::shipped(), &w.start).unwrap();
     assert_eq!((res.outcome, res.fingerprint, res.ticks), (w.outcome.clone(), w.fingerprint.clone(), w.ticks));
     // The same fleet in a later timeline beats wave 1.

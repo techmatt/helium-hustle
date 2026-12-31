@@ -625,6 +625,81 @@ fn a_wave_with_the_wrong_entries_for_its_pattern_is_refused() {
     assert!(Rules::from_json(&two).is_ok(), "two vectors are fine");
 }
 
+/// 612: timeline 1's endless wave comes again 1.25 times as strong each time, in hull and in fire, with
+/// the same units, and so ends even an absurd fleet, far short of the cap and of `Fx`'s range.
+#[test]
+fn an_endless_wave_grows_until_the_fleet_is_gone() {
+    let r = rules();
+    let drone = r.def_index("drone").unwrap();
+    for cs in [1, 1_000, 1_000_000] {
+        let start = BattleStart {
+            wave: 1,
+            endless: true,
+            swarm_strength: r.cfg.waves.swarm_scale,
+            ..BattleStart::mock(all_types(&r), Fx::from_int(cs), 7)
+        };
+        let mut b = crate::battle::new_battle(&r, &start).unwrap();
+        let (mut group, mut size) = (None, 0);
+        while b.outcome.is_none() {
+            crate::battle::step(&r, &mut b);
+            if b.wave_size == 0 || group == Some(b.group) {
+                continue;
+            }
+            assert_eq!(b.group, group.map_or(0, |g| g + 1));
+            assert!(group.is_none() || b.wave_size == size, "the same units every time");
+            (group, size) = (Some(b.group), b.wave_size);
+            let times = libm::pow(1.25, f64::from(b.group));
+            let hull = b.units.iter().find(|u| u.def as usize == drone).unwrap().max_hp.to_f64();
+            let want = r.defs[drone].hull.to_f64() * start.swarm_strength.to_f64() * times;
+            assert!((hull / want - 1.0).abs() < 1e-4, "group {}: hull {hull} for {want}", b.group);
+        }
+        assert_eq!(b.outcome, Some(Outcome::Lost), "strength {cs}");
+        assert!(b.group > 0 && b.tick < r.cfg.max_ticks / 4, "strength {cs}: {} groups, tick {}", b.group, b.tick);
+    }
+}
+
+/// 612: a group's fire grows as its hull does: one ship too tough to fall takes 1.25 times the damage a
+/// hit from the second group that it took from the first.
+#[test]
+fn an_endless_waves_fire_grows_too() {
+    let r = rules();
+    let start =
+        BattleStart { wave: 1, endless: true, ..BattleStart::mock(vec!["picket".into(); 6], Fx::from_int(500), 3) };
+    let mut b = crate::battle::new_battle(&r, &start).unwrap();
+    let lancer = r.def_index("lancer").unwrap();
+    let mut hit = [Fx::ZERO; 3];
+    while b.outcome.is_none() && b.group < 3 {
+        // One Lancer alone on the field, so the tick's damage is its own.
+        if b.wave_size > 0 && !b.cleared {
+            let keep = b.units.iter().find(|u| u.def as usize == lancer).map(|u| u.id);
+            b.units.retain(|u| u.human || Some(u.id) == keep);
+            // It lives until it has fired once, then falls to the next shot.
+            let hp = if hit[b.group as usize] == Fx::ZERO { Fx::from_int(1_000_000_000) } else { Fx::EPSILON };
+            b.units.iter_mut().filter(|u| !u.human).for_each(|u| u.hp = hp);
+        }
+        let k = b.group as usize;
+        crate::battle::step(&r, &mut b);
+        if b.group as usize == k && b.dealt_enemy > Fx::ZERO && hit[k] == Fx::ZERO {
+            hit[k] = b.dealt_enemy;
+        }
+    }
+    let per = r.defs[lancer].per_target[0];
+    assert_eq!(hit, [per, per * Fx::parse("1.25").unwrap(), per * Fx::parse("1.5625").unwrap()]);
+}
+
+/// 612: no battle is decided by a clock: one still on at `max_ticks` is an error, never a result.
+#[test]
+fn a_battle_at_the_cap_is_an_error() {
+    let r = Rules::from_json(&BATTLE.replace(r#""max_ticks": 60000"#, r#""max_ticks": 30"#)).unwrap();
+    assert_eq!(r.cfg.max_ticks, 30);
+    let e = crate::battle::play(&r, &BattleStart::mock(vec!["picket".into()], Fx::ONE, 1)).unwrap_err();
+    assert!(e.contains("still on at max_ticks (30)"), "{e}");
+    let Err(e) = Rules::from_json(&BATTLE.replace(r#""again_growth": "1.25""#, r#""again_growth": "1""#)) else {
+        panic!("a wave that never grows loaded")
+    };
+    assert!(e.contains("again_growth"), "{e}");
+}
+
 /// Plays `b` with the grid at any size and a copy scanning every unit (the rule as it was
 /// before 262's grid), asserting the same state after every tick; returns the ticks.
 fn same_with_and_without_grid(r: &Rules, b: crate::battle::Battle, what: &str) -> u64 {

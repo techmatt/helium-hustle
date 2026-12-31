@@ -5,7 +5,9 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { boredomRate, calendarDateText, dateText, held, num, perDay, uptimeDays, uptimeText } from '../format';
 import {
   allScenes,
+  BATTLE_SPEEDS,
   arrivalBattleDone,
+  battleNow,
   clickingThrough,
   justMoved,
   noteOpened,
@@ -14,6 +16,8 @@ import {
   keepBreakNotice,
   playerSetSpeed,
   playerTogglePause,
+  setBattleSpeed,
+  toggleBattlePause,
   shownCalendarDay,
   store,
   useStore,
@@ -46,7 +50,7 @@ import { plannerAway } from './cortexPlanner';
 import { programsTakeover } from './Programs';
 import { timelineTakeover } from './TimelineView';
 import { earthTechTakeover } from './EarthTechView';
-import { battleNow, spaceTakeover } from './SpaceView';
+import { spaceTakeover } from './SpaceView';
 import { Beats } from './Beats';
 import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
@@ -100,7 +104,11 @@ export function App() {
       if (e.key === ' ') {
         e.preventDefault();
         // A held space repeats: one press, one toggle.
-        if (!e.repeat) playerTogglePause();
+        if (!e.repeat) (battleNow(store) ? toggleBattlePause : playerTogglePause)();
+      } else if (battleNow(store)) {
+        // 612: the same keys, on the battle's speeds; the others do nothing.
+        const sp = /^[1-9]$/.test(e.key) ? BATTLE_SPEEDS[Number(e.key)] : undefined;
+        if (sp !== undefined) setBattleSpeed(sp);
       } else {
         const sp = keySpeed(e.key);
         if (sp !== undefined) playerSetSpeed(sp);

@@ -80,7 +80,8 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
 - **Flights, and 1x at the big moments (Matt, Dec 13; 355).** Player-facing text calls a
   group of scouts a **flight** ("Flight 3's last scout is destroyed"); "wave" is kept only for the
   2200 arrival's waves. Text only: params, ids and code names keep `wave`. Game speed drops to
-  1x at the career's first scouts (after First Contact's slides) and as each timeline's
-  arrival brings its first wave, so the battle and a fall play at readable speed; later
-  flights don't change it, and the player can speed up again at once. *(default, 355)* never
-  up from a pause (it resumes at 1x); not under the autoplayer's Click through.
+  1x at the career's first scouts (after First Contact's slides); later
+  flights don't change it, and the player can speed up again at once. Under each timeline's first arrival wave the
+  calendar goes at 1x at most, until the battle is left and the speed before it returns (612:
+  [game.md](game.md), *Speed*). *(default, 355)* never
+  up from a pause (it resumes at 1x); not under the autoplayer's Click through, waves included.

@@ -101,11 +101,13 @@ export async function longRun(minutes, { launch, outDir, url }) {
     await js(`if (document.querySelector('[data-testid="scene"]')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       for (let i = 0; i < 40; i++) document.querySelector('[data-testid="story-next"]')?.click();
       document.querySelector('[data-testid="continue"]')?.click();
+      document.querySelector('[data-testid="arrival-continue"]')?.click();
+      document.querySelector('[data-testid="continue-timeline"]')?.click();
       if (${!AUTOPLAY}) {
         if (!document.querySelector('.lines li') && document.querySelector('[data-panel="commands"]')) document.querySelector('[data-testid="add-cloud_compute"]')?.click();
         if (!document.querySelector('[data-panel="commands"]')) document.querySelector('.nav-tile[data-nav="commands"]')?.click();
       } else if (document.getElementById('autoplay')?.dataset.on === '0') document.getElementById('autoplay-toggle')?.click();
-      if (document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed !== '${FAST}') document.querySelector('#speeds button[data-speed="${FAST}"]').click();`);
+      if (document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed !== '${FAST}') document.querySelector('#speeds button[data-speed="${FAST}"]')?.click();`);
     if (Date.now() - lastTheme > 180_000) {
       lastTheme = Date.now();
       await js(`localStorage.setItem('hh.theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); document.documentElement.dataset.theme = localStorage.getItem('hh.theme')`);

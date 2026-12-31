@@ -2195,6 +2195,9 @@ export const engine = {
    * passed stops it (`break_at`), and with `loads` a failed `load` line not among those pairs
    * (`load_failed`) or (441) one held back by unsaved edits not among `held`'s (`load_held`). */
   advanceRun: (state: string, ticks: number, watch = ''): Advanced => JSON.parse(wasm.advance_run(state, ticks, watch)),
+  /** (612) What the engine's last panic said, once ('' for none): the page's own error is only
+   * wasm's "unreachable". */
+  lastPanic: (): string => wasm.last_panic(),
   /** The play record a career's log keeps as it plays (`hh_sim::playrecord`): feed it
    * every state reached (its `advance_run` records each tick), log the lines it returns.
    * `resumed`: the career began before it. Free it when done. */
@@ -2266,8 +2269,7 @@ export interface WaveFight {
   wave: number;
   day: number;
   start: BattleStart;
-  /** `unfinished`: not over at the battle's tick limit, a loss all the same. */
-  outcome: 'won' | 'lost' | 'unfinished';
+  outcome: 'won' | 'lost';
   ships_left: number;
   /** (605) How many times the wave came again; absent when it didn't. */
   came_again?: number;
@@ -2405,7 +2407,7 @@ export interface SwarmView {
 export interface BattleSummary {
   wave: number;
   day: number;
-  outcome: 'won' | 'lost' | 'unfinished';
+  outcome: 'won' | 'lost';
   earth: {
     strength: Fx;
     total: number;
@@ -2434,6 +2436,10 @@ export interface BattleSummary {
     strength: Fx;
     /** The wave with its intel, and (605) with every reinforcement: `rows` add up to `total`. */
     wave_total: number;
+    /** (612) Each group that came, the first (`wave_total`) included: its points, and its strength over the
+     * first's; and how many times as strong as the one before it each was. */
+    groups: { points: number; times: Fx }[];
+    again_growth: Fx;
     total: number;
     /** `wave`, `intel_rank`, `reinforcements`. */
     rows: BattleRow[];
@@ -2506,6 +2512,7 @@ export interface WarshipView {
 
 /** `hh_core::battle::BattleResult`. */
 export interface BattleResult {
+  /** `unfinished` while it is still on. */
   outcome: 'won' | 'lost' | 'unfinished';
   wave: number;
   wave_size: number;
@@ -2524,6 +2531,8 @@ export interface BattleFrame {
   wave_arrived_at: number;
   wave_size: number;
   wave_killed: number;
+  /** (612) How many times timeline 1's first wave has come again. */
+  group: number;
   next_wave_at: number | null;
   cleared: boolean;
   outcome: 'won' | 'lost' | null;

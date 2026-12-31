@@ -135,8 +135,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   from the hunters stay display only. **A scout with no ship on it scans Earth**, a restrained
   sweep that must not read as an attack. **The Earth turns** very slowly, at one real-time pace at every
   game speed, like a globe on its axis: its lit side, night and rim stay put, and so does the Moon
-  (Matt, Dec 30; 596; he may take it back). *(default, 596)* It stands still while the game is paused. **A wave plays at a fixed watchable speed** whatever the game speed, with
-  Skip; **the game doesn't pause.** No effects-quality setting. The prototype page deleted
+  (Matt, Dec 30; 596; he may take it back). *(default, 596)* It stands still while the game is paused. **A wave plays at its own speed** whatever the game speed (Pause, 1x or 3x since 612: [game.md](game.md), *Speed*), with
+  Skip; **the game doesn't pause** unless the battle is paused. No effects-quality setting. The prototype page deleted
   once shipped. *(defaults, 338)* Earth azure, the swarm orange-red (Matt to adjust); 8 craft
   an Earth wing; the prototype's follow camera (Matt, Dec 12; 339, above); a beaten
   wave holds no clock, a fall still does; a newer wave replaces one still showing; a story

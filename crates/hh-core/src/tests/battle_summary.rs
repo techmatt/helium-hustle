@@ -55,16 +55,24 @@ fn timeline_1s_reinforcements_are_counted_as_they_came() {
     let f = timeline_1_fall(&r, 24);
     let mut b = crate::battle::new_battle(rules, &f.start).unwrap();
     let mut came = std::collections::BTreeSet::new();
-    while b.outcome.is_none() && b.tick < rules.cfg.max_ticks {
+    while b.outcome.is_none() {
         crate::battle::step(rules, &mut b);
         if b.wave_size > 0 {
             came.insert(b.wave_arrived_at);
         }
     }
-    assert!(f.came_again > 0, "24 ships clear the first group");
+    assert!(f.came_again > 1, "24 ships clear the second group too: {}", f.came_again);
     assert_eq!(f.came_again as usize, came.len() - 1);
     let s = crate::view::battle_summary(&r, &f);
     adds_up(&s);
+    // 612: the row is the groups after the first, each 1.25 times the one before.
+    let groups: Vec<i64> = s.swarm.groups.iter().map(|x| x.points).collect();
+    assert_eq!((groups.len(), groups[0]), (came.len(), s.swarm.wave_total));
+    assert_eq!(row(&s.swarm.rows, "reinforcements"), groups[1..].iter().sum::<i64>());
+    for (k, g) in s.swarm.groups.iter().enumerate() {
+        let want = s.swarm.strength.to_f64() * libm::pow(1.25, k as f64);
+        assert!((g.points as f64 - want).abs() <= 0.51, "group {k}: {} for {want}", g.points);
+    }
     assert_eq!(s.why, Some("reinforcements"));
     assert!(s.swarm.total > s.earth.total, "{} against {}", s.swarm.total, s.earth.total);
 }
@@ -195,12 +203,15 @@ fn a_losss_reason_is_what_decided_it() {
     endless.came_again = 0;
     let s = sum(&endless);
     assert_eq!((s.why, s.looks, s.left, s.short, s.helps.len()), (Some("intel"), None, Fx::ZERO, 0, 0));
-    // The wave came again twice: a row of twice the wave with its intel, and that is why (605).
+    // The wave came again twice: a row of the wave with its intel, 1.25 times and 1.5625 times (612), and
+    // that is why (605).
     endless.came_again = 2;
     let again = sum(&endless);
     assert_eq!((again.why, again.looks, again.short, again.helps.len()), (Some("reinforcements"), None, 0, 0));
-    assert_eq!(again.swarm.rows.last().map(|x| (x.key, x.points)), Some(("reinforcements", 2 * s.swarm.total)));
-    assert_eq!((again.swarm.total, again.swarm.wave_total), (3 * s.swarm.total, s.swarm.total));
+    let more: i64 = again.swarm.groups[1..].iter().map(|x| x.points).sum();
+    assert!((more as f64 - 2.8125 * s.swarm.strength.to_f64()).abs() <= 1.01, "{more}: {:?}", again.swarm.groups);
+    assert_eq!(again.swarm.rows.last().map(|x| (x.key, x.points)), Some(("reinforcements", more)));
+    assert_eq!((again.swarm.total, again.swarm.wave_total), (s.swarm.total + more, s.swarm.total));
     assert_eq!(
         (again.ratio, again.swarm.strength),
         (s.ratio, s.swarm.strength),
