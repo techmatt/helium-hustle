@@ -190,13 +190,13 @@
     "scouts": {
       "variant": "draft",
       "params": {
-        "first_year": 2160,
-        "wave_gap_min_years": 7,
-        "wave_gap_max_years": 9,
-        "wave_min": 1,
-        "wave_max": 4,
-        "first_wave_size": 1,
-        "scout_from": { "scout": 2160, "surveyor": 2180 },
+        "flights": {
+          "2160": ["scout"],
+          "2168": ["scout", "scout"],
+          "2176": ["scout", "scout", "scout"],
+          "2184": ["scout", "scout", "surveyor"],
+          "2192": ["scout", "surveyor", "surveyor"]
+        },
         "dwell_min_days": 60,
         "dwell_max_days": 150,
         "area_half_width": 720,

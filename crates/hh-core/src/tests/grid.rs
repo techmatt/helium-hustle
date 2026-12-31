@@ -599,7 +599,7 @@ fn scout_study_science_lands_in_the_days_rate() {
     use crate::content::TechEffect;
     use crate::state::{Point, Scout};
     let r = rules();
-    let kind = r.p.scouts.scout_from.keys().next().unwrap().clone();
+    let kind = r.p.scouts.flights[0].scouts[0].clone();
     let scouts = 3;
     let game = |ids: &[&str]| {
         let mut g = with_tech(&r, ids);
@@ -610,11 +610,15 @@ fn scout_study_science_lands_in_the_days_rate() {
                 number,
                 kind: kind.clone(),
                 wave: 1,
+                row: 0,
+                place: number - 1,
+                darts: 0,
                 hull: Fx::ONE,
                 max_hull: Fx::ONE,
                 arrived: d,
                 from: at,
                 at,
+                drawn: at,
                 depart: d,
                 land: d,
                 leave: d + 100,

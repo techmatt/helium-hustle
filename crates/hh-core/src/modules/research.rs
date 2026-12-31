@@ -19,8 +19,7 @@ use super::economy::SCIENCE;
 /// completion).
 pub const RESEARCH_PANEL: &str = "research";
 
-pub static DEF: ModuleDef =
-    ModuleDef { id: "research", variants: &[VariantDef { name: "arc1", params: &[], rng: &[] }] };
+pub static DEF: ModuleDef = ModuleDef { id: "research", variants: &[VariantDef { name: "arc1", params: &[] }] };
 
 #[derive(Clone)]
 pub struct Params;

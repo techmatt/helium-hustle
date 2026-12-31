@@ -25,6 +25,14 @@ fn a_serialized_stream_continues_identically() {
 }
 
 #[test]
+fn a_bad_seed_is_an_error_not_a_panic() {
+    let json = serde_json::to_string(&Stream::new(1, "x")).unwrap();
+    let seed = json.split("\"seed\":\"").nth(1).unwrap()[..64].to_string();
+    let bad = json.replace(&seed, &format!("0\u{e9}{}", "0".repeat(61)));
+    assert!(serde_json::from_str::<Stream>(&bad).is_err());
+}
+
+#[test]
 fn below_stays_in_range() {
     let mut s = Stream::new(1, "x");
     assert!((0..1000).all(|_| s.below(3) < 3));

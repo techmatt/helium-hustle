@@ -33,8 +33,10 @@ times the swing, so a high swing can also lift a level under 1 past 100%, up to 
   Promotes run.
 
 **The market swing** is a factor around 1, `1 + noise(d) × swing_amplitude`, on run day `d`. At
-each run start each good draws (stream `demand_noise`, in content order) a frequency uniform in
-`noise_freq_min`..`noise_freq_max` and a lattice key. With `x = frequency × d`, octave `o`
+each run start each good draws a frequency uniform in `noise_freq_min`..`noise_freq_max` and a
+lattice key, on a stream of its own (`demand_noise`): from the game's seed, the timeline, the run's number
+within that timeline and the good (634, Matt). So runs, goods and timelines differ, and an extra run in one
+timeline changes no price in a later one. (Act 1 counts as timeline 1, whose run numbers go on from it.) With `x = frequency × d`, octave `o`
 evaluates 1D gradient noise at `x × noise_octave_freqs[o]`: gradients at whole lattice points are
 hashed from (key, octave, point) into −2..2, blended with the quintic fade
 `t³(t(6t − 15) + 10)`. The noise is the octaves' mean weighted by `noise_octave_gains`, clamped to
@@ -45,7 +47,7 @@ adds what the speculators took off it, its credits paid × (that ÷ demand − 1
 `speculator_take` and the run-year's ([achievements.md](achievements.md), Arbitrageur). It
 changes no pay.
 
-**A new run** draws every good's swing anew, starts every level at `rest_level`, and empties the
+**A new run** has its own swing for every good, starts every level at `rest_level`, and empties the
 crowds and the launch pay.
 
 **Display.** Until a research item with the `reveal_demand` effect (Market Awareness) is done

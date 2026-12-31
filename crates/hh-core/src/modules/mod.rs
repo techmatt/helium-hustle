@@ -1,7 +1,7 @@
 //! Modules: one rules area each; a variant is one way of doing it.
 //!
 //! A module is `modules/<id>.rs`: its `ModuleDef` (variants, each with its
-//! parameters and RNG purposes) in [`REGISTRY`], a typed `Params` built from its
+//! parameters) in [`REGISTRY`], a typed `Params` built from its
 //! config entry, and the functions that play its rules. Arc 1's systems read
 //! each other every tick (boredom reads research, ideology, projects and the
 //! career), so modules are not isolated objects: [`crate::Rules`] holds every
@@ -61,6 +61,8 @@ pub enum ParamKind {
     FxMap,
     /// An object of integers by content id.
     IntMap,
+    /// An object of lists of content ids, by whole number (a year); the range bounds the numbers.
+    IdLists,
 }
 
 pub struct ParamDef {
@@ -75,8 +77,6 @@ pub struct ParamDef {
 pub struct VariantDef {
     pub name: &'static str,
     pub params: &'static [ParamDef],
-    /// RNG purposes this variant draws from; never shared with another module.
-    pub rng: &'static [&'static str],
 }
 
 pub struct ModuleDef {
@@ -172,14 +172,4 @@ impl Params {
             arrival: arrival::Params::new(&m("arrival"))?,
         })
     }
-}
-
-/// The RNG purposes a module's variant declares.
-pub(crate) fn rng_purposes(id: &str, variant: &str) -> &'static [&'static str] {
-    REGISTRY
-        .iter()
-        .find(|d| d.id == id)
-        .and_then(|d| d.variants.iter().find(|v| v.name == variant))
-        .map(|v| v.rng)
-        .unwrap_or(&[])
 }

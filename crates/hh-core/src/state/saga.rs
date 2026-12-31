@@ -203,9 +203,8 @@ pub struct Swarm {
     /// Rises with every scout alive each day; its rank strengthens the swarm against
     /// human ships.
     pub intel: Fx,
-    /// Waves come so far, and the calendar day the next is due.
+    /// Waves come so far (a flight with no room isn't one).
     pub waves: u32,
-    pub next_wave: u64,
     /// Scouts come so far (the last one's number), and destroyed.
     pub arrived: u32,
     pub destroyed: u32,
@@ -274,11 +273,19 @@ pub struct Scout {
     /// Its row in the battle config's enemies.
     pub kind: String,
     pub wave: u32,
+    /// Its place in the flights table, both from 0: the flight's row, and which of its scouts it
+    /// is. With `darts`, the darts it has made, they name its draws (`scouts::next_move`).
+    pub row: u32,
+    pub place: u32,
+    pub darts: u32,
     pub hull: Fx,
     pub max_hull: Fx,
     pub arrived: u64,
     pub from: Point,
     pub at: Point,
+    /// The point its own draws gave: `at`, but where another scout was too near it. Its next dart
+    /// and every trip's days are reckoned from here, so no other scout changes them.
+    pub drawn: Point,
     pub depart: u64,
     pub land: u64,
     pub leave: u64,

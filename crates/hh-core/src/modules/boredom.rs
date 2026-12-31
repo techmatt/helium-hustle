@@ -40,7 +40,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "the share of the cap boredom passes for Running on Fumes (placeholder)",
             ),
         ],
-        rng: &[],
     }],
 };
 

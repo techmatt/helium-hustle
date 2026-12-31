@@ -52,7 +52,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "days of the retirement gap, simulated day by day (slow systems only)",
             ),
         ],
-        rng: &[],
     }],
 };
 

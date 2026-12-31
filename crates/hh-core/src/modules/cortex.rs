@@ -105,7 +105,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "fraction of the Insight record (times its timeline's wave bonus) a new timeline starts with",
             ),
         ],
-        rng: &[],
     }],
 };
 

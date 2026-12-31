@@ -8,9 +8,12 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
 - **Scouts and intel (Matt, 2026-12-03; 225;
   [rules/scouts.md](../rules/scouts.md)).** Scouts are swarm ships with no weapons, high hull
   and speed: just another enemy type, one row each in the battle's enemy table, the calendar
-  fight's numbers derived from those rows by a stated conversion; two types, Scout (from
-  2160) and the heavier Surveyor (from about the 2180s). They come in **waves of 1 to 4 every
-  7 to 9 years** from 2160 until the arrival, count and gap seeded; a wave's scouts take
+  fight's numbers derived from those rows by a stated conversion; two types, Scout and the heavier Surveyor. **They come by a fixed table (Matt, Dec 31; 634, replacing 225's
+  1 to 4 every 7 to 9 years and 226's single first wave in timeline 1):** the same flights in every timeline of every
+  game, each on its year's first day, a row a flight (`flights` in the config; [rules/scouts.md](../rules/scouts.md)). A
+  scout's stops and stays look random but are fixed by the seed, the timeline and its place in the table, never by
+  what became of the others ([engine.md](engine.md), *The world doesn't depend on play*). Keeping room
+  between scouts may move one stop, never a later one or any day: a moved scout keeps the unmoved trip's days (Matt). A flight's scouts take
   different places, so they split the fleet; arrival waves may carry a scout or two. **Intel:**
   each scout alive raises it a day (no arrival lump); each rank makes the arrival's swarm 1.14
   times as strong against human ships, every wave and every rank alike, and does nothing else (Matt, Dec 30; 599,
@@ -59,8 +62,7 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   retirement gap's days; what it added stays); each scout alive adds 10 a day. The
   Telescope's passive keeps science ×1.1 and lost Nationalist gain ×1.1; its card and the
   Alert help say it raises Earth's alert level. **It never drops for any reason within a timeline (Matt, Dec 24; 489, A18141),** retirement
-  included; it starts over at 0 at a fall, which starts a new timeline. The first wave is always a single scout in timeline 1. *(defaults, 226)* The single first
-  wave is timeline 1's only (later ones draw theirs); the Nationalist rate is `concern_per_rank` a day per
+  included; it starts over at 0 at a fall, which starts a new timeline. *(defaults, 226)* The Nationalist rate is `concern_per_rank` a day per
   positive rank, sized so rank 5 alone fills the bar in 15 years of runs (Matt, Dec 24; 489,
   A18141, replacing 327's 10 years beside the Telescope); the Telescope and the scouts go on
   filling the bar through a retirement's gap, like the rest of the calendar.

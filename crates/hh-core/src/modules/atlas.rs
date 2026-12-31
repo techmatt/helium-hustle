@@ -36,7 +36,6 @@ pub static DEF: ModuleDef = ModuleDef {
             param("atlas_frack_max", K::Fx, Some(("0", "1")), "placeholder: Lunar fracking's peak at strength 1"),
             param("atlas_pay_cut", K::Fx, Some(("0", "1")), "how much weaker an action is once its price is paid in full (Matt; paid in part, in proportion)"),
         ],
-        rng: &[],
     }],
 };
 

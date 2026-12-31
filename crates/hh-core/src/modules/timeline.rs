@@ -32,7 +32,6 @@ pub static DEF: ModuleDef = ModuleDef {
             param("record_focus_half", K::Fx, Some(("1", "1000000000000")), "a timeline's Earth Tech made that gives half the Earth Tech record's most base control"),
             param("record_wave_bonus", K::Fx, Some(("0", "100")), "per arrival wave won in a timeline: its wave bonus, 1 + this × waves, multiplies each of its records' effects"),
         ],
-        rng: &[],
     }],
 };
 

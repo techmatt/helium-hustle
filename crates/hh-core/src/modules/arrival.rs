@@ -39,7 +39,6 @@ pub static DEF: ModuleDef = ModuleDef {
             param("looks_clear", K::Fx, Some(("1", "10")), "a wave shows as a clear win from this many times its strength up"),
             param("looks_lost", K::Fx, Some(("0", "1")), "a wave shows as likely lost below this many times its strength"),
         ],
-        rng: &[],
     }],
 };
 

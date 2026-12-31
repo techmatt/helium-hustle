@@ -48,7 +48,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "every Ships-group project's every cost is its row's times this (327: one price per strength for the player's ships)",
             ),
         ],
-        rng: &[],
     }],
 };
 

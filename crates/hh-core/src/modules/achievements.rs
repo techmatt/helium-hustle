@@ -26,7 +26,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "entries earned in an ordinary row that reveal the next ordinary row",
             ),
         ],
-        rng: &[],
     }],
 };
 

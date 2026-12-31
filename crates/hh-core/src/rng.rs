@@ -1,11 +1,15 @@
-//! Seeded, per-purpose random streams held in the game state.
+//! Seeded random streams, one per purpose, never held in the game state.
 //!
-//! Every purpose (a name such as `"speculators"`) gets its own ChaCha8 stream,
-//! keyed by the game seed and the FNV-1a hash of the purpose name, so a new
-//! draw in one system never shifts the numbers another sees. Each variant
-//! declares its purposes (`VariantDef::rng`); none is shared.
+//! What the world does is fixed by the game's seed and when it happens, never by what the player
+//! did before (634, Matt; docs/rulings/engine.md). So a rule opens a fresh stream for each thing
+//! it draws, with a purpose that names that thing: `scouts:<timeline>:<row>:<place>:<dart>`,
+//! `demand_noise:<timeline>:<run>:<good>`. No draw follows another thing's in one stream, so
+//! none can depend on how many came before. A stream is a ChaCha8 stream keyed by the game seed
+//! and the FNV-1a hash of its purpose.
 //!
-//! A [`Stream`]'s draws: `new(seed, purpose)`, `below(n)` (0..n), `below_u64(n)`, `int_in(lo, hi)`
+//! A battle ([`crate::battle`]) keeps the one stream it plays on, opened from its own seed.
+//!
+//! A [`Stream`]'s draws: `new(seed, purpose)`, `below(n)` (0..n), `int_in(lo, hi)`
 //! and `fx_in(lo, hi)` (inclusive ranges).
 
 use rand::{RngCore, SeedableRng};
@@ -36,20 +40,6 @@ impl Stream {
         let threshold = n.wrapping_neg() % n;
         loop {
             let x = self.0.next_u32();
-            if x >= threshold {
-                return x % n;
-            }
-        }
-    }
-
-    /// Uniform in `0..n`, `n >= 1`, over a `u64` range: two `u32` words (low, then high),
-    /// by rejection, as `below`.
-    pub fn below_u64(&mut self, n: u64) -> u64 {
-        assert!(n > 0, "below_u64(0)");
-        let threshold = n.wrapping_neg() % n;
-        loop {
-            let lo = u64::from(self.0.next_u32());
-            let x = lo | (u64::from(self.0.next_u32()) << 32);
             if x >= threshold {
                 return x % n;
             }

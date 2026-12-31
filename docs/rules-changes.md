@@ -93,7 +93,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   A change to what a new run starts with (549: the program tabs kept) moves them with no player's code
   touched: `scripts/farm_diff.py`, then `scripts/farm_pair.py`, on a few paired seeds tells changed play from
   changed state. (`set_pins.py` prints each games file's time and warns on one older
-  than the rest: the ladder's and hands-off files are written only by the slow lane). A red hands-off loadout test needs a new loadout, not a
+  than the rest: the ladder's and hands-off files are written only by the slow lane). A removed or new state field
+  also reddens the tests that load a checkpoint ("bad state JSON") on the first full run, which rebuilds them; they pass on the next (634). A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
   The tiers' guard (`agents::tiers::no_tier_passes_the_one_above_it`, slow lane: one seed, three
   retirements, quests done then rank) is a check, not a pin: `set_pins.py` does not move it, and a small economy

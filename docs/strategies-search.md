@@ -24,11 +24,11 @@ search then runs the `learn` branch (below) after run 1.
 The values come from content: every credit command, every good a Promote command names.
 For `new`, each run is searched from the states the runs before it leave on each seed.
 
-A checkpoint carries one seed. The search and the reads give it many futures by restarting
-every RNG stream of the saved game from the read's seed (`strategize::reseed`): the same
-start, another future. Until something random is touched (a launch's demand, an event) two
-seeds play alike, so a start whose run draws nothing is one sample however many seeds read it
-(204: a run with no pads): diff two seeds' games before a many-seed search from a new start.
+A checkpoint carries one seed. The search and the reads give it many futures by changing the saved
+game's seed to the read's (`strategize::reseed`; every later draw is made from it, 634): the same
+start, another future. What the save already holds stays: the run under way keeps its prices, and what
+differs is every later run's, the scouts' next moves and the battles. So a read that
+ends with the run it starts in is one sample however many seeds it is given, unless scouts are here or due or it reaches the arrival.
 
 **The objective** (Matt, 197, 199 and 200): a run is judged by what the runs after it do
 with what it leaves. The career stage plays the candidate's run, then the later runs of

@@ -1,8 +1,8 @@
 //! Helium Hustle's rules engine. Every rule lives here; nothing else holds one.
 //!
 //! Invariants (docs/architecture.md): no I/O (content is embedded, configs are
-//! handed in), no clock (time is a tick count), no global RNG (per-purpose
-//! streams in the state), no hash-order leaks (ordered maps only), the whole
+//! handed in), no clock (time is a tick count), no global RNG (each draw's own
+//! stream, from the game's seed), no hash-order leaks (ordered maps only), the whole
 //! state serde-serializable, exact replay, native = wasm. `clippy.toml` refuses
 //! platform float functions, the clock and hash maps.
 
@@ -52,4 +52,4 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// is and sets it aside if the engine refuses it (docs/rulings/engine.md, *Saves*). The `golden_game` test fails on any play change until the golden
 /// constants move; bumping this with them is the executor's rule (CLAUDE.md),
 /// which no test can enforce (docs/rules-changes.md).
-pub const RULES_REVISION: u32 = 284;
+pub const RULES_REVISION: u32 = 285;

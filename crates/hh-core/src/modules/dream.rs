@@ -32,7 +32,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "an effectiveness this close to 100% becomes 100%, on a day that paid as large a share",
             ),
         ],
-        rng: &[],
     }],
 };
 

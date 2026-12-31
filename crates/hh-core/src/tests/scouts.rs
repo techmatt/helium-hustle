@@ -105,7 +105,7 @@ fn set_params() -> Vec<(&'static str, &'static str, serde_json::Value)> {
     set.split(',').filter_map(|x| x.split_once('=')).map(|(k, v)| ("scouts", k, serde_json::json!(v))).collect()
 }
 
-/// The scouts alone (596): timeline 1's flights on seeds 1 to 40 (`SEEDS` for others) against
+/// The scouts alone (596): the flights on seeds 1 to 40 (`SEEDS` for others) against
 /// fixed fleets of light ships, there from the first scout on, with nothing built and no Earth Tech
 /// growing: the days each scout destroyed lasted and the share still here at the arrival. A read, on
 /// request only, as [`default_read`]:
@@ -202,19 +202,17 @@ fn scouts_never_leave_and_never_pass_the_most() {
         let (first, arrival) =
             (timeline::day_of_year(&r, r.p.scouts.first_year), g.saga.timeline.as_ref().unwrap().arrival);
         calendar_to(&r, &mut g, first);
-        let (mut due, mut last) = (0, 0);
+        let mut last = 0;
         while g.saga.timeline.as_ref().unwrap().day < arrival - 1 {
-            let next = g.saga.timeline.as_ref().unwrap().swarm.next_wave;
             timeline::tick(&r, &mut g);
             let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-            due += u32::from(sw.next_wave != next);
             assert!(sw.scouts.len() >= last && sw.scouts.len() <= most as usize, "seed {seed}");
             last = sw.scouts.len();
         }
         let sw = &g.saga.timeline.as_ref().unwrap().swarm;
         assert!(sw.gone.is_empty() && sw.scouts[0].arrived == first, "the first is here still");
         assert_eq!((sw.arrived, sw.scouts.len() as u32), (most, most), "full, and no more");
-        assert!(sw.waves < 1 + due, "seed {seed}: a flight found no room");
+        assert!((sw.waves as usize) < r.p.scouts.flights.len(), "seed {seed}: a flight found no room");
         let told: Vec<(u32, u32)> = g
             .run
             .activity
@@ -292,8 +290,9 @@ fn two_on_two() -> (Rules, GameState) {
     let sw = &mut g.saga.timeline.as_mut().unwrap().swarm;
     let mut two = sw.scouts[0].clone();
     two.number = 2;
+    two.place = 1;
     two.at.x = -two.at.x;
-    two.from = two.at;
+    (two.from, two.drawn) = (two.at, two.at);
     two.leave += 9;
     // Tougher, so the two fall on different days.
     (two.hull, two.max_hull) = (two.hull.mul_ratio(3, 2), two.max_hull.mul_ratio(3, 2));
@@ -410,11 +409,6 @@ fn intel_rises_with_each_scout_and_a_fall_resets_it() {
         (t.number, t.swarm.intel, t.swarm.ships.len(), t.swarm.waves),
         (2, Fx::ZERO, 0, 0),
         "a fall wipes intel, scouts and fleet"
-    );
-    assert_eq!(
-        t.swarm.next_wave,
-        timeline::day_of_year(&r, r.p.scouts.first_year),
-        "the next timeline's first wave is due in 2160"
     );
     assert!(g.career.flags.contains(scouts::SEEN_FLAG) && r.view(&g).swarm.is_some(), "the battle screen stays open");
     let end = &g.saga.history[0];

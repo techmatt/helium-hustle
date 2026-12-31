@@ -85,7 +85,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "days in a player-facing year (dates; boredom's yearly escalation)",
             ),
         ],
-        rng: &[],
     }],
 };
 

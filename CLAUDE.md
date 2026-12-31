@@ -26,8 +26,9 @@ Locked by Matt: changing any of these is his decision. `crates/hh-core/clippy.to
 the clock, hash-map and platform-float bans; never `#[allow]` them.
 
 - **`hh-core` holds every rule, with no I/O, no clock, no global RNG.** Time is a tick count
-  passed in. Randomness comes from streams derived from the game seed, one per purpose, so a new
-  draw in one system never shifts another's.
+  passed in. Randomness comes from streams derived from the game seed, one for each thing drawn
+  and never kept in the state, so no draw shifts another's or depends on what the player did before
+  (docs/rulings/engine.md, *The world doesn't depend on play*).
 - **No hash-order leaks.** `HashMap` and `HashSet` are banned in `hh-core`: use `BTreeMap`,
   `BTreeSet`, `Vec` or an index order.
 - **All state is serde-serializable:** a saved game reloads to the same future.

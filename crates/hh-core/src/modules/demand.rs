@@ -8,9 +8,11 @@ use crate::config::ModuleConfig;
 use crate::fx::Fx;
 use crate::hash::lattice;
 use crate::modifiers::modifier;
+use crate::rng::Stream;
 use crate::rules::Rules;
 use crate::state::{GameState, Market};
 
+/// The swings' draws (`rng.rs`): one stream for each timeline, run and good.
 const NOISE: &str = "demand_noise";
 
 pub static DEF: ModuleDef = ModuleDef {
@@ -62,7 +64,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "demand bounds between the LOW / MEDIUM / HIGH / VERY HIGH labels",
             ),
         ],
-        rng: &[NOISE],
     }],
 };
 
@@ -172,13 +173,18 @@ pub(crate) fn set(r: &Rules, m: &mut Market) {
     m.demand = clamp(r, m.level * m.swing * super::speculators::kept(r, m.speculators));
 }
 
-/// A new run's markets: a fresh swing for each good, the resting level, no speculators.
+/// A new run's markets: a fresh swing for each good, the resting level, no speculators. A
+/// swing is drawn from the game's seed, the timeline, the run's number in it and the good (634,
+/// Matt), so an extra run changes no later timeline's. `run_number` starts over at 1 with a
+/// timeline; Act 1's runs, before the calendar, count as timeline 1's.
 pub fn init(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
+    let (timeline, run) = (g.saga.timeline.as_ref().map_or(1, |t| t.number), g.career.run_number);
     g.run.markets.clear();
     for good in super::shipments::goods(r) {
-        let noise_freq = g.stream(NOISE).fx_in(p.noise_freq_min, p.noise_freq_max);
-        let noise_key = g.stream(NOISE).below(u32::MAX) as u64;
+        let mut draws = Stream::new(g.seed, &format!("{NOISE}:{timeline}:{run}:{good}"));
+        let noise_freq = draws.fx_in(p.noise_freq_min, p.noise_freq_max);
+        let noise_key = draws.below(u32::MAX) as u64;
         let mut m = Market {
             demand: Fx::ZERO,
             noise_freq,

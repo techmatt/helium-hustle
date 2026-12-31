@@ -8,7 +8,8 @@ in the same commit. `A` (the arrival day) and `days_per_year` are scaffold.md's,
 ## Scouts (draft: the `scouts` module, 225)
 
 Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the rows are
-`configs/battle.json`'s. Years `t` count from the timeline's first wave (`S.first_year`).
+`configs/battle.json`'s. Years `t` count from the timeline's first wave (`Y_1`, the first row's
+year of the `S.flights` table, 634).
 
 - **Alert level** (226; 325). The bar's fill `f = min(1, f₀ + ∫g / S.concern_max)` from the
   timeline's first day (timeline 1's: the reveal), `f₀ = S.concern_start` (0), with
@@ -21,7 +22,7 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   `content/earth_tech_tracks.json`). At the first wave (`t = 0`) the fill is
   `f(0) = 365 · S.telescope_concern_per_day · Y_tel / S.concern_max` (+ any Nationalist rank's
   share, rank 5 alone filling the bar in 15 years of runs), `Y_tel` the years the Telescope stood before it: ≈ 0.5 for a
-  Telescope standing from a timeline's first day (`Y_tel = S.first_year − T.act2_year` = 40, the param's sizing, 598;
+  Telescope standing from a timeline's first day (`Y_tel = Y_1 − T.act2_year` = 40, the param's sizing, 598;
   timeline 1's always does), 0 with none. From there with one scout, full after
   `(1 − f(0)) · S.concern_max / g` years (≈ 2.7 at `n = 1`, no Telescope). Once `f` reaches 1 well before the arrival, a faster `g`
   (`S.concern_per_rank` included) only shortens the ramp below, so it adds few ships: the
@@ -46,9 +47,10 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   the row's hull, ship-years²), its kill time is `T = √(a² + 2·k·h/η) − a`. Intel is in neither (608), and a scout
   never leaves.
 - **The target** (Matt, 608): Earth's default fleet, timeline 1's with no help, just barely copes: `T` averages less than the
-  mean gap between waves (8 years) for every wave, by the least `S.fight_seconds_per_day` that does it, so scouts fall about
-  as fast as they come and the count here seldom reaches `S.scouts_max` but by one wave of that size. `T` falls as `a` grows, so the
-  hard waves are the first two (wave 2, one to four scouts, the hardest) and the last may simply lack the time before `A`.
+  gap between waves for every wave, by the least `S.fight_seconds_per_day` that does it, so scouts fall about
+  as fast as they come and the count here seldom reaches `S.scouts_max`. 608 sized it on the drawn flights of its day (one to four
+  scouts, a mean 8 years apart); 634's table (8 years apart; `k` = 1, 2, 3, 3, 3 with room) has not been sized to: Matt judges it
+  from play. `T` falls as `a` grows and rises with `k` and with a Surveyor's `H`, and the last wave may simply lack the time before `A`.
   Whatever the player adds (`K`, `f`, `cs`, ships of their own) cuts `T`, and intel with it.
 - **Intel** after a wave of `k` living `T` years: `k · T · 365 · S.intel_per_scout_day`;
   its rank `⌊intel / S.intel_per_rank⌋`.

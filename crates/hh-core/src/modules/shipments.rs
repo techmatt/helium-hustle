@@ -53,7 +53,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "energy one Mass Driver launch draws, before driver_energy_mult",
             ),
         ],
-        rng: &[],
     }],
 };
 

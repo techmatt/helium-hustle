@@ -21,7 +21,6 @@ pub static DEF: ModuleDef = ModuleDef {
             Some(("1", "100000")),
             "lines of the run's activity feed kept (newest; display only)",
         )],
-        rng: &[],
     }],
 };
 

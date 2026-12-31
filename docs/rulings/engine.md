@@ -15,6 +15,13 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
   `f64`/`f32` transcendentals are banned in `hh-core`. `Fx` stays opaque so its width can
   change. Counts (buildings owned, ticks) are integers, not `Fx`. Whole powers use exact
   `Fx::pow_int`; `libm` only for fractional powers.
+- **The world doesn't depend on play (Matt, Dec 31; 634).** What the world does is fixed by the
+  game's seed and when it happens, never by what the player did before. Why: a player who loads
+  and plays a stretch again should never win or lose because the dice moved. So every draw opens
+  its own stream, named by what it is for (a scout's dart by timeline, table row, position and dart; a good's
+  swing by timeline and run; a battle by timeline and wave), and the state holds no stream (Matt).
+  A battle that plays out differently because the fleet differs is not a break. New games get a
+  random seed.
 - **Fingerprints pin play, not the config (2026-11-22, 064).** `GameState::fingerprint`
   hashes the state less its config; the config is pinned beside it (`Config::hash`, the
   golden's `GOLDEN_CONFIG_HASH`, as `GOLDEN_CONTENT_HASH` pins content), so a config key that

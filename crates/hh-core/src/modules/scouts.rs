@@ -1,7 +1,7 @@
 //! **scouts** (variant `draft`): the swarm's scouts before the arrival, its intel, and
-//! Earth's warships (225; docs/rules/scouts.md). From `first_year` on, scouts come in
-//! waves on the calendar; each dwells at a random point round Earth, darts to another
-//! away from it (241: no named sites), and stays until it is destroyed (608); at most
+//! Earth's warships (225; docs/rules/scouts.md). Scouts come in waves on the
+//! calendar, by one table for every timeline (`flights`, 634); each dwells at a random point
+//! round Earth, darts to another away from it (241: no named sites), and stays until it is destroyed (608); at most
 //! `scouts_max` are here at once. Earth's warship output is Earth
 //! production (ship points a year by the calendar, 255) times the fill of Earth
 //! concern's bar (226), which runs from every timeline's first day (timeline 1's: the
@@ -22,6 +22,7 @@ use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::battle;
 use crate::config::ModuleConfig;
 use crate::fx::Fx;
+use crate::rng::Stream;
 use crate::rules::Rules;
 use crate::state::{GameState, Point, Scout, ScoutGone, SentCredits, Swarm, Timeline, Warship};
 
@@ -50,8 +51,8 @@ pub const TELESCOPE_FLAG: &str = "telescope_alert";
 /// bound, not a tunable: the area validates roomy enough that a few tries find one).
 const POINT_TRIES: u32 = 64;
 
-/// The stream every scout draw comes from (wave sizes and gaps, types, points, dwells).
-pub const SCOUTS: &str = "scouts";
+/// The scouts' draws, their points and dwells (`rng.rs`): one stream for each move ([`next_move`]).
+const SCOUTS: &str = "scouts";
 /// The career flag the first scout sets (a fall keeps it): the Space tile and the battle
 /// screen show from then on.
 pub const SEEN_FLAG: &str = "scouts_seen";
@@ -64,20 +65,14 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "draft",
         params: &[
-            param("first_year", K::Int, Some(("0", "100000")), "the first wave of scouts comes on this year's first day, every timeline"),
-            param("wave_gap_min_years", K::Int, Some(("1", "1000")), "the least years from one wave of scouts to the next (drawn, in days)"),
-            param("wave_gap_max_years", K::Int, Some(("1", "1000")), "the most years from one wave of scouts to the next"),
-            param("wave_min", K::Int, Some(("1", "20")), "the fewest scouts in a wave (drawn)"),
-            param("wave_max", K::Int, Some(("1", "20")), "the most scouts in a wave"),
-            param("first_wave_size", K::Int, Some(("1", "20")), "timeline 1's first wave is this many scouts, never drawn"),
-            param("scout_from", K::IntMap, Some(("0", "100000")), "each scout type (a scout row of the battle config) and the year it can first come; a wave's scouts each take one of the types come by then, evenly"),
+            param("flights", K::IdLists, Some(("0", "100000")), "the flights of scouts, the same every timeline: each comes on its year's first day with these scouts (scout rows of the battle config), in this order, as far as scouts_max leaves room"),
             param("dwell_min_days", K::Int, Some(("1", "100000")), "the fewest days a scout stays at its point before it darts to another (drawn)"),
             param("dwell_max_days", K::Int, Some(("1", "100000")), "the most days a scout stays at its point"),
             param("area_half_width", K::Int, Some(("1", "100000")), "a scout's points are drawn from a box round Earth this many field units either side of it"),
             param("area_half_height", K::Int, Some(("1", "100000")), "the box's field units above and below Earth"),
             param("area_clear", K::Int, Some(("0", "100000")), "a scout's point is at least this many field units from Earth's center (clear of its disc as drawn)"),
             param("dart_min", K::Int, Some(("0", "100000")), "a scout darts to a point at least this many field units from its last"),
-            param("scout_spacing", K::Int, Some(("0", "100000")), "a new point is at least this many field units from every other scout's, where the box has room"),
+            param("scout_spacing", K::Int, Some(("0", "100000")), "a scout stays at least this many field units from every other scout's point, where the box has room: a drawn point nearer than this is moved, and nothing else of its path"),
             param("scouts_max", K::Int, Some(("1", "20")), "the most scouts here at once: a wave brings only what there is room for, and none comes where there is no room"),
             param("intel_per_scout_day", K::Fx, Some(("0", "1000000")), "intel each scout alive adds a day"),
             param("intel_per_rank", K::Fx, Some(("0.000001", "1000000000")), "intel per rank: the rank is intel over this, rounded down"),
@@ -85,7 +80,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("jammer_intel_per_day", K::Fx, Some(("0", "1000000")), "intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0"),
             param("concern_max", K::Fx, Some(("0.000001", "1000000000")), "the alert level's bar when full: warship output is shipyard output times the alert level over this"),
             param("concern_start", K::Fx, Some(("0", "1")), "the fraction of the bar the alert level starts at, on a timeline's first day (timeline 1's: the reveal)"),
-            param("telescope_concern_per_day", K::Fx, Some(("0", "1000000")), "alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a timeline's first day fills about 50% of the bar by first_year"),
+            param("telescope_concern_per_day", K::Fx, Some(("0", "1000000")), "alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a timeline's first day fills about 50% of the bar by the first flight's year"),
             param("concern_per_rank", K::FxMap, Some(("0", "1000000")), "alert level added a day per positive rank of each named ideology axis, on the days a run is played (a retirement gap's days add none)"),
             param("concern_per_scout_day", K::Fx, Some(("0", "1000000")), "alert level each scout alive adds a day"),
             param("production_base", K::Fx, Some(("0", "1000000000")), "shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill)"),
@@ -95,19 +90,22 @@ pub static DEF: ModuleDef = ModuleDef {
             param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a day a warship is on a scout is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
             param("travel_per_speed", K::Fx, Some(("0.000001", "1000000")), "field units a calendar day per unit of a unit's battle speed"),
         ],
-        rng: &[SCOUTS],
     }],
 };
 
+/// A row of the flights table: the scouts that come on `year`'s first day, in order.
+#[derive(Clone)]
+pub struct Flight {
+    pub year: i64,
+    pub scouts: Vec<String>,
+}
+
 #[derive(Clone)]
 pub struct Params {
+    /// The flights, by year.
+    pub flights: Vec<Flight>,
+    /// The first flight's year.
     pub first_year: i64,
-    pub wave_gap_min_years: i64,
-    pub wave_gap_max_years: i64,
-    pub wave_min: u32,
-    pub wave_max: u32,
-    pub first_wave_size: u32,
-    pub scout_from: BTreeMap<String, i64>,
     pub dwell_min_days: u32,
     pub dwell_max_days: u32,
     pub area_half_width: i64,
@@ -135,14 +133,11 @@ pub struct Params {
 
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
+        let flights: Vec<Flight> =
+            mc.id_lists("flights").into_iter().map(|(year, scouts)| Flight { year, scouts }).collect();
         let p = Params {
-            first_year: mc.int("first_year"),
-            wave_gap_min_years: mc.int("wave_gap_min_years"),
-            wave_gap_max_years: mc.int("wave_gap_max_years"),
-            wave_min: mc.int("wave_min") as u32,
-            wave_max: mc.int("wave_max") as u32,
-            first_wave_size: mc.int("first_wave_size") as u32,
-            scout_from: mc.int_map("scout_from"),
+            first_year: flights.first().map_or(0, |f| f.year),
+            flights,
             dwell_min_days: mc.int("dwell_min_days") as u32,
             dwell_max_days: mc.int("dwell_max_days") as u32,
             area_half_width: mc.int("area_half_width"),
@@ -168,21 +163,13 @@ impl Params {
             travel_per_speed: mc.fx("travel_per_speed"),
         };
         let mut errors = Vec::new();
-        if p.wave_gap_min_years > p.wave_gap_max_years {
-            errors.push("wave_gap_min_years over wave_gap_max_years");
-        }
-        if p.wave_min > p.wave_max {
-            errors.push("wave_min over wave_max");
-        }
         if p.dwell_min_days > p.dwell_max_days {
             errors.push("dwell_min_days over dwell_max_days");
         }
         let cfg = &battle::shipped().cfg;
-        if p.scout_from.is_empty() || p.scout_from.keys().any(|k| !cfg.enemy(k).is_some_and(|e| e.scout)) {
-            errors.push("scout_from must name scout rows of configs/battle.json, at least one");
-        }
-        if p.scout_from.values().all(|&y| y > p.first_year) {
-            errors.push("scout_from: no scout type comes by first_year");
+        let known = |id: &String| cfg.enemy(id).is_some_and(|e| e.scout);
+        if p.flights.is_empty() || p.flights.iter().any(|f| f.scouts.is_empty() || !f.scouts.iter().all(known)) {
+            errors.push("flights must have a row, and each row name scout rows of configs/battle.json, at least one");
         }
         if p.area_clear >= p.area_half_width.min(p.area_half_height) {
             errors.push(
@@ -203,11 +190,11 @@ impl Params {
     }
 }
 
-/// A new timeline's swarm: nothing yet, the first wave due on `first_year`'s first day.
+/// A new timeline's swarm: nothing yet.
 /// Earth concern's bar (and so production) runs from every timeline's first day (timeline 1's:
 /// the reveal, 325), at `concern_start`.
 pub fn timeline_start(r: &Rules, t: &mut Timeline) {
-    t.swarm = Swarm { next_wave: super::timeline::day_of_year(r, r.p.scouts.first_year), ..Swarm::default() };
+    t.swarm = Swarm::default();
     // Earth production (255) by the calendar: the timeline's first day's.
     let p = &r.p.scouts;
     t.swarm.production = p.production_base.saturating_add(p.production_growth * years(r, t.day));
@@ -411,18 +398,33 @@ fn within(a: Point, b: Point, d: i64) -> bool {
     (a.x - b.x).sq() + (a.y - b.y).sq() < Fx::from_int(d).sq()
 }
 
-/// A scout's next point, drawn (241): whole field units in the box `area_half_width` by
-/// `area_half_height` round Earth, at least `area_clear` from its center, at least
-/// `dart_min` from `last` (its point before) and `scout_spacing` from every point in
-/// `others`. After `POINT_TRIES` draws it settles for the first that kept clear of Earth
-/// and of `last`, else the first clear of Earth.
-fn draw_point(r: &Rules, g: &mut GameState, last: Option<Point>, others: &[Point]) -> Point {
+/// One move of a scout, its arrival or a dart: how long it stays, the point its draws gave
+/// (`drawn`) and the one it goes to (`at`: `drawn`, unless another scout is too near it).
+struct Move {
+    dwell: u64,
+    drawn: Point,
+    at: Point,
+}
+
+/// A scout's move number `dart` (0: its arrival), drawn from the game's seed, the timeline, its
+/// place in the flights table (`row`, `place`) and the move, on a stream of its own (634, Matt):
+/// nothing here depends on what became of other scouts but `at`.
+///
+/// The point (241): whole field units in the box `area_half_width` by `area_half_height` round
+/// Earth, at least `area_clear` from its center and `dart_min` from `last` (its drawn point
+/// before): the first draw that does is `drawn`. `at` is the first of those also
+/// `scout_spacing` from every point in `others`, else `drawn`. After `POINT_TRIES` draws it settles
+/// for the first clear of Earth.
+fn next_move(r: &Rules, key: (u64, u32, u32, u32, u32), last: Option<Point>, others: &[Point]) -> Move {
     let p = &r.p.scouts;
+    let (seed, timeline, row, place, dart) = key;
+    let mut draws = Stream::new(seed, &format!("{SCOUTS}:{timeline}:{row}:{place}:{dart}"));
+    let dwell = u64::from(draws.int_in(p.dwell_min_days, p.dwell_max_days));
     let (w, h) = (p.area_half_width, p.area_half_height);
-    let (mut clear, mut darted) = (None, None);
+    let (mut clear, mut drawn) = (None, None);
     for _ in 0..POINT_TRIES {
-        let x = i64::from(g.stream(SCOUTS).below((2 * w + 1) as u32)) - w;
-        let y = i64::from(g.stream(SCOUTS).below((2 * h + 1) as u32)) - h;
+        let x = i64::from(draws.below((2 * w + 1) as u32)) - w;
+        let y = i64::from(draws.below((2 * h + 1) as u32)) - h;
         let pt = Point { x: Fx::from_int(x), y: Fx::from_int(y) };
         if within(pt, HOME, p.area_clear) {
             continue;
@@ -431,60 +433,54 @@ fn draw_point(r: &Rules, g: &mut GameState, last: Option<Point>, others: &[Point
         if last.is_some_and(|l| within(pt, l, p.dart_min)) {
             continue;
         }
-        darted.get_or_insert(pt);
-        if others.iter().any(|o| within(pt, *o, p.scout_spacing)) {
-            continue;
+        let drawn = *drawn.get_or_insert(pt);
+        if !others.iter().any(|o| within(pt, *o, p.scout_spacing)) {
+            return Move { dwell, drawn, at: pt };
         }
-        return pt;
     }
-    darted.or(clear).unwrap_or(Point { x: Fx::from_int(w), y: Fx::ZERO })
+    let drawn = drawn.or(clear).unwrap_or(Point { x: Fx::from_int(w), y: Fx::ZERO });
+    Move { dwell, drawn, at: drawn }
 }
 
-fn dwell(r: &Rules, g: &mut GameState) -> u64 {
-    u64::from(g.stream(SCOUTS).int_in(r.p.scouts.dwell_min_days, r.p.scouts.dwell_max_days))
-}
-
-/// A wave of scouts comes on day `d` of timeline `number`: its size drawn (timeline 1's
-/// first is `first_wave_size`), each scout's type drawn from those come by the year, each
-/// at its own drawn point (`draw_point`, apart from the other scouts'). Only as many come as
-/// `scouts_max` leaves room for; with no room the wave doesn't come: no note, and the next one
-/// to come takes its number (608). Whether it came.
-fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) -> bool {
+/// Row `row` of the flights table comes on day `d` of timeline `timeline` (634): its scouts in the
+/// table's order, as many as `scouts_max` leaves room for, each at its own point ([`next_move`]).
+/// With no room the flight doesn't come: no note, and the next one to come takes its number (608).
+/// Whether it came.
+fn flight(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, timeline: u32, row: usize) -> bool {
     let p = &r.p.scouts;
-    let year = super::timeline::year_of(r, d);
-    let types: Vec<&String> = p.scout_from.iter().filter(|(_, &y)| y <= year).map(|(k, _)| k).collect();
-    let count =
-        if number == 1 && sw.waves == 0 { p.first_wave_size } else { g.stream(SCOUTS).int_in(p.wave_min, p.wave_max) };
-    let count = count.min(p.scouts_max.saturating_sub(sw.scouts.len() as u32));
-    sw.waves += u32::from(count > 0);
-    for _ in 0..count {
-        let kind = types[g.stream(SCOUTS).below(types.len() as u32) as usize].clone();
+    let room = (p.scouts_max as usize).saturating_sub(sw.scouts.len());
+    let kinds = &p.flights[row].scouts;
+    let count = kinds.len().min(room);
+    if count == 0 {
+        return false;
+    }
+    sw.waves += 1;
+    let row = row as u32;
+    for (place, kind) in (0u32..).zip(&kinds[..count]) {
         let others: Vec<Point> = sw.scouts.iter().map(|c| c.at).collect();
-        let at = draw_point(r, g, None, &others);
-        let hull = battle::shipped().cfg.enemy(&kind).map(|e| e.hull).unwrap_or(Fx::ONE);
+        let m = next_move(r, (g.seed, timeline, row, place, 0), None, &others);
+        let hull = battle::shipped().cfg.enemy(kind).map(|e| e.hull).unwrap_or(Fx::ONE);
         sw.arrived += 1;
-        let leave = d + dwell(r, g);
         sw.scouts.push(Scout {
             number: sw.arrived,
-            kind,
+            kind: kind.clone(),
             wave: sw.waves,
+            row,
+            place,
+            darts: 0,
             hull,
             max_hull: hull,
             arrived: d,
-            from: at,
-            at,
+            from: m.at,
+            at: m.at,
+            drawn: m.drawn,
             depart: d,
             land: d,
-            leave,
+            leave: d + m.dwell,
         });
     }
-    let dpy = r.p.economy.days_per_year as u32;
-    let gap = g.stream(SCOUTS).int_in(p.wave_gap_min_years as u32 * dpy, p.wave_gap_max_years as u32 * dpy);
-    sw.next_wave = d + u64::from(gap);
-    if count > 0 {
-        g.note("scouts", &format!("wave_{}_{}", sw.waves, count));
-    }
-    count > 0
+    g.note("scouts", &format!("wave_{}_{}", sw.waves, count));
+    true
 }
 
 /// Intel one scout adds a day: `intel_per_scout_day` × `intel_growth_mult` (Cortex talents, Fringe's track passive).
@@ -534,7 +530,7 @@ fn held(s: &Scout, timeline: u32, gap: Option<u64>) -> bool {
 }
 
 /// The calendar's day `d` for the swarm (`timeline::tick` after the calendar moves, and
-/// each day of a retirement's gap): a wave if one is due before the arrival;
+/// each day of a retirement's gap): a flight if the table has one today, before the arrival;
 /// production; scouts dart, their hunters with them; warships pick targets and set off; those
 /// on their scout fire; then intel
 /// rises by each scout alive, and Earth concern by its day's growth. `gap`: on a retirement's
@@ -543,14 +539,17 @@ fn held(s: &Scout, timeline: u32, gap: Option<u64>) -> bool {
 /// hunted until the next run begins: 608, [`held`]).
 pub fn day(r: &Rules, g: &mut GameState, gap: Option<u64>) {
     let Some(t) = g.saga.timeline.as_ref() else { return };
-    let (d, arrival, number) = (t.day, t.arrival, t.number);
+    let (d, arrival, timeline) = (t.day, t.arrival, t.number);
     let k = points_per_year(r, g);
     let mut sw = std::mem::take(&mut g.saga.timeline.as_mut().expect("checked").swarm);
     let p = &r.p.scouts;
     let cfg = &battle::shipped().cfg;
     let in_gap = gap.is_some();
     let waves_before: Vec<u32> = sw.scouts.iter().map(|s| s.wave).collect();
-    if d >= sw.next_wave && d < arrival && wave(r, g, &mut sw, d, number) {
+    // By the arrival's year too: the view's peeked day holds `arrival` off (`Rules::peek_held`).
+    let comes = |f: &Flight| f.year < r.p.timeline.arrival_year && super::timeline::day_of_year(r, f.year) == d;
+    let due = p.flights.iter().position(comes).filter(|_| d < arrival);
+    if due.is_some_and(|row| flight(r, g, &mut sw, d, timeline, row)) {
         g.career.flags.insert(SEEN_FLAG.to_string());
     }
     // Production (250): the day's points (Earth production times concern's fill) go to the
@@ -580,29 +579,30 @@ pub fn day(r: &Rules, g: &mut GameState, gap: Option<u64>) {
         sw.ships.push(new_ship(id, d, false));
     }
     // Scouts: one whose dwell is up darts to a new point, away from its last and the
-    // other scouts'. The ships on it go with it, and those on their way still arrive on the
-    // day their trip ends (596).
+    // other scouts'. Its trip takes the days between its drawn points, wherever it was moved to
+    // (634: its days never depend on the others). The ships on it go with it, and those on
+    // their way still arrive on the day their trip ends (596).
     for i in 0..sw.scouts.len() {
         let s = &sw.scouts[i];
         if d < s.leave {
             continue;
         }
-        let (from, number) = (s.at, s.number);
+        let (number, dart) = (s.number, s.darts + 1);
         let others: Vec<Point> = sw.scouts.iter().filter(|c| c.number != number).map(|c| c.at).collect();
-        let to = draw_point(r, g, Some(from), &others);
-        let speed = cfg.enemy(&sw.scouts[i].kind).map(|e| e.speed).unwrap_or(Fx::ONE);
-        let land = d + travel_days(r, from, to, speed);
-        let leave = land + dwell(r, g);
+        let to = next_move(r, (g.seed, timeline, s.row, s.place, dart), Some(s.drawn), &others);
+        let speed = cfg.enemy(&s.kind).map(|e| e.speed).unwrap_or(Fx::ONE);
+        let land = d + travel_days(r, s.drawn, to.drawn, speed);
         let s = &mut sw.scouts[i];
-        (s.from, s.at, s.depart, s.land, s.leave) = (from, to, d, land, leave);
+        (s.from, s.at, s.drawn, s.darts) = (s.at, to.at, to.drawn, dart);
+        (s.depart, s.land, s.leave) = (d, land, land + to.dwell);
         for w in sw.ships.iter_mut().filter(|w| w.target == Some(number)) {
-            w.at = to;
+            w.at = to.at;
         }
     }
     // Warships: a ship keeps its scout while it lives; a free one takes the live scout
     // with the fewest ships (the earliest on a tie) and sets off for it from where it is, in
     // one trip; with no scout to hunt it goes home to Earth.
-    let alive: Vec<u32> = sw.scouts.iter().filter(|s| !held(s, number, gap)).map(|s| s.number).collect();
+    let alive: Vec<u32> = sw.scouts.iter().filter(|s| !held(s, timeline, gap)).map(|s| s.number).collect();
     let mut count: BTreeMap<u32, u32> = alive.iter().map(|n| (*n, 0)).collect();
     for w in &mut sw.ships {
         if w.target.is_some_and(|n| !alive.contains(&n)) {

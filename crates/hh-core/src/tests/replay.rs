@@ -109,15 +109,6 @@ fn extreme_starts_neither_panic_nor_wrap() {
     assert_eq!(g.amount("credits"), Fx::MAX);
 }
 
-#[test]
-fn a_bad_rng_seed_is_an_error_not_a_panic() {
-    let r = rules();
-    let json = r.new_game(1).to_json();
-    let seed = json.split("\"seed\":\"").nth(2).unwrap()[..64].to_string();
-    let bad = json.replace(&seed, &format!("0\u{e9}{}", "0".repeat(61)));
-    assert!(GameState::from_json(&bad).is_err());
-}
-
 /// A scenario's listed resources start as its file gives them, plus the `grant` unlocks of
 /// its starting events (`events::fire`; on-completion grants are never paid at setup: 135).
 #[test]

@@ -21,7 +21,7 @@ day's rise split over that day's terms by share, a talent's one-off add), for th
 alert hover; no rule reads it. **The Telescope's rate** is sized so a Telescope standing from a
 timeline's first day (timeline 1's always is) fills about 50% of the bar by the first scout (Matt, 598; room left under
 the bar keeps Nationalist ranks worth having):
-`telescope_concern_per_day ≈ 0.5 × concern_max / ((first_year − act2_year) × days_per_year)`.
+`telescope_concern_per_day ≈ 0.5 × concern_max / ((the first flight's year − act2_year) × days_per_year)`.
 Rebuilt late, it gives less. The screen shows the bar from the first scout on (display only).
 **The Nationalist's rate** (489, Matt) is sized so rank 5 alone, with no Telescope or scouts and
 before growth bonuses, fills the whole bar in 15 years of runs:

@@ -70,7 +70,6 @@ pub static DEF: ModuleDef = ModuleDef {
                 "row k's threshold is track_total × (k / rows) to this power",
             ),
         ],
-        rng: &[],
     }],
 };
 

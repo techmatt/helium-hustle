@@ -28,7 +28,6 @@ pub static DEF: ModuleDef = ModuleDef {
             param("engine_removal", K::Fx, Some(("0", "1000")), "speculators each working (active, upkeep paid) Arbitrage Engine removes from every crowd a day, before engine_removal_mult"),
             param("crowd_half", K::Fx, Some(("0.000001", "1000000")), "the crowd that halves its good's demand (demand ÷ (1 + crowd ÷ this))"),
         ],
-        rng: &[],
     }],
 };
 

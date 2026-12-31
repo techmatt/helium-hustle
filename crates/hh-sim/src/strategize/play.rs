@@ -86,11 +86,10 @@ impl std::ops::Add for RunScore {
     }
 }
 
-/// Gives a saved game a new future: every RNG stream restarted from `seed`.
+/// Gives a saved game a new future: its seed is `seed` from now on, and every later draw is made
+/// from it (`hh_core::rng`). What the save already holds stays: the run's swings, the scouts here.
 pub fn reseed(g: &mut GameState, seed: u64) {
-    for (purpose, st) in g.rng.iter_mut() {
-        *st = Stream::new(seed, purpose);
-    }
+    g.seed = seed;
 }
 
 /// Plays the run under way in `state` to its end with the expert on `runs`.

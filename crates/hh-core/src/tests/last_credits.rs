@@ -123,12 +123,17 @@ fn sent_points_fill_what_ships_under_construction_are_short_of() {
     assert_eq!((yard.building.len(), yard.sent, yard.bank), (2, before, before));
 }
 
+/// The rules with no scout before 2199, so none raises the alert level while the yards are watched.
+fn no_scouts() -> Rules {
+    let flights = serde_json::json!({"2199": ["scout"]});
+    Rules::new(&super::baseline_with(&[("scouts", "flights", flights)])).unwrap()
+}
+
 /// 2150 at half alert, one Picket under construction and nothing banked (526's case).
 fn one_picket_in_2150(r: &Rules, credits: &str) -> GameState {
     let mut g = armada(r, credits);
     let t = g.saga.timeline.as_mut().unwrap();
     t.day = 50 * r.p.economy.days_per_year as u64;
-    t.swarm.next_wave = u64::MAX;
     t.swarm.concern = r.p.scouts.concern_max.mul_ratio(1, 2);
     t.swarm.points = Fx::ZERO;
     t.swarm.ships.clear();
@@ -151,7 +156,7 @@ fn to_launch(r: &Rules, g: &mut GameState) -> (u64, Vec<usize>) {
 /// Done-when (528): 65,100 credits' points lay no keel, and the ship being built launches years sooner.
 #[test]
 fn sent_credits_launch_the_oldest_ship_years_sooner() {
-    let r = rules();
+    let r = no_scouts();
     let mut g = one_picket_in_2150(&r, "65100");
     let mut broke = g.clone();
     assert_eq!(scouts::send_last_credits(&r, &mut g), Some(worth(&r, "65100")));
@@ -171,7 +176,7 @@ fn how_long_sent_points_last() {
     if std::env::var("HH_LAST_CREDITS").is_err() {
         return;
     }
-    let r = rules();
+    let r = no_scouts();
     let day = |g: &mut GameState| {
         g.saga.timeline.as_mut().unwrap().day += 1;
         scouts::day(&r, g, Some(0));

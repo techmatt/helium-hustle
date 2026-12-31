@@ -39,7 +39,6 @@ pub static DEF: ModuleDef = ModuleDef {
             param("half_life_days", K::Fx, Some(("1", "1000000")), "days of the retirement gap that halve every score (proportional decay toward 0)"),
             param("carry_min", K::Fx, Some(("0", "1000000")), "a carried score under this is 0 as the new run starts, after the gap's fade"),
         ],
-        rng: &[],
     }],
 };
 

@@ -31,6 +31,7 @@ pub enum Param {
     FxList(Vec<Fx>),
     IntMap(BTreeMap<String, i64>),
     FxMap(BTreeMap<String, Fx>),
+    IdLists(BTreeMap<String, Vec<String>>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -82,6 +83,16 @@ impl ModuleConfig {
             Some(Param::IntMap(v)) => v.clone(),
             Some(Param::FxMap(v)) if v.is_empty() => BTreeMap::new(),
             other => panic!("param {name}: expected a checked integer map, found {other:?}"),
+        }
+    }
+
+    /// A checked map of lists of content ids by whole number, in the numbers' order.
+    pub fn id_lists(&self, name: &str) -> BTreeMap<i64, Vec<String>> {
+        match self.params.get(name) {
+            Some(Param::IdLists(v)) => {
+                v.iter().map(|(k, ids)| (k.parse().expect("a checked whole number"), ids.clone())).collect()
+            }
+            other => panic!("param {name}: expected checked lists of ids, found {other:?}"),
         }
     }
 
@@ -259,6 +270,10 @@ fn parse_int(v: &Value) -> Result<i64, String> {
     v.as_i64().ok_or_else(|| "expected an integer".to_string())
 }
 
+fn parse_id(v: &Value) -> Result<String, String> {
+    v.as_str().map(str::to_string).ok_or_else(|| "expected an id".to_string())
+}
+
 fn parse_list<T>(v: &Value, each: fn(&Value) -> Result<T, String>) -> Result<Vec<T>, String> {
     let Value::Array(a) = v else {
         return Err("expected a list".into());
@@ -281,10 +296,17 @@ fn parse_param(v: &Value, kind: ParamKind) -> Result<Param, String> {
         ParamKind::IntList => Param::IntList(parse_list(v, parse_int)?),
         ParamKind::FxMap => Param::FxMap(parse_map(v, parse_fx)?),
         ParamKind::IntMap => Param::IntMap(parse_map(v, parse_int)?),
+        ParamKind::IdLists => {
+            let lists = parse_map(v, |x| parse_list(x, parse_id))?;
+            if let Some(k) = lists.keys().find(|k| k.parse::<i64>().map(|n| n.to_string()).as_ref() != Ok(k)) {
+                return Err(format!("{k}: expected a whole number"));
+            }
+            Param::IdLists(lists)
+        }
     })
 }
 
-/// Every value (each element of a list or map) within `lo..=hi`.
+/// Every value (each element of a list or map; id lists' numbers) within `lo..=hi`.
 fn in_range(v: &Param, lo: &str, hi: &str) -> bool {
     let fx = |x: &Fx| Fx::parse(lo).expect("range bound") <= *x && *x <= Fx::parse(hi).expect("range bound");
     let int = |i: &i64| lo.parse::<i64>().expect("range bound") <= *i && *i <= hi.parse::<i64>().expect("range bound");
@@ -295,5 +317,6 @@ fn in_range(v: &Param, lo: &str, hi: &str) -> bool {
         Param::IntList(l) => l.iter().all(int),
         Param::FxMap(m) => m.values().all(fx),
         Param::IntMap(m) => m.values().all(int),
+        Param::IdLists(m) => m.keys().all(|k| k.parse::<i64>().is_ok_and(|k| int(&k))),
     }
 }

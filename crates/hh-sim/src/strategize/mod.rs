@@ -3,7 +3,7 @@
 //!
 //! A **start** is where a search or a read begins: `new` (a fresh game, run by run: each
 //! run searched from the states the runs before it leave) or a checkpoint id
-//! (`web/public/checkpoints/<id>.json`, its saved RNG streams reseeded per seed so one
+//! (`web/public/checkpoints/<id>.json`, its seed changed per seed so one
 //! saved game gives many futures). The search plays the expert
 //! (`agents::expert_with`) to the end of the run on every search seed under each
 //! candidate strategy and keeps the best by Matt's objective (197, 199, 200;
@@ -20,7 +20,6 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use hh_core::content::{content, CommandEffect, Condition};
-use hh_core::rng::Stream;
 use hh_core::{Fx, GameState, Session, RULES_REVISION};
 
 use crate::agents::strategy::{self, Found, Strategy, Tried};
@@ -554,12 +553,17 @@ mod tests {
     }
 
     #[test]
-    fn a_reseed_changes_every_stream_and_the_dims_come_from_content() {
-        let config = crate::test_config();
-        let g = Session::new(&config, 7, None).expect("session").state;
+    fn a_reseed_changes_the_next_runs_prices_and_the_dims_come_from_content() {
+        let rules = hh_core::Rules::new(&crate::test_config()).expect("rules");
+        let mut g = rules.new_game(7);
         let mut h = g.clone();
         reseed(&mut h, 8);
-        assert!(g.rng.iter().all(|(k, s)| serde_json::to_string(s).ok() != serde_json::to_string(&h.rng[k]).ok()));
+        assert_eq!(g.run, h.run, "the run under way stays");
+        for x in [&mut g, &mut h] {
+            x.career.run_number += 1;
+            hh_core::modules::demand::init(&rules, x);
+        }
+        assert!(g.run.markets.iter().all(|(good, m)| m.noise_key != h.run.markets[good].noise_key));
         let (lines, timing) = dims();
         assert!(lines.len() == 6 && timing.len() == 6 && lines.iter().chain(&timing).all(|x| x.len() >= 2));
     }

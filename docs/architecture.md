@@ -31,14 +31,16 @@ How the engine is put together. The rules are in [rules/](rules/README.md); the 
   `--battle-config F`, 337) another battle config.
 - **No clock**: time is a tick count passed in (`Rules::advance`). `std::time::Instant`
   and `SystemTime` are banned.
-- **No global RNG**: randomness comes only from per-purpose streams in `GameState::rng`,
-  each keyed by the seed and the FNV-1a hash of its purpose name, so a new draw in one
-  system never shifts another's. Each variant declares its purposes (`VariantDef::rng`),
-  never shared. Draws go through `Stream`'s own methods, all on `u32` words: rand samples `usize` differently on
+- **No global RNG, and no draw that depends on play** (634; [rulings/engine.md](rulings/engine.md)): a rule
+  opens a fresh `Stream` for each thing it draws, keyed by the game's seed and the FNV-1a hash of a
+  purpose that names the thing (`scouts:<timeline>:<row>:<place>:<dart>`,
+  `demand_noise:<timeline>:<run>:<good>`; `rng.rs`), so a draw never follows another's and a new one shifts none. `GameState` holds no
+  stream. A battle plays on one stream, seeded by timeline and wave (`arrival::wave_seed`). Draws go through
+  `Stream`'s own methods, all on `u32` words: rand samples `usize` differently on
   native and wasm32.
 - **No hash-order leaks**: `BTreeMap`/`Vec` only; `HashMap`/`HashSet` are banned.
 - **Serializable state**: `GameState` round-trips through JSON and reloads to the same
-  future. The seed and RNG positions are decimal strings (too big for JavaScript numbers);
+  future. The seed is a decimal string (too big for JavaScript numbers);
   every `Fx` is a decimal string.
 - **Exact replay**: config + seed (+ scenario) + tick-stamped actions rebuild the
   identical state (`Record::replay`); `hh-sim run` checks every game it plays.
@@ -85,8 +87,9 @@ A config is JSON (`configs/baseline.json`):
 - **Every** parameter must be given: no defaults in code. Unknown, missing, wrong-kind
   and out-of-range keys are errors naming each one.
 - `Fx` params are decimal strings (`"1.15"`, at most six places), integer params JSON
-  integers; list params are JSON arrays of either, map params objects keyed by content id
-  (a range bounds each element; ids are checked when `Rules::new` builds the params).
+  integers; list params are JSON arrays of either, map params objects keyed by content id, and id lists objects of lists of ids keyed by a whole
+  number, the scouts' `flights` by year
+  (a range bounds each element, or an id list's number; ids are checked when `Rules::new` builds the params).
 - **Config hash**: `Config::hash`, FNV-1a over the canonical resolved JSON, `name`
   excluded: `"100"` and `"100.000"` hash the same.
 - Every module in `modules::REGISTRY` must be in the config (`Rules::new` names the
@@ -105,7 +108,7 @@ A config is JSON (`configs/baseline.json`):
 | A new kind of player action | `Action` |
 
 A module is `modules/<id>.rs` with `pub static DEF: ModuleDef` (variants, each with its
-`ParamDef`s and RNG purposes) listed in `REGISTRY`, a typed `Params` built from its
+`ParamDef`s) listed in `REGISTRY`, a typed `Params` built from its
 config entry (a field of `modules::Params`), and the functions that play its rules. Arc
 1's systems read each other every tick, so modules aren't isolated objects: `Rules`
 holds every module's params and `Rules::tick` calls their functions in one order
@@ -167,7 +170,7 @@ scene's path from content to the story modal, and what a view costs:
 
 ## State
 
-`GameState` (`state.rs`; a program's line types in `state/program.rs`, its tab in `state/tab.rs`, the saga's in `state/saga.rs`): the seed, the config, the career-wide `tick`, the RNG streams,
+`GameState` (`state.rs`; a program's line types in `state/program.rs`, its tab in `state/tab.rs`, the saga's in `state/saga.rs`): the seed, the config, the career-wide `tick`,
 the `career` (what persists across retirements) and the `run` (replaced at a
 retirement, but for the program tabs and lasting variables; the run's own `day` is in it). Everything that affects play is in it; derived values
 (caps, modifiers, the active quest, processors' assignment limits) are recomputed from it.

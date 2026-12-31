@@ -41,6 +41,7 @@ fn value(p: &Param) -> String {
         Param::IntList(l) => join(l.iter().map(i64::to_string)),
         Param::FxList(l) => join(l.iter().map(fx)),
         Param::IntMap(m) => join(m.iter().map(|(k, v)| format!("{k} {v}"))),
+        Param::IdLists(m) => join(m.iter().map(|(k, v)| format!("{k} {}", v.join(" + ")))),
         Param::FxMap(m) => join(m.iter().map(|(k, v)| format!("{k} {}", fx(v)))),
     }
 }

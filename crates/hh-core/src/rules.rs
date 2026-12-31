@@ -9,7 +9,6 @@ use crate::action::Action;
 use crate::config::Config;
 use crate::content::content;
 use crate::modules::{self, *};
-use crate::rng::Stream;
 use crate::scenario::Scenario;
 use crate::state::{Career, GameState, Run};
 use crate::view::View;
@@ -39,20 +38,12 @@ impl Rules {
 
     /// A new game: run 1 of a fresh career, at tick 0.
     pub fn new_game(&self, seed: u64) -> GameState {
-        let mut rng = BTreeMap::new();
-        for (id, mc) in &self.config.modules {
-            for &p in modules::rng_purposes(id, &mc.variant) {
-                let fresh = rng.insert(p.to_string(), Stream::new(seed, p)).is_none();
-                assert!(fresh, "rng purpose {p:?} declared twice");
-            }
-        }
         let mut g = GameState {
             seed,
             config: Arc::clone(&self.config),
             tick: 0,
             career: Career { run_number: 1, ..Career::default() },
             run: Run::default(),
-            rng,
             cheated: false,
             accelerated: false,
             boost: None,
@@ -258,7 +249,7 @@ impl Rules {
         h
     }
 
-    /// [`peek`](Self::peek) with the swarm held off for the day: no arrival and no wave,
+    /// [`peek`](Self::peek) with the swarm held off for the day: no arrival and no arrival wave,
     /// so no fall. The view's rates on a day a fall ends (the arrival's eve, a losing
     /// wave's) are the run's own day, not a new timeline's first (234).
     pub(crate) fn peek_held(&self, g: &GameState) -> GameState {
@@ -267,8 +258,6 @@ impl Rules {
             if t.battle.begun {
                 t.battle.next = None;
             } else {
-                // No scout wave either: the real day has none at the arrival (`d < arrival`).
-                t.swarm.next_wave = t.swarm.next_wave.max(t.arrival);
                 t.arrival = u64::MAX;
             }
         }
@@ -276,8 +265,7 @@ impl Rules {
         h
     }
 
-    /// A state fits these rules: its config is this one and it holds every
-    /// content resource and declared RNG stream.
+    /// A state fits these rules: its config is this one and it holds every content resource.
     pub fn check_state(&self, g: &GameState) -> Result<(), String> {
         if *g.config != *self.config {
             return Err("state: its config differs from the rules'".into());
@@ -285,13 +273,6 @@ impl Rules {
         for r in &content().resources {
             if !g.run.resources.contains_key(&r.id) {
                 return Err(format!("state: missing resource {:?}", r.id));
-            }
-        }
-        for (id, mc) in &self.config.modules {
-            for p in modules::rng_purposes(id, &mc.variant) {
-                if !g.rng.contains_key(*p) {
-                    return Err(format!("state: missing rng stream {p:?}"));
-                }
             }
         }
         Ok(())

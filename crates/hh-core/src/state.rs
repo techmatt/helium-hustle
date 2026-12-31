@@ -1,10 +1,10 @@
 //! The game state: everything a saved game needs to reload to the same future.
 //!
 //! A game is a [`Career`] (what persists across retirements) and the current
-//! [`Run`] (replaced at each retirement, but for what `career::new_run` passes on), plus the RNG streams. Every map is
-//! ordered, so its JSON is stable; the seed and RNG positions are decimal strings
-//! (too big for JavaScript numbers). Counts (buildings, days, ranks) are integers;
-//! every quantity is an `Fx`.
+//! [`Run`] (replaced at each retirement, but for what `career::new_run` passes on). Every map is
+//! ordered, so its JSON is stable; the seed is a decimal string (too big for JavaScript
+//! numbers). It holds no random stream: each draw opens its own (`rng.rs`). Counts (buildings,
+//! days, ranks) are integers; every quantity is an `Fx`.
 
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -13,7 +13,6 @@ use std::sync::Arc;
 use crate::config::Config;
 use crate::fx::Fx;
 use crate::hash::{as_string, fnv1a64, hex};
-use crate::rng::Stream;
 use crate::said::Said;
 
 mod program;
@@ -45,8 +44,6 @@ pub struct GameState {
     pub tick: u64,
     pub career: Career,
     pub run: Run,
-    /// One stream per declared purpose (`rng.rs`).
-    pub rng: BTreeMap<String, Stream>,
     /// A cheat action has been applied (`cheat.rs`): the game is marked for
     /// good. Absent from the JSON while false.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -127,7 +124,7 @@ pub struct Driver {
 pub struct Market {
     /// Demand now: the level × the swing ÷ the crowd's share (`demand::set`).
     pub demand: Fx,
-    /// Noise frequency and lattice key, re-rolled each run.
+    /// Noise frequency and lattice key, each run's own (`demand::init`).
     pub noise_freq: Fx,
     #[serde(with = "as_string")]
     pub noise_key: u64,
@@ -963,10 +960,6 @@ impl GameState {
     /// Garden's follows `dream::effectiveness` instead, 587.)
     pub fn working(&self, building: &str) -> u32 {
         self.run.buildings.get(building).map_or(0, |h| h.active.saturating_sub(h.unpaid))
-    }
-
-    pub fn stream(&mut self, purpose: &str) -> &mut Stream {
-        self.rng.get_mut(purpose).unwrap_or_else(|| panic!("rng purpose {purpose:?} not declared by any module"))
     }
 
     /// The timeline, when today counts toward its records: none before the reveal, and

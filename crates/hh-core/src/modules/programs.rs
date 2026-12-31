@@ -241,7 +241,6 @@ pub static DEF: ModuleDef = ModuleDef {
             param("line_text_max", K::Int, Some(("1", "10000")), "most characters in a note or unparsed line's text"),
             param("variable_name_max", K::Int, Some(("2", "1000")), "(328) most characters in a variable's name"),
         ],
-        rng: &[],
     }],
 };
 
