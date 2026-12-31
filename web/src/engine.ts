@@ -1147,10 +1147,10 @@ export interface StoryView {
   /** A one-off event's text (empty on a quest, and on a one-off with a `story`). */
   body: string;
   /** A quest's (or a once one-off's) story panels, shown when it began; empty on a quest that
-   * completed or was skipped before it opened (629). */
+   * completed or was skipped though its turn never came (629). */
   story?: string[];
   /** A quest's payoff panels (chain or side), its completion modal's text (empty: that modal shows
-   * its title, goal and reward alone; also on a quest skipped before it opened, 629). */
+   * its title, goal and reward alone; also on a quest skipped before its turn came, 629). */
   payoff?: string[];
   /** A main-story quest (false for a side quest; absent on event texts). */
   chain?: boolean;

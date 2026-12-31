@@ -15,6 +15,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 284 | 633_quest_story_kept_when_its_turn_came | Plays the same. A quest counts as never opened only if its trigger never held before it was completed or skipped; one done the day its turn comes keeps its story (was: lost it). 283 → 284. | Matt (Dec 31): Act 1's story text must reach every player, and Supply Line's credits can be earned during Double Duty. |
 | 283 | 630_act1_quest_double_duty | New main quest Double Duty, between Full Load and Supply Line: own two Data Centers and run a line in two programs on one day. No reward, no unlock moves; later Act 1 quests move up a number. 282 → 283. | Matt (Dec 31): nothing in Act 1 asked for a second program, so Parallel Processing jumped from one to five. |
 | 282 | 629_quest_story_only_if_it_opened | Plays the same. The career records the quests, main or side, completed or skipped before they opened; their opening story is never shown, in a popup or in Story. 281 → 282. | Matt (Dec 31): a wave 1 won in timeline 1 told First Encounter's opening, untrue there, just before its closing text. |
 | 281 | 627_speculators_wait_for_third_launch | Until a career has met the speculators, no wave lands before its third launch (any launch, in any run); one due sooner is passed over, as one too small is. 280 → 281. | Matt (Dec 31): cloud compute alone brought them before any launch, and their popup says they trade ahead of launches. |

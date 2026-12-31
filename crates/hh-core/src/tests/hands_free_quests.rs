@@ -108,6 +108,26 @@ fn double_duty_wants_two_data_centers_and_two_programs_on_one_day() {
     assert_eq!(active(&g), "qtrade", "Supply Line opens next");
 }
 
+/// 633 (Matt): Act 1's story text must reach every player. Supply Line's credits already earned as Double
+/// Duty completes, it opens and finishes in the same day's check, and tells its story and its payoff.
+#[test]
+fn supply_line_done_the_day_its_turn_comes_keeps_its_story() {
+    let r = rules();
+    let mut g = at_double_duty(&r);
+    g.run.stats.trade_credits = f("5000");
+    own(&mut g, "data_center", 2);
+    r.advance(&mut g, 1);
+    assert_eq!(active(&g), DOUBLE_DUTY, "Supply Line waits its turn");
+    for p in 0..2 {
+        run_tab(&r, &mut g, p, idles(1), 1);
+    }
+    r.advance(&mut g, 1);
+    assert_eq!(active(&g), "qa_voice", "both done in one day");
+    let story = r.view(&g).story.into_inner();
+    let supply = story.iter().find(|q| q.id == "qtrade").unwrap();
+    assert!(!supply.skipped && !supply.story.is_empty() && !supply.payoff.is_empty());
+}
+
 /// 630: two programs on processors that aren't a second Data Center's don't do it, and the bar
 /// stays short of full; a Cryo Data Center is one.
 #[test]

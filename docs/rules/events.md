@@ -49,8 +49,9 @@ quest), and for good once Silence the Resonator, the last, is done. The page the
    win's own (564; each with its `reward`). The later quest then completes in play as in 2. Only
    goals no ordinary earlier play meets carry the mark: First Encounter (wave 1 beaten)
    and Silence the Resonator. A fall alone skips nothing.
-   A quest completed or skipped on a day (or in a check between days) that began before it was open is recorded as never opened (629, main and
-   side; career `unopened_quests`, display only): the view leaves out its story ([events-display.md](events-display.md)).
+   A quest completed or skipped though its trigger never held is recorded as never opened (629, 633; career
+   `unopened_quests`, display only) and the view leaves out its story ([events-display.md](events-display.md)). A skip
+   reads the triggers before it completes anything.
 4. The chain stops at the first active quest whose condition doesn't hold and that no
    later quest skips to.
 

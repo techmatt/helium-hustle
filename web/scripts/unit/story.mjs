@@ -305,14 +305,14 @@ tally.n += act1.length;
   const alone = newTold();
   alone.lastQuest = 'q0';
   assert.equal(tellPages({ ...view(1, []), story: [done0([])] }, 'play', alone, opts()).at(-1).close, 'OK', 'a completion nothing follows closes on OK');
-  // One finished before it opened (629: the engine gives no story): its completion alone, then the
+  // One finished though its turn never came (629: the engine gives no story): its completion alone, then the
   // next quest's intro; its replay is the completion too.
   const unopened = { ...done0(['Paid.']), story: [] };
   const only = tellPages({ ...view(1, [], q2), story: [unopened] }, 'play', newTold(), opts());
   assert.deepEqual(rows(only), [['q0', 'payoff', 'Paid.', undefined, '20 propellant.'], ...intro], 'never opened: no opening page');
   assert.equal(only[0].doneGoal, 'Did.', 'its goal met');
   assert.deepEqual(rows(replayPages(unopened)), [['q0', 'payoff', 'Paid.', undefined, '20 propellant.']], 'nor in its replay');
-  // A chain quest that opened and finished between two redraws gets its intro, then its completion.
+  // A chain quest that opened and finished between two redraws, or in one day's check (633), gets its intro, then its completion.
   const skipped = tellPages({ ...view(1, [], q2), story: [done0(['Paid.'])] }, 'play', newTold(), opts());
   assert.deepEqual(skipped.map((p) => [p.quest, p.kind, p.task, p.reward]).slice(0, 2), [['q0', 'story', 'Did.', undefined], ['q0', 'payoff', undefined, '20 propellant.']], 'skipped: its intro, then its completion');
   // Replay (Story): the intro, then the completion; a side quest's popup: its goal only.

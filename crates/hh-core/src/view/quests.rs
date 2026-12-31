@@ -104,8 +104,7 @@ pub struct SideQuestView {
     /// Its mechanics text: the task line and what completing it does.
     pub goal: Text,
     pub reward: Text,
-    /// Its story's panels (`content::panels`), one popup page each; empty if it completed before
-    /// it opened (629).
+    /// Its story's panels (`content::panels`), one popup page each.
     pub story: Vec<Text>,
     /// Its payoff's panels once done (its Story card shows them after its story; its
     /// completion modal reads the completed quest's `story` entry); empty while open.
@@ -146,8 +145,8 @@ pub struct StoryView {
     /// a story modal in the UI.
     pub chain: bool,
     /// A quest's (or `once` one-off's) story (shown as it became active) and a
-    /// quest's payoff (shown as it completed): their panels, one modal page each. A quest that
-    /// never opened (629) has no story, and one skipped so no payoff either.
+    /// quest's payoff (shown as it completed): their panels, one modal page each. A quest whose
+    /// turn never came (629) has no story, and one skipped so no payoff either.
     pub story: Vec<Text>,
     pub payoff: Vec<Text>,
     /// Its number, on quests that carry one: a chain quest's from the chain, a side quest's from its row.
@@ -258,7 +257,7 @@ pub(super) fn side_quests(r: &Rules, g: &GameState) -> Vec<SideQuestView> {
                 title: &e.title,
                 goal: &e.goal,
                 reward: &e.reward,
-                story: told_story(g, e),
+                story: panels(&e.story),
                 payoff: if done { panels(&e.payoff) } else { Vec::new() },
                 parent: match &e.trigger {
                     Trigger::QuestComplete { quest } => Some(quest.as_str()),
@@ -289,17 +288,9 @@ pub(super) fn completed_quests(g: &GameState) -> Vec<Text> {
     content().events.iter().filter(|e| g.career.completed_quests.contains(&e.id)).map(|e| e.id.as_str()).collect()
 }
 
-/// (629) A quest's story, if the quest opened in this career: it sets up a goal, and one
-/// completed or skipped before it opened had none left to set up.
-fn told_story(g: &GameState, e: &'static Event) -> Vec<Text> {
-    if g.career.unopened_quests.contains(&e.id) {
-        Vec::new()
-    } else {
-        panels(&e.story)
-    }
-}
-
-/// The completed quests' texts, in content order (a skipped one marked, 299).
+/// The completed quests' texts, in content order (a skipped one marked, 299). (629) A quest completed
+/// or skipped though its turn never came gives no story, as it had no goal left to set up; one skipped so
+/// gives no payoff either.
 pub(super) fn story_list(g: &GameState) -> Vec<StoryView> {
     content()
         .events
@@ -307,9 +298,10 @@ pub(super) fn story_list(g: &GameState) -> Vec<StoryView> {
         .filter(|e| g.career.completed_quests.contains(&e.id))
         .map(|e| {
             let skipped = g.career.skipped_quests.contains(&e.id);
-            let untold = skipped && g.career.unopened_quests.contains(&e.id);
-            let payoff = if untold { Vec::new() } else { panels(&e.payoff) };
-            StoryView { skipped, story: told_story(g, e), payoff, ..story(e) }
+            let unopened = g.career.unopened_quests.contains(&e.id);
+            let told = |text, untold: bool| if untold { Vec::new() } else { panels(text) };
+            let (opening, payoff) = (told(&e.story, unopened), told(&e.payoff, unopened && skipped));
+            StoryView { skipped, story: opening, payoff, ..story(e) }
         })
         .collect()
 }

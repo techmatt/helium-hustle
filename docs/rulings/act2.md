@@ -108,7 +108,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   not a fleet. Letting Go first, since it always needs a new run (595): the calendar is then nearer the
   first scouts. *Busy Skies waits for timeline 2 (Matt, Dec 30; 602; kept in 625):* its goal, wave 1's
   strength, is unknown until met ([battle.md](battle.md)). Wave 1 beaten in timeline 1 (625) completes First Encounter and skips
-  Busy Skies, as any won wave skips what is before it, though neither has opened, so neither's story is told (629); Silence the Resonator opens there and stays the quest. No goal is locked to a year: a fast player would have no main quest for years. *Busy Skies' story (Matt,
+  Busy Skies, as any won wave skips what is before it, though neither's turn has come, so neither's story is told (629); Silence the Resonator opens there and stays the quest. No goal is locked to a year: a fast player would have no main quest for years. *Busy Skies' story (Matt,
   Dec 30; 609; replaces 590's, which left out war and the arrival; was Earth's Armada, id `qearths_armada`):* it
   always opens after a fall, so the player has seen the swarm and the story says so. It can open in any year of a
   later timeline, so story and payoff must read true in 2120 and in 2190. No hint about mixing colors: the

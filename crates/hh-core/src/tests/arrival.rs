@@ -343,6 +343,7 @@ fn busy_skies_opens_after_a_fall_and_first_encounter_completes_when_wave_1_is_be
     r.advance(&mut g, 1);
     assert_eq!(events::falls(&g), 1);
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qearths_armada"));
+    let mut early = g.clone();
     // Timeline 2: a strong fleet fills the skies, then beats wave 1.
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
     r.advance(&mut g, 1);
@@ -353,6 +354,14 @@ fn busy_skies_opens_after_a_fall_and_first_encounter_completes_when_wave_1_is_be
     // 629: both opened, so both tell their stories.
     assert_eq!([texts_told(&r, &g, "qearths_armada"), texts_told(&r, &g, "qfirst_encounter")], [(true, true); 2]);
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qsilenced"));
+
+    // 633: wave 1 beaten while Busy Skies is open skips it. Its turn had come: it keeps both texts. First
+    // Encounter's comes only by that skip, so it tells its payoff alone.
+    std::sync::Arc::make_mut(&mut early.saga.history)[0].battles[0].outcome = "won".into();
+    events::check(&r, &mut early);
+    assert!(early.career.skipped_quests.contains("qearths_armada"));
+    assert_eq!(texts_told(&r, &early, "qearths_armada"), (true, true));
+    assert_eq!(texts_told(&r, &early, "qfirst_encounter"), (false, true));
 }
 
 /// 629: whether the view gives quest `id`'s story, and its payoff.
@@ -454,7 +463,7 @@ fn a_wave_1_won_in_timeline_1_moves_the_chain_to_silence_the_resonator() {
         assert_eq!(told.collect::<Vec<_>>(), ["qfirst_encounter"], "one popup of its own");
         let v = r.view(&g);
         assert_eq!(v.story.iter().filter(|s| s.skipped).map(|s| s.id).collect::<Vec<_>>(), skipped);
-        // 629: neither opened, so neither story is told, nor the skipped one's payoff. The Base Runs Itself
+        // 629: neither's turn came before the win, so neither story is told, nor the skipped one's payoff. The Base Runs Itself
         // had opened: skipped or done, it keeps both.
         let stories = |g: &GameState| {
             assert_eq!(texts_told(&r, g, "qfirst_encounter"), (false, true));

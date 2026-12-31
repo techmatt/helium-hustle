@@ -320,7 +320,7 @@ function questFollowed(id: string): string {
 }
 
 /** A finished chain quest's modals again (Story's Replay): its intro (its story, its
- * goal; none if it never opened, 629), then its completion (its payoff, if any, then its reward). */
+ * goal; none if its turn never came, 629), then its completion (its payoff, if any, then its reward). */
 export function replayPages(q: StoryView): StoryPage[] {
   return [...introPages(q), ...completionPages(q, 'OK')];
 }
@@ -338,7 +338,7 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
 /** The pages `v` tells, recording what it told in `t`. A main-story transition (the
  * active quest changed from X to Y) gives, for each chain quest completed since in chain
  * order, its completion modal (one that opened and finished between two redraws gets its
- * intro first; one that never opened has no `story`, so no intro: 629), then Y's
+ * intro first; one whose turn never came has no `story`, so no intro: 629), then Y's
  * intro: two modals a boundary, never a quest's reward in another's (Matt, 2026-11-28,
  * 139). On load nothing is given; a brand-new game (run 1, day 0, nothing completed) gives
  * only its first quest's intro (`intro`). A completed side quest gives its completion.

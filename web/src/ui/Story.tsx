@@ -62,7 +62,7 @@ function bands(v: View): { act: number; name: string }[] {
   return v.acts.map((a) => ({ act: a.act, name: a.name }));
 }
 
-/** A finished quest's panels: its story's (none if it never opened, 629: the engine leaves it
+/** A finished quest's panels: its story's (none if its turn never came, 629: the engine leaves it
  * out), then its payoff's. */
 function panels(q: StoryView): string[] {
   return [...(q.story ?? []), ...(q.payoff ?? [])];
@@ -234,7 +234,7 @@ export function Story({ s }: { s: Store }) {
                         }
                       >
                         <Mechanics goal={q.goal} reward={q.reward} />
-                        {/* 629: a quest skipped before it opened has no text to replay. */}
+                        {/* 629: a quest skipped before its turn came has no text to replay. */}
                         {panels(q).length > 0 && <button type="button" class="link replay" data-testid="story-replay"
                           // Not the second click of a double-click on a modal's last button.
                           onClick={(e) => (e.detail > 0 && justMoved() ? undefined : replayStory(q))}

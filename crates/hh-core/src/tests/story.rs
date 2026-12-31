@@ -1023,21 +1023,21 @@ fn speculators_arrive_with_a_popup_and_the_engine_waits_for_market_awareness() {
     g.run.research.insert(items[11].clone());
     r.advance(&mut g, 1);
     assert!(g.career.completed_quests.contains("qfull_cluster"), "12 items complete it");
-    let story = |g: &GameState| {
+    let untold = |g: &GameState| {
         let v = r.view(g);
         let side = v.side_quests.iter().find(|q| q.id == "qfull_cluster").map(|q| q.story.is_empty());
         (side, v.story.iter().find(|q| q.id == "qfull_cluster").map(|q| q.story.is_empty()))
     };
-    assert_eq!(story(&g), (Some(false), Some(false)), "629: it had opened, so its story is told");
+    assert_eq!(untold(&g), (Some(false), Some(false)), "it had opened, so its story is told");
 
-    // 629: its goal met before it starts, a side quest is done the day it would open: no story.
+    // 633: its goal met before it starts, a side quest is done the day it opens, and keeps its story.
     let mut g = super::revealed(&r, 1);
     complete_chain_before(&mut g, "qexperiments_service");
     g.run.research.extend(items.iter().cloned());
     assert!(!g.career.flags.contains("act2"), "not started");
     r.advance(&mut g, 1);
     assert!(g.career.completed_quests.contains("qfull_cluster"));
-    assert_eq!(story(&g), (Some(true), Some(true)));
+    assert_eq!(untold(&g), (Some(false), Some(false)));
 
     // So too when the day itself starts it, before the check: ATLAS's notice, with the land
     // Early Warning asks for already owned.
@@ -1047,7 +1047,7 @@ fn speculators_arrive_with_a_popup_and_the_engine_waits_for_market_awareness() {
     assert!(!crate::modules::atlas::met(&g));
     r.advance(&mut g, 1);
     assert!(crate::modules::atlas::met(&g) && g.career.completed_quests.contains("qearly_warning"));
-    assert!(g.career.unopened_quests.contains("qearly_warning"));
+    assert!(g.career.unopened_quests.is_empty());
 }
 
 /// 603 (Matt): each card that introduces a page says what its picture shows. Earth Tech's names the

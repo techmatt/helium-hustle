@@ -68,7 +68,7 @@ launches theirs ([launches.md](launches.md)).
   member does (rule 18).
 - **Story modals (2026-11-23).** Each chain quest's transition pauses the game with two
   modals (Matt, 2026-11-28, 139): the finished quest's completion (its goal met, its payoff, its reward
-  under it), then the next quest's intro (its story, its goal under it, no reward; none for a quest that never opened, 629; at an act's start its
+  under it), then the next quest's intro (its story, its goal under it, no reward; none for a quest whose turn never came, 629; at an act's start its
   scene instead), in the
   mechanics style (story-ui.md, *Quest mechanics text*; story-popups.md, *Popups*). **Text format (Matt, 2026-11-27; 135):**
   a quest has `title`, `story` and an optional `payoff`, each one text, panels split by a
