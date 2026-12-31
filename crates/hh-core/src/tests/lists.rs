@@ -3,6 +3,7 @@
 
 use super::support::{assign, everything_open, own, put_ok, var, write};
 use super::{f, outcomes, rules};
+use crate::fx::Fx;
 use crate::program_highlight::tokens;
 use crate::program_text::{complete, entry_text, inline_lines, instructions, parse, parse_line, to_text};
 use crate::state::{Entry, GameState, LineOutcome as O, Op, ResultKind, VarType, VarValue};
@@ -377,4 +378,26 @@ fn the_lines_take_the_colors_names_numbers_and_variables_have() {
     );
     assert_eq!(kinds("X1 = A_LIST[2]"), own(&[("X1", "variable"), ("A_LIST", "variable"), ("2", "number")]));
     assert_eq!(kinds("X1 = A_LIST[COUNT]").len(), 3);
+}
+
+/// (617) A key past any list, at either end of what a number holds: the line fails, and nothing panics.
+#[test]
+fn a_key_as_far_as_a_number_goes_is_no_entry() {
+    let r = rules();
+    let just_under = Fx::MIN + Fx::parse("0.5").unwrap();
+    for key in [Fx::MIN, just_under, Fx::MAX] {
+        let mut g = game(&r);
+        g.run.programs[0].processors = 1;
+        write(&r, &mut g, "PLANS = [cutter, foundation grant]\nACTIVE = PLANS[COUNT]");
+        g.run.variables.insert("COUNT".into(), VarValue::Number(key));
+        let was = holds(&g, "ACTIVE");
+        r.advance(&mut g, 1);
+        assert_eq!((outcomes(&g)[1], holds(&g, "ACTIVE")), (Some(O::Failed), was), "{key:?}");
+        assert!(why(&g, 1).is_some());
+        r.view(&g);
+        crate::program_hovers::program_line(&r, &g, 0, 1);
+    }
+    let g = game(&r);
+    let reds = reds(&r, &g, "PLANS = [cutter]\nACTIVE = PLANS[-9223372036854.5]");
+    assert!(reds[1].is_some());
 }

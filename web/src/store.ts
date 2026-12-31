@@ -1350,6 +1350,8 @@ function currentSave(): Save {
     summary: store.summary,
     fall: store.fall && { phase: store.fall.phase },
     wave: store.wave,
+    // 617: a paused battle comes back paused, the calendar under it too.
+    ...(store.battleSpeed === 0 ? { battlePaused: true } : {}),
     summaryBase: store.summaryBase,
     backdrop: (held() && backdropState) || null,
     resumeSpeed,
@@ -1724,6 +1726,7 @@ export function setBattleSpeed(s: BattleSpeed): void {
   if (s === 0 && store.battleSpeed !== 0) battleResume = store.battleSpeed;
   store.battleSpeed = s;
   syncClock();
+  save();
   emit();
 }
 
@@ -2388,6 +2391,7 @@ export async function start(): Promise<void> {
         clock.speed = 0;
         store.speed = 0;
       }
+      if (s.battlePaused === true && battleNow(store)) store.battleSpeed = 0;
       clock.speed = clockSpeed(store.speed);
       stayPaused = s.stayPaused === true && held();
       store.summaryBase = (store.summary && s.summaryBase) || null;

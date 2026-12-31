@@ -233,15 +233,13 @@ pub(super) fn lookup(
     let Some(value) = entry.cloned() else {
         // As a list's hover counts them: no "1 entries".
         let n = ("n", text(if entries.len() == 1 { "1 entry".into() } else { format!("{} entries", entries.len()) }));
-        let (list, at_n) = (("list", text(list)), ("at", whole(at)));
+        let (list, at_n) = (("list", text(list)), ("at", whole(at.max(Fx::MIN_WHOLE))));
         let named = |w| ("key", text(given_text(w)));
         return failed(
             why,
             match key {
                 ListKey::Number(_) => say("line.list_ends", [list, n, at_n]),
-                ListKey::Reading(w) if given == Fx::from_int(at) => {
-                    say("line.list_ends_key", [list, n, at_n, named(w)])
-                }
+                ListKey::Reading(w) if given.is_whole() => say("line.list_ends_key", [list, n, at_n, named(w)]),
                 ListKey::Reading(w) => say("line.list_ends_round", [list, n, at_n, named(w)]),
             },
         );

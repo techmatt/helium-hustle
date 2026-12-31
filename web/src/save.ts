@@ -37,6 +37,8 @@ export interface Save {
   /** An arrival wave's replay left open (232), dropped on load if the engine no longer holds
    * its fight. */
   wave?: import('./engine').WaveFight | null;
+  /** (617) The battle on screen was paused by its speed bar. */
+  battlePaused?: boolean;
   /** What the summarized run started with (the summary's deltas). */
   summaryBase?: SummaryBase | null;
   /** With a summary open, the ended run's last state (its backdrop), so a reload keeps

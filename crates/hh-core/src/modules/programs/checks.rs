@@ -495,7 +495,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
         Op::Set { value: SetValue::Text(text), .. } => variables::text_ok(r, text)?,
         Op::Set { .. } => {}
         Op::Lookup { key: ListKey::Number(n), .. } => {
-            if *n != Fx::from_int(n.floor_int()) {
+            if !n.is_whole() {
                 return Err(WHOLE_KEY.to_string());
             }
         }

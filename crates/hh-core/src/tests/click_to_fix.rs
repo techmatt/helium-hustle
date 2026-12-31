@@ -197,6 +197,8 @@ fn an_error_that_gives_the_exact_line_is_a_click() {
         ("load pads 100", "load pads above 100", "load pads above 100"),
         ("load pads 25%", "load pads above 25%", "load pads above 25%"),
         ("2x load pads helium-3 100", "2x load pads helium-3 above 100", "load pads helium-3 above 100"),
+        ("XY x load pads 5", "XY x load pads above 5", "load pads above 5"),
+        ("XYx load pads titanium 25%", "XYx load pads titanium above 25%", "load pads titanium above 25%"),
         ("idle 3", "3x idle", "3x idle"),
         ("sell cloud compute x4", "4x sell cloud compute", "4x sell cloud compute"),
         ("fund humanists up to 2", "fund humanists up to rank 2", "up to rank K"),
@@ -237,6 +239,8 @@ fn an_error_that_gives_the_exact_line_is_a_click() {
         "idle\nvar STEP = 1",
         "XY = 1 / 2",
         "load {idle 3} into B",
+        // 617: a resource is no count.
+        "GOOD x load pads 5",
     ] {
         assert_eq!(fixed(&r, &g, typed), None, "{typed:?}");
     }
@@ -289,6 +293,19 @@ fn total_processors_reads_the_rows_total() {
     assert!(read(&g, Reading::TotalProcessors) < all, "one switched off doesn't");
     assign(&r, &mut g, 0, 2);
     assert_eq!(read(&g, Reading::TotalProcessors), row(&g));
+}
+
+/// (617) A percent of what is no reading at all: the words are what is wrong, not the %.
+#[test]
+fn an_unknown_reading_is_named_with_or_without_a_percent() {
+    let r = rules();
+    let g = open(&r);
+    for what in ["foo demand", "foo"] {
+        let plain = red(&r, &g, &format!("if {what} > 60:")).unwrap();
+        assert_eq!(red(&r, &g, &format!("if {what} > 60%:")), Some(plain), "{what}");
+    }
+    assert!(red(&r, &g, "if credits per day > 5%:").unwrap().contains("is not a percent"));
+    assert_eq!(red(&r, &g, "if titanium demand > 60%:"), None);
 }
 
 #[test]

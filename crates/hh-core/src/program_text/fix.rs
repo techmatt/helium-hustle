@@ -522,8 +522,8 @@ fn spelled_out(body: &str, why: &str) -> Vec<String> {
     // `load pads 100`: the reserve, whose line has its repeat count in front still.
     if let Some(rest) = why.strip_prefix("a number to keep in reserve goes after above: ") {
         let line = rest.split("; ").next().unwrap_or(rest);
-        let tokens: Vec<&str> = body.split_whitespace().collect();
-        let count = lead_count(&tokens).map_or(String::new(), |(n, _)| format!("{n}x "));
+        // As typed, a variable's name or a number (617).
+        let count = words.iter().find(|at| is(at, "load")).map_or("", |at| &body[..at.start]);
         return vec![format!("{count}{line}")];
     }
     // `idle 3`.

@@ -30,7 +30,7 @@ The game's only battle view is the arrival's replay.
   (the engine already holds the wave's result: the replay is display).
 - **The speed bar is the battle's (Matt, Dec 30; 612; `store.battleSpeed`, `battleNow`):** while a wave is on
   screen it reads "Battle Speed" and offers Pause, 1x (a sim second a second) and 3x; Space, 1 and 2 do the same and the
-  other speed keys nothing. Every wave starts at 1x. Pause stops the ships, shots, effects, camera, Earth's turn, the banner
+  other speed keys nothing. Every wave starts at 1x, and so does its replay after a reload, unless it was paused (617). Pause stops the ships, shots, effects, camera, Earth's turn, the banner
   and the "arrives in N s" countdown where they are; Skip and Continue work all the same. 3x plays the same fight
   three times as fast. The game's speed is kept (`store.speed`) and is back in the bar when the battle
   is left; after a fall, Speed after retirement decides ([menu.md](menu.md)). Under a beaten wave the calendar plays on

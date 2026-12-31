@@ -132,7 +132,8 @@ running. `fund X` alone funds an ideology or a project, by X's type.
 - **What one could hold** (`variables::Texts`): with no joining, every text is written out, in its `var` lines,
   its `X = "..."` lines, a list it is set from, the same for any variable it is copied from, or it is what it holds now.
   The lines read are those of the programs that declare the variables (above), so a program found by `load NEXT` may give
-  NEXT more: they are read again until nothing new turns up.
+  NEXT more: they are read again until nothing new turns up. Where a tab holds such a program with unsaved
+  edits, its saved lines count too (617): they are the ones the `load` line loads.
 - **The typo warning:** a condition comparing it with a text it could never hold reads and runs, false, with the
   warning (`variables::never_holds`, [programs-fund.md](programs-fund.md), *Fund up to N*): Nothing sets GOAL to "max ideolgy".
 

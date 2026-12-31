@@ -942,7 +942,10 @@ impl Line<'_> {
             Some(v) => {
                 say("now.list_use", [("entry", text(programs::lists::shown(v))), ("at", whole(at)), ("count", count)])
             }
-            None => say("now.list_no_entry", [("list", text(list)), ("at", whole(at)), ("count", count)]),
+            None => {
+                let at = whole(at.max(Fx::MIN_WHOLE));
+                say("now.list_no_entry", [("list", text(list)), ("at", at), ("count", count)])
+            }
         })
     }
 

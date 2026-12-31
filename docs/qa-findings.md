@@ -74,6 +74,12 @@ New fixed rows go in a table here (the next is 553): `| # | Finding | Fix | Guar
 | 550 | A line passed over read "the  on line 6 passed over it" once the `if` above it was changed to another instruction (581) | The reason goes with the line that gave it | `random_programs_say_one_whole_reason` |
 | 551 | qa's last autopilot, started under an open quest popup, was refused, and the pass "never reached the ending" | qa reads the popup first | qa's *ending* |
 | 552 | Meditation Gardens switched on, dreamed with and switched off by three programs in one day gave full relief for no energy (584) | They help by the energy they were paid (587, revision 257) | `on_dream_off_loses_a_tenth_of_the_effect_a_day` |
+| 553 | `GOAL = PLANS[COUNT]` with COUNT at the lowest number a variable holds (repeated `* 10` gets there) crashed the engine: the day, the page, the hover (617) | The line fails, no such entry | `a_key_as_far_as_a_number_goes_is_no_entry` |
+| 554 | A battle paused, then the page reloaded, came back running, the calendar after it (617) | A paused battle stays paused | 617's hunt.mjs, step E |
+| 555 | The click that fixes `RESERVE x load pads 5` dropped "RESERVE x": one run in place of several (617) | The count stays as typed | `an_error_that_gives_the_exact_line_is_a_click` |
+| 556 | "Nothing sets GOAL to "b"" (and a click to change it) over a right line, when the saved program that sets it is open in a tab with unsaved edits (617) | The saved lines count too | `a_saved_program_under_edit_still_gives_its_texts` |
+| 557 | `if foo demand > 60%` said "foo demand is not a percent" (617) | No reading or resource "foo" | `an_unknown_reading_is_named_with_or_without_a_percent` |
+| 558 | qa stopped at 603's pictures of the nav and called four by-design cuts and lines faults (617) | They are left out | `npm run qa` |
 
 Also fixed, rows 536-539 (552), wording and rare cases: an endless wave "until your fleet was gone" with ships left;
 Aerospace's description naming ship tech; "0 ship points" for a retirement's last 1 or 2 credits, and "1 credits";

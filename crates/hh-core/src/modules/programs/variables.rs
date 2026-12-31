@@ -138,6 +138,9 @@ pub struct Walk<'a> {
     pub declared: BTreeMap<String, Declared>,
     /// (616) Their lines, the draft's too.
     lines: Vec<&'a [Entry]>,
+    /// (617) The saved lines of each program a `load` line names that a tab holds with unsaved edits:
+    /// the tab's stand for it in what is declared, but these are the ones the line loads.
+    saved: Vec<&'a [Entry]>,
     /// (616) The variables their `load` lines name a saved program by, in the order met.
     loads: Vec<String>,
     /// (616) A draft's lines, read in place of its tab's.
@@ -168,11 +171,11 @@ impl<'a> Walk<'a> {
         self.read(r, g, ProgramAt::Tab(tabs), draft);
         // Each pass reads a program not read before, or is the last.
         while !self.loads.is_empty() {
-            let (texts, seen) = (self.texts(), self.lines.len());
+            let (texts, seen) = (Texts::of_lines(&self.lines), self.lines.len());
             for name in self.loads.clone() {
                 for text in texts.of(g, &name) {
                     if let Some(i) = super::loadout_named(g, Some(&text)) {
-                        self.visit(r, g, standing(g, i));
+                        self.load(r, g, i);
                     }
                 }
             }
@@ -181,6 +184,16 @@ impl<'a> Walk<'a> {
             }
         }
         self
+    }
+
+    /// Reads the program Library slot `i` means ([`standing`]).
+    fn load(&mut self, r: &Rules, g: &'a GameState, i: u32) {
+        let at = standing(g, i);
+        let saved = lines_of(g, ProgramAt::Library(i));
+        if lines_of(g, at) != saved && !self.saved.contains(&saved) {
+            self.saved.push(saved);
+        }
+        self.visit(r, g, at);
     }
 
     fn visit(&mut self, r: &Rules, g: &'a GameState, at: ProgramAt) {
@@ -205,7 +218,7 @@ impl<'a> Walk<'a> {
             match load {
                 Loads::Named(name) => {
                     if let Some(i) = super::loadout_named(g, Some(&name)) {
-                        self.visit(r, g, standing(g, i));
+                        self.load(r, g, i);
                     }
                 }
                 Loads::By(name) if !self.loads.contains(&name) => self.loads.push(name),
@@ -214,11 +227,9 @@ impl<'a> Walk<'a> {
         }
     }
 
-    /// (616) What the lines read give each text variable.
+    /// (616) What the lines read give each text variable, (617) and the saved ones a `load` line loads.
     pub fn texts(&self) -> Texts {
-        let mut out = Texts::default();
-        self.lines.iter().for_each(|lines| out.read(lines));
-        out
+        Texts::of_lines(self.lines.iter().chain(&self.saved))
     }
 }
 
@@ -234,6 +245,12 @@ pub struct Texts {
 }
 
 impl Texts {
+    fn of_lines<'a>(programs: impl IntoIterator<Item = &'a &'a [Entry]>) -> Texts {
+        let mut out = Texts::default();
+        programs.into_iter().for_each(|lines| out.read(lines));
+        out
+    }
+
     /// Adds one program's lines, a line kept as text by its words.
     fn read(&mut self, lines: &[Entry]) {
         let ops: Vec<Cow<Op>> = lines.iter().flat_map(giving).collect();

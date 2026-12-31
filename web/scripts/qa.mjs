@@ -917,7 +917,7 @@ async function pass(seed, width, theme, others = []) {
   const act2Probe = async () => {
     phase('Act 2');
     const timeline = () => evaluate(`Number((document.querySelector('[data-testid="calendar-strip"]')?.textContent ?? '').match(/Timeline (\\d+)/)?.[1] ?? -1)`);
-    const navs = () => evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
+    const navs = () => evaluate(`[...document.querySelectorAll('.nav-tile[data-nav]')].map((t) => t.dataset.nav)`);
     const seen = new Set();
     /** Every panel and takeover not yet looked at in Act 2, each audited. */
     const looks = async (when) => {
@@ -1445,7 +1445,7 @@ async function pass(seed, width, theme, others = []) {
         return { res, quest: document.querySelector('[data-testid="quest"]')?.dataset.quest ?? null,
           lines: [...document.querySelectorAll('.lines li')].map((li) => li.dataset.command),
           summary: !!document.querySelector('[data-testid="summary"]'),
-          nav: [...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav) };
+          nav: [...document.querySelectorAll('.nav-tile[data-nav]')].map((t) => t.dataset.nav) };
       })()`);
     const seenNav = new Set();
     /** Blueprints research already done (or never offered) this pass. */

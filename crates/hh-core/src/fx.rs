@@ -75,13 +75,20 @@ impl Fx {
     pub const MAX: Fx = Fx(Raw::MAX);
     /// The smallest value.
     pub const MIN: Fx = Fx(Raw::MIN);
+    /// The lowest whole number one holds, just above [`Fx::MIN`].
+    pub const MIN_WHOLE: i64 = Raw::MIN / SCALE;
 
     /// An exact whole number.
     pub fn from_int(n: i64) -> Fx {
         narrow(n as Wide * SCALE as Wide, "from_int")
     }
 
-    /// The whole part, rounded toward negative infinity.
+    /// A whole number, no fraction (617: asked of any value, where flooring one near [`Fx::MIN`] overflows).
+    pub fn is_whole(self) -> bool {
+        self.0 % SCALE == 0
+    }
+
+    /// The whole part, rounded toward negative infinity: near [`Fx::MIN`], one less than an `Fx` holds.
     pub fn floor_int(self) -> i64 {
         div_floor(self.0 as Wide, SCALE as Wide) as i64
     }

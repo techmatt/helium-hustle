@@ -42,17 +42,19 @@ export const AUDIT = `(() => {
     const tooltip = (el.closest('[title],[data-tip]')?.dataset.tip ?? el.closest('[title]')?.getAttribute('title') ?? el.closest('[data-hover-title]')?.dataset.hoverTitle ?? el.closest('[data-help-note]')?.dataset.helpNote) ?? '';
     // 425: a Library row's name hovers its preview card, titled with the whole name.
     const carded = !!el.closest('[data-help^="loadout:"]');
+    // 617: a line's fix is cut with an ellipsis like any note there; its hover says the whole line.
+    const fix = !!el.closest('.te-fix');
     // Its text as shown: an icon's <title> (a chip's "Credits") is no clipped text.
     const whole = [...el.querySelectorAll('svg')].reduce((t, s) => t.replace(s.textContent, ''), el.textContent || '').trim();
     // An ellipsis drawn shows a cut even one pixel over (134: "Year 1, day 2…" at 101 > 100).
     const slack = cs.textOverflow === 'ellipsis' ? 0 : 1;
-    if (hasText && (cs.overflowX !== 'visible' || cs.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + slack &&cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && !(whole && tooltip.includes(whole)) && !carded)
+    if (hasText && (cs.overflowX !== 'visible' || cs.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + slack &&cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && !(whole && tooltip.includes(whole)) && !carded && !fix)
       out.push({ kind: 'overflow', what: 'text clipped: ' + label(el) + ' (' + el.scrollWidth + ' > ' + el.clientWidth + ')' });
     // Text spilling past a fixed-size box (buttons, bars, cells, tiles).
     if (hasText && /^(BUTTON|TD|TH|SPAN|DIV|LABEL|STRONG|P|LI|H\\d)$/.test(el.tagName)) {
       const parent = el.parentElement;
       const r = el.getBoundingClientRect();
-      if (el.tagName === 'BUTTON' && el.scrollWidth > el.clientWidth + 2) out.push({ kind: 'overflow', what: 'button text wider than the button: ' + label(el) });
+      if (el.tagName === 'BUTTON' && !fix && el.scrollWidth > el.clientWidth + 2) out.push({ kind: 'overflow', what: 'button text wider than the button: ' + label(el) });
       if (r.right > W + 1 && !el.closest('.modal')) out.push({ kind: 'overflow', what: 'off the right edge: ' + label(el) + ' right ' + Math.round(r.right) });
       if (parent && /^(BUTTON|TD)$/.test(parent.tagName)) {
         const p = parent.getBoundingClientRect();
@@ -66,7 +68,9 @@ export const AUDIT = `(() => {
     if (!shown(el) || el.closest('svg')) continue;
     // 399: Text mode's colored copy (aria-hidden) scrolls under the text area by design: a
     // long line runs past its clip as the text area's own does.
-    if (el.closest('[data-testid="text-editor-colors"]')) continue;
+    // 617: a system card's picture (603) crops its copy of the nav on purpose, and a Blocks row's
+    // "fired 3/9 · GOAL was ..." ends in an ellipsis, its row's hover saying the whole in a sentence.
+    if (el.closest('[data-testid="text-editor-colors"], .cardpic-nav, .line-status [data-checked]')) continue;
     if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const r = el.getBoundingClientRect();
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -244,8 +248,8 @@ export const AUDIT = `(() => {
     const fill = parseFloat(bar.querySelector('.fill')?.style.width ?? '0');
     if (shown(bar) && m && m[1] === m[2] && fill < 100) out.push({ kind: 'text', what: 'a bar reads full short of it: ' + label(bar.closest('.card')) });
   }
-  // A breakdown row with nothing in any of its number cells.
-  for (const tr of document.querySelectorAll('.breakdown-table tbody tr')) {
+  // A breakdown row with nothing in any of its number cells (604's line on who is paid first has none).
+  for (const tr of document.querySelectorAll('.breakdown-table tbody tr:not(.pay-order)')) {
     if (shown(tr) && [...tr.querySelectorAll('td.num')].every((td) => !td.textContent.trim())) out.push({ kind: 'text', what: 'breakdown row with no numbers: ' + label(tr) });
   }
   // One quantity, two roundings: a card's "running at N%" against its tooltip's.

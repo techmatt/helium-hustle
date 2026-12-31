@@ -142,6 +142,27 @@ fn a_text_nothing_sets_is_warned_of_and_capitals_dont_count() {
     assert_eq!(said(&r, &g, &set("idle")), []);
 }
 
+/// (617) A tab's unsaved edits stand for its program in what is declared, but a `load` line gives the saved
+/// lines: a text only they set is no typo.
+#[test]
+fn a_saved_program_under_edit_still_gives_its_texts() {
+    let r = rules();
+    for load in ["load \"Prog\" into D", "load WHICH into D"] {
+        let mut g = with(&r, &[("Prog", "GOAL = \"b\"\nidle")]);
+        let text = format!("var GOAL = \"a\"\nvar WHICH = \"Prog\"\n{load}\nif GOAL = \"b\":\n  idle");
+        write(&r, &mut g, &text);
+        r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 2 }).unwrap();
+        let declared = g.run.declared.clone();
+        let edited = parse_draft(&r, &g, "idle\nidle", 2).entries;
+        r.apply(&mut g, &Action::SetProgram { program: 2, entries: edited }).unwrap();
+        assert_eq!((g.run.programs[2].source, g.run.programs[2].unsaved()), (Some(0), true));
+        assert_eq!(said(&r, &g, &text), [], "{load}");
+        assert!(r.view(&g).programs[0].warnings.iter().all(Option::is_none), "{load}");
+        assert!(fixes(&r, &g, &text, 0).is_empty(), "{load}");
+        assert_eq!(g.run.declared, declared, "{load}");
+    }
+}
+
 /// Each `load` by a variable does what the same line does with the text typed in.
 #[test]
 fn a_load_by_a_variable_is_the_quoted_line() {

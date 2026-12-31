@@ -646,7 +646,8 @@ fn reading_of(what: &str, pct: bool) -> Result<Reading, String> {
         None => match named_reading(what) {
             // A good's demand is a percent, its `%` optional (292).
             Some(Ok(r @ Reading::Demand { .. })) => r,
-            Some(_) if pct => return Err(format!("{what} is not a percent")),
+            // 617: what is wrong with its name first (`foo demand > 60%`).
+            Some(Ok(_)) if pct => return Err(format!("{what} is not a percent")),
             Some(r) => r?,
             None if pct => Reading::Percent { resource: resource(what)? },
             None => Reading::Amount { resource: resource(what)? },
