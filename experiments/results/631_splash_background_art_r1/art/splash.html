@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<title>Splash backgrounds, round 1</title>
+<!--STYLES-->
+<style>
+  /* A mock of the splash screen for choosing its painting (631). The title is the game's own
+     (Left.tsx's split-glow, its styles and font inlined above); the rest only stands in for the real one. */
+  body { background: #000; color: var(--text); }
+  .bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .splash { position: fixed; left: 5vw; top: 9vh; width: min(30vw, 560px); min-width: 380px; }
+  .splash .title { font-size: clamp(40px, 3.3vw, 72px); white-space: nowrap; border: 0; margin: 0 0 5vh; padding: 0; text-align: left; width: max-content; }
+  .splash .title.split-glow::after { width: 100%; margin-top: 10px; }
+  .splash .go { display: block; width: 100%; padding: 16px 20px; font-size: 20px; font-weight: 600; text-align: left; border-color: var(--accent); background: var(--sel-bg); color: var(--sel-text); }
+  .splash .go small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+  .splash .slot { margin-top: 14px; padding: 14px 20px; border: 1px solid var(--line); border-radius: 4px; background: color-mix(in srgb, var(--card) 88%, transparent); font-size: 16px; }
+  .splash .slot b { display: block; }
+  .splash .slot span { color: var(--muted); font-size: 14px; }
+  .switch-bar { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 6px; background: rgb(0 0 0 / 70%); font-size: 14px; }
+  .plain .splash, .shot .switch-bar { display: none; }
+</style>
+<body>
+<img class="bg" alt="">
+<div class="splash">
+  <h1 class="title split-glow"><span class="lt-a">Helium</span> <span class="lt-b">Hustle</span></h1>
+  <button type="button" class="go">Continue<small>Slot 1</small></button>
+  <div class="slot"><b>Slot 1</b><span>Act 2, 2134</span></div>
+  <div class="slot"><b>Slot 2</b><span>Act 1, Year 1</span></div>
+  <div class="slot"><b>Slot 3</b><span>Empty</span></div>
+</div>
+<div class="switch-bar">
+  <button type="button" id="prev" title="Left arrow">‹</button>
+  <span id="cap"></span>
+  <button type="button" id="next" title="Right arrow">›</button>
+  <label><input type="checkbox" id="ui" checked> Title and menu (H)</label>
+</div>
+<script>
+  // #<key>, with ",plain" to hide the title and menu and ",shot" to hide this bar (compose.mjs's captures).
+  const OPTIONS = /*OPTIONS*/[];
+  const [key, ...flags] = location.hash.slice(1).split(',');
+  let at = Math.max(0, OPTIONS.findIndex((o) => o.key === key));
+  const img = document.querySelector('.bg');
+  const ui = document.getElementById('ui');
+  const show = () => {
+    const o = OPTIONS[at];
+    img.src = o.image;
+    document.getElementById('cap').textContent = `${o.key} (${at + 1} of ${OPTIONS.length}): ${o.label}`;
+  };
+  const step = (d) => { at = (at + d + OPTIONS.length) % OPTIONS.length; show(); };
+  const menu = (on) => { ui.checked = on; document.body.classList.toggle('plain', !on); };
+  document.getElementById('prev').onclick = () => step(-1);
+  document.getElementById('next').onclick = () => step(1);
+  ui.onchange = () => { menu(ui.checked); ui.blur(); };
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'h' || e.key === 'H') menu(!ui.checked);
+  });
+  document.body.classList.toggle('shot', flags.includes('shot'));
+  menu(!flags.includes('plain'));
+  show();
+</script>
+</body>
+</html>

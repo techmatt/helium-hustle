@@ -1,0 +1,19 @@
+{
+ "title": "Splash screen backgrounds, round 1",
+ "intro": "Item 631. Each picture fills a 2560 x 1330 window with the game's title and a stand-in menu over it; open one full size with its magnifier. To hide the title and menu, open art/pickers/splash_background_r1/index.html in a browser: it shows the same eight, any window size, with a switch (or the H key) and the arrow keys to step.",
+ "row": {
+  "id": "splash",
+  "label": "Splash background",
+  "note": "Keep as many as you like.",
+  "options": {
+   "plain": "eye level on the plain: habitat, refinery and pad in a row, half Earth",
+   "valley": "from high on a crater rim, the base small on the basin floor",
+   "lone": "the emptiest: one small habitat, a solar panel and a lamp, small Earth",
+   "bigearth": "a huge Earth rising behind the hills over the base",
+   "lastlight": "the darkest: the sun just gone, thin crescent Earth",
+   "pad": "the empty launch pad nearest, seen from a little above, Asia on Earth",
+   "lamps": "a lamp-lit road to two domes under a mountain, small Earth, mostly dark",
+   "close": "close to the habitat, its lit windows large"
+  }
+ }
+}

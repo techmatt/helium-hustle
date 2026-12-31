@@ -53,6 +53,10 @@ wrinkled" (212), and never with a cane (Matt).
   `web/src/ui/battleData.ts` `LOOK`'s `shown` (Earth and the Moon: `spacePlace.ts` `BODY`); slides are `web/src/assets/scenes/`.
 - Image-tool quirks: a style ref with a strong subject gets that subject copied, and "tug"
   without "space" can come back as a sea tug.
+- The tool draws at most 1672 x 941 in 16:9, even when asked for more. For a picture shown larger,
+  `experiments/results/631_splash_background_art_r1/art/finish.py` enlarges it to 2560 x 1440 and
+  keeps it sharp. That round's `compose.mjs` also writes a full-window page beside the manifest,
+  for a switch or a live view the picker page can't show.
 
 ## The example's refs
 

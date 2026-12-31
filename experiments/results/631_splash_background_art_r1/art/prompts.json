@@ -1,0 +1,142 @@
+{
+ "_note": "631: backgrounds for the splash screen, round splash_background_r1. Style parts from scripts/art/example (the Earthrise story slides); 'splash' and 'animated' replace 'slide'. Every subject names its sun, so the ground's shadows and Earth's lit side can be checked against it. Seven of the eight were drawn twice: `first_draws` holds the first subjects (raw/<id>.try1.png); five second draws repaint their first (refs/<key>_1.png, copied from it), two are new pictures. bg-lamps and bg-close were drawn a third time, repainting their second (refs/<key>_2.png); `second_draws` holds the second subjects. After the review: bg-close a fourth time (from refs/close_3.png, its walls in shade) and `reviewed_draws` holds the subject it replaces. bg-lastlight's own repaint (`rejected`, raw/bg-lastlight.try3.png) lit its walls, so its second draw stands, its lamp post at 37% of the width included.",
+ "preamble": "Art for a sci-fi idle game about HELIOS, an artificial intelligence that runs helium-3 mining on the Moon. Near-future, clean and plausible engineering: white and light gray hulls with orange safety trim, warm gray lunar regolith, an amber accent (warm lit windows, lamps).",
+ "painterly": "Style: painterly space concept art for a game, matching a set of painted story slides: hard, crisp light, deep black-brown shadows, painted surfaces with visible brush strokes, large readable masses of light and shadow. A hand-painted illustration, never a photograph, never a photoreal 3D render, never anime, never a clean vector or cel-shaded sprite, never pixel art.",
+ "shape": "Image shape: very wide landscape, 16:9, at the largest size the tool offers (2560 x 1440 if it can). Crisp, finely finished detail in the buildings. Fill the whole frame edge to edge: no border, no letterbox bars, no vignette frame.",
+ "splash": "The background of the game's opening screen: a lunar base at dusk, dark, calm and quiet, interesting but not overwhelming. The base's warm amber lights carry the picture. The base is a small cluster, never a city, and sits low and to the right: every building is in the right half of the frame and none touches the frame's edge. The left 40 percent of the frame is only dark sky and plain, dark, smooth regolith: no buildings, no lamps, no big rocks, no bright patches and no Earth there, because a title and a menu will be read over it. Nothing important within the top or bottom tenth of the frame. The sky is black with a few faint small stars, no Milky Way, no nebula, no clouds, no haze: the Moon has no air, so distant ridges stay crisp.",
+ "animated": "The scene is still and empty: no excavator, no rover, no truck, no vehicle of any kind, no robot, no person, no rocket or spacecraft, no smoke, no exhaust, no dust plume. Beside the base, at middle distance, there is one open, fairly level, empty stretch of regolith, clear of rocks and pipes. The lights are separate, distinct small windows and lamp points, each with dark around it, never one wide glowing wash.",
+ "earth": "The Earth is a true, round, correctly colored globe: deep blue oceans, white cloud swirls, brown and green land, its night side nearly black. It is the only body in the sky. There is one sun, outside the frame, and everything obeys it: the ground, the buildings and the Earth are all lit from the same side.",
+ "no_text": "No text, letters, numbers, signs or logos anywhere in the picture.",
+ "body": [
+  "preamble",
+  "<refs>",
+  "painterly",
+  "splash",
+  "<subject>",
+  "animated",
+  "earth",
+  "no_text"
+ ],
+ "refs": {
+  "base": [
+   "base.png",
+   "the look of the base in this game, cropped from one of its story slides. Match its painting style, its buildings' design and its amber lights, but make a completely new composition with new buildings, and do not copy its layout or its Earth"
+  ],
+  "dusk": [
+   "dusk.png",
+   "another slide of the same game, for its darkness, its calm and its low raking light only. Do not copy its layout, its server cabinet or the glow on its horizon"
+  ],
+  "plain_1": [
+   "plain_1.png",
+   "your first version of this picture, which the art director likes. Repaint it closely, keeping its composition, buildings, light and style, and change only what is asked below"
+  ],
+  "bigearth_1": [
+   "bigearth_1.png",
+   "your first version of this picture, which the art director likes. Repaint it closely, keeping its composition, buildings, light and style, and change only what is asked below"
+  ],
+  "pad_1": [
+   "pad_1.png",
+   "your first version of this picture, which the art director likes. Repaint it closely, keeping its composition, buildings, light and style, and change only what is asked below"
+  ],
+  "lamps_1": [
+   "lamps_1.png",
+   "your first version of this picture, which the art director likes. Repaint it closely, keeping its composition, buildings, light and style, and change only what is asked below"
+  ],
+  "close_1": [
+   "close_1.png",
+   "your first version of this picture, which the art director likes. Repaint it closely, keeping its composition, buildings, light and style, and change only what is asked below"
+  ],
+  "lamps_2": [
+   "lamps_2.png",
+   "your latest version of this picture, which the art director likes. Repaint it closely, keeping its composition, buildings, light and style, and change only what is asked below"
+  ],
+  "close_2": [
+   "close_2.png",
+   "your latest version of this picture, which the art director likes. Repaint it closely, keeping its composition, buildings, light and style, and change only what is asked below"
+  ],
+  "close_3": [
+   "close_3.png",
+   "your latest version of this picture, which the art director likes. Repaint it closely, keeping its composition, buildings, light and style, and change only what is asked below"
+  ]
+ },
+ "draws": {
+  "bg-plain": {
+   "refs": [
+    "plain_1"
+   ],
+   "parts": [],
+   "subject": "The first attached picture, repainted with these changes. Everything in the base moves right and shrinks a little, so the left end of the long habitat starts just right of the middle of the frame and the launch pad and its tower still end well inside the right edge. The Earth stays half lit on its right half, the same size, and shows Africa, Arabia and the Indian Ocean instead of the Americas. All the ground left of the base is empty and level."
+  },
+  "bg-valley": {
+   "refs": [
+    "base",
+    "dusk"
+   ],
+   "parts": [],
+   "subject": "Seen from very high up, as if from a mountaintop, looking down and far across a broad, dark, shallow crater basin. The horizon is a little above the upper third of the frame. The base is far away and small, on the basin floor in the lower right quarter: the whole of it, from end to end, is only about a quarter of the frame's width, a little constellation of amber points: a small dome, a tiny refinery with two tanks, two short rows of solar panels, and a round launch pad ringed with lamps, joined by thin faint roads with a lamp here and there. Around it the basin floor is wide, smooth and empty, with two or three soft old craterlets far from the base. The left half of the frame is plain dark ground and sky. Bottom right, the dark shoulder of the slope the viewer stands on. The sun is very low, off the left edge: a thin warm line lights the crest of the far wall at the right, and shadows run right. The Earth, about a fifth of the frame's height, hangs above the far wall at the right with clear black sky all round it, its top well below the top edge of the frame (a full tenth of the frame's height of black above it): a broad crescent lit on its left side, the rest nearly black, white cloud over the blue Pacific."
+  },
+  "bg-lone": {
+   "refs": [
+    "base",
+    "dusk"
+   ],
+   "parts": [],
+   "subject": "The simplest and emptiest picture possible: a vast dark plain under a vast black sky, the horizon low, at about the lower third of the frame. Far off at the right, tiny against all that emptiness, one small rounded habitat with three amber windows, one solar panel beside it and one thin mast with a single amber lamp. That is all the base there is: no refinery and no pad. The plain is almost featureless, with soft low swells barely picked out of the dark by grazing light. The sun is very low, off the right edge; long faint shadows run left. The Earth is small (about a tenth of the frame's height), high above the habitat, just over half lit, lit on its right side."
+  },
+  "bg-bigearth": {
+   "refs": [
+    "bigearth_1"
+   ],
+   "parts": [],
+   "subject": "The first attached picture, repainted with these changes. The Earth is a little smaller, a third of the frame's height, and lower: a wide band of black sky, a full eighth of the frame's height, lies above its top edge, and its bottom edge just dips behind the crest of the far mountains, so it looks as if it is rising behind them. It shows Africa, Europe and the Atlantic instead of the Americas. The beacon tower is shorter and stands clear of the Earth, to its right. The sun, the ground and the buildings stay as they are."
+  },
+  "bg-lastlight": {
+   "refs": [
+    "base",
+    "dusk"
+   ],
+   "parts": [],
+   "subject": "The darkest picture of the set, at the last moment of dusk. The sun has set behind the ridge at the right: only a hair-thin broken thread of warm light runs along that ridge's crest. The buildings are near-black silhouettes, their walls barely readable, and all that is seen clearly is their own light: rows of small separate amber windows, a beacon on the refinery's stack, a string of small lamps up a lattice launch tower, and little pools of amber on the ground right under the lamps. Seen from a low rise at some distance, everything right of the middle of the frame, from left to right: a small lamp post, three joined habitat modules, a refinery with pipes and two tanks, a row of solar panels edge-on, the launch tower on its pad. The horizon is just below the middle. The ground is deep brown-black, level and empty, but its surface can still be made out. The Earth, about a fifth of the frame's height, hangs high above the base with a wide band of black sky over it: a very thin, bright, blue-white crescent, like a two-day-old moon, lit only along its lower right edge, toward the sunken sun; the rest of its disc is so dark it is only just visible, with no land to be seen."
+  },
+  "bg-pad": {
+   "refs": [
+    "pad_1"
+   ],
+   "parts": [],
+   "subject": "The first attached picture, repainted with these changes. The solar panels in the distance become one neat, straight row of four identical tilted panels on simple posts, with nothing between them but level ground. The Earth hangs a little lower, with clear black sky above it, and shows Asia, the Indian Ocean and Australia instead of the Americas, still lit on its left side. The tower's top beacon stays well below the top edge of the frame."
+  },
+  "bg-lamps": {
+   "refs": [
+    "lamps_2"
+   ],
+   "parts": [],
+   "subject": "The first attached picture, repainted with one change: the Earth. Take away the Earth at the far left and leave plain black sky there. Paint the Earth instead high in the sky at the horizontal middle-right, directly above the refinery's beacon stack, two thirds of the way across the frame, in the black sky above the mountain's left slope and not touching it: about an eighth of the frame's height across, with a band of black sky a full tenth of the frame's height above it. It is a crescent, only its right third lit, blue and white, the rest nearly black. Everything else stays exactly as it is, and the left two fifths of the frame hold only black sky with a few faint stars, the low dark ridge and empty ground."
+  },
+  "bg-close": {
+   "refs": [
+    "close_3"
+   ],
+   "parts": [],
+   "subject": "The first attached picture, repainted with one change: the light on the buildings. The sun is very low, off the right edge, so every wall and roof slope that faces left or toward the viewer falls into deep, cool, dark gray shade, and only the right-facing edges and ends of the habitat, the refinery and the tanks catch a thin rim of warm light; each round tank is dark on its left and lit only along its right side. The amber windows, the airlock's lamp and the beacons now stand out against dark walls, and the whole base is as dim as late dusk. The buildings' shapes and places, the Earth, the ridge, the ground and the long shadow to the left stay exactly as they are, and the left two fifths of the frame stay empty."
+  }
+ },
+ "first_draws": {
+  "bg-plain": "Eye level on a wide, gently rolling plain. At middle distance, right of center, the base stands in a loose row on a low rise: a long low habitat with a line of small amber windows, a compact refinery of pipes and three round tanks with a slim mast, a short row of tilted solar panels, and at the far right a flat empty launch pad with an open lattice tower and four lamps. The horizon is a little below the middle of the frame. The sun is very low, off the right edge: long shadows run left across the ground, and only the right-facing edges catch warm light. The Earth, medium-sized (about a sixth of the frame's height), hangs high above the base, half lit, its lit half on the right.",
+  "bg-bigearth": "A long-lens view: a huge Earth, its whole disc in view, about two fifths of the frame's height, hangs low in the sky over the right half of the frame, close above the horizon, and the small base stands beneath it on the plain. The Earth is gibbous, mostly lit but dimmed to a calm evening brightness, with crisp cloud swirls, lit from the upper left, its dark edge at lower right. The base, small and crisp below it: a refinery with a slim tower and pipes, two round tanks, a low habitat with amber windows, a lattice launch tower on an empty pad, and a few solar panels. The ground is dark, with a cool blue touch of earthlight on the roofs. The sun is off the left edge, behind the viewer's left shoulder and low, so the left-facing walls catch a dim warm light and shadows run right.",
+  "bg-pad": "The launch pad leads. Seen from slightly above the ground, a broad, low, octagonal launch pad stands nearest at lower right, empty, with small amber lamps around its rim and an open lattice service tower beside it, its struts drawn crisply, a beacon at its top. Behind it to the left, still right of the frame's center and smaller with distance, a low habitat with amber windows and a compact refinery with two tanks; solar panels catch a glint farther back. Between them the ground is smooth and empty. The horizon is at about the upper two fifths of the frame. The sun is low off the left edge; shadows run right. The Earth, small to medium (about an eighth of the frame's height), hangs high above the tower, lit on its left side, a little more than half.",
+  "bg-lamps": "A distant view with depth: from a low hill, a single line of small, widely spaced lamp posts, each with its own little pool of amber on the ground, curves from the lower middle right of the frame back to a small base at far middle distance at the right, tucked at the foot of a tall, softly rounded lunar mountain. The base: two domes with amber windows, a small refinery with a flat roof and one slim stack, a fan of solar panels, and a small lamp-ringed launch pad set apart. The mountain's right shoulder catches the last warm light and its left face is black. A wide smooth flat lies open between the lamps and the base. The sun is low off the right edge; shadows run left. The Earth, medium-sized (about a sixth of the frame's height), hangs above the mountain's slope, a crescent lit on its right side.",
+  "bg-close": "Closer and lower than the rest: the camera near the ground, the base large enough to look into but still only in the right two fifths of the frame. Nearest, a sturdy white and orange habitat seen at three quarters, with a wide band of separate amber windows, an airlock with one lamp over it, and legs standing on the regolith; just behind it a refinery with neat pipes, two banded tanks and a stack with a beacon; past them two rows of solar panels, and small with distance an empty launch pad with its lattice tower. The ground runs back flat and open to the left of the habitat at middle distance. It is late dusk, and cool faint earthlight fills the shadows. The horizon is just below the middle. The sun is very low off the right edge: thin warm rims on right-facing edges, long shadows to the left. The Earth, medium to large (about a fifth of the frame's height), hangs above the refinery, gibbous, lit on its right side.",
+  "bg-valley": "Seen from high up on a crater's rim, looking down and across a broad, shallow, dark basin. The horizon is in the upper third of the frame. Far below at lower right, the base is a small jewel of amber points on the basin floor: a domed habitat, a small refinery, two rows of solar panels and a round launch pad ringed with small lamps, joined by a faint road. The basin's floor spreads smooth and empty around it. The rim's near slope falls away along the bottom of the frame in deep shadow. The sun is very low, off the left edge: the far crater wall at the right catches a thin line of light, and shadows run right. The Earth, fairly large (about a quarter of the frame's height), hangs just above the far wall at upper right, a broad crescent, lit on its left side.",
+  "bg-lastlight": "The darkest picture of the set, just after sunset: the sun has gone below the horizon at the right, and only the tips of the far ridge there keep a thin thread of warm light. The base is almost a silhouette against the black sky and that ridge, picked out by its own lights: a habitat of three joined modules with small amber windows, a refinery stack with a beacon at its top, pipes, tanks, a row of solar panels edge-on, and a launch tower at the far right with a string of small lamps up its height. Small pools of amber fall on the regolith just under the lamps; the open ground beyond them is deep brown-black but still readable. The horizon is just below the middle. The Earth is a thin bright blue-white crescent, medium-sized (about a fifth of the frame's height), high above the base, its lit edge at the lower right, toward the sunken sun, its night side barely visible."
+ },
+ "second_draws": {
+  "bg-lamps": "The first attached picture, repainted with these changes. The Earth hangs lower and farther left, over the mountain's dark left slope but clear of it, with a wide band of black sky above it, a full eighth of the frame's height; it is now a slim crescent, only its right quarter lit, white and blue, the rest nearly black. The small launch pad moves right, so it stands just right of the middle of the frame. The first, nearest lamp post stands right of the middle of the frame too, and well above the bottom edge. The flat ground left of the road is wide, level and empty.",
+  "bg-close": "The first attached picture, repainted with these changes. The distant launch pad with its little tower is gone from the left: it now stands small in the distance between the solar panels and the refinery. The solar panels, two neat rows, start right of the middle of the frame. Everything left of the middle of the frame is only empty, level regolith, the low dark ridge and black sky. The Earth shows Africa, Europe and the Atlantic instead of the Americas, still lit on its right side."
+ },
+ "reviewed_draws": {
+  "bg-close": "The first attached picture, repainted with one change: the row of blue solar panels. Take away every solar panel left of the little distant launch tower and leave empty level ground there. Two or three of the same solar panels stand instead close beside the refinery's tanks, to the right of the little tower. Everything else stays exactly as it is, and the left two fifths of the frame hold only black sky with a few faint stars, the low dark ridge and empty ground."
+ },
+ "rejected": {
+  "bg-lastlight": "The first attached picture, repainted with one change: take away the single lamp post standing alone at the left end of the base, with its pool of light, and leave dark empty ground there. Everything else stays exactly as it is, just as dark, and the left two fifths of the frame hold only black sky, the low dark ridge and empty ground."
+ }
+}
