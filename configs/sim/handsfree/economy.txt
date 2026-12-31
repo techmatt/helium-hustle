@@ -66,7 +66,8 @@ if free land < 3
   buy land
 build storage_depot up to 4
 build recreation_dome up to 5
-# Only with power to spare: every row below costs energy to build or to run.
+# Only with power to spare: every row below costs energy to build or to run. Three Refineries: in a
+# shortage they are paid before the Labs, Arbitrage Engines and Proving Grounds, so more leave those unpaid.
 if energy per day > 2 or energy > 60%
   if ice < 25
     5x buy ice
@@ -79,7 +80,7 @@ if energy per day > 2 or energy > 60%
     set pads he3 2
   build fabricator up to 2
   build smelter up to 3
-  build refinery up to 8
+  build refinery up to 3
   build excavator up to 14
   build data_center up to 2
   build arbitrage_engine up to ENGINES

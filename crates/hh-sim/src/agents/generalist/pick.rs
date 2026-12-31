@@ -82,7 +82,7 @@ impl Generalist {
         let b = v
             .buildings
             .iter()
-            .filter(|b| b.unlocked && !b.at_limit && grants(b.id) && !cases::never(b.id))
+            .filter(|b| b.unlocked && grants(b.id) && !cases::never(b.id))
             // (Per processor granted, 272: the Cryo Data Center's 3.)
             .min_by_key(|b| Self::worth(v, b) / granted(b.id).max(Fx::ONE))?;
         let reach = self.income.rate.mul_int(self.patience as i64) + amount(v, "credits");
@@ -111,8 +111,7 @@ impl Generalist {
         let owned = |id: &str| v.building(id).map_or(0, |b| b.owned);
         cases::builds()
             .find(|(b, upto)| {
-                owned(b) < self.pg_run.min(*upto)
-                    && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
+                owned(b) < self.pg_run.min(*upto) && v.building(b).is_some_and(|x| x.unlocked && reachable(v, x))
             })
             .map(|(b, _)| (b.to_string(), "a special case, each run"))
     }
@@ -149,7 +148,7 @@ impl Generalist {
         // pays back soon: saved for from a run's first days, it kept the run from its first launch.)
         let grows = Self::act2(v);
         let asked = match aim {
-            Aim::Build(id) => v.building(id).filter(|b| b.unlocked && !b.at_limit),
+            Aim::Build(id) => v.building(id).filter(|b| b.unlocked),
             _ => None,
         };
         let quest = |b: &BuildingView| Some((b.id.to_string(), "the quest's building"));
@@ -260,7 +259,7 @@ impl Generalist {
             let garden = v
                 .buildings
                 .iter()
-                .filter(|b| dreams && b.unlocked && !b.at_limit && dream_relief(b.id) > Fx::ZERO)
+                .filter(|b| dreams && b.unlocked && dream_relief(b.id) > Fx::ZERO)
                 .min_by_key(|b| Self::worth(v, b));
             // (484: under the growth rule either only while the days it adds earn its price back.)
             let pays = |b: &&BuildingView| !grows || Self::worth(v, b) <= self.dome_worth(v, b);
@@ -270,7 +269,7 @@ impl Generalist {
             let dome = v
                 .buildings
                 .iter()
-                .filter(|b| b.unlocked && !b.at_limit && !cases::never(b.id) && stores(b.id, "boredom"))
+                .filter(|b| b.unlocked && !cases::never(b.id) && stores(b.id, "boredom"))
                 .min_by_key(|b| Self::worth(v, b));
             if let Some(b) = dome.filter(pays) {
                 return Some((b.id.to_string(), "boredom's cap"));
@@ -418,9 +417,9 @@ impl Generalist {
             return growth.filter(|x| x.days <= Fx::from_int(self.slow_payback(v))).map(|x| (x.id, "slow growth"));
         }
         // The table's own counts (297): ahead of the bit of everything. (Act 2's are [`Self::pg_each_run`]'s.)
-        if let Some((b, _)) = cases::builds().find(|(b, upto)| {
-            owned(b) < *upto && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
-        }) {
+        if let Some((b, _)) = cases::builds()
+            .find(|(b, upto)| owned(b) < *upto && v.building(b).is_some_and(|x| x.unlocked && reachable(v, x)))
+        {
             return Some((b.to_string(), "a special case"));
         }
         let payback = |b: &BuildingView| Self::worth(v, b) / self.gain(v, b).max(Fx::ONE / Fx::from_int(100));

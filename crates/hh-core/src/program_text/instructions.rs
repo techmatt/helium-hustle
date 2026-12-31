@@ -180,7 +180,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     };
     let buildings: Vec<_> = v.buildings.iter().filter(|b| b.known).collect();
     // A building the next copy of which can be bought now.
-    let buyable = |b: &crate::view::BuildingView| b.short.is_empty() && b.max_count.is_none_or(|m| b.owned < m);
+    let buyable = |b: &crate::view::BuildingView| b.short.is_empty();
     let mut groups = Vec::new();
     let mut group = |name: &'static str, items: Vec<Option<Instruction>>| {
         let items: Vec<Instruction> = items.into_iter().flatten().collect();

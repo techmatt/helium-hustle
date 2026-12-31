@@ -2,7 +2,8 @@
 # In timeline 1 a run first introspects to BOOT Insight, past the price of Head start (the
 # hypervisor's second talent): nothing else gets a base going from an empty start. Insight is
 # kept between a timeline's runs, so this passes at once afterwards.
-# Compute is sold only above ENERGY_FLOOR: at 0 energy nothing can be built.
+# After that, compute is sold and Introspect run only above ENERGY_FLOOR. It is 0: `energy`
+# leaves out what was made that morning, so a higher floor waits for energy left over from the day before.
 # Timeline 1 pays for Artificial Cognition (it opens Feed the Shipyards) and builds no ships:
 # the Ships group opens in timeline 2; later timelines climb the Nationalists to rank RANK (their Alert makes
 # Earth's yards build warships), which Geopolitical Intelligence opens each run. CLIMBED tells
@@ -13,8 +14,8 @@
 # its panels and pads.
 var RANK = 3
 var CLIMBED = 0
-var ENERGY_FLOOR = 30
-var RICH = 8000
+var ENERGY_FLOOR = 0
+var RICH = 4000
 var BOOT = 1500
 
 while insight < BOOT

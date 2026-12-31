@@ -50,7 +50,6 @@ impl Generalist {
         }
         let b = v.buildings.iter().find(|b| {
             b.unlocked
-                && !b.at_limit
                 && reachable(v, b)
                 && content().building(b.id).is_some_and(|c| {
                     c.effects.iter().any(|e| matches!(e, hh_core::content::BuildingEffect::RemoveSpeculators))

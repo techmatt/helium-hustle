@@ -80,6 +80,7 @@ New fixed rows go in a table here (the next is 553): `| # | Finding | Fix | Guar
 | 556 | "Nothing sets GOAL to "b"" (and a click to change it) over a right line, when the saved program that sets it is open in a tab with unsaved edits (617) | The saved lines count too | `a_saved_program_under_edit_still_gives_its_texts` |
 | 557 | `if foo demand > 60%` said "foo demand is not a percent" (617) | No reading or resource "foo" | `an_unknown_reading_is_named_with_or_without_a_percent` |
 | 558 | qa stopped at 603's pictures of the nav and called four by-design cuts and lines faults (617) | They are left out | `npm run qa` |
+| 559 | A note under an `if` on a variable not declared yet lost its indent, so once the variable was declared the lines under it stayed red (617's deferred row; 619) | The note keeps it, as red lines do | `a_note_keeps_its_indent_until_its_block_reads` |
 
 Also fixed, rows 536-539 (552), wording and rare cases: an endless wave "until your fleet was gone" with ships left;
 Aerospace's description naming ship tech; "0 ship points" for a retirement's last 1 or 2 credits, and "1 credits";

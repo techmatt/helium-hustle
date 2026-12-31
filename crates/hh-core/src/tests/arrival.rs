@@ -181,16 +181,6 @@ fn intel_makes_a_wave_stronger_and_no_larger() {
     }
 }
 
-/// A save from before 599 lists the units intel added to a wave; the list is read and dropped.
-#[test]
-fn an_older_fights_added_units_are_dropped() {
-    let start = crate::battle::BattleStart::mock(vec!["picket".into()], Fx::ONE, 1);
-    let mut v = serde_json::to_value(&start).unwrap();
-    assert!(v.get("extra").is_none(), "never written");
-    v["extra"] = serde_json::json!([{"unit": "drone", "count": 3}]);
-    assert_eq!(serde_json::from_value::<crate::battle::BattleStart>(v).unwrap(), start);
-}
-
 /// Earth's production runs between waves: ships built in the gap join wave 2 at full hull.
 #[test]
 fn ships_built_between_waves_join_the_next_at_full_hull() {

@@ -166,6 +166,16 @@ function atDepth(e: Entry, depth: number): Entry {
   return depth > 0 ? ({ ...rest, depth } as Entry) : (rest as Entry);
 }
 
+/** (619) The spaces a note's text keeps before its words: an indent the lines above can't hold yet. */
+export function noteLead(e: Entry | undefined): string {
+  return e?.op === 'note' ? e.text.slice(0, e.text.length - e.text.trimStart().length) : '';
+}
+
+/** A line the player moves or indents: a note then takes its new place's depth, its kept indent dropped. */
+function unled(e: Entry): Entry {
+  return e.op === 'note' && noteLead(e) ? { ...e, text: e.text.trimStart() } : e;
+}
+
 /** An `if`, `else if`, `else`, `while` or `until done`: the lines below it one deeper are its body. */
 function opensBlock(e: Entry | undefined): boolean {
   return e?.op === 'if' || e?.op === 'else_if' || e?.op === 'else' || e?.op === 'while' || e?.op === 'until_done';
@@ -301,7 +311,7 @@ export function moveLines(es: Entry[], from: number, to: number): Entry[] {
   if (chainLine(es[from])) return es;
   const len = blockLen(es, from);
   if (to >= from && to < from + len) return es;
-  const moved = es.slice(from, from + len);
+  const moved = es.slice(from, from + len).map((e, j) => (j === 0 ? unled(e) : e));
   const rest = [...es.slice(0, from), ...es.slice(from + len)];
   const at = to > from ? to - len + 1 : to;
   const room = deepest(chainAt(rest, at));
@@ -313,16 +323,17 @@ export function moveLines(es: Entry[], from: number, to: number): Entry[] {
 }
 
 /** Indents line `i` (with its block) into the block above it, or moves it out below the
- * block that holds it (an `if` body's line below the `else`'s body too), a level up. An
- * `else` or `else if` line goes neither way alone. */
+ * block that holds it (an `if` body's line below the `else`'s body too), a level up; a note
+ * with a kept indent only loses that. An `else` or `else if` line goes neither way alone. */
 export function setIndent(es: Entry[], i: number, indent: boolean): Entry[] {
   // An `else` or `else if` stays with its chain (Blocks' Shift+Tab comes here unasked).
   if (chainLine(es[i])) return es;
   const len = blockLen(es, i);
   if (indent) {
     if (!canIndent(es, i)) return es;
-    return tidy(es.map((e, j) => (j >= i && j < i + len ? atDepth(e, depthOf(e) + 1) : e)));
+    return tidy(es.map((e, j) => (j >= i && j < i + len ? atDepth(j === i ? unled(e) : e, depthOf(e) + 1) : e)));
   }
+  if (noteLead(es[i])) return tidy(es.map((e, j) => (j === i ? unled(e) : e)));
   const d = depthOf(es[i]);
   if (d === 0) return es;
   // The block line holding it: the first line above less deep.

@@ -123,7 +123,7 @@ impl Generalist {
     pub(super) fn first_lab(&self, v: &View) -> Option<&'static str> {
         let b = v.building(roles::maker("science"))?;
         let ready = Self::act2(v) && (!self.opening(v) || self.rich(v));
-        (ready && b.owned == 0 && b.unlocked && !b.at_limit && reachable(v, b)).then_some(b.id)
+        (ready && b.owned == 0 && b.unlocked && reachable(v, b)).then_some(b.id)
     }
 
     /// Too poor to launch (with the growth rule): before the first launch, or the propellant
@@ -173,7 +173,6 @@ impl Generalist {
             .iter()
             .filter(|b| {
                 b.unlocked
-                    && !b.at_limit
                     && !cases::never(b.id)
                     && reachable(v, b)
                     && self.made(b).get("energy").is_some_and(|e| *e > Fx::ZERO)
@@ -230,7 +229,7 @@ impl Generalist {
                 all.push(Growth { id: id.to_string(), days: d, power: short > Fx::ZERO && built <= taken });
             }
         };
-        for b in v.buildings.iter().filter(|b| b.unlocked && !b.at_limit && !cases::never(b.id) && reachable(v, b)) {
+        for b in v.buildings.iter().filter(|b| b.unlocked && !cases::never(b.id) && reachable(v, b)) {
             let mut gain = Fx::ZERO;
             let mut carried = Fx::ZERO;
             for (r, x) in self.made(b) {
@@ -332,7 +331,7 @@ impl Generalist {
             );
         }
         // A pad for what the pads owned can't carry, once a good is made.
-        if let Some(p) = pad.filter(|p| !full && p.unlocked && !p.at_limit && reachable(v, p) && sold > Fx::ZERO) {
+        if let Some(p) = pad.filter(|p| !full && p.unlocked && reachable(v, p) && sold > Fx::ZERO) {
             let short = (-room).max(Fx::ZERO).min(m.cargo / m.pad_days);
             let value =
                 self.goods(v).iter().map(|g| m.sale(g, have(g).max(Fx::ZERO), promotes)).fold(Fx::ZERO, |a, x| a + x)
@@ -341,7 +340,7 @@ impl Generalist {
             offer(p.id, Self::worth(v, p) + land_unit.mul_int(i64::from(p.land)), e, short * value);
         }
         // A Mass Driver segment, for a good the pads leave lying.
-        if let Some(d) = v.building(MASS_DRIVER).filter(|d| !full && d.unlocked && !d.at_limit && reachable(v, d)) {
+        if let Some(d) = v.building(MASS_DRIVER).filter(|d| !full && d.unlocked && reachable(v, d)) {
             let short = (-room).max(Fx::ZERO).min(m.load);
             let g = self.driver_good(v);
             let price = g.and_then(|g| m.price.get(&g).copied()).unwrap_or(Fx::ZERO) * m.rest;

@@ -7,7 +7,7 @@ use super::complete::tab_at;
 use super::support::{everything_open, lines, put, put_ok, red, reds, var, why, write};
 use super::{all_lines_open, f, outcomes, rules};
 use crate::modules::career::new_run;
-use crate::modules::programs::variables;
+use crate::modules::programs::{self, variables};
 use crate::program_text::{complete_draft, fixes, parse_draft, to_text};
 use crate::rules::Rules;
 use crate::state::{Entry, GameState, LineOutcome as O, Loadout, Op, SetValue, VarType, VarValue};
@@ -218,6 +218,43 @@ fn a_text_that_names_nothing_fails_the_run_and_says_so() {
     assert_eq!(why(&g, 1).as_deref(), Some("no saved program named \"\""));
 }
 
+/// 619: a `load` line's name ignores capitals; an exact match wins, else the first in the Library.
+#[test]
+fn loading_by_name_ignores_capitals() {
+    let r = rules();
+    let plays = |g: &GameState, text: &str| {
+        let mut g = g.clone();
+        write(&r, &mut g, text);
+        assert_eq!(reds(&r, &g, 0), [], "{text}");
+        r.advance(&mut g, 3);
+        g.run.programs[1].source
+    };
+    let g = with(&r, &[("Other", "idle"), ("PhaseB", PHASE_B)]);
+    // The variable the program declares is known too.
+    let by_var = "var NEXT = \"\"\nNEXT = \"phaseb\"\nload NEXT into B\nfund ACTIVE_IDEOLOGY";
+    assert_eq!(plays(&g, by_var), Some(1));
+    assert_eq!(plays(&g, "load \"PHASEB\" into B\nfund ACTIVE_IDEOLOGY"), Some(1));
+    // Already loaded: the line is done, and the tab goes on.
+    let mut held = g.clone();
+    write(&r, &mut held, "load \"phaseb\" into B");
+    r.advance(&mut held, 1);
+    held.run.programs[1].entry = 0;
+    let at = programs::load_blocked(&r, &held, 0, &held.run.programs[0].entries[0].op);
+    assert_eq!((at, programs::holds_loadout(&r, &held, 1, 1)), (None, true));
+    assert_eq!(programs::load_failure(&r, &held, 0, &held.run.programs[0].entries[0]), None);
+    // Both saved: each loads its own, and a third spelling the first.
+    let g = with(&r, &[("PhaseB", PHASE_B), ("phaseb", "idle\nidle")]);
+    for (name, slot) in [("PhaseB", 0), ("phaseb", 1), ("PHASEB", 0)] {
+        assert_eq!(plays(&g, &format!("load \"{name}\" into B")), Some(slot), "{name}");
+        assert_eq!(plays(&g, &format!("var NEXT = \"{name}\"\nload NEXT into B")), Some(slot), "{name}");
+    }
+    // Saving still minds them: another spelling is another program.
+    let mut g = with(&r, &[("PhaseB", PHASE_B)]);
+    write(&r, &mut g, "idle");
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "phaseb".into() }).unwrap();
+    assert_eq!(g.career.library.len(), 2);
+}
+
 #[test]
 fn load_talents_takes_a_text_variable() {
     let r = rules();
@@ -237,9 +274,12 @@ fn load_talents_takes_a_text_variable() {
     assert!(quoted.is_some());
     assert_eq!(r.view(&g).programs[0].locked[1], quoted);
     g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
-    let mut h = g.clone();
-    r.advance(&mut h, 2);
-    assert!(crate::modules::cortex::following(&h, 0), "the setup is the plan");
+    for name in ["Main", "MAIN"] {
+        let mut h = g.clone();
+        r.apply(&mut h, &Action::SetVariable { name: "SETUP".into(), value: VarValue::text(name) }).unwrap();
+        r.advance(&mut h, 2);
+        assert!(crate::modules::cortex::following(&h, 0), "{name}: the setup is the plan");
+    }
     r.apply(&mut g, &Action::SetVariable { name: "SETUP".into(), value: VarValue::text("Mian") }).unwrap();
     while outcomes(&g)[1].is_none() {
         r.advance(&mut g, 1);

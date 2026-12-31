@@ -10,11 +10,10 @@ use super::*;
 pub struct EarthTechTrack {
     pub id: String,
     pub name: String,
-    /// The quest that opens it, if any: until then it gets nothing and can't be ticked.
-    pub requires: Option<String>,
     /// The big beat that opens it (248, Fringe: Dr. Quinn's forum scene): in a timeline
     /// within the scene's `year` trigger's span it opens when the calendar reaches that
-    /// year; in every later timeline it is open from day 0. The year lives on the scene.
+    /// year; in every later timeline it is open from day 0. The year lives on the scene. Until then
+    /// the track gets nothing and can't be ticked.
     pub opens_with: Option<String>,
     /// It grows on its own (`passive_per_day` and its share of what is added,
     /// `earth_tech::research_added`),

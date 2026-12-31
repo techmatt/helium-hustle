@@ -339,8 +339,6 @@ def earth_tech(d):
             if on["on"] != "year" or on["timelines"] != {"from": 1, "to": 1}:
                 raise ValueError(f"{scene['id']}: a track's opening scene this script doesn't word: {on}")
             opens = f"timeline 1: with the scene \"{scene['name']}\" in {on['year']}; later timelines: from the start"
-        if t["requires"]:
-            opens = f"with the quest {d.quest(t['requires'])}"
         levers.append([t["name"], t["lever"]["text"], opens, "yes" if t["passive"] else "no"])
     blocks = ["## The grid\n\nA dash is an empty slot; \"or\" is a \"Pick one\".\n\n" + grid,
               "## Tracks\n\nEvery node reached on a track adds its lever once.\n\n"

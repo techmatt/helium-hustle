@@ -110,21 +110,13 @@ fn a_revealed_milestones_project_is_known_before_it_ever_opens() {
     assert_eq!(super::outcomes(&g)[0], Some(crate::state::LineOutcome::Skipped), "waits");
 }
 
-/// 495: a track the Earth Tech screen shows is known before it opens; one it hides is not, until
-/// it has been open. A line naming a closed track is passed over, as any locked line.
+/// 495: a track not open yet is known only once it has been open. A line naming a closed track is passed over, as any locked line.
 #[test]
-fn a_track_the_screen_shows_is_known_and_its_line_waits_unlocked() {
-    use crate::modules::{career, earth_tech};
+fn a_track_once_open_is_known_and_its_line_waits_unlocked() {
     let r = rules();
     let mut g = super::revealed(&r, 7);
     super::open_if(&mut g);
     super::open_meta(&mut g);
-    // No track in content waits on a quest today: one that would, "Opens with ...".
-    let quest = "qearths_armada";
-    let mut waits = crate::content::content().earth_tech_track("industry").unwrap().clone();
-    (waits.id, waits.requires) = ("waits".into(), Some(quest.into()));
-    assert!(!earth_tech::track_open(&r, &g, &waits) && career::track_known(&r, &g, &waits));
-    assert_eq!(earth_tech::track_closed(&r, &g, &waits), Some(Ok(quest)));
     // Fringe: hidden until its scene, so on no list.
     let v = r.view(&g);
     assert!(v.earth_tech.as_ref().unwrap().tracks.iter().any(|t| t.id == "fringe" && t.hidden));

@@ -63,6 +63,7 @@ fn each_kind_of_word_completes() {
         ("load \"op", "load \"Opening, Run 1\" into "),
         ("load \"Opening, Run 1", "load \"Opening, Run 1\" into "),
         ("load \"Opening, Run 1\"", "load \"Opening, Run 1\" into "),
+        ("load \"opening, run 1\"", "load \"opening, run 1\" into "),
         ("load \"Opening, Run 1\" in", "load \"Opening, Run 1\" into "),
         ("if credits < RES", "if credits < RESERVE"),
         ("if credits < res", "if credits < RESERVE"),

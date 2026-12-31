@@ -76,6 +76,17 @@ edit(setIndent(lines(['if X', '  b', 'c']), 2, true), ['if X', '  b', '  c'], 'i
 edit(setIndent(lines(['if X', 'if Y']), 1, true), ['if X', '  if Y'], 'an if may nest (311)');
 edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b', 'd'], 'un-indent moves out below the block');
 
+// 619: a note's kept indent goes once the note itself is moved or indented, and stays when another line is.
+{
+  const kept = [...lines(['if X', '  b']), { op: 'note', text: '  why' }, ...lines(['c'])];
+  const notes = (es) => es.filter((e) => e.op === 'note').map((e) => [e.depth ?? 0, e.text]);
+  assert.deepEqual(notes(setIndent(kept, 2, false)), [[0, 'why']], 'un-indent drops the kept indent');
+  assert.deepEqual(notes(setIndent(kept, 2, true)), [[1, 'why']], 'indent takes a real level instead');
+  assert.deepEqual(notes(moveLines(kept, 2, 3)), [[0, 'why']], 'a move drops it');
+  assert.deepEqual(notes(moveLines(kept, 3, 0)), [[0, '  why']], 'another line moving keeps it');
+  tally.n += 4;
+}
+
 // Where each line came from (`edit_program`, 140): a list edit carries its lines' tags; a
 // count change keeps the line; a rewrite with no tags is matched by instruction.
 {

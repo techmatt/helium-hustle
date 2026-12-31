@@ -106,16 +106,10 @@ pub fn affordable(g: &GameState, cost: &BTreeMap<String, Fx>) -> bool {
     cost.iter().all(|(r, &c)| c < Fx::MAX && g.amount(r) >= c)
 }
 
-/// `b` has a limit and owns that many.
-pub fn at_limit(g: &GameState, b: &Building) -> bool {
-    b.max_count.is_some_and(|m| g.owned(&b.id) >= m)
-}
-
 /// Why `b` can't be bought now, if it can't.
 pub fn buy_blocker(r: &Rules, g: &GameState, b: &Building) -> Option<String> {
     Some(match buy_blocked(r, g, b)? {
         Blocked::Locked => format!("buy {}: locked", b.name),
-        Blocked::AtLimit => format!("buy {}: at its limit", b.name),
         Blocked::Land => format!("buy {}: not enough land", b.name),
         Blocked::OverCap(over) => format!("buy {}: {}", b.name, over_cap_text(&over)),
         Blocked::Afford => format!("buy {}: can't afford it", b.name),
@@ -141,7 +135,6 @@ pub(crate) fn buy_blocked(r: &Rules, g: &GameState, b: &Building) -> Option<Bloc
 /// Why [`buy_blocker`] refuses, in the order it checks.
 pub(crate) enum Blocked {
     Locked,
-    AtLimit,
     Land,
     OverCap(Vec<String>),
     Afford,
@@ -150,9 +143,6 @@ pub(crate) enum Blocked {
 fn blocked_before_price(g: &GameState, b: &Building) -> Option<Blocked> {
     if !unlocked(g, b) {
         return Some(Blocked::Locked);
-    }
-    if at_limit(g, b) {
-        return Some(Blocked::AtLimit);
     }
     if g.amount(LAND) < Fx::from_int(b.land as i64) {
         return Some(Blocked::Land);

@@ -559,7 +559,7 @@ fn saved_name<'a>(
     let sample = |n: &str| format!("{lead}{n}{close}{}", if program { " into A" } else { "" });
     // Past the closing quote: the rest of ` into `.
     if let Some((name, after)) = typed.rsplit_once(close) {
-        let known = names.any(|n| n == name);
+        let known = names.any(|n| variables::same_text(n, name));
         return (known && end.starts_with(after) && reads(&sample(name)))
             .then(|| shown(end[after.len()..].to_string()))?;
     }

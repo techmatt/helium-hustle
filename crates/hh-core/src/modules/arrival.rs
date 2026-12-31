@@ -209,7 +209,6 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
         swarm_strength: super::scouts::arrival_strength(r, rank),
         seed,
         wave,
-        extra: (),
     };
     let b = battle::play_out(rules, &start).unwrap_or_else(|e| panic!("wave {wave}: {e}"));
     let won = b.outcome == Some(Outcome::Won);

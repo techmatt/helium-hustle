@@ -24,7 +24,7 @@ a start value: it saves, loads, exports and goes unsaved with its program.
   (`Program::top`): a program of `var` lines and one command runs that command every day.
 
 **Which variables are declared** (`variables::walk`, kept in `Run.declared`): those by the programs
-in tabs, and by every saved program their `load "<program>"` lines name, or (616) their `load NEXT` lines
+in tabs, and by every saved program their `load "<program>"` lines name (capitals as [programs-verbs.md](programs-verbs.md) says), or (616) their `load NEXT` lines
 could ([programs-variables-text.md](programs-variables-text.md)), one in a `load {…}`
 line's braces too, followed from program to program, each read once, so programs that load each
 other end. All programs share them.

@@ -10,7 +10,7 @@ Split from [programs-variables.md](programs-variables.md) in 618 (declaring, lif
   aside: `if GOAL = "Max Ideology"`. No joining, and nothing is read inside the quotes.
 - **It stands where a quoted name does:** `load NEXT into B`, `load talents SETUP` (the line's `var`, its
   `target` none), and nowhere else. The one rule ([programs-variables.md](programs-variables.md), *Where a name goes*) holds: the line does what it would with that text typed
-  in, read as it runs, so the name keeps its capitals as a quoted one does. A text that names nothing saved, an empty one
+  in, read as it runs, by the rule for a quoted name ([programs-verbs.md](programs-verbs.md), *A `load` line's name*). A text that names nothing saved, an empty one
   too, is the right type with the wrong value: the line fails, its `why` naming the text.
 - **What one could hold** (`variables::Texts`): with no joining, every text is written out, in its `var` lines,
   its `X = "..."` lines, a list it is set from, the same for any variable it is copied from, or it is what it holds now.

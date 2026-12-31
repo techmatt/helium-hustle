@@ -235,7 +235,7 @@ pub fn flag_set(g: &GameState, flag: &str) -> bool {
 /// buyable (`economy::unlocked`), command unlocked, research item shown to buy
 /// (`research::visible`), project open to funding, Earth Tech track open and resource shown.
 /// The Programs editor lists these at any later time, grayed when not available then, with what
-/// a panel names ahead of its unlock ([`project_known`], [`track_known`]). Day
+/// a panel names ahead of its unlock ([`project_known`]). Day
 /// step 14, and again as a retirement closes the run (386: `close_run`, so what research
 /// bought while paused opened counts before a Retire); display only.
 pub fn note_unlocked(r: &Rules, g: &mut GameState) {
@@ -311,11 +311,9 @@ pub fn project_met(r: &Rules, g: &GameState, p: &crate::content::Project) -> boo
     super::projects::completed(g, &p.id) || project_known(r, g, p)
 }
 
-/// (376) The Programs editor lists Earth Tech track `t`: open at any point this career, or (495)
-/// shown by the Earth Tech screen now, open or not (`earth_tech::track_shown`; one it hides
-/// stays out).
+/// (376) The Programs editor lists Earth Tech track `t`: open at any point this career.
 pub fn track_known(r: &Rules, g: &GameState, t: &crate::content::EarthTechTrack) -> bool {
-    g.career.unlocked.tracks.contains(&t.id) || super::earth_tech::track_shown(r, g, t)
+    g.career.unlocked.tracks.contains(&t.id) || super::earth_tech::track_open(r, g, t)
 }
 
 /// Starts a run on the current career (a new game, or after a retirement):

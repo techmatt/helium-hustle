@@ -143,7 +143,7 @@ pub(super) fn reachable(v: &View, b: &BuildingView) -> bool {
             && (cap(v, r).is_none_or(|c| *n <= c)
                 || v.buildings
                     .iter()
-                    .any(|x| x.unlocked && !x.at_limit && !cases::never(x.id) && stores(x.id, r) && within_caps(v, x)))
+                    .any(|x| x.unlocked && !cases::never(x.id) && stores(x.id, r) && within_caps(v, x)))
     })
 }
 
@@ -154,11 +154,7 @@ pub(super) fn cheapest_maker(v: &View, res: &str) -> Option<String> {
     v.buildings
         .iter()
         .filter(|b| {
-            b.unlocked
-                && !b.at_limit
-                && !cases::never(b.id)
-                && reachable(v, b)
-                && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)
+            b.unlocked && !cases::never(b.id) && reachable(v, b) && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)
         })
         .min_by_key(|b| per_unit(v, b, res))
         .map(|b| b.id.to_string())
@@ -321,7 +317,6 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
             .iter()
             .filter(|x| {
                 x.unlocked
-                    && !x.at_limit
                     && !cases::never(x.id)
                     && x.produces.get("energy").is_some_and(|e| *e > Fx::ZERO)
                     && x.upkeep.keys().all(|r| r == "energy" || owns_maker(v, r))
@@ -357,7 +352,6 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
                 .iter()
                 .filter(|x| {
                     x.unlocked
-                        && !x.at_limit
                         && !cases::never(x.id)
                         && reachable(v, x)
                         && x.produces.get(res.as_str()).is_some_and(|e| *e > Fx::ZERO)
@@ -378,7 +372,7 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
             if let Some(s) = v
                 .buildings
                 .iter()
-                .filter(|x| x.unlocked && !x.at_limit && !cases::never(x.id) && stores(x.id, res) && within_caps(v, x))
+                .filter(|x| x.unlocked && !cases::never(x.id) && stores(x.id, res) && within_caps(v, x))
                 .min_by_key(|x| Generalist::worth(v, x))
             {
                 if s.id != id {
@@ -493,14 +487,7 @@ pub(super) fn could_make_a_day(v: &View, res: &str) -> Fx {
 pub(super) fn cheapest_store(v: &View, res: &str) -> Option<String> {
     v.buildings
         .iter()
-        .filter(|x| {
-            x.unlocked
-                && !x.at_limit
-                && !cases::never(x.id)
-                && stores(x.id, res)
-                && within_caps(v, x)
-                && reachable(v, x)
-        })
+        .filter(|x| x.unlocked && !cases::never(x.id) && stores(x.id, res) && within_caps(v, x) && reachable(v, x))
         .min_by_key(|x| Generalist::worth(v, x))
         .map(|x| x.id.to_string())
 }
@@ -522,7 +509,7 @@ pub(super) fn stores(id: &str, res: &str) -> bool {
 /// its cap or grants something (processors), or it is a pad while a good it carries is
 /// made. Not storage alone (that comes by [`resolve`]), not a special case's skip.
 pub(super) fn useful(v: &View, b: &BuildingView) -> bool {
-    if !b.unlocked || b.at_limit || cases::skipped(b.id) || !reachable(v, b) {
+    if !b.unlocked || cases::skipped(b.id) || !reachable(v, b) {
         return false;
     }
     if b.id == roles::pad() || b.id == MASS_DRIVER {
@@ -568,9 +555,7 @@ pub(super) fn chain_maker(v: &View, res: &str) -> Option<String> {
     let m = v
         .buildings
         .iter()
-        .filter(|b| {
-            b.unlocked && !b.at_limit && !cases::never(b.id) && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)
-        })
+        .filter(|b| b.unlocked && !cases::never(b.id) && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO))
         .min_by_key(|b| Generalist::worth(v, b))?;
     m.cost.keys().filter(|r| *r != "credits").find_map(|r| cheapest_maker(v, r).filter(|_| !owns_maker(v, r)))
 }

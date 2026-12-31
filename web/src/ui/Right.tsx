@@ -252,8 +252,9 @@ const ACTIVITY_GROUPS: [string, string][] = [
 const OTHER_GROUP = 'other';
 
 /** Each kind of Recent Activity line: its group (an ACTIVITY_GROUPS id) and its tone (good
- * unless given). A kind not here files under Other, good; its wording is `describe`'s. */
-const ACTIVITY_KINDS: Record<string, { group: string; tone?: 'bad' | 'info' }> = {
+ * unless given), `good` the start of the ids whose lines are good all the same. A kind not here
+ * files under Other, good; its wording is `describe`'s. */
+const ACTIVITY_KINDS: Record<string, { group: string; tone?: 'bad' | 'info'; good?: RegExp }> = {
   shipment: { group: 'shipments' },
   quest: { group: 'quests' },
   event: { group: 'story', tone: 'info' },
@@ -267,6 +268,9 @@ const ACTIVITY_KINDS: Record<string, { group: string; tone?: 'bad' | 'info' }> =
   atlas_land_tax: { group: 'adversaries', tone: 'bad' },
   atlas_grid_disruption: { group: 'adversaries', tone: 'bad' },
   atlas_lunar_fracking: { group: 'adversaries', tone: 'bad' },
+  // The swarm (619): its scouts and its waves.
+  scouts: { group: 'adversaries', tone: 'bad', good: /^(destroyed|cleared)_/ },
+  battle: { group: 'adversaries', tone: 'bad', good: /^won_/ },
 };
 
 function activityGroup(kind: string): string {
@@ -402,7 +406,8 @@ function Events({ s }: { s: Store }) {
 }
 
 function tone(a: Activity): 'good' | 'bad' | 'info' {
-  return ACTIVITY_KINDS[a.kind]?.tone ?? 'good';
+  const kind = ACTIVITY_KINDS[a.kind];
+  return kind?.good?.test(a.id) ? 'good' : (kind?.tone ?? 'good');
 }
 
 /** An ATLAS action's size as it landed (477), as his card says it. */

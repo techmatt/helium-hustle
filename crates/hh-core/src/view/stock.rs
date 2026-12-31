@@ -98,7 +98,6 @@ pub struct BuildingView {
     /// 100% while powered"); none at 100%.
     pub effectiveness_note: Shown<Option<String>>,
     pub bonus: u32,
-    pub max_count: Option<u32>,
     /// Price of the next one (`Fx::MAX` past the number range).
     pub cost: BTreeMap<String, Fx>,
     /// Each copy's price step now (`economy::cost_step`: `cost_scaling` after research's
@@ -125,12 +124,10 @@ pub struct BuildingView {
     pub effects: Shown<Vec<EffectGroup>>,
     /// What unlocks it (content).
     pub requires: &'static Requirement,
-    /// Buyable now (unlocked, land, price, limit, no cost over a cap).
+    /// Buyable now (unlocked, land, price, no cost over a cap).
     pub affordable: bool,
     /// Resources whose price exceeds their cap: refused until storage grows (267).
     pub over_cap: Vec<String>,
-    /// It owns as many as its limit allows.
-    pub at_limit: bool,
     /// It can be switched off (it has upkeep, 269): the card's run-fewer/run-more buttons.
     pub pausable: bool,
     /// How many can be sold now (owned above its `min_count`).
@@ -562,7 +559,6 @@ pub(super) fn buildings(r: &Rules, g: &GameState, next: Option<&GameState>, skip
                 effectiveness: dream::garden_amount(b).map(|_| dream::effectiveness(g)),
                 effectiveness_note: Shown::new(skip, "effectiveness_note", || card_note(g, next, b)),
                 bonus: h.bonus,
-                max_count: b.max_count,
                 cost,
                 land: b.land,
                 short,
@@ -572,7 +568,6 @@ pub(super) fn buildings(r: &Rules, g: &GameState, next: Option<&GameState>, skip
                 stores,
                 affordable,
                 over_cap,
-                at_limit: economy::at_limit(g, b),
                 cost_step: economy::cost_step(r, g, b),
                 pausable: economy::pausable(b),
                 sellable: economy::sellable(g, b),

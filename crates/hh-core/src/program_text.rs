@@ -1418,7 +1418,9 @@ fn read_text_by(r: &Rules, g: &GameState, text: &str, read_line: ReadLine) -> Pa
         let written = levels.depth(raw);
         let depth = written.min(block.deepest()).min(u8::MAX as usize) as u8;
         let (op, var, status, reason) = if let Some(note) = body.strip_prefix('#') {
-            (Op::Note { text: clip(note.trim(), max) }, None, "note", None)
+            // As a red line, a note keeps an indent it can't hold here.
+            let lead = "  ".repeat(written - depth as usize);
+            (Op::Note { text: format!("{lead}{}", clip(note.trim(), max)) }, None, "note", None)
         } else {
             let read = read_line(body).and_then(|(op, var)| {
                 let e = Entry { var, ..Entry::at(op, written.min(u8::MAX as usize) as u8) };
@@ -1440,7 +1442,8 @@ fn read_text_by(r: &Rules, g: &GameState, text: &str, read_line: ReadLine) -> Pa
         };
         // Text past the most a line holds is cut: said, in red.
         let held = match &op {
-            Op::Note { text } | Op::Unparsed { text } => text.chars().count(),
+            Op::Note { text } => write::note_parts(text).1.chars().count(),
+            Op::Unparsed { text } => text.chars().count(),
             _ => 0,
         };
         let written = body.strip_prefix('#').map_or(body.chars().count(), |n| n.trim().chars().count());

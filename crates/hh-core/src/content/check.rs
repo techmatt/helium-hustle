@@ -788,10 +788,8 @@ impl Content {
     /// Earth Tech's tracks and upgrades.
     fn check_earth_tech(&self, need: &mut impl FnMut(bool, String)) {
         let res = |r: &str| self.resource(r).is_some();
-        let quest = |q: &str| self.event(q).is_some_and(|e| e.is_chain());
         let modifier = |k: &str| MODIFIER_KEYS.contains(&k);
         for t in &self.earth_tech_tracks {
-            need(t.requires.as_deref().is_none_or(quest), format!("earth tech track {:?}: unknown quest", t.id));
             // 248: a track opened by a scene names a big beat with a `year` trigger.
             need(
                 t.opens_with.as_deref().is_none_or(|s| crate::modules::earth_tech::opening_trigger(self, s).is_some()),

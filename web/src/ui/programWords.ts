@@ -7,7 +7,7 @@ import type { AtlasAction, Clause, Cmp, Condition, Entry, Reading, Share, Verb, 
 import { ATLAS_ACTIONS } from './AtlasCard';
 import { capitalize, num, tabText } from '../format';
 import { commandName, name } from './common';
-import { aboveText, isVariable, isYesNo, namesVariable, readingVariable, sameEntry, yesNoText } from './programEdit';
+import { aboveText, isVariable, isYesNo, namesVariable, noteLead, readingVariable, sameEntry, yesNoText } from './programEdit';
 import { multiValues } from './multiTarget';
 import { panelText } from '../panelText';
 
@@ -255,7 +255,7 @@ export function lineText(v: View, e: Entry): string {
     case 'assign':
       return `${VERB_LABELS.assign_processors} ${sharesText(e)}`;
     case 'note':
-      return `# ${e.text}`;
+      return `${noteLead(e)}# ${e.text.trimStart()}`;
     case 'unparsed':
       return e.text;
     case 'set':

@@ -110,6 +110,8 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   line, nothing to open. Why: a skipped `if` gave the player no way to see why. *Defaults (614, staging
   question unanswered):* Blocks shows the same note in the row's status slot, cut to fit; the narrow right
   column has the reading in the row's hover only; an `else if` has it too.
+- **A note keeps its indent (Matt, Dec 31; 619)** under a line that doesn't read, as the red lines beside it do,
+  through Apply, saving and loading; Blocks shows the spaces before its `#`.
 - **Hovers across the program text (Matt, Dec 26; 512):** in Text, every name, reading, condition,
   variable, target and good says what it is, or what it comes to now, each on its own words; Blocks says the
   same from the same code. Plain keywords have none but a `var` line's (615). Nothing the game hasn't shown is given away: a

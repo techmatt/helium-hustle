@@ -830,7 +830,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         if g.run.enabled_panels.contains(crate::modules::earth_tech::PANEL) {
             // Only the tracks the Earth Tech screen shows.
             let tracks = &crate::content::content().earth_tech_tracks;
-            for t in tracks.iter().filter(|t| crate::modules::earth_tech::track_shown(r, g, t)) {
+            for t in tracks.iter().filter(|t| crate::modules::earth_tech::track_open(r, g, t)) {
                 add_as(Reading::TechLevel { track: t.id.clone() }, Some(&t.name));
             }
         }

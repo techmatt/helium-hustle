@@ -25,8 +25,9 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
     else. A `load` by one declares what every program it could name declares, before any is loaded.
   - **Typo warning:** compared with a text it could never hold, the line reads and runs, and carries an amber
     warning, such as: Nothing sets ACTIVE_GOAL to "max ideolgy". One close text is a click away.
-  - *Defaults (616):* loading by name keeps minding capitals, quoted or by variable, so `NEXT = "phaseb"` matches
-    PhaseB in an `if` and fails to load it, the note naming the text; a text has no double quote or line break in it; two
+  - **Loading by name ignores capitals too (Matt, Dec 31; 619),** a program or a talent setup, quoted or by variable: an
+    exact match wins, else the first in the Library's order. Saving minds them: PhaseB and phaseb are two programs.
+  - *Defaults (616):* a text has no double quote or line break in it; two
     text variables compared never warn; the panel shows a current text in its quotes.
   **One home for a start value (524): a line in the program's text,** `var AXIS = rationalist`, at the
   top of the program, taking no day. No career table and no copy beside a saved program: the

@@ -147,7 +147,6 @@ export interface BuildingView {
   /** (587) Below 100%, that in words and which way it is moving; null at 100%. */
   effectiveness_note: string | null;
   bonus: number;
-  max_count: number | null;
   cost: Amounts;
   /** Each price's math: base, per-copy scaling, its axis's discount. */
   cost_math: Record<string, LineMath>;
@@ -162,8 +161,6 @@ export interface BuildingView {
   /** What one copy does beyond those (289): a command it upgrades, a system, what it opens. */
   effects: EffectGroup[];
   affordable: boolean;
-  /** It owns as many as its limit allows. */
-  at_limit: boolean;
   /** It can be switched off (it has upkeep): the card shows its run-fewer/run-more buttons. */
   pausable: boolean;
   /** How many can be sold now (owned above its floor, content `min_count`). */
@@ -1638,7 +1635,7 @@ export interface EarthTechTrackView {
   id: string;
   name: string;
   description: string;
-  /** Why it is locked ("Opens with ...", or "Not open yet" for one a scene opens), or null. */
+  /** Why it is locked ("Not open yet"), or null. */
   locked: string | null;
   /** A scene opens it and it isn't open yet (Fringe before Dr. Quinn's scene): the view hides it whole (289, P7). */
   hidden: boolean;

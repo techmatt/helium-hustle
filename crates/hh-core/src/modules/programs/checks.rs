@@ -120,8 +120,12 @@ pub fn settle(entries: &mut [Entry]) {
         let depth = e.depth as usize;
         if depth > deepest || block.place_error(e).is_some() {
             let lead = "  ".repeat(depth.saturating_sub(deepest));
-            let text = format!("{lead}{}", crate::program_text::entry_text(e));
-            *e = Entry { op: Op::Unparsed { text }, depth: depth.min(deepest) as u8, var: None, gap: e.gap };
+            // 619: a note is still one, the lost indent kept in its text.
+            let op = match &e.op {
+                Op::Note { text } => Op::Note { text: format!("{lead}{text}") },
+                _ => Op::Unparsed { text: format!("{lead}{}", crate::program_text::entry_text(e)) },
+            };
+            *e = Entry { op, depth: depth.min(deepest) as u8, var: None, gap: e.gap };
         }
         block = block.after(e);
     }
@@ -515,7 +519,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             // refusing it would refuse its program. Text typed past the most is cut
             // (`program_text::parse`).
             let max = r.p.programs.line_text_max;
-            if matches!(e.op, Op::Note { .. }) && text.chars().count() > max {
+            if matches!(e.op, Op::Note { .. }) && text.trim_start().chars().count() > max {
                 return Err(format!("at most {max} characters"));
             }
         }
@@ -745,8 +749,8 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         // 495: a `focus` line naming a track not open yet waits for it, as a locked line does.
         Op::Act { verb: Verb::Focus, target: Some(tracks), .. } => target_names(tracks)
             .filter_map(|t| c.earth_tech_track(t))
-            .find_map(|t| crate::modules::earth_tech::track_closed(r, g, t))
-            .map(|x| x.map_or_else(|name| format!("{name} is not open yet"), |quest| needs(requires::quest(quest)))),
+            .find(|t| !crate::modules::earth_tech::track_open(r, g, t))
+            .map(|t| format!("{} is not open yet", t.name)),
         _ => None,
     }
 }

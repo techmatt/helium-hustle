@@ -87,7 +87,7 @@ and active, no land taken), then run-start bonus buildings from projects
 
 | Action | Refused when |
 |---|---|
-| `buy {building}` | unknown id, locked, at `max_count`, short of land, a price over its resource's cap, or can't afford the price |
+| `buy {building}` | unknown id, locked, short of land, a price over its resource's cap, or can't afford the price |
 | `sell {building}` | unknown id, none owned, or at its `min_count` (the last Solar Panel or Data Center) |
 | `set_active {building, active}` | unknown id, `active` over the number owned, or under it for a building with no upkeep ([buildings.md](buildings.md)) |
 | `buy_land` | credits short of the price, or the price is past `Fx`'s range |
@@ -119,7 +119,7 @@ bar, Recent Activity, Stats, Retirement, the run summary) is the calendar's inst
 ## Content
 
 `content/resources.json`: each resource's `cap` (null for none). `content/buildings.json`:
-`category`, `ideology`, `requires`, `land`, `cost`, `cost_scaling`, `max_count`, `min_count` (the sell floor), `produces`,
+`category`, `ideology`, `requires`, `land`, `cost`, `cost_scaling`, `min_count` (the sell floor), `produces`,
 `upkeep`, `effects` (`grant`, `store`, `store_as` resolved at load, buildings.md; `remove_speculators` for speculators.md) and
 `output_modifiers`, and a `description` no rule reads: empty (the card shows no line) except
 for flavor no stat or effect line carries (now only the Mass Driver's;

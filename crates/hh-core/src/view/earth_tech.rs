@@ -108,8 +108,7 @@ pub struct TrackView {
     pub id: Text,
     pub name: Text,
     pub description: Text,
-    /// Why it is locked (the quest that opens it, or "Not open yet" for one a scene opens),
-    /// or none.
+    /// Why it is locked ("Not open yet": which scene opens it is never said), or none.
     pub locked: Option<String>,
     /// A scene opens it and it isn't open yet (Fringe before Dr. Quinn's scene, 248): the view
     /// hides it whole, nothing hinting at it (Matt, Dec 7; 289, parked P7).
@@ -356,13 +355,11 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                 description: &tr.description,
                 locked: if is_open {
                     None
-                } else if let Some(q) = tr.requires.as_deref().filter(|q| !g.career.completed_quests.contains(*q)) {
-                    Some(format!("Opens with {}", c.event(q).map_or(q, |e| e.title.as_str())))
                 } else {
                     // A scene opens it (248): nothing upcoming is telegraphed.
                     Some("Not open yet".to_string())
                 },
-                hidden: !et::track_shown(r, g, tr),
+                hidden: !is_open,
                 passive: tr.passive,
                 points: et::points(g, &tr.id),
                 level: et::tech_level(r, g, &tr.id),

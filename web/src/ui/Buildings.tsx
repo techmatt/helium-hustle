@@ -212,7 +212,6 @@ function sell1(id: string) {
 
 /** Why a gray card buys nothing, in a few words. */
 function whyNot(v: View, b: BuildingView): string {
-  if (b.at_limit) return panelText('buildings.at_limit');
   if (!b.unlocked) return 'Locked.';
   if (b.over_cap.length > 0) return `${needsStorage(v, b.over_cap)}.`;
   if (b.short.length === 0) return panelText('buildings.not_affordable');
@@ -224,7 +223,6 @@ function whyNot(v: View, b: BuildingView): string {
 export function Card({ v, b, fresh, readOnly = false }: { v: View; b: BuildingView; fresh: Set<string>; readOnly?: boolean }) {
   const key = `building:${b.id}`;
   const art = buildingArt(b.id);
-  const atLimit = b.at_limit;
   // From the engine's count now, not this render's: quick clicks must each count.
   const setActive = (by: number) => {
     const now = store.view.buildings.find((x) => x.id === b.id);
@@ -311,11 +309,7 @@ export function Card({ v, b, fresh, readOnly = false }: { v: View; b: BuildingVi
         </div>
       </div>
       <div class="card-actions card-cost">
-        {atLimit ? (
-          <span class="muted"><PanelLine id="buildings.at_limit_count" vars={{ max: b.max_count }} /></span>
-        ) : (
-          <CostLine v={v} cost={b.cost} short={[...b.short, ...b.over_cap]} land={b.land} math={b.cost_math} />
-        )}
+        <CostLine v={v} cost={b.cost} short={[...b.short, ...b.over_cap]} land={b.land} math={b.cost_math} />
         {!readOnly && <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? (!b.unlocked ? (b.lock_reason ?? 'Locked') :b.over_cap.length > 0 ? needsStorage(v, b.over_cap) : '')}</span>}
         {b.owned > 0 && !readOnly && (
           <span class="sell-pair">

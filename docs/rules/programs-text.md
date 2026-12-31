@@ -71,7 +71,8 @@ however long.
 Reading is case-insensitive with any spacing. `20%` is a `percent` reading, `20` an
 `amount`. Each line is checked as `set_program` would: one that doesn't read, or can't stand
 where it is, is **red** and kept as an `unparsed` line (an indent deeper than it can hold
-stays in its text, two spaces a level); one that reads but is locked is **amber**; one that reads and runs may carry a `warning` (466, `programs::warning`: [programs-fund.md](programs-fund.md), *Fund up to N*). A `#` after a
+stays in its text, two spaces a level; 619: a note's too, before its `#`, so its block reads whole again once
+the line above does); one that reads but is locked is **amber**; one that reads and runs may carry a `warning` (466, `programs::warning`: [programs-fund.md](programs-fund.md), *Fund up to N*). A `#` after a
 statement is red (a comment goes on its own line). **Shorter forms** read too:
 an id for a name (`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols
 only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads`, `load pads all` for

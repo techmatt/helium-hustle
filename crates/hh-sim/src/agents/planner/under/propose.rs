@@ -292,7 +292,7 @@ impl Brain {
             kept.remove(0);
         }
         let next_ok = match kept.first() {
-            Some(Item::Build(id)) => v.building(id).is_some_and(|b| b.unlocked && !b.at_limit),
+            Some(Item::Build(id)) => v.building(id).is_some_and(|b| b.unlocked),
             Some(Item::Research(id)) => v.research.iter().any(|r| r.id == id.as_str() && r.visible && !r.done),
             None => false,
         };
@@ -357,9 +357,9 @@ impl Brain {
                 offer.main_head = true;
                 offer.must_research = p.why == "must";
                 let mut rest = p.chain;
-                let ahead = rest.iter().position(
-                    |x| matches!(x, Item::Build(id) if v.building(id).is_some_and(|b| b.unlocked && !b.at_limit)),
-                );
+                let ahead = rest
+                    .iter()
+                    .position(|x| matches!(x, Item::Build(id) if v.building(id).is_some_and(|b| b.unlocked)));
                 if let Some(i) = ahead {
                     let it = rest.remove(i);
                     offer.rest = rest;

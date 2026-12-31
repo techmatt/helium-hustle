@@ -304,29 +304,17 @@ pub fn opening_trigger(c: &Content, scene: &str) -> Option<(i64, Span)> {
     })
 }
 
-/// The track is open: its quest (if any) is done, and its scene (if any, 248) has come: in
-/// a timeline within the scene's span once the calendar reaches the scene's year, in every
-/// later timeline from day 0.
+/// The track is open: its scene (if any, 248) has come: in a timeline within the scene's span
+/// once the calendar reaches the scene's year, in every later timeline from day 0. The Earth Tech
+/// screen shows no other: one a scene opens later is hidden whole (289: the view's `hidden`).
 pub fn track_open(r: &Rules, g: &GameState, t: &EarthTechTrack) -> bool {
-    let quest = t.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q));
-    let scene = t.opens_with.as_deref().is_none_or(|s| {
+    t.opens_with.as_deref().is_none_or(|s| {
         let (Some((year, span)), Some(tl)) = (opening_trigger(content(), s), g.saga.timeline.as_ref()) else {
             return false;
         };
         span.to.is_some_and(|to| tl.number > to)
             || (tl.number >= span.from && super::timeline::year_of(r, tl.day) >= year)
-    });
-    quest && scene
-}
-
-/// (495) What a track not open waits for: `Ok` its quest's id, `Err` its own name for one a scene
-/// opens (which scene is never said, 289); none once it is open.
-pub fn track_closed<'a>(r: &Rules, g: &GameState, t: &'a EarthTechTrack) -> Option<Result<&'a str, &'a str>> {
-    if track_open(r, g, t) {
-        return None;
-    }
-    let quest = t.requires.as_deref().filter(|q| !g.career.completed_quests.contains(*q));
-    Some(quest.ok_or(t.name.as_str()))
+    })
 }
 
 /// The tracks the funnel's and Proving Grounds' Earth Tech goes to: the ticked open
@@ -379,12 +367,6 @@ pub fn tech_level(r: &Rules, g: &GameState, track: &str) -> u32 {
     level.max(furthest)
 }
 
-/// (431) The Earth Tech screen shows the track: open, or waiting on a quest it names. One
-/// a scene opens later is hidden whole until then (289: the view's `hidden`).
-pub fn track_shown(r: &Rules, g: &GameState, t: &EarthTechTrack) -> bool {
-    track_open(r, g, t) || t.requires.as_deref().is_some_and(|q| !g.career.completed_quests.contains(q))
-}
-
 /// (270) A row's name shows (else "??"): reached this timeline, seen in an earlier one, its open
 /// track's next row not reached, or a row shown from the start.
 pub fn row_known(r: &Rules, g: &GameState, u: &EarthTech) -> bool {
@@ -395,7 +377,7 @@ pub fn row_known(r: &Rules, g: &GameState, u: &EarthTech) -> bool {
 
 /// (495) The Earth Tech screen shows the row's name: [`row_known`], on a track it shows.
 pub fn row_shown(r: &Rules, g: &GameState, u: &EarthTech) -> bool {
-    row_known(r, g, u) && content().earth_tech_track(&u.track).is_some_and(|t| track_shown(r, g, t))
+    row_known(r, g, u) && content().earth_tech_track(&u.track).is_some_and(|t| track_open(r, g, t))
 }
 
 /// The funnel's share of what is left of a day's new science (0 to 1).

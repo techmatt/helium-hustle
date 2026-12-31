@@ -999,8 +999,7 @@ fn unread(r: &Rules, g: &GameState, what: &Reading) -> Option<Unread> {
         }
         Reading::IdeologyRank { .. } => unseen(programs::panel_open(g, what)),
         Reading::TechLevel { track } => unseen(
-            programs::panel_open(g, what)
-                && c.earth_tech_track(track).is_some_and(|t| earth_tech::track_shown(r, g, t)),
+            programs::panel_open(g, what) && c.earth_tech_track(track).is_some_and(|t| earth_tech::track_open(r, g, t)),
         ),
         Reading::Timeline | Reading::Year | Reading::YearsToArrival | Reading::AlertLevel => {
             g.saga.timeline.is_none().then_some(Unread::Row("now.no_timeline"))

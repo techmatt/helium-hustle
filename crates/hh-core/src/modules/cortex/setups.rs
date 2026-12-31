@@ -40,7 +40,7 @@ pub fn save_setup(
         None => saved_setup(g),
     };
     // 389: a new save under a name the library holds replaces the first setup of that name.
-    let slot = slot.or_else(|| setup_named(g, Some(&name)));
+    let slot = slot.or_else(|| g.career.talents.iter().position(|t| t.name == name).map(|i| i as u32));
     match slot {
         None => g.career.talents.push(TalentSetup { name, setup }),
         Some(i) => *saved_mut(g, i)? = TalentSetup { name, setup },
@@ -66,10 +66,9 @@ pub fn delete_setup(g: &mut GameState, at: u32) -> Result<(), String> {
     Ok(())
 }
 
-/// The first saved talent setup named `name` (360: `load talents "<name>"`).
+/// The saved talent setup a `load talents "<name>"` line's `name` means (360, `variables::name_among`).
 pub fn setup_named(g: &GameState, name: Option<&str>) -> Option<u32> {
-    let name = name?.trim();
-    g.career.talents.iter().position(|t| t.name == name).map(|i| i as u32)
+    crate::modules::programs::variables::name_among(g.career.talents.iter().map(|t| t.name.as_str()), name?.trim())
 }
 
 /// Replaces the whole Talents library with `talents` (360: the web client's copy kept

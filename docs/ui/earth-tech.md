@@ -14,8 +14,7 @@ ruling: [rulings/ui-views.md](../rulings/ui-views.md)).
 
 The design's four: **Industry, Aerospace (Space until 270), Society, Fringe** (`content/earth_tech_tracks.json`).
 Each takes a Cortex sector's color (Industry Logistics' amber, Aerospace Serenity's blue, Society
-Logic's green, Fringe Vigilance's violet), `--et-<id>` in `style.css`. A track a quest opens
-shows "Opens with <quest>" until then, gets nothing and can't be ticked. A track a scene opens
+Logic's green, Fringe Vigilance's violet), `--et-<id>` in `style.css`. A track a scene opens
 (Fringe: Dr. Quinn's forum scene in timeline 1, its card *Fringe Research* right after it (582), open from day 0 in later ones) isn't shown at
 all until it opens (Matt, 2026-12-07; 289): no row, tick box, lever line, breakdown row or name
 in the targets text; nothing upcoming telegraphed. The view knows one by the engine's track

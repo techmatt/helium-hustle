@@ -325,8 +325,6 @@ pub enum Refusal {
     PrerequisiteEarlierRun,
     /// A research whose `requires` was never done.
     Prerequisite,
-    /// A building at its `max_count`.
-    AtLimit,
     /// Not enough land for a building.
     NoLand,
     /// A cost past its resource's cap (267).
@@ -345,7 +343,6 @@ impl Refusal {
             Refusal::Done => "done",
             Refusal::PrerequisiteEarlierRun => "prerequisite_earlier_run",
             Refusal::Prerequisite => "prerequisite",
-            Refusal::AtLimit => "at_limit",
             Refusal::NoLand => "no_land",
             Refusal::OverCap => "over_cap",
             Refusal::Unaffordable => "unaffordable",
@@ -366,7 +363,6 @@ pub fn classify(r: &crate::Rules, g: &GameState, a: &Action) -> Refusal {
             let Some(b) = content().building(building) else { return Refusal::Unknown };
             match economy::buy_blocked(r, g, b) {
                 Some(economy::Blocked::Locked) => Refusal::Locked,
-                Some(economy::Blocked::AtLimit) => Refusal::AtLimit,
                 Some(economy::Blocked::Land) => Refusal::NoLand,
                 Some(economy::Blocked::OverCap(_)) => Refusal::OverCap,
                 Some(economy::Blocked::Afford) => Refusal::Unaffordable,

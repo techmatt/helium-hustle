@@ -121,7 +121,7 @@ impl Model {
         let mut recipes = Vec::new();
         for b in &c.buildings {
             let bv = v.buildings.iter().find(|x| x.id == b.id.as_str());
-            let open = bv.is_some_and(|x| x.unlocked && !x.at_limit);
+            let open = bv.is_some_and(|x| x.unlocked);
             let factor =
                 b.output_modifiers.iter().fold(Fx::ONE, |f, k| f * hh_core::modifiers::modifier(&s.rules, &s.state, k));
             let grant = b

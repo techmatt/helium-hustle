@@ -75,9 +75,10 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands:** the shipped set wins no wave: none in 6 timelines on 8 seeds, at about 45% of wave 1's strength
-(549), and no career destroys the mothership in 8 timelines (532, 12 seeds). Its last rebuild won 24 of 24 careers within 3
-timelines against a much weaker swarm (484, rules 194); no pass has fitted it to the swarm since. Its main variables (the rest
+**Where it stands:** the shipped set wins no wave: none in 8 timelines on 48 seeds, at about 70% of wave 1's strength
+(619, rules 278). Its last rebuild won 24 of 24 careers within 3
+timelines against a much weaker swarm (484, rules 194); 619 fitted three of its numbers to the energy rules
+(`experiments/results/619_handsfree_retune_and_program_leftovers/`), and no pass has fitted it to the swarm since. Its main variables (the rest
 are at the head of each file): `BOOT` (Insight that timeline 1's
 first runs gather for Head start), `OPENED` (the opening is over), `CLIMBED` (the earner's
 flag that frees the economy's research), `PG_WAIT` (how long timeline 1 waits for a Proving

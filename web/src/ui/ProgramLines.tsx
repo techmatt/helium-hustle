@@ -12,7 +12,7 @@ import { GutterMark, entryStatus, freeTitle } from './Gutter';
 import { LogicBody, ProgramLine } from './ProgramLogic';
 import { VariableLine } from './ProgramText';
 import { lineText } from './programWords';
-import { canIndent, chainLine, depthOf, moveLines, removeLine, rowOf, setIndent } from './programEdit';
+import { canIndent, chainLine, depthOf, moveLines, noteLead, removeLine, rowOf, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
 import { Grip, SlotReason, keptNote, loadBreakTip, passSentence } from './lineResult';
@@ -146,9 +146,10 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           // nest, so a line may go one deeper or one out). An `else` stays at its `if`'s depth
           // (438: an `else if` too).
           const deeper = canIndent(entries, i);
-          const indent = !chainLine(e) && (depth > 0 || deeper) && (
+          const outer = depth > 0 || noteLead(e) !== '';
+          const indent = !chainLine(e) && (outer || deeper) && (
             <>
-              {depth > 0 && (
+              {outer && (
                 <button
                   type="button"
                   class="tiny"

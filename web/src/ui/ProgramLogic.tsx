@@ -10,7 +10,7 @@ import type { Above, Amount, Clause, ClauseView, Cmp, Condition, ConditionView, 
 import { num, slotLetter } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, commandName, lineCommand, name, PanelLine } from './common';
-import { aboveText, clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, otherUnit, readAbove, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, textClause, withReading, yesNo } from './programEdit';
+import { aboveText, clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, noteLead, otherUnit, readAbove, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, textClause, withReading, yesNo } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip, SlotReason } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
@@ -674,14 +674,17 @@ export function LogicBody({ v, e, now, set, at }: { v: View; e: Entry; now: Cond
           />
         </span>
       );
-    case 'note':
-      // A `#` comment: shown, never run; its text edited in place.
+    case 'note': {
+      // A `#` comment: shown, never run; its text edited in place. (619) Spaces before its words are
+      // an indent the lines above can't hold yet: kept, and shown before the `#`.
+      const lead = noteLead(e);
       return (
         <span class="line-logic line-note" data-note>
-          #
-          <NoteField text={e.text} commit={(text) => set({ ...e, text })} />
+          <span class="note-lead">{lead}#</span>
+          <NoteField text={e.text.trimStart()} commit={(text) => set({ ...e, text: lead + text.trim() })} />
         </span>
       );
+    }
     case 'unparsed':
       // A text-editor line that doesn't parse, kept as typed until fixed there.
       return (

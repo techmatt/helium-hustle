@@ -554,3 +554,41 @@ fn a_draft_stands_in_its_tab() {
     assert_eq!((item("").text.as_str(), item("").card.as_deref()), ("var VARIABLE = 0", Some("help:var_act1")));
     assert_eq!(item("var VARIABLE = 1").text, "var VARIABLE_2 = 0");
 }
+
+/// 619: a note under a line that doesn't read keeps its indent, as the red lines do, through a save and
+/// a load; with the variable declared the whole block reads.
+#[test]
+fn a_note_keeps_its_indent_until_its_block_reads() {
+    let r = rules();
+    let mut g = super::support::everything_open(&r, &[]);
+    let body = "if LIMIT > 3:\n  # why\n  if credits > 5:\n    # deeper\n    #\n    idle\n  idle\n";
+    let statuses = |g: &GameState, text: &str| -> Vec<&'static str> {
+        parse_draft(&r, g, text, 0).lines.iter().map(|l| l.status).filter(|s| *s != "blank").collect()
+    };
+    let read = parse_draft(&r, &g, body, 0).entries;
+    assert_eq!(to_text(&read), body);
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: read.clone() }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Kept".into() }).unwrap();
+    let mut g: GameState = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
+    r.apply(&mut g, &Action::LoadLoadout { program: 1, loadout: 0 }).unwrap();
+    for p in &g.run.programs[..2] {
+        assert_eq!(to_text(&p.entries), body);
+    }
+    let whole = format!("var LIMIT = 2\n{body}");
+    assert_eq!(statuses(&g, &whole), ["ok", "ok", "note", "ok", "note", "note", "ok", "ok"]);
+    // Declared by another program: the tabs' lines are read again where they stand.
+    super::support::write(&r, &mut g, "var LIMIT = 2");
+    let e = &g.run.programs[1].entries;
+    assert!(e.iter().all(|e| !matches!(e.op, Op::Unparsed { .. })), "{e:?}");
+    assert_eq!(e.iter().map(|e| e.depth).collect::<Vec<_>>(), [0, 1, 1, 2, 2, 2, 1]);
+    assert!(matches!(&e[1].op, Op::Note { text } if text == "why"));
+    assert_eq!(to_text(e), body);
+    // And gone again: back to what it was.
+    super::support::write(&r, &mut g, "idle");
+    assert_eq!(to_text(&g.run.programs[1].entries), body);
+    // A note at the most a line holds is not cut for its indent.
+    let long = format!("if LIMIT > 3:\n  # {}\n", "x".repeat(r.p.programs.line_text_max));
+    let read = parse_draft(&r, &g, &long, 0).entries;
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: read }).unwrap();
+    assert_eq!(to_text(&g.run.programs[0].entries), long);
+}

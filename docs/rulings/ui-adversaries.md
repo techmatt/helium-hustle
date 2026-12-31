@@ -40,7 +40,9 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   [text-rules.md](../text-rules.md), rules 15 and 23.
 - **Adversaries in Recent Activity (Matt, Dec 23; 483).** One line a wave: how many speculators
   came, and how many went to the good hit most. No arrived or drifted-away lines. "ATLAS has taken
-  notice of you" is red, as his actions are.
+  notice of you" is red, as his actions are. Every line about the swarm (Matt, Dec 31; 619) is of this kind
+  too, so its checkbox shows and hides it: a scout's arrival, the swarm's arrival, a lost wave and the fall it brings red;
+  a scout destroyed, a flight closed and a wave beaten green. Earth's own warships stay under Other.
 - **ATLAS's card (Matt, Dec 23; 477).** His countdown always shows, with no speed-up. A bar shows his
   **Strength** (Matt, Dec 23; 483; Attention before). *Appeasement*
   reads "ATLAS wants 1,290 fresh Insight before his next action. Paid in full, that action is 90%

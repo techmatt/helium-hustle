@@ -188,9 +188,6 @@ pub struct BattleStart {
     /// The one wave this battle plays (232: each arrival wave is its own battle, the
     /// `arrival` module), 1-based; 0 (tests): every wave in turn.
     pub wave: u32,
-    /// Units intel added to a wave before 599: read from an older save's fights and dropped.
-    #[serde(default, skip_serializing, deserialize_with = "dropped")]
-    pub extra: (),
     /// (299) Timeline 1's wave 1 (one-wave battles only): each time the wave is wiped out it
     /// comes again, `gap_ticks` later and `again_growth` times as strong (612), until humanity's
     /// ships are all gone (the first fall is certain). Its repeats enter no estimate.
@@ -202,25 +199,12 @@ fn is_zero(n: &u32) -> bool {
     *n == 0
 }
 
-pub(crate) fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
-    serde::de::IgnoredAny::deserialize(d).map(|_| ())
-}
-
 impl BattleStart {
     /// A start outside the game (`hh-sim battle` and `odds`, tests): every ship whole, the swarm
     /// at strength 1, every wave in turn. The game's own start
     /// (`arrival`) sets every field itself; others override fields with `..`.
     pub fn mock(ships: Vec<String>, combat_strength: Fx, seed: u64) -> Self {
-        BattleStart {
-            ships,
-            hull: Vec::new(),
-            combat_strength,
-            swarm_strength: Fx::ONE,
-            seed,
-            wave: 0,
-            extra: (),
-            endless: false,
-        }
+        BattleStart { ships, hull: Vec::new(), combat_strength, swarm_strength: Fx::ONE, seed, wave: 0, endless: false }
     }
 }
 

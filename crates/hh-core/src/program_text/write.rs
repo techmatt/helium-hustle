@@ -13,6 +13,11 @@ pub fn to_text(entries: &[Entry]) -> String {
     entries.iter().map(line).collect()
 }
 
+/// (619) A note's text as the indent its place can't hold, which stands before the `#`, and its words.
+pub fn note_parts(text: &str) -> (&str, &str) {
+    text.split_at(text.len() - text.trim_start().len())
+}
+
 /// (487) `words` are one variable's mark, which stands as the id of the thing it names.
 pub(super) fn mark_word(words: &str) -> Option<String> {
     let w = words.trim();
@@ -288,10 +293,11 @@ pub fn op_text(op: &Op) -> String {
         }
         Op::Lookup { var, list, key } => format!("{var} = {list}[{}]", key_text(key)),
         Op::Note { text } => {
-            if text.is_empty() {
-                "#".to_string()
+            let (lead, words) = note_parts(text);
+            if words.is_empty() {
+                format!("{lead}#")
             } else {
-                format!("# {text}")
+                format!("{lead}# {words}")
             }
         }
         Op::Unparsed { text } => text.clone(),

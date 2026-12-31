@@ -244,7 +244,7 @@ pub(super) fn no_value(reading: String) -> Said {
 /// noting what it was short of.
 fn build(r: &Rules, g: &mut GameState, building: &str, short: &str, why: &mut Option<Said>) -> LineOutcome {
     let b = content().building(building).expect("set_program checked");
-    if crate::modules::economy::unlocked(g, b) && !crate::modules::economy::at_limit(g, b) {
+    if crate::modules::economy::unlocked(g, b) {
         let land = Fx::from_int(i64::from(b.land));
         let mut needs = crate::modules::economy::price(r, g, b);
         let over = crate::modules::economy::over_cap(r, g, &needs);
@@ -459,10 +459,9 @@ fn buy_land(r: &Rules, g: &mut GameState, short: &str, why: &mut Option<Said>) -
     outcome_of(crate::modules::economy::buy_land(r, g), why)
 }
 
-/// The first saved program named `name`.
+/// The saved program a `load` line's `name` means ([`variables::name_among`]).
 pub fn loadout_named(g: &GameState, name: Option<&str>) -> Option<u32> {
-    let name = name?.trim();
-    g.career.library.iter().position(|l| l.name == name).map(|i| i as u32)
+    variables::name_among(g.career.library.iter().map(|l| l.name.as_str()), name?.trim())
 }
 
 /// Tab `tab` already holds saved program `at`'s lines (293: `load` is then done, the pointer
@@ -496,8 +495,8 @@ pub enum Loading {
     Inline(Vec<Entry>),
 }
 
-/// A `load` line's lines, if it names some: the first saved program of its name, or its
-/// inline lines as read (410); `None` for another verb, a missing program or inline code
+/// A `load` line's lines, if it names some: the saved program its name finds
+/// ([`super::variables::name_among`]), or its inline lines as read (410); `None` for another verb, a missing program or inline code
 /// that doesn't read.
 pub fn loading(g: &GameState, verb: Verb, target: Option<&str>) -> Option<Loading> {
     match verb {

@@ -276,7 +276,6 @@ pub struct Building {
     pub requires: Requirement,
     pub land: u32,
     pub cost_scaling: Fx,
-    pub max_count: Option<u32>,
     /// Selling stops at this many owned (1: the last one can't be sold; 0: no floor).
     pub min_count: u32,
     /// Price of the first one, by resource id.

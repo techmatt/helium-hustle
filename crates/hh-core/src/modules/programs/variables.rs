@@ -544,8 +544,15 @@ pub fn text<'a>(g: &'a GameState, name: &str) -> Option<&'a str> {
     }
 }
 
+/// (619) Which of `names` a `load` line's `name` means: the first that is it, else the first that is
+/// it but for capitals.
+pub(crate) fn name_among<'a>(names: impl Iterator<Item = &'a str> + Clone, name: &str) -> Option<u32> {
+    let at = |same: &dyn Fn(&str) -> bool| names.clone().position(same);
+    at(&|n| n == name).or_else(|| at(&|n| same_text(n, name))).map(|i| i as u32)
+}
+
 /// (616) Whether two texts are the same: capitals don't count.
-fn same_text(a: &str, b: &str) -> bool {
+pub(crate) fn same_text(a: &str, b: &str) -> bool {
     a.to_lowercase() == b.to_lowercase()
 }
 
@@ -829,7 +836,13 @@ pub fn remove_variable(r: &Rules, g: &mut GameState, name: &str) -> Result<(), S
 /// ([`super::lists::Lists`]). (493) One kept as text is read again. (494) One still text keeps all
 /// its words: only a typed line is cut to `line_text_max`.
 pub fn fitted<'a>(r: &Rules, g: &GameState, entries: &'a [Entry]) -> Cow<'a, [Entry]> {
-    let read = entries.iter().any(|e| matches!(e.op, Op::Unparsed { .. })).then(|| {
+    // 619: a note's kept indent is read again too.
+    let kept = |e: &Entry| match &e.op {
+        Op::Unparsed { .. } => true,
+        Op::Note { text } => text.starts_with(' '),
+        _ => false,
+    };
+    let read = entries.iter().any(kept).then(|| {
         let text = crate::program_text::to_text(entries);
         crate::program_text::read_text(r, g, &text).entries
     });

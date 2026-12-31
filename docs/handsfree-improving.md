@@ -8,7 +8,9 @@ passes so far. Split from [handsfree.md](handsfree.md) in 345.
 
 Structure first, then numbers. Explore with `--timelines 8` and three seeds (a wave-1
 difference under ~0.05 is noise; the fleet is often bimodal by seed, so read all six of a
-drop-one), confirm on fresh seeds. `--trace` prints the following:
+drop-one), confirm on fresh seeds. A changed copy of the set plays from `experiments/results/<item>/farm/<arm>/`
+([farming.md](farming.md)) with a fixed `hh-sim`, no rebuild: 24 careers of 8 timelines take ~2.5 minutes on 5-6 threads (619),
+and `scripts/farm_pair.py --mean 1-8` compares two. `--trace` prints the following:
 
 - **A line per run:** credits on hand and earned, science, Earth Tech made (the timeline's,
   then the run's own), research done,
@@ -94,6 +96,11 @@ Lessons from 294's and 296's passes, all still true of the rules:
   20, propellant 30 before Depots) is refused, so a threshold above a cap never fires.
   Programs are paid before building upkeep: a tab that Introspects or Dreams every pass
   leaves refineries and Data Centers unpaid.
+- **A shortage is paid in a fixed order (604, 619;** `content/upkeep_order.json`**):** Refineries come before
+  Research Labs, Arbitrage Engines and Proving Grounds, so each one more is paid ahead of them. Three made more
+  credits and Earth Tech than 4, 5 or 8, and more credits than 2.
+- **Don't hold energy back (614, 619):** `energy` leaves out what was made that morning, so the
+  earner's old floor of 30 waited for energy left over from the day before, and its sales ran on fewer days.
 - **Run length is the big lever** for most entries: 328's calm tab (Dream
   and Humanists on extra Data Centers' processors, Serenity Cortex nodes) gives runs of
   4,000-6,600 days, which carried Freight Line and Railgun.

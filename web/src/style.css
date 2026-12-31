@@ -4501,6 +4501,9 @@ button.big.popup-pause {
   font-size: 12px;
   padding: 1px 2px;
 }
+.note-lead {
+  white-space: pre;
+}
 /* Past `.line-logic input`'s 58px width and its max-widths (a comment is prose, not a figure). */
 .line-logic input.note-field {
   width: 260px;

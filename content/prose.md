@@ -6205,10 +6205,6 @@ Click to buy land
 
 +{land} land for {price} credits
 
-### `panels:buildings.at_limit.text` aa785bbc
-
-At its limit.
-
 ### `panels:buildings.build_click.text` c5ab4307
 
 Click to build one (Shift-click: up to 10)
@@ -6228,10 +6224,6 @@ Short of inputs
 ### `panels:buildings.output_at_cap.text` 922b8401
 
 Output at cap
-
-### `panels:buildings.at_limit_count.text` a5a9133c
-
-At its limit ({max}).
 
 ### `panels:buildings.sell_one.text` 4219f32b
 
