@@ -2,13 +2,13 @@
 //! and a day do to a good's demand level, the waves' timing, size and split, how a crowd
 //! leaves, and a run's fresh start.
 
-use super::support::hold;
-use super::{f, rules};
+use super::support::{assign, hold, own, program, retire};
+use super::{f, rules, set};
 use crate::fx::Fx;
 use crate::modules::economy::CREDITS;
 use crate::modules::{demand, income, speculators};
 use crate::state::{GameState, Holding};
-use crate::Rules;
+use crate::{Action, Rules};
 
 /// Within a few rounding steps.
 fn near(a: Fx, b: Fx) -> bool {
@@ -17,6 +17,13 @@ fn near(a: Fx, b: Fx) -> bool {
 
 fn sum_crowds(g: &GameState) -> Fx {
     g.run.markets.values().fold(Fx::ZERO, |a, m| a + m.speculators)
+}
+
+/// A new game in a career that has met the speculators: its waves wait for no launch (627).
+fn met(r: &Rules) -> GameState {
+    let mut g = r.new_game(1);
+    g.career.seen_events.insert("speculators_arrive".into());
+    g
 }
 
 /// Ends days with the waves' own steps alone, `credits` earned each, until the next wave.
@@ -135,7 +142,7 @@ fn a_wave_lands_every_interval_sized_by_the_credits_earned_lately() {
     let r = rules();
     let p = &r.p.speculators;
     let every = u64::from(p.wave_days);
-    let mut g = r.new_game(1);
+    let mut g = met(&r);
     assert_eq!(g.run.waves.left, every);
     // Too few credits: the wave doesn't land, and the countdown starts again.
     assert_eq!(to_the_wave(&r, &mut g, "0.1"), every);
@@ -171,7 +178,7 @@ fn a_wave_under_the_least_does_not_land() {
     let r = rules();
     let p = &r.p.speculators;
     for (n, landed) in [(p.wave_min - 1, 0), (p.wave_min, 1)] {
-        let mut g = r.new_game(1);
+        let mut g = met(&r);
         income::produce(&r, &mut g, "test", CREDITS, p.credits_per_speculator.mul_int(n.into()));
         to_the_wave(&r, &mut g, "0");
         assert_eq!(g.run.waves.landed, landed, "a wave of {n}");
@@ -298,6 +305,7 @@ fn the_first_wave_is_the_first_meeting_and_a_run_starts_fresh() {
     let mut g = r.new_game(3);
     assert!(r.view(&g).speculators.is_none());
     income::produce(&r, &mut g, "test", CREDITS, f("50000"));
+    g.run.stats.shipments = r.p.speculators.first_wave_launches;
     let mut days = 0;
     while g.run.waves.landed == 0 {
         r.advance(&mut g, 1);
@@ -321,4 +329,100 @@ fn the_first_wave_is_the_first_meeting_and_a_run_starts_fresh() {
     assert!(g.run.markets.values().all(|m| m.level == r.p.demand.rest_level));
     let v = r.view(&g);
     assert!(!v.speculators.as_ref().expect("met in the career").landed);
+}
+
+/// Launches a part-full Helium-3 pad by hand.
+fn launch_part_full(r: &Rules, g: &mut GameState, pad: u32) {
+    r.apply(g, &Action::SetPadGood { pad, good: Some("he3".into()) }).unwrap();
+    g.run.pads[pad as usize].cargo = f("5");
+    set(g, "propellant", "25");
+    set(g, "energy", "70");
+    r.apply(g, &Action::Launch { pad }).unwrap();
+}
+
+/// Plays on until a countdown has run out.
+fn play_to_the_wave(r: &Rules, g: &mut GameState) {
+    for _ in 0..g.run.waves.left {
+        set(g, "energy", "70");
+        r.advance(g, 1);
+    }
+}
+
+/// Done-when (627, Matt): credits from cloud compute alone bring no wave and no popup, however many
+/// countdowns pass; the third launch, part-full ones by hand counted, lets the next one bring both.
+#[test]
+fn a_careers_first_wave_waits_for_its_third_launch() {
+    let r = rules();
+    let p = &r.p.speculators;
+    assert_eq!(p.first_wave_launches, 3);
+    let mut g = r.new_game(1);
+    g.career.completed_quests.extend(["qsmelting".to_string(), "qfirst_shipment".to_string()]);
+    own(&mut g, "launch_pad", 3);
+    own(&mut g, "data_center", 5);
+    program(&r, &mut g, &[("cloud_compute", 1)]);
+    assign(&r, &mut g, 0, 5);
+    let quiet = |g: &GameState| {
+        assert_eq!((g.run.waves.landed, sum_crowds(g), g.run.waves.left), (0, Fx::ZERO, u64::from(p.wave_days)));
+        assert!(!g.run.events.contains_key("speculators_arrive"));
+        assert!(!g.run.activity.iter().any(|a| a.kind == "speculator_wave"));
+        assert!(r.view(g).speculators.is_none());
+    };
+    for _ in 0..4 {
+        play_to_the_wave(&r, &mut g);
+        quiet(&g);
+    }
+    assert_eq!(g.run.stats.shipments, 0);
+    let due = speculators::wave(&r, &g);
+    assert!(due.size >= Fx::from_int(p.wave_min.into()), "big enough, only early: {}", due.size);
+    assert!(!due.lands && due.target().is_none());
+    // Two pads on one day are two launches, and what they paid waits for the first wave's split.
+    launch_part_full(&r, &mut g, 0);
+    launch_part_full(&r, &mut g, 1);
+    let paid = g.run.markets["he3"].revenue;
+    play_to_the_wave(&r, &mut g);
+    quiet(&g);
+    assert!(paid > Fx::ZERO && g.run.markets["he3"].revenue == paid);
+    launch_part_full(&r, &mut g, 2);
+    assert_eq!(g.run.waves.landed, 0, "at the next countdown, not at once");
+    play_to_the_wave(&r, &mut g);
+    assert_eq!(g.run.waves.landed, 1);
+    assert!(g.run.markets["he3"].speculators > g.run.markets["titanium"].speculators);
+    r.advance(&mut g, 1);
+    assert!(g.run.events.contains_key("speculators_arrive"));
+    assert!(r.view(&g).event_texts.iter().any(|e| e.id == "speculators_arrive"), "the popup");
+}
+
+/// (627) An earlier run's launches count toward the career's third.
+#[test]
+fn launches_before_a_retirement_count_toward_the_first_wave() {
+    let r = rules();
+    for (before, landed) in [(1, 0), (2, 1)] {
+        let mut g = super::revealed(&r, 7);
+        g.run.stats.shipments = before;
+        retire(&r, &mut g);
+        assert_eq!(g.run.stats.shipments, 0);
+        g.run.stats.shipments = 1;
+        income::produce(&r, &mut g, "test", CREDITS, f("50000"));
+        to_the_wave(&r, &mut g, "0");
+        assert_eq!(g.run.waves.landed, landed, "{before} before the retirement and 1 since");
+    }
+}
+
+/// Done-when (627, Matt): a career that has met them gets its waves with no launch at all, in a later
+/// run and in a later timeline.
+#[test]
+fn a_career_that_has_met_them_needs_no_launch() {
+    let r = rules();
+    let mut g = super::revealed(&r, 7);
+    g.career.seen_events.insert("speculators_arrive".into());
+    let wave_with_no_launch = |g: &mut GameState| {
+        income::produce(&r, g, "test", CREDITS, f("50000"));
+        to_the_wave(&r, g, "0");
+        assert_eq!((g.career.lifetime.shipments + g.run.stats.shipments, g.run.waves.landed), (0, 1));
+    };
+    retire(&r, &mut g);
+    wave_with_no_launch(&mut g);
+    super::fall(&r, &mut g);
+    assert_eq!(g.run.waves.landed, 0);
+    wave_with_no_launch(&mut g);
 }

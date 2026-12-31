@@ -19,6 +19,10 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   - **Waves on a fixed countdown,** with no randomness and no speed-up. A wave's size follows the
     credits earned this run over the days behind it (every credit that is earned: no grants,
     refunds or the Selene stipend); no growth a wave beyond that. One too small doesn't land.
+  - **The first wave waits for the third launch (Matt, Dec 31; 627).** Until a career has met the speculators,
+    none lands before its third launch (any launch, in any run; *default:* a fall starts the count over). *Why:* waves follow credits earned, so a player selling
+    cloud compute met them before launching anything, while their popup says they trade ahead of your launches.
+    An explicit exception, for the first meeting alone; Market Analysis opening later with it is intended.
   - **Where they go:** 80% (Matt, Dec 27; 525; was 60%) by each good's share of launch pay since the
     last wave, the rest evenly over every good; all evenly with no launches.
   - **They leave** by a small share a day, always. Each working Arbitrage Engine removes a fixed

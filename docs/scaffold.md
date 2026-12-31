@@ -41,7 +41,8 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   C.credits_bonus_fraction × best_run_credits)`, the record this timeline's, so a timeline's first
   run gets the least. The least decides until a run earns `credits_bonus_min / credits_bonus_fraction`. With them comes
   `C.stipend_propellant`, at least one launch's `fuel_per_pad` (541). **Built.**
-- **Speculator waves in a run:** `floor(L / interval)`, less those too small to land. A wave's size
+- **Speculator waves in a run:** `floor(L / interval)`, less those too small to land and, until
+  the career has met them, those before launch `first_wave_launches`. A wave's size
   at steady income climbs in step with the run's day until day `credit_days`, then holds, so a run
   shorter than that never meets a full-size wave. Crowds and demand levels restart with the run.
   Their steady sizes: [rules/speculators.md](rules/speculators.md) and

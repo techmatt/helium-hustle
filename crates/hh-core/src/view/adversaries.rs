@@ -4,9 +4,7 @@
 use serde::Serialize;
 
 use super::Text;
-use crate::content::{content, Condition};
 use crate::fx::Fx;
-use crate::modules::adversaries::SPECULATORS;
 use crate::modules::{atlas, research, shipments, speculators as waves};
 use crate::rules::Rules;
 use crate::state::GameState;
@@ -167,7 +165,7 @@ pub struct AtlasSpikeView {
 
 /// The speculators, once a wave has landed in the career: this run, or its event seen.
 pub(super) fn speculators(r: &Rules, g: &GameState) -> Option<SpeculatorsView> {
-    if !speculators_met(g) {
+    if !waves::met(g) {
         return None;
     }
     let p = &r.p.speculators;
@@ -259,16 +257,5 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
                 })
                 .collect(),
         }),
-    })
-}
-
-/// A wave has landed this run, or an event that waits on one has happened in the career.
-pub(crate) fn speculators_met(g: &GameState) -> bool {
-    if waves::landed(g) {
-        return true;
-    }
-    content().events.iter().any(|e| {
-        matches!(&e.condition, Condition::AdversaryPresent { adversary } if adversary == SPECULATORS)
-            && (g.career.seen_events.contains(&e.id) || g.career.completed_quests.contains(&e.id))
     })
 }

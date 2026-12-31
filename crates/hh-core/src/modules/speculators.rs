@@ -3,9 +3,10 @@
 //! credits the run earned in the days behind it; every day some leave on their own and
 //! Arbitrage Engines remove more. No randomness, and all of it is the run's.
 
+use super::adversaries::SPECULATORS;
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
-use crate::content::{content, BuildingEffect, NATIONALIST};
+use crate::content::{content, BuildingEffect, Condition, NATIONALIST};
 use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::rules::Rules;
@@ -20,6 +21,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("credit_days", K::Int, Some(("1", "10000")), "days of the run whose credits size a wave, the landing day included"),
             param("credits_per_speculator", K::Fx, Some(("0.000001", "1000000000")), "credits earned in those days for each speculator in a wave"),
             param("wave_min", K::Int, Some(("1", "1000000")), "a wave of fewer speculators doesn't land"),
+            param("first_wave_launches", K::Int, Some(("0", "1000000")), "launches the career needs before its first wave can land; none once it has met the speculators"),
             param("wave_pay_share", K::Fx, Some(("0", "1")), "share of a wave split by what each good's launches paid since the last one; the rest is split evenly"),
             param("daily_leave", K::Fx, Some(("0", "1")), "share of each crowd that leaves every day"),
             param("crowd_min", K::Fx, Some(("0", "1000000")), "a crowd under this after the morning's leaving is gone"),
@@ -36,6 +38,7 @@ pub struct Params {
     pub credit_days: usize,
     pub credits_per_speculator: Fx,
     pub wave_min: u32,
+    pub first_wave_launches: u32,
     pub wave_pay_share: Fx,
     pub daily_leave: Fx,
     pub crowd_min: Fx,
@@ -50,6 +53,7 @@ impl Params {
             credit_days: mc.int("credit_days") as usize,
             credits_per_speculator: mc.fx("credits_per_speculator"),
             wave_min: mc.int("wave_min") as u32,
+            first_wave_launches: mc.int("first_wave_launches") as u32,
             wave_pay_share: mc.fx("wave_pay_share"),
             daily_leave: mc.fx("daily_leave"),
             crowd_min: mc.fx("crowd_min"),
@@ -69,6 +73,22 @@ pub fn kept(r: &Rules, crowd: Fx) -> Fx {
 /// A wave has landed this run: the speculators have shown themselves.
 pub fn landed(g: &GameState) -> bool {
     g.run.waves.landed > 0
+}
+
+/// The career has met the speculators: a wave has landed this run, or an event that waits on one
+/// (`speculators_arrive`) has happened in the career.
+pub fn met(g: &GameState) -> bool {
+    landed(g)
+        || content().events.iter().any(|e| {
+            matches!(&e.condition, Condition::AdversaryPresent { adversary } if adversary == SPECULATORS)
+                && (g.career.seen_events.contains(&e.id) || g.career.completed_quests.contains(&e.id))
+        })
+}
+
+/// (627) Waves can land: the career has met the speculators, or has made `first_wave_launches`
+/// launches (any launch, earlier runs' too).
+fn may_land(r: &Rules, g: &GameState) -> bool {
+    g.career.lifetime.shipments + g.run.stats.shipments >= r.p.speculators.first_wave_launches || met(g)
 }
 
 /// A new run's waves: none landed, no credits counted, the first countdown started.
@@ -124,7 +144,7 @@ pub fn rank_cuts(r: &Rules, g: &GameState) -> Vec<(crate::modifiers::Source, Fx)
 pub struct Wave {
     /// Whole speculators.
     pub size: Fx,
-    /// It is big enough to land (`wave_min`).
+    /// It is big enough to land (`wave_min`), and not too early for a career's first ([`may_land`]).
     pub lands: bool,
     /// How many go to each good, in id order.
     pub split: Vec<(String, Fx)>,
@@ -163,7 +183,8 @@ pub fn wave(r: &Rules, g: &GameState) -> Wave {
             (good.clone(), even + by_pay * share)
         })
         .collect();
-    Wave { size, lands: size >= Fx::from_int(i64::from(p.wave_min)), split }
+    let lands = size >= Fx::from_int(i64::from(p.wave_min)) && may_land(r, g);
+    Wave { size, lands, split }
 }
 
 /// Speculators the working Arbitrage Engines remove from every crowd a day: `engine_removal ×
@@ -217,7 +238,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
 }
 
 /// The day ends (after the day's launches): the countdown runs a day, and at 0 the wave lands,
-/// if it is big enough, and the next countdown starts.
+/// if it can ([`Wave::lands`]), and the next countdown starts.
 pub fn waves(r: &Rules, g: &mut GameState) {
     g.run.waves.left = g.run.waves.left.saturating_sub(1);
     if g.run.waves.left > 0 {

@@ -22,7 +22,7 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   (`pad_loading`, cheats, ~20 s).
 - **The first speculator wave:** scenario `speculators_due` (no other scenario has pads that
   load with the speculators unseen; He-3 caps at 20 and propellant at 30 without depots): pick
-  He-3 on both pads, launch by hand, grant He-3 and propellant as they run low (116's `check.mjs`).
+  He-3 on both pads, launch by hand (three launches at least: 627), grant He-3 and propellant as they run low (116's `check.mjs`).
 - **An item's check script** (`experiments/results/<item>/check.mjs`, 116's and 119's are
   short) uses `cdp.mjs`'s `launch` and `driver` (its header lists the helpers: scenarios,
   programs written and saved, real keys; one a second script needs goes there). Start from a scenario's numbers: cheat

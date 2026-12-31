@@ -26,6 +26,13 @@ speculator. `wave_mult` is the talents': `speculator_wave_mult` × (1 −
 wave under `wave_min` doesn't land: no speculator comes, no line shows, and the launch pay behind
 the split keeps adding up.
 
+**A career's first wave** waits for the player's launches (627): until the speculators have been met
+(`speculators_arrive` seen in the career), a wave that comes due before launch number
+`first_wave_launches` doesn't land, just as one under `wave_min` doesn't, and the countdown starts
+again. Any launch counts, a part-full pad's, one by hand and the Mass Driver's included, and earlier
+runs' count too (the count is `career.lifetime.shipments` and this run's; a fall clears it). Once they
+have been met, no later run or timeline needs a launch.
+
 **The split.** `wave_pay_share` of the wave goes by each good's share of what launches paid since
 the last wave that landed; the rest is split evenly over every tradeable good. With no launches
 since then all of it is split evenly. The shares aren't rounded, so a crowd can be a fraction. A
@@ -54,7 +61,7 @@ wave's size and how many went to that good.
 **Programs** read `<good> speculators` (the good's crowd), `speculators countdown` and, with
 Threat Forecasting, `wave target <good>`: 1 for the good that would get the most of the next wave
 as it stands today, the first in id order on a tie, 0 for the others and for every good while the
-wave is too small to land ([programs-readings.md](programs-readings.md)).
+wave is too small, or a career's first too early, to land ([programs-readings.md](programs-readings.md)).
 
 **Display.** The view's `speculators`, once a wave has landed this run or `speculators_arrive` has
 been seen in the career: `landed` (this run), `countdown`, `every` (the interval now), each
@@ -116,6 +123,7 @@ None of its own.
 | `credit_days` | 730 | 1 to 10000 | Days of the run whose credits size a wave, the landing day included. |
 | `credits_per_speculator` | 600 | 0.000001 to 1000000000 | Credits earned in those days for each speculator in a wave. |
 | `wave_min` | 5 | 1 to 1000000 | A wave of fewer speculators doesn't land. |
+| `first_wave_launches` | 3 | 0 to 1000000 | Launches the career needs before its first wave can land; none once it has met the speculators. |
 | `wave_pay_share` | 0.8 | 0 to 1 | Share of a wave split by what each good's launches paid since the last one; the rest is split evenly. |
 | `daily_leave` | 0.01 | 0 to 1 | Share of each crowd that leaves every day. |
 | `crowd_min` | 1 | 0 to 1000000 | A crowd under this after the morning's leaving is gone. |

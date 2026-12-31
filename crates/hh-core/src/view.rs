@@ -54,7 +54,6 @@ mod stock;
 mod swarm;
 mod trade;
 
-pub(crate) use self::adversaries::speculators_met;
 pub use self::adversaries::{
     AtlasEffectView, AtlasSpikeView, AtlasTimelineView, AtlasView, CrowdView, SpeculatorsView, WaveShareView, WaveView,
 };

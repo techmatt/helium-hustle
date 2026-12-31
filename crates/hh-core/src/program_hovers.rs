@@ -1011,9 +1011,9 @@ fn unread(r: &Rules, g: &GameState, what: &Reading) -> Option<Unread> {
             unseen(atlas::met(g)).or_else(|| atlas::countdown(g).is_none().then_some(Unread::Row("now.no_atlas")))
         }
         // Before a wave lands `speculators` is 0.
-        Reading::Countdown { .. } | Reading::Speculators { .. } => unseen(crate::view::speculators_met(g)),
+        Reading::Countdown { .. } | Reading::Speculators { .. } => unseen(crate::modules::speculators::met(g)),
         Reading::WaveTarget { .. } => {
-            unseen(crate::view::speculators_met(g)).or_else(|| crate::view::unread(g, what).map(Unread::Why))
+            unseen(crate::modules::speculators::met(g)).or_else(|| crate::view::unread(g, what).map(Unread::Why))
         }
         Reading::AtlasAsk => unseen(atlas::met(g)),
         Reading::AtlasNext { .. } => unseen(atlas::met(g))

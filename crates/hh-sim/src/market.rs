@@ -79,6 +79,8 @@ fn play(r: &Rules, s: &Seller, seeds: u64) -> Result<Paid, String> {
         let mut g: GameState = r.new_game(seed);
         g.saga.history = std::sync::Arc::new(past.iter().cloned().collect());
         g.run.buildings.insert("arbitrage_engine".into(), Holding::starting(s.engines));
+        // Its launches are the market's alone, never counted (627): a career past its first wave.
+        g.career.seen_events.insert("speculators_arrive".into());
         let cargo = shipments::pad_capacity(r, &g);
         let start = g.run.stats.credits_earned;
         let (mut sold, mut waiting) = (0u64, 0u64);

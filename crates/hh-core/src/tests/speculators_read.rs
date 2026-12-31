@@ -49,6 +49,7 @@ fn play(r: &Rules, s: &Seller, seeds: &[u64]) -> (Vec<Fx>, Fx, Fx) {
         let mut g = r.new_game(seed);
         g.career.flags.insert("swarm_revealed".into());
         g.career.flags.insert("act2".into());
+        g.career.seen_events.insert("speculators_arrive".into());
         g.run.buildings.insert("arbitrage_engine".into(), Holding::starting(s.engines));
         if s.talent {
             hold(&mut g, "rhetoric-promote", None);

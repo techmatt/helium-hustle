@@ -150,14 +150,14 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 const PINNED: &[(&str, u64, &str)] = &[
     ("random", 1, "b30b1fd2ceda3f14"),
     ("random", 2, "a12f5d8379412ac9"),
-    ("greedy", 1, "7ffe4b8fea41bba1"),
-    ("greedy", 2, "ba94b08d5fa90ac2"),
-    ("author", 1, "a8904a18bb11ba66"),
-    ("author", 2, "1700553627998b75"),
-    ("casual", 1, "5c270f6d96afb169"),
-    ("casual", 2, "23b89f41919d477f"),
-    ("handsoff", 1, "9159436642dd4924"),
-    ("handsoff", 2, "6b03d277ce87ef5b"),
+    ("greedy", 1, "299ab00a36b534c3"),
+    ("greedy", 2, "85e2e13e88f48fdb"),
+    ("author", 1, "475479973ca0b9fc"),
+    ("author", 2, "ba561a7e7f2f799e"),
+    ("casual", 1, "8919d21d743fbe0b"),
+    ("casual", 2, "da79b10bce6cfaff"),
+    ("handsoff", 1, "27e530c1f2d53066"),
+    ("handsoff", 2, "248b7cdf8b738b2f"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -336,7 +336,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "365e06861375cae2";
+const HANDSOFF_PIN: &str = "b0c1d7c84dc37006";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -511,7 +511,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "27236960858fc648";
+const GENERALIST_PIN: &str = "49812c849a42fc54";
 
 #[test]
 fn the_generalist_is_pinned() {

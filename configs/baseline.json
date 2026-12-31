@@ -51,6 +51,7 @@
         "credit_days": 730,
         "credits_per_speculator": "600",
         "wave_min": 5,
+        "first_wave_launches": 3,
         "wave_pay_share": "0.8",
         "daily_leave": "0.01",
         "crowd_min": "1",

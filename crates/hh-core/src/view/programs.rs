@@ -853,7 +853,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             }
         }
         // The countdown and the forecast as their card shows them.
-        if super::adversaries::speculators_met(g) {
+        if crate::modules::speculators::met(g) {
             add_as(Reading::Countdown { adversary: crate::modules::adversaries::SPECULATORS.to_string() }, None);
             if research::reveals_forecast(g) {
                 for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
@@ -929,7 +929,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         for reading in of {
             add_as(reading, None);
         }
-        if kind == VarType::Resource && super::adversaries::speculators_met(g) && research::reveals_forecast(g) {
+        if kind == VarType::Resource && crate::modules::speculators::met(g) && research::reveals_forecast(g) {
             add_as(Reading::WaveTarget { good: n() }, None);
         }
     }
