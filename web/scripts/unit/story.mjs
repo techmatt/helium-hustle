@@ -188,13 +188,14 @@ tally.n += act1.length;
   assert.deepEqual(tellPages(won(1), 'play', w, opts({ scenes: end })).map((p) => p.quest), ['act2_end', 'act2_end'], 'the first win: its slides');
   assert.deepEqual(tellPages(won(2), 'play', w, opts({ scenes: end })), [], 'once a career');
   assert.deepEqual(tellPages(won(1), 'load', newTold(), opts({ scenes: end })), [], 'a load past it: nothing');
-  // The quest it finishes has no closing text: no empty popup after "To be continued".
-  const last = { ...text('qlast', null), chain: true, story: ['S.'], goal: 'G.', reward: '' };
-  const over = (q) => tellPages({ ...won(1), story: [q], quest: null, no_quest: 'story_over' }, 'play', w, opts({ scenes: end })).map((p) => p.quest);
-  w.lastQuest = 'qlast';
-  assert.deepEqual(over(last), [], 'the ending told it');
-  w.lastQuest = 'qlast2';
-  assert.deepEqual(over({ ...last, id: 'qlast2', payoff: ['P.'] }), ['qlast2'], 'one with a payoff still shows it');
+  // 623: the quest that win finishes shows its completion before the ending, so the scene has the last word.
+  const last = { ...text('qlast', null), chain: true, story: ['S.'], goal: 'G.', payoff: ['P.'], reward: '' };
+  const over = newTold();
+  tellPages(view(1, 2), 'load', over, opts({ scenes: end }));
+  over.lastQuest = 'qlast';
+  const ending = tellPages({ ...won(1), story: [last], quest: null, no_quest: 'story_over' }, 'play', over, opts({ scenes: end, ending: true }));
+  assert.deepEqual(ending.map((p) => [p.quest, p.kind]), [['qlast', 'payoff'], ['act2_end', 'slide'], ['act2_end', 'slide']], 'its completion, then the ending');
+  assert.deepEqual([ending[0].text, ending[0].doneGoal, ending[0].close], ['P.', 'G.', 'Continue'], 'its closing text, its goal, and a scene to follow');
   tally.n += 7;
   const second = tellPages(view(2, 3), 'play', t, opts());
   assert.deepEqual(second.map((p) => [p.quest, p.kind, p.panel, p.close, p.title]), [['fall_again', 'story', 'm', 'OK', 'fall_again']], 'a later fall: one modal, its painting');

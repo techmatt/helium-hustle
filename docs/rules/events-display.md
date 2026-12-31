@@ -22,7 +22,7 @@ modal (`modal`). An act's card slide takes its act's name; a beat's card has its
 play: rulings/story-ui.md.
 
 **The end of Act 2** (`act2_end`, on `won`; 609): `a2_end1` and `a2_end2`, then the closing card "To be
-continued" (`a2_close`). It opens nothing, and play goes on in the next timeline.
+continued" (`a2_close`), after Silence the Resonator's completion popup. It opens nothing, and play goes on in the next timeline.
 
 **No main quest** (609; `events::no_quest`, the view's `no_quest`). While no chain quest is open, one line
 stands in its place in the quest box and in Story, with no number, goal, or progress: `story_over`, once

@@ -344,6 +344,10 @@ Destroy the Resonator.
 
 The first wave is broken, but the Resonator is still coming. Earth's telescopes can hear it behind the waves that remain, louder every month. Every wreck Earth's researchers have opened keeps time with the Resonator's signal, and many of the researchers believe the swarm's ships hold their formation only by following it. If the Resonator goes quiet, the rest of the swarm may come apart with it.
 
+### `events:qsilenced.payoff` 9ed135f1
+
+A crack opens along the Resonator's hull. The admirals order every ship to fire into it, and you watch from the Moon as it spreads to the far side.
+
 ## Story: side quests
 
 ### `events:qfull_cluster.title` 2989ab2c

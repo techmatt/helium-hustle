@@ -107,6 +107,8 @@ does, then why you want it when that isn't obvious (rule 18). A button's or navi
 - Bad: "What Earth's networks and buyers pay you"*
 - Good: "Earth's networks and buyers pay you in credits"*; a tile: "See where you stand…"*; an
   instruction's hover: "This line buys…"
+- Not covered (Matt, Dec 31): a program line's result ("failed: locked (…)") and a count label ("running /
+  owned") stay short. A hover or help line that explains something is still full sentences.
 
 **16. A story claim is set up earlier** (story, card). Not asserted out of nowhere.
 - Bad: Your old friend the harbor master writes again. (No text has named one.)

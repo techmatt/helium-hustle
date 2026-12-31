@@ -416,10 +416,7 @@ export function tellPages(
       boundary.push(...scenePages(due));
       placed = true;
     } else if (q.id !== t.lastQuest) boundary.push(...introPages(q));
-    // 609: the story's last quest, with no payoff and no reward: the ending scene has told it, and "To be
-    // continued" is the last word.
-    const told = v.no_quest === 'story_over' && !q.payoff?.length && !q.reward;
-    boundary.push(...(told ? [] : completionPages(q, 'Continue')), ...cardsAfter(questFollowed(q.id)));
+    boundary.push(...completionPages(q, 'Continue'), ...cardsAfter(questFollowed(q.id)));
   }
   for (const e of v.event_texts) {
     const key = `${runTag(v)}:${e.id}`;

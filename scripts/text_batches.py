@@ -25,19 +25,21 @@ from text_strings import picker, read_all, rows_of
 
 # Each batch: its file's name, and the content files and `panels:` id prefixes it holds.
 BATCHES = [
-    ('story', ['events', 'scenes']),
+    ('story', ['events', 'scenes', 'panels:quests', 'panels:scene', 'panels:ahead']),
     ('economy', ['buildings', 'resources', 'commands', 'command_groups', 'research', 'projects',
                  'panels:buildings', 'panels:resources', 'panels:resource_help', 'panels:status', 'panels:dots', 'panels:line',
                  'panels:commands', 'panels:demand', 'panels:research', 'panels:keep', 'panels:projects',
-                 'panels:launch_pads']),
+                 'panels:launch_pads', 'panels:cards']),
     ('programs', ['panels:programs', 'panels:gutter', 'panels:editor', 'panels:variables', 'panels:library',
-                  'panels:tabs', 'panels:now']),
+                  'panels:tabs', 'panels:now', 'panels:light', 'panels:lists']),
     ('world', ['earth_tech', 'earth_tech_tracks', 'panels:earth_tech', 'panels:adversaries', 'panels:speculators',
-               'panels:atlas', 'panels:ideologies', 'panels:space', 'panels:battle', 'panels:arrival', 'panels:term_help']),
+               'panels:atlas', 'panels:ideologies', 'panels:space', 'panels:battle', 'panels:arrival', 'panels:fleet',
+               'panels:term_name', 'panels:term_help']),
     ('cortex', ['cortex', 'cortex_effects', 'panels:cortex', 'panels:cortex_tip', 'panels:talents']),
     ('career', ['achievements', 'achievement_rows', 'wave_achievements', 'messages', 'acts', 'nav',
                 'panels:timeline', 'panels:retirement', 'panels:achievements', 'panels:story', 'panels:stats',
-                'panels:activity', 'panels:events', 'panels:menu', 'panels:saves', 'panels:notice']),
+                'panels:activity', 'panels:events', 'panels:menu', 'panels:saves', 'panels:notice',
+                'panels:speed', 'panels:nav']),
 ]
 
 

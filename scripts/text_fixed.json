@@ -81,6 +81,7 @@
   {"id": "scenes:swarm_due.name", "why": "his word (Dec 30; 609)"},
   {"id": "scenes:swarm_due.slides.drones.text", "why": "his words, exactly (Dec 30; 609)"},
   {"id": "scenes:act2_end.slides.a2_end1.text", "why": "the swarm, not drones, word for word (Dec 30; 609)"},
+  {"id": "events:qsilenced.payoff", "why": "his words, exactly (Dec 31; 623)"},
   {"id": "events:qsilenced.story", "why": "the swarm, not drones, word for word (Dec 30; 609)"},
   {"id": "panels:atlas.now_title.text", "why": "his words (Dec 30; 609)"},
   {"id": "panels:atlas.now_none.text", "why": "his words (Dec 30; 609)"}

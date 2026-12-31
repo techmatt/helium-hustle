@@ -39,7 +39,7 @@ fleet in sight, is a modal beat in 2199 (timeline 1). Fleet strength is an estim
 | 2.6 The Base Runs Itself `qbase_runs_itself` (564) | in one such run, started after this quest opens: 10 full pads launched, 25 buildings owned, 5 research items completed. Opens in timeline 1 | once: 1,000 Science (582) | draft |
 | 2.7 Busy Skies `qearths_armada` (once a timeline has ended, 602) | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | | draft |
 | 2.8 First Encounter `qfirst_encounter` | wave 1 beaten (timeline 1's fall is certain, so a later timeline's goal); met early, it skips what is left before it, told in one popup | | draft |
-| 2.9 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`) | nothing: the ending scene, closing on the card "To be continued", and play goes on (609) | draft |
+| 2.9 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`) | nothing: its completion popup, then the ending scene, closing on the card "To be continued", and play goes on (609, 623) | draft |
 | 2.a Full cluster `qfull_cluster` (side, beside 2.1 on flag `act2`) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
 | 2.b Friends Everywhere `qthree_voices` (side, beside 2.1 on flag `later_timeline`: from timeline 2) | rank 5 on each axis in one timeline, in any of its runs (489) | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
 | 2.c Know Thyself `qknow_thyself` (side, after 2.2) | 3 talent points spent | for good: one more talent point | draft |
