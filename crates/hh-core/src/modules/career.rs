@@ -454,7 +454,7 @@ fn retire_noted(r: &Rules, g: &mut GameState, ending: Ending, ledger: Option<&mu
         super::earth_tech::send(r, g);
     }
     close_run(r, g, ending);
-    // What the gap's days bring (a scout wave, an escape, an Earth Tech upgrade reached)
+    // What the gap's days bring (a scout wave, a scout destroyed, an Earth Tech upgrade reached)
     // is noted into the ended run's feed: it opens the new run's feed, dated its day 0
     // (227: it was dropped with the ended run).
     let from = g.run.activity.len();

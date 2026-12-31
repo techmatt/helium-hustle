@@ -43,7 +43,7 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | 2.a Full cluster `qfull_cluster` (side, beside 2.1 on flag `act2`) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
 | 2.b Friends Everywhere `qthree_voices` (side, beside 2.1 on flag `later_timeline`: from timeline 2) | rank 5 on each axis in one timeline, in any of its runs (489) | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
 | 2.c Know Thyself `qknow_thyself` (side, after 2.2) | 3 talent points spent | for good: one more talent point | draft |
-| 2.d A Ship of Your Own `qship_of_your_own` (side, beside 2.1 on flag `later_timeline`, as the Ships group opens, 602: [rules/projects-ships.md](rules/projects-ships.md)) | one Ships project completed | once: a second ship of that class | draft |
+| 2.d A Ship of Your Own `qship_of_your_own` (side, beside 2.1 on flag `later_timeline`, as the Ships group opens, 602: [rules/projects-ships.md](rules/projects-ships.md)) | one Ships project completed | once: 2,000 Science (608) | draft |
 | 2.e Known on Earth `qknown_on_earth` (side, beside 2.1 on flag `later_timeline`; 501) | rank 5 on all three axes on one day (2.b takes each at its best) | for good: Geopolitical Intelligence owned from day 0 | draft |
 | 2.f Early Warning `qearly_warning` (side, beside 2.1 on flag `atlas_met`; 501) | 250 land owned, free and built on (Matt) | for good: Threat Forecasting owned from day 0 | draft |
 | 2.g Charged Start `qcharged_start` (side, beside 2.1 on flag `act2`; 501) | 600 Energy held at once (Matt) | for good: every run starts with 100 Energy | draft |

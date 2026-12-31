@@ -546,17 +546,17 @@ You understand your own mind a little better, and you can see where to look next
 
 Complete a warship in the Ships group on the Projects screen.
 
-### `events:qship_of_your_own.reward` e907f20b
+### `events:qship_of_your_own.reward` 31db24a6
 
-A second ship of the same class joins Earth's fleet, once (after an AEGIS, the strongest other class open).
+You get 2,000 Science.
 
 ### `events:qship_of_your_own.story` cb693a6a
 
 Earth's yards share the plans for their warships with you. A hull is a much bigger job than anything you have built on the Moon, but the metal is already here, and launching from the Moon takes far less fuel than launching from Earth.
 
-### `events:qship_of_your_own.payoff` 785a09ab
+### `events:qship_of_your_own.payoff` 074b5719
 
-Your first warship lifts off from the Moon and joins Earth's fleet. Earth's yards send a second warship to fly beside it.
+Your first warship lifts off from the Moon and joins Earth's fleet. Its launch gives your labs test data that no shipyard on Earth has.
 
 ### `events:qknown_on_earth.title` e1ddfee2
 
@@ -5316,9 +5316,9 @@ ATLAS
 
 The swarm's scouts
 
-### `panels:adversaries.intel_rank.text` 7f97d976
+### `panels:adversaries.intel_rank.text` 4036d050
 
-{intel} rank {rank}: swarm ships are {strength} as strong against human ships
+{intel} rank {rank}: the arrival's ships are {strength} as strong against human ships
 
 ### `panels:adversaries.scout_flights.text` 4fd1be68
 
@@ -5328,13 +5328,13 @@ They come in flights from {year} until the arrival.
 
 What they do
 
-### `panels:adversaries.scout_intel.text` f8da9d1d
+### `panels:adversaries.scout_intel.text` d2a09042
 
-Each scout here raises the swarm's intel every day; each intel rank makes swarm ships stronger against human ships, the arrival's included.
+Each scout here raises the swarm's intel every day; each intel rank makes the arrival's ships stronger against human ships.
 
-### `panels:adversaries.scout_escape.text` 00e50fc1
+### `panels:adversaries.scout_most.text` de9de5e7
 
-A scout that isn't destroyed within {years} years teleports away.
+At most {most} can be here at once, and each stays until it is destroyed.
 
 ### `panels:adversaries.scout_hunt.text` 2d979d0e
 
@@ -5616,9 +5616,9 @@ The swarm is here.
 
 The swarm arrives in {year} in {waves} waves; the Resonator comes in the last. Earth falls if Earth's fleet is wiped out, or if a wave is still undecided at the battle's time limit.
 
-### `panels:space.scouts_so_far.text` ced42855
+### `panels:space.scouts_so_far.text` 2d45ac40
 
-This timeline: {arrived} scouts came in {waves} {flights}, {destroyed} destroyed, {escaped} teleported away.
+This timeline: {arrived} scouts came in {waves} {flights}, {destroyed} destroyed.
 
 ### `panels:space.swarm_here_now.text` 68554118
 
@@ -5700,9 +5700,9 @@ Your last credits gave the shipyards {total} {ship_points} this timeline, with {
 
 {count} {ships} mending after the last wave.
 
-### `panels:space.ships_fight.text` 582a662a
+### `panels:space.ships_fight.text` 6b640818
 
-The ships pick their scouts themselves, and each stays on its scout until it is destroyed or teleports away.
+The ships pick their scouts themselves, and each stays on its scout until it is destroyed.
 
 ### `panels:space.slowed.text` c82b86df
 
@@ -5736,9 +5736,9 @@ Strength is an estimate from each ship's hull and fire, combined over the fleet'
 
 Our ships: combat strength {strength}, Earth's base times ship tech (Aerospace track) {tech}
 
-### `panels:space.swarm_strength.text` 2cef15a0
+### `panels:space.swarm_strength.text` e895c14e
 
-Swarm ships: {strength} strength from intel rank {rank}
+The arrival's ships: {strength} strength from intel rank {rank}
 
 ### `panels:space.ship_tech.text` da62eb02
 
@@ -5748,9 +5748,9 @@ Ship tech, on hull and fire
 
 No ship tech yet: each row the Aerospace track reaches raises it.
 
-### `panels:space.intel_more.text` 7c9f8ea5
+### `panels:space.intel_more.text` 46e97d13
 
-{intel} Each intel rank makes every swarm ship {each} as strong against ours. It adds no ships.
+{intel} Each intel rank makes every ship of the arrival {each} as strong against ours. It adds no ships.
 
 ### `panels:space.intel_bar.text` 3a685b13
 
@@ -5796,25 +5796,17 @@ hull {percent} · {hull} / {max}
 
 No warship fighting it now.
 
-### `panels:space.teleports.text` 1a9ea306
-
-teleports away in {time}
-
 ### `panels:space.scouts_none.text` 8bf3c486
 
 None now. Each scout here feeds the swarm intel every day.
 
-### `panels:space.scouts_some.text` 4f8ff67b
+### `panels:space.scouts_some.text` 0bd8e754
 
-Each one feeds the swarm intel every day until destroyed or gone.
+Each one feeds the swarm intel every day until it is destroyed.
 
 ### `panels:space.scout_destroyed.text` 6f4b8ab9
 
 destroyed in {year}, after {time}
-
-### `panels:space.scout_teleported.text` 820a5879
-
-teleported away in {year}, after {time}
 
 ### `panels:space.to_wave.text` 6ff0cfd4
 
@@ -6780,9 +6772,9 @@ Earth's governments build more warships as the alert level rises. The alert leve
 
 Earth's shipyards build warships at this rate now: their full output times the alert level.
 
-### `panels:term_help.intel.text` 8c4f4ac9
+### `panels:term_help.intel.text` e425b3ab
 
-The swarm's scouts learn about Earth every day they are here. The more they learn, the stronger every swarm ship becomes.
+The swarm's scouts learn about Earth every day they are here. The more they learn, the stronger the arrival's ships become.
 
 ### `panels:term_help.fleet.text` 60025224
 
@@ -7524,9 +7516,9 @@ Flight {flight} of the swarm's scouts: {count} {scouts} near Earth
 
 Scout flight closed
 
-### `panels:activity.flight_gone.text` 9f317a4c
+### `panels:activity.flight_gone.text` d879c0ce
 
-Flight {flight}'s last scout is gone
+Flight {flight}'s last scout is destroyed
 
 ### `panels:activity.ship_joins.text` 0de2b1ed
 
@@ -7588,13 +7580,9 @@ Flight {flight} has arrived: {count} {scouts}
 
 Scout #{number} destroyed by Earth's warships
 
-### `panels:activity.scouts_closed.text` 6dae2fa0
+### `panels:activity.scouts_closed.text` b86aa9f8
 
-Scouts: flight {flight} closed, its last scout gone
-
-### `panels:activity.scout_escaped.text` a68cdec6
-
-Scout #{number} teleported away
+Scouts: flight {flight} closed, its last scout destroyed
 
 ### `panels:activity.battle_begins.text` 3e8c3ef9
 

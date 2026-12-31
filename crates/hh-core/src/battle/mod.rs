@@ -198,7 +198,7 @@ pub struct BattleStart {
     pub endless: bool,
 }
 
-fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
+pub(crate) fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
     serde::de::IgnoredAny::deserialize(d).map(|_| ())
 }
 

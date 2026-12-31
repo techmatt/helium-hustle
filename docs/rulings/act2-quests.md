@@ -15,7 +15,7 @@ Thyself and A Ship of Your Own. The rules as built: [rules/events.md](../rules/e
   achievement or goal, as with what is carried (534), and ATLAS takes no share. A career that already
   finished one gets nothing for it; one a win skips gives it, as The Lunar Frontier does. *Why:* each
   fits what its quest teaches, and three different rewards are more interesting than one
-  repeated (they gave nothing in 564). **Letting Go comes before Feed the Shipyards** (582:
+  repeated (they gave nothing in 564). A Ship of Your Own gives its 2,000 Science the same way (608). **Letting Go comes before Feed the Shipyards** (582:
   [act2.md](act2.md), *Act 2's main quest line*). All of a goal holds in one run, hands-free as the
   achievements mean it; once met the player may take over again. **For Letting Go and The Base Runs
   Itself that run starts after the quest opens (Matt, Dec 30; 595; was: goals already met count):** the run

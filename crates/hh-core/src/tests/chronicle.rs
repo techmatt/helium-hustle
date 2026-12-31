@@ -90,11 +90,11 @@ fn milestones_pin_with_their_day_and_the_view_names_them() {
     let day = g.saga.timeline.as_ref().unwrap().day;
     g.note("research", "basic_blueprints");
     g.note("scouts", "wave_2_3");
-    g.note("scouts", "escaped_4");
+    g.note("scouts", "destroyed_4");
     g.note("achievement", "first_profit");
     let pins = &g.saga.timeline.as_ref().unwrap().chronicle.pins;
     let kinds: Vec<_> = pins.iter().map(|p| (p.kind.as_str(), p.at.day)).collect();
-    assert_eq!(kinds, [("research", day), ("scouts", day)], "a scout's wave pins; escapes and achievements don't");
+    assert_eq!(kinds, [("research", day), ("scouts", day)], "a scout's wave pins; its end and achievements don't");
     let v = r.view(&g);
     assert_eq!(v.saga.pins["scouts:wave_2_3"].name, "Scout flight 2");
     assert_eq!(v.saga.pins["scouts:wave_2_3"].opened, "3 scouts");

@@ -18,12 +18,11 @@ pub struct SwarmView {
     /// The calendar day now (units under way are drawn by it).
     pub day: u64,
     pub days_per_year: i64,
-    /// Waves come this timeline, and scouts come, destroyed and escaped.
+    /// Waves come this timeline, and scouts come and destroyed.
     pub waves: u32,
     pub arrived: u32,
     pub destroyed: u32,
-    pub escaped: u32,
-    /// The swarm's intel, its rank, the strength the rank gives against human ships,
+    /// The swarm's intel, its rank, the strength the rank gives the arrival against human ships,
     /// the intel the next rank needs, and what the scouts here add a day.
     pub intel: Fx,
     pub rank: u32,
@@ -37,8 +36,8 @@ pub struct SwarmView {
     /// Intel one scout adds a day (`scouts::intel_per_scout`; `intel_per_day` is it × the
     /// scouts here).
     pub intel_per_scout: Fx,
-    /// Years a scout has before it teleports away.
-    pub escape_years: i64,
+    /// The most scouts there can be here at once (`scouts_max`).
+    pub scouts_max: u32,
     /// (377) The calendar day the timeline's first flight of scouts comes (`first_year`'s
     /// first day, every timeline): the Adversaries card's "from" date.
     pub first_flight_day: u64,
@@ -223,15 +222,13 @@ pub struct ScoutView {
     pub hull: Fx,
     pub max_hull: Fx,
     pub arrived: u64,
-    /// The calendar day it teleports away unless destroyed first.
-    pub escapes: u64,
     pub from: Point,
     pub at: Point,
     pub depart: u64,
     pub land: u64,
     pub leave: u64,
     /// Warships after it now, those fighting it (their trip to it over), and
-    /// the hull they take off it a day (after intel).
+    /// the hull they take off it a day.
     pub hunters: u32,
     pub ships_here: u32,
     pub damage_per_day: Fx,
@@ -353,7 +350,6 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
                 hull: s.hull,
                 max_hull: s.max_hull,
                 arrived: s.arrived,
-                escapes: s.arrived + scouts::escape_days(r),
                 from: s.from,
                 at: s.at,
                 depart: s.depart,
@@ -361,7 +357,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
                 leave: s.leave,
                 hunters: sw.ships.iter().filter(|w| w.target == Some(s.number)).count() as u32,
                 ships_here: here.len() as u32,
-                damage_per_day: hit / strength,
+                damage_per_day: hit,
             }
         })
         .collect();
@@ -371,7 +367,6 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         waves: sw.waves,
         arrived: sw.arrived,
         destroyed: sw.destroyed,
-        escaped: sw.escaped,
         intel: sw.intel,
         rank,
         strength,
@@ -380,7 +375,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         next_rank_at: p.intel_per_rank.mul_int(i64::from(rank) + 1),
         intel_per_day: crate::modules::scouts::intel_per_scout(r, g).mul_int(sw.scouts.len() as i64),
         intel_per_scout: crate::modules::scouts::intel_per_scout(r, g),
-        escape_years: p.escape_years,
+        scouts_max: p.scouts_max,
         first_flight_day: crate::modules::timeline::day_of_year(r, p.first_year),
         concern: sw.concern,
         concern_max: p.concern_max,

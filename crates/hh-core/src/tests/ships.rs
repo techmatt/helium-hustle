@@ -64,8 +64,8 @@ fn the_ships_group_opens_in_timeline_2_and_each_completion_adds_a_ship_at_a_flat
         assert!(g2.run.project_rates.contains_key("ship_cutter"), "rates stay on after a completion");
         assert_eq!(projects::costs(&r, &g2, cutter), price, "the price never grows");
     }
-    // Two built; A Ship of Your Own's second Cutter joined after the first.
-    assert_eq!(cutters(&g2) - before, 3);
+    // Two built, two joined: A Ship of Your Own adds none (608: it gives science).
+    assert_eq!(cutters(&g2) - before, 2);
     assert!(g2.career.completed_quests.contains("qship_of_your_own"));
     // The view: in the Ships group, two built.
     let v = r.view(&g2);
@@ -80,25 +80,25 @@ fn the_ships_group_opens_in_timeline_2_and_each_completion_adds_a_ship_at_a_flat
     assert_eq!(cutters(&g), 0);
 }
 
+/// 608 (Matt): the career's first ship built gives 2,000 Science, once, flat, and no ship.
 #[test]
-fn a_ship_of_your_own_after_an_aegis_sends_the_strongest_other_open_class() {
+fn a_ship_of_your_own_gives_science_once() {
     let r = rules();
     let mut g = armada(&r);
-    let t = g.saga.timeline.as_ref().unwrap();
-    let n = t.swarm.ships.len();
-    // AEGIS first (its row opened as if held).
-    std::sync::Arc::make_mut(&mut g.career.log).push(crate::state::LogEntry {
-        tick: g.tick,
-        run: 1,
-        day: 0,
-        kind: "project".into(),
-        id: "aegis".into(),
-    });
-    projects::bonus_ship(&mut g);
-    let t = g.saga.timeline.as_ref().unwrap();
-    assert_eq!(t.swarm.ships.len(), n + 1);
-    // Of the start's one type, the Picket.
-    assert_eq!(t.swarm.ships.last().unwrap().kind, "picket");
+    super::set_rank(&r, &mut g, "rationalist", 5);
+    let ships = |g: &GameState| g.saga.timeline.as_ref().unwrap().swarm.ships.iter().filter(|w| w.yours).count();
+    // The same days played with the quest long finished: the science alone differs.
+    let mut before = g.clone();
+    before.career.completed_quests.insert("qship_of_your_own".into());
+    for n in 1..=2 {
+        for g in [&mut g, &mut before] {
+            nearly_paid(&r, g, "ship_cutter");
+            r.advance(g, 1);
+        }
+        assert_eq!((ships(&g), ships(&before)), (n, n), "its own ship alone");
+        assert_eq!(g.amount("science") - before.amount("science"), f("2000"), "once");
+        assert_eq!(g.run.stats, before.run.stats, "nothing made");
+    }
 }
 
 #[test]

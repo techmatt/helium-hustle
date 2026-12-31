@@ -19,7 +19,7 @@ strong the same (369), medium plus `agents::MEDIUM_KNOBS`, casual plus `min_gap=
 `strength:` rows). They sum to `strength`:
 
 - `own_strength`: the player's own ships (Ships and AEGIS project completions), as strong as they stand in the fleet;
-- `yards_strength`: Earth's yards had the player done nothing (their ships at the yards' base output and ship tech 1; the bonus ship and
+- `yards_strength`: Earth's yards had the player done nothing (their ships at the yards' base output and ship tech 1;
   Earth Tech's ship-type unlocks count here);
 - `added_strength`: what launches, Drydocks and Earth Tech added to the yards, and what the player's ships fill of their mix.
 

@@ -1,15 +1,15 @@
 //! **scouts** (variant `draft`): the swarm's scouts before the arrival, its intel, and
 //! Earth's warships (225; docs/rules/scouts.md). From `first_year` on, scouts come in
 //! waves on the calendar; each dwells at a random point round Earth, darts to another
-//! away from it (241: no named sites), and teleports away if not destroyed within
-//! `escape_years`. Earth's warship output is Earth
+//! away from it (241: no named sites), and stays until it is destroyed (608); at most
+//! `scouts_max` are here at once. Earth's warship output is Earth
 //! production (ship points a year by the calendar, 255) times the fill of Earth
 //! concern's bar (226), which runs from every timeline's first day (timeline 1's: the
 //! reveal, 325), starts at `concern_start`, rises a day (more with scouts here) and never
 //! falls; the points are spent on ships, an equal part on each open type (542). Ships go after scouts automatically: each
-//! flies to its scout in one trip, then stays on it, firing every day, until it is destroyed or
-//! teleports away (596); with no scout here they go home to Earth. Every scout alive raises the swarm's intel each day; each intel rank makes the
-//! swarm stronger against human ships. The unit types are rows of the battle config
+//! flies to its scout in one trip, then stays on it, firing every day, until it is destroyed
+//! (596); with no scout here they go home to Earth. Every scout alive raises the swarm's intel each day; each intel rank makes the
+//! arrival's swarm stronger against human ships (not the scouts here before it: 608). The unit types are rows of the battle config
 //! (`battle::shipped`), converted to the calendar by
 //! `fight_seconds_per_day` and `travel_per_speed`. The timeline holds it all: a
 //! retirement's gap runs it day by day, a fall wipes it. Every number is a placeholder.
@@ -78,7 +78,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("area_clear", K::Int, Some(("0", "100000")), "a scout's point is at least this many field units from Earth's center (clear of its disc as drawn)"),
             param("dart_min", K::Int, Some(("0", "100000")), "a scout darts to a point at least this many field units from its last"),
             param("scout_spacing", K::Int, Some(("0", "100000")), "a new point is at least this many field units from every other scout's, where the box has room"),
-            param("escape_years", K::Int, Some(("1", "1000")), "a scout not destroyed this many years after it came teleports away"),
+            param("scouts_max", K::Int, Some(("1", "20")), "the most scouts here at once: a wave brings only what there is room for, and none comes where there is no room"),
             param("intel_per_scout_day", K::Fx, Some(("0", "1000000")), "intel each scout alive adds a day"),
             param("intel_per_rank", K::Fx, Some(("0.000001", "1000000000")), "intel per rank: the rank is intel over this, rounded down"),
             param("intel_rank_mult", K::Fx, Some(("1", "10")), "each intel rank multiplies the swarm's strength against human ships by this"),
@@ -115,7 +115,7 @@ pub struct Params {
     pub area_clear: i64,
     pub dart_min: i64,
     pub scout_spacing: i64,
-    pub escape_years: i64,
+    pub scouts_max: u32,
     pub intel_per_scout_day: Fx,
     pub intel_per_rank: Fx,
     pub intel_rank_mult: Fx,
@@ -150,7 +150,7 @@ impl Params {
             area_clear: mc.int("area_clear"),
             dart_min: mc.int("dart_min"),
             scout_spacing: mc.int("scout_spacing"),
-            escape_years: mc.int("escape_years"),
+            scouts_max: mc.int("scouts_max") as u32,
             intel_per_scout_day: mc.fx("intel_per_scout_day"),
             intel_per_rank: mc.fx("intel_per_rank"),
             intel_rank_mult: mc.fx("intel_rank_mult"),
@@ -343,7 +343,7 @@ pub fn strength(r: &Rules, rank: u32) -> Fx {
 
 /// The swarm's strength in an arrival battle at `rank` (327): the waves' `swarm_scale` (its
 /// side's own, as `warships.combat_strength` is Earth's) times [`strength`]. The scouts on
-/// the calendar fight at [`strength`] alone.
+/// the calendar take neither (608).
 pub fn arrival_strength(r: &Rules, rank: u32) -> Fx {
     // Saturates at `Fx::MAX` as [`strength`] does.
     battle::shipped().cfg.waves.swarm_scale.checked_mul(strength(r, rank)).unwrap_or(Fx::MAX)
@@ -365,7 +365,7 @@ pub fn wave_strength_at(r: &Rules, wave: usize, rank: u32) -> Fx {
     sum * w.threat * arrival_strength(r, rank)
 }
 
-/// A warship's damage a calendar day to the scout it is on, before intel: the
+/// A warship's damage a calendar day to the scout it is on: the
 /// battle's fire at a coarse step (232, `battle::coarse_hit`): `fight_seconds_per_day` of
 /// its attacks on one target in reach, at combat strength `strength` (`combat_strength`:
 /// the config's times ship tech), with the ship's color's multiplier on the
@@ -391,7 +391,7 @@ fn place(w: &Warship, d: u64) -> Point {
     Point { x: part(w.from.x, w.at.x), y: part(w.from.y, w.at.y) }
 }
 
-/// The warships `here`'s damage a calendar day to a scout of type `scout`, before intel.
+/// The warships `here`'s damage a calendar day to a scout of type `scout`.
 pub fn hunters_hit(r: &Rules, here: &[&crate::state::Warship], scout: &str, strength: Fx) -> Fx {
     here.iter().fold(Fx::ZERO, |h, w| h + ship_damage(r, &w.kind, scout, strength))
 }
@@ -444,14 +444,17 @@ fn dwell(r: &Rules, g: &mut GameState) -> u64 {
 
 /// A wave of scouts comes on day `d` of timeline `number`: its size drawn (timeline 1's
 /// first is `first_wave_size`), each scout's type drawn from those come by the year, each
-/// at its own drawn point (`draw_point`, apart from the other scouts').
-fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
+/// at its own drawn point (`draw_point`, apart from the other scouts'). Only as many come as
+/// `scouts_max` leaves room for; with no room the wave doesn't come: no note, and the next one
+/// to come takes its number (608). Whether it came.
+fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) -> bool {
     let p = &r.p.scouts;
     let year = super::timeline::year_of(r, d);
     let types: Vec<&String> = p.scout_from.iter().filter(|(_, &y)| y <= year).map(|(k, _)| k).collect();
     let count =
         if number == 1 && sw.waves == 0 { p.first_wave_size } else { g.stream(SCOUTS).int_in(p.wave_min, p.wave_max) };
-    sw.waves += 1;
+    let count = count.min(p.scouts_max.saturating_sub(sw.scouts.len() as u32));
+    sw.waves += u32::from(count > 0);
     for _ in 0..count {
         let kind = types[g.stream(SCOUTS).below(types.len() as u32) as usize].clone();
         let others: Vec<Point> = sw.scouts.iter().map(|c| c.at).collect();
@@ -476,7 +479,10 @@ fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
     let dpy = r.p.economy.days_per_year as u32;
     let gap = g.stream(SCOUTS).int_in(p.wave_gap_min_years as u32 * dpy, p.wave_gap_max_years as u32 * dpy);
     sw.next_wave = d + u64::from(gap);
-    g.note("scouts", &format!("wave_{}_{}", sw.waves, count));
+    if count > 0 {
+        g.note("scouts", &format!("wave_{}_{}", sw.waves, count));
+    }
+    count > 0
 }
 
 /// Intel one scout adds a day: `intel_per_scout_day` × `intel_growth_mult` (Cortex talents, Fringe's track passive).
@@ -495,11 +501,6 @@ pub fn intel_after_day(r: &Rules, g: &GameState, intel: Fx, scouts: usize) -> Fx
     } else {
         gained
     }
-}
-
-/// Days a scout stays before it teleports away (`escape_years`).
-pub fn escape_days(r: &Rules) -> u64 {
-    (r.p.scouts.escape_years * r.p.economy.days_per_year) as u64
 }
 
 /// (526, Matt) A retiring run's last credits, whole ones, go to Earth's shipyards: they join
@@ -525,35 +526,31 @@ pub fn send_last_credits(r: &Rules, g: &mut GameState) -> Option<SentCredits> {
     Some(SentCredits { credits, points })
 }
 
+/// Timeline 1's first scout, come in the retirement's gap being played (`gap`, its first day):
+/// Earth's ships leave it alone until the next run begins, so its own kill never follows First
+/// Contact at once (608, Matt: that one scout only; a second flight in the same gap is hunted).
+fn held(s: &Scout, timeline: u32, gap: Option<u64>) -> bool {
+    timeline == 1 && s.wave == 1 && gap.is_some_and(|from| s.arrived >= from)
+}
+
 /// The calendar's day `d` for the swarm (`timeline::tick` after the calendar moves, and
-/// each day of a retirement's gap): scouts past `escape_years` teleport away (first, so a
-/// wave that day keeps clear of none of them); a wave if one is due before the arrival;
+/// each day of a retirement's gap): a wave if one is due before the arrival;
 /// production; scouts dart, their hunters with them; warships pick targets and set off; those
 /// on their scout fire; then intel
-/// rises by each scout alive, and Earth concern by its day's growth (`in_gap`: a
-/// retirement's day, when rank adds none and the talents' `gap_concern_growth_mult` applies).
-pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
+/// rises by each scout alive, and Earth concern by its day's growth. `gap`: on a retirement's
+/// day, the first day of its gap (rank then adds no concern, the talents'
+/// `gap_concern_growth_mult` applies, and timeline 1's first scout, come in that gap, isn't
+/// hunted until the next run begins: 608, [`held`]).
+pub fn day(r: &Rules, g: &mut GameState, gap: Option<u64>) {
     let Some(t) = g.saga.timeline.as_ref() else { return };
     let (d, arrival, number) = (t.day, t.arrival, t.number);
     let k = points_per_year(r, g);
     let mut sw = std::mem::take(&mut g.saga.timeline.as_mut().expect("checked").swarm);
     let p = &r.p.scouts;
     let cfg = &battle::shipped().cfg;
-    let escape_days = escape_days(r);
+    let in_gap = gap.is_some();
     let waves_before: Vec<u32> = sw.scouts.iter().map(|s| s.wave).collect();
-    let mut kept = Vec::with_capacity(sw.scouts.len());
-    for s in std::mem::take(&mut sw.scouts) {
-        if d >= s.arrived + escape_days {
-            sw.escaped += 1;
-            g.note("scouts", &format!("escaped_{}", s.number));
-            sw.gone.push(gone_row(&s, d, "escaped"));
-        } else {
-            kept.push(s);
-        }
-    }
-    sw.scouts = kept;
-    if d >= sw.next_wave && d < arrival {
-        wave(r, g, &mut sw, d, number);
+    if d >= sw.next_wave && d < arrival && wave(r, g, &mut sw, d, number) {
         g.career.flags.insert(SEEN_FLAG.to_string());
     }
     // Production (250): the day's points (Earth production times concern's fill) go to the
@@ -605,7 +602,7 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     // Warships: a ship keeps its scout while it lives; a free one takes the live scout
     // with the fewest ships (the earliest on a tie) and sets off for it from where it is, in
     // one trip; with no scout to hunt it goes home to Earth.
-    let alive: Vec<u32> = sw.scouts.iter().map(|s| s.number).collect();
+    let alive: Vec<u32> = sw.scouts.iter().filter(|s| !held(s, number, gap)).map(|s| s.number).collect();
     let mut count: BTreeMap<u32, u32> = alive.iter().map(|n| (*n, 0)).collect();
     for w in &mut sw.ships {
         if w.target.is_some_and(|n| !alive.contains(&n)) {
@@ -630,13 +627,12 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
         let speed = cfg.ship(&w.kind).map(|s| s.class.speed).unwrap_or(Fx::ONE);
         (w.from, w.at, w.depart, w.land) = (from, goal, d, d + travel_days(r, from, goal, speed));
     }
-    // Fire: every warship on its scout hits it, at Earth's combat
-    // strength (ship tech, 250), divided by the swarm's strength at its intel rank.
-    let swarm = strength(r, rank(r, sw.intel));
+    // Fire: every warship on its scout hits it, at Earth's combat strength (ship tech, 250).
+    // The swarm's intel doesn't lessen it (608, Matt).
     let ours = combat_strength(r, g);
     let mut kept = Vec::with_capacity(sw.scouts.len());
     for mut s in std::mem::take(&mut sw.scouts) {
-        s.hull -= hunters_hit(r, &hunters_here(&sw.ships, &s, d), &s.kind, ours) / swarm;
+        s.hull -= hunters_hit(r, &hunters_here(&sw.ships, &s, d), &s.kind, ours);
         if s.hull > Fx::ZERO {
             kept.push(s);
             continue;
@@ -646,7 +642,7 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
         sw.gone.push(gone_row(&s, d, "destroyed"));
     }
     sw.scouts = kept;
-    // A wave whose last scout went today (destroyed or teleported away) closes (250: a beat
+    // A wave whose last scout was destroyed today closes (250: a beat
     // the screen announces).
     let mut closed: Vec<u32> = waves_before.into_iter().filter(|w| !sw.scouts.iter().any(|s| s.wave == *w)).collect();
     closed.dedup();

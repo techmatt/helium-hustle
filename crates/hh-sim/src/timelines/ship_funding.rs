@@ -11,7 +11,7 @@ use serde::Serialize;
 
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct ShipFunding {
-    /// Completions this timeline, by project (the most seen; the bonus ship aside).
+    /// Completions this timeline, by project (the most seen).
     pub built: BTreeMap<String, u32>,
     /// What was paid into Ships-group projects, by resource (each completion's own cost +
     /// progress, its rises summed).

@@ -10,7 +10,7 @@ screen: [../ui/space.md](../ui/space.md).
 **When.** On the calendar, while a timeline runs: the day's last step (`timeline::tick`, right
 after the calendar moves a day, before the arrival check) and each day of a retirement's gap,
 one by one (`timeline::on_retire`). The alert level and production run from a timeline's first
-day (timeline 1's: the reveal, 325). The day's order: escapes,
+day (timeline 1's: the reveal, 325). The day's order:
 a wave, production, scouts' jumps, warships' targets and trips, fire, intel, the alert level.
 
 **Units are battle rows.** A scout type is an enemy row of `configs/battle.json` with `"scout":
@@ -24,7 +24,9 @@ arrival's battle play the same rows.
 **Waves.** The first comes on `first_year`'s first day, every timeline. Each next one comes a
 drawn number of days later, `wave_gap_min_years` to `wave_gap_max_years` years; none comes on
 or after the arrival's day. A wave's size is drawn, `wave_min` to `wave_max`, but timeline 1's
-first wave, which is always `first_wave_size` (a single scout). Each scout's type
+first wave, which is always `first_wave_size` (a single scout). **At most `scouts_max` scouts are here at once**
+(608, Matt): a wave brings only as many as there is room for. One that finds no room doesn't come and nothing tells it;
+the days to the next are drawn as ever, and the next to come takes its number. Each scout's type
 is drawn evenly from the `scout_from` types whose year has come (Surveyors from 2180), and each
 takes its own point. A scout's hull is its row's.
 
@@ -38,8 +40,7 @@ point, else the first clear of Earth.
 **Movement.** A scout stays at its point for a drawn `dwell_min_days` to `dwell_max_days`,
 then darts to a new one. A trip, a scout's or a ship's, takes the distance over `speed ×
 travel_per_speed` days (its row's battle speed), rounded up, at least one: about a week for a
-light ship's from Earth. A scout still
-here `escape_years` after it came **teleports away** (first thing in the day). The screen
+light ship's from Earth. **A scout never leaves** (608, Matt): it stays until it is destroyed. The screen
 draws a dwelling scout drifting slowly round its point (display only).
 
 **The alert level** (226) is a bar of `concern_max`. It runs from every timeline's first day
@@ -69,14 +70,19 @@ lives; a free ship takes the scout here with the fewest ships (the earliest on a
 wave splits the fleet. **A ship makes one trip to its scout** (596, Matt), as long as its own
 speed takes to the scout's point when it sets off (where the scout is, or heads). A scout that darts
 doesn't lengthen it: when the trip ends the ship is on its scout, wherever that is, and it
-stays on it, through every dart, until the scout is destroyed or teleports away. Then the ship
+stays on it, through every dart, until the scout is destroyed. Then the ship
 takes another scout, or goes home, by one trip from there (the dart's end, if the scout goes mid-dart); one still under way when its scout
 goes turns at once, from the place it had reached (a straight line's share of the way).
 
+**Timeline 1's first scout waits for the player** (608, Matt): if it comes in a retirement's gap, no ship hunts it until
+the next run begins, so its kill never follows First Contact at once. Its intel and alert level count
+as usual. That one scout only: any other is hunted through a gap (a second flight in the same one too), and so is this one in a later gap.
+
 **Fire.** Each warship on a scout takes hull off it every day, a dart's days included: its attacks'
 strength over their targets (a second's fire on one target), times Earth's combat strength (ship tech's, [production.md](production.md))
-and `fight_seconds_per_day` (every color does normal damage to a scout), divided by the swarm's
-strength (`battle::coarse_hit`, the battle's own numbers at a coarse step). A scout at 0 is
+and `fight_seconds_per_day` (every color does normal damage to a scout; `battle::coarse_hit`, the battle's own numbers
+at a coarse step). The swarm's intel doesn't lessen it (608, Matt): only the arrival's waves, their scouts too, are
+stronger for it. A scout at 0 is
 destroyed. Scouts never fire back, so a
 warship's hull only falls at the arrival.
 
@@ -84,8 +90,8 @@ warship's hull only falls at the arrival.
 Swarm Jammer is complete (248, Fringe's capstone project) it then falls by
 `jammer_intel_per_day`, never below 0. Its rank is
 `floor(intel / intel_per_rank)`; the swarm's strength against human ships is
-`intel_rank_mult ^ rank` (exact in `Fx`). It divides the calendar's fire, and at the arrival it
-multiplies the swarm's hull and every ability's strength.
+`intel_rank_mult ^ rank` (exact in `Fx`). At the arrival it
+multiplies the swarm's hull and every ability's strength; before that it does nothing.
 
 **The arrival** (232): the fleet fights the swarm's three waves, each a tick battle of the
 battle rows, and production and the calendar's repair go on between them
@@ -95,8 +101,8 @@ Scout and wave 3 a Surveyor (`configs/battle.json`).
 
 **What carries.** A retirement changes nothing here: the gap runs it day by day (Earth Tech's
 tracks grow in the gap, so `K` rises through it, and a `ship` row may open a type; the Nationalist rank-10
-passive on Shipyard output stops on the day the fading score falls under it, 521); what the gap's days note (a wave, an
-escape, an upgrade reached) opens the new run's Recent Activity, dated its day 0. A fall wipes it with the timeline: scouts,
+passive on Shipyard output stops on the day the fading score falls under it, 521); what the gap's days note (a wave, a
+scout destroyed, an upgrade reached) opens the new run's Recent Activity, dated its day 0. A fall wipes it with the timeline: scouts,
 intel, fleet, points, alert level; the next timeline's first wave is due on `first_year` again, and
 its alert level starts at `concern_start` on its first day, the Telescope taken with the
 timeline's other projects. The first
@@ -135,7 +141,7 @@ None: scouts, production and targeting run on their own.
 | `area_clear` | 340 | 0 to 100000 | A scout's point is at least this many field units from Earth's center (clear of its disc as drawn). |
 | `dart_min` | 420 | 0 to 100000 | A scout darts to a point at least this many field units from its last. |
 | `scout_spacing` | 220 | 0 to 100000 | A new point is at least this many field units from every other scout's, where the box has room. |
-| `escape_years` | 7 | 1 to 1000 | A scout not destroyed this many years after it came teleports away. |
+| `scouts_max` | 4 | 1 to 20 | The most scouts here at once: a wave brings only what there is room for, and none comes where there is no room. |
 | `intel_per_scout_day` | 1 | 0 to 1000000 | Intel each scout alive adds a day. |
 | `intel_per_rank` | 5475 | 0.000001 to 1000000000 | Intel per rank: the rank is intel over this, rounded down. |
 | `intel_rank_mult` | 1.14 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |
@@ -149,7 +155,7 @@ None: scouts, production and targeting run on their own.
 | `production_growth` | 30 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline). |
 | `launches_per_percent` | 8 | 0.0001 to 1000000 | Shipments raise shipyard output (270, 550): 1% for every this many of the timeline's launches (each weighted by how full it was), with no ceiling. |
 | `last_credits_points` | 0.04 | 0 to 1000000 | Ship points each credit left at a retirement gives Earth's shipyards (526; 528: less than a credit's worth buys as the player's own ships, AEGIS aside). |
-| `fight_seconds_per_day` | 0.0032 | 0 to 86400 | A day a warship is on a scout is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
+| `fight_seconds_per_day` | 0.0016 | 0 to 86400 | A day a warship is on a scout is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 1.1 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
 <!-- /params -->
 

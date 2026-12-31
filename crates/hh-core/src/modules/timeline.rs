@@ -272,7 +272,7 @@ pub fn tick(r: &Rules, g: &mut GameState) {
     g.saga.timeline.as_mut().expect("started above").day += 1;
     crate::chronicle::fresh_run(g);
     crate::chronicle::day(r, g, false);
-    super::scouts::day(r, g, false);
+    super::scouts::day(r, g, None);
     super::events::fire_cards(r, g);
     let t = g.saga.timeline.as_ref().expect("started above");
     if !t.battle.begun && (t.day < t.arrival || !arrive(r, g)) {
@@ -629,6 +629,7 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     // ones do (`career::gap`), so what a rank gives there holds only while the rank does: the
     // Rationalist's part of the research (515) and the milestone passives (521).
     let to = gap_end(r, g).expect("checked above");
+    let from = g.saga.timeline.as_ref().expect("checked above").day + 1;
     let focus = super::earth_tech::focus_now(r, g);
     let fade = super::ideology::gap_decay_factor(r, g);
     while g.saga.timeline.as_ref().expect("checked above").day < to {
@@ -638,7 +639,7 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
         super::earth_tech::gap_day(r, g, focus);
         g.saga.timeline.as_mut().expect("checked above").day += 1;
         crate::chronicle::day(r, g, true);
-        super::scouts::day(r, g, true);
+        super::scouts::day(r, g, Some(from));
     }
     let t = g.saga.timeline.as_ref().expect("checked above");
     let super_timeline = t.super_timeline;

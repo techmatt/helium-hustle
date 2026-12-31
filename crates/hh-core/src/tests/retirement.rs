@@ -161,6 +161,7 @@ fn a_rank_10_passive_stops_on_the_gap_day_its_rank_fades_away() {
         let mut by_hand = g.clone();
         earth_tech::send(&r, &mut by_hand);
         let focus = earth_tech::focus_now(&r, &by_hand);
+        let from = by_hand.saga.timeline.as_ref().unwrap().day + 1;
         for n in 1..=days {
             let mut now = faded(&r, &g, score, n);
             assert_eq!(now >= rank_10, n <= held);
@@ -171,7 +172,7 @@ fn a_rank_10_passive_stops_on_the_gap_day_its_rank_fades_away() {
             assert_eq!(ideology::passive_on(&r, &by_hand, axis), n <= held, "{axis}, day {n}");
             earth_tech::gap_day(&r, &mut by_hand, focus);
             by_hand.saga.timeline.as_mut().unwrap().day += 1;
-            scouts::day(&r, &mut by_hand, true);
+            scouts::day(&r, &mut by_hand, Some(from));
         }
         let mut real = g.clone();
         timeline::on_retire(&r, &mut real);

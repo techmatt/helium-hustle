@@ -68,7 +68,7 @@ track opens joins level with the least of the others, so it catches nothing up. 
 builds Pickets only until a colored type is open (`earth_tech::open_ships`): the type Picket is
 `warships.start`'s. The player's own ships don't count in it. The fleet is cumulative. AEGIS (248), which Earth never builds,
 joins only from its global project ([earth_tech_rows.md](earth_tech_rows.md), *Capstones*). A launch and
-a wave's close (its last scout gone, destroyed or teleported away) are noted (`warships
+a wave's close (its last scout destroyed) are noted (`warships
 launched_<type>`, `scouts cleared_<wave>`): the screen's banners (250). A launch before the
 career's first scout (`scouts_seen`: timeline 1's, whose yards build from the reveal) is not
 noted (Matt, Dec 11; 330).

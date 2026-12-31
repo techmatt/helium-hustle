@@ -6794,10 +6794,6 @@ button.big.popup-pause {
 .space-fleet-head {
   font-size: 12px;
 }
-.space-scout-leaves {
-  font-size: 11px;
-  color: var(--muted);
-}
 .space-strip-types {
   display: flex;
   flex-wrap: wrap;

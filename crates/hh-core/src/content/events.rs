@@ -300,10 +300,6 @@ pub enum Unlock {
         resource: String,
         amount: Fx,
     },
-    /// (299, an `on_complete` only: once) A second warship of the class of the first Ships-group
-    /// project completed this timeline joins the fleet; if that was a class no Earth Tech row
-    /// or starting list names (AEGIS), the strongest open class instead.
-    BonusShip,
     /// (548, an `on_complete` only: once) `amount` off the run's boredom, never below 0; no
     /// modifier changes it.
     RelieveBoredom {
@@ -330,7 +326,6 @@ impl Unlock {
             Unlock::StartWith { resource, amount } => c.resource(resource).is_some() && *amount > Fx::ZERO,
             Unlock::RelieveBoredom { amount } => *amount > Fx::ZERO,
             Unlock::FirstFullLaunch { demand } => *demand > Fx::ZERO,
-            Unlock::BonusShip => true,
         }
     }
 }
@@ -382,7 +377,7 @@ pub struct Event {
     /// the web client's `src/assets/quests/` (docs/rules/events-display.md).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<String>,
-    /// Applied once a career, as the quest completes (`grant`, `bonus_ship` and `relieve_boredom` only): unlike
+    /// Applied once a career, as the quest completes (`grant` and `relieve_boredom` only): unlike
     /// `unlocks`, a new run doesn't re-apply it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub on_complete: Vec<Unlock>,

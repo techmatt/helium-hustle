@@ -99,7 +99,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   output and its sources); shipyards (each ship under construction with type, progress and
   ETA; the fleet as ship icons by type); the strength matchup ("Our fleet N · Wave K ≈ M" since 344,
   intel's rank, its bar to the next and "+N a day from K scouts"; each source); the scouts
-  here, each with its time until it teleports away. **Clearer cards (Matt, Dec 30; 596):** the
+  here. **Clearer cards (Matt, Dec 30; 596):** the
   scouts' card goes first while any is here; the fleet's strength stands in one place, the
   matchup's headline ("Our fleet 8, 16 with ships being built"), with 542's color bar under it (its strip
   stays on Projects only) and "Uneven colors lower the total." while they are; a ship output
@@ -116,7 +116,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   spec [ui/battle-view.md](../ui/battle-view.md)).
   *(defaults, 250)* A banner stays about 6 seconds, clicks passing through it to the controls under it
   (297), three at most; a wave
-  closes when its last scout is gone (destroyed or teleported away).
+  closes when its last scout is destroyed.
 - **Flocks (Matt, Dec 11; 338; spec [ui/battle-view.md](../ui/battle-view.md), *The arrival's picture*;
   336's prototype approved).** The Space view draws arrival waves, scout fights and the fall's
   wave as flocks. Light ships fly as a flock of craft (542: the Tender too); heavy ones (the Ranger too),

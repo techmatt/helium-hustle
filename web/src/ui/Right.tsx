@@ -452,14 +452,13 @@ function describe(v: View, a: Activity): ComponentChildren {
       return panelText('activity.driven_back');
     case 'earth_tech':
       return `Earth Tech: ${name(v, a.id)}`;
-    // The swarm's scouts (225): `wave_<n>_<count>`, `destroyed_<number>`, `escaped_<number>`,
+    // The swarm's scouts (225): `wave_<n>_<count>`, `destroyed_<number>`,
     // `cleared_<wave>`.
     case 'scouts': {
       const [what, x, y] = a.id.split('_');
       if (what === 'wave') return panelText('activity.flight_arrived', { flight: x, count: y, scouts: y === '1' ? 'scout' : 'scouts' });
       if (what === 'destroyed') return panelText('activity.scout_destroyed', { number: x });
-      if (what === 'cleared') return panelText('activity.scouts_closed', { flight: x });
-      return panelText('activity.scout_escaped', { number: x });
+      return panelText('activity.scouts_closed', { flight: x });
     }
     // Earth's yards (250): `launched_<type>`.
     case 'warships':

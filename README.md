@@ -86,7 +86,8 @@ block means removing its struct and field too.
 filters: `cargo test-all -p hh-core golden`. Backgrounded, end the command `; echo EXIT $?` and wait
 for `^EXIT` with the pid beside it. How a test joins a lane, what the lanes do, timing single tests
 and why a cold build takes what it does: [docs/build-machine.md](docs/build-machine.md), *How the test
-lanes run*. In `web/`, e2e and qa are the browser lanes, on request only (when a rules change runs e2e: web/TESTING.md; an item's own script: web/CHECK-SCRIPTS.md); qa, the bug
+lanes run*. A built test binary (`target/debug/build/hh-core/*/out/hh_core-*.exe`, the newest) also runs alone from
+`crates/hh-core`, so a read set by an env var plays several values side by side with no cargo (608). In `web/`, e2e and qa are the browser lanes, on request only (when a rules change runs e2e: web/TESTING.md; an item's own script: web/CHECK-SCRIPTS.md); qa, the bug
 hunts' checker (`HH_NEW=1` adds ATLAS, `while`, program rows, the battle, variables and the fall), is [web/QA.md](web/QA.md).
 
 **A second target dir** (a parallel helper) is set absolute:

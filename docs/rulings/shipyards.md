@@ -60,11 +60,9 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
 - **A run's last credits fund the shipyards (Matt, Dec 27; 526; [rules/production.md](../rules/production.md)).**
   Skilled players spend everything before a run ends; newer ones often can't, and lose what is
   left. Leftover credits should still do something, while spending them yourself stays clearly
-  better: a retirement, forced or by hand, turns them into ship points. **The rate** (Matt, Dec 27;
-  528, was half): about three quarters of what a credit's worth buys as the player's own ships,
-  AEGIS aside (a light's ship points over its price, goods at `base_values`): "wasted credits should feel properly used". It falls as ship prices rise: 0.04 points a
-  credit on 550's (Matt, message #19905: the standing rule holds). Since 600's cheaper ships it is only about 41%, and
-  the rule would give about 0.07: reported, not moved. Credits only, once the Ships
+  better: a retirement, forced or by hand, turns them into ship points. **The rate** is 0.04 points a credit and no longer follows
+  the ship price (Matt, Dec 30; 608, ending 528's rule of three quarters of what the credits would buy as ships: the early
+  game already has too many credits). Credits only, once the Ships
   group is open (so never in timeline 1, whose leftovers are lost: Matt, 602), never at the arrival or a timeline's end; the player chooses nothing. It is
   not a way round a project's daily limit: the points go to Earth's yards at less than full value, not
   to a project. **The sent points finish the ships being built,

@@ -22,8 +22,8 @@ fn years(r: &Rules, s: &ScoutGone) -> f64 {
     (s.left - s.arrived) as f64 / r.p.economy.days_per_year as f64
 }
 
-/// A timeline-1 calendar to its end (a fall in a wave, or a win): its scouts' record.
-fn timeline_one(r: &Rules, seed: u64) -> (GameState, Vec<ScoutGone>) {
+/// A timeline-1 calendar to its end (a fall in a wave, or a win).
+fn timeline_one(r: &Rules, seed: u64) -> GameState {
     let mut g = revealed(r, seed);
     let arrival = g.saga.timeline.as_ref().unwrap().arrival;
     let ended = g.saga.ended;
@@ -32,58 +32,92 @@ fn timeline_one(r: &Rules, seed: u64) -> (GameState, Vec<ScoutGone>) {
     while g.saga.ended == ended {
         timeline::tick(r, &mut g);
     }
-    let scouts = g.saga.history[0].scouts.clone();
-    (g, scouts)
+    g
 }
 
-/// The calibration read (225): every scout of timeline 1 on seeds 1 to 40 (`SEEDS=1,2`
-/// for others). A read, on request only: it plays nothing unless `HH_SCOUTS_READ` is set,
-/// so the full lane's `--ignored` passes over it.
-/// `HH_SCOUTS_READ=1 cargo test -p hh-core --release scouts::read -- --ignored --nocapture`
+/// The default fleet's read (608): timeline 1's Earth with no help from the player (the Telescope standing, Earth's own
+/// research, no launches counted, no Drydock, rank or ship of theirs) on seeds 1 to 40 (`SEEDS=1,2` or `1-200` for
+/// others; `HH_SCOUTS_SET` as [`fleets_read`]'s), 2160 to the arrival. A scout still here then lived to it. A read, on
+/// request only: it plays nothing unless `HH_SCOUTS_READ` is set, so the full lane's `--ignored` passes over it.
+/// `HH_SCOUTS_READ=1 cargo test -p hh-core --release scouts::default_read -- --ignored --nocapture`
 #[test]
 #[ignore = "a read, on request: HH_SCOUTS_READ=1 (its doc)"]
-fn read() {
+fn default_read() {
     if std::env::var_os("HH_SCOUTS_READ").is_none() {
         return;
     }
-    let r = rules();
-    let seeds: Vec<u64> = std::env::var("SEEDS")
-        .map(|s| s.split(',').map(|x| x.trim().parse().unwrap()).collect())
-        .unwrap_or_else(|_| (1..=40).collect());
-    // Per wave: (scouts, destroyed, escaped, years each destroyed one lasted).
-    let mut waves: std::collections::BTreeMap<u32, (u32, u32, u32, Vec<f64>)> = Default::default();
+    let r = Rules::new(&super::baseline_with(&set_params())).unwrap();
+    let most = r.p.scouts.scouts_max as usize;
+    // Per flight: its scouts, those destroyed, their lives in years.
+    let mut flights: std::collections::BTreeMap<u32, (u32, u32, Vec<f64>)> = Default::default();
+    let (mut came, mut fell, mut here, mut rank, mut at_most, mut piled, mut days) = (0, 0, 0, 0, 0, 0, 0);
+    let seeds = seeds();
     for &seed in &seeds {
-        let (g, scouts) = timeline_one(&r, seed);
-        let end = &g.saga.history[0];
-        let line: Vec<String> = scouts
-            .iter()
-            .map(|s| format!("w{}#{} {} {:.1}y{}", s.wave, s.number, &s.kind[..2], years(&r, s), &s.outcome[..1]))
-            .collect();
-        println!("seed {seed}: rank {} fleet {} | {}", end.intel_rank, end.fleet.len(), line.join(" "));
-        for s in &scouts {
-            let w = waves.entry(s.wave).or_default();
-            w.0 += 1;
-            match s.outcome.as_str() {
-                "destroyed" => {
-                    w.1 += 1;
-                    w.3.push(years(&r, s));
-                }
-                "escaped" => w.2 += 1,
-                _ => {}
-            }
+        let mut g = revealed(&r, seed);
+        crate::modules::projects::mark_completed(&mut g, TELESCOPE);
+        let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+        calendar_to(&r, &mut g, timeline::day_of_year(&r, r.p.scouts.first_year) - 1);
+        while g.saga.timeline.as_ref().unwrap().day < arrival - 1 {
+            timeline::tick(&r, &mut g);
+            days += 1;
+            let scouts = &g.saga.timeline.as_ref().unwrap().swarm.scouts;
+            at_most += usize::from(scouts.len() == most);
+            piled += usize::from(scouts.len() == most && scouts.iter().any(|s| s.wave != scouts[0].wave));
+        }
+        let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+        (came, fell, here) = (came + sw.arrived, fell + sw.destroyed, here + sw.scouts.len());
+        rank += scouts::rank(&r, sw.intel);
+        for s in scouts::record(sw, arrival) {
+            let f = flights.entry(s.wave).or_default();
+            f.0 += 1;
+            f.1 += u32::from(s.outcome == "destroyed");
+            f.2.push(years(&r, &s));
         }
     }
-    for (wave, (n, d, e, mut ys)) in waves {
+    let n = seeds.len() as f64;
+    println!(
+        "fire {}: {:.2} came, {:.2} destroyed ({:.1}%), {:.2} here at the arrival, {:.1}% of days at {most} ({:.1}% with more than one flight's), intel rank {:.2}",
+        r.p.scouts.fight_seconds_per_day,
+        came as f64 / n,
+        fell as f64 / n,
+        100.0 * fell as f64 / came as f64,
+        here as f64 / n,
+        100.0 * at_most as f64 / days as f64,
+        100.0 * piled as f64 / days as f64,
+        rank as f64 / n,
+    );
+    for (flight, (c, d, mut ys)) in flights {
         ys.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        let median = ys.get(ys.len() / 2).copied().unwrap_or(f64::NAN);
-        println!("wave {wave}: {n} scouts, {d} destroyed (median {median:.1} years), {e} escaped");
+        let mean = ys.iter().sum::<f64>() / ys.len() as f64;
+        println!(
+            "  flight {flight}: {:.2} scouts a timeline, {:.1}% destroyed, years here: mean {mean:.1}, median {:.1}, longest {:.1}",
+            c as f64 / n,
+            100.0 * d as f64 / c as f64,
+            ys[ys.len() / 2],
+            ys[ys.len() - 1]
+        );
     }
+}
+
+/// A read's seeds: `SEEDS` (`1,2` or `1-200`), or 1 to 40.
+fn seeds() -> Vec<u64> {
+    let given = std::env::var("SEEDS").unwrap_or_else(|_| "1-40".into());
+    match given.split_once('-') {
+        Some((a, b)) => (a.trim().parse().unwrap()..=b.trim().parse().unwrap()).collect(),
+        None => given.split(',').map(|x| x.trim().parse().unwrap()).collect(),
+    }
+}
+
+/// A read's other values for the scouts' params: `HH_SCOUTS_SET=fight_seconds_per_day=0.0032,travel_per_speed=1.1`.
+fn set_params() -> Vec<(&'static str, &'static str, serde_json::Value)> {
+    let set: &'static str = std::env::var("HH_SCOUTS_SET").unwrap_or_default().leak();
+    set.split(',').filter_map(|x| x.split_once('=')).map(|(k, v)| ("scouts", k, serde_json::json!(v))).collect()
 }
 
 /// The scouts alone (596): timeline 1's flights on seeds 1 to 40 (`SEEDS` for others) against
 /// fixed fleets of light ships, there from the first scout on, with nothing built and no Earth Tech
-/// growing: the days each scout destroyed lasted and the share that teleported away. The flights
-/// still here at the arrival are left out. A read, on request only, as [`read`]:
+/// growing: the days each scout destroyed lasted and the share still here at the arrival. A read, on
+/// request only, as [`default_read`]:
 /// `HH_SCOUTS_READ=1 cargo test -p hh-core --release scouts::fleets_read -- --ignored --nocapture`
 #[test]
 #[ignore = "a read, on request: HH_SCOUTS_READ=1 (its doc)"]
@@ -97,23 +131,19 @@ fn fleets_read() {
         ("scouts", "production_growth", zero()),
         ("earth_tech", "passive_per_day", zero()),
     ];
-    // `HH_SCOUTS_SET=fight_seconds_per_day=0.0032,travel_per_speed=1.1`: other values for the params.
-    let set = std::env::var("HH_SCOUTS_SET").unwrap_or_default();
-    edits.extend(set.split(',').filter_map(|x| x.split_once('=')).map(|(k, v)| ("scouts", k, serde_json::json!(v))));
+    edits.extend(set_params());
     let r = Rules::new(&super::baseline_with(&edits)).unwrap();
-    let seeds: Vec<u64> = std::env::var("SEEDS")
-        .map(|s| s.split(',').map(|x| x.trim().parse().unwrap()).collect())
-        .unwrap_or_else(|_| (1..=40).collect());
+    let seeds = seeds();
     let kinds = ["tender", "hornet", "cutter"];
-    let line = |what: &str, days: &mut Vec<u64>, escaped: usize| {
+    let line = |what: &str, days: &mut Vec<u64>, here: usize| {
         days.sort();
-        let n = days.len() + escaped;
+        let n = days.len() + here;
         let median = days.get(days.len() / 2).copied().unwrap_or(0);
-        println!("{what}: {n} scouts, median {median} days, {:.1}% teleported away", 100.0 * escaped as f64 / n as f64);
+        println!("{what}: {n} scouts, median {median} days, {:.1}% still here", 100.0 * here as f64 / n as f64);
     };
-    let (mut all, mut all_escaped) = (Vec::new(), 0);
+    let (mut all, mut all_here) = (Vec::new(), 0);
     for fleet in [1, 2, 3, 4, 6, 8, 12, 16] {
-        let (mut days, mut escaped) = (Vec::new(), 0);
+        let (mut days, mut here) = (Vec::new(), 0);
         for &seed in &seeds {
             let mut g = revealed(&r, seed);
             calendar_to(&r, &mut g, timeline::day_of_year(&r, r.p.scouts.first_year) - 1);
@@ -123,18 +153,14 @@ fn fleets_read() {
             calendar_to(&r, &mut g, arrival - 1);
             let sw = &g.saga.timeline.as_ref().unwrap().swarm;
             assert_eq!(sw.ships.len(), fleet, "nothing built");
-            for s in &sw.gone {
-                match s.outcome.as_str() {
-                    "destroyed" => days.push(s.left - s.arrived),
-                    _ => escaped += 1,
-                }
-            }
+            days.extend(sw.gone.iter().map(|s| s.left - s.arrived));
+            here += sw.scouts.len();
         }
         all.extend(&days);
-        all_escaped += escaped;
-        line(&format!("fleet {fleet}"), &mut days, escaped);
+        all_here += here;
+        line(&format!("fleet {fleet}"), &mut days, here);
     }
-    line("all", &mut all, all_escaped);
+    line("all", &mut all, all_here);
 }
 
 #[test]
@@ -171,20 +197,96 @@ fn the_first_scout_comes_in_2160_and_the_bar_runs_from_the_reveal() {
     assert!(years <= 18, "warships are built: none in {years} years");
 }
 
-/// Done-when (225): the first scout escapes after 7 years with intel risen; a later one is
-/// destroyed in about 5 years.
+/// 608 (Matt): a scout stays until it is destroyed and there are never more than `scouts_max`. With nothing to
+/// hunt them, flights fill the sky, each cut to the room left; one with no room says nothing and takes no number.
 #[test]
-fn the_first_scouts_escape_and_a_later_one_falls() {
+fn scouts_never_leave_and_never_pass_the_most() {
+    let none = || serde_json::json!("0");
+    let config =
+        super::baseline_with(&[("scouts", "production_base", none()), ("scouts", "production_growth", none())]);
+    let r = Rules::new(&config).unwrap();
+    let most = r.p.scouts.scouts_max;
+    for seed in 1..=12 {
+        let mut g = revealed(&r, seed);
+        let (first, arrival) =
+            (timeline::day_of_year(&r, r.p.scouts.first_year), g.saga.timeline.as_ref().unwrap().arrival);
+        calendar_to(&r, &mut g, first);
+        let (mut due, mut last) = (0, 0);
+        while g.saga.timeline.as_ref().unwrap().day < arrival - 1 {
+            let next = g.saga.timeline.as_ref().unwrap().swarm.next_wave;
+            timeline::tick(&r, &mut g);
+            let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+            due += u32::from(sw.next_wave != next);
+            assert!(sw.scouts.len() >= last && sw.scouts.len() <= most as usize, "seed {seed}");
+            last = sw.scouts.len();
+        }
+        let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+        assert!(sw.gone.is_empty() && sw.scouts[0].arrived == first, "the first is here still");
+        assert_eq!((sw.arrived, sw.scouts.len() as u32), (most, most), "full, and no more");
+        assert!(sw.waves < 1 + due, "seed {seed}: a flight found no room");
+        let told: Vec<(u32, u32)> = g
+            .run
+            .activity
+            .iter()
+            .filter_map(|a| a.id.strip_prefix("wave_")?.split_once('_'))
+            .map(|(w, n)| (w.parse().unwrap(), n.parse().unwrap()))
+            .collect();
+        assert_eq!(told.iter().map(|x| x.0).collect::<Vec<_>>(), (1..=sw.waves).collect::<Vec<_>>());
+        assert!(told.iter().all(|x| x.1 > 0) && told.iter().map(|x| x.1).sum::<u32>() == most, "{told:?}");
+    }
+}
+
+/// 608 (Matt): before the arrival, intel doesn't make a scout harder to kill.
+#[test]
+fn intel_leaves_the_calendars_fire_alone() {
+    let (r, mut g) = two_on_two();
+    calendar_to(&r, &mut g, timeline::day_of_year(&r, r.p.scouts.first_year) + 20);
+    let mut wise = g.clone();
+    wise.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(9);
+    let hit = r.view(&g).swarm.into_inner().unwrap().scouts[0].damage_per_day;
+    assert!(hit > Fx::ZERO && hit == r.view(&wise).swarm.into_inner().unwrap().scouts[0].damage_per_day, "as shown");
+    let before = g.saga.timeline.as_ref().unwrap().swarm.scouts[0].hull;
+    timeline::tick(&r, &mut g);
+    timeline::tick(&r, &mut wise);
+    let hull = |g: &GameState| g.saga.timeline.as_ref().unwrap().swarm.scouts[0].hull;
+    assert_eq!((hull(&g), hull(&wise)), (before - hit, before - hit));
+}
+
+/// 608 (Matt): timeline 1's first scout, come in a retirement's gap, is at full hull when the next run begins, its
+/// intel and alert level counted; from then on Earth's ships hunt it, a later gap included.
+#[test]
+fn the_first_scout_waits_for_the_player() {
     let r = rules();
-    let (g, scouts) = timeline_one(&r, 3);
-    let first = &scouts[0];
-    assert_eq!((first.wave, first.outcome.as_str()), (1, "escaped"), "{scouts:?}");
-    assert!((years(&r, first) - r.p.scouts.escape_years as f64).abs() < 0.01, "teleports away after 7 years");
-    let later = scouts.iter().find(|s| s.wave > 1 && s.outcome == "destroyed").expect("a later scout falls");
-    // 250's build times and ship tech move it (2.96 years on this seed; 337's fewer, stronger
-    // ships come later and hit harder: here wave 2's escape and wave 3's falls in 1.16).
-    assert!((1.0..=7.0).contains(&years(&r, later)), "about 5 years: {later:?}");
-    assert!(g.saga.history[0].intel_rank > 0, "intel rose");
+    let fleet = |g: &mut GameState| {
+        let t = g.saga.timeline.as_mut().unwrap();
+        t.swarm.ships = (0..3).map(|_| scouts::new_ship("cutter".into(), t.day, false)).collect();
+    };
+    let swarm = |g: &GameState| g.saga.timeline.as_ref().unwrap().swarm.clone();
+    let first = timeline::day_of_year(&r, r.p.scouts.first_year);
+    let mut g = revealed(&r, 3);
+    calendar_to(&r, &mut g, first - 365);
+    fleet(&mut g);
+    let mut later = g.clone();
+    later.saga.timeline.as_mut().unwrap().number = 2;
+    retire(&r, &mut g);
+    let sw = swarm(&g);
+    let s = sw.scouts.iter().find(|s| s.number == 1).expect("here");
+    assert_eq!((s.arrived, s.hull), (first, s.max_hull), "untouched");
+    assert!(sw.intel >= r.p.scouts.intel_per_scout_day.mul_int(6 * 365) && sw.concern > Fx::ZERO, "both count");
+    assert!(sw.ships.iter().all(|w| w.target != Some(1)), "{:?}", sw.ships);
+    timeline::tick(&r, &mut g);
+    assert!(swarm(&g).ships.iter().any(|w| w.target == Some(1)), "hunted from the run's first day");
+    // Its next gap holds nothing.
+    let mut again = g.clone();
+    retire(&r, &mut again);
+    let left = swarm(&again).scouts.iter().find(|s| s.number == 1).map_or(Fx::ZERO, |s| s.hull);
+    assert!(left < swarm(&g).scouts[0].hull, "hunted through a later gap");
+    // A later timeline's first scouts don't wait.
+    retire(&r, &mut later);
+    assert!(
+        swarm(&later).gone.iter().any(|s| s.wave == 1)
+            || swarm(&later).scouts[0].hull < swarm(&later).scouts[0].max_hull
+    );
 }
 
 /// Two scouts and two Cutters (596), the yards idle: the calendar on the scouts' first day.
@@ -238,7 +340,6 @@ fn a_ship_that_reaches_a_scout_stays_on_it() {
             darts += u32::from(d >= w.0.land && d < s.land);
             on_the_way += u32::from(d < w.0.land);
         }
-        assert!(now.escaped == 0, "destroyed in time");
     }
     assert!(darts > 0 && on_the_way > 0, "hit while darting too: {darts}, {on_the_way}");
     let gone = day(&g);
@@ -340,13 +441,14 @@ fn a_retirement_gap_runs_the_scouts_day_by_day() {
     retire(&r, &mut g);
     // The same days played one by one, with Earth Tech's passive growth (232: a gap grows
     // every track, nothing sent).
-    let to = h.saga.timeline.as_ref().unwrap().day + r.p.career.gap_days;
+    let from = h.saga.timeline.as_ref().unwrap().day + 1;
+    let to = from - 1 + r.p.career.gap_days;
     crate::modules::earth_tech::send(&r, &mut h);
     let focus = crate::modules::earth_tech::focus_now(&r, &h);
     while h.saga.timeline.as_ref().unwrap().day < to {
         crate::modules::earth_tech::gap_day(&r, &mut h, focus);
         h.saga.timeline.as_mut().unwrap().day += 1;
-        scouts::day(&r, &mut h, true);
+        scouts::day(&r, &mut h, Some(from));
     }
     assert_eq!(g.saga.timeline.as_ref().unwrap().swarm, h.saga.timeline.as_ref().unwrap().swarm);
     assert!(g.saga.timeline.as_ref().unwrap().swarm.intel > Fx::ZERO);
@@ -396,7 +498,7 @@ fn timeline_one_concern_fills_from_the_first_scout() {
     calendar_to(&r, &mut g, first + full + 1);
     let v = r.view(&g).swarm.into_inner().unwrap();
     assert_eq!((v.concern, v.output_per_year), (p.concern_max, v.points_per_year), "full: the whole production");
-    // Never falls: full through the rest of the timeline (escapes and losses included).
+    // Never falls: full through the rest of the timeline (scouts destroyed included).
     let arrival = g.saga.timeline.as_ref().unwrap().arrival;
     calendar_to(&r, &mut g, arrival - 1);
     assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.concern, p.concern_max);
@@ -408,7 +510,7 @@ fn timeline_one_concern_fills_from_the_first_scout() {
 fn a_later_timeline_builds_from_its_first_day() {
     let r = rules();
     let p = &r.p.scouts;
-    let (mut g, _) = timeline_one(&r, 3);
+    let mut g = timeline_one(&r, 3);
     let t = g.saga.timeline.as_ref().unwrap();
     let first = timeline::first_day(&r);
     assert_eq!((t.number, t.day), (2, first), "the bar runs from 2120");
@@ -453,7 +555,7 @@ fn timeline_one_s_telescope_raises_the_alert_level_from_the_reveal() {
 fn the_telescope_raises_the_alert_level() {
     let r = rules();
     let p = &r.p.scouts;
-    let (mut g, _) = timeline_one(&r, 3);
+    let mut g = timeline_one(&r, 3);
     set_rank(&r, &mut g, "nationalist", 0);
     let concern = |g: &GameState| g.saga.timeline.as_ref().unwrap().swarm.concern;
     let day = |g: &GameState| g.saga.timeline.as_ref().unwrap().day;
@@ -583,7 +685,7 @@ fn scouts_are_weaponless_enemy_rows() {
 #[test]
 fn the_arrival_battle_is_the_timelines_fleet_and_intel() {
     let r = rules();
-    let (g, _) = timeline_one(&r, 3);
+    let g = timeline_one(&r, 3);
     let end = &g.saga.history[0];
     let first = &end.battles[0];
     assert_eq!((first.wave, first.start.wave), (1, 1));
@@ -676,7 +778,7 @@ fn earth_production_is_a_calendar_curve() {
     assert!(on_curve(&one), "timeline 1 from 2120: {}", at(&one));
     calendar_to(&r, &mut one, timeline::day_of_year(&r, 2150));
     assert!(on_curve(&one));
-    let (mut two, _) = timeline_one(&r, 3);
+    let mut two = timeline_one(&r, 3);
     assert!(on_curve(&two), "a later timeline's first day, 2120: {}", at(&two));
     calendar_to(&r, &mut two, timeline::day_of_year(&r, 2150));
     assert!(on_curve(&two));

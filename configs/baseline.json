@@ -98,7 +98,7 @@
     },
     "projects": {
       "variant": "drain",
-      "params": { "credits_per_day": "40", "other_divisor": 3, "energy_per_day": "50", "rank_fund_divisor": 2, "ship_price_mult": "2.04" }
+      "params": { "credits_per_day": "40", "other_divisor": 3, "energy_per_day": "50", "rank_fund_divisor": 2, "ship_price_mult": "1.5" }
     },
     "shipments": {
       "variant": "arc1",
@@ -209,7 +209,7 @@
         "area_clear": 340,
         "dart_min": 420,
         "scout_spacing": 220,
-        "escape_years": 7,
+        "scouts_max": 4,
         "intel_per_scout_day": "1",
         "intel_per_rank": "5475",
         "intel_rank_mult": "1.14",
@@ -223,7 +223,7 @@
         "production_growth": "30",
         "launches_per_percent": "8",
         "last_credits_points": "0.04",
-        "fight_seconds_per_day": "0.0032",
+        "fight_seconds_per_day": "0.0016",
         "travel_per_speed": "1.1"
       }
     },

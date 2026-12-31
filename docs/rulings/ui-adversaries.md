@@ -25,8 +25,8 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   exactly, nudge one slightly (none did at 160).
 - **Adversaries view copy (Matt, Dec 15; 377).** The swarm's scouts card: *Comes* gives the
   real start date ("They come in flights from <first scout's date> until the
-  arrival.": HELIOS knows every date); *What they do* says "A scout that isn't destroyed
-  within 7 years teleports away." and no longer "A fall resets the intel."; *Counters* reads
+  arrival.": HELIOS knows every date); *What they do* says the most there can be and that each
+  stays until it is destroyed (Matt, Dec 30; 608), and no longer "A fall resets the intel."; *Counters* reads
   "Build warships earlier in the timeline. Earth's warships hunt the scouts on their own (see
   Space).", Space a link opening the Space view. ATLAS's card: no *Next action* line while
   he isn't counting down.

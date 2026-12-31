@@ -90,5 +90,9 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 8007-8150 | 604 | 267 | fresh | `generalist` (Act 1) | the same two |
 | 8151-8198 | 606 | 269 | fresh | T3, all tiers | main 9c0ea547 against Earth's share of unspent new science with the old players, then with the new |
 | 8199-8246 | 606 | 269 | fresh | `timelines --timelines 3 --json`, Rationalist and Humanist, all tiers | the same three; Humanist without the new players |
+| 8247-8294 | 608 | 271 | fresh | T with 4 (skilled), 6 (medium) and 8 (casual) timelines | main 895aa92c against part 1 (the scouts), parts 1 and 2 (A Ship of Your Own's science), then the ship price 1.5 |
+| 8295-8494 | 608 | 271 | fresh | `scouts::default_read` (hh-core) | timeline 1's Earth with no help, Earth's fire 0.0016 |
+| 1-120 | 608 | 271 | tuning | `scouts::default_read` | the same over nine rates of fire |
+| 6657-6704, 7863-7958 | 608 | 271 | tuning | T with 4 timelines, medium | the ship price, 1.1 to 1.8, by config |
 
-Next free: 8247
+Next free: 8639

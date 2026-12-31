@@ -61,12 +61,10 @@ every chain quest before that one.
 quest's `on_complete` grants are added as it completes, once a career (unlike its `unlocks`,
 a new run doesn't re-apply them; a scenario's starting quests don't: its resources are its
 file's). Six quests have one: First Light 20 Propellant, a little over the first launch's; (582)
-Parallel Processing 500 Insight, Letting Go 5,000 credits and The Base Runs Itself 1,000 Science,
-added to the stock, not made: no modifier, no record, achievement or goal counts them, no share for ATLAS; The
+Parallel Processing 500 Insight, Letting Go 5,000 credits, The Base Runs Itself 1,000 Science and (608)
+A Ship of Your Own 2,000 Science, added to the stock, not made: no modifier, no record, achievement or goal counts them, no share for ATLAS; The
 Lunar Frontier a `relieve_boredom` (548, Matt), its amount off the run's boredom as it completes, never below 0,
-no modifier on it, the rest lost; 2.d A Ship of Your Own a `bonus_ship` (299): a second warship of the class of the timeline's first
-Ships-group completion joins the fleet, or after an AEGIS the strongest class Earth's yards
-build ([projects-ships.md](projects-ships.md)).
+no modifier on it, the rest lost.
 While a chain quest naming `pad_goods` is active, a pad may be set only to those goods (Smelting
 and First Shipment: Titanium; [shipments.md](shipments.md)).
 
@@ -155,7 +153,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   of Acts 3 to 5, the Epilogue last.
 - **`side`**, each with a reward: 2.h Big Launch a `first_full_launch`, 2.b Friends Everywhere a
   `modifier`, 2.a Full Cluster a `grant` (50 Science, so every later run starts with it),
-  2.c Know Thyself a `talent_points` (one), 2.d A Ship of Your Own a `bonus_ship`, once, 2.e
+  2.c Know Thyself a `talent_points` (one), 2.d A Ship of Your Own a `grant` (2,000 Science), once, 2.e
   Known on Earth and 2.f Early Warning a `keep_research` (Geopolitical Intelligence, Threat
   Forecasting), 2.g Charged Start a `start_with` (Energy) and 2.i Electric Sheep a `boredom_cap`.
   Act 1 has none (513). 2.a and 2.h hang beside The Lunar Frontier on

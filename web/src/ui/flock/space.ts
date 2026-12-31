@@ -4,7 +4,7 @@
 // a ship lands when its trip ends, a fast game's ships and scouts still cross the field in a
 // visible instant, and a scout under fire darts often and fast from its hunters, which stay
 // round it wherever it goes, their wings making runs at it and firing at their weapons' own
-// pace. A scout's hull and its end (destroyed, or gone on its day) are the view's.
+// pace. A scout's hull and its end are the view's.
 // While a scout is fought the camera eases in on the fight, and back out to the whole field
 // after (Matt, Dec 12; 339: flock fights follow the action).
 
@@ -191,11 +191,11 @@ export class SpaceFleet {
       const share = Number(s.max_hull) > 0 ? Number(s.hull) / Number(s.max_hull) : 0;
       units.push({ id: SCOUT_ID + s.number, def: defIndex(s.kind), x: p.x, y: p.y, share });
     }
-    // A fought scout gone from the view: destroyed, or (on its day) teleported away.
+    // A fought scout gone from the view: destroyed.
     const here = new Set(sw.scouts.map((s) => s.number));
-    for (const [n, s] of this.scouts) {
+    for (const n of this.scouts.keys()) {
       if (here.has(n)) continue;
-      deaths.push({ id: SCOUT_ID + n, x: 0, y: 0, away: day >= s.escapes });
+      deaths.push({ id: SCOUT_ID + n, x: 0, y: 0 });
       this.darts.delete(n);
     }
     this.scouts = new Map(sw.scouts.filter((s) => flocked.has(s.number)).map((s) => [s.number, s]));

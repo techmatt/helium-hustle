@@ -1442,15 +1442,15 @@ export interface TimelineView {
   chronicle: Chronicle;
 }
 
-/** A scout gone (hh-core `state::ScoutGone`): `destroyed`, `escaped`, or (in a timeline's
- * record) `here` at its end. Days are calendar days. */
+/** A scout gone (hh-core `state::ScoutGone`): `destroyed`, or (in a timeline's record)
+ * `here` at its end. Days are calendar days. */
 export interface ScoutGone {
   number: number;
   kind: string;
   wave: number;
   arrived: number;
   left: number;
-  outcome: 'destroyed' | 'escaped' | 'here';
+  outcome: 'destroyed' | 'here';
 }
 
 /** A past timeline (hh-core `state::TimelineEnd`). */
@@ -2318,7 +2318,6 @@ export interface SwarmView {
   waves: number;
   arrived: number;
   destroyed: number;
-  escaped: number;
   intel: Fx;
   rank: number;
   strength: Fx;
@@ -2330,7 +2329,8 @@ export interface SwarmView {
   intel_per_day: Fx;
   /** Intel one scout adds a day (`intel_per_day` is it times the scouts here). */
   intel_per_scout: Fx;
-  escape_years: number;
+  /** The most scouts there can be here at once. */
+  scouts_max: number;
   /** (377) The calendar day the timeline's first flight of scouts comes. */
   first_flight_day: number;
   /** The alert level's bar (226; `concern` in code). */
@@ -2488,7 +2488,6 @@ export interface ScoutView {
   hull: Fx;
   max_hull: Fx;
   arrived: number;
-  escapes: number;
   from: Point;
   at: Point;
   depart: number;

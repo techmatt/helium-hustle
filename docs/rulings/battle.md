@@ -60,9 +60,10 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   (Matt, Dec 28; 545). Timeline 1 still always falls. **Earth builds most ships** (amendment #11590; the numbers Matt, Dec 28, 550):
   filling Alert is critical; at the Resonator's first fall about 20 Earth ships and about 5 of the
   player's, by the player's price per strength (`projects.ship_price_mult`, every class together:
-  82,620 credits a light since 600) and shipyard output together, both closed-form
+  60,750 credits a light since 608) and shipyard output together, both closed-form
   params (Matt, Dec 30; 600: once every timeline was eighty years, ships 40% cheaper and shipyard output +25% give the fleets
-  back, with the waves unchanged; a first step, the final sizing comes after a sim player item); then Nationalist Alert per rank so the rank-5 play's first fall is
+  back, with the waves unchanged; 608: the price alone set again, 26% cheaper, so that about half of medium careers have first won by timeline 4,
+  after scouts stopped escaping; no target for skilled or casual); then Nationalist Alert per rank so the rank-5 play's first fall is
   at least as good as rank 0's; then the scale against the best play.
 - **Two ways to win Act 2 (Matt, Dec 28; 550).** In Act 2 it should be possible to win either by helping Earth build or by
   building one's own ships; needing both is for Act 3 on. *(default, 551)* read by two specialists of skilled, each to win within about a

@@ -68,6 +68,9 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   in Node (scouts, warships, keels, alert level) and served as `mid_act2`. `window.hhDebug.field()` gives what the
   field drew last (labels, each scout's place, each ship's craft). One `evaluate` may wait 30 s at most, so record
   into a `window` variable and poll it; the career's first scout destroyed opens a story page, which holds the clock.
+- **Scouts from First Contact to the arrival** (608's `check.mjs`): `view().swarm` is null until the career's first scout.
+  To pile scouts up, empty `swarm.ships` and `building` by `editSave` before each jump, with the `boost` cheat's boredom at 0,
+  or a forced retirement's gap skips eight years. A rules change that renames a param needs `hh-sim checkpoints make` first.
 - **The Space screen's card dropdowns** are `<details data-testid="space-more-<id>">`: a
   check script opens one by setting its `open`.
 - Edge needs an **absolute** `--user-data-dir` (the script resolves it).

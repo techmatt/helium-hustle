@@ -23,7 +23,7 @@ flying out on their one trip, landing on its day, and **on a scout** until it is
 scouts.md, *Targeting*): the hunters ring it and make runs, each
 weapon firing at its own period, and chase it through the calendar's darts and the small dodges
 the picture adds. Its label is its card's name, number and hull ("Scout #2 · 79%"). A fast game's trips are drawn no
-faster than `FASTEST`, so they still cross the field. A scout destroyed bursts; one gone on its day warps out. **The camera follows a
+faster than `FASTEST`, so they still cross the field. A scout destroyed bursts. **The camera follows a
 scout fight** (Matt, Dec 12; 339): it eases in on the bounds of every fight (each scout's
 darts and its hunters' ring, a margin round them; at most 2.5× the field's framing, never
 past its edge), and back out to the whole field once none is fought (`SpaceFleet.follow`;
@@ -73,7 +73,7 @@ from K scouts"; the next wave's makeup by the three types, each in the color tha
 dropdown: the makeup of the other waves already fought, how the estimate counts, our combat strength ×A, the swarm's from
 intel's rank, what a rank does, ship tech's rows
 and intel's sources) and **Scouts here**, first in the column while any is here (596; hull and its percent,
-status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an
+status; dropdown: the scouts destroyed). Nothing on it is an
 action. **Key beats** (`Beats.tsx`): a scout flight's coming (355: "flight" for scouts, "wave" for the arrival's), a flight closing, a launch and a
 battle starting show a banner across the top of every view (about 6 s, three at most;
 clicks pass through to the controls under it, 297), from the engine's activity notes, dropped while a scene, story page or summary tells

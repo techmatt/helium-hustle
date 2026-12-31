@@ -29,18 +29,16 @@ fleet has the least of its color, how many built this timeline, the funding rows
 - A program's `fund <project> max` funds them as any project; a ship repeats, so the line
   is done once one of the class has completed this timeline and keeps funding more, while
   `fund <project> max up to N` stops at N (466; [programs-fund.md](programs-fund.md), *Fund up
-  to N*). Completions count, not ships: A Ship of Your Own's bonus ship is none.
+  to N*). Completions count.
 - 2.d A Ship of Your Own starts as the group opens and completes on the first Ships-group completion of a timeline
-  (`ship_built`); its `bonus_ship` sends a second ship of that class, once a career, or
-  after an AEGIS the strongest open class by `battle::unit_strength`
-  ([events.md](events.md)).
+  (`ship_built`); it gives 2,000 Science, once a career ([events.md](events.md), *Quest completion*).
 
 Costs (Matt, 542): every ship of a size costs the same credits plus its color's own good,
 equal in trade value: titanium for Industry, circuit boards for Aerospace, propellant for Society. A heavy costs
 three lights and is 3.6 as strong. The rows' costs:
 [costs.md](costs.md), *Projects*; every cost the game charges is a row's times `projects.ship_price_mult` (327, Matt:
-one knob for every ship, so Earth's yards build most of the fleet; 2.04 since 600:
-82,620 credits a light).
+one knob for every ship, so Earth's yards build most of the fleet; 1.5 since 608:
+60,750 credits a light).
 These prices are independent of Earth's yard `cost` (production points, `configs/battle.json`:
 [arrival-fleets.md](arrival-fleets.md), *Ship costs*): one is the player's price, the other
 Earth's.

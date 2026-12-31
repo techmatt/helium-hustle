@@ -181,7 +181,7 @@ function CountdownMore({ sw, v }: { sw: SwarmView; v: View }) {
         </div>
       )}
       <div><PanelLine id="space.arrives" vars={{ year: v.saga.arrival_year, waves: b.waves }} /></div>
-      <div class="muted"><PanelLine id="space.scouts_so_far" vars={{ arrived: sw.arrived, waves: sw.waves, flights: sw.waves === 1 ? 'flight' : 'flights', destroyed: sw.destroyed, escaped: sw.escaped }} /></div>
+      <div class="muted"><PanelLine id="space.scouts_so_far" vars={{ arrived: sw.arrived, waves: sw.waves, flights: sw.waves === 1 ? 'flight' : 'flights', destroyed: sw.destroyed }} /></div>
       {b.begun && (
         <div class="muted">
           <PanelLine
@@ -511,7 +511,6 @@ function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
           <span class="space-where">{status}</span>
         </div>
         <Bar frac={Number(s.hull) / Number(s.max_hull)} tone="red" label={panelText('space.scout_hull', { percent: hullPercent(s), hull: num(s.hull, 0), max: num(s.max_hull, 0) })} />
-        <div class="space-scout-leaves"><PanelLine id="space.teleports" vars={{ time: span(Math.max(0, s.escapes - sw.day), sw.days_per_year) }} /></div>
       </div>
     </div>
   );
@@ -535,7 +534,7 @@ function Scouts({ sw, v }: { sw: SwarmView; v: View }) {
               .map((g) => (
                 <div key={g.number}>
                   {typeName(g.kind)} #{g.number}:{' '}
-                  {panelText(g.outcome === 'destroyed' ? 'space.scout_destroyed' : 'space.scout_teleported', { year: year(sw, v, g.left), time: span(g.left - g.arrived, sw.days_per_year) })}
+                  {panelText('space.scout_destroyed', { year: year(sw, v, g.left), time: span(g.left - g.arrived, sw.days_per_year) })}
                 </div>
               ))}
           </div>

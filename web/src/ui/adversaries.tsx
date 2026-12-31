@@ -97,7 +97,7 @@ function SwarmCard({ v }: { v: View }) {
           <dt><PanelLine id="adversaries.what_they_do" /></dt>
           <dd>
             <div><PanelLine id="adversaries.scout_intel" /></div>
-            <div><PanelLine id="adversaries.scout_escape" vars={{ years: sw.escape_years }} /></div>
+            <div><PanelLine id="adversaries.scout_most" vars={{ most: sw.scouts_max }} /></div>
           </dd>
           <dt>Counters</dt>
           <dd><PanelLine id={v.fleet_mix?.own_open ? 'adversaries.scout_hunt' : 'adversaries.scout_hunt_earth'} vars={{ space: <button type="button" class="link" data-testid="adversary-swarm-space" {...tip(panelText('adversaries.open_space'))} onClick={openSpace}>

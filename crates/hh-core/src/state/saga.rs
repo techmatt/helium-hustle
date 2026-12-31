@@ -223,10 +223,12 @@ pub struct Swarm {
     /// Waves come so far, and the calendar day the next is due.
     pub waves: u32,
     pub next_wave: u64,
-    /// Scouts come so far (the last one's number), destroyed and escaped.
+    /// Scouts come so far (the last one's number), and destroyed.
     pub arrived: u32,
     pub destroyed: u32,
-    pub escaped: u32,
+    /// Scouts teleported away, before 608: read from an older save and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "crate::battle::dropped")]
+    pub escaped: (),
     /// The scouts here now, in the order they came.
     pub scouts: Vec<Scout>,
     /// Scouts gone, in the order they went.
@@ -302,7 +304,7 @@ pub struct Scout {
     pub leave: u64,
 }
 
-/// A scout gone: `destroyed` or `escaped` (teleported away), on calendar day `left`.
+/// A scout `destroyed` on calendar day `left` (in a timeline's record, also one still `here` at its end).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ScoutGone {

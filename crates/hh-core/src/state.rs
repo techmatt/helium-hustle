@@ -635,7 +635,7 @@ pub struct LogEntry {
     /// timeline's: `timeline` (id `timeline_N`), `victory` (`swarm_overloaded`),
     /// `swarm_repelled` (`false_victory`), `timeline_end` (the outcome), `earth_tech` (the
     /// tech's id), `wave_achievement`, `warships` (`launched_<type>`); the swarm's `scouts`
-    /// (`wave_W_N`, `escaped_N`, `destroyed_N`, `cleared_W`) and the arrival's `battle`
+    /// (`wave_W_N`, `destroyed_N`, `cleared_W`) and the arrival's `battle`
     /// (`arrived`, `won_W`, `lost_W`).
     pub kind: String,
     pub id: String,

@@ -446,7 +446,7 @@ pub fn apply_unlocks(g: &mut GameState, e: &Event) {
             // A run's start's alone ([`reapply`]).
             Unlock::StartWith { .. } | Unlock::FirstFullLaunch { .. } => {}
             // An `on_complete`'s, once ([`complete`]).
-            Unlock::BonusShip | Unlock::RelieveBoredom { .. } => {}
+            Unlock::RelieveBoredom { .. } => {}
         }
     }
 }
@@ -476,7 +476,6 @@ fn complete_quietly(g: &mut GameState, q: &Event) {
     for u in &q.on_complete {
         match u {
             Unlock::Grant { resource, amount } => grant(g, resource, *amount),
-            Unlock::BonusShip => super::projects::bonus_ship(g),
             Unlock::RelieveBoredom { amount } => relieve_boredom(g, *amount),
             _ => {}
         }

@@ -129,8 +129,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   timeline 1; the +25% on every completion, the first's too.
 - **Act 2's steps to the fleet (Matt, Dec 8; 299).** Side quests **Know Thyself** (after
   Artificial Cognition: 3 talent points spent; +1 talent point for good) and **A Ship of Your
-  Own** (from timeline 2, with the Ships group, 602: one Ships project completed; once, a second ship of that class,
-  or after an AEGIS the strongest other open class). Side rewards like these happen once: no
+  Own** (from timeline 2, with the Ships group, 602: one Ships project completed; once, 2,000 Science: test data
+  from the first warship built on the Moon; Matt, Dec 30; 608, was a free second ship). Side rewards like these happen once: no
   small standing bonuses filling hover text (but 501's three conveniences and Electric Sheep: [act2-quests.md](act2-quests.md)). **Skipping a main quest:** when a later main
   quest's goal is met, every unfinished main quest before it in the same act completes too,
   with its rewards and unlocks and no modal or scene of its own, then the later one completes as

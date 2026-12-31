@@ -153,7 +153,7 @@ fn to_launch(r: &Rules, g: &mut GameState) -> (u64, Vec<usize>) {
     let mut keels = Vec::new();
     while swarm(g).ships.is_empty() {
         g.saga.timeline.as_mut().unwrap().day += 1;
-        scouts::day(r, g, true);
+        scouts::day(r, g, Some(0));
         keels.push(swarm(g).building.len());
         assert!(keels.len() < 30 * 365, "it launches");
     }
@@ -186,7 +186,7 @@ fn how_long_sent_points_last() {
     let r = rules();
     let day = |g: &mut GameState| {
         g.saga.timeline.as_mut().unwrap().day += 1;
-        scouts::day(&r, g, true);
+        scouts::day(&r, g, Some(0));
     };
     for (credits, year, fill) in [
         ("12400", 50, "0.5"),

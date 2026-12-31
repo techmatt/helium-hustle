@@ -103,8 +103,7 @@ pub struct Fall {
     /// The timeline's launches (each weighted by how full) as each quest completed, and
     /// `end` at its end (299: Feed the Shipyards' read).
     pub launches: Vec<(String, i64)>,
-    /// Ships-group completions over the timeline (299: the player's own warships, the
-    /// bonus ship aside).
+    /// Ships-group completions over the timeline (299: the player's own warships).
     pub ships_built: u32,
     /// Buildings bought over the timeline (277): copies and credits, by building (timeline
     /// 1 from the reveal).

@@ -39,16 +39,17 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
 - **Fire.** A ship's hull a year on a lone scout: `D = 365 · S.fight_seconds_per_day · cs ·
   d̄`, `cs` the combat strength (× ship tech, 250, and Aerospace's track passive, 270), `d̄` the ships' mean attack strength over targets
   (a scout is neutral, so color changes nothing). The read of scouts alone, fixed fleets, main against a branch
-  (596, ~1 min): `fleets_read` in hh-core's `tests/scouts.rs`.
-- **A wave** of `k` scouts coming at `a` splits the fleet `k` ways; by `a + T` each has taken
-  `η · D · r · ((a+T)² − a²) / (2 · k · m)`, `η` the share of days ships sit on it (trips
-  from Earth take the rest: a week or so of a life of a year or more since 596, so `η ≈ 1`), `m = S.intel_rank_mult^rank`. With `h = H / (D · r)` (`H`
-  the row's hull, ship-years²), a scout escapes iff it lives `E = S.escape_years`.
-- **The targets** (Matt, 225; timeline 1): wave 1 (`a = 0`, the bar at `f(0)`, `k = 1`) most likely escapes: `η·(E − b − 1/r)² / (2·m) < h` bounds it even
-  at a full bar from the start; wave 2 (`a` = 7 to 9 years) falls in about 5:
-  `(a+T)² = a² + 2·k·m·h/η` gives `T ≈ 5` at the mean `k`; later waves faster, as `N` grows
-  linearly in `a` while `m` gains a rank only per `S.intel_per_rank / (365 · S.intel_per_scout_day · k)`
-  years of a wave's life.
+  (596, ~1 min): `fleets_read` in hh-core's `tests/scouts.rs`; of timeline 1's Earth with no help, `default_read` beside it (608).
+- **A wave** of `k` scouts (what `S.scouts_max` leaves room for) coming at `a` splits the fleet `k` ways; by `a + T` each has taken
+  `η · D · r · ((a+T)² − a²) / (2 · k)`, `η` the share of days ships sit on it (trips
+  from Earth take the rest: a week or so of a life of a year or more since 596, so `η ≈ 1`). With `h = H / (D · r)` (`H`
+  the row's hull, ship-years²), its kill time is `T = √(a² + 2·k·h/η) − a`. Intel is in neither (608), and a scout
+  never leaves.
+- **The target** (Matt, 608): Earth's default fleet, timeline 1's with no help, just barely copes: `T` averages less than the
+  mean gap between waves (8 years) for every wave, by the least `S.fight_seconds_per_day` that does it, so scouts fall about
+  as fast as they come and the count here seldom reaches `S.scouts_max` but by one wave of that size. `T` falls as `a` grows, so the
+  hard waves are the first two (wave 2, one to four scouts, the hardest) and the last may simply lack the time before `A`.
+  Whatever the player adds (`K`, `f`, `cs`, ships of their own) cuts `T`, and intel with it.
 - **Intel** after a wave of `k` living `T` years: `k · T · 365 · S.intel_per_scout_day`;
   its rank `⌊intel / S.intel_per_rank⌋`.
 
@@ -92,7 +93,7 @@ takes at its cap.
   [experiments-costs-battle.md](experiments-costs-battle.md), *A wave's size*. Targets (Matt, Dec 9): the generalist never wins
   wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **When the Resonator falls (Matt, Dec 28; 542):** by about timeline 2 with
   optimal play, 4 for an average player, 8 for a casual one; `σ` is sized to it (545), the
-  average player's 4 first, and wave 3's own units kept it there when wave 2 grew (559). Since every timeline starts in 2120
-  and points cost ×1.5 the last (598), no sim tier meets it, even with 600's cheaper ships and busier yards. The players of 601: skilled wins in 14 careers of
-  48 in timeline 2 and 43 by 4, medium in 25 by 6, casual in none by 8 ([read](../experiments/results/601_sim_players_insight_and_final_rules/README.md), with
-  how far yard output, ship price or the waves alone would have to move). The waves were not resized; the final sizing is to come.
+  average player's 4 first, and wave 3's own units kept it there when wave 2 grew (559). **The last sizing (Matt, Dec 30; 608)** moved
+  `m` alone, to the dearest price at which about half of medium careers have first won by timeline 4 (skilled and casual are readouts), waves, yards
+  and intel's rate as they were ([read](../experiments/results/608_scouts_never_escape_and_ship_price/README.md)). `m` is a strong
+  lever: around 1.5, 0.1 of it moves that share by about 15 points.

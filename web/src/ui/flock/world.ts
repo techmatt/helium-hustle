@@ -25,8 +25,8 @@ const MAX_PARTS = 2500;
 
 export type UnitIn = { id: number; def: number; x: number; y: number; share: number };
 export type ShotIn = { from: number; to: number; kind: AbilityKind };
-/** A unit's end: destroyed, or (`away`) gone from the field unharmed. */
-export type DeathIn = { id: number; x: number; y: number; away?: boolean };
+/** A unit's end. */
+export type DeathIn = { id: number; x: number; y: number };
 
 const TAU = Math.PI * 2;
 export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -324,13 +324,7 @@ export class World {
     }
     for (const d of deaths) {
       const g = this.groups.get(d.id);
-      if (!g) continue;
-      if (d.away) {
-        // Gone, not destroyed (a scout teleporting away): a warp ring where it was.
-        const c = g.craft[0];
-        if (c) this.warpIn(c.x, c.y, g);
-        this.groups.delete(g.id);
-      } else this.kill(g);
+      if (g) this.kill(g);
     }
     for (const g of [...this.groups.values()]) if (!g.seen) this.kill(g);
     for (const s of shots) this.fire(s);

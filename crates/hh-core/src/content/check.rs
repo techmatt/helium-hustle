@@ -379,8 +379,8 @@ impl Content {
                 ),
             );
             need(
-                !e.unlocks.iter().any(|u| matches!(u, Unlock::BonusShip | Unlock::RelieveBoredom { .. })),
-                format!("{w}: bonus_ship and relieve_boredom are an on_complete (once)"),
+                !e.unlocks.iter().any(|u| matches!(u, Unlock::RelieveBoredom { .. })),
+                format!("{w}: relieve_boredom is an on_complete (once)"),
             );
             need(
                 e.after_quest.as_ref().is_none_or(|q| self.event(q).is_some_and(Event::is_chain)),
@@ -419,13 +419,12 @@ impl Content {
                     .all(|u| matches!(u, Unlock::Grant { resource, amount } if res(resource) && *amount > Fx::ZERO))
             };
             let completes = e.on_complete.iter().all(|u| match u {
-                Unlock::BonusShip => true,
                 Unlock::RelieveBoredom { amount } => *amount > Fx::ZERO,
                 _ => grants(std::slice::from_ref(u)),
             });
             need(
                 completes && (e.on_complete.is_empty() || !e.is_one_off()),
-                format!("{w}: on_complete takes grants, bonus_ship and relieve_boredom, on quests"),
+                format!("{w}: on_complete takes grants and relieve_boredom, on quests"),
             );
             if let Some(goods) = &e.pad_goods {
                 need(e.is_chain() && !goods.is_empty() && goods.iter().all(|g| res(g)), format!("{w}: bad pad_goods"));
