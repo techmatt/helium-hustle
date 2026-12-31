@@ -4100,7 +4100,12 @@ button.go:hover:not(:disabled) {
 }
 /* The Menu (396): its tabs (the Programs view's mode toggle), and the Saves tab's lists in
    the Library's row layout, each list as long as it needs. */
-.menu-tabs {
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 44em;
   margin-bottom: 8px;
 }
 .menu-body h3 {
@@ -4136,6 +4141,225 @@ button.go:hover:not(:disabled) {
 }
 .menu-wipe {
   margin-top: 16px;
+}
+.save-timeline {
+  max-width: 44em;
+}
+.save-timeline .fold {
+  margin: 2px 0;
+}
+.menu-new .saved-checkpoint {
+  margin-right: 4px;
+}
+
+/* ---- the splash screen (632, Splash.tsx): the same dark cover in both themes, as the act scenes
+   are; the panels opened over it (Settings, About) take the theme's colors ---- */
+.splash {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #07060a;
+  color: #f1ebe2;
+}
+.splash-bg {
+  position: absolute;
+  inset: 0;
+}
+/* The painting's 16:9 box, as large as covers the window, its right and foot always in view. */
+.splash-stage {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  aspect-ratio: 16 / 9;
+  width: max(100vw, 100vh * 16 / 9);
+}
+.splash-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.splash-overlay {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* Dark where the text sits: the left, fading out toward the painting's middle. */
+.splash-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(7 6 10 / 88%) 0%, rgb(7 6 10 / 78%) 32%, rgb(7 6 10 / 30%) 58%, transparent 75%);
+}
+.splash-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: clamp(20px, 5vh, 72px) clamp(28px, 4.5vw, 120px);
+  font-size: clamp(14px, 0.55vw + 7px, 20px);
+}
+.splash-title {
+  margin: 0 0 clamp(14px, 4vh, 56px);
+  font-family: var(--font-head);
+  font-size: clamp(46px, 5.6vw, 132px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f7ecd8;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 80%);
+}
+.splash-title span {
+  color: #f5a524;
+  text-shadow: 0 0 22px rgb(245 165 36 / 45%), 0 2px 10px rgb(0 0 0 / 80%);
+}
+.splash-notice {
+  max-width: 46em;
+}
+.splash-home {
+  width: min(100%, 35em);
+}
+.splash-home button,
+.splash-modes button {
+  background: rgb(20 18 22 / 72%);
+  border-color: rgb(241 235 226 / 32%);
+  color: #f1ebe2;
+  padding: 0.35em 0.9em;
+}
+.splash-home button:hover:not(:disabled),
+.splash-modes button:hover:not(:disabled) {
+  background: rgb(66 46 16 / 88%);
+  border-color: #f5a524;
+  color: #fff6e6;
+}
+.splash-home button:disabled {
+  color: rgb(241 235 226 / 60%);
+}
+.splash-home button.splash-continue,
+.splash-modes button.go {
+  background: #f5a524;
+  border-color: #f5a524;
+  color: #1a1206;
+}
+.splash-home button.splash-continue:hover:not(:disabled),
+.splash-modes button.go:hover:not(:disabled) {
+  background: #ffbd4f;
+  color: #1a1206;
+}
+.splash-home button.splash-continue {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1em;
+  width: 100%;
+  padding: 0.6em 1.1em;
+  text-align: left;
+}
+.splash-continue b {
+  font-family: var(--font-head);
+  font-size: 1.6em;
+  line-height: 1.1;
+}
+.splash-slots {
+  list-style: none;
+  margin: 1.1em 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55em;
+}
+.splash-slot {
+  padding: 0.55em 0.55em 0.55em 1.1em;
+  border: 1px solid rgb(241 235 226 / 22%);
+  border-radius: 5px;
+  background: rgb(12 11 15 / 74%);
+}
+.splash-slot-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.9em;
+}
+.splash-slot-name {
+  flex: none;
+  width: 3.6em;
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: #f7b955;
+}
+.splash-slot-text {
+  flex: 1;
+  min-width: 0;
+}
+.splash-slot-text small {
+  display: block;
+  color: #bdb6aa;
+}
+.splash-slot.is-empty .splash-slot-text {
+  color: #bdb6aa;
+}
+.splash-confirm {
+  flex-wrap: wrap;
+  padding: 0.3em 0;
+}
+.splash-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+}
+.splash-foot .skip-splash {
+  margin-left: auto;
+}
+.splash-panel {
+  width: min(100%, 44em);
+  box-sizing: border-box;
+  padding: 1em 1.4em;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+.splash-panel h2,
+.splash-modes h2 {
+  margin: 0 0 0.6em;
+}
+.splash-back {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 1.2em 0 0;
+}
+.splash-mode-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 17em));
+  gap: 0.9em;
+}
+.splash-modes button.splash-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  padding: 1em 1.1em 1.3em;
+  text-align: left;
+  background: rgb(12 11 15 / 86%);
+}
+.splash-mode b {
+  font-family: var(--font-head);
+  font-size: 1.5em;
+  line-height: 1.1;
+}
+.splash-modes .splash-mode[aria-checked='true'] {
+  border-color: #f5a524;
+  box-shadow: 0 0 0 1px #f5a524;
+}
+.splash-modes .splash-mode[aria-checked='true'] b {
+  color: #f7b955;
+}
+.splash-modes .splash-mode:disabled {
+  opacity: 1;
+  background: rgb(12 11 15 / 90%);
+  border-color: rgb(241 235 226 / 16%);
+  color: rgb(241 235 226 / 45%);
 }
 .menu-keys {
   border-collapse: collapse;

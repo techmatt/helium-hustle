@@ -1,4 +1,4 @@
-// The Menu's saves, the action list in IndexedDB, the save key, a new save's name. A part of scripts/unit.mjs.
+// The checkpoints, the action list in IndexedDB, the save key, a new save's name. A part of scripts/unit.mjs.
 import assert from 'node:assert/strict';
 import { nextNumbered, savedIndex } from '../../src/ui/savedFlash.ts';
 import { offeredSpeed } from '../../src/speeds.ts';
@@ -7,29 +7,36 @@ import { memoryDb } from '../../src/savedb.ts';
 import {
   MAX_AUTOSAVES,
   autosave,
-  backupGameReads,
+  backupReads,
+  capture,
+  checkOlder,
   clashes,
+  clearSlot,
+  exportEverything,
+  firstToGo,
   freeName,
   importEverything,
   importOne,
+  inSlot,
   initSaves,
+  keep,
+  keepNow,
+  listHash,
   load,
   markOf,
   mergeByName,
-  overwrite,
+  momentOf,
   pausedSave,
-  pointFits,
   readBackupFile,
   readLibrariesFile,
   readSaveFile,
   remove,
   rename,
-  restart,
   rolledOff,
-  saveAs,
-  saveOfPoint,
+  runsRolledOff,
+  saveOfMoment,
   savesView,
-  sorted,
+  storeIdle,
   wipeEverything,
 } from '../../src/saves.ts';
 import { tally } from './setup.mjs';
@@ -55,26 +62,54 @@ import { tally } from './setup.mjs';
   tally.n++;
 }
 
-// 396: the Menu's saves (saves.ts): which restart point is the game's, the autosaves that
-// roll off, a libraries merge by name, the files' shapes, and the store's bookkeeping over
-// `memoryDb` (an autosave never replaces a named save).
+// 632: the checkpoints (saves.ts): what a checkpoint holds and how its action list comes back,
+// what rolls off and what goes first from a full store, a libraries merge by name, the files'
+// shapes, and the store's bookkeeping over `memoryDb`.
 {
-  const now = { seed: '7', tick: 900, run: 3, ended: 1, timeline: true };
-  const p = { state: '{}', actions: 4, tick: 800, seed: '7', run: 3, ended: 1, timeline: true, revision: 1, configHash: 'c', when: '', seenPopups: [], seenScenes: [] };
-  assert.equal(pointFits(p, 'run', now), true);
-  assert.equal(pointFits({ ...p, run: 2 }, 'run', now), false, "another run's start");
-  assert.equal(pointFits({ ...p, run: 1 }, 'timeline', now), true, "the timeline's start is its first run's");
-  assert.equal(pointFits({ ...p, ended: 0 }, 'timeline', now), false, "another timeline's");
-  assert.equal(pointFits({ ...p, tick: 901 }, 'run', now), false, 'ahead of the game');
-  assert.equal(pointFits({ ...p, seed: '8' }, 'run', now), false);
-  assert.equal(pointFits({ ...p, timeline: false }, 'timeline', now), false, 'Act 1 point, Act 2 game');
-  assert.equal(pointFits(null, 'run', now), false);
-  const meta = (id, kind, at, name = id) => ({ id, kind, name, at, revision: 1, configHash: 'c', when: '', size: 1, mark: id });
-  const list = [meta('n1', 'named', 1, 'b'), ...[5, 9, 2, 7, 3, 8, 4].map((at) => meta(`a${at}`, 'auto', at)), meta('n2', 'named', 2, 'a')];
-  assert.deepEqual(rolledOff(list, 5).sort(), ['a2', 'a3'], 'the oldest autosaves, never a named save');
-  assert.deepEqual(rolledOff(list.slice(0, 4), 5), []);
-  assert.deepEqual(sorted(list, 'named').map((m) => m.name), ['a', 'b']);
-  assert.deepEqual(sorted(list, 'auto').map((m) => m.at), [9, 8, 7, 5, 4, 3, 2]);
+  const stamp = (tick) => ({ tick, action: { type: 'x' } });
+  const save = { revision: 1, configHash: 'c', state: '{"tick":5}', seed: '7', scenario: null, actions: [stamp(1), stamp(2), stamp(3)], speed: 3, resumeSpeed: 10, summary: { run: 1 }, careerId: 'log', record: {}, mode: 'programmer', playedAt: 5 };
+
+  // What a checkpoint holds: never the list; a run's or quest's opens on nothing.
+  const m = momentOf(save, false);
+  assert.deepEqual([m.list.count, m.list.tick, m.summary, 'actions' in m, 'careerId' in m, 'mode' in m], [3, 5, { run: 1 }, false, false, false]);
+  const start = momentOf(save, true);
+  assert.deepEqual([start.summary, start.speed, start.resumeSpeed], [undefined, 0, 10]);
+  // A jump back along the game in play takes its first actions; onto another branch, none.
+  const longer = { ...save, actions: [...save.actions, stamp(9)] };
+  assert.deepEqual([saveOfMoment(m, longer).actions.length, saveOfMoment(m, longer).actionsFrom], [3, undefined]);
+  const branch = { ...save, actions: [stamp(1), stamp(2), stamp(4), stamp(9)] };
+  assert.deepEqual([saveOfMoment(m, branch).actions, saveOfMoment(m, branch).actionsFrom], [[], 5], 'another branch');
+  assert.deepEqual(saveOfMoment(m, { ...longer, actions: longer.actions.slice(0, 2) }).actions, [], 'a jump forward');
+  assert.deepEqual(saveOfMoment(m, { ...longer, seed: '8' }).actions, [], 'another career');
+  assert.deepEqual(saveOfMoment(m, { ...longer, actionsFrom: 1 }).actions, [], 'a list that starts elsewhere');
+  const none = saveOfMoment(momentOf({ ...save, actions: [] }, false), branch);
+  assert.deepEqual([none.actions, none.actionsFrom], [[], undefined], 'none to hold: the whole of it');
+  // The running hash reads the same as one from scratch.
+  assert.equal(listHash(longer.actions, 3), listHash([...save.actions], 3));
+  assert.notEqual(listHash(longer.actions, 4), listHash(longer.actions, 3));
+
+  // What rolls off.
+  const meta = (id, kind, at, more = {}) => ({ id, slot: 1, kind, name: id, at, revision: 1, configHash: 'c', when: '', size: 1, mark: id, ...more });
+  const run = (timeline, r, at, slot = 1) => meta(`${slot}:run:${timeline}:${r}`, 'run', at, { slot, timeline, run: r, first: timeline === 0 || r === (timeline === 1 ? 2 : 1) });
+  const autos = [5, 9, 2, 7, 3, 8, 4].map((at) => meta(`a${at}`, 'auto', at));
+  const list = [meta('b', 'kept', 1), ...autos, meta('a', 'kept', 2), meta('other', 'auto', 1, { slot: 2 })];
+  assert.deepEqual(rolledOff(list, 1, 5).sort(), ['a2', 'a3'], 'the oldest autosaves of the slot, no kept one');
+  assert.deepEqual(inSlot(list, 1, 'kept').map((x) => x.name), ['a', 'b']);
+  assert.deepEqual(inSlot(list, 1, 'auto').map((x) => x.at), [9, 8, 7, 5, 4, 3, 2]);
+  const runs = [run(0, 1, 1), run(1, 2, 2), run(1, 3, 3)];
+  for (let t = 2; t <= 7; t++) runs.push(run(t, 1, t * 10), run(t, 2, t * 10 + 1));
+  const staying = (t) => {
+    const gone = runsRolledOff(runs, 1, t);
+    return runs.filter((x) => !gone.includes(x.id)).map((x) => x.id.slice(6));
+  };
+  assert.deepEqual(staying(7), ['0:1', '3:1', '4:1', '5:1', '6:1', '6:2', '7:1', '7:2'], 'five timelines, every run of the last two, and Act 1');
+  assert.deepEqual(staying(2).slice(0, 5), ['0:1', '1:2', '1:3', '2:1', '2:2'], 'later timelines stay after a jump back');
+  assert.equal(runsRolledOff(runs, 1, 2).length, 0);
+  assert.deepEqual(runsRolledOff(runs, 2, 7), [], "another slot's are its own");
+  // A full store: the oldest runs of any slot, then old timelines' starts; never the latest's.
+  const full = [run(5, 1, 50), run(5, 2, 51), run(6, 1, 60), run(6, 2, 61), run(2, 1, 5, 2), run(2, 2, 6, 2), meta('q', 'quest', 0, { quest: 'q' }), ...list];
+  assert.deepEqual(firstToGo(full), ['2:run:2:2', '1:run:5:2', '1:run:6:2', '1:run:5:1']);
+
   assert.equal(freeName('A', ['B']), 'A');
   assert.equal(freeName('A', ['A', 'A (2)']), 'A (3)');
   const have = [{ name: 'x', v: 1 }, { name: 'y', v: 1 }];
@@ -83,22 +118,31 @@ import { tally } from './setup.mjs';
   assert.deepEqual(mergeByName(have, inc, false), [{ name: 'x', v: 1 }, { name: 'y', v: 1 }, { name: 'z', v: 3 }], 'skip: held names stay, new ones join');
   assert.deepEqual(mergeByName(have, inc, true), [{ name: 'x', v: 1 }, { name: 'y', v: 2 }, { name: 'z', v: 3 }], 'overwrite: in place');
   assert.throws(() => readLibrariesFile('nope'), /does not read as JSON/);
-  assert.throws(() => readLibrariesFile('{"format":"hh-save/1"}'), /not a libraries file \(it says "hh-save\/1"\)/);
+  assert.throws(() => readLibrariesFile('{"format":"hh-save/2"}'), /not a libraries file \(it says "hh-save\/2"\)/);
   const lib = readLibrariesFile(JSON.stringify({ format: 'hh-libraries/1', rules_revision: 3, programs: [{ name: 'p', entries: [] }, { entries: [] }], talents: [{ name: 't', setup: {} }, 5] }));
   assert.deepEqual([lib.programs.length, lib.talents.length, lib.rules_revision], [1, 1, 3], 'rows that are no program or setup are dropped');
-  const save = { revision: 1, configHash: 'c', state: '{"tick":5}', seed: '7', scenario: null, actions: [{ tick: 1 }, { tick: 2 }, { tick: 3 }], speed: 3 };
-  assert.throws(() => readSaveFile(JSON.stringify({ format: 'hh-save/1', meta: meta('n', 'named', 1), body: {} })), /holds no game/);
-  const sf = readSaveFile(JSON.stringify({ format: 'hh-save/1', meta: meta('n', 'named', 1), body: { save, points: { run: p, timeline: 'junk' } } }));
-  assert.deepEqual([sf.body.points.run.tick, sf.body.points.timeline], [800, null], 'a point that is none reads as missing');
-  assert.throws(() => readBackupFile(JSON.stringify({ format: 'hh-backup/1' })), /holds no game/);
-  const bf = readBackupFile(JSON.stringify({ format: 'hh-backup/1', at: 4, game: { save }, saves: [{ meta: meta('n', 'named', 1), body: { save } }, { meta: 1 }], libraries: { programs: [1] }, settings: { 'hh.theme': 'dark', bad: 3 } }));
-  assert.deepEqual([bf.saves.length, bf.libraries.programs.length, bf.libraries.talents.length, bf.settings], [1, 1, 0, { 'hh.theme': 'dark' }]);
-  const back = saveOfPoint({ ...p, actions: 2 }, { ...save, resumeSpeed: 10 });
-  assert.deepEqual([back.actions.length, back.speed, back.state, back.resumeSpeed, back.record], [2, 0, '{}', 10, null], "a point loads paused with its game's first actions");
+
+  // The files.
+  const saveFile = (mt, body) => JSON.stringify({ format: 'hh-save/2', meta: mt, body });
+  assert.throws(() => readSaveFile(saveFile(meta('n', 'kept', 1), {})), /holds no game/);
+  assert.throws(() => readSaveFile(saveFile({ ...meta('n', 'kept', 1), id: undefined }, m)), /holds no game/, 'a row with no id');
+  assert.throws(() => readSaveFile(saveFile(meta('n', 'kept', 1), { ...m, list: null })), /holds no game/);
+  assert.equal(readSaveFile(saveFile(meta('n', 'kept', 1), m)).body.list.count, 3);
+  const backupFile = (o) => JSON.stringify({ format: 'hh-backup/2', at: 4, slot: 1, games: [{ slot: 1, save }], checkpoints: [], libraries: {}, settings: {}, ...o });
+  assert.throws(() => readBackupFile(backupFile({ games: [] })), /holds no game/);
+  const bf = readBackupFile(
+    backupFile({
+      slot: 3,
+      games: [{ slot: 2, save }, { slot: 2, save }, { slot: 4, save }, { slot: 1, save: { state: 1 } }],
+      checkpoints: [{ meta: meta('n', 'kept', 1), body: m }, { meta: meta('n', 'kept', 1), body: m }, { meta: 1 }],
+      libraries: { programs: [1] },
+      settings: { 'hh.theme': 'dark', bad: 3 },
+    }),
+  );
+  assert.deepEqual([bf.slot, bf.games.length, bf.checkpoints.length, bf.libraries.programs.length, bf.libraries.talents.length, bf.settings], [2, 1, 1, 1, 0, { 'hh.theme': 'dark' }]);
   assert.equal(markOf(save, 'f1'), markOf({ ...save }, 'f1'));
   assert.notEqual(markOf(save, 'f1'), markOf(save, 'f2'), 'another state at the same tick is another moment');
-  assert.throws(() => readSaveFile(JSON.stringify({ format: 'hh-save/1', meta: { ...meta('n', 'named', 1), id: undefined }, body: { save } })), /holds no game/, 'a row with no id');
-  tally.n += 31;
+  tally.n += 42;
 
   // 435: the startup mark kept beside the library copy (startupMark.ts), and Settings'
   // "Speed after retirement".
@@ -121,7 +165,7 @@ import { tally } from './setup.mjs';
   const marked = readLibrariesFile(JSON.stringify({ format: 'hh-libraries/1', programs: [{ name: 'p', entries: [] }], talents: [], startup: 'p' }));
   assert.equal(marked.startup, 'p');
   assert.equal('startup' in lib, false, 'a file with no mark names none');
-  const bk = (libraries) => readBackupFile(JSON.stringify({ format: 'hh-backup/1', at: 4, game: { save }, saves: [], libraries, settings: {} })).libraries;
+  const bk = (libraries) => readBackupFile(backupFile({ libraries })).libraries;
   assert.deepEqual([bk({ programs: [1, 2], startup: 1 }).startup, bk({ programs: [1], startup: null }).startup, 'startup' in bk({ programs: [1], startup: 5 }), 'startup' in bf.libraries], [1, null, false, false]);
   assert.deepEqual([readAfterRetirement(null), readAfterRetirement('pause'), readAfterRetirement('keep'), readAfterRetirement('200'), readAfterRetirement('junk')], ['pause', 'pause', 'keep', 200, 'pause']);
   {
@@ -139,23 +183,32 @@ import { tally } from './setup.mjs';
 
   // The store's bookkeeping over memoryDb, a stand-in host for the game in play.
   let tick = 5;
+  let slot = 1;
   let origin;
+  let actions = [];
   const notices = [];
   const left = [];
-  // 429: `leave` fails (storage full) while false; `restores` counts the libraries written.
   let leaveOk = true;
+  let replaceWhy = null;
   let restores = 0;
   const host = {
-    snapshot: () => ({ ...save, state: `{"tick":${tick}}`, ...(origin ? { origin } : {}) }),
-    fingerprint: (st) => `f${JSON.parse(st).tick ?? 'p'}`,
-    when: (st) => `day ${JSON.parse(st).tick ?? 0}`,
-    points: () => ({ run: p, timeline: null }),
+    slot: () => slot,
+    snapshot: () => ({ ...save, summary: undefined, actions, state: `{"tick":${tick}}`, ...(origin ? { origin } : {}) }),
+    fingerprint: (st) => `f${JSON.parse(st).tick}`,
+    when: (st) => `day ${JSON.parse(st).tick}`,
     blocked: () => null,
     unreadable: (sv) => (sv.revision === 99 ? 'too old' : sv.configHash === 'other' ? 'another config' : null),
     settle: () => {},
-    resume: () => {},
+    resume: () => left.push('resumed'),
     leave: (sv, why) => (left.push({ sv, why }), leaveOk),
-    reload: (why, notice) => left.push(notice ? { reload: why, notice } : { reload: why }),
+    otherGames: async () => [{ slot: 3, save: { ...save, state: '{"tick":33}' } }],
+    replaceGames: async (games, then) => {
+      if (replaceWhy !== null) return replaceWhy;
+      await then();
+      left.push({ games });
+      return null;
+    },
+    reload: (why, s) => left.push({ reload: why, slot: s }),
     libraries: () => ({ programs: [], talents: [] }),
     settings: () => ({}),
     restore: () => restores++,
@@ -164,117 +217,157 @@ import { tally } from './setup.mjs';
     configHash: () => 'c',
     notice: (t) => notices.push(t),
     emit: () => {},
-    download: () => {},
+    download: (text) => left.push(text),
   };
   const db = memoryDb();
-  const stored = await initSaves(host, async () => db);
-  assert.deepEqual(stored, { run: null, timeline: null });
-  const idA = await saveAs(' A ');
-  assert.equal(savesView.list.length, 1);
-  assert.equal(savesView.list[0].name, 'A');
+  const again = () => initSaves(host, async () => db);
+  const count = (kind, s = 1) => inSlot(savesView.list, s, kind).length;
+  const row = (id) => savesView.list.find((x) => x.id === id);
+  await again();
+  const idA = await keepNow(' A ');
+  assert.equal(row(idA).name, 'A');
   tick = 6;
-  assert.equal(await saveAs('A'), idA, 'a save under a held name replaces it in place');
-  assert.equal(savesView.list.length, 1);
+  const idA2 = await keepNow('A');
+  assert.deepEqual([row(idA).when, row(idA2).name, row(idA2).when], ['day 5', 'A (2)', 'day 6'], 'a held name replaces nothing');
   await autosave();
-  assert.equal(savesView.list.length, 1, 'the newest save holds this very moment: no autosave');
+  assert.equal(count('auto'), 0, 'a kept one holds this very moment: no autosave');
   for (tick = 7; tick < 15; tick++) await autosave();
-  assert.equal(sorted(savesView.list, 'auto').length, MAX_AUTOSAVES);
-  assert.equal(sorted(savesView.list, 'named').length, 1, 'autosaves roll off, never a named save');
-  await rename(idA, 'B');
-  assert.equal(savesView.list.find((m) => m.id === idA).name, 'B');
-  // Overwrite writes the row it was pressed on, and a rename can't make two of one name.
-  tick = 15;
-  const idC = await saveAs('C');
-  await rename(idC, 'B');
-  assert.equal(savesView.list.find((m) => m.id === idC).name, 'C', 'a held name is refused');
-  assert.match(notices.at(-1), /already named "B"/);
+  assert.deepEqual([count('auto'), count('kept')], [MAX_AUTOSAVES, 2], 'autosaves roll off, never a kept one');
+  await rename(idA2, 'A');
+  assert.equal(row(idA2).name, 'A (2)', 'its own name is no clash with itself, the other one is');
+  await rename(idA2, 'B');
+  assert.equal(row(idA2).name, 'B');
+
+  // A quest's and a run's rows: the later one in its place; Keep copies one, and the copy stays.
+  const quest = (id) => ({ kind: 'quest', quest: id, name: id });
+  const runRow = (timeline, r) => ({ kind: 'run', timeline, run: r, first: r === (timeline === 1 ? 2 : 1) });
+  capture(quest('q1'), 0);
+  capture(runRow(1, 2), 1);
+  await storeIdle();
+  const idQ = '1:quest:q1';
+  assert.equal(row(idQ).when, 'day 15');
+  const keptQ = await keep(idQ, 'my quest');
+  assert.deepEqual([row(keptQ).kind, row(keptQ).name, row(keptQ).at === row(idQ).at, 'quest' in row(keptQ)], ['kept', 'my quest', true, false]);
   tick = 16;
-  assert.equal(await overwrite(idC), idC);
-  assert.deepEqual([savesView.list.find((m) => m.id === idC).when, savesView.list.find((m) => m.id === idA).when], ['day 16', 'day 6']);
-  await remove(idC);
-  // A load: the game in play is autosaved, the loaded game's points written, the page left paused.
+  capture(quest('q1'), 0);
+  for (let t = 2; t <= 7; t++) for (const r of [1, 2]) capture(runRow(t, r), t);
+  await storeIdle();
+  assert.deepEqual([count('quest'), row(idQ).when, row(keptQ).when], [1, 'day 16', 'day 15'], 'the quest reached again replaces its row, not the kept copy');
+  assert.deepEqual(inSlot(savesView.list, 1, 'run').map((x) => `${x.timeline}:${x.run}`), ['7:2', '7:1', '6:2', '6:1', '5:1', '4:1', '3:1']);
+  // Another slot's rows are its own.
+  slot = 2;
+  capture(quest('q1'), 0);
+  await storeIdle();
+  assert.deepEqual([count('quest', 1), count('quest', 2)], [1, 1]);
+  await clearSlot(2, false);
+  assert.deepEqual([count('quest', 1), count('quest', 2)], [1, 0]);
+  slot = 1;
+
+  // A full store: the oldest runs make room; with none left to go, the write fails and says so.
+  {
+    const put = db.put;
+    let room = 0;
+    db.put = async (...a) => {
+      if (room <= 0) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
+      room--;
+      return put.apply(db, a);
+    };
+    const remove0 = db.remove;
+    db.remove = async (ids) => ((room += ids.length), remove0.call(db, ids));
+    tick = 17;
+    const id = await keepNow('squeezed');
+    assert.ok(row(id), 'kept, once a run went');
+    assert.deepEqual(inSlot(savesView.list, 1, 'run').map((x) => `${x.timeline}:${x.run}`), ['7:2', '7:1', '6:1', '5:1', '4:1', '3:1'], 'the oldest run that starts no timeline');
+    for (const r of inSlot(savesView.list, 1, 'run')) await remove0.call(db, [r.id]);
+    room = 0;
+    assert.equal(await keepNow('no room'), null);
+    assert.match(notices.at(-1), /Keeping a checkpoint failed/);
+    assert.equal(count('quest'), 1);
+    db.put = put;
+    db.remove = remove0;
+    await remove(id);
+  }
+
+  // A load: the game in play is autosaved, the page left paused at the checkpoint.
   tick = 20;
-  await load(idA);
-  assert.equal(left.length, 1);
-  assert.deepEqual([left[0].sv.speed, JSON.parse(left[0].sv.state).tick, left[0].sv.careerId], [0, 6, undefined]);
-  assert.equal(sorted(savesView.list, 'auto')[0].when, 'day 20', 'the game in play, kept before the load');
-  assert.equal(JSON.parse(await db.get('points')).run.tick, 800, "the loaded save's own points");
+  await load(idA, 'A');
+  const sv = left.at(-1).sv;
+  assert.deepEqual([sv.speed, JSON.parse(sv.state).tick, sv.careerId, sv.origin.id], [0, 5, undefined, idA]);
+  assert.equal(inSlot(savesView.list, 1, 'auto')[0].when, 'day 20', 'the game in play, kept before the load');
   // 399: a second load asked while the first lands (a double click) is ignored; the page's
   // reload (initSaves again) clears that.
-  await load(idA);
-  assert.equal(left.length, 1, 'a second load while one lands is ignored');
-  await initSaves(host, async () => db);
-  // A restart point loads through the same door.
-  await restart('timeline');
-  assert.equal(left.length, 1);
-  assert.match(notices.at(-1), /did not keep this timeline's first day/);
-  await restart('run');
-  assert.deepEqual([left.length, left[1].sv.state, left[1].sv.speed], [2, '{}', 0]);
+  const n = left.length;
+  await load(idA, 'A');
+  assert.equal(left.length, n, 'a second load while one lands is ignored');
+  await again();
   // One the engine can't read is refused, and nothing is left.
-  await db.put({ ...savesView.list.find((m) => m.id === idA), id: 'cfg', name: 'cfg', configHash: 'other' }, JSON.stringify({ save: { ...save, configHash: 'other' }, points: { run: null, timeline: null } }));
-  await db.put({ ...savesView.list.find((m) => m.id === idA), id: 'old', name: 'old', revision: 99 }, JSON.stringify({ save: { ...save, revision: 99 }, points: { run: null, timeline: null } }));
-  await initSaves(host, async () => db);
-  await new Promise((r) => setTimeout(r, 20));
+  await db.put({ ...row(idA), id: 'cfg', name: 'cfg', configHash: 'other' }, JSON.stringify({ ...m, configHash: 'other' }));
+  await db.put({ ...row(idA), id: 'old', name: 'old', revision: 99 }, JSON.stringify({ ...m, revision: 99 }));
+  await again();
+  await checkOlder();
   assert.equal(savesView.unreadable.get('old'), 'too old', 'marked older version');
   assert.equal(savesView.unreadable.get('cfg'), 'another config', 'this revision, another config: checked too');
-  await db.remove(['cfg']);
-  await initSaves(host, async () => db);
-  await load('old');
-  assert.equal(left.length, 2);
+  await load('old', 'old');
+  assert.equal(left.length, n);
   assert.match(notices.at(-1), /older version this build cannot read/);
-  // Import everything: the backup's rows and points replace the store's in one step, the
-  // game in play joins the autosaves, and the page leaves for the backup's game, paused.
-  const backup = readBackupFile(JSON.stringify({ format: 'hh-backup/1', at: 1, game: { save: { ...save, state: '{"tick":77}' }, points: { run: { ...p, tick: 70 }, timeline: null } }, saves: [{ meta: meta('bk', 'named', 1, 'kept'), body: { save } }], libraries: {}, settings: {} }));
-  assert.equal(backupGameReads(backup), true);
-  tick = 30;
-  await importEverything(backup);
-  assert.deepEqual(savesView.list.length && (await db.list()).map((m) => m.name).sort(), ['Autosave', 'kept']);
-  assert.equal((await db.list()).find((m) => m.kind === 'auto').when, 'day 30', 'the game in play, kept');
-  assert.deepEqual([JSON.parse(left.at(-1).sv.state).tick, left.at(-1).sv.speed, JSON.parse(await db.get('points')).run.tick], [77, 0, 70]);
-  await initSaves(host, async () => db);
-  // One whose game this build can't read restores the rest and keeps the game in play.
-  const oldBackup = { ...backup, game: { save: { ...save, revision: 99 }, points: { run: null, timeline: null } } };
-  assert.equal(backupGameReads(oldBackup), false);
-  await importEverything(oldBackup);
-  assert.deepEqual([left.at(-1), (await db.list()).map((m) => m.name), JSON.parse(await db.get('points')).run.tick], [{ reload: 'a backup restored' }, ['kept'], 800]);
-  await initSaves(host, async () => db);
-  // 429: a backup whose game storage won't take: the page reloads to the game in play (never
-  // plays on, so its old libraries are never copied back over the backup's, written again
-  // first), with that game's own points and a notice for after the reload.
-  leaveOk = false;
-  const restores0 = restores;
-  await importEverything(backup);
-  assert.deepEqual(
-    [left.at(-1), restores - restores0, JSON.parse(await db.get('points')).run.tick, (await db.list()).map((m) => m.name).sort()],
-    [{ reload: 'a backup restored, its game not loaded', notice: "The backup's saves, libraries, and settings were restored; the game in play goes on, paused." }, 2, 800, ['Autosave', 'kept']],
-  );
-  leaveOk = true;
-  await initSaves(host, async () => db);
-  // 399: a game loaded from a listed save and not played since is that save: leaving it
-  // writes no autosave (looking through saves never rolls the played game off); played, it does.
+  await db.remove(['cfg', 'old']);
+  await again();
+
+  // 399: a game loaded from a listed checkpoint and not played since is that checkpoint: leaving
+  // it writes no autosave; played, it does, and so it does once that row holds a later moment.
   tick = 40;
-  const autos = () => sorted(savesView.list, 'auto').length;
-  const autos0 = autos();
-  origin = { id: 'bk', mark: markOf({ ...save, state: '{"tick":40}' }, 'f40') };
-  await load('bk');
-  assert.equal(autos(), autos0, 'an unplayed copy of a listed save: no autosave');
-  assert.deepEqual(left.at(-1).sv.origin, { id: 'bk', mark: '' }, 'the loaded game names its save');
-  await initSaves(host, async () => db);
-  tick = 41;
-  await load('bk');
-  assert.equal(autos(), autos0 + 1, 'played since: autosaved');
-  await initSaves(host, async () => db);
+  const newest = () => inSlot(savesView.list, 1, 'auto')[0].when;
+  origin = { id: idA, at: row(idA).at, mark: markOf(save, 'f40') };
+  await load(idA, 'A');
+  assert.equal(newest(), 'day 20', 'an unplayed copy: no autosave');
+  await again();
+  origin = { ...origin, at: 1 };
+  await load(idA, 'A');
+  assert.equal(newest(), 'day 40', 'its row holds another moment now');
+  await again();
   origin = undefined;
+
+  // Everything out: every slot's game, every checkpoint; and back in, all of it or nothing.
+  tick = 50;
+  await exportEverything();
+  const backup = readBackupFile(left.at(-1));
+  assert.deepEqual([backup.slot, backup.games.map((g) => g.slot), backup.checkpoints.length], [1, [1, 3], savesView.list.length]);
+  tick = 60;
+  replaceWhy = 'full';
+  const rows = async () => (await db.list()).filter((x) => x.kind !== 'auto').map((x) => x.id).sort();
+  const before = await rows();
+  await importEverything(backup);
+  assert.deepEqual([left.at(-1), restores, await rows(), newest()], ['resumed', 0, before, 'day 60'], 'storage would not take it: nothing changed but one autosave');
+  assert.match(notices.at(-1), /Import everything failed \(full\)/);
+  replaceWhy = null;
+  await remove(keptQ);
+  await importEverything(backup);
+  assert.deepEqual([left.at(-1), restores], [{ reload: 'a backup restored', slot: 1 }, 1]);
+  assert.deepEqual(left.at(-2).games.map((g) => [g.slot, JSON.parse(g.save.state).tick, g.save.speed]), [[1, 50, 0], [3, 33, 0]]);
+  await again();
+  assert.ok(row(keptQ), 'a kept one is back');
+  assert.deepEqual([newest(), count('auto')], ['day 60', MAX_AUTOSAVES], 'the game in play joined the autosaves');
+  // A game this build can't read is left out with its checkpoints; with none readable, nothing.
+  const part = { ...backup, games: [{ slot: 1, save: { ...save, revision: 99 } }, backup.games[1]] };
+  assert.deepEqual(backupReads(part).map((g) => g.slot), [3]);
+  assert.deepEqual(backupReads({ ...part, games: [part.games[0]] }), []);
+  const r0 = restores;
+  await importEverything({ ...part, games: [part.games[0]] });
+  assert.equal(restores, r0);
+  assert.match(notices.at(-1), /cannot read any game/);
+  await importEverything(part);
+  await again();
+  assert.deepEqual([left.at(-1).slot, savesView.list.map((x) => [x.slot, x.kind])], [3, [[3, 'auto']]]);
+
   // 399: an imported save's time from a clock ahead is brought to now.
   const future = Date.now() + 1e9;
-  const fid = await importOne(JSON.stringify({ format: 'hh-save/1', meta: meta('fut', 'named', future, 'future'), body: { save, points: { run: null, timeline: null } } }));
-  assert.ok(savesView.list.find((m) => m.id === fid).at <= Date.now(), 'no save time ahead of now');
+  const fid = await importOne(saveFile(meta('fut', 'quest', future, { name: 'future', quest: 'q9' }), m));
+  assert.deepEqual([row(fid).at <= Date.now(), row(fid).kind, row(fid).name, 'quest' in row(fid)], [true, 'kept', 'future', false]);
   await remove(fid);
-  await remove('bk');
-  assert.equal(savesView.list.some((m) => m.id === 'bk'), false);
+  assert.equal(row(fid), undefined);
   await wipeEverything();
-  assert.deepEqual([left.at(-1), (await db.list()).length, await db.get('points')], ['wiped', 0, null]);
-  tally.n += 32;
+  assert.deepEqual([left.at(-1), (await db.list()).length], ['wiped', 0]);
+  tally.n += 46;
 }
 
 // 398: the game in play's action list in IndexedDB (src/gameActions.ts), over a durable
@@ -351,7 +444,7 @@ import { tally } from './setup.mjs';
   await ga2.idle();
   assert.deepEqual(await db.chunkGames(), [packed.actionsKey]);
   // Import everything replaces saves and keys, never the game in play's actions; a wipe does.
-  await db.replaceAll([], {});
+  await db.replaceAll([]);
   assert.deepEqual(await db.chunkGames(), [packed.actionsKey]);
   await db.clear();
   assert.deepEqual(await db.chunkGames(), []);

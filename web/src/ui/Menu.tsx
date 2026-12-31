@@ -1,13 +1,15 @@
-// The Menu (396, Matt, Dec 18; Options before it): the left nav's last tile, three tabs.
-// Saves (Saves.tsx): named saves, autosaves, the two restart points, "New game from…" and
-// the files. Settings (Settings.tsx): what Options held, and Wipe everything. About: the
+// The Menu (396, Matt, Dec 18; Options before it): the left nav's last tile, three tabs, and Title
+// screen (632), which saves the game and goes back to the splash screen.
+// Saves (Saves.tsx): the slot's checkpoints, "New game from…" and
+// the files. Settings (Settings.tsx): what Options held, and Wipe everything. About (the splash
+// screen shows it too): the
 // version, the rules revision, the build stamp (407: date, time and commit, from
 // vite.config.ts) and the keyboard shortcuts the page has. The tab last open
 // stays open while the page lives.
 
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
-import type { Store } from '../store';
+import { toTitle, type Store } from '../store';
 import { PanelHeader, PanelLine } from './common';
 import { Saves } from './Saves';
 import { Settings } from './Settings';
@@ -30,12 +32,17 @@ export function Menu({ s }: { s: Store }) {
   return (
     <div class="panel menu" data-panel="menu" data-menu-tab={tab}>
       <PanelHeader title="Menu" />
+      <div class="menu-head">
       <div class="mode-toggle menu-tabs" role="tablist" aria-label="Menu">
         {TABS.map((t) => (
           <button type="button" key={t.id} role="tab" data-testid={`menu-tab-${t.id}`} aria-selected={tab === t.id} class={tab === t.id ? 'active' : ''} onClick={() => pick(t.id)}>
             {t.name}
           </button>
         ))}
+      </div>
+      <button type="button" data-testid="title-screen" onClick={() => void toTitle()}>
+        <PanelLine id="menu.title_screen" />
+      </button>
       </div>
       <div class="menu-body" role="tabpanel">
         {tab === 'saves' ? <Saves s={s} /> : tab === 'settings' ? <Settings s={s} /> : <About />}
@@ -58,7 +65,7 @@ const KEYS = [
   { id: 'talent', text: 'menu.key_talent', keys: ['Enter', 'Delete', '←', '→'] },
 ] as const;
 
-function About() {
+export function About() {
   return (
     <div class="menu-about" data-testid="menu-about">
       <p data-testid="about-version">

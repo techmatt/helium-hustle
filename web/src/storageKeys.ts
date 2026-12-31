@@ -9,15 +9,22 @@
 // and the browser scripts (web/scripts/e2e.mjs, qa.mjs, cdp.mjs) write keys as plain strings.
 // The saves themselves are in IndexedDB (savedb.ts).
 
+/** (632) Slots deleted on a visit whose IndexedDB did not open: their checkpoints go on the next. */
+export const UNCLEARED_KEY = 'hh.uncleared';
 /** What every key starts with. */
 export const STORAGE_PREFIX = 'hh';
 
 // ---- the game and its debug copies (no settings) ------------------------------------------
 
-/** The game in play (save.ts). Since 398 its action list is in IndexedDB (gameActions.ts):
- * this key holds `actionsKey`, `actionsStored` and `actionsTail` in place of `actions`
- * (`actions` inline only where the browser gives no IndexedDB). */
-export const SAVE_KEY = 'hh.save';
+/** (632) The save slots, one career each. */
+export const SLOTS = [1, 2, 3] as const;
+export type Slot = (typeof SLOTS)[number];
+/** A slot's game (save.ts): `hh.save`, `hh.save.2`, `hh.save.3`. Since 398 its action list is in
+ * IndexedDB (gameActions.ts): the key holds `actionsKey`, `actionsStored` and `actionsTail` in
+ * place of `actions` (`actions` inline only where the browser gives no IndexedDB). */
+export const slotKey = (slot: Slot): string => (slot === 1 ? 'hh.save' : `hh.save.${slot}`);
+/** (632) The slot last played: the splash screen's Continue. */
+export const SLOT_KEY = 'hh.slot';
 /** Autosaves the engine couldn't load, set aside to study (save.ts, 290). */
 export const ASIDE_KEY = 'hh.save.aside';
 /** (399) The page that last opened the game: written before it reads `hh.save`, so the tab
@@ -45,6 +52,8 @@ export const CHEATS_KEY = 'hh.cheats';
 export const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
 /** (416) Settings' "Break on load failure" ('0': off; on by default). */
 export const BREAK_ON_LOAD_KEY = 'hh-break-on-load';
+/** (632) "Skip splash screen" ('1': on; off by default). */
+export const SKIP_SPLASH_KEY = 'hh-skip-splash';
 /** (435) Settings' "Speed after retirement": `pause` (the default), `keep` or a speed. */
 export const SPEED_AFTER_RETIREMENT_KEY = 'hh-speed-after-retirement';
 /** The debug autoplayer's choices (autoplay.ts). */
@@ -71,16 +80,17 @@ export const HIDE_COMPLETED_RESEARCH_KEY = 'hh.hideCompleted.research';
 
 // ---- sessionStorage (this tab only; not swept by Wipe everything, never in a backup) --------
 
-/** (429) A notice said after a reload the page asked for itself (store.ts `savesHost.reload`:
- * a backup's game storage would not take), read and removed as the page starts. In
- * sessionStorage, which has room of its own when localStorage is full. */
-export const RELOAD_NOTICE_KEY = 'hh.reloadNotice';
+/** (632) What the page opens on after a reload it asks for itself, read and removed as it starts
+ * (store.ts `Opening`): the splash screen (the Menu's Title screen), or a new game in a slot. */
+export const OPENING_KEY = 'hh.opening';
 /** (465) The dev server only: why this tab's last page left (reloadLog.ts). */
 export const LEAVING_KEY = 'hh.leaving';
 
-/** Storage keys that are no setting: the game, its debug copies, the libraries. */
+/** Storage keys that are no setting: the slots, the game, its debug copies, the libraries. */
 export const NOT_SETTINGS: ReadonlySet<string> = new Set([
-  SAVE_KEY,
+  ...SLOTS.map(slotKey),
+  SLOT_KEY,
+  UNCLEARED_KEY,
   ASIDE_KEY,
   CLAIM_KEY,
   CHECKPOINTS_KEY,

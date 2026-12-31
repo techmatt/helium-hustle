@@ -24,7 +24,8 @@ export interface AutoplayHooks {
   head(): { tick: number; career: { run_number: number }; run: { day: number } };
   applyNow(action: Action, run: number, by: 'autoplayer' | null): boolean;
   save(): void;
-  refresh(reset: boolean): void;
+  /** `playedPast`: the game stands days after the last thing it opened (632: no checkpoint of it). */
+  refresh(reset: boolean, playedPast?: boolean): void;
   checkpoint(kind?: string): void;
   currentSave(): Save;
   emit(): void;
@@ -108,7 +109,7 @@ export function runAutopilot(
     h.clock.forgetTimeAway();
     h.checkpoint('jump_end');
     h.save();
-    h.refresh(true);
+    h.refresh(true, !(st?.reached && target.startsWith('current:')));
     opts.done?.(st);
   };
   const chunk = () => {

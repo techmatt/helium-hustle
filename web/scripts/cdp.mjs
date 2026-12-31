@@ -2,7 +2,8 @@
 // the items' own scripts under experiments/results/: headless Edge or Chrome, no packages.
 //   pageUrl(script)  HH_URL, required (a `vite preview` of a static build; exits if unset)
 //   launch(opts)     a browser with one page: { send, evaluate, errors, close }; `opts.profileRoot`
-//                    (a scratch folder under out/) is required
+//                    (a scratch folder under out/) is required; `opts.splash`: the page opens as a player's does,
+//                    on the splash screen (632; by default it goes straight into the game, a new one at first)
 //   capture(b, file) a screenshot of the page to a file
 //   driver(b, opts)  page helpers on it (no `evaluate` or `send`: those are `launch()`'s; `load`
 //                    opens `opts.url` as given, so pass `pageUrl()`'s for `?dev`): waitFor, load, click, panel (a panel or a takeover:
@@ -98,10 +99,13 @@ const BROWSERS = [
  *   log            also collect Log.entryAdded errors (failed loads and the like)
  *   afterRetirement  Settings' "Speed after retirement" where the page has none stored
  *                  ('1' by default; null: the page's own default, Pause)
+ *   splash         a visit opens on the splash screen, as a player's does (632). Without it the page
+ *                  goes straight into the active slot's game, or into a new one with none
+ *                  (`window.hhStraight`, store.ts `scripted`)
  * Every call has a 30 s deadline: a hung page fails the caller instead of hanging it.
  * `errors` collects uncaught page errors and console.error calls.
  */
-export async function launch({ width, height, emulate = false, profileRoot, portBase = 9300, args = [], log = false, afterRetirement = '1' }) {
+export async function launch({ width, height, emulate = false, profileRoot, portBase = 9300, args = [], log = false, afterRetirement = '1', splash = false }) {
   const exe = BROWSERS.find((b) => existsSync(b));
   if (!exe) throw new Error('no browser found: set HH_BROWSER');
   const port = portBase + Math.floor(Math.random() * 500);
@@ -181,6 +185,7 @@ export async function launch({ width, height, emulate = false, profileRoot, port
         source: `try { if (localStorage.getItem('hh-speed-after-retirement') === null) localStorage.setItem('hh-speed-after-retirement', ${JSON.stringify(String(afterRetirement))}); } catch {}`,
       });
     }
+    if (!splash) await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.hhStraight = true;' });
     await send('Runtime.enable');
     if (log) await send('Log.enable');
     if (emulate) await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });

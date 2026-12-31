@@ -1,154 +1,109 @@
-// The Menu's Saves tab (396, Matt, Dec 18). Named saves in the Programs Library's row layout
-// and wording (Library.tsx): a "Save game as [name] Save" box, then a row per save with
-// Rename (624; not an autosave's), Load and Overwrite on it and Export and Delete under "…" (Overwrite is quiet, the row
-// flashes; Delete confirms; the row's menu and rename are ListRow.tsx's, the Library's). Autosaves are a short list of their own, rolled by the game and
-// never a named save. Then the two restart points ("Restart this run", "Restart this
-// timeline": free, each loads its point paused), "New game from…" (a new career; with Cheats
-// on, the saved starts: Act 2 start, Mid-Act 2 (Timeline 4)), and the files (one save, the two
-// libraries together, everything). Loading anything reloads the page to it, paused, after the
+// The Menu's Saves tab (632, Matt, Dec 31; 396 before it): the checkpoints of the slot in play, in
+// one list: "Keep this moment", then Kept, Latest (the autosaves), Quests (the moment each main
+// quest opened) and Timelines (runs' first days, a timeline's folded under it). Every row has Keep
+// (a kept one: Rename) and Load, and Export under "…" (a kept one: Delete too, which confirms).
+// Then the space the site uses, with Cheats on "New game from…", and the files (one save in, the
+// two libraries together, everything). Loading anything reloads the page to it, paused, after the
 // game in play is autosaved. All of it is saves.ts's and store.ts's; nothing here holds a rule.
 
-import { Fragment } from 'preact';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { overrideText, savedCheckpoints } from '../checkpoints';
+import { savedCheckpoints, overrideText } from '../checkpoints';
 import { DEV } from '../dev';
 import type { SaveMeta } from '../savedb';
 import {
-  backupGameReads,
+  backupReads,
+  checkOlder,
   exportEverything,
   exportOne,
   importEverything,
   importOne,
+  inSlot,
+  keep,
+  keepNow,
   load,
   MAX_AUTOSAVES,
-  overwrite,
   readBackupFile,
   readLibrariesFile,
   remove,
   rename,
-  restart,
-  saveAs,
   savesView,
-  sorted,
   type BackupFile,
   type LibrariesFile,
 } from '../saves';
-import {
-  exportLibraries,
-  importLibraries,
-  libraryClashes,
-  loadSavedCheckpoint,
-  staleText,
-  newCareer,
-  pilotStatus,
-  restartPoints,
-  setNotice,
-  type Store,
-} from '../store';
-import { PanelLine } from './common';
+import { activeSlot, storageKeys, storageGet } from '../save';
+import { engine } from '../engine';
+import { exportLibraries, importLibraries, libraryClashes, loadSavedCheckpoint, pilotStatus, setNotice, staleText, type Store } from '../store';
+import { PanelLine, Section } from './common';
 import { tip } from './helpText';
-import { ListRow, useRowMenus } from './ListRow';
+import { ListRow, useRowMenus, type RowMenus } from './ListRow';
 import { useSavedFlash } from './savedFlash';
 import { panelText } from '../panelText';
 
-/** The longest name a save takes. */
+/** The longest name a checkpoint takes. */
 const NAME_MAX = 40;
 
-const LOAD_TIP = () => panelText('menu.load');
 const said = (e: unknown) => setNotice(e instanceof Error ? e.message : String(e));
 
+/** What a row is called: the player's name or the quest's title; when an autosave was made; a run. */
+function rowName(m: SaveMeta): string {
+  if (m.kind === 'auto') return new Date(m.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  if (m.kind === 'run') return m.timeline === 0 ? panelText('saves.run', { run: m.run ?? 1 }) : panelText('saves.timeline_run', { timeline: m.timeline ?? 1, run: m.run ?? 1 });
+  return m.name;
+}
+
+/** The main quests in the story's order, for the list's. */
+function questOrder(): Map<string, number> {
+  return new Map(engine.autopilotInfo().chain.map((q, i) => [q.id, i]));
+}
+
+/** A slot's runs by timeline, the latest first; Act 1's (timeline 0) apart. */
+function byTimeline(runs: SaveMeta[]): { timeline: number; runs: SaveMeta[] }[] {
+  const out: { timeline: number; runs: SaveMeta[] }[] = [];
+  for (const m of runs) {
+    if (!m.timeline) continue;
+    const last = out[out.length - 1];
+    if (last?.timeline === m.timeline) last.runs.push(m);
+    else out.push({ timeline: m.timeline, runs: [m] });
+  }
+  return out;
+}
+
 export function Saves({ s }: { s: Store }) {
-  const v = s.view;
   const list = savesView.list;
-  const named = sorted(list, 'named');
-  const autos = sorted(list, 'auto');
+  const slot = activeSlot();
+  const kept = inSlot(list, slot, 'kept');
+  const autos = inSlot(list, slot, 'auto');
+  const order = questOrder();
+  const quests = inSlot(list, slot, 'quest').sort((a, b) => (order.get(b.quest ?? '') ?? -1) - (order.get(a.quest ?? '') ?? -1));
+  const runs = inSlot(list, slot, 'run');
+  const timelines = byTimeline(runs);
+  const act1 = runs.find((m) => m.timeline === 0);
   const [name, setName] = useState('');
   const menus = useRowMenus<string>('data-save');
-  const [deleting, setDeleting] = useState<string | null>(null);
-  const rows = useRef<HTMLUListElement>(null);
-  const [flashClass, flash] = useSavedFlash(rows, 'data-save-row');
-  // The row to flash once the list holds it (a save lands a moment after its click).
+  const keptRows = useRef<HTMLUListElement>(null);
+  const [flashClass, flash] = useSavedFlash(keptRows, 'data-save-row');
+  // The row to flash once the list holds it (it lands a moment after its click).
   const [wrote, setWrote] = useState<string | null>(null);
   useEffect(() => {
-    const at = wrote === null ? -1 : named.findIndex((m) => m.id === wrote);
+    const at = wrote === null ? -1 : kept.findIndex((m) => m.id === wrote);
     if (at < 0) return;
     flash(at);
     setWrote(null);
   }, [wrote, list]);
+  // Each from an older build is read once, to mark those this one can't.
+  useEffect(() => void checkOlder(), []);
   const okName = name.trim().length > 0;
-  const save = (f: Promise<string | null>) => void f.then((id) => id && setWrote(id));
-  const older = (m: SaveMeta) => savesView.unreadable.get(m.id);
-  const row = (m: SaveMeta, i: number) => (
-    <ListRow
-      key={m.id}
-      id={m.id}
-      rows={menus}
-      attrs={{ 'data-save-row': m.kind === 'named' ? i : undefined, 'data-save-name': m.name }}
-      class={(m.kind === 'named' && flashClass(i)) || undefined}
-      btn="tiny"
-      name={m.name}
-      nameMax={NAME_MAX}
-      onRename={m.kind === 'named' ? (name) => void rename(m.id, name) : undefined}
-      renameTestid="save-rename"
-      label={
-        // 399: a long name is cut to its row; the tip carries it whole.
-        <span class="loadout-name save-name" {...tip(m.kind === 'named' ? m.name : undefined)}>
-          {m.kind === 'named' ? m.name : new Date(m.at).toLocaleString()}
-        </span>
-      }
-      menuTestid="save-menu"
-      items={
-        <>
-          <button type="button" role="menuitem" class="tiny" data-testid="save-export" {...tip(panelText('menu.download'))} onClick={() => void exportOne(m.id)}>
-            Export
-          </button>
-          <button type="button" role="menuitem" class="tiny" data-testid="save-delete" onClick={() => setDeleting(m.id)}>
-            Delete
-          </button>
-        </>
-      }
-      below={
-        deleting === m.id && (
-          <div class="confirm save-confirm">
-            <span><PanelLine id="menu.delete_save" vars={{ name: m.kind === 'named' ? m.name : panelText('menu.this_autosave') }} /></span>
-            <button
-              type="button"
-              class="tiny danger"
-              data-testid="save-delete-confirm"
-              onClick={() => {
-                setDeleting(null);
-                void remove(m.id);
-              }}
-            >
-              Delete
-            </button>
-            <button type="button" class="tiny" onClick={() => setDeleting(null)}>
-              Cancel
-            </button>
-          </div>
-        )
-      }
-      info={
-        <>
-          {older(m) && (
-            <span class="save-older" data-testid="save-older" {...tip(panelText('menu.cannot_load', { why: older(m) ?? '' }))}><PanelLine id="menu.older_version" /></span>
-          )}
-          <span class="loadout-lines muted small" data-size={m.size} {...tip(`${m.kind === 'named' ? `Saved ${new Date(m.at).toLocaleString()}, ` : ''}${(m.size / 1e6).toFixed(1)} MB`)}>
-            {m.when}
-          </span>
-        </>
-      }
-    >
-      <button type="button" class="tiny" data-testid="save-load" disabled={!!older(m)} {...tip(older(m) ? undefined : LOAD_TIP())} onClick={() => void load(m.id)}>
-        Load
-      </button>
-      {m.kind === 'named' && (
-        <button type="button" class="tiny" data-testid="save-overwrite" {...tip(panelText('menu.save_over'))} onClick={() => save(overwrite(m.id))}>
-          Overwrite
-        </button>
-      )}
-    </ListRow>
+  const wrotes = (f: Promise<string | null>) => void f.then((id) => id && setWrote(id));
+  const keepMoment = () => {
+    wrotes(keepNow(name));
+    setName('');
+  };
+  const row = (m: SaveMeta, i?: number, label?: string) => (
+    <Row key={m.id} m={m} menus={menus} label={label ?? rowName(m)} index={i} flash={i === undefined ? undefined : flashClass(i)} onKeep={(name) => wrotes(keep(m.id, name))} />
   );
+  // Matt: nothing mentions a timeline until the career has reached one.
+  const reached = s.view.saga.revealed || timelines.length > 0;
   return (
     <div class="menu-saves" data-testid="menu-saves" data-ready={savesView.ready ? '1' : '0'}>
       {!savesView.durable && (
@@ -156,123 +111,210 @@ export function Saves({ s }: { s: Store }) {
           <PanelLine id="menu.no_store" />
         </p>
       )}
-      <section class="library" data-testid="saves">
-        <h3>Saves</h3>
+      <section class="library">
         <div class="library-save">
-          <label for="save-name"><PanelLine id="menu.save_as" /></label>
+          <label for="save-name">
+            <PanelLine id="saves.keep_now" />
+          </label>
           <input
             id="save-name"
             type="text"
-            data-testid="save-name"
+            data-testid="keep-name"
             value={name}
-            placeholder={`Run ${v.run}`}
+            placeholder={panelText('saves.name_hint')}
             maxLength={NAME_MAX}
             onInput={(e) => setName((e.target as HTMLInputElement).value)}
-            onKeyDown={(e) => e.key === 'Enter' && okName && save(saveAs(name))}
+            onKeyDown={(e) => e.key === 'Enter' && okName && keepMoment()}
           />
-          <button type="button" class="tiny" data-testid="save-new" disabled={!okName} {...tip(panelText('menu.save_new'))} onClick={() => save(saveAs(name))}>
-            Save
+          <button type="button" class="tiny" data-testid="keep-now" disabled={!okName} onClick={keepMoment}>
+            <PanelLine id="saves.keep" />
           </button>
         </div>
-        {named.length === 0 ? (
-          <p class="muted hint">
-            <PanelLine id="menu.saves_empty" />
-          </p>
-        ) : (
-          <ul class="library-list save-list" ref={rows}>
-            {named.map(row)}
+      </section>
+      <Group id="kept" title="saves.kept" help={kept.length === 0 ? <PanelLine id="saves.kept_empty" /> : undefined}>
+        {kept.length > 0 && (
+          <ul class="library-list save-list" ref={keptRows}>
+            {kept.map((m, i) => row(m, i))}
           </ul>
         )}
-      </section>
-      <section class="library" data-testid="autosaves">
-        <h3>Autosaves</h3>
-        <p class="muted hint">
-          <PanelLine id="menu.autosaves" vars={{ count: String(MAX_AUTOSAVES) }} />
-        </p>
-        {autos.length > 0 && <ul class="library-list save-list">{autos.map(row)}</ul>}
-      </section>
-      <Restart timelines={v.saga.revealed} />
-      <NewGameFrom s={s} />
+      </Group>
+      <Group id="latest" title="saves.latest" help={<PanelLine id="saves.latest_help" vars={{ count: String(MAX_AUTOSAVES) }} />}>
+        {autos.length > 0 && <ul class="library-list save-list">{autos.map((m) => row(m))}</ul>}
+      </Group>
+      <Group id="quests" title="saves.quests">
+        <ul class="library-list save-list">
+          {quests.map((m) => row(m))}
+          {/* Act 1 is one run: with no timeline to speak of, its first day is listed plainly. */}
+          {!reached && act1 && row(act1)}
+        </ul>
+      </Group>
+      {reached && (
+        <Group id="timelines" title="saves.timelines">
+          {timelines.map((t) =>
+            t.runs.length === 1 && t.runs[0].first ? (
+              <ul key={t.timeline} class="library-list save-list" data-timeline={t.timeline}>
+                {row(t.runs[0], undefined, panelText('saves.timeline', { timeline: t.timeline }))}
+              </ul>
+            ) : (
+              <div key={t.timeline} class="save-timeline" data-timeline={t.timeline}>
+                <Section title={panelText('saves.timeline', { timeline: t.timeline })} open={false}>
+                  <ul class="library-list save-list">{t.runs.map((m) => row(m, undefined, panelText('saves.run', { run: m.run ?? 1 })))}</ul>
+                </Section>
+              </div>
+            ),
+          )}
+          {act1 && (
+            <ul class="library-list save-list" data-timeline="0">
+              {row(act1, undefined, panelText('saves.act1'))}
+            </ul>
+          )}
+        </Group>
+      )}
+      <Space list={list} />
+      {s.cheatsEnabled && <NewGameFrom s={s} />}
       <Files />
     </div>
   );
 }
 
-/** The two restart points: each row says the day its point holds. Act 1 never mentions
- * timelines (rulings/act1.md) and is one run: until they are revealed (`timelines`) only
- * the run's row shows. */
-function Restart({ timelines }: { timelines: boolean }) {
-  const p = restartPoints();
-  const rows = [
-    { which: 'run', label: panelText('menu.restart_run'), point: p.run, missing: 'menu.restart_no_run' },
-    { which: 'timeline', label: panelText('menu.restart_timeline'), point: p.timeline, missing: 'menu.restart_no_timeline' },
-  ] as const;
+function Group({ id, title, help, children }: { id: string; title: string; help?: ComponentChildren; children: ComponentChildren }) {
   return (
-    <section class="menu-restart" data-testid="restart">
-      <h3>Restart</h3>
-      <p class="muted hint">
-        <PanelLine id={timelines ? 'menu.restart' : 'menu.restart_act1'} />
-      </p>
-      {rows.filter((r) => timelines || r.which === 'run').map((r) => (
-        <p key={r.which} class="restart-row">
-          <button type="button" data-testid={`restart-${r.which}`} disabled={!r.point} onClick={() => void restart(r.which)}>
-            {r.label}
-          </button>{' '}
-          <span class="muted small" data-testid={`restart-${r.which}-when`}>
-            {r.point ? r.point.when : <PanelLine id={r.missing} />}
-          </span>
-        </p>
-      ))}
+    <section class="library" data-testid={`saves-${id}`}>
+      <h3>
+        <PanelLine id={title} />
+      </h3>
+      {help && <p class="muted hint">{help}</p>}
+      {children}
     </section>
   );
 }
 
-/** New game from…: a new career ("Start a new career…"), and with Cheats on the saved starts (372: Act 2 start,
- * Mid-Act 2 (Timeline 4); a developer's one only behind `?dev`). */
+/** One checkpoint. */
+function Row({ m, menus, label, index, flash, onKeep }: { m: SaveMeta; menus: RowMenus<string>; label: string; index?: number; flash?: string; onKeep: (name: string) => void }) {
+  const [deleting, setDeleting] = useState(false);
+  const older = savesView.unreadable.get(m.id);
+  const kept = m.kind === 'kept';
+  const name = rowName(m);
+  return (
+    <ListRow
+      id={m.id}
+      rows={menus}
+      attrs={{ 'data-save-row': index, 'data-save-kind': m.kind, 'data-save-name': name }}
+      class={flash || undefined}
+      btn="tiny"
+      name={name}
+      nameMax={NAME_MAX}
+      onRename={kept ? (to) => void rename(m.id, to) : onKeep}
+      renameText={kept ? undefined : panelText('saves.keep')}
+      renameTestid={kept ? 'save-rename' : 'save-keep'}
+      label={
+        // 399: a long name is cut to its row; the tip carries it whole.
+        <span class="loadout-name save-name" {...tip(kept || m.kind === 'quest' ? label : undefined)}>
+          {label}
+        </span>
+      }
+      menuTestid="save-menu"
+      items={
+        <>
+          <button type="button" role="menuitem" class="tiny" data-testid="save-export" {...tip(panelText('menu.download'))} onClick={() => void exportOne(m.id, name)}>
+            <PanelLine id="saves.export" />
+          </button>
+          {kept && (
+            <button type="button" role="menuitem" class="tiny" data-testid="save-delete" onClick={() => setDeleting(true)}>
+              <PanelLine id="saves.delete" />
+            </button>
+          )}
+        </>
+      }
+      below={
+        deleting && (
+          <div class="confirm save-confirm">
+            <span>
+              <PanelLine id="menu.delete_save" vars={{ name }} />
+            </span>
+            <button type="button" class="tiny danger" data-testid="save-delete-confirm" onClick={() => void remove(m.id)}>
+              <PanelLine id="saves.delete" />
+            </button>
+            <button type="button" class="tiny" onClick={() => setDeleting(false)}>
+              <PanelLine id="splash.cancel" />
+            </button>
+          </div>
+        )
+      }
+      info={
+        <>
+          {older && (
+            <span class="save-older" data-testid="save-older" {...tip(panelText('menu.cannot_load', { why: older }))}>
+              <PanelLine id="menu.older_version" />
+            </span>
+          )}
+          <span class="loadout-lines muted small" data-size={m.size}>
+            {m.when}
+          </span>
+        </>
+      }
+    >
+      <button type="button" class="tiny" data-testid="save-load" disabled={!!older} {...tip(older ? undefined : panelText('menu.load'))} onClick={() => void load(m.id, name)}>
+        <PanelLine id="saves.load" />
+      </button>
+    </ListRow>
+  );
+}
+
+/** The space the site uses in this browser: what the browser says of its database, and localStorage
+ * at two bytes a character; the checkpoints' own sizes where it says nothing. */
+function Space({ list }: { list: SaveMeta[] }) {
+  const [used, setUsed] = useState<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    const local = storageKeys().reduce((n, k) => n + 2 * (k.length + (storageGet(k)?.length ?? 0)), 0);
+    const listed = list.reduce((n, m) => n + m.size, 0);
+    const say = (stored: number) => live && setUsed(local + stored);
+    const ask = navigator.storage?.estimate?.();
+    if (!ask) say(listed);
+    else
+      ask.then(
+        (e) => say(e.usage ?? listed),
+        () => say(listed),
+      );
+    return () => {
+      live = false;
+    };
+  }, [list]);
+  if (used === null) return null;
+  return (
+    <p class="muted small" data-testid="saves-space" data-bytes={used}>
+      <PanelLine id="saves.space" vars={{ size: (used / 1e6).toFixed(1) }} />
+    </p>
+  );
+}
+
+/** New game from… (Cheats on): the saved starts (372: Act 2 start, Mid-Act 2 (Timeline 4); a
+ * developer's one only behind `?dev`), loaded into the slot in play. */
 function NewGameFrom({ s }: { s: Store }) {
-  const [confirm, setConfirm] = useState(false);
-  const starts = s.cheatsEnabled ? savedCheckpoints().filter((c) => c.named && (DEV || !c.dev)) : [];
+  const starts = savedCheckpoints().filter((c) => c.named && (DEV || !c.dev));
+  if (starts.length === 0) return null;
   return (
     <section class="menu-new" data-testid="new-game-from">
-      <h3><PanelLine id="menu.new_from" /></h3>
+      <h3>
+        <PanelLine id="menu.new_from" />
+      </h3>
       <p data-testid="saved-checkpoints">
-        {!confirm ? (
-          <button type="button" data-testid="new-career" onClick={() => setConfirm(true)}><PanelLine id="menu.new_career" /></button>
-        ) : (
-          <span class="confirm">
-            <span>
-              <PanelLine id="menu.new_career_confirm" />
-            </span>
-            <button
-              type="button"
-              class="danger"
-              data-testid="new-career-confirm"
-              onClick={() => {
-                setConfirm(false);
-                newCareer();
-              }}
-            ><PanelLine id="menu.new_career_yes" /></button>
-            <button type="button" onClick={() => setConfirm(false)}>
-              Cancel
-            </button>
-          </span>
-        )}{' '}
         {starts.map((c) => (
-          <Fragment key={c.id}>
-            <button
-              type="button"
-              class="saved-checkpoint"
-              data-checkpoint={c.id}
-              disabled={pilotStatus.running}
-              {...tip(
-                `Run ${c.run}, day ${c.day}, seed ${c.seed}, made on rules revision ${c.rules_revision}.${c.overrides.length ? ` ${c.overrides.map((o) => overrideText(o, s.view.names)).join('; ')}` : ''}`,
-              )}
-              onClick={() => loadSavedCheckpoint(c)}
-            >
-              {c.name}
-              {staleText(c)}
-            </button>{' '}
-          </Fragment>
+          <button
+            type="button"
+            key={c.id}
+            class="saved-checkpoint"
+            data-checkpoint={c.id}
+            disabled={pilotStatus.running}
+            {...tip(
+              `Run ${c.run}, day ${c.day}, seed ${c.seed}, made on rules revision ${c.rules_revision}.${c.overrides.length ? ` ${c.overrides.map((o) => overrideText(o, s.view.names)).join('; ')}` : ''}`,
+            )}
+            onClick={() => loadSavedCheckpoint(c)}
+          >
+            {c.name}
+            {staleText(c)}
+          </button>
         ))}
       </p>
     </section>
@@ -303,7 +345,9 @@ function Files() {
   };
   const onBackup = (text: string) => {
     try {
-      setBackup(readBackupFile(text));
+      const file = readBackupFile(text);
+      if (backupReads(file).length === 0) return setNotice(panelText('saves.backup_too_old'));
+      setBackup(file);
     } catch (e) {
       said(e);
     }
@@ -361,7 +405,10 @@ function Files() {
       {backup && (
         <div class="confirm menu-clash" data-testid="backup-confirm">
           <span>
-            <PanelLine id={backupGameReads(backup) ? 'menu.backup_confirm' : 'menu.backup_confirm_older'} vars={{ saves: String(backup.saves.length), date: backup.at ? new Date(backup.at).toLocaleString() : panelText('menu.unknown_day') }} />
+            <PanelLine
+              id={backupReads(backup).length === backup.games.length ? 'menu.backup_confirm' : 'menu.backup_confirm_older'}
+              vars={{ date: backup.at ? new Date(backup.at).toLocaleString() : panelText('menu.unknown_day') }}
+            />
           </span>
           <button
             type="button"

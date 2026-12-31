@@ -114,7 +114,7 @@ shows the count saved ("Library 3"; 360: no cap, the list scrolls); on top, the 
 as [name] **Save**": the box starts with the name of the open tab's source (none: "Program A, run 1") and follows both, what is
 typed standing until either changes. Save writes over the source, or adds a program under a new name; under another
 saved program's it reads **Replace**, one press. Then each saved program as a row, by name (the view's `library_order`), with
-its line count, **Rename** (`ListRow.tsx`, [menu.md](menu.md), *Saves*), **Load** (into that tab; over unsaved edits or a draft it reads "Discard edits?" first and loads on a second press, ~3 s,
+its line count, **Rename** (`ListRow.tsx`, [menu.md](menu.md), *The Menu*), **Load** (into that tab; over unsaved edits or a draft it reads "Discard edits?" first and loads on a second press, ~3 s,
 a press elsewhere or another tab disarming it) and a **…** menu opening under the row: **Startup** (once Metaprogramming is researched;
 the startup program's row is tagged "startup") and **Delete**. Its preview card shows only on the
 saved program's name, titled with that name ("Program A, run 1"), then its lines
@@ -147,7 +147,7 @@ instructions in Text goes in as typing too, so undo takes it back.
 **The library is the player's, not a save's** (Matt, Dec 18; 396, a debugging special case
 since Dec 12): it is career state in the engine, and the web client keeps the player's copy
 in browser storage (`hh.library`, `store.ts`). Each change to the game's library is copied
-there; a game just started or loaded (a new career, a save, restart point or checkpoint
+there; a game just started or loaded (a new career, a checkpoint
 loaded, a page reload) whose library differs takes the stored one whole, by one engine
 action (`import_library`, logged and replayed as any), then the page's own startup mark by
 `set_startup` (435: [programs-startup.md](../rules/programs-startup.md)). One the engine refuses is kept aside (`hh.library.refused`) and

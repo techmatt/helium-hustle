@@ -1,41 +1,48 @@
-# Rulings: the Menu and cheats
+# Rulings: the splash screen, the Menu and cheats
 
 Part of Matt's standing rulings ([index](../rulings-tools.md): what **locked** and **default**
 mean). Split from [ui.md](ui.md) (375), since that part was near the size margin. The cheats
-as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md](../ui/menu.md).
+as built: [rules/cheats.md](../rules/cheats.md); the rest as built: [ui/menu.md](../ui/menu.md), [ui/saves.md](../ui/saves.md).
 
+- **The splash screen and three slots (locked; Matt, Dec 31; 632).** A visit opens on it: a
+  full-window painting, the title at the upper left, Continue, three slots, Settings, About. The game
+  loads behind it and no day passes. A refresh, and every reload the page does itself, goes straight back
+  into the game; "Skip splash screen" (off by default) has a visit do so too. One slot is one career: its
+  game, its checkpoints, its mode; a new game starts only in an empty one. The libraries, the startup mark
+  and the settings are shared by every slot. The background is one still image for now
+  (`splash_background_r1` is being painted), kept easy to swap, with room for small overlays later.
+- **The mode view (Matt, Dec 31; 632).** New game shows the four modes in his words, Programmer alone to be
+  chosen, the others faded with no "coming soon". The slot records its mode; nothing else about the
+  others is built.
+- **Checkpoints (locked; Matt, Dec 31; 632; they replace 396's named saves, autosave list and two restart
+  points).** The Saves tab is one list for the slot in play: Kept, Latest, Quests (every main quest's opening) and Timelines
+  (every run of the current timeline and the previous one, folded; the start alone of the three before). *His reasons:* one
+  list does both jobs, saving and going back; and the screen is simpler. **Keep** on any row names it and it never rolls off;
+  "Keep this moment" keeps the present; there is no Overwrite. **Load lands paused** and the
+  present is autosaved first, so a jump can be undone; checkpoints later than the one loaded stay
+  until play reaches that quest, run or timeline again. In Act 1 nothing mentions a timeline; once a
+  career has reached Act 2, its later timelines stay listed after a jump back into Act 1, whose run is one
+  plain "Act 1" row, not one of the five. A checkpoint holds the state alone; a jump forward or onto another
+  branch may lose the action list. If room runs short the oldest runs go first, never a quest or a
+  kept one. Going back costs nothing: no penalty, no achievement lockout (396).
+  *Defaults (632):* a name already kept becomes "name (2)"; Keep leaves the row it copies in its section; the newest 5
+  autosaves, one every 5 minutes of play and one before a load (none of a game loaded from a checkpoint and not
+  played since, 399); a new game in a slot whose game could not be read keeps that slot's kept checkpoints.
 - **The Menu (locked; Matt, Dec 18; 396).** Options is the Menu, with tabs Saves, Settings
-  and About. *Saves:* named saves (Save as, Load, Overwrite, Rename, Delete, in the Programs
-  Library's row layout and wording: Rename (624), Load and Overwrite on the row, the rest under "…";
-  Overwrite is quiet, Delete confirms); autosaves, a short rolling list of their own, never
-  replacing a named save; **loading anything lands paused**; "New game from…" (Start from,
-  moved here). *Restart points, always free:* the game keeps exactly two automatic points,
-  the start of the current run and of the current timeline; "Restart this run" and "Restart
-  this timeline" each load theirs paused; a new run replaces the run's, a new timeline both;
-  nothing older is kept; no cost, penalty or achievement lockout. *Libraries are global:* the
-  Programs Library and the Talents library persist outside any save, and no load, restart or
+  and About, and a Title screen button (632). *Libraries are global:* the
+  Programs Library and the Talents library persist outside any slot, and no load or
   new game changes them (435: nor the startup mark,
   [programs-startup.md](programs-startup.md); a stored library a game's engine refuses
   is set aside, its mark with it). *Files:* Export and Import libraries (one file for both; import
   merges, new names added, the clashes listed once and overwritten or skipped for the lot; a
   line the game no longer knows still imports, marked as any bad line); Export and Import
-  everything (all saves, both libraries and the settings in one backup file); Export and
-  Import one save. *Older saves:* one that still reads loads as it is; one that does not is
-  marked "older version" and cannot be loaded; no conversion code. *Settings* holds what
+  everything (all three slots, both libraries and the settings in one backup file; the import is a
+  restore, after a confirmation); Export on any checkpoint, and Import save, which adds to the kept ones. *Older saves:* one that still reads loads as it is; one that does not is
+  marked "older version" and cannot be loaded; no conversion code. "New game from…" (with Cheats on, 372's gate) loads into the slot in play. *Settings* holds what
   Options showed and **Wipe everything**, behind a confirmation. *About:* the version, the
   rules revision, the build stamp (date and short commit; Matt, Dec 19; 407) and the
   keyboard shortcuts that exist. Not asked: pausing when the Menu
-  opens, a desktop build, other new settings, sound. *Defaults (396):* saves, autosaves and
-  restart points in IndexedDB, the game in play still in localStorage (its action list in
-  IndexedDB since 398: [engine.md](engine.md), *Saves*); the newest 5
-  autosaves, one every 5 minutes of play and one before anything replaces the game in play
-  (399: none of a game loaded from a listed save and not played since);
-  Save as under a held name replaces that save (as the Library's Save, 389); "New game
-  from…" offers a new career always and the saved starts only with Cheats on (372's gate);
-  Import everything is a restore (it replaces, after a confirmation) and Import save keeps
-  both under "name (2)"; a game loaded partway through a run that brought no points has
-  none until its next run (the row says so); a restart loads under a new play log, as every
-  load does.
+  opens, a desktop build, other new settings, sound. Where each thing is kept: [ui/saves.md](../ui/saves.md).
 - **The test deployment (Matt, Dec 19; 407).** A copy on GitHub Pages,
   techmatt.github.io/helium-hustle, from this repo's `gh-pages` branch (only the built site,
   one fresh commit force-pushed each deploy). Not continuous: it changes only when Matt runs

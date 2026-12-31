@@ -1,4 +1,4 @@
-// The game in play's action list, kept in IndexedDB (398). `hh.save` (save.ts) is written
+// The slots' games' action lists, kept in IndexedDB (398; a list a slot, 632). `hh.save` (save.ts) is written
 // synchronously, as the page closes too, and localStorage holds about 5 M characters for the
 // whole page, while the action list only grows (11,236 actions, ~1.5 M characters, at a sim
 // player's Timeline 4). So the list goes to savedb.ts's `actions` store in chunks of `CHUNK`
@@ -7,10 +7,10 @@
 // after those (`actionsTail`). A write rewrites only the chunks from the stored count on.
 //
 // The list is append-only within one game: a list that is not the one array this module
-// last saw (a new game, a loaded save, a restart point, a backup) gets a fresh key, written
+// last saw (a new game, a loaded checkpoint, a backup) gets a fresh key, written
 // from its first action. A key `hh.save` no longer names is dropped once a save naming its
 // successor has landed; the first save a page lands drops every other key (the leftovers of
-// a closed page). With no IndexedDB (`memoryDb`) the whole list stays in `hh.save`, as before.
+// a closed page) but the other slots' and the set-aside saves' (`spare`). With no IndexedDB (`memoryDb`) the whole list stays in `hh.save`, as before.
 // Unit-checked in scripts/unit.mjs.
 
 import type { Stamped } from './engine';
@@ -115,6 +115,8 @@ export interface GameActions {
   /** A saved game's whole list: inline, or its stored actions then its tail. Throws when the
    * store does not hold them (never a shorter list). */
   unpack(saved: { actions?: unknown } & Partial<PagedActions>): Promise<Stamped[]>;
+  /** As `unpack`, for a game this page does not play (another slot's, for Export everything). */
+  read(saved: { actions?: unknown } & Partial<PagedActions>): Promise<Stamped[]>;
   /** The whole of `actions` written under a fresh key, waited for: a game that replaces the
    * one in play at once (a load reloads the page to it), so `hh.save` takes no long tail. */
   persist(actions: Stamped[]): Promise<PackedActions>;
@@ -129,8 +131,8 @@ export interface GameActions {
   idle(): Promise<void>;
 }
 
-/** `spare`: keys never swept besides the page's own (a set-aside save's, so its stored
- * actions outlive it). */
+/** `spare`: keys never swept besides the page's own (save.ts `spareKeys`: the other slots' games'
+ * and the set-aside saves', whose stored actions outlive this page's game). */
 export function gameActions(db: SaveDb, spare: () => string[] = () => []): GameActions {
   /** The list this page plays, its key and how many of it the store holds for certain. */
   let cur: { list: Stamped[]; key: string; stored: number } | null = null;
@@ -145,6 +147,14 @@ export function gameActions(db: SaveDb, spare: () => string[] = () => []): GameA
   /** One store operation at a time, in the order asked. */
   let chain: Promise<void> = Promise.resolve();
   let flushQueued = false;
+  const read = async (saved: { actions?: unknown } & Partial<PagedActions>): Promise<Stamped[]> => {
+    if (!isPaged(saved)) {
+      if (!Array.isArray(saved.actions)) throw new Error('it holds no action list');
+      return saved.actions as Stamped[];
+    }
+    if (!db.durable) throw new Error('its action list is kept in IndexedDB, which this browser does not give the page now');
+    return assemble(await db.chunks(saved.actionsKey), saved.actionsStored, saved.actionsTail);
+  };
   const queue = (op: () => Promise<void>): Promise<void> => {
     const next = chain.then(op).catch((e) => console.warn('actions not stored', e));
     chain = next;
@@ -189,16 +199,14 @@ export function gameActions(db: SaveDb, spare: () => string[] = () => []): GameA
       void queue(flush);
     },
     async unpack(saved) {
-      if (!isPaged(saved)) {
-        if (!Array.isArray(saved.actions)) throw new Error('it holds no action list');
-        return saved.actions as Stamped[];
+      const list = await read(saved);
+      if (isPaged(saved)) {
+        cur = { list, key: saved.actionsKey, stored: saved.actionsStored };
+        confirmed = saved.actionsKey;
       }
-      if (!db.durable) throw new Error('its action list is kept in IndexedDB, which this browser does not give the page now');
-      const list = assemble(await db.chunks(saved.actionsKey), saved.actionsStored, saved.actionsTail);
-      cur = { list, key: saved.actionsKey, stored: saved.actionsStored };
-      confirmed = saved.actionsKey;
       return list;
     },
+    read,
     async persist(actions) {
       if (!db.durable) return { actions };
       const key = newGameKey();

@@ -17,7 +17,8 @@ be replayed exactly and set against the sim players (`hh-sim playlog`, `hh-sim v
   or a discarded save closes the old file with a `career_end` line and starts a new one. An
   older save that loads on newer rules or config (290) keeps its file and writes a `rebased`
   line (`from`, the new `revision` and `config_hash`): actions past it don't replay on the
-  header's rules.
+  header's rules. A game loaded from a checkpoint without the actions before it (632: docs/ui/saves.md) says so in
+  its header (`actions_from_tick`): that log does not replay from the seed.
 - **Lines:** a header, then one line per happening, each with a unique `id` (a resent line
   is read once) and a `kind`; `src/playlog.ts`'s header has the format, `grep "log('"` the
   kinds. A `checkpoint` (the fingerprint) comes every 10 s of play, at retirements

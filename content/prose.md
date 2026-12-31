@@ -6755,53 +6755,25 @@ The swarm's scouts learn about Earth every day they are here. The more they lear
 
 Earth's fleet is likely to win when it is clearly stronger than the wave it faces.
 
-### `panels:menu.saves_empty.text` e50dc434
+### `panels:menu.no_store.text` 3733edd2
 
-You have no saved games yet. A save keeps the whole game as it stands, in this browser.
-
-### `panels:menu.autosaves.text` 2321adb4
-
-The game saves itself here every few minutes and before you load another game. It keeps the newest {count}.
-
-### `panels:menu.restart.text` f499ca8d
-
-The game keeps the first day of this run and of this timeline. Going back to either one costs nothing.
-
-### `panels:menu.restart_act1.text` 9ab25444
-
-The game keeps the first day of this run. Going back to it costs nothing.
-
-### `panels:menu.restart_no_run.text` 6b778a81
-
-The game did not keep this run's first day. It keeps the next run's.
-
-### `panels:menu.restart_no_timeline.text` 1f916305
-
-The game did not keep this timeline's first day. It keeps the next timeline's.
-
-### `panels:menu.new_career_confirm.text` fce62914
-
-Start a new career from the beginning? The game in play stays in the autosaves.
-
-### `panels:menu.no_store.text` dfd42267
-
-This browser gives the game no place to keep saves. The saves and restart points here are gone when the page reloads, which loading a game also does. Export a save to keep it.
+This browser gives the game no place to keep checkpoints. The ones here are gone when the page reloads, which loading one also does. Export a checkpoint to keep it.
 
 ### `panels:menu.library_clash.text` e353d629
 
 Your libraries already hold these names: {names}. Overwrite them with the file's, or skip them?
 
-### `panels:menu.backup_confirm.text` 3b8d67fd
+### `panels:menu.backup_confirm.text` 722eb828
 
-Replace every save, both libraries, and the settings in this browser with this backup's ({saves} saves, made {date})? The page reloads to the backup's game, paused, and the game in play joins the autosaves.
+Replace every slot, both libraries, and the settings in this browser with the backup from {date}? The page reloads to the backup's game, paused, and the game in play joins its autosaves.
 
-### `panels:menu.backup_confirm_older.text` 2bbec3cd
+### `panels:menu.backup_confirm_older.text` b86cf878
 
-Replace every save, both libraries, and the settings in this browser with this backup's ({saves} saves, made {date})? This build cannot read the backup's own game, so the game in play stays, paused.
+This version cannot read every game in the backup from {date}, and leaves out the ones it cannot. Replace every slot, both libraries, and the settings in this browser with the rest?
 
-### `panels:menu.wipe_confirm.text` 48b3892b
+### `panels:menu.wipe_confirm.text` d7616015
 
-Erase every save, both libraries, the settings, and the game in play from this browser? Only a backup file brings them back.
+Erase every slot, both libraries, and the settings from this browser? Only a backup file brings them back.
 
 ### `panels:menu.about_version.text` 5457ec92
 
@@ -6847,53 +6819,25 @@ In the Programs view, brings back the lines of a program you just cleared.
 
 On a Cortex talent, Enter adds a point, Delete takes one back, and the arrows pick between its options.
 
-### `panels:menu.load.text` a7aa08d3
+### `panels:menu.load.text` a3b5dca8
 
-Load this game, paused. The game in play is kept as an autosave first.
+Load this checkpoint, paused. The game in play is kept as an autosave first.
 
-### `panels:menu.download.text` 9d6ee7ef
+### `panels:menu.download.text` 4d95696e
 
-Download this save as a file
+Download this checkpoint as a file
 
 ### `panels:menu.cannot_load.text` 0c0b5f62
 
 This build cannot read it ({why}), so it cannot be loaded.
 
-### `panels:menu.save_over.text` 96f2c62e
-
-Save the game in play over this one, keeping its name
-
-### `panels:menu.save_as.text` e0488684
-
-Save game as
-
-### `panels:menu.save_new.text` d72bba13
-
-Save the game in play under this name. A save of that name is replaced.
-
-### `panels:menu.restart_run.text` 5cfb09de
-
-Restart this run
-
-### `panels:menu.restart_timeline.text` 8d0c67ae
-
-Restart this timeline
-
 ### `panels:menu.new_from.text` eea7af1a
 
 New game from…
 
-### `panels:menu.new_career.text` 0030a516
+### `panels:menu.add_file.text` eebea64d
 
-Start a new career…
-
-### `panels:menu.new_career_yes.text` 12111c54
-
-Start a new career
-
-### `panels:menu.add_file.text` d6b5467c
-
-Add a save file to the saves above
+Add a save file to the checkpoints you kept
 
 ### `panels:menu.libraries_download.text` d64b3bb0
 
@@ -6903,13 +6847,13 @@ Download every saved program and talent setup as one file
 
 Add the programs and talent setups of a libraries file to yours
 
-### `panels:menu.backup_download.text` 1c7774c4
+### `panels:menu.backup_download.text` b67ae46f
 
-Download every save, both libraries, and the settings as one backup file
+Download every slot, both libraries, and the settings as one backup file
 
-### `panels:menu.backup_restore.text` 86507bf3
+### `panels:menu.backup_restore.text` d085e0f1
 
-Bring a backup file back: its saves, libraries, and settings replace what this browser holds
+Bring a backup file back: its slots, libraries, and settings replace what this browser holds
 
 ### `panels:menu.unknown_day.text` c4d7f39f
 
@@ -6946,10 +6890,6 @@ Saves set aside (the newest {max}):
 ### `panels:menu.shortcuts.text` e9bef0b0
 
 Keyboard shortcuts
-
-### `panels:menu.this_autosave.text` 528d6e81
-
-this autosave
 
 ### `panels:menu.older_version.text` 48d048fa
 
@@ -6995,25 +6935,29 @@ Keep previous
 
 Delete "{name}"?
 
-### `panels:saves.unreadable.text` 79f730f9
+### `panels:menu.title_screen.text` a95d267f
 
-The saved game could not be read; it was {where} and a new game started.
+Title screen
+
+### `panels:saves.unreadable.text` 06ab2dd2
+
+The saved game could not be read; it was {where}.
 
 ### `panels:saves.held.text` 4751fbd2
 
 Your browser did not open the game's storage on this visit. The save is safe: reload the page to play it.
 
-### `panels:saves.actions_unreadable.text` c2a0caae
+### `panels:saves.actions_unreadable.text` c3b8c422
 
-Part of the saved game could not be read ({error}); the save was {where} and a new game started.
+Part of the saved game could not be read ({error}); the save was {where}.
 
 ### `panels:saves.aside_downloaded_partial.text` 604e3b22
 
 downloaded as a file without those actions (storage is full)
 
-### `panels:saves.aside_menu.text` 00c86a40
+### `panels:saves.aside_menu.text` cf65993e
 
-set aside (Menu, Settings)
+set aside (Settings lists it)
 
 ### `panels:saves.aside_downloaded.text` 81ca163b
 
@@ -7035,33 +6979,9 @@ another tab took the game over
 
 it could not be read
 
-### `panels:saves.name_taken.text` 8ffbbc79
-
-Another save is already named "{name}".
-
 ### `panels:saves.too_old.text` 3a0a8e9a
 
 "{name}" is from an older version this build cannot read ({why}).
-
-### `panels:saves.no_run_start.text` 011e8495
-
-The game did not keep this run's first day.
-
-### `panels:saves.no_timeline_start.text` e598d955
-
-The game did not keep this timeline's first day.
-
-### `panels:saves.run_start.text` 7553fd09
-
-the start of this run
-
-### `panels:saves.timeline_start.text` 19c2edb2
-
-the start of this timeline
-
-### `panels:saves.backup_no_game.text` 7428d31b
-
-The backup's saves, libraries, and settings were restored; the game in play goes on, paused.
 
 ### `panels:saves.why_revision.text` 9e7cdca5
 
@@ -7071,6 +6991,218 @@ rules revision {saved} (this is {now})
 
 another config ({saved}, this is {now})
 
+### `panels:saves.keep_now.text` 648c9587
+
+Keep this moment
+
+### `panels:saves.keep.text` 183f00f4
+
+Keep
+
+### `panels:saves.name_hint.text` dcd1d522
+
+Name
+
+### `panels:saves.kept.text` c159e746
+
+Kept
+
+### `panels:saves.kept_empty.text` 22241645
+
+You have not kept any checkpoints yet. A kept one stays until you delete it.
+
+### `panels:saves.latest.text` 8730d3c2
+
+Latest
+
+### `panels:saves.latest_help.text` 72428c6b
+
+The game saves itself here every few minutes and before you load a checkpoint. It keeps the newest {count}.
+
+### `panels:saves.quests.text` 60d40d9b
+
+Quests
+
+### `panels:saves.timelines.text` cc104922
+
+Timelines
+
+### `panels:saves.timeline.text` 8dad55cc
+
+Timeline {timeline}
+
+### `panels:saves.run.text` f00d2565
+
+Run {run}
+
+### `panels:saves.timeline_run.text` a22feabf
+
+Timeline {timeline}, Run {run}
+
+### `panels:saves.act1.text` 621c8a96
+
+Act 1
+
+### `panels:saves.load.text` 8a6bdb6b
+
+Load
+
+### `panels:saves.export.text` 36648955
+
+Export
+
+### `panels:saves.delete.text` e2d0a549
+
+Delete
+
+### `panels:saves.space.text` 2c26cbb9
+
+The game uses {size} MB of this browser's storage.
+
+### `panels:saves.gone.text` 7089cef5
+
+it is no longer in the list
+
+### `panels:saves.backup_too_old.text` 7b6eaf77
+
+This version cannot read any game in that backup, so nothing was replaced.
+
+### `panels:saves.what_keep.text` 10ea5bc3
+
+Keeping a checkpoint
+
+### `panels:saves.what_rename.text` acffc310
+
+Renaming a checkpoint
+
+### `panels:saves.what_delete.text` 21ed2f9e
+
+Deleting
+
+### `panels:saves.what_load.text` 1f771866
+
+Loading "{name}"
+
+### `panels:saves.what_export.text` d4dbf8bb
+
+Exporting a checkpoint
+
+### `panels:saves.what_import.text` 070e60db
+
+Importing a save
+
+### `panels:saves.what_export_all.text` 7c874378
+
+Export everything
+
+### `panels:saves.what_import_all.text` 75e3c391
+
+Import everything
+
+### `panels:saves.what_wipe.text` eda937ad
+
+Wipe everything
+
+### `panels:splash.continue.text` 31fbef16
+
+Continue
+
+### `panels:splash.slot.text` 66b562d8
+
+Slot {slot}
+
+### `panels:splash.empty.text` c6c094bc
+
+Empty
+
+### `panels:splash.new_game.text` 946ed705
+
+New game
+
+### `panels:splash.play.text` 436e6101
+
+Play
+
+### `panels:splash.delete.text` e2d0a549
+
+Delete
+
+### `panels:splash.cancel.text` 19766ed6
+
+Cancel
+
+### `panels:splash.delete_confirm.text` 946caa90
+
+Delete the game in slot {slot} and all its checkpoints?
+
+### `panels:splash.played.text` b49d51fa
+
+Last played {when}
+
+### `panels:splash.older.text` dd1d13a5
+
+saved by a version this one cannot read
+
+### `panels:splash.settings.text` 74a883a0
+
+Settings
+
+### `panels:splash.about.text` 4efca0d1
+
+About
+
+### `panels:splash.back.text` 76900f1b
+
+Back
+
+### `panels:splash.skip.text` 7b398c8d
+
+{box} Skip splash screen
+
+### `panels:splash.no_storage.text` dbf0db31
+
+This browser gives the page no storage, so it cannot leave the game without losing it.
+
+### `panels:mode.title.text` ff59370f
+
+Choose a mode
+
+### `panels:mode.start.text` e4bb9f1e
+
+Start
+
+### `panels:mode.relaxed.text` 43ddd4ca
+
+Relaxed
+
+### `panels:mode.relaxed_text.text` e5d4bdf7
+
+Grow the base at your own pace. You get stronger with every run, and you'll win in time without planning every move.
+
+### `panels:mode.hands_on.text` e95597f3
+
+Hands-On
+
+### `panels:mode.hands_on_text.text` afcf9da0
+
+You run the base yourself, with a little automation to help. Choose this if you'd rather click than write programs.
+
+### `panels:mode.programmer.text` c86923ca
+
+Programmer
+
+### `panels:mode.programmer_text.text` 2b26c3ed
+
+You write short programs that run the base for you, and improve them from run to run. You don't need to know how to code.
+
+### `panels:mode.ultraviolet.text` fe50cfb0
+
+Ultraviolet
+
+### `panels:mode.ultraviolet_text.text` 9e8a53e6
+
+For players who have beaten Programmer. Everything is tighter, and programs that used to win will need real tuning.
+
 ### `panels:notice.another_tab.text` cb7dabce
 
 This game is playing in another tab. Reload this tab to play here.
@@ -7078,10 +7210,6 @@ This game is playing in another tab. Reload this tab to play here.
 ### `panels:notice.tab_lost.text` 3bbc7752
 
 This game is now playing in another tab. Reload this tab to play here instead.
-
-### `panels:notice.save_held.text` a1cb5944
-
-The saved game did not load, because your browser did not open its storage on this visit. Reload the page to play it.
 
 ### `panels:notice.autosave_failed.text` 42ad9a34
 
@@ -7159,9 +7287,9 @@ That backup file holds no game.
 
 {what} failed ({why}).
 
-### `panels:notice.load_failed.text` 75496430
+### `panels:notice.load_failed.text` 0628c919
 
-The saved game{older} could not be loaded, so it was {where} and a new game started.
+The saved game{older} could not be loaded, so it was {where}.
 
 ### `panels:status.sandbox.text` 57e73832
 

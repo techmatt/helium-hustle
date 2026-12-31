@@ -86,10 +86,11 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   name, and was asked to overwrite that program with the open tab's lines: a row's Save wrote the tab, not the row.
   The Library gets polish, no new UI: no folders, search or drag to reorder.
 - **Rename (Matt, Dec 31; 620, 624),** alike in the Talents library and the Menu's saves: a button on the row, just
-  left of Load, not under "…" (624: the Library has the room; Delete stays there, even alone; an autosave has no
-  Rename). A row keeps to one line: a long name is cut, its hover giving it whole, never a button. The box takes the whole row, the
+  left of Load, not under "…" (624: the Library has the room; Delete stays there, even alone; a checkpoint not kept has
+  Keep in its place, 632). A row keeps to one line: a long name is cut, its hover giving it whole, never a button. The box takes the whole row, the
   name selected and no other button showing; Enter or a press elsewhere keeps the name, Esc cancels, a blank or
-  unchanged one changes nothing, one another entry has is refused. What it does to `load` lines:
+  unchanged one changes nothing, one another entry has is refused (a kept
+  checkpoint's becomes "name (2)", 632). What it does to `load` lines:
   [programs-library.md](programs-library.md), *A rename follows into the lines*.
 - **Load asks once when it would lose work (Matt, Dec 31; 620).** Over a tab with unsaved edits, a draft too, a row's
   Load turns to "Discard edits?" and a second press loads; ~3 s or a press elsewhere disarms it. With nothing to lose

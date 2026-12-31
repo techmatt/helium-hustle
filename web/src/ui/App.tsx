@@ -135,8 +135,8 @@ export function App() {
     window.addEventListener('change', onPick);
     // The second click of a double-click on a modal's last button lands on whatever was
     // under it once the modal is gone: no click outside a modal counts for a moment after
-    // one moves (`justMoved`), whatever is there (122: Options' "Start a new career…", the Saves tab's since 396,
-    // opened its confirm; cards, beats and Add to Program had their own guards). Pointer
+    // one moves (`justMoved`), whatever is there (122: it reached a button of the Menu's
+    // behind it; cards, beats and Add to Program had their own guards). Pointer
     // clicks only: a key or a script's click() (detail 0) still acts.
     const onClick = (e: MouseEvent) => {
       if (e.detail === 0 || !justMoved()) return;

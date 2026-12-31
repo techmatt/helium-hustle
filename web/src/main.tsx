@@ -1,4 +1,4 @@
-// Entry: load the engine, load the save (or start a game), start the clock, render.
+// Entry: load the engine, render (the splash screen, or nothing yet), load the game behind it.
 
 import '@fontsource/rajdhani/600.css';
 import '@fontsource/rajdhani/700.css';
@@ -13,7 +13,7 @@ import { render } from 'preact';
 import { installDebugHook } from './debugHook';
 import { loadEngine } from './engine';
 import { start } from './store';
-import { App } from './ui/App';
+import { Root } from './ui/Root';
 
 /** Lays out, hidden, a glyph none of the page's fonts has, so the browser's one search of the
  * system fonts happens here, under the boot line while the engine compiles, not at a
@@ -33,13 +33,14 @@ async function main(): Promise<void> {
   const engine = loadEngine();
   warmFallbackFonts();
   await engine;
-  // 398: async, the save's actions are read back from IndexedDB.
-  await start();
   installDebugHook();
   // The boot line goes: left under the app, a page scrolled into view (a focused control
-  // near the bottom) showed "Loading…" below the status bar and cut the title.
+  // near the bottom) showed "Loading…" below the status bar and cut the title. `Root` draws its
+  // own until there is something to show.
   document.getElementById('boot')?.remove();
-  render(<App />, document.getElementById('app')!);
+  render(<Root />, document.getElementById('app')!);
+  // 398: async, the save's actions are read back from IndexedDB.
+  await start();
 }
 
 main().catch((e) => {

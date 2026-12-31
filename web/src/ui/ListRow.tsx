@@ -1,5 +1,5 @@
 // One row of a saved-things list (429): the Programs view's Library (Library.tsx), the
-// Cortex's Talents library (TalentsLibrary.tsx) and the Menu's Saves and Autosaves
+// Cortex's Talents library (TalentsLibrary.tsx) and the Menu's checkpoints
 // (Saves.tsx). The row is `li > div.loadout-row` (the entry's name, the caller's tags and count,
 // Rename, the caller's Load and Overwrite, then a "…" button) and, while open, the "…" menu
 // (`div.loadout-menu`), then whatever the caller puts under it (Saves' Delete confirm). It keeps
@@ -9,7 +9,9 @@
 // - Rename, a button just left of Load (624, Matt: it was under "…"), swaps the whole row for a
 //   box holding the name, selected, so no other button of the row can be taken for its own (620, Matt: the old Save beside it was). Enter or a press
 //   elsewhere keeps the new name, a blank or unchanged one changing nothing; Esc cancels, and
-//   reaches nothing behind it (a view's or the Menu's close). The caller refuses a held name.
+//   reaches nothing behind it (a view's or the Menu's close). The caller refuses a held name, or numbers it (Saves.tsx).
+//   A row with no name of the player's yet has Keep there (632, `renameText`): the same box, holding
+//   what the row is called, and the name it starts with may be kept as it is.
 // The callers draw the name, the row's other buttons and the menu's items themselves (their tips,
 // classes and `data-testid`s stay in their files, where scripts/testids.mjs reads them).
 
@@ -59,7 +61,7 @@ export function useRowMenus<K extends string | number>(attr: string): RowMenus<K
 }
 
 /** The box a Rename opens: Preact ignores autoFocus, so it takes focus itself. */
-function RenameBox({ name, max, onRename, onDone }: { name: string; max: number; onRename: (name: string) => void; onDone: () => void }) {
+function RenameBox({ name, max, any, onRename, onDone }: { name: string; max: number; any: boolean; onRename: (name: string) => void; onDone: () => void }) {
   const [text, setText] = useState(name);
   const box = useRef<HTMLInputElement>(null);
   // Closed: a box going away while it is typed in may still blur.
@@ -72,7 +74,7 @@ function RenameBox({ name, max, onRename, onDone }: { name: string; max: number;
     if (left.current) return;
     left.current = true;
     onDone();
-    if (to !== null && to.trim() !== '' && to.trim() !== name) onRename(to.trim());
+    if (to !== null && to.trim() !== '' && (any || to.trim() !== name)) onRename(to.trim());
   };
   return (
     <input
@@ -106,6 +108,7 @@ export function ListRow<K extends string | number>({
   name,
   nameMax,
   onRename,
+  renameText,
   renameTestid,
   label,
   menuTestid,
@@ -125,8 +128,11 @@ export function ListRow<K extends string | number>({
   /** The entry's name: the "…" button's label and the rename box's start. */
   name: string;
   nameMax: number;
-  /** Left out: the row has no Rename (an autosave). */
+  /** Left out: the row has no Rename. */
   onRename?: (name: string) => void;
+  /** The button's word where it is not Rename (Keep): the box then gives any name, the one it opens
+   * with too. */
+  renameText?: string;
   renameTestid?: string;
   /** The name as the row shows it, while not renaming. */
   label: ComponentChildren;
@@ -155,7 +161,7 @@ export function ListRow<K extends string | number>({
     >
       <div class="loadout-row">
         {renaming ? (
-          <RenameBox name={name} max={nameMax} onRename={onRename} onDone={() => rows.setRenaming(null)} />
+          <RenameBox name={name} max={nameMax} any={renameText !== undefined} onRename={onRename} onDone={() => rows.setRenaming(null)} />
         ) : (
           <>
             {label}
@@ -170,7 +176,7 @@ export function ListRow<K extends string | number>({
                   rows.setRenaming(id);
                 }}
               >
-                Rename
+                {renameText ?? 'Rename'}
               </button>
             )}
             {children}

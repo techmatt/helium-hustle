@@ -94,7 +94,10 @@ keep its box.
   pauses or resumes, 1 to 5 pick 1x to 200x (the battle's Pause, 1x and 3x while a wave is on screen, 612); a card reached with Tab buys on Enter.
 - **Actions** apply between ticks, stamped with the current tick; an illegal one shows the
   engine's reason in the notice line.
-- **The game in play:** `localStorage` `hh.save`, written at most once a second while
+- **The splash screen, three slots, checkpoints** (632; [docs/ui/menu.md](../docs/ui/menu.md),
+  [docs/ui/saves.md](../docs/ui/saves.md)): a visit opens on the splash screen, a refresh in the game. A script's page
+  skips it (`launch`). `src/store.ts` `start` decides; `src/ui/Root.tsx` draws.
+- **The game in play:** `localStorage` `hh.save` (slot 1; `hh.save.2`, `hh.save.3`), written at most once a second while
   ticking, on every action and speed change, and when the page is hidden or closed: the
   state, the record and the speed (one not open reloads as the fastest that is, a speed the game no longer has as 1x), tagged with the
   rules revision and config hash. One from another revision or config is tried as it is; one
@@ -105,25 +108,22 @@ keep its box.
   inline as before. A paged save on a visit whose IndexedDB does not open is left as it is
   (the page writes nothing and says to reload); a set-aside save's chunks are never swept.
   A script reading the action list reads it from both.
-- **The Menu** (396; [docs/ui/menu.md](../docs/ui/menu.md)): named saves, rolling autosaves
-  and the two restart points (the current run's and timeline's first day) in IndexedDB
-  (`src/savedb.ts`, `src/saves.ts`); every load reloads the page to the loaded game, paused,
-  after autosaving the game in play. The Programs and Talents libraries are the player's,
+- **The Menu's checkpoints** (`src/savedb.ts`, `src/saves.ts`): in IndexedDB, a state each; every load reloads the page
+  to the loaded game, paused, after autosaving the game in play. The Programs and Talents libraries are the player's,
   laid over every game as it loads. Files: the libraries, one save, everything. In the
   view, a run's first day is `day === 0`; `saga.timeline` is null through Act 1, and every
   timeline's `day` starts at `act2_year`'s first calendar day (0 in one begun before 598).
 - **Storage keys:** every localStorage key is declared in `src/storageKeys.ts`, with the
   list of those that are no setting (`NOT_SETTINGS`: a backup's settings are every other
-  `hh*` key), and the two sessionStorage keys (`hh.reloadNotice`, 429; `hh.leaving`, 465). index.html and the browser scripts name theirs as plain strings.
+  `hh*` key), and the two sessionStorage keys (`hh.opening`, 632; `hh.leaving`, 465). index.html and the browser scripts name theirs as plain strings.
 - **One tab at a time:** a page claims the save when it loads; a tab already playing it
   sees the change (`storage` event), stops and says to reload.
 - **The Menu's Settings tab** (372, Matt: only what he asked for or needs for play): the
-  theme, Hide popups for events you've seen, Break on load failure (416), Speed after retirement
+  theme, Skip splash screen (632), Hide popups for events you've seen, Break on load failure (416), Speed after retirement
   (435: docs/ui/menu.md), the saves set aside (when there are
   any, 401), Wipe everything; then **Cheats** (on
   by default for now, 289; `hh.cheats` '0' switches them off): with it on, the Saves tab's
-  **New game from…** starts (Act 2 start, Mid-Act 2 (Timeline 4): docs/checkpoints.md; a new career
-  is offered always), **Set current quest** (docs/rulings/sim-debug.md), All
+  **New game from…** starts (Act 2 start, Mid-Act 2 (Timeline 4): docs/checkpoints.md), **Set current quest** (docs/rulings/sim-debug.md), All
   speeds, Play scene and the autoplayer's Player and Ideology, plus the Earth Tech and
   Ideologies views' reveal of what's hidden (display only).
 - **Developer section** (behind the developer switch: `?dev` in the URL, `src/dev.ts`; the
@@ -159,7 +159,8 @@ summary; its header indexes its sections), `src/autoplay.ts` the autopilot and t
 autoplayer (handed the store's internals by `initAutoplay`), `src/story.ts` what the story modal tells
 (pure), `src/libraryFolder.ts` the saved programs' and talents' files on disk (621: sends to `/__libraries`, `libraryFolder.ts`), `src/playlog.ts` the play log's client half (the queue, sends to `/__playlog`,
 career ids), `src/ui/` the panels; each file's header says the rest. The config is
-`configs/baseline.json`, imported at build time.
+`configs/baseline.json`, imported at build time. The page redraws when the store emits: a component calls `useStore()`,
+which subscribes in an effect and compares `store.version`, so a change made before that effect ran still draws.
 
 - **A new popup kind:** a `StoryPage` builder in `story.ts` (as `eventPages`,
   `projectPages`), its loop in `tellPages`, and, to list it under Events, a line kind in

@@ -109,6 +109,9 @@ export interface LogGame {
   /** The state's own config (its `config` field). */
   config: unknown;
   configHash: string;
+  /** (632) `Save.actionsFrom`: the actions before this tick are not held, so the log does not replay
+   * from its seed. */
+  actionsFrom?: number;
 }
 
 /** Starts a play log for the game in hand; `prior` are its actions taken before. */
@@ -125,6 +128,7 @@ export function openLog(g: LogGame, prior: Stamped[], humanFrom?: number, checkp
     seed: g.seed,
     scenario: g.scenario,
     prior_actions: prior,
+    ...(g.actionsFrom === undefined ? {} : { actions_from_tick: g.actionsFrom }),
   });
   return id;
 }

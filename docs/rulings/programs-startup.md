@@ -31,8 +31,8 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   every run fails); it doesn't pause the page as 441's break does; A holding the startup program's own lines unsaved
   (no draft over them) is not held back, as for `load`.
 - **The startup mark belongs to the Program library, not the save (Matt, Dec 21; 435).**
-  The latest-chosen startup program stays the startup program across every load (a named
-  save, an autosave, a restart point, "New game from…", a one-save import). In a loaded
+  The latest-chosen startup program stays the startup program across every load (another slot's
+  game, a checkpoint, "New game from…"). In a loaded
   game without Metaprogramming, the mark is kept and inert until it is researched.
   Renaming and deleting slots treat the mark as before; retirements, falls and timeline
   ends keep it. The client keeps the mark beside its library copy and re-applies it with
@@ -48,7 +48,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   start and Mid-Act 2 (Timeline 4) load it as they open, before the first day, replacing whatever the
   tab held, as the Library's Load does (the tab counts as saved); the game
   still lands paused. With none marked, Program
-  A stays as the start has it. Only these: a named save, an autosave, a restart point, an import,
+  A stays as the start has it. Only these: a checkpoint,
   a backup and Set current quest keep the Program A they hold. **The saved Act 2 starts own the three
   program researches and both fast speeds (Matt, Dec 29; 563)**, for good: Act 2 start, Mid-Act 2 and
   Set current quest's The Lunar Frontier (the same moment as Act 2 start), so Metaprogramming's lines run on them from

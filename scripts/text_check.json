@@ -15,5 +15,7 @@
   {"id": "panels:variables.lasts.text", "rule": 15, "why": "A hover's title over its lines, not a sentence."},
   {"id": "panels:variables.life.text", "rule": 22, "why": "Accepted by Matt (580): one hover's later version and its Act 1 one, never both on screen."},
   {"id": "panels:programs.var_help.text", "rule": 22, "why": "Kept by Matt (626): one help card's later version and its Act 1 one, never both on screen."},
-  {"id": "panels:battle.why_reinforcements.text", "rule": 27, "why": "Matt's own words (605, 609), which his ruling on Earth's fleet leaves (626)."}
+  {"id": "panels:battle.why_reinforcements.text", "rule": 27, "why": "Matt's own words (605, 609), which his ruling on Earth's fleet leaves (626)."},
+  {"id": "panels:mode.programmer.text", "rule": 21, "why": "Matt's name for the mode (632): one who programs, no British spelling."},
+  {"id": "panels:mode.ultraviolet_text.text", "rule": 21, "why": "Matt's own words (632), naming the Programmer mode."}
 ]

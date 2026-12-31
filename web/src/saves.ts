@@ -1,92 +1,125 @@
-// The Menu's saves (396, Matt, Dec 18): named saves, the rolling autosaves, the two restart
-// points (the start of the current run and of the current timeline), and the files (one
-// save, the two libraries, everything). Kept in `savedb.ts`'s store; the game in play stays
-// `save.ts`'s `hh.save`. Loading anything goes one way (`leaveTo`): the game in play is
-// autosaved first, the loaded game's restart points are written, then the page reloads to
-// the loaded game, paused. store.ts hands this module its internals (`initSaves`), as it
-// does autoplay.ts. The pure helpers at the top are unit-checked (scripts/unit.mjs).
+// The checkpoints (632, Matt, Dec 31; the Menu's saves before it, 396): one list a slot, of four
+// kinds: the ones the player kept, the last few autosaves, the moment each main quest opened, and
+// runs' first days; and the files (one checkpoint, the two libraries, everything). Kept in
+// `savedb.ts`'s store; a slot's game stays `save.ts`'s. A checkpoint holds its game's state and
+// not the action list that led to it, most of a save's size (`Moment`). Loading one goes one way
+// (`leaveTo`): the game in play is autosaved first, then the page reloads to the loaded game,
+// paused. store.ts hands this module its internals (`initSaves`), as it does autoplay.ts. The
+// pure helpers at the top are unit-checked (scripts/unit/saves.mjs).
 
+import type { Stamped } from './engine';
 import type { Save } from './save';
 // `.ts`: Node runs this file as it is for the unit checks.
 import { dropDatabase, memoryDb, type SaveDb, type SaveMeta } from './savedb.ts';
+import { SLOTS, type Slot } from './storageKeys.ts';
 import { panelText } from './panelText.ts';
 
-/** A restart point: a game's state on the first day of a run, with what a save keeps beside
- * the state. Its actions are the first `actions` of its game's list (a point is always
- * behind the game it belongs to). */
-export interface Point {
-  state: string;
-  actions: number;
-  tick: number;
-  seed: string;
-  /** The run, and the timelines ended before it, it is the start of. */
-  run: number;
-  ended: number;
-  /** A timeline was open (false through Act 1). */
-  timeline: boolean;
-  revision: number;
-  configHash: string;
-  /** Where it stands, as a save's row reads. */
-  when: string;
-  seenPopups: string[];
-  seenScenes: string[];
-}
+/** A checkpoint's game: a save without its actions, `list` telling where they stood. */
+export type Moment = Omit<Save, 'actions' | 'careerId' | 'record' | 'page' | 'origin' | 'mode' | 'playedAt'> & {
+  /** The game's list then: how many actions, their hash (`listHash`), and the state's tick. */
+  list: { count: number; hash: string; tick: number };
+};
 
-/** The two points the game keeps (null: not kept, the game was loaded mid-run). */
-export interface Points {
-  run: Point | null;
-  timeline: Point | null;
-}
-
-export const NO_POINTS: Points = { run: null, timeline: null };
-
-/** A stored save's game: the save as `hh.save` holds one, and its own restart points. */
-export interface SaveBody {
-  save: Save;
-  points: Points;
-}
-
-/** Autosaves kept, newest first; older ones drop off. */
+/** Autosaves kept a slot, newest first; older ones drop off. */
 export const MAX_AUTOSAVES = 5;
-/** An autosave at most this often while the game is played. */
+/** Play between two rolling autosaves. */
 export const AUTOSAVE_MS = 5 * 60 * 1000;
+/** Timelines whose first run is kept, the current one and the previous one (every run of theirs)
+ * among them. */
+export const MAX_TIMELINES = 5;
 
-/** A game's moment, to tell two snapshots apart: its state's fingerprint (the engine's)
- * and how many actions led to it. */
-export function markOf(s: Pick<Save, 'seed' | 'actions'>, fingerprint: string): string {
-  return `${s.seed}:${s.actions.length}:${fingerprint}`;
+/** Where a save stands, exactly: the career's seed and the engine's fingerprint of its state. */
+export function markOf(s: Pick<Save, 'seed'>, fingerprint: string): string {
+  return `${s.seed}:${fingerprint}`;
 }
 
-/** Where the game in play stands, for `pointFits`. */
-export interface Standing {
-  seed: string;
-  tick: number;
-  run: number;
-  ended: number;
-  timeline: boolean;
+/** The list last hashed, and how far: it is append-only within one game. */
+let hashed: { list: Stamped[] | null; n: number; h: number } = { list: null, n: 0, h: 0 };
+
+/** The hash of the first `n` actions of `list`: two games whose lists agree on it share those
+ * actions (FNV-1a over their JSON). */
+export function listHash(list: Stamped[], n: number): string {
+  if (hashed.list !== list || hashed.n > n) hashed = { list, n: 0, h: 0x811c9dc5 };
+  for (; hashed.n < n; hashed.n++) {
+    const text = JSON.stringify(list[hashed.n]);
+    let h = hashed.h;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    hashed.h = h >>> 0;
+  }
+  return hashed.h.toString(16);
 }
 
-/** A stored point belongs to the game in play: the same seed and timeline, not ahead of it,
- * and for the run's point the same run. */
-export function pointFits(p: Point | null, which: keyof Points, now: Standing): p is Point {
-  if (!p || typeof p.state !== 'string') return false;
-  if (p.seed !== now.seed || p.ended !== now.ended || p.timeline !== now.timeline || p.tick > now.tick) return false;
-  return which === 'timeline' || p.run === now.run;
+function tickOf(state: string): number {
+  return Number((JSON.parse(state) as { tick?: number }).tick ?? 0);
 }
 
-/** The autosaves past the newest `max`: the ones to drop. */
-export function rolledOff(list: SaveMeta[], max = MAX_AUTOSAVES): string[] {
-  return list
-    .filter((m) => m.kind === 'auto')
-    .sort((a, b) => b.at - a.at)
+/** `save` as a checkpoint holds it. `start`: a quest's or a run's, with nothing open over the game
+ * (no summary, fall, wave or story page), as its first day stands once those are read. */
+export function momentOf(save: Save, start: boolean): Moment {
+  const { actions, careerId: _c, record: _r, page: _p, origin: _o, mode: _m, playedAt: _t, ...rest } = save;
+  const list = { count: actions.length, hash: listHash(actions, actions.length), tick: tickOf(save.state) };
+  if (!start) return { ...rest, list };
+  const { revision, configHash, state, seed, scenario, actionsFrom, resumeSpeed, seenPopups, seenScenes, checkpoint } = rest;
+  return { revision, configHash, state, seed, scenario, actionsFrom, speed: 0, resumeSpeed, seenPopups, seenScenes, checkpoint, list };
+}
+
+/** A checkpoint as the save it loads. Its actions are the first of `game`'s (the game in play)
+ * when that game went through this moment; else they are not held anywhere, and the loaded game's
+ * list starts at the checkpoint (`actionsFrom`). */
+export function saveOfMoment(m: Moment, game: Pick<Save, 'seed' | 'actions' | 'actionsFrom'>): Save {
+  const { list, ...rest } = m;
+  // With none to hold, the empty list is the whole of it.
+  const held =
+    list.count === 0 ||
+    (game.seed === m.seed && game.actionsFrom === m.actionsFrom && game.actions.length >= list.count && listHash(game.actions, list.count) === list.hash);
+  return { ...rest, actions: held ? game.actions.slice(0, list.count) : [], actionsFrom: held ? m.actionsFrom : list.tick };
+}
+
+/** A quest's or a run's row: the same each time it is reached, so the later one replaces it. */
+export type StartRow = { kind: 'quest'; quest: string; name: string } | { kind: 'run'; timeline: number; run: number; first: boolean };
+
+export function rowId(slot: Slot, r: StartRow): string {
+  return r.kind === 'quest' ? `${slot}:quest:${r.quest}` : `${slot}:run:${r.timeline}:${r.run}`;
+}
+
+/** The slot's autosaves past the newest `max`: the ones to drop. */
+export function rolledOff(list: SaveMeta[], slot: Slot, max = MAX_AUTOSAVES): string[] {
+  return inSlot(list, slot, 'auto')
     .slice(max)
     .map((m) => m.id);
 }
 
-/** The Menu's order: named saves by name, autosaves newest first. */
-export function sorted(list: SaveMeta[], kind: SaveMeta['kind']): SaveMeta[] {
-  const of = list.filter((m) => m.kind === kind);
-  return kind === 'auto' ? of.sort((a, b) => b.at - a.at) : of.sort((a, b) => a.name.localeCompare(b.name) || a.at - b.at);
+/** The slot's runs that roll off as `timeline` is played (Matt): every run of the current and the
+ * previous timeline stays, and the first of the three before those; so does Act 1's (timeline 0),
+ * and any later timeline's, from a game that has gone back. */
+export function runsRolledOff(list: SaveMeta[], slot: Slot, timeline: number): string[] {
+  return inSlot(list, slot, 'run')
+    .filter((m) => {
+      const t = m.timeline ?? 0;
+      if (t === 0 || t >= timeline - 1) return false;
+      return !m.first || t <= timeline - MAX_TIMELINES;
+    })
+    .map((m) => m.id);
+}
+
+/** What goes when the store is full, first to last: the oldest runs, any slot's; then the first
+ * runs of timelines no longer their slot's latest. Never a quest's, a kept one or an autosave. */
+export function firstToGo(list: SaveMeta[]): string[] {
+  const latest = new Map<Slot, number>();
+  for (const m of list) if (m.kind === 'run') latest.set(m.slot, Math.max(latest.get(m.slot) ?? 0, m.timeline ?? 0));
+  const age = (a: SaveMeta, b: SaveMeta) => a.at - b.at;
+  const runs = list.filter((m) => m.kind === 'run' && !m.first).sort(age);
+  const starts = list.filter((m) => m.kind === 'run' && m.first && (m.timeline ?? 0) < (latest.get(m.slot) ?? 0)).sort(age);
+  return [...runs, ...starts].map((m) => m.id);
+}
+
+/** The slot's rows of a kind in the list's order: kept ones by name, runs from the latest, the
+ * others newest first. */
+export function inSlot(list: SaveMeta[], slot: Slot, kind: SaveMeta['kind']): SaveMeta[] {
+  const of = list.filter((m) => m.slot === slot && m.kind === kind);
+  if (kind === 'kept') return of.sort((a, b) => a.name.localeCompare(b.name) || a.at - b.at);
+  if (kind === 'run') return of.sort((a, b) => (b.timeline ?? 0) - (a.timeline ?? 0) || (b.run ?? 0) - (a.run ?? 0));
+  return of.sort((a, b) => b.at - a.at);
 }
 
 /** `name`, or `name (2)`, `name (3)`... while `taken` holds it (an imported save keeps both). */
@@ -119,9 +152,9 @@ export function mergeByName<T extends { name: string }>(have: T[], incoming: T[]
 
 // ---- files ------------------------------------------------------------------------------
 
-const SAVE_FORMAT = 'hh-save/1';
+const SAVE_FORMAT = 'hh-save/2';
 export const LIBRARIES_FORMAT = 'hh-libraries/1';
-const BACKUP_FORMAT = 'hh-backup/1';
+const BACKUP_FORMAT = 'hh-backup/2';
 
 /** Export libraries' file: every saved program and talent setup, as the engine holds them. */
 export interface LibrariesFile {
@@ -133,11 +166,11 @@ export interface LibrariesFile {
   startup?: string;
 }
 
-/** One save's file (its row's Export). */
+/** One checkpoint's file (its row's Export). */
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
   meta: SaveMeta;
-  body: SaveBody;
+  body: Moment;
 }
 
 /** The two libraries as a backup carries them. */
@@ -147,13 +180,16 @@ export interface Libraries {
   startup?: number | null;
 }
 
-/** Export everything's file: the game in play, every save, both libraries, the settings. */
+/** Export everything's file: every slot's game with its whole action list, every checkpoint, both
+ * libraries, the settings. */
 export interface BackupFile {
   format: typeof BACKUP_FORMAT;
   at: number;
   rules_revision: number;
-  game: SaveBody;
-  saves: { meta: SaveMeta; body: SaveBody }[];
+  /** The slot in play. */
+  slot: Slot;
+  games: { slot: Slot; save: Save }[];
+  checkpoints: { meta: SaveMeta; body: Moment }[];
   /** `startup` (435): the startup program's slot in `programs`, null for none chosen;
    * absent while none was ever stored (the restored game's own mark is then taken). */
   libraries: Libraries;
@@ -178,20 +214,29 @@ function parsed(text: string, format: string, what: string): Record<string, unkn
 
 const named = (x: unknown): x is { name: string } => !!x && typeof x === 'object' && typeof (x as { name?: unknown }).name === 'string';
 
-function okBody(b: unknown): b is SaveBody {
-  const s = (b as SaveBody | null)?.save;
-  return !!s && typeof s === 'object' && typeof s.state === 'string' && Array.isArray(s.actions) && typeof s.seed === 'string';
+const okSlot = (x: unknown): x is Slot => SLOTS.includes(x as Slot);
+
+function okGame(s: unknown): boolean {
+  const x = s as Save | null;
+  return !!x && typeof x === 'object' && typeof x.state === 'string' && typeof x.seed === 'string';
+}
+
+function okSave(s: unknown): s is Save {
+  return okGame(s) && Array.isArray((s as Save).actions);
+}
+
+function okMoment(b: unknown): b is Moment {
+  const l = (b as Moment | null)?.list;
+  return okGame(b) && !!l && typeof l === 'object' && Number.isInteger(l.count) && l.count >= 0 && typeof l.hash === 'string' && Number.isFinite(l.tick);
 }
 
 function okMeta(m: unknown): m is SaveMeta {
   const x = m as SaveMeta | null;
-  return !!x && typeof x === 'object' && typeof x.id === 'string' && x.id !== '' && typeof x.name === 'string' && typeof x.at === 'number' && (x.kind === 'named' || x.kind === 'auto');
-}
-
-/** A body's points, each kept only if it is one. */
-function pointsOf(b: SaveBody): Points {
-  const ok = (p: Point | null | undefined) => (p && typeof p === 'object' && typeof p.state === 'string' && typeof p.actions === 'number' ? p : null);
-  return { run: ok(b.points?.run), timeline: ok(b.points?.timeline) };
+  if (!x || typeof x !== 'object' || typeof x.id !== 'string' || x.id === '' || typeof x.name !== 'string' || !Number.isFinite(x.at) || typeof x.when !== 'string') return false;
+  if (!okSlot(x.slot)) return false;
+  if (x.kind === 'quest') return typeof x.quest === 'string';
+  if (x.kind === 'run') return Number.isInteger(x.timeline) && Number.isInteger(x.run);
+  return x.kind === 'kept' || x.kind === 'auto';
 }
 
 export function readLibrariesFile(text: string): LibrariesFile {
@@ -209,18 +254,24 @@ export function readLibrariesFile(text: string): LibrariesFile {
 
 export function readSaveFile(text: string): SaveFile {
   const o = parsed(text, SAVE_FORMAT, 'a save file');
-  if (!okMeta(o.meta) || !okBody(o.body)) throw new Error(panelText('notice.save_no_game'));
-  return { format: SAVE_FORMAT, meta: o.meta, body: { save: o.body.save, points: pointsOf(o.body) } };
+  if (!okMeta(o.meta) || !okMoment(o.body)) throw new Error(panelText('notice.save_no_game'));
+  return { format: SAVE_FORMAT, meta: o.meta, body: o.body };
 }
 
 export function readBackupFile(text: string): BackupFile {
   const o = parsed(text, BACKUP_FORMAT, 'a backup file');
-  if (!okBody(o.game)) throw new Error(panelText('notice.backup_no_game'));
-  // Two rows under one id: the first stands.
+  // Two under one slot, or one id: the first stands.
+  const slots = new Set<Slot>();
+  const games = (Array.isArray(o.games) ? o.games : []).filter((g): g is { slot: Slot; save: Save } => {
+    if (!okSlot(g?.slot) || !okSave(g?.save) || slots.has(g.slot)) return false;
+    slots.add(g.slot);
+    return true;
+  });
+  if (games.length === 0) throw new Error(panelText('notice.backup_no_game'));
   const ids = new Set<string>();
-  const saves = (Array.isArray(o.saves) ? o.saves : []).filter((s): s is { meta: SaveMeta; body: SaveBody } => {
-    if (!okMeta(s?.meta) || !okBody(s?.body) || ids.has(s.meta.id)) return false;
-    ids.add(s.meta.id);
+  const checkpoints = (Array.isArray(o.checkpoints) ? o.checkpoints : []).filter((c): c is { meta: SaveMeta; body: Moment } => {
+    if (!okMeta(c?.meta) || !okMoment(c?.body) || ids.has(c.meta.id)) return false;
+    ids.add(c.meta.id);
     return true;
   });
   const lib = (o.libraries ?? {}) as { programs?: unknown; talents?: unknown; startup?: unknown };
@@ -234,28 +285,11 @@ export function readBackupFile(text: string): BackupFile {
     format: BACKUP_FORMAT,
     at: Number(o.at) || 0,
     rules_revision: Number(o.rules_revision) || 0,
-    game: { save: o.game.save, points: pointsOf(o.game) },
-    saves: saves.map((s) => ({ meta: s.meta, body: { save: s.body.save, points: pointsOf(s.body) } })),
+    slot: okSlot(o.slot) && slots.has(o.slot) ? o.slot : games[0].slot,
+    games,
+    checkpoints,
     libraries: { programs, talents: Array.isArray(lib.talents) ? lib.talents : [], ...startup },
     settings,
-  };
-}
-
-/** A restart point as the save it loads: its game's first `actions` actions, nothing open. */
-export function saveOfPoint(p: Point, game: Save): Save {
-  return {
-    revision: p.revision,
-    configHash: p.configHash,
-    state: p.state,
-    seed: p.seed,
-    scenario: game.scenario,
-    actions: game.actions.slice(0, p.actions),
-    speed: 0,
-    resumeSpeed: game.resumeSpeed,
-    seenPopups: p.seenPopups,
-    seenScenes: p.seenScenes,
-    record: null,
-    ...(game.checkpoint ? { checkpoint: game.checkpoint } : {}),
   };
 }
 
@@ -263,27 +297,31 @@ export function saveOfPoint(p: Point, game: Save): Save {
 
 /** What store.ts hands over (`initSaves`). */
 export interface Host {
+  /** The slot in play. */
+  slot(): Slot;
   /** The game in play as a save (`settle`: the clock's owed days played first). */
   snapshot(settle: boolean): Save;
   /** The engine's fingerprint of a state. */
   fingerprint(state: string): string;
   /** Where a state stands, as a row reads. */
   when(state: string): string;
-  points(): Points;
   /** Why nothing may replace the game now (another tab plays it, the autopilot), or null. */
   blocked(): string | null;
-  /** Why this build's engine can't read `save`, or null. */
-  unreadable(save: Save): string | null;
+  /** Why this build's engine can't read a game, or null. */
+  unreadable(save: Pick<Save, 'revision' | 'configHash' | 'state'>): string | null;
   /** Stops the autoplayers and the clock, the owed days played and logged. */
   settle(): void;
   /** The clock again, after a leave that failed. */
   resume(): void;
-  /** Writes `save` as the game in play and reloads the page to it; false if it couldn't
+  /** Writes `save` as the slot's game and reloads the page to it; false if it couldn't
    * (398: it may wait, its actions are written to IndexedDB first). */
   leave(save: Save, why: string): boolean | Promise<boolean>;
-  /** Reloads the page to the game in play, paused (a restore that kept it); `notice`, said
-   * after the reload, after the notice standing now (a failed `leave`'s reason). */
-  reload(why: string, notice?: string): void;
+  /** Every slot's game but the one in play, with its whole action list. */
+  otherGames(): Promise<{ slot: Slot; save: Save }[]>;
+  /** Every slot's game replaced, then `then` run: all of it or none. Why it failed, or null. */
+  replaceGames(games: { slot: Slot; save: Save }[], then: () => Promise<void>): Promise<string | null>;
+  /** Reloads the page to `slot`'s game, just written. */
+  reload(why: string, slot: Slot): void;
   /** The libraries and settings in browser storage, and writing them (a backup's). */
   libraries(): Libraries;
   settings(): Record<string, string>;
@@ -306,14 +344,12 @@ export function pausedSave(s: Save): Save {
   return { ...s, speed: 0, ...(holding ? {} : { speedBeforeHold: 0 as const }) };
 }
 
-const POINTS_KEY = 'points';
-
 let host: Host;
 let db: SaveDb = memoryDb();
 let ready: Promise<void> = Promise.resolve();
 /** (399) A load, restore or wipe is under way (the page reloads when it lands): a second
- * one asked meanwhile (a double click, Load then Restart) is ignored, never queued behind
- * it to fail as "another tab" and put the old game's restart points back. */
+ * one asked meanwhile (a double click) is ignored, never queued behind it to fail as
+ * "another tab". */
 let leaving = false;
 /** One write at a time, in the order asked. */
 let chain: Promise<unknown> = Promise.resolve();
@@ -322,10 +358,11 @@ let chain: Promise<unknown> = Promise.resolve();
 export const savesView: {
   /** The list has been read. */
   ready: boolean;
-  /** False: the browser gave no store, so saves last only until the page reloads (a load reloads it). */
+  /** False: the browser gave no store, so checkpoints last only until the page reloads (a load reloads it). */
   durable: boolean;
+  /** Every slot's. */
   list: SaveMeta[];
-  /** Saves this build's engine can't read ("older version"): id to why. */
+  /** Checkpoints this build's engine can't read ("older version"): id to why. */
   unreadable: Map<string, string>;
 } = { ready: false, durable: true, list: [], unreadable: new Map() };
 
@@ -346,9 +383,9 @@ function failed(what: string, e: unknown): void {
   host.notice(panelText('notice.store_failed', { what, why: e instanceof Error ? e.message : String(e) }));
 }
 
-/** Opens the store and reads the list; resolves with the stored restart points. `open`: the
- * store to use (the unit checks hand `memoryDb`). */
-export function initSaves(h: Host, open: () => Promise<SaveDb>): Promise<Points> {
+/** Opens the store and reads the list. `open`: the store to use (the unit checks hand
+ * `memoryDb`). */
+export function initSaves(h: Host, open: () => Promise<SaveDb>): Promise<void> {
   host = h;
   leaving = false;
   savesView.ready = false;
@@ -362,34 +399,25 @@ export function initSaves(h: Host, open: () => Promise<SaveDb>): Promise<Points>
       savesView.durable = d.durable;
     });
   return queued(async () => {
-    let stored: Points = NO_POINTS;
-    try {
-      const raw = await db.get(POINTS_KEY);
-      const v = raw ? (JSON.parse(raw) as Points) : null;
-      if (v && typeof v === 'object') stored = { run: v.run ?? null, timeline: v.timeline ?? null };
-    } catch (e) {
-      console.warn('restart points unreadable', e);
-    }
     try {
       savesView.list = await db.list();
     } catch (e) {
-      console.warn('saves unreadable', e);
+      console.warn('checkpoints unreadable', e);
     }
     savesView.ready = true;
     host.emit();
-    void checkOlder();
-    return stored;
   });
 }
 
-/** Marks the saves from another revision or config that this build can't read. */
-async function checkOlder(): Promise<void> {
+/** Marks the slot's checkpoints from another revision or config that this build can't read (the
+ * Saves tab asks as it opens: each has to be read). */
+export async function checkOlder(): Promise<void> {
   for (const m of savesView.list) {
+    if (m.slot !== host.slot()) continue;
     if (m.revision === host.revision() && m.configHash === host.configHash()) continue;
     if (savesView.unreadable.has(m.id)) continue;
     try {
-      const b = await bodyOf(m.id);
-      const why = host.unreadable(b.save);
+      const why = host.unreadable(await bodyOf(m.id));
       if (why) {
         savesView.unreadable.set(m.id, why);
         host.emit();
@@ -401,187 +429,222 @@ async function checkOlder(): Promise<void> {
   }
 }
 
-async function bodyOf(id: string): Promise<SaveBody> {
+async function bodyOf(id: string): Promise<Moment> {
   const raw = await db.body(id);
-  if (raw === null) throw new Error('the save is gone');
-  return JSON.parse(raw) as SaveBody;
+  if (raw === null) throw new Error(panelText('saves.gone'));
+  return JSON.parse(raw) as Moment;
 }
 
-/** The game's restart points changed (a new run, a new timeline, a new game): kept. */
-export function keepPoints(points: Points): void {
-  const text = JSON.stringify(points);
-  void queued(() => db.set(POINTS_KEY, text)).catch((e) => console.warn('restart points not kept', e));
-}
-
-/** (399) A page whose game is a stand-in (the saved one held, or playing in another tab)
- * stores nothing of it: says why and returns true. */
+/** (399) A page whose game another tab took over stores nothing of it: says why and returns true. */
 function refused(): boolean {
   const why = host.blocked();
   if (why) host.notice(why);
   return why !== null;
 }
 
-/** The last save's time: two saves in one millisecond still sort in the order made. */
+/** The last row's time: two in one millisecond still sort in the order made. */
 let lastAt = 0;
 
-function metaOf(kind: SaveMeta['kind'], name: string, save: Save, body: string, id?: string): SaveMeta {
-  const at = Math.max(Date.now(), lastAt + 1, ...savesView.list.map((m) => m.at + 1));
-  lastAt = at;
-  return {
-    id: id ?? `${kind}:${at}:${Math.random().toString(36).slice(2, 8)}`,
-    kind,
-    name,
+function nextAt(): number {
+  lastAt = Math.max(Date.now(), lastAt + 1, ...savesView.list.map((m) => m.at + 1));
+  return lastAt;
+}
+
+const freshId = (slot: Slot, kind: 'kept' | 'auto', at: number) => `${slot}:${kind}:${at}:${Math.random().toString(36).slice(2, 8)}`;
+
+/** The game in play's row and body. `start`: a quest's or a run's (`StartRow`). */
+function rowNow(save: Save, row: { kind: 'kept' | 'auto'; name: string } | StartRow): { meta: SaveMeta; text: string } {
+  const start = row.kind === 'quest' || row.kind === 'run';
+  const text = JSON.stringify(momentOf(save, start));
+  const at = nextAt();
+  const slot = host.slot();
+  const meta: SaveMeta = {
+    name: '',
+    ...row,
+    id: start ? rowId(slot, row) : freshId(slot, row.kind, at),
+    slot,
     at,
     revision: save.revision,
     configHash: save.configHash,
     when: host.when(save.state),
-    size: body.length,
+    size: text.length,
     mark: markOf(save, host.fingerprint(save.state)),
   };
+  return { meta, text };
 }
 
-/** The game in play as a stored body: no page claim, no log of its own (a load opens one). */
-function bodyNow(settle: boolean): { save: Save; text: string } {
-  const save: Save = { ...host.snapshot(settle), careerId: undefined, record: null, page: undefined };
-  return { save, text: JSON.stringify({ save, points: host.points() } satisfies SaveBody) };
+const isFull = (e: unknown) => (e as { name?: string } | null)?.name === 'QuotaExceededError';
+
+/** Writes a row; the store full, the oldest runs make room (`firstToGo`). */
+async function put(meta: SaveMeta, text: string): Promise<void> {
+  for (;;) {
+    try {
+      await db.put(meta, text);
+      savesView.unreadable.delete(meta.id);
+      return;
+    } catch (e) {
+      const gone = isFull(e) ? firstToGo(await db.list()).find((id) => id !== meta.id) : undefined;
+      if (gone === undefined) throw e;
+      await db.remove([gone]);
+    }
+  }
 }
 
-/** Save as: a new named save, or over the one of that name (as the Programs Library's
- * Save). Resolves with the row's id, or null if it failed (said in the notice line). */
-export function saveAs(name: string): Promise<string | null> {
+/** Keep this moment: the game as it stands, by a name of the player's. Resolves with the row's
+ * id, or null if it failed (said in the notice line). */
+export function keepNow(name: string): Promise<string | null> {
   name = name.trim();
   if (!name || refused()) return Promise.resolve(null);
-  const { save, text } = bodyNow(true);
+  const save = host.snapshot(true);
   return queued(async () => {
-    const old = savesView.list.find((m) => m.kind === 'named' && m.name === name);
-    const meta = metaOf('named', name, save, text, old?.id);
-    await db.put(meta, text);
-    savesView.unreadable.delete(meta.id);
+    const { meta, text } = rowNow(save, { kind: 'kept', name: keptName(name, host.slot()) });
+    await put(meta, text);
     await relist();
     return meta.id;
-  }).catch((e) => (failed('Save', e), null));
+  }).catch((e) => (failed(panelText('saves.what_keep'), e), null));
 }
 
-/** Overwrite: the game in play over this named save, its name kept. */
-export function overwrite(id: string): Promise<string | null> {
-  if (refused()) return Promise.resolve(null);
-  const { save, text } = bodyNow(true);
+const keptName = (name: string, slot: Slot, but?: string) =>
+  freeName(
+    name,
+    savesView.list.filter((m) => m.slot === slot && m.kind === 'kept' && m.id !== but).map((m) => m.name),
+  );
+
+/** Keep on a row: a copy of it by a name of the player's, which never rolls off. */
+export function keep(id: string, name: string): Promise<string | null> {
+  name = name.trim();
+  if (!name || refused()) return Promise.resolve(null);
   return queued(async () => {
-    const m = savesView.list.find((x) => x.id === id && x.kind === 'named');
-    if (!m) return null;
-    await db.put(metaOf('named', m.name, save, text, m.id), text);
-    savesView.unreadable.delete(m.id);
+    const m = savesView.list.find((x) => x.id === id);
+    const text = m ? await db.body(id) : null;
+    if (!m || text === null) throw new Error(panelText('saves.gone'));
+    const at = nextAt();
+    const { quest: _q, timeline: _t, run: _r, first: _f, ...rest } = m;
+    // Its own time stays: when the moment was, not when it was kept.
+    const meta: SaveMeta = { ...rest, id: freshId(m.slot, 'kept', at), kind: 'kept', name: keptName(name, m.slot) };
+    await put(meta, text);
     await relist();
-    return m.id;
-  }).catch((e) => (failed('Overwrite', e), null));
+    return meta.id;
+  }).catch((e) => (failed(panelText('saves.what_keep'), e), null));
 }
 
-/** Rename: refused for a name another named save holds (Save as and Overwrite go by it). */
+/** Rename a kept one; under a name another holds, it is "name (2)". */
 export function rename(id: string, name: string): Promise<void> {
   name = name.trim();
-  if (!name) return Promise.resolve();
+  if (!name || refused()) return Promise.resolve();
   return queued(async () => {
-    if (savesView.list.some((m) => m.kind === 'named' && m.name === name && m.id !== id)) return host.notice(panelText('saves.name_taken', { name }));
-    await db.rename(id, name);
+    await db.rename(id, keptName(name, host.slot(), id));
     await relist();
-  }).catch((e) => failed('Rename', e));
+  }).catch((e) => failed(panelText('saves.what_rename'), e));
 }
 
 export function remove(id: string): Promise<void> {
+  if (refused()) return Promise.resolve();
   return queued(async () => {
     await db.remove([id]);
     savesView.unreadable.delete(id);
     await relist();
-  }).catch((e) => failed('Delete', e));
+  }).catch((e) => failed(panelText('saves.what_delete'), e));
 }
 
-/** An autosave of the game in play, unless the newest save already holds this very moment;
- * the oldest past `MAX_AUTOSAVES` drop off. Never touches a named save. */
+/** An autosave of the game in play, unless an autosave or a kept checkpoint of the slot already
+ * holds this very moment; the oldest past `MAX_AUTOSAVES` drop off. */
 export function autosave(): Promise<void> {
-  const { save, text } = bodyNow(false);
-  return queued(() => autosaveOf(save, text)).catch((e) => console.warn('autosave not kept', e));
+  const save = host.snapshot(false);
+  const made = rowNow(save, { kind: 'auto', name: '' });
+  return queued(() => autosaveOf(made)).catch((e) => console.warn('autosave not kept', e));
 }
 
-async function autosaveOf(save: Save, text: string): Promise<void> {
-  const meta = metaOf('auto', 'Autosave', save, text);
-  const newest = [...savesView.list].sort((a, b) => b.at - a.at)[0];
-  if (newest?.mark === meta.mark) return;
-  await db.put(meta, text);
-  const list = await db.list();
-  const drop = rolledOff(list);
+async function autosaveOf({ meta, text }: { meta: SaveMeta; text: string }): Promise<void> {
+  if (savesView.list.some((m) => m.slot === meta.slot && (m.kind === 'auto' || m.kind === 'kept') && m.mark === meta.mark)) return;
+  await put(meta, text);
+  const drop = rolledOff(await db.list(), meta.slot);
   if (drop.length > 0) await db.remove(drop);
   await relist();
 }
 
-/** The one way a stored game replaces the game in play: the game in play is autosaved, the
- * loaded game's restart points are written, and the page reloads to it, paused. */
-export function leaveTo(body: SaveBody, name: string, from?: string): Promise<void> {
+/** The game in play stands at a main quest's opening or on a run's first day: its row, in place
+ * of the one from the last time it was reached; `timeline`: the one played now, whose runs and
+ * the previous one's stay (`runsRolledOff`). */
+export function capture(row: StartRow, timeline: number): void {
+  const made = rowNow(host.snapshot(false), row);
+  void queued(async () => {
+    await put(made.meta, made.text);
+    if (row.kind === 'run') {
+      const drop = runsRolledOff(await db.list(), made.meta.slot, timeline);
+      if (drop.length > 0) await db.remove(drop);
+    }
+    await relist();
+  }).catch((e) => console.warn('checkpoint not kept', e));
+}
+
+/** A slot's checkpoints gone; `keepKept`: but for the kept ones (a new game in a slot whose game
+ * could not be read, and was set aside). */
+export function clearSlot(slot: Slot, keepKept: boolean): Promise<void> {
+  return queued(async () => {
+    await db.remove((await db.list()).filter((m) => m.slot === slot && !(keepKept && m.kind === 'kept')).map((m) => m.id));
+    await relist();
+  });
+}
+
+/** Resolves once everything asked of the store so far has landed. */
+export function storeIdle(): Promise<void> {
+  return queued(async () => {});
+}
+
+/** A slot's stored action list gone (its game was deleted). */
+export function dropActions(key: string): Promise<void> {
+  return queued(() => db.dropChunks([key]));
+}
+
+/** The one way a stored game replaces the game in play: the game in play is autosaved, and the
+ * page reloads to the loaded one, paused. */
+export function leaveTo(save: Save, name: string, from?: SaveMeta): Promise<void> {
   if (leaving) return Promise.resolve();
-  const why = host.blocked();
-  if (why) {
-    host.notice(why);
-    return Promise.resolve();
-  }
-  const unread = host.unreadable(body.save);
+  if (refused()) return Promise.resolve();
+  const unread = host.unreadable(save);
   if (unread) {
     host.notice(panelText('saves.too_old', { name, why: unread }));
     return Promise.resolve();
   }
   leaving = true;
   host.settle();
-  const now = bodyNow(false);
-  const before = JSON.stringify(host.points());
+  const now = host.snapshot(false);
+  const made = rowNow(now, { kind: 'auto', name: '' });
   return queued(async () => {
     try {
-      // 399: a game loaded from a save and not played since is that save: no autosave of it,
-      // so looking through saves never rolls the game played before off the autosaves.
-      if (!unchangedCopy(now.save)) await autosaveOf(now.save, now.text);
-      await db.set(POINTS_KEY, JSON.stringify(body.points));
+      // 399: a game loaded from a checkpoint and not played since is that checkpoint: no autosave
+      // of it, so looking through the list never rolls the game played before off the autosaves.
+      if (!unchangedCopy(now, made.meta.mark)) await autosaveOf(made);
     } catch (e) {
       leaving = false;
       host.resume();
-      return failed(`Loading "${name}"`, e);
+      return failed(panelText('saves.what_load', { name }), e);
     }
-    const loaded: Save = { ...pausedSave(body.save), careerId: undefined, record: null, page: undefined, origin: from ? { id: from, mark: '' } : undefined };
+    const loaded: Save = { ...pausedSave(save), careerId: undefined, record: null, page: undefined, origin: from ? { id: from.id, at: from.at, mark: '' } : undefined };
     if (!(await host.leave(loaded, name))) {
-      // The game in play goes on: its points again.
       leaving = false;
-      await db.set(POINTS_KEY, before).catch(() => {});
       host.resume();
     }
   });
 }
 
-/** (399) Whether `save` is the Menu save it was loaded from, unplayed, and that save is still
- * listed. */
-function unchangedCopy(save: Save): boolean {
+/** (399) Whether `save`, standing at `mark`, is the checkpoint it was loaded from, unplayed, and
+ * that one is still listed (632: not a later one in its row). */
+function unchangedCopy(save: Save, mark: string): boolean {
   const o = save.origin;
-  return !!o && !!o.mark && o.mark === markOf(save, host.fingerprint(save.state)) && savesView.list.some((m) => m.id === o.id);
+  return !!o && !!o.mark && o.mark === mark && savesView.list.some((m) => m.id === o.id && m.at === o.at);
 }
 
-/** Load: a named save or an autosave. */
-export function load(id: string): Promise<void> {
+/** Load: jumps to a checkpoint. `name`: what the row is called. */
+export function load(id: string, name: string): Promise<void> {
   const m = savesView.list.find((x) => x.id === id);
   if (!m) return Promise.resolve();
   return queued(() => bodyOf(id)).then(
-    (b) => leaveTo({ save: b.save, points: pointsOf(b) }, m.name, m.id),
-    (e) => failed(`Loading "${m.name}"`, e),
+    // The owed days first: the list its actions are read from is the game's.
+    (b) => leaveTo(saveOfMoment(b, host.snapshot(true)), name, m),
+    (e) => failed(panelText('saves.what_load', { name }), e),
   );
-}
-
-/** Restart this run, or this timeline: its point loaded, paused. Free: nothing is recorded
- * against the game. A timeline's start is also its first run's. */
-export function restart(which: keyof Points): Promise<void> {
-  // The owed days first: they may start a new run, whose point is then the one to load.
-  const game = host.snapshot(true);
-  const points = host.points();
-  const p = points[which];
-  if (!p) {
-    host.notice(which === 'run' ? panelText('saves.no_run_start') : panelText('saves.no_timeline_start'));
-    return Promise.resolve();
-  }
-  const save = saveOfPoint(p, game);
-  return leaveTo({ save, points: which === 'run' ? points : { run: p, timeline: p } }, which === 'run' ? panelText('saves.run_start') : panelText('saves.timeline_start'));
 }
 
 /** The local date in an exported file's name: "2026-12-31". */
@@ -591,18 +654,19 @@ export function dateStamp(d = new Date()): string {
 }
 const fileName = (name: string) => name.replace(/[^A-Za-z0-9 _.-]+/g, '_').trim() || 'save';
 
-/** A row's Export: that save as a file. */
-export function exportOne(id: string): Promise<void> {
+/** A row's Export: that checkpoint as a file. */
+export function exportOne(id: string, name: string): Promise<void> {
   const m = savesView.list.find((x) => x.id === id);
   if (!m) return Promise.resolve();
   return queued(() => bodyOf(id)).then(
-    (b) => host.download(JSON.stringify({ format: SAVE_FORMAT, meta: m, body: b } satisfies SaveFile), `helium-hustle-save-${fileName(m.name)}.json`),
-    (e) => failed('Export', e),
+    (b) => host.download(JSON.stringify({ format: SAVE_FORMAT, meta: { ...m, name }, body: b } satisfies SaveFile), `helium-hustle-save-${fileName(name)}.json`),
+    (e) => failed(panelText('saves.what_export'), e),
   );
 }
 
-/** Import save: a save file's game joins the named saves, under a name not yet taken. */
+/** Import save: a save file's game joins the kept checkpoints of the slot in play. */
 export function importOne(text: string): Promise<string | null> {
+  if (refused()) return Promise.resolve(null);
   let f: SaveFile;
   try {
     f = readSaveFile(text);
@@ -611,96 +675,97 @@ export function importOne(text: string): Promise<string | null> {
     return Promise.resolve(null);
   }
   return queued(async () => {
-    const name = freeName(f.meta.name, savesView.list.filter((m) => m.kind === 'named').map((m) => m.name));
+    const slot = host.slot();
     const body = JSON.stringify(f.body);
-    // 399: a file's time from a clock ahead is brought to now, so later saves sort and read
-    // by their own time (`metaOf` puts each past every listed one).
-    const meta: SaveMeta = { ...f.meta, at: Math.min(f.meta.at, Date.now()), id: `named:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`, kind: 'named', name, size: body.length };
-    await db.put(meta, body);
+    const { quest: _q, timeline: _t, run: _r, first: _f, ...rest } = f.meta;
+    // 399: a file's time from a clock ahead is brought to now, so later ones sort and read by
+    // their own time (`nextAt` puts each past every listed one).
+    const meta: SaveMeta = { ...rest, at: Math.min(f.meta.at, Date.now()), id: freshId(slot, 'kept', Date.now()), slot, kind: 'kept', name: keptName(f.meta.name || f.meta.when, slot), size: body.length };
+    await put(meta, body);
     await relist();
     void checkOlder();
     return meta.id;
-  }).catch((e) => (failed('Import', e), null));
+  }).catch((e) => (failed(panelText('saves.what_import'), e), null));
 }
 
-/** Export everything: the game in play, every save, both libraries and the settings. */
+/** Export everything: every slot's game, every checkpoint, both libraries and the settings. */
 export function exportEverything(): Promise<void> {
-  // 399: a stand-in page would export the stand-in as the game.
+  // 399: a page another tab took over would export its older game.
   if (refused()) return Promise.resolve();
-  const game: SaveBody = { save: bodyNow(true).save, points: host.points() };
+  const game = { slot: host.slot(), save: withoutPage(host.snapshot(true)) };
   return queued(async () => {
-    const saves: BackupFile['saves'] = [];
-    for (const meta of await db.list()) saves.push({ meta, body: await bodyOf(meta.id) });
-    const file: BackupFile = { format: BACKUP_FORMAT, at: Date.now(), rules_revision: host.revision(), game, saves, libraries: host.libraries(), settings: host.settings() };
+    const checkpoints: BackupFile['checkpoints'] = [];
+    for (const meta of await db.list()) checkpoints.push({ meta, body: await bodyOf(meta.id) });
+    const games = [game, ...(await host.otherGames()).map((g) => ({ ...g, save: withoutPage(g.save) }))].sort((a, b) => a.slot - b.slot);
+    const file: BackupFile = { format: BACKUP_FORMAT, at: Date.now(), rules_revision: host.revision(), slot: game.slot, games, checkpoints, libraries: host.libraries(), settings: host.settings() };
     host.download(JSON.stringify(file), `helium-hustle-backup-${dateStamp()}.json`);
-  }).catch((e) => failed('Export everything', e));
+  }).catch((e) => failed(panelText('saves.what_export_all'), e));
 }
 
-/** Whether this build reads a backup's game (Import everything's confirmation says which
- * game the page reloads to). */
-export function backupGameReads(f: BackupFile): boolean {
-  return host.unreadable(f.game.save) === null;
+/** A game as a file holds it: no page claim, no log of its own (a load opens one). */
+const withoutPage = (s: Save): Save => ({ ...s, careerId: undefined, record: null, page: undefined, origin: undefined });
+
+/** The backup's games this build reads (Import everything's question says which it does not). */
+export function backupReads(f: BackupFile): BackupFile['games'] {
+  return f.games.filter((g) => host.unreadable(g.save) === null);
 }
 
-/** Import everything: the file's saves, libraries and settings replace the browser's, in one
- * step (all of it lands or none), and the page reloads to the file's game, paused; the game
- * in play joins the autosaves first. A backup whose game this build can't read restores the
- * rest, and the game in play stays (reloaded paused); so does one whose game storage would
- * not take (429), and the page says so after the reload. The caller has confirmed. */
+/** Import everything: the file's games, checkpoints, libraries and settings replace the browser's,
+ * and the page reloads to the file's slot in play, paused; the game in play joins that slot's
+ * autosaves first. A game this build can't read is left out, its checkpoints with it. All of the
+ * games and checkpoints land or none does (429: storage may not take them): the browser then
+ * holds what it did, and the game plays on. The caller has confirmed. */
 export function importEverything(f: BackupFile): Promise<void> {
   if (leaving) return Promise.resolve();
-  const why = host.blocked();
-  if (why) {
-    host.notice(why);
+  if (refused()) return Promise.resolve();
+  const games = backupReads(f);
+  if (games.length === 0) {
+    host.notice(panelText('saves.backup_too_old'));
     return Promise.resolve();
   }
-  const reads = backupGameReads(f);
+  const slot = games.some((g) => g.slot === f.slot) ? f.slot : games[0].slot;
   leaving = true;
   host.settle();
-  const now = bodyNow(false);
+  const made = rowNow(host.snapshot(false), { kind: 'auto', name: '' });
   return queued(async () => {
+    // First: a page closed partway through what follows must not have lost the game in play.
     try {
-      const rows = f.saves.map((s) => {
-        const body = JSON.stringify(s.body);
-        // 399: no time ahead of now (the game in play's autosave stays the newest).
-        return { meta: { ...s.meta, at: Math.min(s.meta.at, Date.now()), size: body.length }, body };
-      });
-      // The game in play, replaced by the backup's: kept as the newest autosave.
-      if (reads) rows.push({ meta: metaOf('auto', 'Autosave', now.save, now.text), body: now.text });
-      const drop = new Set(rolledOff(rows.map((r) => r.meta)));
-      await db.replaceAll(
-        rows.filter((r) => !drop.has(r.meta.id)),
-        { [POINTS_KEY]: JSON.stringify(reads ? f.game.points : host.points()) },
-      );
+      await autosaveOf(made);
     } catch (e) {
       leaving = false;
       host.resume();
-      return failed('Import everything', e);
+      return failed(panelText('saves.what_import_all'), e);
+    }
+    const rows = f.checkpoints
+      .filter((c) => games.some((g) => g.slot === c.meta.slot))
+      .map((c) => {
+        const body = JSON.stringify(c.body);
+        // 399: no time ahead of now (the game in play's autosave stays the newest).
+        return { meta: { ...c.meta, at: Math.min(c.meta.at, Date.now()), size: body.length }, body };
+      });
+    // The game in play, replaced by the backup's: kept as the newest autosave.
+    rows.push({ meta: { ...made.meta, id: freshId(slot, 'auto', made.meta.at), slot }, body: made.text });
+    const drop = new Set(
+      rolledOff(
+        rows.map((r) => r.meta),
+        slot,
+      ),
+    );
+    const why = await host.replaceGames(
+      games.map((g) => ({ slot: g.slot, save: pausedSave(withoutPage(g.save)) })),
+      () => db.replaceAll(rows.filter((r) => !drop.has(r.meta.id))),
+    );
+    if (why !== null) {
+      leaving = false;
+      host.resume();
+      return failed(panelText('saves.what_import_all'), new Error(why));
     }
     host.restore(f.settings, f.libraries);
-    if (!reads) return host.reload('a backup restored');
-    const loaded: Save = { ...pausedSave(f.game.save), careerId: undefined, record: null, page: undefined };
-    if (!(await host.leave(loaded, 'a backup file'))) {
-      // The backup's game was not written (storage full; `leave` said why): the game in play
-      // stays, with the backup's saves, libraries and settings, and its own restart points.
-      await db.set(POINTS_KEY, JSON.stringify(host.points())).catch(() => {});
-      if (host.blocked()) {
-        // Another tab took the game over meanwhile: this page writes nothing more.
-        leaving = false;
-        host.resume();
-        await relist().catch(() => {});
-        return;
-      }
-      // 429: reloaded to it, as when the backup's game is unreadable, never played on here:
-      // this page's game still holds the old libraries, and its next change would copy them
-      // over the backup's. Written again first, in case anything did while `leave` waited.
-      host.restore(f.settings, f.libraries);
-      host.reload('a backup restored, its game not loaded', panelText('saves.backup_no_game'));
-    }
+    host.reload('a backup restored', slot);
   });
 }
 
-/** Wipe everything: every save, both libraries, the settings and the game in play. The
+/** Wipe everything: every slot's game and checkpoints, both libraries and the settings. The
  * caller has confirmed. */
 export function wipeEverything(): Promise<void> {
   if (leaving) return Promise.resolve();
@@ -712,7 +777,7 @@ export function wipeEverything(): Promise<void> {
     } catch (e) {
       leaving = false;
       host.resume();
-      return failed('Wipe everything', e);
+      return failed(panelText('saves.what_wipe'), e);
     }
     // 399: a page that did not open IndexedDB (blocked by an older tab, a passing failure)
     // cleared only its stand-in: the database itself is deleted too (it may wait for

@@ -1,18 +1,27 @@
-// Where the Menu's saves are kept (396): the browser's IndexedDB, database `helium-hustle`.
-// The game in play stays in localStorage (`hh.save`, save.ts: it must be written as the page
-// closes, which only a synchronous store can do); named saves, autosaves and the two restart
-// points go here, since a late save runs to megabytes and localStorage holds about five in
-// all. Four stores: `meta` (a save's row, small, read whole for the list), `body` (its game,
-// as JSON text, read one at a time), `kv` (the restart points of the game in play) and
-// `actions` (398: the game in play's action list, in chunks: gameActions.ts; `hh.save` keeps
-// only the actions not yet written here). `memoryDb` is the same interface over maps, for the
-// unit checks and a browser with no IndexedDB (saves then last only until the page closes,
-// and the Menu says so; the game in play keeps its whole action list in `hh.save`).
+// Where the checkpoints are kept (632; saves before it, 396): the browser's IndexedDB, database
+// `helium-hustle`. Each slot's game stays in localStorage (`hh.save`, save.ts: it must be written
+// as the page closes, which only a synchronous store can do); the checkpoints go here, since a
+// late slot's run to megabytes and localStorage holds about five in all. Three stores: `meta` (a
+// checkpoint's row, small, read whole for the list), `body` (its game's state, as JSON text, read
+// one at a time) and `actions` (398: the slots' games' action lists, in chunks: gameActions.ts;
+// `hh.save` keeps only the actions not yet written here). `memoryDb` is the same interface over
+// maps, for the unit checks and a browser with no IndexedDB (checkpoints then last only until the
+// page reloads, and the Menu says so; a game keeps its whole action list in its own key).
 
-/** A save's row in the Menu's list: all the list shows, without its game. */
+import type { Slot } from './storageKeys.ts';
+
+/** What a checkpoint is: kept by the player (`kept`), an autosave (`auto`), the moment a main
+ * quest opened (`quest`), or a run's first day (`run`). */
+export type CheckpointKind = 'kept' | 'auto' | 'quest' | 'run';
+
+/** A checkpoint's row in the Menu's list: all the list shows, without its game. */
 export interface SaveMeta {
+  /** A quest's and a run's row have the same id each time they are reached (saves.ts `rowId`), so
+   * the later one replaces it. */
   id: string;
-  kind: 'named' | 'auto';
+  slot: Slot;
+  kind: CheckpointKind;
+  /** The player's name for it (`kept`), or the quest's title (`quest`); else empty. */
   name: string;
   /** Wall-clock ms it was written. */
   at: number;
@@ -23,8 +32,15 @@ export interface SaveMeta {
   when: string;
   /** Its body's length in characters. */
   size: number;
-  /** Where its game stood (saves.ts `markOf`): two saves of one moment share it. */
+  /** Where its game stood (saves.ts `markOf`): two of one moment share it. */
   mark: string;
+  /** `quest`: the quest's id. */
+  quest?: string;
+  /** `run`: its timeline (0: Act 1, before there is one), its number, and whether it is its
+   * timeline's first. */
+  timeline?: number;
+  run?: number;
+  first?: boolean;
 }
 
 export interface SaveDb {
@@ -36,13 +52,11 @@ export interface SaveDb {
   /** A row's name alone (Rename). */
   rename(id: string, name: string): Promise<void>;
   remove(ids: string[]): Promise<void>;
-  get(key: string): Promise<string | null>;
-  set(key: string, value: string | null): Promise<void>;
-  /** Everything gone: saves, keys and the game in play's actions. */
+  /** Everything gone: checkpoints and every game's actions. */
   clear(): Promise<void>;
-  /** Every save and key replaced by `rows` and `keys`, in one step: all of it lands or none
-   * does (Import everything). The game in play's actions are left as they are. */
-  replaceAll(rows: { meta: SaveMeta; body: string }[], keys: Record<string, string>): Promise<void>;
+  /** Every checkpoint replaced by `rows`, in one step: all of it lands or none does (Import
+   * everything). The games' actions are left as they are. */
+  replaceAll(rows: { meta: SaveMeta; body: string }[]): Promise<void>;
   /** (398) Writes chunks of game `game`'s action list, each `[start, text]`: the position of
    * its first action, and its actions as a JSON array. One transaction: resolves once
    * committed. */
@@ -71,7 +85,6 @@ function chunkOf(key: string): [string, number] {
 export function memoryDb(durable = false): SaveDb {
   const meta = new Map<string, SaveMeta>();
   const body = new Map<string, string>();
-  const kv = new Map<string, string>();
   const chunks = new Map<string, string>();
   return {
     durable,
@@ -91,26 +104,18 @@ export function memoryDb(durable = false): SaveDb {
         body.delete(id);
       }
     },
-    get: async (key) => kv.get(key) ?? null,
-    set: async (key, value) => {
-      if (value === null) kv.delete(key);
-      else kv.set(key, value);
-    },
     clear: async () => {
       meta.clear();
       body.clear();
-      kv.clear();
       chunks.clear();
     },
-    replaceAll: async (rows, keys) => {
+    replaceAll: async (rows) => {
       meta.clear();
       body.clear();
-      kv.clear();
       for (const r of rows) {
         meta.set(r.meta.id, { ...r.meta });
         body.set(r.meta.id, r.body);
       }
-      for (const [k, v] of Object.entries(keys)) kv.set(k, v);
     },
     putChunks: async (game, list) => {
       for (const [start, t] of list) chunks.set(chunkKey(game, start), t);
@@ -128,8 +133,8 @@ export function memoryDb(durable = false): SaveDb {
 }
 
 const DB_NAME = 'helium-hustle';
-/** 2 (398): the `actions` store added. */
-const DB_VERSION = 2;
+/** 3 (632): checkpoints a slot; the rows from before it are gone (`upgrade`). */
+const DB_VERSION = 3;
 /** How long an open blocked by another tab's connection waits before the page goes on
  * without the store (398). */
 const BLOCKED_MS = 5000;
@@ -143,9 +148,9 @@ export function dropDatabase(): void {
     console.warn('save store not deleted', e);
   }
 }
-const STORES = ['meta', 'body', 'kv', 'actions'] as const;
-/** The stores a save's rows and keys live in (Import everything replaces these). */
-const SAVE_STORES = ['meta', 'body', 'kv'] as const;
+const STORES = ['meta', 'body', 'actions'] as const;
+/** The stores a checkpoint lives in (Import everything replaces these). */
+const ROW_STORES = ['meta', 'body'] as const;
 type StoreName = (typeof STORES)[number];
 
 function request<T>(r: IDBRequest<T>): Promise<T> {
@@ -169,7 +174,11 @@ export async function openIndexedDb(): Promise<SaveDb> {
   if (typeof indexedDB === 'undefined') throw new Error('no IndexedDB');
   const open = indexedDB.open(DB_NAME, DB_VERSION);
   open.onupgradeneeded = () => {
-    for (const s of STORES) if (!open.result.objectStoreNames.contains(s)) open.result.createObjectStore(s);
+    const db = open.result;
+    // 632 (Matt, Dec 31): the named saves, autosaves and restart points from before the slots go
+    // for good; the game in play's actions stay.
+    for (const s of [...ROW_STORES, 'kv']) if (db.objectStoreNames.contains(s)) db.deleteObjectStore(s);
+    for (const s of STORES) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s);
   };
   // 398: an upgrade an older tab's connection blocks (one frozen, its versionchange never
   // heard) would hold the page on Loading: after BLOCKED_MS blocked, the page goes on
@@ -220,26 +229,18 @@ export async function openIndexedDb(): Promise<SaveDb> {
       }
       return done(t);
     },
-    get: async (key) => ((await request(tx(['kv'], 'readonly').objectStore('kv').get(key))) as string | undefined) ?? null,
-    set: (key, value) => {
-      const t = tx(['kv'], 'readwrite');
-      if (value === null) t.objectStore('kv').delete(key);
-      else t.objectStore('kv').put(value, key);
-      return done(t);
-    },
     clear: () => {
       const t = tx([...STORES], 'readwrite');
       for (const s of STORES) t.objectStore(s).clear();
       return done(t);
     },
-    replaceAll: (rows, keys) => {
-      const t = tx([...SAVE_STORES], 'readwrite');
-      for (const s of SAVE_STORES) t.objectStore(s).clear();
+    replaceAll: (rows) => {
+      const t = tx([...ROW_STORES], 'readwrite');
+      for (const s of ROW_STORES) t.objectStore(s).clear();
       for (const r of rows) {
         t.objectStore('meta').put(r.meta, r.meta.id);
         t.objectStore('body').put(r.body, r.meta.id);
       }
-      for (const [k, v] of Object.entries(keys)) t.objectStore('kv').put(v, k);
       return done(t);
     },
     putChunks: (game, list) => {

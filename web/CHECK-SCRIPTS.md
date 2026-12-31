@@ -117,8 +117,9 @@ holds or shows. `complete_quest` meets only the main quest; a
 goal already met (Busy Skies' fleet share after a `warships` cheat) completes on the next day.
 A card shortens a number from 10,000 up ("82.6K"), so read an exact cost from `hhDebug.view().projects` (600).
 
-A one-off driver feeding the page a file and catching one it offers (396's
-`experiments/results/396_menu_saves_restart_points_global_libraries/saves_check.mjs`):
+`launch({ splash: true })` opens the page as a player's visit does, on the splash screen (632's `check.mjs`: new
+games, slots, checkpoints, a backup); every other script's page goes straight into slot 1's game.
+A one-off driver feeding the page a file and catching one it offers (396's `saves_check.mjs`, whose controls 632 replaced):
 `Page.setInterceptFileChooserDialog`, click the button, then `DOM.setFileInputFiles` on the
 hidden `[data-testid="file-input"]`; a download is read by patching `URL.createObjectURL`
 through `Page.addScriptToEvaluateOnNewDocument`. A `content/panels.json` id is

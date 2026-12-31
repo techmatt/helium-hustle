@@ -1,10 +1,11 @@
-// The game in play, kept in localStorage (`hh.save`) and tagged with the rules revision and
-// config hash; its action list, but for the actions not yet stored, in IndexedDB (398:
-// gameActions.ts); the Menu's named saves, autosaves and restart points are saves.ts's, in
-// IndexedDB (savedb.ts). A save from another revision or config is tried as it is, on this
+// The slots' games (632), each kept in localStorage under its own key (`slotKey`: `hh.save`,
+// `hh.save.2`, `hh.save.3`) and tagged with the rules revision and config hash; its action list,
+// but for the actions not yet stored, in IndexedDB (398: gameActions.ts); its checkpoints are
+// saves.ts's, in IndexedDB (savedb.ts). A page plays one slot (`activeSlot`), and writes no other
+// slot's game. A save from another revision or config is tried as it is, on this
 // build's config (Matt, 290: docs/rulings/engine.md, *Saves*); one the engine can't load at
 // page load is set aside (`hh.save.aside`, the newest few, each exportable from
-// Settings, its whole action list inline), never deleted, and a new game starts.
+// Settings, its whole action list inline), never deleted, and its slot is empty.
 // In memory a `Save` always holds the whole list: only `writeSave` and `loadSave` page it.
 
 import type { LastRun, Scenario, Stamped } from './engine';
@@ -12,14 +13,21 @@ import type { Speed } from './clock';
 import type { StoryPage } from './story';
 import type { SummaryBase } from './store';
 import { gather, isPaged, type GameActions, type PackedActions, type PagedActions } from './gameActions';
-import { ASIDE_KEY, CHECKPOINTS_KEY, SAVE_KEY, STORAGE_PREFIX } from './storageKeys';
+import { ASIDE_KEY, CHECKPOINTS_KEY, SLOT_KEY, SLOTS, STORAGE_PREFIX, slotKey, type Slot } from './storageKeys';
 import { panelText } from './panelText.ts';
 
-export { SAVE_KEY };
+/** (632) How a career is played, chosen with each new game: only `programmer` is built. */
+export const MODES = ['relaxed', 'hands_on', 'programmer', 'ultraviolet'] as const;
+export type Mode = (typeof MODES)[number];
+export const isMode = (x: unknown): x is Mode => MODES.includes(x as Mode);
 
 export interface Save {
   /** The career's play log (src/playlog.ts). */
   careerId?: string;
+  /** (632) The slot's mode; absent in a save from before it (a Programmer game). */
+  mode?: Mode;
+  /** (632) Wall-clock ms the game was last played. */
+  playedAt?: number;
   revision: number;
   configHash: string;
   /** The state JSON as the engine produced it. */
@@ -28,6 +36,10 @@ export interface Save {
   seed: string;
   scenario: Scenario | null;
   actions: Stamped[];
+  /** (632) `actions` starts at this tick, not at the seed: the game was loaded from a checkpoint
+   * whose earlier actions the game in play did not hold (saves.ts `saveOfMoment`), so it does not
+   * replay from its seed. Absent: the whole list. */
+  actionsFrom?: number;
   speed: Speed;
   /** A run summary still open (Continue starts the new run at Settings' Speed after retirement, 435). */
   summary?: LastRun | null;
@@ -76,11 +88,11 @@ export interface Save {
   /** (476) A "New game from…" start on its way in: the page that opens it loads the startup
    * program into Program A, and its first save drops this. */
   loadStartup?: true;
-  /** (399) The Menu save this game was loaded from (its row id) and the game's mark once
-   * loaded (`mark` empty until the page that loads it sets it): while the game still has
-   * that mark it is that save unchanged, and a load leaving it writes no autosave of it
-   * (saves.ts `leaveTo`). */
-  origin?: { id: string; mark: string };
+  /** (399) The checkpoint this game was loaded from (its row, and when it was written: a quest's or
+   * a run's row may since hold a later one) and the game's mark once loaded (`mark` empty until
+   * the page that loads it sets it): while the game still has that mark it is that checkpoint
+   * unchanged, and a load leaving it writes no autosave of it (saves.ts `leaveTo`). */
+  origin?: { id: string; at: number; mark: string };
 }
 
 /** A saved debug checkpoint, as a save and a play log's header name it. */
@@ -137,7 +149,50 @@ type Loaded =
   | null;
 
 /** `hh.save` as stored: a `Save` with its actions packed (gameActions.ts). */
-type StoredSave = Omit<Save, 'actions'> & PackedActions;
+export type StoredSave = Omit<Save, 'actions'> & PackedActions;
+
+// ---- the slots (632) ----------------------------------------------------------------------
+
+/** The slot this page plays. Held here, not read again: another page may move `hh.slot`. */
+let slot: Slot = 1;
+
+export function activeSlot(): Slot {
+  return slot;
+}
+
+/** The slot this page plays from here on, and the splash screen's Continue. */
+export function setActiveSlot(s: Slot): void {
+  slot = s;
+  storageSet(SLOT_KEY, String(s));
+}
+
+export function slotEmpty(s: Slot): boolean {
+  return storageGet(slotKey(s)) === null;
+}
+
+/** A slot's game as stored (its actions packed), or null: empty, or not a game's JSON. */
+export function peekSlot(s: Slot): StoredSave | null {
+  try {
+    const x = JSON.parse(storageGet(slotKey(s)) ?? 'null') as StoredSave | null;
+    return x && typeof x === 'object' && typeof x.state === 'string' ? x : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The slot a visit's Continue plays: the one last played, or, that one empty, the held one
+ * played most recently (slot 1 with none). */
+export function lastSlot(): Slot {
+  const stored = SLOTS.find((s) => String(s) === storageGet(SLOT_KEY)) ?? 1;
+  if (!slotEmpty(stored)) return stored;
+  const held = SLOTS.filter((s) => !slotEmpty(s)).map((s) => ({ s, at: peekSlot(s)?.playedAt ?? 0 }));
+  return held.sort((a, b) => b.at - a.at)[0]?.s ?? 1;
+}
+
+/** Whether a localStorage key is a slot's game (another tab wrote it). */
+export function isSlotKey(key: string | null): boolean {
+  return SLOTS.some((s) => slotKey(s) === key);
+}
 
 /** The page's action store (store.ts sets it before the first load or write). */
 let paged: GameActions | null = null;
@@ -157,11 +212,11 @@ function inline(stored: Record<string, unknown>, actions: Stamped[]): Save {
   return { ...(rest as unknown as Save), actions };
 }
 
-/** The saved game, its action list read back whole from IndexedDB when it is kept there,
+/** The active slot's game, its action list read back whole from IndexedDB when it is kept there,
  * and whether it is from another revision or config; or why it was dropped. A save whose
  * stored actions are missing is set aside as it stands, never loaded short. */
 export async function loadSave(revision: number, configHash: string): Promise<Loaded> {
-  const raw = storageGet(SAVE_KEY);
+  const raw = storageGet(slotKey(slot));
   if (raw === null) return null;
   let stored: StoredSave | null = null;
   try {
@@ -173,7 +228,7 @@ export async function loadSave(revision: number, configHash: string): Promise<Lo
   }
   // 398: its actions are in IndexedDB, which this visit has no connection to (a passing
   // failure, a private window): the save stays as it is, never set aside (its stored actions
-  // would be swept later), and the page plays nothing (store.ts `start`).
+  // would be swept later), and the splash screen says so (store.ts `start`).
   if (isPaged(stored) && (!paged || !paged.durable)) {
     return { unavailable: panelText('saves.held') };
   }
@@ -215,9 +270,17 @@ export interface Aside {
   raw: string;
 }
 
-/** The IndexedDB keys of set-aside saves whose actions are kept there (398): the action
- * store never sweeps them. */
-export function asideKeys(): string[] {
+/** The IndexedDB keys the action store never sweeps: those of the slots' games (632) and of the
+ * set-aside saves (398) whose actions are kept there. */
+export function spareKeys(): string[] {
+  const slots = SLOTS.flatMap((s) => {
+    const x = peekSlot(s);
+    return isPaged(x) ? [x.actionsKey] : [];
+  });
+  return slots.concat(asideKeys());
+}
+
+function asideKeys(): string[] {
   return listAside().flatMap((a) => {
     try {
       const x: unknown = JSON.parse(a.raw);
@@ -274,7 +337,7 @@ export function listAside(): Aside[] {
  * autosave is put back and this returns false (nothing is lost; the caller says so). */
 export function setAside(raw: string, why: string): boolean {
   const list = [{ at: Date.now(), why, raw }, ...listAside()].slice(0, MAX_ASIDE);
-  storageRemove(SAVE_KEY);
+  storageRemove(slotKey(slot));
   while (list.length > 0) {
     try {
       localStorage.setItem(ASIDE_KEY, JSON.stringify(list));
@@ -284,7 +347,7 @@ export function setAside(raw: string, why: string): boolean {
     }
   }
   try {
-    localStorage.setItem(SAVE_KEY, raw);
+    localStorage.setItem(slotKey(slot), raw);
   } catch {
     // Nothing more to try: the raw text is the caller's to offer.
   }
@@ -313,10 +376,11 @@ function storedText(save: Save, packed: PackedActions): string {
 /** Writes the save (398: its actions past those already in IndexedDB inline, the rest
  * written there after); on failure (storage full) returns why, so the page can say so. */
 export function writeSave(save: Save): string | null {
+  if (replacing) return null;
   const packed = paged ? paged.pack(save.actions) : { actions: save.actions };
   let failed: string | null = null;
   try {
-    localStorage.setItem(SAVE_KEY, storedText(save, packed));
+    localStorage.setItem(slotKey(slot), storedText(save, packed));
   } catch (e) {
     console.warn('autosave failed', e);
     failed = String(e);
@@ -347,7 +411,7 @@ export async function writeLoadedSave(save: Save, retry: () => boolean, mine: ()
   const text = storedText(save, packed);
   for (;;) {
     try {
-      localStorage.setItem(SAVE_KEY, text);
+      localStorage.setItem(slotKey(slot), text);
       paged?.stop();
       return null;
     } catch (e) {
@@ -357,6 +421,43 @@ export async function writeLoadedSave(save: Save, retry: () => boolean, mine: ()
       return String(e);
     }
   }
+}
+
+/** `replaceSlots` is under way: this page's own game is written over nothing. */
+let replacing = false;
+
+/** (632) Every slot's game replaced by `games` (a slot not named is emptied), all of it or none: on
+ * failure returns why, and what the slots held stands. Their action lists go to IndexedDB first. */
+export async function replaceSlots(games: { slot: Slot; save: Save }[], mine: () => boolean, then: () => Promise<void>): Promise<string | null> {
+  const packed: PackedActions[] = [];
+  const before = SLOTS.map((s) => [s, storageGet(slotKey(s))] as const);
+  const undo = (why: string): string => {
+    for (const s of SLOTS) storageRemove(slotKey(s));
+    for (const [s, text] of before) if (text !== null) storageSet(slotKey(s), text);
+    for (const k of packed) paged?.discard(k);
+    return why;
+  };
+  try {
+    for (const g of games) packed.push(paged ? await paged.persist(g.save.actions) : { actions: g.save.actions });
+  } catch (e) {
+    for (const k of packed) paged?.discard(k);
+    return String(e);
+  }
+  if (!mine()) {
+    for (const k of packed) paged?.discard(k);
+    return panelText('saves.reason_tab');
+  }
+  try {
+    replacing = true;
+    for (const s of SLOTS) storageRemove(slotKey(s));
+    games.forEach((g, i) => localStorage.setItem(slotKey(g.slot), storedText(g.save, packed[i])));
+    await then();
+  } catch (e) {
+    replacing = false;
+    return undo(e instanceof Error ? e.message : String(e));
+  }
+  paged?.stop();
+  return null;
 }
 
 // ---- named checkpoints (debug: the autoplayer's switch-off, 158) ----------------------

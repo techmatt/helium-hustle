@@ -23,15 +23,20 @@ export class Clock {
   /** Fractional ticks carried to the next wake. */
   private carry = 0;
   private timer: number | undefined;
+  /** Stopped, or not started yet (632: the splash screen): no day is owed, whoever wakes it. */
+  private running = false;
 
   constructor(private readonly run: (ticks: number) => void) {}
 
   start(): void {
+    window.clearInterval(this.timer);
+    this.running = true;
     this.last = performance.now();
     this.timer = window.setInterval(() => this.wake(), WAKE_MS);
   }
 
   stop(): void {
+    this.running = false;
     window.clearInterval(this.timer);
   }
 
@@ -53,6 +58,7 @@ export class Clock {
     const now = performance.now();
     const seconds = Math.max(0, now - this.last) / 1000;
     this.last = now;
+    if (!this.running) return;
     this.carry += seconds * this.speed * TICKS_PER_SECOND;
     const ticks = Math.floor(this.carry);
     if (ticks > 0) {

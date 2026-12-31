@@ -92,5 +92,9 @@
   {"id": "cortex:theorem-logistics-rhetoric.name", "why": "his name (Dec 31; 626)"},
   {"id": "events:qsilenced.story", "why": "the swarm, not drones, word for word (Dec 30; 609)"},
   {"id": "panels:atlas.now_title.text", "why": "his words (Dec 30; 609)"},
-  {"id": "panels:atlas.now_none.text", "why": "his words (Dec 30; 609)"}
+  {"id": "panels:atlas.now_none.text", "why": "his words (Dec 30; 609)"},
+  {"id": "panels:mode.relaxed_text.text", "why": "his words (Dec 31; 632)"},
+  {"id": "panels:mode.hands_on_text.text", "why": "his words (Dec 31; 632)"},
+  {"id": "panels:mode.programmer_text.text", "why": "his words (Dec 31; 632)"},
+  {"id": "panels:mode.ultraviolet_text.text", "why": "his words (Dec 31; 632)"}
 ]

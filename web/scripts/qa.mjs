@@ -676,10 +676,10 @@ async function pass(seed, width, theme, others = []) {
   };
   /** The right column's popups (112) under a real mouse, over the Menu: an Events line
    * clicked opens one popup holding the clock; its OK double-clicked closes it and the
-   * second click lands on nothing (122: it opened "Start a new career…"'s confirm). */
+   * second click lands on nothing (122: it reached a button of the Menu's behind it). */
   const popupProbe = async (when) => {
     await speed(0);
-    // The Saves tab: its "Start a new career…" is the button 122's second click reached.
+    // The Saves tab: 122's second click reached a button there.
     await page.menuTab('saves');
     const line = await at('[data-event]');
     if (!line) return note('input', `popup probe (${when}): no Events line to click`);

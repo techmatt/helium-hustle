@@ -40,6 +40,9 @@ interface Header {
   scenario: Scenario | null;
   /** Actions taken before this log began (a career joined mid-way). */
   prior_actions: Stamped[];
+  /** (632) A game loaded from a checkpoint without the actions before it: the tick `prior_actions`
+   * start at, so the log does not replay from the seed. */
+  actions_from_tick?: number;
   /** A log opened from an autoplayer checkpoint: the tick the autoplayer handed the game
    * back (the prior actions up to it are partly its; `vs-human` reads the human from here). */
   human_from_tick?: number;

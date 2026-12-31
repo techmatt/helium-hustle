@@ -1,9 +1,9 @@
 // The Menu's Settings tab (396; Options before it, 372, Matt: only what he asked for or needs
-// for play): the settings (theme, seen popups, 416's break on load failure, 435's Speed after
+// for play): the settings (theme, Skip splash screen, seen popups, 416's break on load failure, 435's Speed after
 // retirement), Cheats (the switch; with it on,
 // Set current quest, Play scene and the autoplayer's Player and Ideology), the
 // saves set aside when there are any (401: for every player) and Wipe everything, behind a
-// confirmation. A new career and the saved starts are the Saves tab's "New game from…" (Saves.tsx). Cheats
+// confirmation. The splash screen shows the same but what needs a game (`SharedSettings`, 632). The saved starts are the Saves tab's "New game from…" (Saves.tsx). Cheats
 // are engine actions, so replay stays exact; switched on, the Earth Tech and Ideologies
 // views also show what a player sees as "??" (display only, nothing marked cheated). The
 // executors' tools (scenarios, seed, replay check, debug cheats, saved checkpoints) sit in
@@ -25,6 +25,7 @@ import {
   setHideSeenPopups,
   setBreakOnLoad,
   setAfterRetirement,
+  setSkipSplash,
   act,
   setCurrentQuest,
   staleText,
@@ -49,12 +50,36 @@ const BREAK_TIP =
 const AFTER_RETIREMENT_TIP =
   () => panelText('menu.speed_help');
 
-export function Settings({ s }: { s: Store }) {
-  const [confirm, setConfirm] = useState(false);
+/** What every slot shares, with no game needed: the splash screen's Settings (632). */
+export function SharedSettings({ s }: { s: Store }) {
   return (
     <>
+      <MainSettings s={s} />
+      <AsideSaves />
+      <Wipe />
+    </>
+  );
+}
+
+/** (632) "Skip splash screen", in Settings and on the splash screen itself. */
+export function SkipSplash({ s }: { s: Store }) {
+  return (
+    <label class="skip-splash">
+      <PanelLine
+        id="splash.skip"
+        vars={{ box: <input type="checkbox" data-testid="skip-splash" checked={s.skipSplash} onChange={(ev) => setSkipSplash((ev.target as HTMLInputElement).checked)} /> }}
+      />
+    </label>
+  );
+}
+
+function MainSettings({ s }: { s: Store }) {
+  return (
       <div class="options-main" data-testid="options-main">
         <ThemePick />
+        <p>
+          <SkipSplash s={s} />
+        </p>
         <p>
           <label>
             <PanelLine id="menu.hide_popups" vars={{ box: <input
@@ -75,6 +100,13 @@ export function Settings({ s }: { s: Store }) {
         </p>
         <AfterRetirementPick s={s} />
       </div>
+  );
+}
+
+export function Settings({ s }: { s: Store }) {
+  return (
+    <>
+      <MainSettings s={s} />
       <Section title="Cheats" testid="cheats-section">
         <label class="opt-row" {...tip(CHEATS_TIP())}>
           <input
@@ -99,7 +131,15 @@ export function Settings({ s }: { s: Store }) {
       {/* 401 (Matt, Dec 18): for every player, where the set-aside notice sends them. */}
       <AsideSaves />
       {DEV && <Developer s={s} />}
-      {/* 396 (Matt, Dec 18): everything the game keeps in this browser, gone, once confirmed. */}
+      <Wipe />
+    </>
+  );
+}
+
+/** 396 (Matt, Dec 18): everything the game keeps in this browser, gone, once confirmed. */
+function Wipe() {
+  const [confirm, setConfirm] = useState(false);
+  return (
       <div class="menu-wipe" data-testid="wipe">
         {!confirm ? (
           <button type="button" class="danger" data-testid="wipe-everything" onClick={() => setConfirm(true)}><PanelLine id="menu.wipe" /></button>
@@ -123,7 +163,6 @@ export function Settings({ s }: { s: Store }) {
           </div>
         )}
       </div>
-    </>
   );
 }
 
@@ -131,7 +170,8 @@ export function Settings({ s }: { s: Store }) {
  * the speed bar offers now. A stored speed not offered now stays listed, since it is the
  * choice; a new run then starts at the fastest speed offered (store.ts `newRunSpeed`). */
 function AfterRetirementPick({ s }: { s: Store }) {
-  const offered = speedsOffered(s.view).filter((x) => x > 0);
+  // With no game in hand (the splash screen), the speed every game has.
+  const offered = s.loaded ? speedsOffered(s.view).filter((x) => x > 0) : [1];
   const now = s.afterRetirement;
   const speeds = typeof now === 'number' && !offered.includes(now) ? [...offered, now] : offered;
   return (

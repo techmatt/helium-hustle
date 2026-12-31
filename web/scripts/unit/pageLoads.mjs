@@ -1,4 +1,4 @@
-// Every module App.tsx imports loads with no text read (523): the rows of content/panels.json
+// Every module Root.tsx (the splash screen and App.tsx) imports loads with no text read (523): the rows of content/panels.json
 // come with the engine, after the modules, and a read before then keeps the page from opening.
 // It catches what panelText.mjs's scan can't, a read through a helper. A part of scripts/unit.mjs.
 import { fileURLToPath } from 'node:url';
@@ -33,7 +33,7 @@ try {
     early = e;
   }
   if (!/before the engine loaded/.test(early?.message)) throw new Error('the check has rows of its own, so it would miss a read');
-  await server.ssrLoadModule('/src/ui/App.tsx');
+  await server.ssrLoadModule('/src/ui/Root.tsx');
 } finally {
   for (const [k, d] of old) {
     if (d) Object.defineProperty(globalThis, k, d);

@@ -25,7 +25,9 @@ import { tally } from './setup.mjs';
   // rows to what it says.
   // 603: an adversary's name, by its id (adversaryLook.tsx).
   // 615: how long each kind of variable lasts, by its kind (helpText.ts); the hover's title is the engine's.
+  // 632: a mode's name and what it is, by its id (Splash.tsx).
   const byPrefix = (id) =>
+    (/^mode\.(relaxed|hands_on|programmer|ultraviolet)(_text)?$/.test(id) && src.includes('`mode.${m}`') && src.includes('`mode.${m}_text`')) ||
     id === 'variables.lasts' ||
     (/^variables\.lasts_(run|timeline|forever)$/.test(id) && src.includes('`variables.lasts_${life}`')) ||
     (id.startsWith('adversaries.name_') && src.includes('`adversaries.name_${id}`')) ||

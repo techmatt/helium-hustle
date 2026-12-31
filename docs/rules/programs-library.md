@@ -17,7 +17,7 @@ the same name changes nothing. The `load "<program>" into` lines that load the p
 tab (with the lines it was last saved with and those `undo_clear` puts back), in the code of `load {...}` braces, and
 in a line kept as text that reads as a `load`. It is no edit: `Program.saved`, pointers, variables and a hands-free run
 stand. A text a variable holds stays, and so does code in braces that a name with a double quote in it would break. A game saved
-before the rename (a named save, a restart point) keeps the old name in its tabs' lines, which then name nothing. The page puts a Text draft through the same rule (wasm `renamed_draft`).
+before the rename (a checkpoint) keeps the old name in its tabs' lines, which then name nothing. The page puts a Text draft through the same rule (wasm `renamed_draft`).
 `rename_talents` does all this for a setup and the `load talents "<setup>"` lines.
 
 **The order shown** (620, display only; the view's `library_order`): the startup program, then by name, capitals
