@@ -38,7 +38,7 @@ quest text, scenes, Story cards and quest pictures stay there.
   (Matt, 2026-11-28; 140): popups due together show the trigger-based ones first (events,
   research and feasibility beats, side quests, project completions), then the main-quest
   boundary last and together (the completion, then the next quest's intro), never split by
-  another popup. A big beat's scene comes after them all. A new system's card comes right after the scene or the quest's completion that introduces it, and only with it (582, 594; [story-ui.md](story-ui.md), *A card for each new system*). Main quests a win skips get one popup, **Ahead of Schedule**, last of all (Matt, Dec 29; 564). **"Hide popups for
+  another popup. A big beat's scene comes after them all. A new system's card comes right after the scene or the quest's completion that introduces it, and only with it (582, 594; [story-ui.md](story-ui.md), *A card for each new system*), its picture at the top (603). Main quests a win skips get one popup, **Ahead of Schedule**, last of all (Matt, Dec 29; 564). **"Hide popups for
   events you've already seen"**, a checkbox in the Menu's Settings (Matt, 2026-11-26), on by default, remembered per browser
   (`localStorage`): when on, an event whose popup this career has shown before (any earlier
   run; the set is kept in the save) doesn't pop up again but still lands in Events and Recent

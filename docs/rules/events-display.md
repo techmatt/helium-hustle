@@ -27,6 +27,12 @@ Schedule), and only when both are due together. One fired on a run's last day fi
 A career already past the moment gets the event the next day, listed in Events with no popup.
 After First Contact's card the Space screen still opens, as after the scene.
 
+A card that introduces a page has `shows` (603; Speculators' and Political Currents' too; the check
+requires it of every card), what its popup's picture points at: `panel`, a nav tile; on `adversaries` an
+`adversary`, by its id; on `earth_lab` the `tracks` named. The tracks are a fixed list, so the card
+opened again names none that opened later in the run; the view adds around them the tracks no scene
+opens, blurred. The page draws it (`web/src/ui/CardPicture.tsx`), at the first showing and from Events alike.
+
 Act 2's scene (`act2`, 288): `a1_end1` to `a1_end4`, `a1_retire` (its own image, 304),
 the Act 2 card, `a2_wake` (image `a1_3`, kept by Matt's pick in 304), then the Countdown objective; the web
 skips the run summary for an `act1_end` retirement, which the scene tells. The

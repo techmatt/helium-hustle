@@ -390,6 +390,9 @@ pub struct Event {
     /// (display only: when it fires is its condition's).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub after_quest: Option<String>,
+    /// (603) What the picture at the top of a card that introduces a page shows (display only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shows: Option<Shows>,
     /// While the quest is active, the only goods a pad may be set to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pad_goods: Option<Vec<String>>,
@@ -406,6 +409,22 @@ pub struct Event {
     pub unlocks: Vec<Unlock>,
 }
 
+/// (603, Matt) Where a system card's picture points: a nav tile, and what on its page stays sharp
+/// (the web client's `ui/CardPicture.tsx` draws it).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Shows {
+    /// The nav tile's id.
+    pub panel: String,
+    /// On the Adversaries page: whose card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub adversary: Option<String>,
+    /// On the Earth Tech page: the tracks named. A fixed list, so the card opened again later in
+    /// the run names none that has opened since.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tracks: Vec<String>,
+}
+
 impl Event {
     /// A main-story quest: one of the chain (category `story`), not a side quest.
     pub fn is_chain(&self) -> bool {
@@ -418,7 +437,7 @@ impl Event {
     }
 
     /// (594, Matt) A new system's card: a one-off that follows the scene or the quest that
-    /// introduces the system, and says where it is and how it works.
+    /// introduces the system, and says how it works; its picture (`shows`) says where it is.
     pub fn is_card(&self) -> bool {
         self.after_quest.is_some() || matches!(self.condition, Condition::SceneCome { .. })
     }

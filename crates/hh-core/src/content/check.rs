@@ -376,6 +376,24 @@ impl Content {
                 !e.is_card() || (e.is_one_off() && e.once && !e.silent),
                 format!("{w}: a card (after a scene or a quest) is a shown one-off, once a career"),
             );
+            need(!e.is_card() || e.shows.is_some(), format!("{w}: a card has a picture (shows)"));
+            if let Some(s) = &e.shows {
+                need(e.is_one_off(), format!("{w}: shows is for one-off events"));
+                need(self.nav.iter().any(|t| t.id == s.panel), format!("{w}: shows no nav tile"));
+                let named = |id: &str| panel_texts().iter().any(|p| p.id == format!("adversaries.name_{id}"));
+                need(
+                    (s.panel == "adversaries") == s.adversary.is_some()
+                        && s.adversary
+                            .as_deref()
+                            .is_none_or(|a| crate::modules::adversaries::ADVERSARIES.contains(&a) && named(a)),
+                    format!("{w}: shows an adversary, named in panels.json, on the adversaries panel only"),
+                );
+                need(
+                    (s.panel == "earth_lab") != s.tracks.is_empty()
+                        && s.tracks.iter().all(|t| self.earth_tech_tracks.iter().any(|x| x.id == *t)),
+                    format!("{w}: shows Earth Tech tracks on the earth_lab panel only"),
+                );
+            }
             need(!e.skips_earlier || e.is_chain(), format!("{w}: skips_earlier is a chain quest's"));
             if let Some(p) = &e.picture {
                 let slug =

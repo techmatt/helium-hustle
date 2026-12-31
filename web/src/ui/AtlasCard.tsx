@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AtlasAction, AtlasSpike, AtlasView, View } from '../engine';
 import { capitalize, daysText as days, num, numDown } from '../format';
 import { act } from '../store';
+import { adversaryName } from './adversaryLook';
 import { AdvStatus, Bar, PanelLine } from './common';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
@@ -61,7 +62,7 @@ export function AtlasBody({ v }: { v: View }) {
   return (
     <div class="adv-body">
       <div class="adv-head">
-        <span class="adv-name">ATLAS</span>
+        <span class="adv-name">{adversaryName('atlas')}</span>
         <AdvStatus active={a.noticed} />
       </div>
       <p class="adv-line"><PanelLine id="atlas.who" />{a.noticed ? ` ${panelText('atlas.who_noticed')}` : ''}

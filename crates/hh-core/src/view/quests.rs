@@ -3,7 +3,7 @@
 use serde::Serialize;
 
 use super::{keep, Text};
-use crate::content::{content, panels, Condition, Event, Trigger};
+use crate::content::{content, panels, Condition, Event, Shows, Trigger};
 use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
@@ -161,9 +161,41 @@ pub struct StoryView {
     /// completion popup it follows: its own popup shows right after that one, and only then.
     pub after_scene: Option<Text>,
     pub after_quest: Option<Text>,
+    /// (603) What its popup's picture shows, on a card that introduces a page.
+    pub shows: Option<ShowsView>,
     /// The day a one-off event fired this run (the Events list's order beside the
     /// project completions); `None` on a quest.
     pub day: Option<u64>,
+}
+
+/// (603) `content::Shows`, its tracks named.
+#[derive(Debug, Clone, Serialize)]
+pub struct ShowsView {
+    pub panel: Text,
+    pub adversary: Option<Text>,
+    pub tracks: Vec<ShownTrack>,
+}
+
+/// A track in the picture: the ones the card names (`sharp`), and around them those no scene opens,
+/// so one still hidden is never drawn.
+#[derive(Debug, Clone, Serialize)]
+pub struct ShownTrack {
+    pub id: Text,
+    pub name: Text,
+    pub sharp: bool,
+}
+
+fn shows(s: &'static Shows) -> ShowsView {
+    let tracks = content().earth_tech_tracks.iter().filter(|_| !s.tracks.is_empty());
+    ShowsView {
+        panel: &s.panel,
+        adversary: s.adversary.as_deref(),
+        tracks: tracks
+            .map(|t| (t, s.tracks.contains(&t.id)))
+            .filter(|(t, sharp)| *sharp || t.opens_with.is_none())
+            .map(|(t, sharp)| ShownTrack { id: &t.id, name: &t.name, sharp })
+            .collect(),
+    }
 }
 
 /// The quest in progress, with its sub-objectives.
@@ -290,6 +322,7 @@ fn story(e: &'static Event) -> StoryView {
             _ => None,
         },
         after_quest: e.after_quest.as_deref(),
+        shows: e.shows.as_ref().map(shows),
         day: None,
     }
 }

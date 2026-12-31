@@ -6,6 +6,7 @@ import { justMoved, nextStoryPage, type Store } from '../store';
 import { paragraphsOf, type StoryPage } from '../story';
 import { QuestPicture, scenePanel } from './art';
 import { projectArt } from './cardArt';
+import { CardPicture } from './CardPicture';
 import { Mechanics, PanelLine, PopupPause, onPopupPause } from './common';
 import { EffectGroups } from './effectLines';
 
@@ -54,6 +55,7 @@ export function StoryModal({ s }: { s: Store }) {
           </div>
         )}
         <QuestPicture stem={p.picture} at="modal" />
+        {p.shows && <CardPicture v={s.view} shows={p.shows} />}
         {p.panel && scenePanel(p.panel) && (
           <img class="modal-scene-panel" data-testid="modal-scene-panel" data-panel={p.panel} src={scenePanel(p.panel)} alt="" draggable={false} />
         )}

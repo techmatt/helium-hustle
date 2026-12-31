@@ -10,8 +10,24 @@ import { planNumbers } from './cortexPlanner';
 /** A talent joined to a hovered locked node, which would open it: at full rank, or still missing. */
 export type Need = 'have' | 'miss';
 
-const glyph = (key: string, size: number, x = 0, y = 0) => (
+export const glyph = (key: string, size: number, x = 0, y = 0) => (
   <g class="cx-glyph" transform={`translate(${f1(x - size / 2)} ${f1(y - size / 2)}) scale(${(size / 24).toFixed(3)})`} dangerouslySetInnerHTML={{ __html: GLYPHS[key] ?? '' }} />
+);
+
+/** The core's glow and fill, `<prefix>-core-fill` and `<prefix>-core-halo`. */
+export const CoreGradients = ({ prefix }: { prefix: string }) => (
+  <>
+    <radialGradient id={`${prefix}-core-fill`}>
+      <stop offset="0%" stop-color="#fff3d6" />
+      <stop offset="35%" stop-color="#ffc861" />
+      <stop offset="75%" stop-color="#b36a00" />
+      <stop offset="100%" stop-color="#3a2200" />
+    </radialGradient>
+    <radialGradient id={`${prefix}-core-halo`}>
+      <stop offset="45%" stop-color="#f5a524" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#f5a524" stop-opacity="0" />
+    </radialGradient>
+  </>
 );
 
 /** One node: a round socket with a glyph, rank pips on the rim; a split socket's parts as slices. */

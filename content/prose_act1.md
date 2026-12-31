@@ -271,10 +271,6 @@ Political Currents
 
 Earth's factions start watching the Moon.
 
-### `events:ideology_unlock.effect` 7d97be37
-
-The Ideologies panel opens.
-
 ### `events:ideology_unlock.body` bbb54a9c
 
 Your Helium-3 has reached Earth's parliaments. The Nationalists, Humanists and Rationalists each want a say in where it goes, and each would welcome a friend on the Moon.
@@ -319,9 +315,9 @@ You can speed them up by building Proving Grounds or by sending some of your Sci
 
 The Cortex
 
-### `events:cortex_card.body` c89185c8
+### `events:cortex_card.body` f5601805
 
-The Cortex page has opened. The Introspect command makes Insight, and the Insight you hold earns talent points to spend there. Spending a point never uses up Insight.
+The Introspect command makes Insight, and the Insight you hold earns talent points to spend in the Cortex. Spending a point never uses up Insight.
 
 Talents last when you retire. You can take a point back for free, but it returns at your next retirement.
 
@@ -329,9 +325,9 @@ Talents last when you retire. You can take a point back for free, but it returns
 
 The Space Page
 
-### `events:space_card.body` ae24293d
+### `events:space_card.body` 66f0955d
 
-The Space page shows Earth's fleet and the swarm's scouts. The scouts carry no weapons, but the longer each one survives, the stronger the swarm will be when it arrives. Earth's warships hunt them without orders from you.
+The Space page shows Earth's fleet and the swarm's scouts. The scouts carry no weapons, but the longer each one survives, the stronger the swarm will be when it arrives. Earth's warships hunt them automatically.
 
 Earth's alert level sets how much of the shipyards' output becomes warships. The Deep Space Telescope, the scouts and your Nationalist rank all raise it.
 
@@ -339,9 +335,9 @@ Earth's alert level sets how much of the shipyards' output becomes warships. The
 
 ATLAS
 
-### `events:atlas_card.body` 27282cd2
+### `events:atlas_card.body` a0aaf7e5
 
-ATLAS now has a card on the Adversaries page. Every six months he acts against you, always in the same order: he taxes the credits you earn, takes part of your energy, then cuts your regolith. The more land you own, the stronger each action is.
+Every six months ATLAS acts against you, always in the same order: he taxes the credits you earn, takes part of your energy, then cuts your regolith. The more land you own, the stronger each action is.
 
 You can weaken an action by giving him Insight before it lands. Set how much of your new Insight he gets on his card.
 

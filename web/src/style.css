@@ -4576,6 +4576,126 @@ button.big.popup-pause {
   margin: 0 0 12px;
   border-radius: 6px;
 }
+/* A new system's card's picture (603, CardPicture.tsx): the game's own pieces, composed tighter than
+   the screen, in a frame. `.cardpic-soft` is every part not pointed at: change its two values here. */
+.cardpic {
+  --cardpic-blur: 2.5px;
+  --cardpic-fade: 0.62;
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+  container-type: inline-size;
+}
+.cardpic-soft {
+  filter: blur(var(--cardpic-blur));
+  opacity: var(--cardpic-fade);
+}
+.cardpic-in {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  height: 182px;
+  padding: 8px;
+  user-select: none;
+}
+/* The button's column whole, a sliver of the other. */
+.cardpic-nav {
+  --tile: 136px;
+  --sliver: 26px;
+  flex: none;
+  width: calc(var(--tile) + 4px + var(--sliver));
+  overflow: hidden;
+}
+.cardpic-nav-whole {
+  width: calc(2 * var(--tile) + 4px);
+}
+.cardpic-nav .nav-grid {
+  width: calc(2 * var(--tile) + 4px);
+}
+.cardpic-nav-right .nav-grid {
+  margin-left: calc(var(--sliver) - var(--tile));
+}
+.cardpic-page {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.cardpic p {
+  margin: 0 0 6px;
+}
+.cardpic .adv-card {
+  height: 100%;
+  margin: 0;
+}
+.cardpic .adv-body {
+  overflow: hidden;
+}
+.cardpic .ideo-cols {
+  height: 100%;
+  margin: 0;
+  gap: 6px;
+}
+.cardpic .ideo-col {
+  padding: 8px 6px;
+  overflow: hidden;
+}
+.cardpic .ideo-col-name {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.cardpic .ideo-col-name .cardpic-soft {
+  display: block;
+}
+.cardpic .et-view {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 100%;
+}
+.cardpic .et-row {
+  flex: 1;
+  grid-template-columns: 150px minmax(0, 1fr);
+  min-height: 0;
+  padding: 0 8px;
+}
+.cardpic-chain {
+  display: flex;
+  gap: 8px;
+  overflow: hidden;
+}
+.cardpic .cx-root {
+  border-radius: 6px;
+  overflow: hidden;
+}
+.cardpic .cx-root svg {
+  width: 100%;
+  height: 100%;
+}
+/* A narrow window: no sliver, a smaller portrait, the factions one under another. */
+@container (max-width: 460px) {
+  .cardpic-nav {
+    --tile: 116px;
+    --sliver: 0px;
+  }
+  .cardpic .adv-card {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+  }
+  .cardpic .adv-art {
+    width: 84px;
+    height: 84px;
+  }
+  .cardpic .ideo-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cardpic .et-row {
+    grid-template-columns: 148px minmax(0, 1fr);
+    padding: 0 4px;
+  }
+}
 .quest-pic-thumb {
   flex: none;
   /* 080: between 078's 48x32 (too small to read) and 079's 72x48 (rows grow tall). */

@@ -4,6 +4,7 @@
 
 import type { View } from '../engine';
 import { daysText as days, num, small } from '../format';
+import { adversaryName } from './adversaryLook';
 import { AdvStatus, ResChip, name, PanelLine } from './common';
 import { crowdText, leaveText, promoteText, speculatorsHere, waveText } from './speculatorText';
 import { panelText } from '../panelText';
@@ -30,7 +31,7 @@ export function SpeculatorsBody({ v }: { v: View }) {
   return (
     <div class="adv-body">
       <div class="adv-head">
-        <span class="adv-name">Speculators</span>
+        <span class="adv-name">{adversaryName('speculators')}</span>
         <AdvStatus active={here} />
       </div>
       <p class="adv-line"><PanelLine id="speculators.who" /></p>

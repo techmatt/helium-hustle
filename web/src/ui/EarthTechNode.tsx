@@ -29,6 +29,19 @@ export const emblem = (key: string, size: number) => (
 
 export const color = (id: string) => `var(--et-${id})`;
 
+/** A track's emblem as drawn, in its color (`tone`, when the glyph `id` isn't the track's): its
+ * checkbox (EarthTechView.tsx) and a system card's picture. `lit` needs the view's `Defs`. */
+export function EmblemDisc({ id, tone = id, lit = false, size = 56 }: { id: string; tone?: string; lit?: boolean; size?: number }) {
+  return (
+    <svg viewBox="-32 -32 64 64" width={size} height={size} style={{ color: color(tone) }}>
+      {lit && <circle class="et-halo" r="31" style={{ fill: `url(#et-glow-${tone})` }} />}
+      <circle class="et-bezel" r="22" />
+      <circle class="et-disc" r="19.5" style={lit ? { fill: `url(#et-fill-${tone})` } : undefined} />
+      {emblem(id, 22)}
+    </svg>
+  );
+}
+
 /** The calendar the view dates things on. */
 export type Cal = { start: number; perYear: number };
 

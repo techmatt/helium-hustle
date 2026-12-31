@@ -24,7 +24,7 @@ import { CORE_R, RIM_R, SPAN, at, center } from './cortexLayout';
 import { BY_ID, EDGES, GLOW, NODES, SECTORS, axGlow, color, countSteps, drafting, edgeLit, fullIn, joins, layout, live, num, owned, plural, rank, refresh, sectorOf, stateOf, type Node, type Theorem } from './cortexTree';
 import { Tip } from './CortexTip';
 import { Theorems } from './CortexTheorems';
-import { Socket, type Need } from './CortexSocket';
+import { CoreGradients, Socket, type Need } from './CortexSocket';
 import { CSS } from './cortexCss';
 import { BEZEL_IN, BEZEL_OUT, CORONA, CORONA_IN, FIELD, TICKS, f1, pt } from './cortexDecor';
 import { axiomHelp, tip } from './helpText';
@@ -433,16 +433,7 @@ function Cortex({ s }: { s: Store }) {
                 <stop offset={(BEZEL_OUT - 14) / BEZEL_OUT} style={{ stopColor: 'var(--cx-bezel-mid)' }} />
                 <stop offset="1" style={{ stopColor: 'var(--cx-bezel-edge)' }} />
               </radialGradient>
-              <radialGradient id="cx-core-fill">
-                <stop offset="0%" stop-color="#fff3d6" />
-                <stop offset="35%" stop-color="#ffc861" />
-                <stop offset="75%" stop-color="#b36a00" />
-                <stop offset="100%" stop-color="#3a2200" />
-              </radialGradient>
-              <radialGradient id="cx-core-halo">
-                <stop offset="45%" stop-color="#f5a524" stop-opacity="0.5" />
-                <stop offset="100%" stop-color="#f5a524" stop-opacity="0" />
-              </radialGradient>
+              <CoreGradients prefix="cx" />
               {SECTORS.map((s) => (
                 <Fragment key={s.id}>
                   <radialGradient id={`cx-glow-${s.id}`}>

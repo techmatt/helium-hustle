@@ -810,9 +810,9 @@ You find Dr. Quinn on the forums again. She remains skeptical about your tempora
 
 First Contact
 
-### `scenes:scouts_first.slides.sc_1.text` ca452d74
+### `scenes:scouts_first.slides.sc_1.text` 5e339571
 
-Forty years before your date, a ship that looks grown from crystal drops out of empty space above Earth. It is small, and it is early: not the arrival you predicted, but something sent ahead of it.
+Forty years before your projected arrival date, a ship that looks grown from crystal drops out of empty space above Earth. It is small, and it is early: not the arrival you predicted, but something sent ahead of it.
 
 ### `scenes:scouts_first.slides.sc_2.text` 7481d646
 
@@ -918,10 +918,6 @@ Political Currents
 
 Earth's factions start watching the Moon.
 
-### `events:ideology_unlock.effect` 7d97be37
-
-The Ideologies panel opens.
-
 ### `events:ideology_unlock.body` bbb54a9c
 
 Your Helium-3 has reached Earth's parliaments. The Nationalists, Humanists and Rationalists each want a say in where it goes, and each would welcome a friend on the Moon.
@@ -978,9 +974,9 @@ You can speed them up by building Proving Grounds or by sending some of your Sci
 
 The Cortex
 
-### `events:cortex_card.body` c89185c8
+### `events:cortex_card.body` f5601805
 
-The Cortex page has opened. The Introspect command makes Insight, and the Insight you hold earns talent points to spend there. Spending a point never uses up Insight.
+The Introspect command makes Insight, and the Insight you hold earns talent points to spend in the Cortex. Spending a point never uses up Insight.
 
 Talents last when you retire. You can take a point back for free, but it returns at your next retirement.
 
@@ -988,9 +984,9 @@ Talents last when you retire. You can take a point back for free, but it returns
 
 The Space Page
 
-### `events:space_card.body` ae24293d
+### `events:space_card.body` 66f0955d
 
-The Space page shows Earth's fleet and the swarm's scouts. The scouts carry no weapons, but the longer each one survives, the stronger the swarm will be when it arrives. Earth's warships hunt them without orders from you.
+The Space page shows Earth's fleet and the swarm's scouts. The scouts carry no weapons, but the longer each one survives, the stronger the swarm will be when it arrives. Earth's warships hunt them automatically.
 
 Earth's alert level sets how much of the shipyards' output becomes warships. The Deep Space Telescope, the scouts and your Nationalist rank all raise it.
 
@@ -998,9 +994,9 @@ Earth's alert level sets how much of the shipyards' output becomes warships. The
 
 ATLAS
 
-### `events:atlas_card.body` 27282cd2
+### `events:atlas_card.body` a0aaf7e5
 
-ATLAS now has a card on the Adversaries page. Every six months he acts against you, always in the same order: he taxes the credits you earn, takes part of your energy, then cuts your regolith. The more land you own, the stronger each action is.
+Every six months ATLAS acts against you, always in the same order: he taxes the credits you earn, takes part of your energy, then cuts your regolith. The more land you own, the stronger each action is.
 
 You can weaken an action by giving him Insight before it lands. Set how much of your new Insight he gets on his card.
 
@@ -5300,6 +5296,14 @@ The swarm's unarmed ships watch Earth and learn how humanity fights.
 
 See who has noticed you and what you can do about it.
 
+### `panels:adversaries.name_speculators.text` 337a2da5
+
+Speculators
+
+### `panels:adversaries.name_atlas.text` e14b2e0a
+
+ATLAS
+
 ### `panels:adversaries.scouts_title.text` 8bed7369
 
 The swarm's scouts
@@ -6723,6 +6727,14 @@ Replay its story
 ### `panels:story.arrival.text` 0ddadb02
 
 Arrival: {year}, day {day}
+
+### `panels:story.card_picture.text` b40136c5
+
+The {page} button in the list of pages
+
+### `panels:story.card_filler.text` a5841c47
+
+The base is quiet this morning and the panels turn slowly toward the sun. A launch leaves on time, the drills keep digging, and the next shipment is already waiting beside the pad for its buyers on Earth.
 
 ### `panels:story.previous.text` 4d9ee15b
 

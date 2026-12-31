@@ -1020,6 +1020,39 @@ fn speculators_arrive_with_a_popup_and_the_engine_waits_for_market_awareness() {
     assert!(g.career.completed_quests.contains("qfull_cluster"), "12 items complete it");
 }
 
+/// 603 (Matt): each card that introduces a page says what its picture shows. Earth Tech's names the
+/// tracks open at Act 2's start and never Fringe, not even blurred; Fringe's stands among the others.
+#[test]
+fn each_system_card_says_what_its_picture_shows() {
+    let r = rules();
+    let mut g = super::revealed(&r, 3);
+    let ids = [
+        ("speculators_arrive", "adversaries"),
+        ("atlas_card", "adversaries"),
+        ("ideology_unlock", "ideologies"),
+        ("earth_tech_card", "earth_lab"),
+        ("fringe_research", "earth_lab"),
+        ("cortex_card", "cortex"),
+        ("space_card", "space"),
+    ];
+    for (id, _) in ids {
+        g.run.events.insert(id.into(), g.run.day);
+    }
+    let v = r.view(&g);
+    let shown = |id: &str| v.event_texts.iter().find(|e| e.id == id).and_then(|e| e.shows.clone()).expect("a picture");
+    for (id, panel) in ids {
+        assert_eq!(shown(id).panel, panel, "{id}");
+    }
+    assert_eq!(shown("atlas_card").adversary, Some("atlas"));
+    assert_eq!(shown("speculators_arrive").adversary, Some("speculators"));
+    let tracks = |id: &str| shown(id).tracks.iter().map(|t| (t.id, t.sharp)).collect::<Vec<_>>();
+    assert_eq!(tracks("earth_tech_card"), [("industry", true), ("space", true), ("society", true)]);
+    assert_eq!(
+        tracks("fringe_research"),
+        [("industry", false), ("space", false), ("society", false), ("fringe", true)]
+    );
+}
+
 #[test]
 fn an_event_records_the_day_it_fired() {
     let mut s = Session::new(&baseline(), 2, None).unwrap();

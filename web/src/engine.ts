@@ -1146,8 +1146,18 @@ export interface StoryView {
    * own popup comes right after, and only then; null for the rest. */
   after_scene?: string | null;
   after_quest?: string | null;
+  /** What the popup's picture shows, on a card that introduces a page (603); null for the rest. */
+  shows?: ShowsView | null;
   /** The day a one-off event fired this run; null on a quest. */
   day?: number | null;
+}
+
+/** Where a system card's picture points (603; `ui/CardPicture.tsx`): a nav tile, and on its page an
+ * adversary or Earth Tech tracks (`sharp`: the ones the card is about; the rest are blurred). */
+export interface ShowsView {
+  panel: string;
+  adversary: string | null;
+  tracks: { id: string; name: string; sharp: boolean }[];
 }
 
 /** One project completion this run: its popup and its Events line. */

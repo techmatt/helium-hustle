@@ -169,6 +169,10 @@ career ids), `src/ui/` the panels; each file's header says the rest. The config 
   them, `ui/StoryModal.tsx` renders them. Quest text comes in two view types,
   `StoryView` (`v.story`, completed and chain quests) and `SideQuestView`
   (`v.side_quests`, open ones): a text change reaches both.
+- **A system card's picture** (603, `ui/CardPicture.tsx`): drawn from the event's `shows`
+  (docs/rules/events-display.md, *Cards*) with the game's own classes and pieces, `inert`. A new
+  adversary's needs no code; a page of another kind adds its piece to `pagePiece`. The blur and the fade are
+  `.cardpic`'s two variables in `style.css`. Check: `experiments/results/603_system_cards_show_where/check.mjs`.
 - **Events' data path:** the view's `event_texts` (every one fired this
   run), with `project_done`, → `events.ts` `eventLines` (one keyed line each) →
   `eventItems` (the keys, for unread counts) → `ui/Right.tsx`.

@@ -25,7 +25,9 @@ import { tally } from './setup.mjs';
   // 512, 581: the engine names a program hover's `now.` row and a line's `line.` and `light.` ones
   // (`saidText`), and its own test holds the
   // rows to what it says.
+  // 603: an adversary's name, by its id (adversaryLook.tsx).
   const byPrefix = (id) =>
+    (id.startsWith('adversaries.name_') && src.includes('`adversaries.name_${id}`')) ||
     ['resource_help', 'term_help'].some((p) => id.startsWith(`${p}.`) && src.includes(`\`${p}.\${`)) || (/^(now|line|light)\./.test(id) && src.includes('panelText(s.row, vars)'));
   for (const r of rows) assert.ok(src.includes(`'${r.id}'`) || src.includes(`"${r.id}"`) || byPrefix(r.id), `panels.json ${r.id}: no component names it`);
   // The rows of one prefix stand together, so a screen's are read in one place (530).

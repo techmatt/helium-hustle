@@ -29,6 +29,8 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   the resource's cap (boredom at its cap), so a stock above cap needs a cap building first
   (it then stays over when the cap falls: over-cap stock, docs/rules/economy.md).
   A popup holds the clock, so a check reads it away (`autoStory`) before timing days.
+- **A system card** (603): any one-off is listed in Events, its popup a click away, once `editSave` puts its id in
+  `g.run.events` (603's `check.mjs`); each one firing for real, after its scene or quest: 594's `check.mjs cards`.
 - **An arrival wave by cheats** (273's `check.mjs`): `warships` (opens Space), `to_arrival`,
   then a year's scene can stop the jump: read it away, jump a day until `arrival-battle`.
 - **Act 2 and First Contact:** the driver's routes. `checkpoint(quest)` loads a quest's saved

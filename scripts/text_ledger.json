@@ -155,7 +155,6 @@
   "events:boredom_bites.story": ["250b3219", 2],
   "events:boredom_bites.summary": ["995c7056", 2],
   "events:ideology_unlock.body": ["c0142417", 2],
-  "events:ideology_unlock.effect": ["7d97be37", 2],
   "events:ideology_unlock.summary": ["139f9381", 2],
   "events:propellant_discovery.body": ["4920935e", 2],
   "events:propellant_discovery.effect": ["e0af3b61", 2],

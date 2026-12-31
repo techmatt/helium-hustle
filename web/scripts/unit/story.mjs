@@ -333,6 +333,9 @@ tally.n += act1.length;
   const pages = eventPages(burnout);
   assert.deepEqual(pages.map((p) => p.text), ['One.', 'Two.']);
   assert.ok(!pages[0].effect && pages[1].effect === 'It grows.');
+  // A system card's picture is on its first page, when it fires and opened again alike (603).
+  const shows = { panel: 'cortex', adversary: null, tracks: [] };
+  assert.deepEqual(eventPages({ ...burnout, shows }).map((p) => p.shows), [shows, undefined]);
   const side = { id: 'qbig_launch', title: '2.h', summary: '', goal: 'Do.', reward: 'More pay.', effect: '', body: '', chain: false, story: ['Begin.'], payoff: ['Paid.'], picture: null };
   const done = completionPages(side, 'OK');
   assert.equal(done.length, 1);

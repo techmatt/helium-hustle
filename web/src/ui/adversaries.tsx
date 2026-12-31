@@ -11,7 +11,7 @@ import { calendarDateText, intelMult } from '../format';
 import { AtlasBody } from './AtlasCard';
 import { SpeculatorsBody } from './SpeculatorsCard';
 import { AdvStatus, PanelHeader, PanelLine, Section } from './common';
-import { stems } from './assets';
+import { PORTRAITS, Portrait, adversaryName } from './adversaryLook';
 import { NavIcon } from './icons';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
@@ -19,20 +19,6 @@ import { openSpace } from './views';
 import { heldOrder } from './heldOrder';
 import { speculatorsHere } from './speculatorText';
 import { panelText } from '../panelText';
-
-const PORTRAITS = stems(import.meta.glob<string>('../assets/adversaries/*.webp', { eager: true, query: '?url', import: 'default' }));
-
-/** The adversary's portrait (`src/assets/adversaries/<id>.webp`; speculators: Matt's pick 4,
- * huddle, adversary_art_r2); until an adversary's art ships (ATLAS's, the swarm's), the
- * Adversaries nav painting stands in (a placeholder). */
-function Portrait({ id }: { id: string }) {
-  const src = PORTRAITS[id];
-  return (
-    <div class="adv-art" data-testid={`adv-art-${id}`} data-placeholder={src ? undefined : ''}>
-      {src ? <img src={src} alt="" draggable={false} /> : <NavIcon id="adversaries" />}
-    </div>
-  );
-}
 
 /** The speculators' card (483), once a wave has landed in the career. */
 function SpeculatorsCard({ v }: { v: View }) {
@@ -135,11 +121,11 @@ function AtlasCard({ v }: { v: View }) {
 
 /** A tracker row that opens the Adversaries view: portrait, name and the days to what comes
  * next (null: a dash), worded by `when` on hover. */
-function CountdownRow({ id, label, countdown, when, open }: { id: string; label: string; countdown: number | null; when: string; open: (id: string) => void }) {
+function CountdownRow({ id, countdown, when, open }: { id: string; countdown: number | null; when: string; open: (id: string) => void }) {
   return (
     <button type="button" class={`adv-row adv-tone-${id}`} data-adversary={id} {...tip(panelText('adversaries.open'))} onClick={() => open('adversaries')}>
       <span class="adv-row-icon">{PORTRAITS[id] ? <img src={PORTRAITS[id]} alt="" width={18} height={18} /> : <NavIcon id="adversaries" />}</span>
-      <span class="adv-row-name">{label}</span>
+      <span class="adv-row-name">{adversaryName(id)}</span>
       <span class="adv-row-count num" {...tip(when)}>
         {countdown === null ? '–' : `${countdown} d`}
       </span>
@@ -164,8 +150,8 @@ export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => v
           <span class="adv-row-count num">{scouts}</span>
         </button>
       )}
-      {v.speculators && <CountdownRow id="speculators" label="Speculators" countdown={v.speculators.countdown} when={panelText('adversaries.wave_days')} open={open} />}
-      {v.atlas && <CountdownRow id="atlas" label="ATLAS" countdown={v.atlas.countdown} when={panelText('adversaries.action_days')} open={open} />}
+      {v.speculators && <CountdownRow id="speculators" countdown={v.speculators.countdown} when={panelText('adversaries.wave_days')} open={open} />}
+      {v.atlas && <CountdownRow id="atlas" countdown={v.atlas.countdown} when={panelText('adversaries.action_days')} open={open} />}
     </Section>
   );
 }

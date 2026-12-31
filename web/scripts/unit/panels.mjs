@@ -1,6 +1,6 @@
 // Where cards, tiles and dots go: pads, help cards, the nav grid, speeds, Buildings, news dots. A part of scripts/unit.mjs.
 import assert from 'node:assert/strict';
-import { navSlots } from '../../src/ui/navSlots.ts';
+import { navSlots, pictureTiles } from '../../src/ui/navSlots.ts';
 import { grownSizes, packSections } from '../../src/ui/sectionPack.ts';
 import { bestColumns, holeOf, packColumns } from '../../src/ui/columnPack.ts';
 import { sentenceTone } from '../../src/ui/effectTone.ts';
@@ -75,6 +75,19 @@ import { tally } from './setup.mjs';
   assert.deepEqual(ids([t('a', true), t('b', false), t('c', true), t('d', false)]), ['a', 'c']);
   assert.deepEqual(ids([t('a', false)]), []);
   const nav = content('nav.json');
+  // 603: a system card's picture: two rows either side of its tile, the tiles shown and its own only.
+  {
+    const open = (ids) => nav.map((t) => ({ ...t, visible: ids === 'all' || ids.includes(t.id) }));
+    const mid = pictureTiles(open('all'), 'adversaries');
+    assert.equal(mid.tiles.length, 10);
+    assert.deepEqual([Math.floor(mid.tiles.findIndex((t) => t.id === 'adversaries') / 2), mid.right], [2, false]);
+    const early = pictureTiles(open(['buildings', 'research', 'commands', 'story', 'stats', 'menu']), 'ideologies');
+    assert.deepEqual(early.tiles.map((t) => t.id), ['buildings', 'research', 'commands', 'ideologies', 'story', 'stats', 'menu']);
+    assert.deepEqual([early.name, early.right], ['Ideologies', true]);
+    const last = pictureTiles(open('all'), 'stats');
+    assert.equal(last.tiles.at(-1).id, 'menu');
+    assert.equal(last.tiles.length, 9, 'the last five rows');
+  }
   // Read row by row in two columns (Matt, 124): Buildings, Research / Commands, Programs /
   // Launch Pads, Projects / ... / Achievements, Story / Stats, Menu.
   const head = ['buildings', 'research', 'commands', 'programs', 'launch_pads', 'projects'];

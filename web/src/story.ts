@@ -4,7 +4,7 @@
 // runs it under Node; the store (`store.ts` `tell`) holds the `Told` record and opens the
 // pages.
 
-import type { ProjectDoneView, SceneView, SideQuestView, SlideView, Span, StoryView, View } from './engine';
+import type { ProjectDoneView, SceneView, ShowsView, SideQuestView, SlideView, Span, StoryView, View } from './engine';
 import { panelText } from './panelText.ts';
 
 /** One page of the story modal: one panel of a story or payoff (its paragraphs split by a
@@ -44,6 +44,8 @@ export interface StoryPage {
   /** A new system's card (594): the scene it follows. The chain's end leads where that scene's
    * does (First Contact's, the Space screen). */
   follows?: string;
+  /** A system card's picture (603, `ui/CardPicture.tsx`), on its first page. */
+  shows?: ShowsView;
   /** An act scene's slide (`kind: 'slide'`; `quest` is the scene's id). */
   slide?: SlideView;
   /** A modal beat's or an objective modal's painting (a scene panel's stem, art.tsx
@@ -126,10 +128,12 @@ function introPages(q: { id: string; title: string; goal?: string; story?: strin
 /** The last quest: its goal is a send-off, not a task to begin. */
 const EPILOGUE = 'qepilogue';
 
-/** A one-off event's popup: its story (its body when it has none), its effect. */
+/** A one-off event's popup: its story (its body when it has none), its effect; a system card's
+ * picture over its text. */
 export function eventPages(e: StoryView): StoryPage[] {
   const texts = e.story && e.story.length > 0 ? e.story : [e.body || e.summary];
   const pages: StoryPage[] = texts.map((text) => ({ quest: e.id, title: e.title, kind: 'story', text, picture: e.picture ?? null }));
+  if (e.shows) pages[0].shows = e.shows;
   pages[pages.length - 1].close = 'OK';
   if (e.effect) pages[pages.length - 1].effect = e.effect;
   return pages;

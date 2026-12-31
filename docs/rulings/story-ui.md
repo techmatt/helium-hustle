@@ -89,8 +89,8 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   the Fringe track differs from the other three. It never says "fund": Fringe takes no credits, and Fund is
   a command.
 - **A card for each new system (Matt, Dec 30; 594).** When a scene or quest introduces a new system,
-  one ordinary card (a one-off popup, no picture) follows it, the first time in a career only. In
-  three to five plain sentences it says where the system is and how it works. Story text stays free
+  one ordinary card (a one-off popup) follows it, the first time in a career only. In
+  three to five plain sentences it says how the system works; its picture (below) says where it is. Story text stays free
   of mechanics. For these cards only, this overrides *no how-to hints* and *an Effect states only the
   actual change* (*Quest mechanics text* above). The cards: Fringe Research (after The Forum), Earth
   Tech (Act 2's start, after The Countdown), The Cortex (after Artificial Cognition's completion
@@ -99,6 +99,17 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   popup, never with a replay, and never keeps a page from opening that the scene ends on (First
   Contact ends on the Space page). Each is listed in Events. A career already past the moment gets no popup: the card is
   just in its Events list.
+- **A system card's picture (Matt, Dec 30; 603; replaces 594's "no picture").** Every card that
+  introduces a page, a future one too, opens with a picture of the game itself: the page's nav button and
+  the one thing to look at there sharp, everything around them blurred and slightly faded, so the
+  player sees at a glance where to go. Drawn from the game's real pieces, never a screenshot; fixed
+  filler, so nothing in it ticks; nothing in it can be clicked; the neighboring buttons are ones the
+  player already has, in their real order. Sharp beside the button: an adversary's portrait and name in its color
+  (from those alone, for any adversary); the factions' names; the names of the Earth Tech tracks
+  open at the card; Fringe's track alone; the middle of the talent tree; for the Space page nothing, as
+  the page itself opens when its card closes and the picture says how to get back to it.
+  *Default (603):* the factions' and the three tracks' icons are blurred, only their names sharp. How a card
+  names its picture: [../rules/events-display.md](../rules/events-display.md), *Cards*.
 - **Act 1's faint transits (Matt, 2026-11-30; 175; replaces 173's subtle void).** The
   telescope doesn't see a void. It sees a scatter of faint transits: tiny dips in starlight,
   the way exoplanets are found, across a handful of distant stars in one region of the sky.

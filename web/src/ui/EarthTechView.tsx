@@ -19,7 +19,7 @@ import type { Takeover } from './Takeover';
 import { tip } from './helpText';
 import { recordSource } from './timelineData';
 import { panelText } from '../panelText';
-import { Node, NodeCard, color, emblem, type Cal, type Open, type SetOpen } from './EarthTechNode';
+import { EmblemDisc, Node, NodeCard, color, type Cal, type Open, type SetOpen } from './EarthTechNode';
 
 /** The takeover the `earth_lab` nav tile opens (its tile shows from the reveal, Deep Space Telescope's completion). */
 export const earthTechTakeover: Takeover = {
@@ -446,12 +446,7 @@ function Emblem({ t }: { t: EarthTechTrackView }) {
       data-checked={t.ticked ? '1' : '0'}
       onClick={toggle}
     >
-      <svg viewBox="-32 -32 64 64" width="56" height="56" style={{ color: color(t.id) }}>
-        {t.ticked && <circle class="et-halo" r="31" style={{ fill: `url(#et-glow-${t.id})` }} />}
-        <circle class="et-bezel" r="22" />
-        <circle class="et-disc" r="19.5" style={t.ticked ? { fill: `url(#et-fill-${t.id})` } : undefined} />
-        {emblem(t.locked ? 'lock' : t.id, 22)}
-      </svg>
+      <EmblemDisc id={t.locked ? 'lock' : t.id} tone={t.id} lit={t.ticked} />
     </button>
   );
 }
