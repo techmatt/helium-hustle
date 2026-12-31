@@ -308,7 +308,7 @@ export type Reading =
   /** (328) A program variable's current value. */
   | { kind: 'variable'; name: string };
 
-/** `<reading> <cmp> <value>`: the right side is a number, or (487) a name. */
+/** `<reading> <cmp> <value>`: the right side is a number, (487) a name, or (616) a text. */
 export interface Clause {
   reading: Reading;
   cmp: Cmp;
@@ -323,11 +323,14 @@ export interface Clause {
   /** (487) The id of the ideology, resource or project a variable is compared with, by `eq`
    * alone (`value` is then 0). */
   name?: string | null;
+  /** (616) The text a text variable is compared with, by `eq` alone (`value` is then 0). */
+  text?: string | null;
 }
 
 /** (328) What an `X = value` line gives its variable: a number, a reading's value now, itself
- * plus, minus, times or over a number, or (487) an ideology's or project's id (a resource is its reading). */
-export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { sub: Fx } | { mul: Fx } | { div: Fx } | { name: string };
+ * plus, minus, times or over a number, (487) an ideology's or project's id (a resource is its reading),
+ * or (616) a text. */
+export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { sub: Fx } | { mul: Fx } | { div: Fx } | { name: string } | { text: string };
 
 /** The verbs of an `act` line (hh-core `state::Verb`). */
 export type Verb =
@@ -443,24 +446,24 @@ export interface Share {
 
 /** A program line: an instruction and its `depth` (absent: 0), one more than the block
  * line (`if`, `else if`, `else`, `while`, `until done`) whose body holds it (311: blocks nest); (328) `var`: the program
- * variable standing for its own number (a count, `up to`, a verb's amount); (492) `gap`: the blank
+ * variable standing for its own number (a count, `up to`, a verb's amount) or (616) the name it loads; (492) `gap`: the blank
  * lines above it in the text (absent: none), which do nothing. */
 export type Entry = Op & { depth?: number; var?: string | null; gap?: number };
 
 /** (487) A program variable's type (hh-core `state::VarType`). */
-export type VariableKind = 'number' | 'ideology' | 'resource' | 'project';
+export type VariableKind = 'number' | 'ideology' | 'resource' | 'project' | 'text';
 
 /** (527) How long a variable's value lasts (hh-core `state::VarLife`), in the order they are listed. */
 export type VariableLife = 'run' | 'timeline' | 'forever';
 
-/** (487) A variable's value: a number, or a name's id under its type. */
-export type VariableValue = Fx | { ideology: string } | { resource: string } | { project: string };
+/** (487) A variable's value: a number, a name's id under its type, or (616) a text as typed. */
+export type VariableValue = Fx | { ideology: string } | { resource: string } | { project: string } | { text: string };
 
 /** (524) A program: a tab's (0-based), or a saved one's (its place in the library). */
 export type ProgramAt = { tab: number } | { library: number };
 
 /** (328) A program variable (the Variables panel): (487) its type, its start and current value,
- * and both as the game writes them when they are names; (524) the program whose `var` line gives
+ * and both as the game writes them when they are names (a text in its quotes); (524) the program whose `var` line gives
  * it, and by name the programs that declare it, use it, and declare it with another value; (527) how
  * long its value lasts. One no loaded program declares any more has no `by` and no `declares`:
  * `declared` is the program that last did, `start` its line's, each null where that isn't known. */
@@ -478,11 +481,18 @@ export interface VariableView {
   programs: { declares: string | null; declared: string | null; uses: string[]; others: { program: string; value: string }[] };
 }
 
-/** (487) A type a variable may have, and the names one of it may hold (none: a number). */
+/** (487) A type a variable may have, and the names one of it may hold (none: a number or a text). */
 export interface VariableTypeView {
   kind: VariableKind;
   label: string;
   choices: { value: string; label: string }[];
+}
+
+/** (466) What the editors warn of on a line that still runs (hh-core `programs::Warning`): in Blocks'
+ * slot, and whole. */
+export interface LineWarning {
+  short: Said;
+  full: Said;
 }
 
 export type LineOutcome = 'ran' | 'skipped' | 'failed' | 'true' | 'false' | 'jumped' | 'done';
@@ -571,7 +581,7 @@ export interface ProgramView {
    * its hover card's Locked line. */
   requires: (string | null)[];
   /** (466) Per line, what the editors warn of on it (it still runs). */
-  warnings: (string | null)[];
+  warnings: (LineWarning | null)[];
   /** Per line, why an `unparsed` line doesn't parse. */
   errors: (string | null)[];
   /** Per repeated command line, its current or last pass (the run gutter's dots). */
@@ -667,7 +677,7 @@ export interface ParsedText {
   /** `requires` (401): an amber line's thing's own wait, its name token's card's Locked line.
    * `warning` (466): what to warn of on a line that reads and runs. `says` (581): as a
    * program's line says it, before any program runs it. */
-  lines: { entry: number | null; status: TextLineStatus; reason: string | null; requires: string | null; warning: string | null; says: LineSays | null }[];
+  lines: { entry: number | null; status: TextLineStatus; reason: string | null; requires: string | null; warning: LineWarning | null; says: LineSays | null }[];
 }
 
 /** (387) One colored span of a program text line (`program_highlight::Token`), in the line's
@@ -675,7 +685,7 @@ export interface ParsedText {
 export interface CodeToken {
   from: number;
   to: number;
-  kind: 'control' | 'verb' | 'thing' | 'number' | 'variable' | 'comment';
+  kind: 'control' | 'verb' | 'thing' | 'number' | 'text' | 'variable' | 'comment';
   resource?: string;
 }
 
@@ -725,8 +735,8 @@ export interface Completion {
   insert: string;
 }
 
-/** (615) A red text line's click-to-fix (`program_text::Fix`): `line` puts `text` in place of text line
- * `at` (the red one); `var` puts it in, a line of its own, above line `at`. `select`: the part of `text`
+/** (615) The click-to-fix of a red text line, or (616) of one with a warning (`program_text::Fix`): `line`
+ * puts `text` in place of text line `at` (that line); `var` puts it in, a line of its own, above line `at`. `select`: the part of `text`
  * left selected, for the player to type over. */
 export interface LineFix {
   line: number;
@@ -2247,7 +2257,7 @@ export const engine = {
   /** (461) The Text mode's gray completion of text line `line`, the caret at its end; null:
    * nothing plainly right. */
   programComplete: (state: string, text: string, line: number, program: number): Completion | null => JSON.parse(wasm.program_complete(state, text, line, program)),
-  /** (615) The click-to-fix of each red line there is one for. */
+  /** (615) The click-to-fix of each red line, and (616) of each with a warning, there is one for. */
   programFixes: (state: string, text: string, program: number): LineFix[] => JSON.parse(wasm.program_fixes(state, text, program)),
   /** (512) What each word of text line `line` of a draft of program `program` is, or comes to now. */
   draftLineHovers: (state: string, text: string, line: number, program: number): LineHover[] => JSON.parse(wasm.draft_line_hovers(state, text, line, program)),

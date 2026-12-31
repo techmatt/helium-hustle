@@ -185,7 +185,7 @@ fn a_type_changes_only_while_no_line_names_it() {
     let remove = r.apply(&mut g, &Action::RemoveVariable { name: "GOOD".into() });
     assert_eq!(remove.unwrap_err(), "GOOD is used by Program A, line 2");
     put_ok(&r, &mut g, vec![]);
-    for kind in [VarType::Project, VarType::Ideology, VarType::Resource, VarType::Number] {
+    for kind in [VarType::Project, VarType::Ideology, VarType::Resource, VarType::Text, VarType::Number] {
         change(&mut g, kind).unwrap();
         let start = g.run.declared["GOOD"].start.clone();
         assert_eq!(start.kind(), kind);
@@ -196,6 +196,7 @@ fn a_type_changes_only_while_no_line_names_it() {
         match &start {
             VarValue::Named(n) => assert_eq!(of.choices[0].value, n.id()),
             VarValue::Number(n) => assert!(*n == f("0") && of.choices.is_empty()),
+            VarValue::Text { text } => assert!(text.is_empty() && of.choices.is_empty()),
         }
     }
     // A start value keeps the type, and must be one of it.

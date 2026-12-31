@@ -1,8 +1,10 @@
-//! The Text mode's gray completion (461, docs/rules/programs-text.md, *Completion*): the rest
+//! The Text mode's gray completion (461, docs/rules/programs-text-help.md, *Completion*): the rest
 //! of the word being typed at the end of a line, or nothing. It offers only what the
 //! instruction panel lists ([`instructions`], itself the editor's own lists) and the
 //! player's variables, and only where the line would then read, so it holds no list and no
 //! grammar of its own.
+
+use std::collections::BTreeSet;
 
 use serde::Serialize;
 
@@ -38,9 +40,17 @@ fn phrase(label: &str) -> &str {
 }
 
 /// (461) The completion of text line `line` of `text`, the caret at its end; `None` where
-/// nothing is plainly right. The variables are the game's: a tab's draft is asked about in
-/// [`super::drafted`].
+/// nothing is plainly right. The variables are the game's: a tab's draft is [`complete_draft`]'s.
 pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Completion> {
+    complete_in(r, g, text, line, None)
+}
+
+/// [`complete`] for a draft of tab `program`, standing in place of its lines ([`super::drafted`]).
+pub fn complete_draft(r: &Rules, g: &GameState, text: &str, line: usize, program: u32) -> Option<Completion> {
+    complete_in(r, &super::drafted(r, g, text, program), text, line, Some(program))
+}
+
+fn complete_in(r: &Rules, g: &GameState, text: &str, line: usize, program: Option<u32>) -> Option<Completion> {
     let lines: Vec<&str> = text.split('\n').collect();
     let raw = *lines.get(line)?;
     let body = raw.trim_start();
@@ -62,8 +72,16 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
     let groups = instructions(r, g, "", 0);
     let all: Vec<&Instruction> = groups.iter().flat_map(InstructionGroup::all).collect();
     let items = || all.iter().copied();
-    if let Some(open) = body.find(['"', '\u{201c}']) {
-        return quoted(body, open, items(), &reads);
+    let texts = |name: &str| texts_with(r, g, &outline(text, &parse_line), program).of(g, name);
+    if let Some(done) = text_given(g, body, &texts, &reads) {
+        return Some(done);
+    }
+    let load = body.split_whitespace().next().is_some_and(|w| w.eq_ignore_ascii_case("load"));
+    if let Some(open) = body.find(['"', '\u{201c}']).filter(|_| load) {
+        return saved_name(body, open, items(), &reads);
+    }
+    if let Some(done) = load.then(|| into_tab(g, body, &reads)).flatten() {
+        return Some(done);
     }
 
     // 496: inside a list's brackets, or a lookup's.
@@ -112,6 +130,15 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
     }
 }
 
+/// (616) The rest of ` into ` after a `load` line's text variable.
+fn into_tab(g: &GameState, body: &str, reads: &dyn Fn(&str) -> bool) -> Option<Completion> {
+    let typed = body["load".len()..].trim_start();
+    let name = typed.split_whitespace().next()?;
+    let rest = " into ".strip_prefix(&typed[name.len()..])?;
+    let whole = variables::kind(g, name) == Some(VarType::Text) && reads(&format!("load {name} into A"));
+    whole.then(|| shown(rest.to_string()))?
+}
+
 /// (487) What may follow a variable and an `=`: the body up to there, what is typed past it
 /// (lowercase, single spaces) and, by the variable's type, the names it can hold (as the Variables
 /// panel offers them) or, for a number an `X = value` line sets, the readings (`items`: the `if`
@@ -146,6 +173,47 @@ fn given<'a>(
     };
     let end = if typed.ends_with(char::is_whitespace) { " " } else { "" };
     Some((lead, format!("{}{end}", norm(typed)), values))
+}
+
+/// (616) Past a text variable and an `=`, the first text it could hold (`texts`) that goes on from what is
+/// typed, if anything, its opening quote or not, any capitals, with its closing quote. `None` after a `var` line's
+/// `=`, whose text is the player's to make.
+fn text_given(
+    g: &GameState,
+    body: &str,
+    texts: &dyn Fn(&str) -> BTreeSet<String>,
+    reads: &dyn Fn(&str) -> bool,
+) -> Option<Completion> {
+    let at = unquoted(body).filter(|(_, c)| *c == '=').last()?.0;
+    let var = body[..at].split_whitespace().next_back().filter(|n| well_formed(n))?;
+    if variables::kind(g, var) != Some(VarType::Text) || var_text(body).is_some() {
+        return None;
+    }
+    let typed = body[at + 1..].trim_start();
+    let lead = &body[..body.len() - typed.len()];
+    let (open, words) = match typed.strip_prefix(QUOTES) {
+        Some(words) => (true, words),
+        None => (false, typed),
+    };
+    // Closed already, no space after the `=`, or a variable's name being typed.
+    if (words.is_empty() && !open && !lead.ends_with(' '))
+        || words.contains(QUOTES)
+        || (!open && words.starts_with(|c: char| c.is_ascii_uppercase()))
+    {
+        return None;
+    }
+    let n = words.chars().count();
+    let same = |a: char, b: char| a == b || a.to_lowercase().eq(b.to_lowercase());
+    let begins = |x: &str| x.chars().count() >= n.max(1) && x.chars().zip(words.chars()).all(|(a, b)| same(a, b));
+    let text = texts(var).into_iter().find(|x| begins(x) && reads(&format!("{lead}{}", quoted(x))))?;
+    let show = format!("{}\"", text.chars().skip(n).collect::<String>());
+    // As the programs write it: its own capitals, and the opening quote where none was typed.
+    Some(if open && text.starts_with(words) {
+        Completion { insert: show.clone(), show, back: 0 }
+    } else {
+        let insert = if open { format!("{text}\"") } else { quoted(&text) };
+        Completion { show, back: words.encode_utf16().count(), insert }
+    })
 }
 
 /// (487) Whether `body` already holds, in its capitals, each variable `words` names: until then the
@@ -442,10 +510,10 @@ fn variable<'a>(
     let command = items.find(|i| is_command(&i.text)).map_or(String::new(), |i| format!(" x {}", i.text));
     // The least that makes a whole line of it: nothing (a number's place, a target), a comparison or
     // an `=` with itself (its own type), a comparison with a number, plain words, a verb's number, a
-    // command to repeat.
+    // command to repeat; (616) a `load` line's tab.
     let stands = |n: &str| {
         let own = format!(" = {n}");
-        let tails = ["", own.as_str(), " > 0", " complete", " up to 1", " 1", command.as_str()];
+        let tails = ["", own.as_str(), " > 0", " complete", " up to 1", " 1", command.as_str(), " into A"];
         tails.iter().any(|t| {
             let (p, ok) = read(&format!("{lead}{n}{t}"));
             let entry = p.lines.get(line).and_then(|l| l.entry).and_then(|e| p.entries.get(e));
@@ -464,7 +532,7 @@ fn variable<'a>(
 
 /// A saved program's or talent setup's name being typed after its opening quote (at byte
 /// `open`), its closing quote, and for a program ` into `.
-fn quoted<'a>(
+fn saved_name<'a>(
     body: &str,
     open: usize,
     mut items: impl Iterator<Item = &'a Instruction>,

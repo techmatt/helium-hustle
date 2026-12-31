@@ -510,6 +510,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                 VarValue::Number(n) => SetValue::Number(*n),
                 VarValue::Named(Named::Resource(id)) => SetValue::Reading(Reading::Amount { resource: id.clone() }),
                 VarValue::Named(n) => SetValue::Name(n.id().to_string()),
+                VarValue::Text { text } => SetValue::Text(text.clone()),
             },
         };
         let start = |x: &crate::view::VariableView| x.start.clone().unwrap_or_else(|| x.current.clone());
@@ -577,7 +578,14 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             Reading::Variable { name } => programs::variables::id(g, name),
             _ => None,
         };
-        let first = if let Some(id) = held {
+        // 616: a text variable's with the text it holds.
+        let text = match reading {
+            Reading::Variable { name } => programs::variables::text(g, name),
+            _ => None,
+        };
+        let first = if let Some(text) = text {
+            Clause { text: Some(text.to_string()), ..Clause::new(reading.clone(), Cmp::Eq, Fx::ZERO) }
+        } else if let Some(id) = held {
             Clause { name: Some(id.to_string()), ..Clause::new(reading.clone(), Cmp::Eq, Fx::ZERO) }
         } else if reading.yes_no() {
             Clause::yes_no(reading.clone(), cmp != Cmp::Lt)

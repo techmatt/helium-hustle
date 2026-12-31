@@ -3,6 +3,7 @@
 //! over a span of days).
 
 use std::collections::BTreeMap;
+use std::rc::Rc;
 
 use serde::Serialize;
 
@@ -52,7 +53,7 @@ pub struct ProgramView {
     /// hover card's Locked line (`locked` when only the line's kind is).
     pub requires: Vec<Option<String>>,
     /// (466) Per line, what the editors warn of on it (`programs::warning`); it still runs.
-    pub warnings: Vec<Option<&'static str>>,
+    pub warnings: Vec<Option<programs::Warning>>,
     /// Per line, an `unparsed` line's reason it doesn't read.
     pub errors: Vec<Option<String>>,
     /// Per repeated command line, its current or last pass (the gutter's dots).
@@ -348,7 +349,8 @@ pub struct ConditionView {
 pub struct ClauseView {
     pub value: Option<Fx>,
     pub holds: bool,
-    /// (487) In a comparison of names, the name its variable holds now (`value` is then none).
+    /// (487) In a comparison of names, the name its variable holds now (`value` is then none); (616) of
+    /// texts, its text in quotes.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// (487) Why a variable's value can't be read there, or (493) a reading before its research,
@@ -358,7 +360,8 @@ pub struct ClauseView {
 }
 
 /// (328, 487) A program variable: its name, type, lifetime (527), start value (524: its `var` line's)
-/// and current value; the names of both where they are not numbers, as the game writes them. One no
+/// and current value; the names of both where they are not numbers, as the game writes them (616: a text
+/// in its quotes). One no
 /// program declares any more (527: `by` is `None`) has its last line's lifetime and start, the start
 /// `None` where that isn't known. `listed`: the Variables panel shows it, a declared one or one a
 /// program names (527: any other value that lasts is here for the lines that may name it).
@@ -397,7 +400,7 @@ pub struct OtherVariable {
 }
 
 /// (487) A type a variable may have, as the Variables panel offers it, and what one of it can
-/// start at (the names, by id; none for a number).
+/// start at (the names, by id; none for a number or 616 a text, which are typed).
 #[derive(Debug, Clone, Serialize)]
 pub struct VariableTypeView {
     pub kind: VarType,
@@ -411,7 +414,7 @@ pub(super) fn variables(r: &Rules, g: &GameState, skip: bool) -> Vec<VariableVie
     let named = |at| programs::variables::program_name(g, at);
     let name = |v: &VarValue| match v {
         VarValue::Number(_) => None,
-        VarValue::Named(n) => Some(programs::variables::thing_name(n.id())),
+        VarValue::Named(_) | VarValue::Text { .. } => Some(programs::lists::shown(v)),
     };
     let stands = |n: &String, d: Option<&Declared>| {
         let mut out = VariablePrograms {
@@ -623,7 +626,7 @@ fn condition_view(r: &Rules, g: &GameState, c: &When) -> ConditionView {
     let clause = |cl: &Clause| {
         let holds = programs::clause_holds(r, g, cl);
         if let (Some(_), Reading::Variable { name }) = (variables::names_match(g, cl), &cl.reading) {
-            let name = variables::id(g, name).map(variables::thing_name);
+            let name = g.run.variables.get(name).map(programs::lists::shown);
             return ClauseView { value: None, holds, name, why: None };
         }
         let value = programs::clause_value(r, g, cl);
@@ -637,6 +640,9 @@ fn condition_view(r: &Rules, g: &GameState, c: &When) -> ConditionView {
 /// Every program as it runs now (`running`: `programs::running(g)`).
 /// `skip`: the sim players' view (`view::Shown`), without what a line or a light says.
 pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32], skip: bool) -> Vec<ProgramView> {
+    // 616: read once, and only for a line that compares a text.
+    let given = std::cell::OnceCell::new();
+    let texts = || given.get_or_init(|| Rc::new(programs::variables::walk(r, g, &[]).texts())).clone();
     g.run
         .programs
         .iter()
@@ -720,7 +726,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32], skip: bool) ->
                     .collect(),
                 locked,
                 requires: p.entries.iter().map(|e| programs::thing_locked(r, g, e)).collect(),
-                warnings: (0..p.entries.len()).map(|l| programs::warning(g, &p.entries, l)).collect(),
+                warnings: (0..p.entries.len()).map(|l| programs::warning(g, &p.entries, l, &texts)).collect(),
                 errors,
                 repeats: (0..p.entries.len() as u32).map(|l| p.repeats.get(&l).copied()).collect(),
                 results,
@@ -904,7 +910,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         let n = || name.clone();
         let mut of = vec![Reading::Variable { name: n() }];
         match kind {
-            VarType::Number => {}
+            VarType::Number | VarType::Text => {}
             VarType::Ideology => {
                 of.extend(ranks.then(|| Reading::IdeologyRank { axis: n() }));
             }

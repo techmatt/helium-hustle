@@ -23,8 +23,9 @@ and it never holds an `until done:` open. It sets nothing and never changes whil
   them, below the lookup or in a block that never runs included. Another tab's list is not seen, so two
   tabs may each have a list of one name. It is saved, loaded, exported and undone with the lines, and
   is not in the Variables panel.
-- **Entries** are written out, at least one, all of one type: numbers, or names of ideologies,
-  resources or projects, with what a variable of that type may hold (no land, no processors). The
+- **Entries** are written out, at least one, all of one type: numbers, names of ideologies,
+  resources or projects, with what a variable of that type may hold (no land, no processors), or (616) texts in
+  quotes (`GOALS = ["max ideology", "build ships"]`; a comma inside the quotes is the text's). The
   same entry may stand twice. No variable, reading or list may stand as one, and no empty entry (a
   comma at the end). The type is the entries'; in a mix the error names the first entry not of the type most have
   (on a tie, of the first entry's).

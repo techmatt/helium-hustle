@@ -248,7 +248,7 @@ pub fn edit_program(
     // (458) A line made another instruction keeps nothing of the old one's.
     let to_same: BTreeMap<u32, u32> = to
         .iter()
-        .filter(|&(&k, &j)| same_instruction(&p.entries[k as usize].op, &entries[j as usize].op))
+        .filter(|&(&k, &j)| same_line(&p.entries[k as usize], &entries[j as usize]))
         .map(|(&k, &j)| (k, j))
         .collect();
     // A line the pointer left keeps no pass in progress; one it stays on keeps its own.
@@ -445,6 +445,11 @@ pub fn edit_program(
 /// The block line whose body holds `line`: the first above it less deep.
 fn block_line(entries: &[Entry], line: usize) -> Option<usize> {
     (0..line).rev().find(|&q| entries[q].depth < entries[line].depth)
+}
+
+/// [`same_instruction`], and (616) a `load` line's still loads by the same variable.
+fn same_line(a: &Entry, b: &Entry) -> bool {
+    same_instruction(&a.op, &b.op) && variables::loads_by(a) == variables::loads_by(b)
 }
 
 /// (458) Whether an edited line is still the instruction it was: its verb and what it names, its

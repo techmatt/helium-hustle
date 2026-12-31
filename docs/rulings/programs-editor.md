@@ -46,7 +46,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   only until taken; Ctrl+Z undoes it in one step. Never numbers, comparisons, repeat counts or
   notes. It offers only what the pickers and All instructions would now (something bought or done
   this run still); several matches show the first in the game's order. Spec:
-  [rules/programs-text.md](../rules/programs-text.md), *Completion*. *Defaults (461):* `else` before
+  [rules/programs-text-help.md](../rules/programs-text-help.md), *Completion*. *Defaults (461):* `else` before
   `else if`; a word in capitals tries the player's variables first; further readings after `and` or
   `or`, and tracks after a comma, complete too.
 - **Click a red line's error to fix it (Matt, Dec 30; 615).** Only the trivial, clear cases, in Text only.
@@ -58,7 +58,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   `var`, never `timeline var` or `forever var`; then an error that gives the exact line. How long each kind of variable lasts is
   one text, shown in the fix's hover, a line's `var` keyword's and the `var` cards. *Defaults (615, staging
   questions unanswered):* a resource's name starts a variable as the resource only where another line uses it as one,
-  else as a number; a differing digit is no misspelling. Spec: [rules/programs-text.md](../rules/programs-text.md), *Fixes*.
+  else as a number; a differing digit is no misspelling. Spec: [rules/programs-text-help.md](../rules/programs-text-help.md), *Fixes*.
 - **Blank lines are kept (Matt, Dec 24; 492).** They format a program, so they stay through Apply,
   the Library, `load` lines, game saves, copy, export and import, several in a row too; only those at a
   program's end are dropped, and spaces on one. They do nothing (free, no mark, never the pointer's, in no

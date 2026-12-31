@@ -178,7 +178,7 @@ pub fn names_exist(op: &Op) -> bool {
     };
     let thing = |id: &str| variables::kind_of(id).is_some();
     let held = |v: &VarValue| match v {
-        VarValue::Number(_) => true,
+        VarValue::Number(_) | VarValue::Text { .. } => true,
         VarValue::Named(n) => thing(n.id()),
     };
     match op {
@@ -376,11 +376,15 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
     };
     // 487: a name is compared with a variable alone (its type is `type_error`'s).
     let named = |cl: &Clause| -> Result<(), String> {
-        match &cl.name {
-            Some(_) if !matches!(cl.reading, Reading::Variable { .. }) || cl.var.is_some() => {
-                Err("only a variable is compared with a name".to_string())
+        let alone = matches!(cl.reading, Reading::Variable { .. }) && cl.var.is_none();
+        match (&cl.name, &cl.text) {
+            (Some(_), Some(_)) => Err("a variable is compared with a name or a text, not both".to_string()),
+            (Some(_), _) if !alone => Err("only a variable is compared with a name".to_string()),
+            (_, Some(_)) if !alone => Err(crate::program_text::TEXT_BESIDE.to_string()),
+            (Some(id), _) if variables::kind_of(id).is_none() => {
+                Err(format!("{id:?} is no ideology, resource, or project"))
             }
-            Some(id) if variables::kind_of(id).is_none() => Err(format!("{id:?} is no ideology, resource, or project")),
+            (_, Some(text)) => variables::text_ok(r, text),
             _ => Ok(()),
         }
     };
@@ -467,12 +471,14 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             }
         }
         Op::Act { verb, target, resource, tab, amount, up_to } => {
-            check_act(r, g, *verb, target.as_deref(), *tab, *amount)?;
+            // 616: a `load` line's name is its text or the variable that holds one.
+            let target = target.as_ref().or(e.var.as_ref().filter(|_| e.op.loads_name()));
+            check_act(r, g, *verb, target.map(String::as_str), *tab, *amount)?;
             if let Some(res) = resource {
-                check_fund_one(*verb, target.as_deref(), res, *amount)?;
+                check_fund_one(*verb, target.map(String::as_str), res, *amount)?;
             }
             if let Some(n) = up_to {
-                check_up_to(*verb, target.as_deref(), resource.as_deref(), *amount, n)?;
+                check_up_to(*verb, target.map(String::as_str), resource.as_deref(), *amount, n)?;
             }
         }
         Op::Assign { shares } => check_shares(g, shares)?,
@@ -486,6 +492,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
         Op::Set { var, value: SetValue::Div(n) } if e.var.is_none() && *n == Fx::ZERO => {
             return Err(format!("{var} / 0: nothing can be divided by 0"));
         }
+        Op::Set { value: SetValue::Text(text), .. } => variables::text_ok(r, text)?,
         Op::Set { .. } => {}
         Op::Lookup { key: ListKey::Number(n), .. } => {
             if *n != Fx::from_int(n.floor_int()) {
@@ -498,7 +505,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err(why.to_string());
             }
             variables::name_ok(r, name)?;
-            variables::value_ok(value)?;
+            variables::value_ok(r, value)?;
         }
         Op::Note { text } | Op::Unparsed { text } => {
             if text.contains('\n') {
@@ -542,12 +549,16 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
 
 /// (487) The line as its lock is read: its target's variables replaced by their values. `Err`:
 /// Metaprogramming's own lock, or none for a value the line can't take (`variables::value_error`).
+/// (616) A `load` line's lock is its kind's, whatever its variable holds.
 fn as_typed<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Result<Cow<'a, Entry>, Option<String>> {
     if !variables::names_things(e) {
         return Ok(Cow::Borrowed(e));
     }
     if !meta_open(g) {
         return Err(Some(META_LOCKED.to_string()));
+    }
+    if e.op.loads_name() {
+        return Ok(Cow::Borrowed(e));
     }
     if variables::value_error(r, g, e).is_some() {
         return Err(None);
@@ -980,7 +991,7 @@ fn check_up_to(
 
 /// (328) The line has a number of its own a variable may stand in: a command's repeat
 /// count, `build`'s and `buy land`'s `up to`, a verb's amount (`all` aside), the step of
-/// `X = X + STEP` (`-`, `*`, `/` too).
+/// `X = X + STEP` (`-`, `*`, `/` too); (616) or it is a `load` line with its name left to one.
 fn takes_var(op: &Op) -> bool {
     match op {
         Op::Command { .. } => true,
@@ -988,6 +999,7 @@ fn takes_var(op: &Op) -> bool {
         // 359: a game speed is one of the speeds, never a variable.
         Op::Act { verb: Verb::SetGameSpeed, .. } => false,
         Op::Act { amount: Some(Amount::N(_)), .. } => true,
+        Op::Act { target: None, .. } => op.loads_name(),
         Op::Set { value, .. } => {
             matches!(value, SetValue::Add(_) | SetValue::Sub(_) | SetValue::Mul(_) | SetValue::Div(_))
         }

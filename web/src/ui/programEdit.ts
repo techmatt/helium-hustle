@@ -58,6 +58,7 @@ export function readingVariable<V extends Held>(r: Reading, variables: V[]): V |
 /** (487) The type of name a clause compares (`GOOD = titanium`, `AXIS = OTHER`), null when it
  * compares numbers. A resource variable does either: alone it is also its stock. */
 export function comparesNames(c: Clause, variables: Held[]): VariableKind | null {
+  if (c.text != null) return 'text';
   const kind = readingVariable(c.reading, variables)?.kind;
   if (!kind || kind === 'number') return null;
   const right = variables.find((x) => x.name === c.var)?.kind;
@@ -70,8 +71,13 @@ export function nameClause(reading: Reading, right: string): Clause {
   return { reading, cmp: 'eq', value: '0', modulo: null, modulo_var: null, ...names };
 }
 
-/** (487) The id a variable that holds a name starts at, (527) or holds now where its start isn't
- * known. */
+/** (616) `<variable> = "<text>"`. */
+export function textClause(reading: Reading, text: string): Clause {
+  return { reading, cmp: 'eq', value: '0', modulo: null, modulo_var: null, var: null, text };
+}
+
+/** (487) The id a variable that holds a name starts at (616: a text's own), (527) or holds now where its
+ * start isn't known. */
 export function startId(x: Held): string {
   const value = x.start ?? x.current ?? '';
   return typeof value === 'string' ? '' : Object.values(value)[0];
@@ -108,6 +114,7 @@ export function yesNo(reading: Reading, is: boolean): Clause {
 export function withReading(c: Clause, reading: Reading, variables: Held[] = []): Clause {
   if (isYesNo(reading)) return yesNo(reading, !isYesNo(c.reading) || Number(c.value) !== 0);
   const held = readingVariable(reading, variables);
+  if (held?.kind === 'text') return textClause(reading, startId(held));
   if (held && (held.kind === 'ideology' || held.kind === 'project')) return nameClause(reading, startId(held));
   if (isYesNo(c.reading) || comparesNames(c, variables)) return { ...yesNo(reading, false), cmp: 'gt' };
   const keeps = takesModulo(reading);

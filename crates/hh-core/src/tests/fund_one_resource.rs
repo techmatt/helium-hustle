@@ -6,7 +6,7 @@ use super::fund_up_to::{built, day, game, nearly, rated, CUTTER};
 use super::support::{at, var, write};
 use super::{f, outcomes, rules, set, set_rank};
 use crate::content::content;
-use crate::modules::{programs, projects};
+use crate::modules::projects;
 use crate::program_highlight::tokens;
 use crate::program_text::{complete, entry_text, instructions, parse, to_text};
 use crate::state::{Entry, GameState, LineOutcome as O};
@@ -308,7 +308,7 @@ fn the_line_reads_writes_and_refuses() {
         "fund cutter propellant RATE up to RATE",
     ] {
         let p = parse(&r, &g, text);
-        assert_eq!((p.lines[0].status, p.lines[0].warning), ("ok", None), "{text}: {:?}", p.lines);
+        assert_eq!((p.lines[0].status, &p.lines[0].warning), ("ok", &None), "{text}: {:?}", p.lines);
         assert_eq!(entry_text(&p.entries[0]), text);
         let json = serde_json::to_string(&p.entries[0]).unwrap();
         assert_eq!(serde_json::from_str::<Entry>(&json).unwrap(), p.entries[0]);
@@ -337,7 +337,8 @@ fn the_line_reads_writes_and_refuses() {
     }
     // The repeatable project's warning is the whole-project line's alone.
     let p = parse(&r, &g, "until done:\n  fund cutter propellant 2\n  fund cutter max");
-    assert_eq!([p.lines[1].warning, p.lines[2].warning], [None, Some(programs::FUND_ONCE)]);
+    let warned = [1, 2].map(|k| p.lines[k].warning.as_ref().map(|w| w.full.row));
+    assert_eq!(warned, [None, Some("line.fund_once")]);
     // The variable's value, and at 0 a stop.
     for (v, want) in [("3", "3"), ("0", "0")] {
         var(&r, &mut g, "RATE", f(v));

@@ -50,7 +50,7 @@ group never split between them.
 - **Colors (387)**: each entry in the Text mode's colors, so the list is their legend. The
   engine cuts a line by look (`program_highlight::tokens`, wasm `program_tokens`): control
   flow, the leading verb or command, named things (a resource in its own color, `--res-<id>`),
-  numbers, variables, `#` comments; a shape's `<slot>` colors as a thing (`<comparison>`
+  numbers, variables, (616) texts in quotes, a saved name's too, `#` comments; a shape's `<slot>` colors as a thing (`<comparison>`
   plain, as signs are), its `N` as a number. The Variables panel's names take the variable
   color, as the list's `<variable> = <value>` line filled in does.
   In Text mode the text area's text is clear over a colored copy (`codeColors.tsx`); a line

@@ -77,6 +77,124 @@ pub(super) const GRAMMAR: [&str; 21] = [
     "simulations",
 ];
 
+/// (616) The double quotes a text or a saved name stands between: straight or curly.
+pub(crate) const QUOTES: [char; 3] = ['"', '\u{201c}', '\u{201d}'];
+
+/// (616) Why a quoted text beside anything but a variable doesn't read.
+pub(crate) const TEXT_BESIDE: &str = "only a text variable is compared with a text in quotes";
+
+/// (616) Why a text with one quote doesn't read.
+const UNCLOSED: &str = "a text needs its closing quote";
+
+/// (616) `right`, a value, as a quoted text: the words between its quotes as they are typed. `None` for
+/// one that starts with no quote.
+pub(crate) fn quoted_text(right: &str) -> Option<Result<String, String>> {
+    let text = right.trim().strip_prefix(QUOTES)?;
+    let Some((text, after)) = text.split_once(QUOTES) else {
+        return Some(Err(UNCLOSED.to_string()));
+    };
+    Some(if after.is_empty() {
+        Ok(text.to_string())
+    } else {
+        Err("nothing goes after a text's closing quote: texts aren't joined".to_string())
+    })
+}
+
+/// (616) What stands for a condition's k-th quoted text while the rest of the line is read: a sign no
+/// line is typed with, so nothing in the quotes reads as a word, a sign or a name.
+fn text_sign(k: usize) -> String {
+    format!("⟦{k}⟧")
+}
+
+/// (616) `words` are one quoted text's stand-in ([`lift_texts`]).
+pub(super) fn is_text_sign(words: &str) -> bool {
+    let inner = words.strip_prefix('⟦').and_then(|x| x.strip_suffix('⟧'));
+    inner.is_some_and(|x| x.parse::<usize>().is_ok())
+}
+
+/// (616) An `if`, `else if` or `while` line with each quoted text as its stand-in, and those texts;
+/// `None` for another line, or one with no quote.
+pub(super) fn lift_texts(line: &str) -> Result<Option<(String, Vec<String>)>, String> {
+    // `IF_GOAL = "a"` is a variable's line.
+    let apart = |c: char| !c.is_alphanumeric() && c != '_';
+    let mut words = line.split(apart).filter(|w| !w.is_empty()).map(str::to_lowercase);
+    let head = words.next().unwrap_or_default();
+    let block = matches!(head.as_str(), "if" | "while") || head == "else" && words.next().as_deref() == Some("if");
+
+    if !block || !line.contains(QUOTES) {
+        return Ok(None);
+    }
+    let (mut out, mut texts) = (String::new(), Vec::new());
+    for (k, piece) in line.split(QUOTES).enumerate() {
+        if k % 2 == 0 {
+            out.push_str(piece);
+        } else {
+            out.push_str(&format!(" {} ", text_sign(texts.len())));
+            texts.push(piece.to_string());
+        }
+    }
+    if line.matches(QUOTES).count() % 2 == 1 {
+        return Err(UNCLOSED.to_string());
+    }
+    Ok(Some((out, texts)))
+}
+
+/// (616) A condition read with its texts lifted, the texts put back.
+pub(super) fn put_texts(op: &mut Op, texts: &[String]) {
+    if let Op::If { when } | Op::ElseIf { when } | Op::While { when } = op {
+        for c in std::iter::once(&mut when.first).chain(when.rest.as_mut().map(|j| &mut j.clause)) {
+            if let Some(text) = &mut c.text {
+                if let Some(k) = (0..texts.len()).find(|&k| text_sign(k) == *text) {
+                    text.clone_from(&texts[k]);
+                }
+            }
+        }
+    }
+}
+
+/// (616) An error read with a condition's texts lifted, each written in its quotes again.
+pub(super) fn with_texts(why: &str, texts: &[String]) -> String {
+    texts.iter().enumerate().fold(why.to_string(), |why, (k, text)| {
+        let sign = text_sign(k);
+        why.replace(&quoted(&sign), &quoted(text)).replace(&sign, &quoted(text))
+    })
+}
+
+/// (616) What stands between a list's brackets, cut at each comma outside quotes.
+pub(crate) fn list_pieces(inner: &str) -> Vec<&str> {
+    let (mut out, mut from) = (Vec::new(), 0);
+    for (at, _) in unquoted(inner).filter(|(_, c)| *c == ',') {
+        out.push(&inner[from..at]);
+        from = at + 1;
+    }
+    out.push(&inner[from..]);
+    out
+}
+
+/// (616) `load <NAME> into <tab>` or `load talents <NAME>`: a text variable in the quoted name's place;
+/// `None` for a line of another form.
+pub(super) fn load_by(line: &str) -> Result<Option<(Op, Option<String>)>, String> {
+    use programs::variables::{not_a_game_word, well_formed};
+    let words: Vec<&str> = line.split_whitespace().collect();
+    let is = |w: &str, of: &str| w.eq_ignore_ascii_case(of);
+    let name = |w: &str| well_formed(w) && not_a_game_word(w);
+    Ok(match words.as_slice() {
+        [load, talents, v] if is(load, "load") && is(talents, "talents") && name(v) => {
+            Some((Op::act(Verb::LoadTalents, None, None, None), Some(v.to_string())))
+        }
+        [load, v, into, tab @ ..] if is(load, "load") && is(into, "into") && name(v) => {
+            let tail = words_of(&tab.join(" "));
+            let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
+            let (t, used) = tab_words(&tail)?;
+            if used != tail.len() {
+                return Err("words after the program tab".to_string());
+            }
+            Some((Op::act(Verb::LoadProgram, None, Some(t), None), Some(v.to_string())))
+        }
+        _ => None,
+    })
+}
+
 /// An error read with marks, each mark written as its name again.
 pub(super) fn named(e: &str, names: &[String]) -> String {
     names.iter().enumerate().rev().fold(e.to_string(), |e, (k, n)| e.replace(&(MARK + k as u32).to_string(), n))
@@ -281,8 +399,8 @@ pub(crate) fn var_parts(text: &str) -> Option<(VarLife, &str)> {
     (first.eq_ignore_ascii_case("var") && !rest.starts_with('=') && !count).then_some((VarLife::Run, rest))
 }
 
-/// (524) `var <NAME> = <value>`, (527) `timeline` or `forever` before it: a number, or an ideology's, a
-/// resource's or a project's name, written out; `None` for a line of another form.
+/// (524) `var <NAME> = <value>`, (527) `timeline` or `forever` before it: a number, an ideology's, a
+/// resource's or a project's name, written out, or (616) a text in quotes; `None` for a line of another form.
 pub(super) fn var_line(line: &str) -> Result<Option<Op>, String> {
     use programs::variables::{kind_of, not_a_game_word, thing_name, well_formed};
     let Some((life, rest)) = var_parts(line) else {
@@ -306,19 +424,21 @@ pub(super) fn var_line(line: &str) -> Result<Option<Op>, String> {
         return Err(format!("{name} is a name in the game, so it can't be a variable"));
     }
     let Some(right) = right.filter(|x| !x.is_empty()) else {
-        return Err(format!("var {name} = what? (a number, or an ideology, resource, or project)"));
+        return Err(format!("var {name} = what? (a number, an ideology, resource, or project, or a text in quotes)"));
     };
     if right.starts_with('[') {
         return Err(format!("a list takes no var: {name} = [a, b, c]"));
     }
-    let value = if let Ok(v) = Fx::parse(right) {
+    let value = if let Some(text) = quoted_text(right) {
+        VarValue::Text { text: text? }
+    } else if let Ok(v) = Fx::parse(right) {
         VarValue::Number(v)
     } else if let Some(id) = thing_named(right) {
         let named = kind_of(&id).and_then(|k| VarValue::named(k, &id));
         named.ok_or_else(|| format!("a variable can't hold {}", thing_name(&id)))?
     } else {
         return Err(format!(
-            "{right:?} isn't a number, or an ideology, resource, or project: a start value is written out"
+            "{right:?} isn't a number, or an ideology, resource, or project: a start value is written out, a text in quotes"
         ));
     };
     Ok(Some(Op::Var { name: name.to_string(), value, life }))
@@ -333,14 +453,15 @@ pub(super) fn names_a_list(line: &str) -> bool {
     line.contains('[') && !line.contains(['"', '\u{201c}', '{'])
 }
 
-/// (496) `[<entry>, <entry>, ...]`: each a number, or an ideology's, a resource's or a project's
-/// name, written out. Whether they are all of one type is `programs::check_line`'s to say.
+/// (496) `[<entry>, <entry>, ...]`: each a number, an ideology's, a resource's or a project's
+/// name, written out, or (616) a text in quotes. Whether they are all of one type is
+/// `programs::check_line`'s to say.
 fn list_line(name: &str, right: &str) -> Result<Op, String> {
     let inner = right
         .strip_prefix('[')
         .and_then(|x| x.strip_suffix(']'))
         .ok_or_else(|| format!("a list ends in its closing bracket: {name} = [a, b, c]"))?;
-    if inner.contains(['[', ']']) {
+    if unquoted(inner).any(|(_, c)| matches!(c, '[' | ']')) {
         return Err("a list holds no lists".to_string());
     }
     if inner.trim().is_empty() {
@@ -351,6 +472,9 @@ fn list_line(name: &str, right: &str) -> Result<Op, String> {
         if text.is_empty() {
             return Err("an empty entry: one comma between two entries".to_string());
         }
+        if let Some(text) = quoted_text(text) {
+            return Ok(VarValue::Text { text: text? });
+        }
         if let Ok(v) = Fx::parse(text) {
             return Ok(VarValue::Number(v));
         }
@@ -359,11 +483,13 @@ fn list_line(name: &str, right: &str) -> Result<Op, String> {
                 .and_then(|k| VarValue::named(k, &id))
                 .ok_or_else(|| format!("a list can't hold {}", programs::variables::thing_name(&id))),
             None => {
-                Err(format!("{text:?} isn't a number, or an ideology, resource, or project: entries are written out"))
+                Err(format!(
+                    "{text:?} isn't a number, or an ideology, resource, or project: entries are written out, texts in quotes"
+                ))
             }
         }
     };
-    let entries = inner.split(',').map(entry).collect::<Result<_, _>>()?;
+    let entries = list_pieces(inner).into_iter().map(entry).collect::<Result<_, _>>()?;
     Ok(Op::List { name: name.to_string(), entries })
 }
 
@@ -425,7 +551,7 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
     let caps = |c: char| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_' || c == ' ';
     let word = var.split(' ').next().unwrap_or("").to_lowercase();
     let named = !var.is_empty() && var.chars().all(caps) && word != "set" && !KEYWORDS.contains(&word.as_str());
-    if named && names_a_list(right) && !well_formed(var) {
+    if named && (names_a_list(right) || right.starts_with('[')) && !well_formed(var) {
         return Err(programs::variables::name_form(var, what));
     }
     if let Some((first, name)) = var.split_once(char::is_whitespace) {
@@ -460,7 +586,11 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
         Ok(Some((Op::Set { var: var.to_string(), value }, step.map(str::to_string))))
     };
     if right.is_empty() {
-        return Err(format!("{var} = what? (a number, a reading, a name, or {var} + N)"));
+        return Err(format!("{var} = what? (a number, a reading, a name, a text in quotes, or {var} + N)"));
+    }
+    // 616: before anything in the quotes is looked at.
+    if let Some(text) = quoted_text(right) {
+        return set(SetValue::Text(text?), None);
     }
     if right.starts_with('[') {
         return list_line(var, right).map(|op| Some((op, None)));
@@ -476,6 +606,9 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
     if let Some(tail) = right.strip_prefix(var).filter(|t| t.trim_start().starts_with(['+', '-', '*', '/'])) {
         let t = tail.trim_start();
         let operand = t[1..].trim();
+        if operand.starts_with(QUOTES) {
+            return Err("texts aren't joined: write each one out".to_string());
+        }
         let step = Some(operand).filter(|n| well_formed(n));
         if step.is_some_and(|n| !not_a_game_word(n)) {
             return Err(game_name(operand));
@@ -520,7 +653,7 @@ fn assigned(right: &str) -> Result<SetValue, String> {
     }
     let words = words_of(right).join(" ");
     let kind = words.ends_with('%') || named_reading(&words).is_some();
-    Err(if kind { plain } else { format!("no reading or name {right:?}") })
+    Err(if kind { plain } else { format!("no reading or name {right:?} (a text goes in quotes)") })
 }
 
 /// A reading standing alone (an `X = value` line's right side, 496 a list's key), in small letters

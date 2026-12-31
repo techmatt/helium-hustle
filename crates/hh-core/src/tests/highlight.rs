@@ -64,8 +64,17 @@ fn every_kind_has_its_color() {
     // 438: `else if`, its condition colored as an `if`'s.
     assert_eq!(kinds("else if credits > 5")[0], pairs(&[("else if", "control")])[0]);
     assert_eq!(kinds("else if credits > 5 and energy < 2")[1..], kinds("if credits > 5 and energy < 2")[1..]);
-    // A quoted saved program's name is never matched.
-    assert_eq!(kinds("load \"solar panel\" into B"), pairs(&[("load", "verb")]));
+    // A quoted saved program's name is never matched: 616: any quoted text has its own color.
+    assert_eq!(kinds("load \"solar panel\" into B"), pairs(&[("load", "verb"), ("\"solar panel\"", "text")]));
+    assert_eq!(
+        kinds("  if GOAL = “max IDEOLOGY, 5”:"),
+        pairs(&[("if", "control"), ("GOAL", "variable"), ("“max IDEOLOGY, 5”", "text"), (":", "control")])
+    );
+    assert_eq!(
+        kinds("GOALS = [\"a, 3\", \"b\"]"),
+        pairs(&[("GOALS", "variable"), ("\"a, 3\"", "text"), ("\"b\"", "text")])
+    );
+    assert_eq!(kinds("load NEXT into B"), pairs(&[("load", "verb"), ("NEXT", "variable")]));
     // 410: inline code, each line in the braces colored as its own.
     assert_eq!(
         kinds("load {2x introspect; build solar panel up to 6} into B"),

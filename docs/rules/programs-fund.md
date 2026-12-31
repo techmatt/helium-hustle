@@ -16,8 +16,10 @@ counts as finished, so its line has its own end, the one test (`goal_met`) where
   every pass, funding one after another.
 - **Refused:** `up to` on a project built once, on a rate of 0 or on another verb, and `up to 0`. A
   variable at 0 for N is done; for the amount it stops the funding.
-- **The warning** (`programs::warning`; the view's `warnings`, a parsed line's `warning`): a plain
+- **The warning** (`programs::warning`; the view's `warnings`, a parsed line's `warning`: two `line.` rows, a
+  short one and the whole): a plain
   line of a repeatable project anywhere inside an `until done:`, but `fund <project> 0`. The line runs.
+  (616) The other such warning is a text nothing sets ([programs-variables.md](programs-variables.md), *Text*).
 
 **Fund one resource** (470, Matt). `fund <project> <resource> <N | max>` (`fund ai consciousness act
 helium-3 2`) sets that cost's rate alone (`projects::fund_one`), at most its most a day; 0 stops it.

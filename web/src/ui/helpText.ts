@@ -122,8 +122,8 @@ export function lifeLines(lives: VariableLife[]): string[] {
   return lives.map((life) => panelText(`variables.lasts_${life}`));
 }
 
-/** (615) The hover of a red line's click-to-fix: what the click does, for a missing variable how long each
- * kind of `var` line lasts, then why the line is red (`why`). */
+/** (615) The hover of a line's click-to-fix: what the click does, for a missing variable how long each
+ * kind of `var` line lasts, then why the line is red or (616) what it is warned of (`why`). */
 export function fixTip(fix: LineFix, why: string | null, lives: VariableLife[]): HelpAttrs {
   const line = fix.text.trim();
   if (fix.kind === 'line') return tip([panelText('editor.fix_line', { line }), why].filter(Boolean).join(' '));

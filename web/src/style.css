@@ -80,12 +80,14 @@
   --et-society: #23864a;
   --et-fringe: #7b4bc0;
   /* (387) The Programs Text mode's colors, the palette's hues: control flow the accent text,
-     verbs --info, named things the teal, numbers the violet, variables the red axis. */
+     verbs --info, named things the teal, numbers the violet, variables the red axis; (616) quoted
+     texts the green. */
   --syn-control: #8f5600;
   --syn-verb: #1f5fa8;
   --syn-thing: #00727a;
   --syn-number: #7b2d9e;
   --syn-variable: #b4352c;
+  --syn-text: #2f6f24;
   /* A resource's own color as text (its chip's hue, icons.tsx, darkened to read). */
   --res-energy: #6b5b00;
   --res-regolith: #7f5227;
@@ -169,6 +171,7 @@
   --syn-thing: #4fd6dc;
   --syn-number: #d29bf0;
   --syn-variable: #f28b82;
+  --syn-text: #a5d97a;
   --res-energy: #f5d000;
   --res-regolith: #d09a66;
   --res-ice: #aee9ff;
@@ -1020,6 +1023,9 @@ ul.plain {
 .syn-variable {
   color: var(--syn-variable);
 }
+.syn-text {
+  color: var(--syn-text);
+}
 .syn-comment {
   color: var(--muted);
   font-style: italic;
@@ -1113,6 +1119,9 @@ ul.plain {
 /* 466: a warning on a line that still runs: amber text, no fill (a locked line's note has one). */
 .te-note-warns {
   color: var(--accent-text);
+}
+button.te-note-warns {
+  background: none;
 }
 .te-note-failed {
   color: var(--neg);
@@ -4446,6 +4455,10 @@ button.big.popup-pause {
 .line-status.partial,
 .line-status.over-cap {
   color: var(--accent-text);
+}
+/* 616: a warning keeps room for its words beside a full row's fields: it changes with the lines, never as they run. */
+.line-status.warns {
+  min-width: 7em;
 }
 /* 340: a need over its resource's storage cap: amber, not red (more storage, not waiting). */
 .line.out-failed.over-cap {

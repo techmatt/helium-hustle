@@ -65,7 +65,8 @@ target choice's `up_to`) has an "up to" field after its amount, empty for no lim
 project built once and with a rate of 0. A plain one inside an `until done:` carries the view's
 `warnings` text (`programs::warning`): in Blocks and the right column an amber "⚠ done after the first
 one" in the status slot (a failure or a lock takes its place), the whole text in its hover and the row's; in
-Text the whole text in amber in the notes column. It is not a lock: the row and the dot stay as the line ran.
+Text the whole text in amber in the notes column. (616) So does an `if` or `while` comparing a text variable with a
+text nothing sets: "⚠ never true". It is not a lock: the row and the dot stay as the line ran.
 A Fund row also has a resource dropdown after its project (470): "all", or one of that project's costs; a line for one resource that an ended `up to N` keeps from funding says so in its hovers.
 
 **A command row's hover is the command's card** (Matt, Dec 12; 344): the help card titled

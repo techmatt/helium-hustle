@@ -13,7 +13,7 @@ use crate::fx::Fx;
 use crate::modules::{
     adversaries, atlas, career, demand, earth_tech, economy, ideology, programs, projects, research, shipments,
 };
-use crate::program_text::{clause_text, entry_text, norm, parse_line, thing_named};
+use crate::program_text::{clause_text, entry_text, norm, parse_line, thing_named, QUOTES};
 use crate::rules::Rules;
 use crate::said::{say, text, whole, Fill, Said};
 use crate::state::{
@@ -197,14 +197,16 @@ impl Line<'_> {
         }
     }
 
-    /// The words between two bytes, a comma, bracket or comparison sign a word of its own.
+    /// The words between two bytes, a comma, bracket or comparison sign a word of its own, (616) and
+    /// what stands in quotes one word with them.
     fn words(&self, from: usize, to: usize) -> Vec<Word> {
         let mut out: Vec<Word> = Vec::new();
-        let mut open = false;
+        let (mut open, mut quoted) = (false, false);
         for (i, c) in self.text[from..to].char_indices() {
             let (a, b) = (from + i, from + i + c.len_utf8());
+            quoted ^= QUOTES.contains(&c);
             let sign = matches!(c, ',' | '[' | ']' | '<' | '>' | '=' | '≥' | '≤');
-            if c.is_whitespace() || sign {
+            if !quoted && (c.is_whitespace() || sign) {
                 open = false;
                 if sign {
                     out.push(Word { from: a, to: b, low: c.to_string() });
@@ -325,6 +327,7 @@ impl Line<'_> {
                         let Op::Act { amount, .. } = &now else { return };
                         self.research(target, programs::below(*amount), &w[1..]);
                     }
+                    Verb::LoadProgram if e.var.is_some() => self.load_by(&now, *tab, &w),
                     Verb::LoadProgram => self.load_program(target, *tab, from, to),
                     Verb::LoadInline => self.load_inline(*tab, from, to),
                     Verb::AssignProcessors => {
@@ -396,9 +399,13 @@ impl Line<'_> {
                 match v {
                     SetValue::Reading(what) => self.reading((eq, to), "clause0", what),
                     SetValue::Name(id) => self.thing((eq, to), id),
-                    // N's variable has its hover already.
-                    SetValue::Number(_) | SetValue::Add(_) | SetValue::Sub(_) | SetValue::Mul(_) | SetValue::Div(_) => {
-                    }
+                    // N's variable has its hover already; (616) a text says itself.
+                    SetValue::Number(_)
+                    | SetValue::Text(_)
+                    | SetValue::Add(_)
+                    | SetValue::Sub(_)
+                    | SetValue::Mul(_)
+                    | SetValue::Div(_) => {}
                 }
             }
             Op::List { name, entries } => {
@@ -410,7 +417,8 @@ impl Line<'_> {
                 }));
                 self.push((from, from + name.len()), "variable", None, false, said);
                 let mut at = open;
-                for (piece, v) in self.text[open..to].trim_end_matches(']').split(',').zip(entries) {
+                let pieces = crate::program_text::list_pieces(self.text[open..to].trim_end_matches(']'));
+                for (piece, v) in pieces.into_iter().zip(entries) {
                     if let VarValue::Named(n) = v {
                         self.thing((at, at + piece.len()), n.id());
                     }
@@ -446,15 +454,16 @@ impl Line<'_> {
         }
     }
 
-    /// Every variable the line names, where it stands (`BATCHx` and `LOW%` too): its value now, and
-    /// the card of the thing it holds.
+    /// Every variable the line names, where it stands (`BATCHx` and `LOW%` too; not in quotes): its value
+    /// now, and the card of the thing it holds.
     fn variables(&mut self, e: &Entry, from: usize, to: usize) {
         let names = e.variables();
         let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
         let mut at = from;
         for piece in self.text[from..to].split_inclusive(|c: char| !word(c)) {
             let raw = piece.trim_end_matches(|c: char| !word(c));
-            let stem = [raw, raw.strip_suffix('x').unwrap_or(raw)].into_iter().find(|n| names.contains(n));
+            let inside = self.text[from..at].matches(QUOTES).count() % 2 == 1;
+            let stem = [raw, raw.strip_suffix('x').unwrap_or(raw)].into_iter().find(|n| !inside && names.contains(n));
             if let Some(name) = stem {
                 let (card, said) = self.variable(name);
                 self.push((at, at + name.len()), "variable", card, false, said);
@@ -474,6 +483,7 @@ impl Line<'_> {
                 }
                 (self.thing_card(n.id()), said)
             }
+            Some(v @ VarValue::Text { .. }) => (None, vec![value(name, text(programs::lists::shown(v)))]),
         }
     }
 
@@ -640,6 +650,22 @@ impl Line<'_> {
             (None, _) => (None, say("now.cheapest_none", [])),
         };
         self.push(span(words), "thing", card, false, vec![said]);
+    }
+
+    /// (616) `load NEXT into B`: the variable's hover gains the preview of the saved program it names now,
+    /// or that there is none; and the tab.
+    fn load_by(&mut self, now: &Op, tab: Option<Tab>, w: &[Word]) {
+        let Op::Act { target, .. } = now else { return };
+        let slot = programs::loadout_named(self.g, target.as_deref());
+        let locked = self.locked.is_some();
+        if let Some(h) = self.out.iter_mut().find(|h| h.from == w[1].from && h.role == "variable") {
+            match slot {
+                Some(slot) => h.card = card("loadout", &slot.to_string()),
+                None if !locked => h.said.push(say("now.not_saved", [])),
+                None => {}
+            }
+        }
+        self.tab(tab, w.get(3..).unwrap_or(&[]));
     }
 
     /// A saved program's preview over its quoted name, and the tab.

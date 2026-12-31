@@ -119,14 +119,16 @@ fn plural(k: VarType) -> &'static str {
         VarType::Ideology => "ideologies",
         VarType::Resource => "resources",
         VarType::Project => "projects",
+        VarType::Text => "texts",
     }
 }
 
-/// An entry as text: its number, or its thing's name.
+/// An entry as text: its number, its thing's name, or (616) its text in quotes.
 pub(crate) fn shown(v: &VarValue) -> String {
     match v {
         VarValue::Number(n) => number(*n),
         VarValue::Named(n) => variables::thing_name(n.id()),
+        VarValue::Text { text } => crate::state::quoted(text),
     }
 }
 
@@ -141,6 +143,7 @@ pub(super) fn check_list(r: &Rules, name: &str, entries: &[VarValue]) -> Result<
                 return Err(format!("a list can't hold {}", shown(v)));
             }
         }
+        variables::value_ok(r, v)?;
     }
     let count = |k: VarType| entries.iter().filter(|v| v.kind() == k).count();
     // The type most entries have, the first entry's on a tie.
@@ -243,6 +246,6 @@ pub(super) fn lookup(
             },
         );
     };
-    g.run.variables.insert(var.to_string(), value);
+    variables::put(r, g, var, value);
     LineOutcome::Ran
 }

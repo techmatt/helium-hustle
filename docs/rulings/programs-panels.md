@@ -7,7 +7,7 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
 [programs-instructions.md](programs-instructions.md).
 
 - **Variables (Matt, Dec 10; 328; types: Dec 24; 487; `var` lines: Dec 27; 524;
-  lifetimes: Dec 27; 527; `*` and `/`: Dec 30; 607).** Named values make programs readable and let one
+  lifetimes: Dec 27; 527; `*` and `/`: Dec 30; 607; text: Dec 30; 616).** Named values make programs readable and let one
   program steer the others (a director tab). How they work:
   [rules/programs-variables.md](../rules/programs-variables.md); the panel and Blocks:
   [ui/programs-variables.md](../ui/programs-variables.md). Kept simple: names in capitals, shared by
@@ -15,7 +15,19 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   and `/`, N a number or a number variable; the fraction is kept, rounding stays where a count is read, and
   dividing by 0 fails and says why (typed, it is red). `*` and `/` came with no unlock, card or announcement: anyone who
   has variables expects them. Out: `X = Y / 3`, two sums on a line. **Types:** number, ideology, resource, project (ships are
-  projects); room for more later (building, track, saved program).
+  projects), text; room for more later (building, track).
+  **Text (616)** names a goal the other programs read, and a program or talent setup to load, under the rules the other
+  types follow; it takes the place of a "saved program" type.
+  - Always in double quotes, curly ones read as straight. **Kept simple:** compared by `=` alone, with a quoted
+    text or another text variable; no joining, no `<` or `>`, no readings or variables inside the quotes. Comparing
+    ignores capitals; the text is stored and shown as typed. Lists hold text too.
+  - It works anywhere a quoted name does (`load NEXT into B`, `load talents SETUP`), by the one rule below, and nowhere
+    else. A `load` by one declares what every program it could name declares, before any is loaded.
+  - **Typo warning:** compared with a text it could never hold, the line reads and runs, and carries an amber
+    warning, such as: Nothing sets ACTIVE_GOAL to "max ideolgy". One close text is a click away.
+  - *Defaults (616):* loading by name keeps minding capitals, quoted or by variable, so `NEXT = "phaseb"` matches
+    PhaseB in an `if` and fails to load it, the note naming the text; a text has no double quote or line break in it; two
+    text variables compared never warn; the panel shows a current text in its quotes.
   **One home for a start value (524): a line in the program's text,** `var AXIS = rationalist`, at the
   top of the program, taking no day. No career table and no copy beside a saved program: the
   variables are those the lines declare, a saved program's that a `load` line names too. No

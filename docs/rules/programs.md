@@ -63,7 +63,7 @@ to do or not:
 panel readings (Ideology rank, Tech level), Metaprogramming's and `research cheapest`:
 [programs-readings.md](programs-readings.md).
 
-**Variables** (328; 487): named values every tab shares, a number, ideology, resource or project,
+**Variables** (328; 487; 616): named values every tab shares, a number, ideology, resource, project or text,
 standing where such a value goes, declared by `var` lines at the top of a program, set by `X = value` lines, opened by Metaprogramming: [programs-variables.md](programs-variables.md).
 
 **Startup program** (Metaprogramming): one saved program loaded into the first tab at the start of

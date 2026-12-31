@@ -4,7 +4,7 @@ Split from [programs.md](programs.md) (lines, running, `if`; actions: [programs-
 condition as an `if` does (311). Verbs are in
 [programs-verbs.md](programs-verbs.md), the text forms in [programs-text.md](programs-text.md).
 
-**Conditions.** `<reading> <cmp> <number>` ((487) or `<variable> = <name>`), or two such clauses joined by one `and` or `or`
+**Conditions.** `<reading> <cmp> <number>` ((487) or `<variable> = <name>`, 616: or `= "<text>"`), or two such clauses joined by one `and` or `or`
 (`state::Condition`: `first`, `rest`). `cmp` is `gt`, `lt`, `ge`, `le` or `eq`, written `>`,
 `<`, `>=`, `<=`, `=` (no words); the right side is a number (`value`, an `Fx`) in the
 reading's unit, or (328) a variable (`var`). A clause whose reading reads nothing (a cap of 0, a
@@ -80,7 +80,8 @@ holds no value of. Metaprogramming's, as variables are ([programs-variables.md](
 clause's right side may be a variable too (`Clause.var`). (487) A variable may also name the
 resource, good, axis or project of a reading above (`GOOD demand`, `AXIS rank`): it reads as that
 reading of what it holds now, or nothing where that can't be read (the clause false, the view's
-`why`). A variable that holds a name compares with one, by `=` alone (`Clause.name`).
+`why`). A variable that holds a name compares with one, by `=` alone (`Clause.name`); (616) one that
+holds a text with a quoted text (`Clause.text`) or another such variable, capitals aside.
 
 **Metaprogramming's readings** (293; 452): an `if` using one before that research is locked.
 

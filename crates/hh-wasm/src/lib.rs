@@ -441,15 +441,14 @@ pub fn program_instructions(state_json: &str, text: &str, cursor: u32, program: 
 
 /// (461) The Text mode's gray completion of text line `line` of a draft of program `program`, the
 /// caret at its end:
-/// `{"show", "back", "insert"}`, or `null` (`hh_core::program_text::complete`).
+/// `{"show", "back", "insert"}`, or `null` (`hh_core::program_text::complete_draft`).
 #[wasm_bindgen]
 pub fn program_complete(state_json: &str, text: &str, line: u32, program: u32) -> Result<String, JsValue> {
     let (r, g) = load(state_json)?;
-    let g = hh_core::program_text::drafted(&r, &g, text, program);
-    Ok(to_json(&hh_core::program_text::complete(&r, &g, text, line as usize)))
+    Ok(to_json(&hh_core::program_text::complete_draft(&r, &g, text, line as usize, program)))
 }
 
-/// (615) The click-to-fix of each red line there is one for, in `text`, a draft of program `program`:
+/// (615) The click-to-fix of each red line there is one for, (616) and of each warned one, in `text`, a draft of program `program`:
 /// `[{"line", "kind", "at", "text", "select"?}]` (`hh_core::program_text::fixes`).
 #[wasm_bindgen]
 pub fn program_fixes(state_json: &str, text: &str, program: u32) -> Result<String, JsValue> {

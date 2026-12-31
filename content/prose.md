@@ -3165,17 +3165,17 @@ This line ticks several Earth Tech tracks at once and unticks the rest: focus in
 
 This line picks one part of a "Pick one" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends.
 
-### `panels:programs.var_act1_help.text` 076df2ff
+### `panels:programs.var_act1_help.text` 6accbaaf
 
-This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource, or a project: var GOOD = titanium. Every program can use the variable. Loading a program never starts a value over. Put var lines at the top of a program, above its other instructions. They take no time to run.
+This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource, or a project, var GOOD = titanium, or a text in quotes: var GOAL = "build ships". Every program can use the variable. Loading a program never starts a value over. Put var lines at the top of a program, above its other instructions. They take no time to run.
 
-### `panels:programs.var_help.text` 8ae209d9
+### `panels:programs.var_help.text` f8163b9f
 
-This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource, or a project: var GOOD = titanium. Every program can use the variable. Loading a program never starts a value over. To count your runs, put COUNT = COUNT + 1 under if run day = 0, as your startup program's first instruction. Put var lines at the top of a program, above its other instructions. They take no time to run.
+This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource, or a project, var GOOD = titanium, or a text in quotes: var GOAL = "build ships". Every program can use the variable. Loading a program never starts a value over. To count your runs, put COUNT = COUNT + 1 under if run day = 0, as your startup program's first instruction. Put var lines at the top of a program, above its other instructions. They take no time to run.
 
-### `panels:programs.assign_help.text` a8843f91
+### `panels:programs.assign_help.text` 946d769f
 
-This line gives a variable a new value: RESERVE = 3000, or RESERVE = credits for the credits you hold now. A number can also change by a step: COUNT = COUNT + 1, and -, *, and / work the same way. A variable that holds an ideology, a resource, or a project takes a name: GOOD = titanium. Create the variable first, with a var line at the top of a program.
+This line gives a variable a new value: RESERVE = 3000, or RESERVE = credits for the credits you hold now. A number can also change by a step: COUNT = COUNT + 1, and -, *, and / work the same way. A variable that holds an ideology, a resource, or a project takes a name: GOOD = titanium. One that holds a text takes a text in quotes: GOAL = "build ships". Create the variable first, with a var line at the top of a program.
 
 ### `panels:programs.build_help.text` 4c1c5bc6
 
@@ -3229,9 +3229,9 @@ This line raises the demand level of one of the goods you launch, as the Promote
 
 This line boosts one kind of building for several days, as the Overclock command of that name does: overclock mining raises your extractors' output, overclock factories raises your processing buildings' output and the materials they use. Each time a program runs the line the boost grows, up to the command's limit.
 
-### `panels:programs.load_talents_help.text` 3c883289
+### `panels:programs.load_talents_help.text` 245170cb
 
-This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
+This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. A variable that holds a text can stand for the name: load talents SETUP. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
 ### `panels:programs.load_inline_help.text` fb45f9ec
 
@@ -3245,9 +3245,9 @@ With nothing in the braces, this line clears a program tab and frees its process
 
 This line buys land with your credits, as the Buy Land button on the Buildings panel does. Add up to N and the line buys only while you own less than N land in all, then is done: buy land up to 40.
 
-### `panels:programs.list_help.text` d9838819
+### `panels:programs.list_help.text` fa4939f5
 
-This line writes a list that the program's other lines can read: PROJECT_LIST = [foundation grant, lunar cartography]. The entries are all numbers, or all names of projects, resources, or ideologies. The line takes no day, and it works from anywhere in the program. Only this program can read the list.
+This line writes a list that the program's other lines can read: PROJECT_LIST = [foundation grant, lunar cartography]. The entries are all numbers, all names of projects, resources, or ideologies, or all texts in quotes: GOALS = ["build ships", "max ideology"]. The line takes no day, and it works from anywhere in the program. Only this program can read the list.
 
 ### `panels:programs.lookup_act1_help.text` 0433c9a5
 
@@ -3277,9 +3277,9 @@ This line puts exactly N launch pads on one good: set pads helium-3 2. With too 
 
 This line sets the share of your new Insight that goes to ATLAS, as the slider on ATLAS's card does. For example, pay atlas 50% gives him half of it until the price of his next action is paid, and after that you keep all of it. With no percent, the line gives him all of it until the price is paid.
 
-### `panels:programs.load_program_help.text` 917207b7
+### `panels:programs.load_program_help.text` 84350418
 
-This line loads one of your saved programs into a program tab, as the Library's Load button does: load "Mining" into B. The line never replaces a tab's unsaved edits, and it is done while the tab already holds that program. Write "this" for the tab the line runs in: load "Mining" into this.
+This line loads one of your saved programs into a program tab, as the Library's Load button does: load "Mining" into B. The line never replaces a tab's unsaved edits, and it is done while the tab already holds that program. Write "this" for the tab the line runs in: load "Mining" into this. A variable that holds a text can stand for the name: load NEXT into B.
 
 ### `panels:programs.assign_processors_help.text` a8e50539
 
@@ -6485,9 +6485,9 @@ ATLAS's strength comes from how much land you own. Once you own enough for him t
 
 You steer this share of the Earth Tech that Earth's scientists make on their own toward the tracks you tick.
 
-### `panels:term_help.variables.text` e92a1708
+### `panels:term_help.variables.text` b9cbac79
 
-A variable is a named value that all your programs share: a number, or the name of an ideology, a resource, or a project. A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts with. A line such as RESERVE = 5000 changes it, so one program can steer the others. The Lasts column says how long a variable keeps its value.
+A variable is a named value that all your programs share: a number, the name of an ideology, a resource, or a project, or a text in quotes, such as "build ships". A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts with. A line such as RESERVE = 5000 changes it, so one program can steer the others. The Lasts column says how long a variable keeps its value.
 
 ### `panels:term_help.alert.text` 15e66825
 
@@ -8040,6 +8040,18 @@ this program has no list {list}
 ### `panels:line.done_after_first.text` 999935ac
 
 ⚠ done after the first one
+
+### `panels:line.fund_once.text` 2721fbd1
+
+This project can be built more than once. Without 'up to N', this line is done after the first one.
+
+### `panels:line.never_true.text` 13989015
+
+⚠ never true
+
+### `panels:line.nothing_sets.text` 3b9601ef
+
+Nothing sets {name} to "{text}".
 
 ### `panels:line.load_failed.text` 013eec8d
 

@@ -16,7 +16,7 @@ an undo step of its own; after an undo no line is due one until typed in. Lines 
 at once (a paste) get theirs on Apply, in one step, but the caret's line, on leaving it.
 
 **Completion** (461). In Text, with the caret at a line's end and nothing selected, gray text
-after it shows the rest of the word (`programComplete`, the engine's: [programs-text.md](../rules/programs-text.md),
+after it shows the rest of the word (`programComplete`, the engine's: [programs-text-help.md](../rules/programs-text-help.md),
 *Completion*), asked for on every keystroke. Tab takes it, typed in as any edit, so Ctrl+Z takes
 it back in one step; typing on ignores it; Esc hides it until the next key (the view stays
 open); Shift+Tab un-indents as ever. It is drawn in the colored layer (`.te-ghost`), never in the
@@ -29,9 +29,10 @@ text area's value, so nothing copies, applies or saves it.
 ## A red line's fix
 
 (615, Matt.) Where the engine knows the one replacement for a red line (`programFixes`:
-[programs-text.md](../rules/programs-text.md), *Fixes*), the notes column shows that in place of the
+[programs-text-help.md](../rules/programs-text-help.md), *Fixes*), the notes column shows that in place of the
 reason, underlined, as a button (`.te-fix`): the line as it would read, or "add var RESERVE = 0" for a missing
-variable. Asked for once each time the text is parsed, and only with a red line in it. A line with no fix keeps its reason.
+variable. (616) So does a line warned that nothing sets the text it compares with, in amber, a ⚠ before it. Asked for once
+each time the text is parsed, and only with a red or warned line in it. A line with no fix keeps its reason or warning.
 
 - **A click** (`takeFix`) types it in as any edit, so one Ctrl+Z takes it back and it applies as typing does. (With an
   added `var` line applied, then undone, the line still reads: the game holds the variable to the run's end, 527.) The

@@ -66,7 +66,7 @@ const PAIRS = [
   ['#ffffff', ['#c62828', '#2e7d32', '#1565c0']],
   // 387: the Programs Text mode's colors, in the editor (card), the All instructions list
   // (panel) and its hovered entry (sel-bg).
-  ...['control', 'verb', 'thing', 'number', 'variable'].map((k) => [`syn-${k}`, ['card', 'panel', 'sel-bg']]),
+  ...['control', 'verb', 'thing', 'number', 'text', 'variable'].map((k) => [`syn-${k}`, ['card', 'panel', 'sel-bg']]),
   ...['energy', 'regolith', 'ice', 'he3', 'titanium', 'circuits', 'propellant', 'credits', 'science', 'land', 'boredom', 'processors', 'earth_tech_points', 'insight'].map((k) => [`res-${k}`, ['card', 'panel', 'sel-bg']]),
 ];
 

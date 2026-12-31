@@ -1,19 +1,19 @@
 # Programs: variables
 
 Split from [programs.md](programs.md) (lines, running, blocks; actions: [programs-actions.md](programs-actions.md)); 328, Matt's Dec 10
-design, 487 (types), 524 (`var` lines) and 527 (lifetimes). The text forms are in [programs-text.md](programs-text.md); the panel is
+design, 487 (types), 524 (`var` lines), 527 (lifetimes) and 616 (text). The text forms are in [programs-text.md](programs-text.md); the panel is
 [../ui/programs-variables.md](../ui/programs-variables.md); the ruling is
 [../rulings/programs-panels.md](../rulings/programs-panels.md), *Variables*.
 
-A program variable is a named value that all `program_count` tabs share: a number, or the name
-of an ideology, a resource or a project. One program can set a variable that the others read, so a
+A program variable is a named value that all `program_count` tabs share: a number, the name
+of an ideology, a resource or a project, or a text. One program can set a variable that the others read, so a
 "director" tab can steer the rest. There are no general expressions. A list a program writes and the line
 that sets a variable from it (`X = LIST[key]`, 496): [programs-lists.md](programs-lists.md).
 
 ## Rules
 
 **A `var` line declares a variable** (524, Matt): `var RESERVE = 3000`, `var AXIS = rationalist`,
-`var GOOD = titanium`, `var SHIP = cutter` (`Op::Var`, JSON `{"op": "var", "name": ..., "value": ...}`, and `"life"` for a longer lifetime, below).
+`var GOOD = titanium`, `var SHIP = cutter`, `var GOAL = "max ideology"` (`Op::Var`, JSON `{"op": "var", "name": ..., "value": ...}`, and `"life"` for a longer lifetime, below).
 The value is a constant, the variable's start value, and gives its type. The line is the only home of
 a start value: it saves, loads, exports and goes unsaved with its program.
 
@@ -24,12 +24,13 @@ a start value: it saves, loads, exports and goes unsaved with its program.
   (`Program::top`): a program of `var` lines and one command runs that command every day.
 
 **Which variables are declared** (`variables::walk`, kept in `Run.declared`): those by the programs
-in tabs, and by every saved program their `load "<program>"` lines name, one in a `load {…}`
+in tabs, and by every saved program their `load "<program>"` lines name, or (616) their `load NEXT` lines
+could (*Text*, below), one in a `load {…}`
 line's braces too, followed from program to program, each read once, so programs that load each
 other end. All programs share them.
 
-- **Load order:** the tabs in order, each one's lines from the top, each `load` followed as it is
-  met. The first `var` line of a name gives its start value, type and lifetime; a line that doesn't fit that type is red.
+- **Load order:** the tabs in order, each one's lines from the top, each `load "<program>"` followed as it is
+  met; then, for each `load NEXT` line in that order, the programs NEXT could name, by name. The first `var` line of a name gives its start value, type and lifetime; a line that doesn't fit that type is red.
 - **A saved program open in a tab** (the tab's source; the first such tab) counts by the tab's lines, unsaved
   edits and all (`variables::standing`).
 - **Read again** (`variables::refresh`) whenever it could change: a program edited, loaded, cleared or saved, by
@@ -62,9 +63,9 @@ other end. All programs share them.
 - **To do something once a run** (`COUNT = COUNT + 1`), a line needs a condition: `if run day = 0`, a
   run's first day being day 0, as the startup program's first instruction, which runs that day.
 
-**Types** (`state::VarType`): number, ideology, resource, project (ships are projects). A value
+**Types** (`state::VarType`): number, ideology, resource, project (ships are projects), text (616). A value
 (`VarValue`) carries its type: JSON `"3000.000000"` for a
-number, `{"resource": "titanium"}` for a name. A resource variable holds any resource with an
+number, `{"resource": "titanium"}` for a name, `{"text": "max ideology"}` for a text. A resource variable holds any resource with an
 amount (not land or processors). The view's `variable_types` lists the types and what each may
 be given in the panel: every ideology, and the resources and projects seen this career
 (`variables::choices`). A line's text may name any.
@@ -118,6 +119,23 @@ running. `fund X` alone funds an ideology or a project, by X's type.
 **Comparing names:** `if GOOD = titanium` (the clause's `name`), `if AXIS = OTHER` (its `var`), by
 `=` alone. A resource variable left of a number (or a number variable) is its stock.
 
+**Text** (616, Matt): a variable that names a goal the other programs read, or what to load.
+
+- **Always in double quotes**, curly ones read as straight. Any characters but a double quote, a line
+  break or a tab, at most a line's `line_text_max` (`variables::text_ok`); empty is a text. Kept and shown as typed.
+- **Compared by `=` alone**, with a quoted text (the clause's `text`) or another text variable, capitals
+  aside: `if GOAL = "Max Ideology"`. No joining, and nothing is read inside the quotes.
+- **It stands where a quoted name does:** `load NEXT into B`, `load talents SETUP` (the line's `var`, its
+  `target` none), and nowhere else. The one rule above holds: the line does what it would with that text typed
+  in, read as it runs, so the name keeps its capitals as a quoted one does. A text that names nothing saved, an empty one
+  too, is the right type with the wrong value: the line fails, its `why` naming the text.
+- **What one could hold** (`variables::Texts`): with no joining, every text is written out, in its `var` lines,
+  its `X = "..."` lines, a list it is set from, the same for any variable it is copied from, or it is what it holds now.
+  The lines read are those of the programs that declare the variables (above), so a program found by `load NEXT` may give
+  NEXT more: they are read again until nothing new turns up.
+- **The typo warning:** a condition comparing it with a text it could never hold reads and runs, false, with the
+  warning (`variables::never_holds`, [programs-fund.md](programs-fund.md), *Fund up to N*): Nothing sets GOAL to "max ideolgy".
+
 **`X = value`** (`Op::Set`, JSON `{"op": "set", "variable": ..., "value": ...}`): costs the day
 and runs once per processor running, as any line (`COUNT = COUNT + 1` on three adds 3). X's type says
 what the right side means:
@@ -129,6 +147,7 @@ what the right side means:
 | `X = X + N`, `X = X - N`, (607) `X = X * N`, `X = X / N` | `add`, `sub`, `mul`, `div` | a number: itself plus, minus, times or over N, fraction kept (six places, rounded down); past the largest number a variable holds it stops there; N a number or a variable |
 | `X = titanium` | `reading` | a number: titanium's amount; a resource: titanium itself |
 | `X = humanist`, `X = cutter` | `name` | the ideology or project |
+| `X = "build ships"` | `text` | the text |
 | `X = Y` | `reading` | what Y, of the same type, holds now |
 | `X = LIST[key]` | its own `Op::Lookup` | that entry of the program's list ([programs-lists.md](programs-lists.md)) |
 

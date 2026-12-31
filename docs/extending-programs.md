@@ -45,6 +45,19 @@ a kind opened by its own research also gets a `kept_research` override in `confi
 **A variable's view** (`VariableView`): the page reads `start` and `by` in `ui/VariablesPanel.tsx`, `by` and
 `start_name` in `ui/ProgramLogic.tsx`, `start` in `ui/programEdit.ts`.
 
+**A new variable type** (as 616's text) is a `state::VarType` and a `VarValue`; the compiler finds the `match`es on both.
+These it doesn't:
+- **Engine** (`crates/hh-core/src`): how a line reads and writes a value of it (`var_line`, `list_line`, `assign_line` in
+  `program_text/names.rs`; `clause` in `program_text.rs`; `write.rs`), its field on `Clause` and `SetValue`
+  (`check_line`, `names_exist` in `checks.rs`), its errors (`compare_error`, `assign_error`, `type_error` in `variables.rs`, and
+  the ones naming every type: `git grep "ideology, resource, or project"`), `Slot` and `uses` (`state/program.rs`) where a line takes one,
+  `complete.rs`, `fix.rs` (`start`), `program_hovers.rs`, a color in `program_highlight.rs`.
+- **Page:** `VariableKind`, `VariableValue`, `Clause` and `SetValue` (`engine.ts`), `ui/variableFields.tsx`, the add row of
+  `ui/VariablesPanel.tsx`, `ClauseEdit` (`ui/ProgramLogic.tsx`), `comparesNames` and `withReading` (`ui/programEdit.ts`),
+  `conditionText` (`ui/programWords.ts`); a color also in `style.css`, `contrast.mjs`.
+- **Cards** (`content/panels.json`) that say what a value can be: `programs.var_help`, `var_act1_help`, `assign_help`,
+  `list_help`, `term_help.variables`.
+
 **A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s
 `cmp_of`), `Cmp::test`, the comparison loop in `crates/hh-core/src/tests/logic.rs`,
 the web `Cmp` (`engine.ts`) and `CMPS` (`ui/programWords.ts`), the form line in

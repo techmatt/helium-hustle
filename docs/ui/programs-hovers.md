@@ -16,7 +16,7 @@ their height*.
 | A resource with a cap | "Energy: 40 of 100 now, 40% full", whichever unit the line uses |
 | `<reading> % N` | "Run day 45; 45 % 7 = 3" |
 | `if`, `else if`, `while` | Whether the condition is true now (what its last check read is the row's own hover's, 614); with one part its reading's value, with `and` / `or` each part as "True: ..." or "False: ..." |
-| A variable, wherever it stands | Its value now; if it holds a resource or a project the player has met, that card too |
+| A variable, wherever it stands | Its value now; if it holds a resource or a project the player has met, that card too; (616) on a `load` line, what that text names, or that nothing is saved under it |
 | `var`, `timeline var`, `forever var` at a line's start (615) | How long the value of each of the three lasts, `timeline var` left out before Act 2 |
 | A list's name | Its entries, and the one in use in a line that looks one up |
 | `up to N` | "Have 6 of 10 now", "Rank 2 of 5 now", or "Completed 1 of 3 now" |

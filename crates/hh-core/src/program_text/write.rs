@@ -39,6 +39,11 @@ pub fn entry_text(e: &Entry) -> String {
         }
         Op::Build { up_to: Some(n), .. } | Op::BuyLand { up_to: Some(n) } => *n = MARK,
         Op::Act { amount: Some(Amount::N(n)), .. } => *n = MARK,
+        // 616: a text variable in the quoted name's place.
+        Op::Act { verb: Verb::LoadTalents, .. } => return format!("load talents {v}"),
+        Op::Act { verb: Verb::LoadProgram, tab, .. } => {
+            return format!("load {v} into {}", tab.unwrap_or(Tab::At(0)).text());
+        }
         // `X = X + STEP`: the line's number is the step.
         Op::Set { var: x, value: SetValue::Add(_) } => return format!("{x} = {x} + {v}"),
         Op::Set { var: x, value: SetValue::Sub(_) } => return format!("{x} = {x} - {v}"),
@@ -128,7 +133,7 @@ pub(crate) fn clause_text(c: &Clause) -> String {
     } else {
         ""
     };
-    let name = c.name.as_deref().map(name_of);
+    let name = c.name.as_deref().map(name_of).or_else(|| c.text.as_deref().map(quoted));
     let v = name.or_else(|| c.var.clone()).unwrap_or_else(|| number(c.value));
     format!("{} {} {v}{pct}", left_text(c), c.cmp.symbol())
 }
@@ -164,14 +169,16 @@ fn set_text(var: &str, value: &SetValue) -> String {
         SetValue::Mul(v) => format!("{var} * {}", number(*v)),
         SetValue::Div(v) => format!("{var} / {}", number(*v)),
         SetValue::Name(id) => name_of(id),
+        SetValue::Text(text) => quoted(text),
     }
 }
 
-/// A value written out: its number, or its thing's name.
+/// A value written out: its number, its thing's name, or (616) its text in quotes.
 pub(crate) fn value_text(v: &VarValue) -> String {
     match v {
         VarValue::Number(n) => number(*n),
         VarValue::Named(n) => name_of(n.id()),
+        VarValue::Text { text } => quoted(text),
     }
 }
 

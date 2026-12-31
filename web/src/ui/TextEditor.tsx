@@ -11,7 +11,7 @@
 // (387) The text is drawn in colors by kind: a colored copy under the clear text area.
 // (461) At the end of a line the copy also shows the engine's completion of the word being typed
 // (`program_complete`) in gray: Tab types it, Esc hides it; it is never in the text.
-// (615) A red line the engine knows the one fix for (`program_fixes`) shows it in the notes column: a click types it.
+// (615) A red line, or (616) one with a warning, that the engine knows the one fix for (`program_fixes`) shows it in the notes column: a click types it.
 // (492) A line that opens a block gets its colon as the caret leaves it (`leaveLine`), pasted ones
 // on Apply; Enter keeps the indent, a level deeper after such a line, and Backspace at a line's
 // first word goes a level back.
@@ -62,7 +62,7 @@ function lineEnd(a: HTMLTextAreaElement): number | null {
   return document.activeElement === a && at === a.selectionEnd && end ? at : null;
 }
 
-/** (615) The click-to-fixes of a draft's red lines; none for a text the engine can't take. */
+/** (615) The click-to-fixes of a draft's red and warned lines; none for a text the engine can't take. */
 function fixesOf(text: string, program: number): LineFix[] {
   try {
     return programFixes(text, program);
@@ -523,9 +523,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     return true;
   };
 
-  // 615: the red lines' fixes, by text line, in the text last parsed.
+  // 615: the red lines' fixes, 616: and the warned ones', by text line, in the text last parsed.
   const fixes = useMemo(() => {
-    if (!parsed?.result?.lines.some((l) => l.status === 'red')) return new Map<number, LineFix>();
+    if (!parsed?.result?.lines.some((l) => l.status === 'red' || l.warning)) return new Map<number, LineFix>();
     return new Map(fixesOf(parsed.text, program).map((f) => [f.line, f]));
   }, [parsed]);
   // A click on line `k`'s: typed in as any edit, one step of the browser's undo, the caret and the scroll
@@ -841,8 +841,30 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               // 468: a line that runs says its last result this pass, as its Blocks row does.
               const said = st?.pass;
               const hover = e?.op === 'command' && c ? commandHelp(c.id, e.count, said) : tip(said);
-              // 466: a warning on a line that runs takes the note's place, its hover both.
               const warning = lineWarning(result, k);
+              // 615: a red line's fix takes the note's place, its hover the reason's too; 616: so does
+              // the fix of a line with a warning.
+              const fix = (st?.dot === 'red' || warning !== null) && k !== brkText ? fixes.get(k) : undefined;
+              if (fix) {
+                const line = fix.text.trim();
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    class={`te-row te-note ${warning !== null ? 'te-note-warns' : 'te-note-red'} te-fix`}
+                    data-testid="line-fix"
+                    data-line-warning={warning !== null ? '' : undefined}
+                    // Keep the caret in the text area.
+                    onMouseDown={(ev) => ev.preventDefault()}
+                    onClick={() => takeFix(k)}
+                    {...fixTip(fix, warning ?? st?.pass ?? null, v.variable_lives)}
+                  >
+                    {warning !== null && '⚠ '}
+                    {fix.kind === 'var' ? panelText('editor.fix_add', { line }) : line}
+                  </button>
+                );
+              }
+              // 466: a warning on a line that runs takes the note's place, its hover both.
               if (warning !== null && k !== brkText) {
                 return (
                   <div key={k} class="te-row te-note te-note-warns" data-line-warning {...tip(said ? `${warning} ${said}` : warning)}>
@@ -855,25 +877,6 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
                   <div key={k} class={`te-row te-note te-note-${brk.held ? 'held' : 'failed'} te-break`} data-testid="load-break-why" {...tip(loadBreakTip(brk))}>
                     {brk.reason}
                   </div>
-                );
-              }
-              // 615: a red line's fix takes the note's place, its hover the reason's too.
-              const fix = st?.dot === 'red' && k !== brkText ? fixes.get(k) : undefined;
-              if (fix) {
-                const line = fix.text.trim();
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    class="te-row te-note te-note-red te-fix"
-                    data-testid="line-fix"
-                    // Keep the caret in the text area.
-                    onMouseDown={(ev) => ev.preventDefault()}
-                    onClick={() => takeFix(k)}
-                    {...fixTip(fix, st?.pass ?? null, v.variable_lives)}
-                  >
-                    {fix.kind === 'var' ? panelText('editor.fix_add', { line }) : line}
-                  </button>
                 );
               }
               // 543: a kept note has its own color, whatever the last day's dot; softer once older.

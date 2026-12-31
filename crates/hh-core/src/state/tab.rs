@@ -235,6 +235,8 @@ pub enum ClauseRead {
     Number { value: Fx, against: Fx },
     /// The id its variable held, compared with a name.
     Name(String),
+    /// (616) The text its variable held, compared with a text.
+    Text(String),
     /// Nothing to read: the clause was false.
     Nothing,
 }

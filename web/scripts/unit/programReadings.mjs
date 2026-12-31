@@ -119,13 +119,21 @@ tally.n += 9;
   assert.equal(comparesNames({ ...stock, var: 'RESERVE' }, variables), null);
   assert.deepEqual(otherUnit(v('GOOD')), { kind: 'percent', resource: 'GOOD' });
   assert.deepEqual(otherUnit({ kind: 'percent', resource: 'GOOD' }), v('GOOD'));
+  // 616: a text variable compares with a text, one in capitals too, or another text variable.
+  const texts = [...variables, { name: 'GOAL', kind: 'text', start: { text: 'MAX' } }, { name: 'NEXT', kind: 'text', start: { text: '' } }];
+  const goal = withReading(c, v('GOAL'), texts);
+  assert.deepEqual(goal, { reading: v('GOAL'), cmp: 'eq', value: '0', ...none, text: 'MAX' });
+  assert.equal(comparesNames(goal, texts), 'text');
+  assert.deepEqual(withReading(c, v('NEXT'), texts), { ...goal, reading: v('NEXT'), text: '' });
+  assert.equal(comparesNames(nameClause(v('GOAL'), 'NEXT'), texts), 'text');
+  assert.deepEqual(withReading(goal, c.reading, texts), { reading: c.reading, cmp: 'gt', value: '0', ...none });
   // The lines Blocks shows as text; a saved program's name in capitals is no variable.
   const act = (verb, target, more = {}) => ({ op: 'act', verb, target, ...more });
-  for (const e of [{ op: 'command', command: 'promote', target: 'GOOD', count: 1 }, act('fund', 'SHIP'), act('fund', 'ship_cutter', { resource: 'GOOD' }), act('fund', 'ship_cutter', { up_to: 'N1' }), { op: 'set', variable: 'GOOD', value: { number: '1' } }, { op: 'list', name: 'NUMS', entries: ['1.000000'] }, { op: 'lookup', variable: 'GOOD', list: 'GOODS', key: { number: '1.000000' } }, { op: 'buy_land', up_to: 1, var: 'ACRES' }])
+  for (const e of [{ op: 'command', command: 'promote', target: 'GOOD', count: 1 }, act('fund', 'SHIP'), act('fund', 'ship_cutter', { resource: 'GOOD' }), act('fund', 'ship_cutter', { up_to: 'N1' }), { op: 'set', variable: 'GOOD', value: { number: '1' } }, { op: 'list', name: 'NUMS', entries: ['1.000000'] }, { op: 'lookup', variable: 'GOOD', list: 'GOODS', key: { number: '1.000000' } }, { op: 'buy_land', up_to: 1, var: 'ACRES' }, { op: 'act', verb: 'load_program', tab: 1, var: 'NEXT' }])
     assert.equal(namesVariable(e), true, JSON.stringify(e));
   for (const e of [{ op: 'command', command: 'promote', target: 'he3', count: 1 }, act('fund', 'ship_cutter', { up_to: 3 }), act('load_program', 'MAIN')])
     assert.equal(namesVariable(e), false, JSON.stringify(e));
-  tally.n += 21;
+  tally.n += 27;
 }
 
 // 340: a clause's number and `%` boxes take a variable's name (`credits < RESERVE`, `% CYCLE`).

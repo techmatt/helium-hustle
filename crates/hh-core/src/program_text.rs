@@ -6,6 +6,9 @@
 //! and takes the shorter forms listed there; writing gives one canonical form, so
 //! text read from `to_text` reads back to the same lines.
 
+use std::cell::OnceCell;
+use std::rc::Rc;
+
 use serde::Serialize;
 
 use crate::content::content;
@@ -13,8 +16,8 @@ use crate::fx::Fx;
 use crate::modules::programs;
 use crate::rules::Rules;
 use crate::state::{
-    same_lines, Above, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, ListKey, Op, Reading, SetValue,
-    Share, ShareAmount, Tab, UpTo, VarValue, Verb, FUND, THIS_TAB,
+    quoted, same_lines, Above, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, ListKey, Op, Reading,
+    SetValue, Share, ShareAmount, Tab, UpTo, VarValue, Verb, FUND, THIS_TAB,
 };
 use crate::view::LineSays;
 
@@ -23,11 +26,11 @@ mod fix;
 mod instructions;
 mod names;
 mod write;
-pub use complete::{complete, Completion};
+pub use complete::{complete, complete_draft, Completion};
 pub use fix::{fixes, Fix, FixKind};
 pub use instructions::{instructions, Instruction, InstructionChoice, InstructionGroup};
 use names::*;
-pub(crate) use names::{list_name, var_parts, var_text};
+pub(crate) use names::{list_name, list_pieces, var_parts, var_text, QUOTES, TEXT_BESIDE};
 pub use write::*;
 
 /// (328) A variable's stand-in while a line naming some is read: the k-th name
@@ -598,11 +601,21 @@ fn clause_rest(words: &[&str], at: usize, cmp: Cmp, what: &str) -> Result<Clause
     }
     let value = match Fx::parse(&raw) {
         Ok(v) => v,
-        // 487: beside a variable alone, a name.
+        // 616: beside a variable alone, a text.
+        Err(_) if is_text_sign(&raw) && pct => return Err("nothing goes after a text's closing quote".to_string()),
+        Err(_) if is_text_sign(&raw) => {
+            let reading = reading_of(&what, false)?;
+            if !matches!(reading, Reading::Variable { .. }) {
+                return Err(TEXT_BESIDE.to_string());
+            }
+            return Ok(Clause { text: Some(raw), ..Clause::new(reading, cmp, Fx::ZERO) });
+        }
+        // 487: or a name.
         Err(_) if mark_word(&what).is_some() && !pct => {
             let right = words[at + 1..].join(" ");
-            let name = thing_named(&right)
-                .ok_or_else(|| format!("{right:?} isn't a number, or an ideology, resource, or project"))?;
+            let name = thing_named(&right).ok_or_else(|| {
+                format!("{right:?} isn't a number, or an ideology, resource, or project (a text goes in quotes)")
+            })?;
             return Ok(Clause { name: Some(name), ..Clause::new(Reading::Variable { name: what }, cmp, Fx::ZERO) });
         }
         Err(_) => return Err(format!("{raw:?} isn't a number")),
@@ -688,7 +701,7 @@ fn unquote(name: &str) -> Option<&str> {
 fn unquoted(code: &str) -> impl Iterator<Item = (usize, char)> + '_ {
     let mut quoted = false;
     code.char_indices().filter(move |(_, ch)| {
-        let quote = matches!(ch, '"' | '\u{201c}' | '\u{201d}');
+        let quote = QUOTES.contains(ch);
         quoted ^= quote;
         !quoted && !quote
     })
@@ -810,7 +823,7 @@ fn load_named(line: &str) -> Result<Option<Op>, String> {
     if lower.strip_prefix("talents").is_some_and(|a| a.is_empty() || a.starts_with([' ', '\t', '"', '\u{201c}'])) {
         return match unquote(rest["talents".len()..].trim()).filter(|n| !n.is_empty()) {
             Some(name) => Ok(Some(Op::act(Verb::LoadTalents, Some(name), None, None))),
-            None => Err("load talents \"<setup>\": the setup's name in quotes".to_string()),
+            None => Err("load talents \"<setup>\": the setup's name in quotes, or a text variable".to_string()),
         };
     }
     // The last `into` standing as a word, any spacing (478: none needed after the closing quote).
@@ -822,7 +835,9 @@ fn load_named(line: &str) -> Result<Option<Op>, String> {
         return Ok(None);
     };
     let Some(name) = unquote(rest[..at].trim()) else {
-        return Err("load \"<program>\" into <tab letter | this>: the program's name in quotes".to_string());
+        return Err(
+            "load \"<program>\" into <tab letter | this>: the program's name in quotes, or a text variable".to_string()
+        );
     };
     if name.is_empty() {
         return Err("load which saved program?".to_string());
@@ -850,11 +865,15 @@ pub(crate) fn parse_op(line: &str) -> Result<Op, String> {
 /// (328, 487) One line as an instruction and the variable standing in its own number, if one
 /// does (`Entry.var`). A name in ALL CAPS (`variables::well_formed`, not a game name) reads
 /// as a variable where a number goes, where an ideology, resource or project does, or as a
-/// condition's reading; `<NAME> = ...` sets one, (496) or writes a list; (524) `var <NAME> = ...` declares
+/// condition's reading, (616) or a `load` line's quoted name; `<NAME> = ...` sets one, (496) or writes a list; (524) `var <NAME> = ...` declares
 /// one. Whether a program declares the name, and with a
 /// type that fits there, is `programs::check_line`'s to say. (492) A line that opens a block may
 /// end in a colon, no other line.
 pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
+    // 616: a text's stand-in ([`lift_texts`]), typed.
+    if unquoted(line).any(|(_, c)| c == '⟦') {
+        return Err("a line has no ⟦ outside quotes".to_string());
+    }
     let Some(body) = line.trim_end().strip_suffix(':') else {
         return read_line(line);
     };
@@ -878,6 +897,12 @@ pub(crate) const WRITE_GOODS: &str =
 
 /// [`parse_line`], but for a block line's colon.
 fn read_line(line: &str) -> Result<(Op, Option<String>), String> {
+    // 616: a condition's quoted texts aside, so none of their words is the line's.
+    if let Some((bare, texts)) = lift_texts(line)? {
+        let mut read = read_line(&bare).map_err(|why| with_texts(&why, &texts))?;
+        put_texts(&mut read.0, &texts);
+        return Ok(read);
+    }
     // 410: inline code first, its own lines read, and their variables marked, one by one.
     if let Some(op) = load_inline(line)? {
         return Ok((op, None));
@@ -887,6 +912,9 @@ fn read_line(line: &str) -> Result<(Op, Option<String>), String> {
     }
     if let Some(set) = assign_line(line)? {
         return Ok(set);
+    }
+    if let Some(load) = load_by(line)? {
+        return Ok(load);
     }
     let plain = parse_plain(line);
     if plain.is_ok() {
@@ -1256,7 +1284,7 @@ pub struct TextLine {
     /// 437: a `fund` line's project's too, whatever the line's status (405: it waits).
     pub requires: Option<String>,
     /// (466) What to warn of on a line that reads and runs (`programs::warning`).
-    pub warning: Option<&'static str>,
+    pub warning: Option<programs::Warning>,
     /// (581) What it says until a program runs it, as a program's line does
     /// (`view::line_reason`): why it doesn't read or is locked, or that it hasn't run.
     pub says: Option<LineSays>,
@@ -1281,11 +1309,31 @@ fn clip(s: &str, max: usize) -> String {
 pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
     let declared = programs::variables::walk(r, g, &outline(text, &parse_line)).declared;
     if declared == g.run.declared {
-        return read_text(r, g, text);
+        return warned(r, g, read_text(r, g, text), None);
     }
     let mut h = g.clone();
     h.run.declared = declared;
-    read_text(r, &h, text)
+    warned(r, &h, read_text(r, &h, text), None)
+}
+
+/// (616) Every text the variables could hold ([`programs::variables::Texts`]) with `lines` standing in tab
+/// `program`, or beside every program where that is `None`.
+fn texts_with(r: &Rules, g: &GameState, lines: &[Entry], program: Option<u32>) -> programs::variables::Texts {
+    match program {
+        Some(t) => programs::variables::walk_draft(r, g, t, lines).texts(),
+        None => programs::variables::walk(r, g, lines).texts(),
+    }
+}
+
+/// A text read ([`read_text`]) with what the editors warn of on each line ([`programs::warning`]): it
+/// stands in tab `program`, if in one.
+fn warned(r: &Rules, g: &GameState, mut read: Parsed, program: Option<u32>) -> Parsed {
+    let given = OnceCell::new();
+    let texts = || given.get_or_init(|| Rc::new(texts_with(r, g, &read.entries, program))).clone();
+    for l in read.lines.iter_mut().filter(|l| l.status != "red") {
+        l.warning = l.entry.and_then(|e| programs::warning(g, &read.entries, e, &texts));
+    }
+    read
 }
 
 /// (524) The game with `text` standing in tab `program` in place of its lines, as far as the
@@ -1310,7 +1358,8 @@ fn drafted_by(r: &Rules, g: &GameState, text: &str, program: u32, read: ReadLine
 
 /// (524) [`parse`] for a draft of tab `program`, standing in place of its lines.
 pub fn parse_draft(r: &Rules, g: &GameState, text: &str, program: u32) -> Parsed {
-    read_text(r, &drafted(r, g, text, program), text)
+    let h = drafted(r, g, text, program);
+    warned(r, &h, read_text(r, &h, text), Some(program))
 }
 
 /// A text's lines as their words alone read, no variable, place or lock looked at: enough to say
@@ -1321,16 +1370,17 @@ fn outline(text: &str, read: ReadLine) -> Vec<Entry> {
     let line = |raw: &str| {
         let depth = levels.depth(raw).min(u8::MAX as usize) as u8;
         let body = raw.trim();
-        let op = match body.strip_prefix('#') {
-            Some(_) => Op::Note { text: String::new() },
-            None => read(body).map_or_else(|_| Op::Unparsed { text: body.to_string() }, |(op, _)| op),
+        let (op, var) = match body.strip_prefix('#') {
+            Some(_) => (Op::Note { text: String::new() }, None),
+            None => read(body).unwrap_or_else(|_| (Op::Unparsed { text: body.to_string() }, None)),
         };
-        Entry::at(op, depth)
+        Entry { var, ..Entry::at(op, depth) }
     };
     lines.map(line).collect()
 }
 
-/// [`parse`] with the variables the game holds (`programs::variables::known`), whatever the text declares.
+/// [`parse`] with the variables the game holds (`programs::variables::known`), whatever the text declares,
+/// and no line's warning ([`warned`]).
 pub fn read_text(r: &Rules, g: &GameState, text: &str) -> Parsed {
     read_text_by(r, g, text, &parse_line)
 }
@@ -1402,9 +1452,6 @@ fn read_text_by(r: &Rules, g: &GameState, text: &str, read_line: ReadLine) -> Pa
         lines.push(TextLine { entry: Some(entries.len()), status, reason, requires, warning: None, says: None });
         block = block.after(&e);
         entries.push(e);
-        if let Some(l) = lines.last_mut() {
-            l.warning = programs::warning(g, &entries, entries.len() - 1);
-        }
     }
     // 496: then what the program's lists say of each line, wherever the list stands.
     let lists = programs::lists::Lists::of(&entries);

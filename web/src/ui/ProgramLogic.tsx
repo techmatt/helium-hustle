@@ -11,12 +11,12 @@ import type { Above, Amount, Clause, ClauseView, Cmp, Condition, ConditionView, 
 import { capitalize, num, slotLetter, tabText } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, commandName, lineCommand, name, PanelLine } from './common';
-import { aboveText, clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, otherUnit, readAbove, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, withReading, yesNo } from './programEdit';
+import { aboveText, clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, otherUnit, readAbove, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, textClause, withReading, yesNo } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip, SlotReason } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
 import { NO_TAB, act, parseProgramText, programLineHovers, setNotice } from '../store';
-import { LifePick, StartField, TypePick, idOf, kindOf } from './variableFields';
+import { LifePick, StartField, TextValue, TypePick, idOf, kindOf } from './variableFields';
 import { multiValues, toggleMulti, toggleOrdered } from './multiTarget';
 import { panelText } from '../panelText';
 import { hoverHelp, nowTip, type LineAt } from './programHovers';
@@ -202,6 +202,45 @@ function NamePick({ v, c, kind, set }: { v: View; c: Clause; kind: VariableKind;
   );
 }
 
+/** (616) What a text's box takes in a Blocks row: a row's field, as wide as its text up to a limit. */
+const textField = (text: string) => ({ ...fieldSelect, style: { width: `${Math.min(24, Math.max(8, text.length + 2))}ch` } });
+
+/** The text pick's entry for a typed text, not another variable. */
+const TYPED = ' text';
+
+/** (616) The right side of a comparison of texts (`GOAL = "max ideology"`): a text box, or another text
+ * variable, picked where there is one. */
+function TextPick({ v, c, set }: { v: View; c: Clause; set: (c: Clause) => void }) {
+  const others = v.variables.filter((x) => x.kind === 'text' && !(c.reading.kind === 'variable' && c.reading.name === x.name)).map((x) => x.name);
+  const held = readingVariable(c.reading, v.variables);
+  if (c.var && !others.includes(c.var)) others.push(c.var);
+  return (
+    <>
+      {others.length > 0 && (
+        <select
+          aria-label="Text"
+          data-testid="clause-text-of"
+          value={c.var ?? TYPED}
+          onChange={(ev) => {
+            const to = ev.currentTarget.value;
+            set(to === TYPED ? textClause(c.reading, held ? startId(held) : '') : nameClause(c.reading, to));
+          }}
+        >
+          <option value={TYPED}>Text</option>
+          <optgroup label="Variables">
+            {others.map((x) => (
+              <option key={x} value={x}>
+                {x}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+      )}
+      {!c.var && <TextValue field={textField(c.text ?? '')} value={c.text ?? ''} label="Text" cls="clause-text" set={(text) => set(textClause(c.reading, text))} />}
+    </>
+  );
+}
+
 /** The comparison list's entry that puts a resource's name on the right, not a number. */
 const NAMED = 'name';
 
@@ -292,7 +331,7 @@ function ClauseEdit({ v, c, now, set, at: line, role }: { v: View; c: Clause; no
             value={kind ? NAMED : c.cmp}
             onChange={(ev) => {
               const to = ev.currentTarget.value;
-              if (to === NAMED) set(nameClause(c.reading, held ? startId(held) : ''));
+              if (to === NAMED) set(held?.kind === 'text' ? textClause(c.reading, startId(held)) : nameClause(c.reading, held ? startId(held) : ''));
               else set({ ...(kind ? withReading(c, c.reading, v.variables) : c), cmp: to as Cmp });
             }}
           >
@@ -305,7 +344,9 @@ function ClauseEdit({ v, c, now, set, at: line, role }: { v: View; c: Clause; no
               ))}
             {(kind || held?.kind === 'resource') && <option value={NAMED}>{kind && kind !== 'resource' ? '=' : '= name'}</option>}
           </select>
-          {kind ? (
+          {kind === 'text' ? (
+            <TextPick v={v} c={c} set={set} />
+          ) : kind ? (
             <NamePick v={v} c={c} kind={kind} set={set} />
           ) : (
           <NumberField
@@ -642,7 +683,7 @@ function DeclareLine({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'var'
       ) : (
         <span class="muted">{type?.label ?? capitalize(kind)}</span>
       )}
-      <StartField start={e.value} startName={startName} types={v.variable_types} label={panelText('variables.start_value', { name: e.name })} set={(value) => set({ ...e, value })} />
+      <StartField start={e.value} startName={startName} types={v.variable_types} label={panelText('variables.start_value', { name: e.name })} set={(value) => set({ ...e, value })} field={textField(id)} />
       {x && (
         <span class="muted variable-line-now">
           <PanelLine id="variables.line_now" vars={{ value: typeof x.current === 'string' ? num(x.current, 2) : (x.current_name ?? '') }} />

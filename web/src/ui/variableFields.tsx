@@ -1,11 +1,12 @@
 // A program variable's type, start value and (527) lifetime as fields (328, 487): the Variables
 // panel's rows and (524) a `var` line's row in Blocks draw the same ones.
 
+import type { InputHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
 import type { VariableKind, VariableLife, VariableTypeView, VariableValue } from '../engine';
 import { capitalize, decimalOf } from '../format';
 
-/** A value's id, for a variable that holds a name ('' for a number). */
+/** A value's id, for a variable that holds a name, or its text ('' for a number). */
 export function idOf(x: VariableValue): string {
   return typeof x === 'string' ? '' : Object.values(x)[0];
 }
@@ -15,7 +16,7 @@ export function kindOf(x: VariableValue): VariableKind {
   return typeof x === 'string' ? 'number' : (Object.keys(x)[0] as VariableKind);
 }
 
-/** `id` as a value of type `kind`. */
+/** `id` (a text itself) as a value of type `kind`. */
 export function named(kind: VariableKind, id: string): VariableValue {
   return { [kind]: id } as VariableValue;
 }
@@ -32,6 +33,29 @@ export function NumberStart({ value, label, cls, input, enter, change }: { value
       onInput={(ev) => input(ev.currentTarget.value)}
       onKeyDown={(ev) => ev.key === 'Enter' && enter?.()}
       onChange={(ev) => change?.(ev.currentTarget.value)}
+    />
+  );
+}
+
+/** (616) A text box for a text, its quotes left out: `set` gets a changed one, on Enter or leaving it. */
+export function TextValue({ value, label, cls, set, field }: { value: string; label: string; cls: string; set: (text: string) => void; field?: InputHTMLAttributes<HTMLInputElement> }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  // Redraws after every change, so a refused text goes back to the value at once.
+  const [, redraw] = useState(0);
+  return (
+    <input
+      type="text"
+      class={cls}
+      aria-label={label}
+      value={draft ?? value}
+      onInput={(ev) => setDraft(ev.currentTarget.value)}
+      onChange={(ev) => {
+        const text = ev.currentTarget.value;
+        setDraft(null);
+        redraw((n) => n + 1);
+        if (text !== value) set(text);
+      }}
+      {...field}
     />
   );
 }
@@ -66,7 +90,7 @@ export function TypePick({ types, now, label, cls, pick }: { types: VariableType
     >
       {types.map((t) => (
         // A type with nothing to hold yet (no project seen) can't be picked.
-        <option key={t.kind} value={t.kind} disabled={t.kind !== 'number' && t.choices.length === 0}>
+        <option key={t.kind} value={t.kind} disabled={t.kind !== 'number' && t.kind !== 'text' && t.choices.length === 0}>
           {t.label}
         </option>
       ))}
@@ -98,13 +122,14 @@ export function LifePick({ now, lives, label, cls, pick }: { now: VariableLife; 
 }
 
 /** A start value's field, by its type: `set` gets a changed one. `startName`: a held name as the
- * game writes it. */
-export function StartField({ start, startName, types, label, set }: { start: VariableValue; startName?: string | null; types: VariableTypeView[]; label: string; set: (value: VariableValue) => void }) {
+ * game writes it. `field`: what a text box takes from the row it is in. */
+export function StartField({ start, startName, types, label, set, field }: { start: VariableValue; startName?: string | null; types: VariableTypeView[]; label: string; set: (value: VariableValue) => void; field?: InputHTMLAttributes<HTMLInputElement> }) {
   const [draft, setDraft] = useState<string | null>(null);
   // Redraws after every change, so refused text goes back to the value at once.
   const [, redraw] = useState(0);
   if (typeof start !== 'string') {
     const kind = kindOf(start);
+    if (kind === 'text') return <TextValue value={idOf(start)} label={label} cls="variable-start" set={(text) => set(named(kind, text))} field={field} />;
     return <NameStart type={types.find((t) => t.kind === kind)} now={idOf(start)} nowName={startName} label={label} cls="variable-start" pick={(id) => set(named(kind, id))} />;
   }
   const commit = (text: string) => {

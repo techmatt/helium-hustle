@@ -68,6 +68,9 @@ pub fn value(kind: VarType, text: &str) -> Result<VarValue, String> {
     if kind == VarType::Number {
         return Fx::parse(text).map(VarValue::Number);
     }
+    if kind == VarType::Text {
+        return Ok(VarValue::text(text));
+    }
     let id = hh_core::program_text::thing_named(text).filter(|id| variables::kind_of(id) == Some(kind));
     id.and_then(|id| VarValue::named(kind, &id)).ok_or_else(|| format!("no {} {text:?}", kind.word()))
 }

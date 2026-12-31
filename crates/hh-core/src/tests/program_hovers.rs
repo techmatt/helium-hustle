@@ -109,18 +109,18 @@ fn every_row_is_in_the_content_with_its_placeholders() {
 }
 
 /// (581) The same for what a line or a tab's light says: each row there, filled as the engine
-/// fills it, and no `light.` or `line.` row it doesn't say but the three the page picks.
+/// fills it, and no `light.` or `line.` row it doesn't say but the two the page picks.
 #[test]
 fn every_row_a_line_says_is_in_the_content_with_its_placeholders() {
-    use crate::view::LINE_ROWS;
-    for (id, vars) in LINE_ROWS {
+    use crate::{modules::programs::WARNING_ROWS, view::LINE_ROWS};
+    for (id, vars) in LINE_ROWS.iter().chain(WARNING_ROWS) {
         let row = panel_texts().iter().find(|p| p.id == *id).unwrap_or_else(|| panic!("no row {id}"));
         let have: BTreeSet<&str> = row.vars.iter().map(String::as_str).collect();
         assert_eq!(have, vars.iter().copied().collect(), "{id}");
     }
-    let pages = ["line.done_after_first", "line.load_failed", "line.load_skipped"];
+    let pages = ["line.load_failed", "line.load_skipped"];
     for p in panel_texts().iter().filter(|p| p.id.starts_with("light.") || p.id.starts_with("line.")) {
-        let said = LINE_ROWS.iter().any(|(id, _)| *id == p.id) || pages.contains(&p.id.as_str());
+        let said = LINE_ROWS.iter().chain(WARNING_ROWS).any(|(id, _)| *id == p.id) || pages.contains(&p.id.as_str());
         assert!(said, "{}: no line says it", p.id);
     }
 }

@@ -9,6 +9,7 @@
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
@@ -132,37 +133,45 @@ pub fn load_failed_why(g: &GameState, program: u32, line: u32) -> Said {
     why.unwrap_or_else(|| say("line.failed", []))
 }
 
-/// (416) Why a `load` line of tab `program` fails now, as the player reads it: no saved program or talent
-/// setup of its name, inline lines that don't read, lines its tab refuses. `None` when it wouldn't
-/// fail (or isn't a `load` line); a locked one never runs (532: `load talents` before the
-/// Cortex opens). Display only: it changes nothing.
-pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option<Said> {
-    let Op::Act { verb, target, tab, .. } = &e.op else {
+/// (616) A `load` line's name where nothing is saved under it, and what it names: a saved program or
+/// a talent setup. `None` for the empty library's placeholder, which loads nothing and is done (391), and for
+/// any other line. `op` has its variable's text in it ([`variables::named`]).
+pub(super) fn nothing_saved<'a>(g: &GameState, op: &'a Op) -> Option<(&'static str, &'a str)> {
+    let Op::Act { verb, target, .. } = op else {
         return None;
     };
     let target = target.as_deref();
-    let name = || ("name", text(target.unwrap_or("").trim()));
+    let (what, placeholder, at) = match verb {
+        Verb::LoadProgram => ("saved program", NO_SAVED_PROGRAMS, loadout_named(g, target)),
+        Verb::LoadTalents => ("saved talent setup", NO_SAVED_TALENTS, crate::modules::cortex::setup_named(g, target)),
+        _ => return None,
+    };
+    (at.is_none() && !empty_library_line(target, placeholder, at)).then(|| (what, target.unwrap_or("").trim()))
+}
+
+/// (416) Why a `load` line of tab `program` fails now, as the player reads it: no saved program or talent
+/// setup of its name (616: or of the text its variable holds), inline lines that don't read, lines its tab refuses. `None` when it wouldn't
+/// fail (or isn't a `load` line); a locked one never runs (532: `load talents` before the
+/// Cortex opens). Display only: it changes nothing.
+pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option<Said> {
+    let e = &*variables::named(g, e);
+    let Op::Act { verb, target, tab, .. } = &e.op else {
+        return None;
+    };
+    if let Some((_, name)) = nothing_saved(g, &e.op) {
+        let row = if *verb == Verb::LoadTalents { "line.load_no_talents" } else { "line.load_no_program" };
+        return Some(say(row, [("name", text(name))]));
+    }
+    let target = target.as_deref();
     match verb {
         Verb::LoadTalents => {
-            let named = crate::modules::cortex::setup_named(g, target);
-            if empty_library_line(target, NO_SAVED_TALENTS, named) {
-                return None;
-            }
-            match named {
-                None => Some(say("line.load_no_talents", [name()])),
-                Some(at) => crate::modules::cortex::load_blocker(g, at).map(|why| refused(&why)),
-            }
+            let at = crate::modules::cortex::setup_named(g, target)?;
+            crate::modules::cortex::load_blocker(g, at).map(|why| refused(&why))
         }
         Verb::LoadProgram | Verb::LoadInline => {
             let lines = match verb {
                 Verb::LoadProgram => {
-                    let named = loadout_named(g, target);
-                    if empty_library_line(target, NO_SAVED_PROGRAMS, named) {
-                        return None;
-                    }
-                    let Some(at) = named else {
-                        return Some(say("line.load_no_program", [name()]));
-                    };
+                    let at = loadout_named(g, target)?;
                     g.career.library[at as usize].entries.clone()
                 }
                 _ => match crate::program_text::inline_lines(target.unwrap_or("")) {

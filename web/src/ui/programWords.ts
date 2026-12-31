@@ -216,7 +216,7 @@ function conditionText(v: View, when: Condition): string {
   const one = (c: Clause) =>
     isYesNo(c.reading)
       ? yesNoText(readingLabel(v, c.reading), Number(c.value) !== 0)
-      : `${readingLabel(v, c.reading)}${c.modulo_var ? ` % ${c.modulo_var}` : c.modulo ? ` % ${c.modulo}` : ''} ${CMPS.find(([k]) => k === c.cmp)?.[1] ?? c.cmp} ${c.name ? thingLabel(v, c.name) : (c.var ?? num(c.value, 2))}${unit(c.reading)}`;
+      : `${readingLabel(v, c.reading)}${c.modulo_var ? ` % ${c.modulo_var}` : c.modulo ? ` % ${c.modulo}` : ''} ${CMPS.find(([k]) => k === c.cmp)?.[1] ?? c.cmp} ${c.text != null ? `"${c.text}"` : c.name ? thingLabel(v, c.name) : (c.var ?? num(c.value, 2))}${unit(c.reading)}`;
   return when.rest ? `${one(when.first)} ${when.rest.join} ${one(when.rest.clause)}` : one(when.first);
 }
 

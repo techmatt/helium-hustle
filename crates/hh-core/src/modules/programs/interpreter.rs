@@ -49,7 +49,7 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
         Reading::Variable { name } => match g.run.variables.get(name)? {
             VarValue::Number(v) => Some(*v),
             VarValue::Named(Named::Resource(id)) => Some(crate::modules::economy::read_by_programs(r, g, id)),
-            VarValue::Named(_) => None,
+            VarValue::Named(_) | VarValue::Text { .. } => None,
         },
         Reading::FreeLand => Some(g.amount(crate::modules::economy::LAND)),
         Reading::IdlePads => {
@@ -151,10 +151,14 @@ pub fn clause_holds(r: &Rules, g: &GameState, c: &Clause) -> bool {
 
 /// (614) Whether a clause holds, and what it compared.
 fn clause_check(r: &Rules, g: &GameState, c: &Clause) -> (bool, ClauseRead) {
-    // 487: a comparison of names.
+    // 487: a comparison of names, or (616) of texts.
     if let Some(same) = variables::names_match(g, c) {
-        let id = c.reading.variable().and_then(|(name, _)| variables::id(g, name)).unwrap_or_default();
-        return (same, ClauseRead::Name(id.to_string()));
+        let name = c.reading.variable().map_or("", |(name, _)| name);
+        let read = match variables::text(g, name) {
+            Some(held) => ClauseRead::Text(held.to_string()),
+            None => ClauseRead::Name(variables::id(g, name).unwrap_or_default().to_string()),
+        };
+        return (same, read);
     }
     let Some(v) = clause_value(r, g, c) else {
         return (false, ClauseRead::Nothing);
@@ -378,21 +382,50 @@ fn up_to_count(up_to: &Option<UpTo>) -> Option<u32> {
     }
 }
 
-/// (466) The warning on a plain `fund` line of a repeatable project inside an `until done:`.
-pub const FUND_ONCE: &str =
-    "This project can be built more than once. Without 'up to N', this line is done after the first one.";
+/// (466) What the editors say of a line that runs as written but may not be what was meant: `short`
+/// beside a Blocks row, `full` in the Text mode's note and either's hover.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Warning {
+    pub short: Said,
+    pub full: Said,
+}
 
-/// (466) What the editors warn of on line `line`, which still runs: [`FUND_ONCE`] on a `fund` of
+/// The rows a [`Warning`] is made of, with their placeholders (a test holds them to the content).
+pub const WARNING_ROWS: &[(&str, &[&str])] = &[
+    ("line.done_after_first", &[]),
+    ("line.fund_once", &[]),
+    ("line.never_true", &[]),
+    ("line.nothing_sets", &["name", "text"]),
+];
+
+/// (466) What the editors warn of on line `line`, which still runs: a `fund` of
 /// a repeatable project (not `fund P 0`, nor 470's line for one resource) with no `up to`, anywhere
-/// inside an `until done:`.
-pub fn warning(g: &GameState, entries: &[Entry], line: usize) -> Option<&'static str> {
+/// inside an `until done:`; (616) a condition that compares a text variable with a text it could never
+/// hold ([`variables::never_holds`]). `texts`: what the programs give the text variables, asked for only then.
+pub fn warning(
+    g: &GameState,
+    entries: &[Entry],
+    line: usize,
+    texts: &dyn Fn() -> Rc<variables::Texts>,
+) -> Option<Warning> {
+    if let Op::If { when } | Op::ElseIf { when } | Op::While { when } = &entries[line].op {
+        let mut typed = when.clauses().filter(|c| c.text.is_some()).peekable();
+        typed.peek()?;
+        let texts = texts();
+        let (name, with) = typed.find_map(|c| variables::never_holds(g, &texts, c))?;
+        return Some(Warning {
+            short: say("line.never_true", []),
+            full: say("line.nothing_sets", [("name", text(name)), ("text", text(with))]),
+        });
+    }
     let e = variables::named(g, &entries[line]);
     let Op::Act { verb: Verb::Fund, target: Some(p), resource: None, amount, up_to: None, .. } = &e.op else {
         return None;
     };
     let repeats = content().project(p).is_some_and(|p| p.repeat.is_some());
     let inside = || loops_around(entries, line).iter().any(|&u| matches!(entries[u].op, Op::UntilDone {}));
-    (*amount != Some(Amount::N(0)) && repeats && inside()).then_some(FUND_ONCE)
+    (*amount != Some(Amount::N(0)) && repeats && inside())
+        .then(|| Warning { short: say("line.done_after_first", []), full: say("line.fund_once", []) })
 }
 
 /// (456) A line's goal met now, for `until done`: [`held`]'s targets, `research <item>`
@@ -1308,8 +1341,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
     }
 }
 
-/// (328, 466, 487) The line's instruction with its variables' values now in it: its target's
-/// ([`variables::named`]), its own number's ([`with_var`]), a `fund` line's `up to` and (561) a
+/// (328, 466, 487) The line's instruction with its variables' values now in it: its target's, (616) a
+/// `load` line's name's ([`variables::named`]), its own number's ([`with_var`]), a `fund` line's `up to` and (561) a
 /// `load pads` line's `above`. A
 /// condition's and an `X = value` line's readings keep theirs ([`reading`] reads them).
 pub fn resolved<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Cow<'a, Op> {
@@ -1366,13 +1399,13 @@ fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
 
 /// (328, 487) An `X = value` line: a number variable takes a number, a reading's value now (a
 /// resource alone: its amount), or itself plus, minus, times or (607) over a number; any other takes a name
-/// ([`variables::name_given`]). A reading that reads nothing leaves it as it was: failed.
+/// or (616) a text ([`variables::name_given`]). A reading that reads nothing leaves it as it was: failed.
 fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue, why: &mut Option<Said>) -> LineOutcome {
     if variables::kind(g, var).is_some_and(|k| k != VarType::Number) {
         let Some(new) = variables::name_given(g, var, value) else {
             return LineOutcome::Failed;
         };
-        g.run.variables.insert(var.to_string(), new);
+        variables::put(r, g, var, new);
         return LineOutcome::Ran;
     }
     let now = variables::value(g, var);
@@ -1388,8 +1421,8 @@ fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue, why: &mut
         // A divisor of 0 never gets here (`check_line`, `variables::zero_divisor`).
         SetValue::Div(v) if *v == Fx::ZERO => return LineOutcome::Failed,
         SetValue::Div(v) => now.saturating_div(*v),
-        // A number takes no name (`check_line`).
-        SetValue::Name(_) => return LineOutcome::Failed,
+        // A number takes no name or text (`check_line`).
+        SetValue::Name(_) | SetValue::Text(_) => return LineOutcome::Failed,
     };
     g.run.variables.insert(var.to_string(), VarValue::Number(new));
     LineOutcome::Ran

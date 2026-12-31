@@ -8,14 +8,15 @@
 //! `verb` (a line's leading verb or command: `build`, `fund`, `sell cloud compute`, 524's `var`),
 //! `thing` (a building, research, project, resource, ideology, Earth Tech track or part by name or id,
 //! a shape's `<slot>`, 442's `this` where a line names a tab; a resource's carries its id for its own color), `number` (`3000`,
-//! `20%`, `4x`, a shape's `N`), `variable` (an ALL-CAPS name a variable may take) and
-//! `comment` (a `#` line). Anything else (`up to`, `>=`, a quoted saved program) is plain.
+//! `20%`, `4x`, a shape's `N`), `variable` (an ALL-CAPS name a variable may take), `text` (616: words in
+//! double quotes, a text or a saved program's name, the quotes too) and
+//! `comment` (a `#` line). Anything else (`up to`, `>=`) is plain.
 
 use serde::Serialize;
 
 use crate::content::content;
 use crate::modules::programs::variables::{not_a_game_word, well_formed};
-use crate::program_text::norm;
+use crate::program_text::{norm, QUOTES};
 
 /// One colored span of a line, in UTF-16 code units (a JS string's indexes) from the
 /// line's start.
@@ -118,7 +119,7 @@ fn vocab() -> Vocab {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Lex {
     Word,
-    /// A quoted saved program or talent setup: plain, never matched.
+    /// A quoted text, saved program or talent setup: one color, its words never matched.
     Quoted,
     /// A shape's slot, `<building>`.
     Slot,
@@ -165,11 +166,7 @@ fn lex(line: &str) -> Vec<Word> {
             continue;
         }
         let start = k;
-        let close = match c {
-            '"' => Some('"'),
-            '\u{201c}' => Some('\u{201d}'),
-            _ => None,
-        };
+
         // A slot: `<` then letters, spaces and `|` up to its `>` (`<N | all>`).
         let slot = (c == '<' && ch(k + 1).is_some_and(|x| x.is_ascii_alphabetic()))
             .then(|| {
@@ -186,9 +183,9 @@ fn lex(line: &str) -> Vec<Word> {
                 None
             })
             .flatten();
-        let lex = if let Some(close) = close {
+        let lex = if QUOTES.contains(&c) {
             k += 1;
-            while ch(k).is_some_and(|x| x != close) {
+            while ch(k).is_some_and(|x| !QUOTES.contains(&x)) {
                 k += 1;
             }
             k = (k + 1).min(cs.len());
@@ -213,7 +210,7 @@ fn lex(line: &str) -> Vec<Word> {
             }
             Lex::Sign
         } else {
-            while ch(k).is_some_and(|x| !x.is_whitespace() && !sign(x) && x != '"') {
+            while ch(k).is_some_and(|x| !x.is_whitespace() && !sign(x) && !QUOTES.contains(&x)) {
                 k += 1;
             }
             // (493) A name's own percent sign apart (`LOW%`, `energy%`), but not a shape's `N%`.
@@ -323,7 +320,12 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
     }
     while let Some(w) = ws.get(i) {
         match w.lex {
-            Lex::Quoted | Lex::Sign => {
+            Lex::Quoted => {
+                out.push(tok(w.from, w.to, "text", None));
+                i += 1;
+                continue;
+            }
+            Lex::Sign => {
                 i += 1;
                 continue;
             }

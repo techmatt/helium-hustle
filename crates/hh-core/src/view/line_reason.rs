@@ -12,8 +12,8 @@ use crate::modules::programs;
 use crate::program_text::{left_text, reading_text};
 use crate::said::{resource, say, text, whole, within, Fill, Said};
 use crate::state::{
-    Clause, ClauseRead, Entry, GameState, How, Jump, LineOutcome, Named, Op, Program, Reading, ResultKind, VarValue,
-    Verb,
+    quoted, Clause, ClauseRead, Entry, GameState, How, Jump, LineOutcome, Named, Op, Program, Reading, ResultKind,
+    VarValue, Verb,
 };
 use crate::Fx;
 
@@ -461,6 +461,7 @@ fn clause_read(g: &GameState, c: &Clause, read: &ClauseRead) -> Said {
     match read {
         ClauseRead::Nothing => say("line.read_none", [reading]),
         ClauseRead::Name(id) => say(row, [reading, ("value", text(programs::variables::thing_name(id)))]),
+        ClauseRead::Text(held) => say(row, [reading, ("value", text(quoted(held)))]),
         ClauseRead::Number { value, against } => {
             // In the reading's own unit, a stock as the Resources panel writes it.
             let fill = |v: Fx| match &c.reading {

@@ -84,7 +84,8 @@ fn a_plain_line_warns_and_ends_the_block_after_the_first() {
     let r = rules();
     let mut g = game(&r);
     write(&r, &mut g, "until done:\n  fund cutter max\nidle");
-    assert_eq!(r.view(&g).programs[0].warnings, [None, Some(programs::FUND_ONCE), None]);
+    let warned: Vec<_> = r.view(&g).programs[0].warnings.iter().map(|w| w.as_ref().map(|w| w.full.row)).collect();
+    assert_eq!(warned, [None, Some("line.fund_once"), None]);
     for _ in 0..5 {
         day(&r, &mut g);
         assert_ne!(at(&g), 2, "none built");
@@ -258,7 +259,7 @@ fn the_line_reads_writes_and_refuses() {
     let g = game(&r);
     for text in ["fund cutter up to 1", "fund cutter 5 up to 3", "fund science institute grant max up to 2"] {
         let p = parse(&r, &g, text);
-        assert_eq!((p.lines[0].status, p.lines[0].warning), ("ok", None), "{text}: {:?}", p.lines);
+        assert_eq!((p.lines[0].status, &p.lines[0].warning), ("ok", &None), "{text}: {:?}", p.lines);
         assert_eq!(to_text(&p.entries).trim_end(), text);
     }
     for (text, why) in [
@@ -280,7 +281,7 @@ fn the_warning_shows_only_on_a_plain_line_inside_an_until_done() {
     let warned = |text: &str| -> Vec<usize> {
         let p = parse(&r, &g, text);
         assert!(p.lines.iter().all(|l| l.status == "ok"), "{:?}", p.lines);
-        (0..p.lines.len()).filter(|&k| p.lines[k].warning == Some(programs::FUND_ONCE)).collect()
+        (0..p.lines.len()).filter(|&k| p.lines[k].warning.is_some()).collect()
     };
     assert_eq!(warned("until done:\n  if credits > 5\n    fund cutter\n  else\n    fund cutter 5"), [2, 4]);
     assert_eq!(warned("until done:\n  while credits > 5\n    fund science institute grant max"), [2]);

@@ -7,7 +7,7 @@ import type { Above, Entry, Note } from '../engine';
 import { daysPerWake } from '../clock';
 import { capitalize, num, thisTabText } from '../format';
 import { breakLine, type Store } from '../store';
-import { PanelLine } from './common';
+
 import { RunGutter, entryStatus, freeTitle } from './Gutter';
 import { LogicBody, ProgramLine, VariableLine } from './ProgramLogic';
 import { lineText } from './programWords';
@@ -16,6 +16,7 @@ import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
 import { Grip, SlotReason, keptNote, loadBreakTip, passSentence } from './lineResult';
 import { panelText } from '../panelText';
+import { saidText } from '../said';
 
 /** The slot's color (style.css `.line-status`): amber for a lock, a partial and a need over the cap. */
 const slotTone = (n: Note) => (n.over_cap ? 'over-cap' : n.kind === 'locked' || n.kind === 'partial' ? n.kind : 'why');
@@ -196,7 +197,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             const have =
               e.op === 'build' ? `. Have ${v.buildings.find((b) => b.id === e.building)?.owned ?? 0}` : e.op === 'buy_land' ? `. Have ${num(v.land_owned)}` : '';
             // 466: what the engine warns of on a line that still runs (a locked one says that).
-            const warning = locked === null ? (p.warnings?.[i] ?? null) : null;
+            const warns = locked === null ? (p.warnings?.[i] ?? null) : null;
+            const warning = warns && saidText([warns.full]);
             const tail =
               error || locked !== null
                 ? `. ${ranText}.`
@@ -245,8 +247,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                       </span>
                     ) : slot ? (
                       <SlotReason v={v} note={slot} />
-                    ) : warning !== null ? (
-                      <span data-line-warning {...tip(warning)}><PanelLine id="line.done_after_first" /></span>
+                    ) : warns !== null ? (
+                      <span data-line-warning {...tip(warning)}>{saidText([warns.short])}</span>
                     ) : checked !== null ? (
                       <span class="te-fired" data-checked>{checked}</span>
                     ) : e.op === 'build' ? (

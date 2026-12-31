@@ -214,7 +214,7 @@ fn a_block_line_says_its_last_check() {
     assert_eq!(pass(&g), "Done this pass");
 }
 
-/// Every `line.` and `light.` row the engine names is in `LINE_ROWS`, which a test holds to the
+/// Every `line.` and `light.` row the engine names is in `LINE_ROWS` or `WARNING_ROWS`, which a test holds to the
 /// content (`program_hovers.rs`).
 #[test]
 fn every_row_the_engine_names_is_listed() {
@@ -234,7 +234,8 @@ fn every_row_the_engine_names_is_listed() {
         let id = word.strip_prefix("line.").or(word.strip_prefix("light."));
         if id.is_some_and(|id| !id.is_empty() && id.chars().all(|c| c.is_ascii_lowercase() || c == '_')) {
             named += 1;
-            assert!(crate::view::LINE_ROWS.iter().any(|(row, _)| *row == word), "{word} is not in LINE_ROWS");
+            let mut rows = crate::view::LINE_ROWS.iter().chain(crate::modules::programs::WARNING_ROWS);
+            assert!(rows.any(|(row, _)| *row == word), "{word} is not in LINE_ROWS");
         }
     }
     assert!(named > 80, "{named}");

@@ -41,7 +41,8 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   arrival's battle (`on`: a hook per screen, qa's captures). qa's Act 2 phase uses all four.
   These turn Cheats on. The Lunar Frontier's checkpoint and the two Act 2 starts own the program language and both
   fast speeds (563); an Act 1 checkpoint and a new game own none: the driver's `ownKept()` grants all
-  five (`kept_research`), `toAct2Plain({ inAct1 })` reaches Act 2 without them.
+  five (`kept_research`), `toAct2Plain({ inAct1 })` reaches Act 2 without them. A run's own research (Geopolitical
+  Intelligence, which `fund <ideology>` waits on) stays locked under that cheat: `completeResearch()` opens it.
   A scenario's top-level `projects` are completed, not opened (docs/scenarios.md); a project
   the first retirement opens (the Blueprint Archive, Foundation Grant) is fundable only once
   a run has retired, as in every state `toAct2()` reaches.

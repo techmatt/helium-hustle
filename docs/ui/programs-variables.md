@@ -33,9 +33,11 @@ stops the edit, and the notice line says why):
 - **start**: for a number, an editable field. Leaving it or pressing Enter sends
   `set_variable`, which sets the current value too. A typed number goes as a decimal
   (`.5` as 0.5, `1e3` as 1000, rounded to 6 places: `decimalOf`, 329); text that isn't
-  a number is ignored. For any other type, a dropdown of that type's `choices`;
+  a number is ignored. For a text (616), a text box without its quotes; the engine refuses one a line couldn't
+  hold. For any other type, a dropdown of that type's `choices`;
 - **now**: the current value, live as the programs' lines change it, in bold while it
-  differs from the start value; a name as the game writes it ("Helium-3");
+  differs from the start value; a name as the game writes it ("Helium-3"), a text in its quotes, so an
+  empty one shows;
 - **×**: `remove_variable`, refused while a line uses the variable. Another program's `var` line for it
   blocks a type change, not this: that line then gives the variable. With none, the value goes too.
 
@@ -62,7 +64,8 @@ read again with them (`TextEditor.tsx`).
   dropdown lists the variables after the built-in readings, with the readings of what each holds, and its value and `%` boxes
   take a number variable's name ([programs.md](programs.md), *Mode and conditions*). A variable that holds
   a name compares with one from a dropdown (its type's names, then the other variables of its
-  type), by `=`; a resource variable by its stock too (the comparison list's `= name` switches). Any other
+  type), by `=`; a resource variable by its stock too (the comparison list's `= name` switches); (616) one that holds a
+  text by `=` with a text box or, from a dropdown beside it, another text variable (`TextPick`). Any other
   line that names a variable, an `X = value` line included, and (496) a list's line, shows as its text (the
   view's per-line `texts`), and why it failed after it. (607) Its **Edit** button opens the whole line in a text box (`ReadField`,
   `ProgramLogic.tsx`), which the engine reads in the line's place in the program: Enter or leaving the box applies it, Escape

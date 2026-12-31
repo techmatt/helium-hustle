@@ -1,6 +1,7 @@
 // Each line's status in the Text editor (TextEditor.tsx): the parse's, or that of the program line it is.
 
 import type { Entry, ParsedText, ProgramView, View } from '../engine';
+import { saidText } from '../said';
 import type { Store } from '../store';
 import { entryStatus, freeTitle, noteStatus, readStatus, type LineStatus } from './Gutter';
 import { linesKey, MOST_PAIRS } from './programEdit';
@@ -36,7 +37,7 @@ export function lineStatuses(v: View, s: Store, program: number, p: ProgramView,
 /** (466) Text line `k`'s warning, but on a locked line, whose note says that. */
 export function lineWarning(r: ParsedText | null, k: number): string | null {
   const l = r?.lines[k];
-  return l?.status === 'ok' ? l.warning : null;
+  return l?.status === 'ok' && l.warning ? saidText([l.warning.full]) : null;
 }
 
 /** For each draft entry, the program line it is (null: new or changed), blank lines aside (492):

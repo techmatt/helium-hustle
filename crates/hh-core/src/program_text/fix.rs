@@ -1,7 +1,8 @@
-//! (615) The Text mode's click-to-fix (docs/rules/programs-text.md, *Fixes*): for a red line the
+//! (615) The Text mode's click-to-fix (docs/rules/programs-text-help.md, *Fixes*): for a red line the
 //! game knows exactly one replacement for, that replacement; nothing for any other. Three kinds,
 //! in order: a word misspelled by one letter, a variable with no `var` line, and an error whose
-//! message gives the exact line. Display only: no rule reads it, and nothing changes without a
+//! message gives the exact line. (616) And for a line warned that nothing sets a variable to its text, the one
+//! text it could hold that is a letter away. Display only: no rule reads it, and nothing changes without a
 //! click.
 //!
 //! Whatever the kind, a fix is offered only when the draft, read again with it in, has the line
@@ -27,10 +28,10 @@ pub enum FixKind {
     Var,
 }
 
-/// One red line's fix.
+/// One red line's fix, or (616) a warned one's.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Fix {
-    /// The red text line.
+    /// The text line it puts right.
     pub line: usize,
     pub kind: FixKind,
     /// The text line replaced, or the one the new line goes above.
@@ -43,16 +44,26 @@ pub struct Fix {
     pub select: Option<(usize, usize)>,
 }
 
-/// The fixes of the red lines in `text`, a draft of program `program`: at most one a line, in order.
+/// The fixes of the red lines in `text`, a draft of program `program`, and (616) of the lines whose text
+/// nothing sets: at most one a line, in order.
 pub fn fixes(r: &Rules, g: &GameState, text: &str, program: u32) -> Vec<Fix> {
     let h = drafted(r, g, text, program);
-    let before = read_text(r, &h, text).lines;
-    if before.iter().all(|l| l.status != "red") {
+    let read = warned(r, &h, read_text(r, &h, text), Some(program));
+    let warns = |l: &TextLine| l.status == "ok" && l.warning.is_some();
+    if !read.lines.iter().any(|l| l.status == "red" || warns(l)) {
         return Vec::new();
     }
-    let offered = Offered::of(r, &h, text);
+    let red = read.lines.iter().any(|l| l.status == "red");
+    let offered = red.then(|| Offered::of(r, &h, text));
+    let texts = read.lines.iter().any(warns).then(|| texts_with(r, &h, &read.entries, Some(program)));
+    let (entries, before) = (read.entries, read.lines);
     let d = Draft { r, g, h, program, lines: text.split('\n').collect(), before, read: RefCell::default() };
-    (0..d.lines.len()).filter(|&k| d.before[k].status == "red").filter_map(|k| d.fix(k, &offered)).collect()
+    let fix = |k: usize| match &d.before[k] {
+        l if l.status == "red" => d.fix(k, offered.as_ref()?),
+        l if warns(l) => d.respelled(k, &entries[l.entry?].op, texts.as_ref()?),
+        _ => None,
+    };
+    (0..d.lines.len()).filter_map(fix).collect()
 }
 
 /// The draft as it stands.
@@ -106,6 +117,35 @@ impl Draft<'_> {
         let why = self.before[line].reason.as_deref().filter(|_| !braces)?;
         match self.one(line, indent, spelled_out(body, why)) {
             Found::One(new) => Some(put(new)),
+            _ => None,
+        }
+    }
+
+    /// (616) Line `line`, whose condition `op` compares a variable with a text nothing sets, with the one
+    /// text the variable could hold that is a letter away, capitals aside.
+    fn respelled(&self, line: usize, op: &Op, texts: &variables::Texts) -> Option<Fix> {
+        let (Op::If { when } | Op::ElseIf { when } | Op::While { when }) = op else {
+            return None;
+        };
+        let typed = when.clauses().filter(|c| c.text.is_some());
+        let mut wrong = typed.enumerate().filter_map(|(k, c)| Some((k, variables::never_holds(&self.h, texts, c)?)));
+        let (k, (name, with)) = wrong.next()?;
+        let low = with.to_lowercase();
+        // One text written with other capitals elsewhere is one text.
+        let close: BTreeMap<String, String> =
+            texts.of(&self.h, name).into_iter().map(|t| (t.to_lowercase(), t)).filter(|(t, _)| near(&low, t)).collect();
+        let mut close = close.into_values();
+        let (Some(right), None) = (close.next(), close.next()) else {
+            return None;
+        };
+        let raw = self.lines[line];
+        let indent = &raw[..raw.len() - raw.trim_start().len()];
+        // The k-th text of the line stands after its (2k + 1)-th quote.
+        let quotes: Vec<(usize, &str)> = raw.trim().match_indices(QUOTES).collect();
+        let ((from, open), (to, _)) = (quotes.get(2 * k)?, quotes.get(2 * k + 1)?);
+        let new = format!("{}{right}{}", &raw.trim()[..from + open.len()], &raw.trim()[*to..]);
+        match self.one(line, indent, vec![new]) {
+            Found::One(text) => Some(Fix { line, kind: FixKind::Line, at: line, text, select: None }),
             _ => None,
         }
     }
@@ -180,13 +220,14 @@ impl Draft<'_> {
     }
 
     /// The start value of variable `name`, and whether it is a 0 to type over: what the clicked line
-    /// (`clicked`) gives it, else the first line of the program (`all`) that gives it a number or a
-    /// name; with none, 0 where it stands only for a number.
+    /// (`clicked`) gives it, else the first line of the program (`all`) that gives it a number, a
+    /// name or (616) a text; with none, 0 where it stands only for a number.
     fn start(&self, name: &str, clicked: &[Entry], all: &[Entry]) -> Option<(VarValue, bool)> {
         let entries = || clicked.iter().chain(all);
         let given = entries().find_map(|e| match &e.op {
             Op::Set { var, value: SetValue::Number(n) } if var == name => Some(VarValue::Number(*n)),
             Op::Set { var, value: SetValue::Name(id) } if var == name => VarValue::named(kind_of(id)?, id),
+            Op::Set { var, value: SetValue::Text(text) } if var == name => Some(VarValue::text(text)),
             _ => None,
         });
         if let Some(v) = given {
@@ -220,7 +261,7 @@ impl Draft<'_> {
             out.push(match slot {
                 Slot::Number => Use::Number,
                 Slot::Resource => Use::Resource,
-                Slot::Ideology | Slot::Project | Slot::Fund => Use::Name,
+                Slot::Ideology | Slot::Project | Slot::Fund | Slot::Text => Use::Name,
                 Slot::Any => continue,
             });
         }
@@ -229,6 +270,7 @@ impl Draft<'_> {
                 for c in when.clauses() {
                     if alone(&c.reading) {
                         out.push(match (&c.name, &c.var) {
+                            _ if c.text.is_some() => Use::Name,
                             (Some(id), _) => of(kind_of(id)),
                             (None, Some(v)) => holds(v),
                             (None, None) => Use::Number,
@@ -242,6 +284,7 @@ impl Draft<'_> {
             }
             Op::Set { var, value } if var == name => out.push(match value {
                 SetValue::Name(id) => of(kind_of(id)),
+                SetValue::Text(_) => Use::Name,
                 // The resource, or its amount.
                 SetValue::Reading(Reading::Amount { .. }) => Use::Unknown,
                 SetValue::Reading(Reading::Variable { name: from }) => holds(from),
@@ -280,7 +323,7 @@ impl Draft<'_> {
 enum Use {
     Number,
     Resource,
-    /// An ideology or a project.
+    /// An ideology, a project or (616) a text.
     Name,
     Unknown,
 }
@@ -337,7 +380,7 @@ fn keys(op: &Op) -> Vec<String> {
     let reading = |w: &Reading| w.variable().is_none().then(|| format!("reading {}", reading_text(w)));
     let held = |v: &VarValue| match v {
         VarValue::Named(n) => thing(n.id()),
-        VarValue::Number(_) => None,
+        VarValue::Number(_) | VarValue::Text { .. } => None,
     };
     match op {
         Op::If { when } | Op::ElseIf { when } | Op::While { when } => {

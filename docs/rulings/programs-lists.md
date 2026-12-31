@@ -9,7 +9,7 @@ The rules as implemented: [rules/programs-lists.md](../rules/programs-lists.md).
   - **The list is not a step:** free as a note, never changing while running. It works from
     anywhere in its program and belongs to that program alone, saved and loaded with it; it is not a variable
     and not in the Variables panel. Entries are written out,
-    all of one type; the name follows the variables' rules and is no variable's.
+    all of one type (616: texts too, in quotes); the name follows the variables' rules and is no variable's.
   - **The lookup is an ordinary `X = value` line,** and the only place a list is read. The key is a
     whole number, a number variable or a reading, rounded down, from 1. No such entry: the line
     fails, says why in plain words, and leaves the variable, whose start value is the player's

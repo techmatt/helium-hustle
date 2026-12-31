@@ -92,7 +92,7 @@ function VariableRow({ x, types, lives }: { x: VariableView; types: VariableType
   return (
     <tr class="variable" data-variable={x.name} data-kind={x.kind} data-life={x.life} data-undeclared={fixed || undefined} {...tip(where)}>
       <td>
-        {/* 387: in the Text mode's variable color, the legend's sixth kind. */}
+        {/* 387: in the Text mode's variable color. */}
         <code class="variable-name syn-variable">{x.name}</code>
       </td>
       <td {...tip(fixed ? where : panelText('variables.type', { name: x.name, name_again: x.name }))}>
@@ -126,16 +126,18 @@ function AddVariable({ max, types, lives, program }: { max: number; types: Varia
   const [life, setLife] = useState<VariableLife>('run');
   const [number, setNumber] = useState('0');
   const [picked, setPicked] = useState('');
+  const [text, setText] = useState('');
   const type = types.find((t) => t.kind === kind);
   const choices = type?.choices ?? [];
   const id = choices.some((o) => o.value === picked) ? picked : (choices[0]?.value ?? '');
   const add = () => {
     const n = name.trim().toUpperCase();
-    const value = kind === 'number' ? decimalOf(number) : id === '' ? null : named(kind, id);
+    const value = kind === 'number' ? decimalOf(number) : kind === 'text' ? named(kind, text) : id === '' ? null : named(kind, id);
     if (n === '' || value === null) return;
     if (edit({ type: 'add_variable', program, name: n, value, life })) {
       setName('');
       setNumber('0');
+      setText('');
     }
   };
   return (
@@ -155,6 +157,8 @@ function AddVariable({ max, types, lives, program }: { max: number; types: Varia
       <LifePick now={life} lives={lives} label={panelText('variables.new_life')} cls="variable-new-life" pick={setLife} />
       {kind === 'number' ? (
         <NumberStart value={number} label={panelText('variables.new_start')} cls="variable-new-value" input={setNumber} enter={add} />
+      ) : kind === 'text' ? (
+        <input type="text" class="variable-new-value" aria-label={panelText('variables.new_start')} value={text} onInput={(ev) => setText(ev.currentTarget.value)} onKeyDown={(ev) => ev.key === 'Enter' && add()} />
       ) : (
         <NameStart type={type} now={id} label={panelText('variables.new_start')} cls="variable-new-value" pick={setPicked} />
       )}
