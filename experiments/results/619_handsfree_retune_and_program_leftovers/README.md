@@ -51,6 +51,9 @@ tuned on. Each career's mean, the difference with its SE in brackets.
 
 Bold is past 3 SE. No career beat a wave or won a timeline on either side.
 
+**The rules alone moved nothing** (622): main's old set on rules 279 plays the first 12 of these seeds, 8 timelines each, the
+same as on 277 in every field of the read. So the difference is the set's three numbers.
+
 **Beside the earlier reads** (their seeds, so a comparison of levels only):
 
 | | Credits k, timelines 1-8 | Strength, timelines 1-8 | Strength, timelines 2 on |

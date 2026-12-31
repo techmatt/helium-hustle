@@ -33,7 +33,7 @@ $S handsfree --programs DIR --from out/me/cp/{seed}.json --seeds 1,2 --timelines
 ```
 
 Whether every program set still plays as it did on another build: `experiments/results/527_variable_lifetimes_timeline_and_forever/sets.py`
-(`play` on each side, then `diff`; about 1 minute a side). Its traces hold line numbers, so a set whose files gained or lost
+(`play` on each side with its `target/fast/hh-sim.exe`, then `diff`; about 1 minute a side). Its traces hold line numbers, so a set whose files gained or lost
 a line compares by `--json` instead: `python scripts/farm_diff.py A B` lists each field that differs between two such
 reads (files, or folders of them), paired by seed.
 

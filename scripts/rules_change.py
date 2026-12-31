@@ -1,8 +1,8 @@
 """The commands of a rules change (docs/rules-changes.md) in order, stopping at the first failure:
 the quick ones, about a minute once hh-sim is built, before the full tests.
 
-    python scripts/rules_change.py             regenerate, static checks, `cargo test-all`, clippy
-    python scripts/rules_change.py --pins      from red pins on: set_pins.py, hh-sim's tests, clippy
+    python scripts/rules_change.py             regenerate, `cargo fmt`, static checks, clippy, `cargo test-all`
+    python scripts/rules_change.py --pins      from red pins on: set_pins.py, clippy, hh-sim's tests
     [-j N]                                     cargo's jobs (default 6; 3 beside another item)
     [--dry-run]                                print the commands, run nothing
 
@@ -57,8 +57,15 @@ def main():
         return lines
 
     jobs = ["-j", str(args.j)]
+
+    def clippy():
+        # Before the long tests, so a warning costs no second run of them. (Clippy exits 0 on a warning.)
+        if any(line.startswith("warning") for line in step("cargo", "clippy", "--workspace", "--all-targets", *jobs)):
+            sys.exit("rules_change: stopped at clippy's warnings")
+
     if args.pins:
         step(*PY, "scripts/set_pins.py")
+        clippy()
         step("cargo", "test-all", *jobs, "-p", "hh-sim")
     else:
         step(*PY, "scripts/set_golden.py")
@@ -68,12 +75,10 @@ def main():
         step(exe, "params", "--write")
         step(*PY, "scripts/design_tables.py")
         step(*PY, "scripts/prose.py", "export")
-        step("cargo", "fmt", "--all", "--", "--check")
+        step("cargo", "fmt", "--all")
         step(*PY, "scripts/warning_checks.py", "--no-parity", "--no-balance", "--no-effects")
+        clippy()
         step("cargo", "test-all", *jobs)
-    # (Clippy exits 0 on a warning.)
-    if any(line.startswith("warning") for line in step("cargo", "clippy", "--workspace", "--all-targets", *jobs)):
-        sys.exit("rules_change: stopped at clippy's warnings")
     step("git", "status", "--short")
 
 

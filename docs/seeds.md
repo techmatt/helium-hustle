@@ -97,7 +97,8 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 8639-8686 | 613 | 274 | fresh | T3 | all tiers, main 9c9f3b9b (273; its recorder commit) against 8,000-energy prices, the Treaty selling first and the Uplink's +1 |
 | 8687-8734 | 614 | 275 | fresh | T with 2 timelines; `handsfree --timelines 8 --json` on 8687-8710 | all tiers, main 6e59e13f (274) against `energy` read as the Resources panel shows it; the hands-free set also at `ENERGY_FLOOR=0` |
 | 8735-8782 | 618 | 277 | fresh | T with 4 timelines (skilled, medium) and 3 (casual), native | the generalist pricing a credit of the Microwave Receiver's saving at 20 credits, then at 1 |
-| 8831-8854 | 619 | 278 | tuning | `handsfree --timelines 8 --json` | about 15 arms of the hands-free set, most on `ENERGY_FLOOR=0`: `RICH`, Refineries, Batteries, the energy gates |
+| 8831-8854 | 619 | 277 | tuning | `handsfree --timelines 8 --json` | about 15 arms of the hands-free set, most on `ENERGY_FLOOR=0`: `RICH`, Refineries, Batteries, the energy gates |
 | 8783-8830 | 619 | 277-278 | fresh | the same | the hands-free set, main 09986b0b against the retuned set |
+| 8783-8794 | 622 | 279 | check | the same, native | main 09986b0b's hands-free set on the later rules: the same careers |
 
 Next free: 8879

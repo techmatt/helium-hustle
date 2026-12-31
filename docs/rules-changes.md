@@ -14,9 +14,9 @@ a param): no new mechanic, field, row, id or text. The steps, in place of the li
    `web/src/ui`. A hand-written page that states it loses the number and links the table; a `content/` text
    that states it takes the new one, then `python scripts/prose.py export`.
 3. `python scripts/rules_change.py` (in the background: the full tests are most of it): regenerates the golden
-   constants, the cost, param and design tables and `prose.md`, runs the static warning checks, then the full
-   tests once, which write the sim players' games and the checkpoints, then clippy. It stops at the
-   first failure and names it: run `cargo fmt --all` and clippy before it, or a warning costs a rerun.
+   constants, the cost, param and design tables and `prose.md`, formats the Rust, runs the static warning checks and
+   clippy, then the full tests once, which write the sim players' games and the checkpoints. It stops at the
+   first failure and names it.
 4. If only the players' pins are red, `python scripts/rules_change.py --pins` sets them and goes on from there.
    A red tiers' guard or "the career does not fit" isn't a broken rule either: do what its
    bullet below says.

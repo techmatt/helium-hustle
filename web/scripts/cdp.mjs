@@ -73,7 +73,7 @@ export function pageUrl(script, run = `npm run ${script}`) {
     u.searchParams.set('dev', '');
     return u.href;
   }
-  console.error(`${script}: set HH_URL to a served static build, e.g.
+  console.error(`error: ${script}: set HH_URL to a served static build, e.g.
   npm run build && npx vite preview --port 55267 --strictPort
   HH_URL=http://localhost:55267/ ${run}`);
   process.exit(2);
