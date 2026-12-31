@@ -66,5 +66,7 @@
   {"id": "panels:atlas.land_tax.text", "why": "he approved it word for word (Dec 30; 594)"},
   {"id": "panels:timeline.fell_next.text", "why": "his words (Dec 30; 600)"},
   {"id": "panels:timeline.won_next.text", "why": "he reworded it (Dec 30; 600)"},
-  {"id": "events:qcatastrophic_success.story", "why": "he reworded it (Dec 30; 600)"}
+  {"id": "events:qcatastrophic_success.story", "why": "he reworded it (Dec 30; 600)"},
+  {"id": "panels:battle.why_reinforcements.text", "why": "his words (Dec 30; 605)"},
+  {"id": "panels:battle.row_reinforcements.text", "why": "his word (Dec 30; 605)"}
 ]

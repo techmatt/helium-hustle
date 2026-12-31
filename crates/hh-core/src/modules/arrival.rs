@@ -222,6 +222,7 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
         start,
         outcome: res.outcome.clone(),
         ships_left: survivors.len() as u32,
+        came_again: b.came_again(rules),
         ticks: res.ticks,
         fingerprint: res.fingerprint,
         levers,

@@ -80,6 +80,12 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   answer; ways to lower intel are named only once met. Replaces 273's likely cause and 278's what
   to build. *(defaults, 528)* About even is within 5%; a lever under 5% of the fleet's points is
   left out; the credits line counts only credits still held as the wave began.
+  **Timeline 1's fall (Matt, Dec 30; 605; replaces "No fleet could have won this one"):** the summary never
+  says or implies that no fleet could have won. *Why:* the numbers explain the loss, and the Earth Falls scene
+  right after carries the meaning. Lost to the first group, it gives the usual reason; after the wave came
+  again, a "Reinforcements" row counts every further group and the reason is that more drones arrived than the
+  fleet could stop. The row is an honest count, never adjusted, even if the total reads below the fleet's.
+  "What would help" and how the wave looked stay out: nothing would have been enough. Only this summary shows them.
 - **Strength left, not odds (Matt, Dec 29; 555; replaces 278's and 281's shown odds;
   [rules/arrival-fleets.md](../rules/arrival-fleets.md), *Strength left after a wave*).** No screen shows a
   percent chance: 552 found it badly wrong for uneven fleets. In its place the strength the fleet would have left

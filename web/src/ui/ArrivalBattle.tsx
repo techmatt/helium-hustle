@@ -256,8 +256,8 @@ export function ArrivalBattle({
               ))}
             </div>
           </div>
-          {/* 344 (Matt): each side's combined strength as the wave began, the summary's totals;
-              gone once the summary itself shows them (528). */}
+          {/* 344 (Matt): each side's combined strength as the wave began, without the reinforcements
+              the summary will count (605: the fight isn't told ahead); gone once the summary itself shows them (528). */}
           {!(f?.outcome && summary) && (
             <div class="space-card space-card-slim" data-testid="battle-matchup">
               <div class="space-card-title">Strength</div>
@@ -266,7 +266,7 @@ export function ArrivalBattle({
                   <div class="space-card-big space-matchup-slim">
                     <span class="space-earth-text">{num(summary.earth.total)}</span>
                     <span class="space-vs"> vs </span>
-                    <span class="space-swarm-text">{num(summary.swarm.total)}</span>
+                    <span class="space-swarm-text">{num(summary.swarm.wave_total)}</span>
                   </div>
                   <div class="space-swarm-text"><FromIntel base={summary.swarm.rows.find((x) => x.key === 'wave')?.points ?? 0} mult={summary.swarm.swarm_strength} /></div>
                   <div class="space-card-sentence"><PanelLine id="arrival.strength" /></div>

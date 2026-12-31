@@ -91,6 +91,14 @@ impl Battle {
         self.units.iter().filter(|u| u.human).map(|u| (u.id as usize - 1, u.hp)).collect()
     }
 
+    /// How many times a one-wave battle's wave came again (`BattleStart::endless`): the swarm's
+    /// units so far, destroyed or on the field, in whole waves, less the first.
+    pub fn came_again(&self, rules: &Rules) -> u32 {
+        let destroyed: u32 = self.lost.iter().zip(&rules.defs).filter(|(_, d)| !d.human).map(|(n, _)| n).sum();
+        let here = len_u32(self.units.iter().filter(|u| !u.human).count());
+        (destroyed + here).checked_div(self.wave_size).unwrap_or(0).saturating_sub(1)
+    }
+
     pub fn frame(&self, rules: &Rules) -> Frame<'_> {
         Frame {
             tick: self.tick,

@@ -54,7 +54,9 @@ unfinished: the timeline ends
 Earth has a ship: each time its field is cleared, it spawns again after the wave gap
 (`BattleStart.endless`, `battle::step_by`), until Earth's fleet is gone. The repeats are not
 in the wave's displayed strength or Busy Skies' `fleet_share`, and never come in a later
-timeline; the replay rebuilds them from the same `BattleStart`.
+timeline; the replay rebuilds them from the same `BattleStart`. The fight records how many came
+(`WaveFight.came_again`, 605), which the battle summary alone shows, as Reinforcements
+([ui/battle-summary.md](../ui/battle-summary.md)).
 
 **A wave beaten**: the calendar runs on. Production goes on as before the arrival (ships
 under construction keep building; 250's build time is longer than the gap), and every

@@ -15,7 +15,8 @@ fn adds_up(s: &crate::view::BattleSummary) {
         [(&s.earth.rows, s.earth.total, s.earth.strength), (&s.swarm.rows, s.swarm.total, s.swarm.strength)]
     {
         assert_eq!(rows.iter().map(|x| x.points).sum::<i64>(), total, "{rows:?}");
-        assert_eq!(total, strength.round_whole().floor_int());
+        // Reinforcements (605) are in the column and its total, not in the strength.
+        assert_eq!(total - row(rows, "reinforcements"), strength.round_whole().floor_int());
         assert!(rows.iter().all(|x| x.points != 0), "no row at 0: {rows:?}");
     }
 }
@@ -32,7 +33,40 @@ fn lost_fight(r: &Rules, ships: u32) -> crate::state::WaveFight {
     r.advance(&mut g, 1);
     let mut f = g.saga.history[0].battles[0].clone();
     f.start.endless = false;
+    f.came_again = 0;
     f
+}
+
+/// Timeline 1's fall with `ships` warships, as it was recorded.
+fn timeline_1_fall(r: &Rules, ships: u32) -> crate::state::WaveFight {
+    let mut g = revealed(r, 3);
+    cheat(r, &mut g, Cheat::Warships { count: ships });
+    cheat(r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 1);
+    g.saga.history[0].battles[0].clone()
+}
+
+/// 605: a fight records how many times timeline 1's wave came again, counted here from the battle's
+/// own arrivals; the summary's swarm then reads above the fleet.
+#[test]
+fn timeline_1s_reinforcements_are_counted_as_they_came() {
+    let r = rules();
+    let rules = crate::battle::shipped();
+    let f = timeline_1_fall(&r, 24);
+    let mut b = crate::battle::new_battle(rules, &f.start).unwrap();
+    let mut came = std::collections::BTreeSet::new();
+    while b.outcome.is_none() && b.tick < rules.cfg.max_ticks {
+        crate::battle::step(rules, &mut b);
+        if b.wave_size > 0 {
+            came.insert(b.wave_arrived_at);
+        }
+    }
+    assert!(f.came_again > 0, "24 ships clear the first group");
+    assert_eq!(f.came_again as usize, came.len() - 1);
+    let s = crate::view::battle_summary(&r, &f);
+    adds_up(&s);
+    assert_eq!(s.why, Some("reinforcements"));
+    assert!(s.swarm.total > s.earth.total, "{} against {}", s.swarm.total, s.earth.total);
 }
 
 /// `f` at intel rank `rank`.
@@ -74,12 +108,11 @@ fn the_battle_summary_adds_up_and_says_why_a_wave_was_lost() {
     let v = r.view(&g);
     let end = v.saga.last_end.as_ref().expect("an ended timeline");
     assert_eq!(end.battle_summaries.len(), 1);
-    // Timeline 1's first wave says it couldn't be won.
-    let mut g = revealed(&r, 3);
-    cheat(&r, &mut g, Cheat::Warships { count: 1 });
-    cheat(&r, &mut g, Cheat::ToArrival);
-    r.advance(&mut g, 1);
-    assert_eq!(crate::view::battle_summary(&r, &g.saga.history[0].battles[0]).why, Some("endless"));
+    // Timeline 1's fall to the first group: the reason any other loss gets (605).
+    let first = timeline_1_fall(&r, 1);
+    let s = crate::view::battle_summary(&r, &first);
+    assert_eq!((first.came_again, s.why, s.swarm.total), (0, Some("few"), s.swarm.wave_total));
+    assert_eq!((s.looks, s.short, s.helps.len()), (None, 0, 0), "nothing would have been enough");
 
     let mut g = later(&r, 3);
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
@@ -156,11 +189,23 @@ fn a_losss_reason_is_what_decided_it() {
     // Ahead and lost: chance, and one more ship is the least that would have helped.
     let s = sum(&at_rank(&r, &at_ratio(&r, &fight, "1.4"), 0));
     assert_eq!((s.why, s.short, help(&s, "ships").map(|h| h.count)), (Some("chance"), 0, Some(1)));
-    // Timeline 1's endless wave: no word on how it looked, and nothing named that would have won it.
+    // Timeline 1's first wave: no word on how it looked, and nothing named that would have won it.
     let mut endless = at_rank(&r, &at_ratio(&r, &fight, "1.4"), 4);
     endless.start.endless = true;
+    endless.came_again = 0;
     let s = sum(&endless);
-    assert_eq!((s.why, s.looks, s.left, s.short, s.helps.len()), (Some("endless"), None, Fx::ZERO, 0, 0));
+    assert_eq!((s.why, s.looks, s.left, s.short, s.helps.len()), (Some("intel"), None, Fx::ZERO, 0, 0));
+    // The wave came again twice: a row of twice the wave with its intel, and that is why (605).
+    endless.came_again = 2;
+    let again = sum(&endless);
+    assert_eq!((again.why, again.looks, again.short, again.helps.len()), (Some("reinforcements"), None, 0, 0));
+    assert_eq!(again.swarm.rows.last().map(|x| (x.key, x.points)), Some(("reinforcements", 2 * s.swarm.total)));
+    assert_eq!((again.swarm.total, again.swarm.wave_total), (3 * s.swarm.total, s.swarm.total));
+    assert_eq!(
+        (again.ratio, again.swarm.strength),
+        (s.ratio, s.swarm.strength),
+        "the wave's strength stays the wave's"
+    );
     // The same ships at any rank.
     assert_eq!(s.swarm.by_type, sum(&at_rank(&r, &endless, 0)).swarm.by_type);
     assert_eq!(s.swarm.by_type.values().sum::<u32>(), s.swarm.units);

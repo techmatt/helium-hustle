@@ -1,5 +1,5 @@
 //! The battle summary after an arrival wave (273, in points since 528; docs/ui/battle-summary.md):
-//! each side's strength as the wave began, as rows of whole points that add up to it, and for a
+//! each side's strength as the wave began (and the swarm's reinforcements, 605), as rows of whole points that add up to it, and for a
 //! loss why it was lost and what would have helped, in the same points. Display only: it reads a
 //! fight's record (`WaveFight`, its `BattleStart`) with the fleet-strength estimate of
 //! docs/rules/arrival.md (*Fleet strength*), and decides nothing but `achievements::wave_ratio`'s ratio.
@@ -30,20 +30,21 @@ pub struct BattleSummary {
     /// Earth's strength over the swarm's (0 when the swarm's is 0).
     pub ratio: Fx,
     /// The strength the fleet was expected to have left (555, `arrival::strength_left`), and how the
-    /// wave looked; `None` against an endless wave, which no fleet beats.
+    /// wave looked; `None` for timeline 1's first wave, which no fleet beats (299).
     pub left: Fx,
     pub looks: Option<crate::modules::arrival::Looks>,
     /// Why a loss was lost (528), by what decided it: `chance` (ahead, and lost), `intel` (even or
     /// ahead without it), `hull` (even or ahead at full hull), `mix` (even or ahead with an even
-    /// mix of colors), or `few`. With several deciding, the one worth the most points. `endless` for timeline 1's first wave, which no
-    /// fleet beats (299). `None` for a wave won.
+    /// mix of colors), or `few`. With several deciding, the one worth the most points.
+    /// `reinforcements` when the wave came again before the fleet was gone (605; timeline 1's
+    /// first wave only). `None` for a wave won.
     pub why: Option<&'static str>,
     /// `intel`'s sentence: without it the wave would have been about even (within 5%), not weaker.
     pub even_without_intel: bool,
     /// Points Earth was short of an even fight, as the totals read (0 when it wasn't).
     pub short: i64,
     /// What would have helped after a loss (528), most points first; empty for a wave won, and for
-    /// an endless one, where nothing would.
+    /// timeline 1's first, where nothing would.
     pub helps: Vec<Help>,
     /// The credits still held as the wave began, after a loss, when they would have covered
     /// at least the credits of the cheapest ship open to the player.
@@ -108,14 +109,20 @@ pub struct Built {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SwarmSide {
-    /// Combined strength as the wave began (intel's strength included).
+    /// Combined strength as the wave began (intel's strength included), its reinforcements not.
     pub strength: Fx,
-    /// It as shown, and its rows: `wave` and `intel_rank`.
+    /// It as shown: the strength card's figure while the fight plays, which mustn't tell that more
+    /// will come.
+    pub wave_total: i64,
+    /// `wave_total` and every reinforcement (605), and its rows: `wave`, `intel_rank` and
+    /// `reinforcements` (each further group that came, whole, at `wave_total`).
     pub total: i64,
     pub rows: Vec<Row>,
     pub units: u32,
     /// Its units by type id, alphabetical.
     pub by_type: BTreeMap<String, u32>,
+    /// How many times the wave came again (605).
+    pub came_again: u32,
     /// The swarm's strength from intel (the start's over `swarm_scale`), and the intel rank
     /// that gives it (`None` if no rank does, a record from other rules, or a rank
     /// multiplier of 1 makes them all alike).
@@ -223,8 +230,12 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let intel = intel_rank.map_or_else(|| ss / scale, |k| scouts::strength(r, k));
     let wave_base = wave_base * threat * scale;
     let swarm_strength = wave_base * intel;
-    let (swarm_rows, swarm_total) = rows(&[("wave", wave_base), ("intel_rank", swarm_strength)]);
-    let intel_points = swarm_total - whole(wave_base);
+    let (mut swarm_rows, wave_total) = rows(&[("wave", wave_base), ("intel_rank", swarm_strength)]);
+    let intel_points = wave_total - whole(wave_base);
+    let reinforcements = wave_total * i64::from(f.came_again);
+    if reinforcements > 0 {
+        swarm_rows.push(Row { key: "reinforcements", points: reinforcements });
+    }
     let day = f.levers.as_ref().map(|l| &l.day);
     let mut intel_ways = Vec::new();
     if let Some(d) = day.filter(|_| lost && intel_points > 0) {
@@ -233,10 +244,12 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     }
     let swarm = SwarmSide {
         strength: swarm_strength,
-        total: swarm_total,
+        wave_total,
+        total: wave_total + reinforcements,
         rows: swarm_rows,
         units: units.values().sum(),
         by_type: units,
+        came_again: f.came_again,
         swarm_strength: intel,
         intel_rank,
         intel_ways,
@@ -248,8 +261,8 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let mix_points = whole(even_mix) - whole(strength);
     let without_intel = ratio(strength, wave_base);
     let why = lost.then(|| {
-        if s.endless {
-            return "endless";
+        if f.came_again > 0 {
+            return "reinforcements";
         }
         if overall >= Fx::ONE {
             return "chance";

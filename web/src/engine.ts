@@ -2275,6 +2275,8 @@ export interface WaveFight {
   /** `unfinished`: not over at the battle's tick limit, a loss all the same. */
   outcome: 'won' | 'lost' | 'unfinished';
   ships_left: number;
+  /** (605) How many times the wave came again; absent when it didn't. */
+  came_again?: number;
   ticks: number;
   fingerprint: string;
 }
@@ -2436,22 +2438,26 @@ export interface BattleSummary {
   };
   swarm: {
     strength: Fx;
+    /** The wave with its intel, and (605) with every reinforcement: `rows` add up to `total`. */
+    wave_total: number;
     total: number;
-    /** `wave`, `intel_rank`. */
+    /** `wave`, `intel_rank`, `reinforcements`. */
     rows: BattleRow[];
     units: number;
     by_type: Record<string, number>;
+    /** How many times the wave came again (605). */
+    came_again: number;
     swarm_strength: Fx;
     intel_rank: number | null;
     /** Ways to lower intel the player has met and wasn't using. */
     intel_ways: ('swarm_jammer' | 'vigilance')[];
   };
   /** (555) The strength it was expected to have left, and how the wave looked beforehand; null
-   * against timeline 1's endless wave. */
+   * for timeline 1's first wave. */
   left: Fx;
   looks: Looks | null;
-  /** Why a loss was lost, by what decided it (`endless`: timeline 1's first wave, never beaten); null for a win. */
-  why: 'intel' | 'few' | 'hull' | 'mix' | 'chance' | 'endless' | null;
+  /** Why a loss was lost, by what decided it (`reinforcements`: the wave came again, timeline 1's first); null for a win. */
+  why: 'intel' | 'few' | 'hull' | 'mix' | 'chance' | 'reinforcements' | null;
   even_without_intel: boolean;
   /** Points short of an even fight. */
   short: number;
@@ -2463,7 +2469,7 @@ export interface BattleSummary {
 
 /** One row of a side's column; never 0. */
 export interface BattleRow {
-  key: 'ships' | 'hull' | 'mix' | 'ship_tech' | 'wave' | 'intel_rank';
+  key: 'ships' | 'hull' | 'mix' | 'ship_tech' | 'wave' | 'intel_rank' | 'reinforcements';
   points: number;
 }
 

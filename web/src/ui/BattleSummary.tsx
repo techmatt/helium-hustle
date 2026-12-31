@@ -1,5 +1,5 @@
 // The battle summary after an arrival wave (273; in points since 528): each side's strength
-// as the wave began, as rows that add up to it, then after a loss why it was lost and what
+// as the wave began (and the swarm's reinforcements, 605), as rows that add up to it, then after a loss why it was lost and what
 // would have helped, in the same points. The engine computes every number (hh-core
 // `view::battle_summary`); this only words them. What built the fleet is the fight's own
 // record; only the alert level's gains a day come from the swarm view kept from the day
@@ -96,8 +96,8 @@ function whyText(s: BattleSummary): string {
       return panelText('battle.why_hull');
     case 'mix':
       return s.earth.short.length ? panelText('battle.why_mix', { colors: colorNames(s.earth.short) }) : panelText('battle.why_mix_none');
-    case 'endless':
-      return panelText('battle.why_endless');
+    case 'reinforcements':
+      return panelText('battle.why_reinforcements');
     case 'chance':
       return panelText('battle.why_chance');
     case 'few':
@@ -150,6 +150,10 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
     if (x.key === 'intel_rank') {
       const by = `×${intelMult(w.swarm_strength)}`;
       return { label: w.intel_rank == null ? panelText('battle.intel_strength', { mult: by }) : panelText('battle.intel_rank', { rank: w.intel_rank, mult: by }), hover: panelText('battle.intel_rank_help', { mult: by }) };
+    }
+    if (x.key === 'reinforcements') {
+      const more = Object.fromEntries(Object.entries(w.by_type).map(([id, n]) => [id, n * w.came_again]));
+      return { label: panelText('battle.row_reinforcements'), hover: typesText(more) };
     }
     return { label: panelText('battle.wave_row', { wave: s.wave }), hover: typesText(w.by_type) };
   };

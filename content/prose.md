@@ -7340,6 +7340,10 @@ Damaged hulls
 
 Your ships began this wave at {hull} of their full strength, after the last one.
 
+### `panels:battle.row_reinforcements.text` 66c6d3c2
+
+Reinforcements
+
 ### `panels:battle.intel_rank_help.text` 741857fa
 
 The swarm's intel makes every ship of its wave {mult} as strong.
@@ -7420,9 +7424,9 @@ You had no ships to meet this wave.
 
 Your fleet was stronger and still lost, because strength is only an estimate.
 
-### `panels:battle.why_endless.text` 1b5b388a
+### `panels:battle.why_reinforcements.text` 86765b37
 
-More of the wave kept coming, however much of it was destroyed. No fleet could have won this one.
+More drones arrived than your fleet could stop.
 
 ### `panels:battle.would_help.text` 40e4c786
 

@@ -141,6 +141,10 @@ pub struct WaveFight {
     /// `unfinished` (undecided at the battle's tick limit: Earth falls all the same).
     pub outcome: String,
     pub ships_left: u32,
+    /// How many times the wave came again before the fight ended (605: timeline 1's first wave,
+    /// `BattleStart::endless`), for the battle summary.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub came_again: u32,
     /// Battle ticks it took, and its result's fingerprint (the view's replay must agree).
     pub ticks: u64,
     pub fingerprint: String,

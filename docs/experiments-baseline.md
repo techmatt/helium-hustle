@@ -52,4 +52,6 @@ rerun one tuning arm on the new code before the fresh read (330, 337).
   `run --policy script --scenario golden_start --seed 18446744073709551615 --ticks 2000` printout against the new
   one's; when play is unchanged only the fingerprint lines differ. A config-only change
   (a new key) that plays the same moves no fingerprint at all (the fingerprint leaves the
-  config out), so the ladder's pins prove it directly.
+  config out), so the ladder's pins prove it directly. With no baseline build (605): after `cargo test-all`,
+  the `state` in `web/public/checkpoints/mid_act2.json` (one career to timeline 4) against main's, the
+  same but for the change's own fields.

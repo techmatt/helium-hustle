@@ -10,27 +10,34 @@ from the wave's record (`WaveFight`), in the live arrival's view (`swarm.battle.
 and the ended timeline's (`saga.last_end.battle_summaries`). The engine computes every number;
 `BattleSummary.tsx` words them. Top down:
 
-- **Both sides' strength** as the wave began, whole points and two bars on one scale, by the
+- **Both sides' strength** as the wave began (the swarm's with its reinforcements, below), whole points and two bars on one scale, by the
   fleet-strength estimate ([rules/arrival.md](../rules/arrival.md), *Fleet strength*).
 - **How the wave looked** (555): "This looked like a clear win, with about 75 strength left.", "too close to
   call" or "likely to be lost", from `arrival::strength_left` and `looks`
   ([rules/arrival-fleets.md](../rules/arrival-fleets.md), *Strength left after a wave*). Never a percent
-  chance. No line on timeline 1's endless wave.
+  chance. No line on timeline 1's first wave.
 - **Two columns of points, each adding up to its total.** A row is the rounded running total
   less the one before it, so what shows always adds up; a row at 0 doesn't show. Yours: the
   ships at full hull, damaged hulls (below zero), what an uneven fleet costs (below zero, 542; its hover the colors it was short of and the percent it fought at), ship tech. The swarm's: the wave, then intel's
-  rank with its multiplier ("Intel rank 2: ×1.30", 599). The wave's threat and the swarm's own scale are inside the wave's
+  rank with its multiplier ("Intel rank 2: ×1.30", 599), then **Reinforcements** (605; below). The wave's threat and the swarm's own scale are inside the wave's
   points. Hovers: the ships by class, the multipliers and where ship tech comes from.
+
+**Reinforcements** (605): in timeline 1 the first wave comes again until Earth's fleet is gone
+([rules/arrival.md](../rules/arrival.md)). The row is every further group that came
+(`WaveFight.came_again`), each whole at the wave's strength with its intel; its hover, their ships by
+class. The column's total, the bar and the big number count them (`swarm.total`). Nothing else does: the
+strip's Strength card, up while the fight plays, shows the wave and its intel (`swarm.wave_total`), and
+`swarm.strength` and `ratio` are the wave's own.
 
 After a loss, also:
 
 - **Why,** one sentence by what decided it (`BattleSummary::why`): *chance*, ahead and lost;
   *intel*, even (within 5%) or ahead without the swarm's intel; *damaged hulls*, even or ahead at
   full hull; *the mix* (542), even or ahead had the fleet been even in the three colors, naming the color it
-  was shortest of (of these, the one worth more points); else *too few ships*. Timeline 1's first
-  wave, which no fleet beats ([rules/arrival.md](../rules/arrival.md)), says so instead, with
-  nothing under *What would help*.
-- **What would help,** after how many points short of even the fleet was, biggest first, each in
+  was shortest of (of these, the one worth more points); else *too few ships*. When the wave came
+  again (605): "More drones arrived than your fleet could stop." A timeline 1 fleet lost to the first
+  group gets the usual sentence. The summary never says that no fleet could have won.
+- **What would help** (never in timeline 1, where nothing would have been enough), after how many points short of even the fleet was, biggest first, each in
   points, so a small one reads as small. *More ships:* how many like the fleet's average make it
   even. *Less swarm intel:* what it added; the Swarm Jammer and the Vigilance talents are named only
   when the player has met them and wasn't using them. *Ship tech, shipyard output, the alert

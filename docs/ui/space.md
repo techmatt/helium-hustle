@@ -101,8 +101,8 @@ Browser check: `experiments/results/555_fleet_strength_and_battle_view/check.mjs
 **The arrival on this screen** (250): on a wave's day the app opens Space; since 338 a beaten
 wave holds no clock, a fall's still does (Matt, Dec 11). `ArrivalBattle` (embedded) replaces the cards with a slim strip (our
 ships by type, the swarm's, the strength matchup, waves to come, Skip) and the fight takes the rest
-(the matchup: each side's combined strength as the wave began, the summary's "224 vs 100"; Matt,
-Dec 12, 344); at
+(the matchup: each side's combined strength as the wave began, "224 vs 100"; Matt,
+Dec 12, 344; never the reinforcements the summary counts after timeline 1's fall, 605); at
 the end a result banner with the battle summary (273, 528: both sides' points, why a wave was lost
 and what would help; [battle-summary.md](battle-summary.md); the strip's matchup goes while it
 shows, 528) and Continue (after a
