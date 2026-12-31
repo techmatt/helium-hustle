@@ -44,7 +44,7 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 **Building and growth**
 
 - `grow` (484, 60): in Act 2, purchases are ranked by the days their sales take to pay back, those within this many days ahead of nearly everything; Fund (but `alert`'s) and every ship but skilled's best class wait for them unless credits pile up ([../generalist-growth.md](../generalist-growth.md)); at least 1.
-- `grid` (519, on; casual and the simple player 0): Buy Power, once open, is a daily source of energy with a tab of its own, for the makers that earn more than it costs; growth prices energy at it when that is cheapest.
+- `grid` (519, on; casual and the simple player 0): Buy Energy, once open, is a daily source of energy with a tab of its own, for the makers that earn more than it costs; growth prices energy at it when that is cheapest.
 - `save` (519, on; casual and the simple player 0): growth counts what a maker saves on goods the programs keep buying, at their buy price.
 - `payback`: under a rank, the bit of everything buys only buildings paying back within this many days; also bounds an Arbitrage Engine's payback.
 - `patience`: days of income it counts on when deciding a rank's processors are still within reach.

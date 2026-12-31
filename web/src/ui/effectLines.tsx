@@ -65,7 +65,7 @@ function itemNumber(i: EffectItem, pctDigits = 6): string {
   }
 }
 
-/** An item in words: "+50% Circuit Boards", "Buy Power". */
+/** An item in words: "+50% Circuit Boards", "Buy Energy". */
 function itemText(i: EffectItem, pctDigits = 6): string {
   const n = itemNumber(i, pctDigits);
   return [n, i.label].filter(Boolean).join(' ');

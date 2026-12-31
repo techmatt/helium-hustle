@@ -85,7 +85,7 @@ pub(super) fn intern(res: &str) -> &'static str {
 }
 
 /// Credits a unit of `res`: its buy command's price over what a step makes (272: Buy
-/// Power's 20 energy were priced as one, so the Fusion Plant's ignition read as 750 × 40
+/// Energy's 20 energy were priced as one, so the Fusion Plant's ignition read as 750 × 40
 /// credits), else [`UNPRICED`].
 pub fn unit_price(res: &str) -> Fx {
     if res == "energy" {

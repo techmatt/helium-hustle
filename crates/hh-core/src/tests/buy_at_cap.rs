@@ -124,18 +124,18 @@ fn a_repeated_buy_that_runs_out_of_credits_is_partial_and_not_done() {
     assert_eq!(at(&g), 1, "not done: round again");
 }
 
-/// 525 (Matt, amendment 19353): Buy Power buys what fits under the cap and pays that share of its
+/// 525 (Matt, amendment 19353): Buy Energy buys what fits under the cap and pays that share of its
 /// credits: 8 below it, 12 of the 30, or 8 of the Microwave Receiver's 40. Nothing is lost, and the
 /// next run is done at no cost. Short of the credits for that part it fails as ever.
 #[test]
-fn buy_power_buys_and_pays_for_what_fits() {
+fn buy_energy_buys_and_pays_for_what_fits() {
     let r = rules();
     let f = super::f;
     let mut g = logic_open(&r);
-    g.career.flags.insert("buy_power".into());
+    g.career.flags.insert("buy_energy".into());
     // Nothing makes or draws energy, so the line meets exactly what is on hand.
     g.run.buildings.clear();
-    let c = crate::content::content().command("buy_power").unwrap();
+    let c = crate::content::content().command("buy_energy").unwrap();
     let run =
         |g: &mut GameState| crate::modules::programs::execute(&r, g, c, "program:0", "program:0:0", Default::default());
     let with = |g: &GameState, energy: &str, credits: &str| {

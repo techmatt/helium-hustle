@@ -186,7 +186,7 @@ function FlowBlock({ v, c, n }: { v: View; c: CommandView; n: number }) {
   const how = n === 1 ? reliefHow(c) : undefined;
   // 489: credits as they are really paid, with every bonus on them.
   const made = c.pays ? { ...c.produces, credits: c.pays.value } : c.produces;
-  // 513: Buy Power's own two figures.
+  // 513: Buy Energy's own two figures.
   const math = n === 1 ? { ...c.flow_math, ...(c.pays && { credits: c.pays }), ...(c.science_math && { science: c.science_math }) } : undefined;
   // The figure its axis's rank scales as a boredom tool: Dream's relief, Theorize's Science (522).
   const mark = c.ideology && c.tool_scales ? { res: c.tool_scales, axis: c.ideology } : undefined;

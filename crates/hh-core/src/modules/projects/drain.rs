@@ -164,6 +164,7 @@ fn pay_in(g: &mut GameState, p: &Project, res: &str, take: Fx) {
 /// they ask for goes on to the rest (506, Matt); too little for either group is shared in it as
 /// the drain shares a short stock ([`share`]). Never below `keep`, so never below the cap;
 /// credits and science have no cap and get none. A project paid in full completes here.
+/// Nor does what a completed project sells (613: the Power Export Treaty's energy), sold before this.
 /// Returns what was taken of each resource.
 pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) -> BTreeMap<String, Fx> {
     g.run.project_excess.clear();

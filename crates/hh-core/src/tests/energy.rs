@@ -103,46 +103,122 @@ fn a_capped_resource_feeding_a_project_reads_to_projects() {
     assert!(off.overflow > Fx::ZERO, "lost at the cap instead");
 }
 
-/// The done-when's second bar: with excess sending on and energy at its cap, an open project
-/// that costs energy gains at most 50 a day of it, and the Power Export Treaty sells only
-/// what is left.
+/// Ends a day of `g` with `made` energy past the cap, and gives the credits it earned.
+fn day_past_the_cap(r: &Rules, g: &mut GameState, made: &str) -> Fx {
+    let cap = economy::cap(r, g, "energy").unwrap();
+    g.run.today = Default::default();
+    g.run.resources.insert("energy".into(), cap + f(made));
+    g.run.today.produced.insert("energy".into(), f(made));
+    let credits = g.amount("credits");
+    economy::clamp(r, g);
+    assert_eq!(g.amount("energy"), cap, "the stock stays at its cap");
+    g.amount("credits") - credits
+}
+
+fn energy_paid(g: &GameState, id: &str) -> Fx {
+    let p = content().project(id).unwrap();
+    projects::progress(g, p).and_then(|m| m.get("energy")).copied().unwrap_or(Fx::ZERO)
+}
+
+/// 613 (Matt): once the Power Export Treaty is completed, energy past the cap is sold before
+/// projects take any, with the excess switch on or off and with a rate set or not. Before it,
+/// an open project takes up to 50 a day of it, a set rate's part counted.
 #[test]
-fn excess_energy_funds_a_project_up_to_50_and_the_exchange_sells_the_rest() {
+fn the_treaty_sells_energy_past_its_cap_before_projects_get_any() {
+    let r = rules();
+    let uplink = content().project("lunar_laser_uplink").unwrap();
+    let rate = |g: &mut GameState, n: &str| {
+        let a = Action::SetProjectRate { project: uplink.id.clone(), resource: "energy".into(), rate: f(n) };
+        r.apply(g, &a).unwrap();
+    };
+    let mut g = with_tech(&r, &["lunar_laser_uplink_tech"]);
+    // No Treaty: the project takes its most a day, the rest is lost.
+    assert_eq!(day_past_the_cap(&r, &mut g, "120"), Fx::ZERO);
+    assert_eq!(energy_paid(&g, &uplink.id), f("50"), "at most 50 a day");
+    assert_eq!(projects::excess_rate(&g, uplink, "energy"), f("50"));
+    assert_eq!(g.run.today.overflow["energy"], f("70"));
+    assert!(r.view(&g).excess_sales.is_empty());
+    // A rate of 40 leaves room for 10 of the excess (the rate drains at step 8, not at the clamp).
+    rate(&mut g, "40");
+    day_past_the_cap(&r, &mut g, "120");
+    assert_eq!(energy_paid(&g, &uplink.id), f("60"));
+    rate(&mut g, "0");
+    // The Treaty: all of it is sold, the switch on or off, a rate set or not.
+    projects::mark_completed(&mut g, "power_exchange");
+    let all = day_past_the_cap(&r, &mut g, "120");
+    assert!(all > Fx::ZERO);
+    assert_eq!(energy_paid(&g, &uplink.id), f("60"), "the project gets none");
+    assert_eq!(projects::excess_rate(&g, uplink, "energy"), Fx::ZERO, "and its card says none");
+    assert_eq!(g.run.today.overflow.get("energy"), None, "what the Treaty sold is not lost (489)");
+    rate(&mut g, "40");
+    assert_eq!(day_past_the_cap(&r, &mut g, "120"), all);
+    r.apply(&mut g, &Action::SetExcessFunding { on: false }).unwrap();
+    assert_eq!(day_past_the_cap(&r, &mut g, "120"), all);
+    let sales = r.view(&g).excess_sales;
+    assert_eq!(sales.iter().map(|x| (x.project, x.resource)).collect::<Vec<_>>(), [("Power Export Treaty", "Energy")]);
+}
+
+/// 613: with the Treaty completed a set rate still pays the project (the drain comes before the
+/// clamp), the view marks the rest sold and none to projects, and with no rate "Done in" counts
+/// no excess from the day before the Treaty.
+#[test]
+fn with_the_treaty_a_project_gets_only_its_set_rate() {
+    let r = rules();
+    let uplink = content().project("lunar_laser_uplink").unwrap();
+    let mut g = with_tech(&r, &["lunar_laser_uplink_tech"]);
+    own(&mut g, "solar_panel", 30);
+    let cap = economy::cap(&r, &g, "energy").unwrap();
+    g.run.resources.insert("energy".into(), cap);
+    // All but the energy is paid.
+    let paid: std::collections::BTreeMap<String, Fx> =
+        uplink.costs.iter().filter(|(res, _)| *res != "energy").map(|(res, n)| (res.clone(), *n)).collect();
+    g.career.projects.progress.insert(uplink.id.clone(), paid);
+    r.advance(&mut g, 1);
+    assert!(energy_paid(&g, &uplink.id) > Fx::ZERO && projects::days_to_done(&r, &g, uplink).is_some());
+    projects::mark_completed(&mut g, "power_exchange");
+    assert_eq!(projects::days_to_done(&r, &g, uplink), None, "yesterday's excess won't come again");
+    let energy = |g: &GameState| r.view(g).resources.into_iter().find(|x| x.id == "energy").unwrap();
+    let was = energy_paid(&g, &uplink.id);
+    let v = energy(&g);
+    assert!(v.sold > Fx::ZERO && v.to_projects == Fx::ZERO && v.overflow == Fx::ZERO, "{v:?}");
+    r.advance(&mut g, 1);
+    assert_eq!(energy_paid(&g, &uplink.id), was);
+    r.apply(&mut g, &Action::SetProjectRate { project: uplink.id.clone(), resource: "energy".into(), rate: f("20") })
+        .unwrap();
+    let less = energy(&g);
+    r.advance(&mut g, 1);
+    assert_eq!(energy_paid(&g, &uplink.id), was + f("20"), "the project is paid first");
+    assert_eq!(less.sold, v.sold - f("20"), "and the Treaty sells the rest");
+    assert!(projects::days_to_done(&r, &g, uplink).is_some());
+}
+
+/// 613 (Matt): only the Treaty's own resource is kept from projects, and before it is completed
+/// the excess may pay for the Treaty itself, which sells what is left that same day.
+#[test]
+fn excess_energy_may_pay_off_the_treaty_and_other_goods_still_fund_projects() {
     let r = rules();
     let mut g = with_tech(&r, &["lunar_laser_uplink_tech"]);
-    projects::mark_completed(&mut g, "power_exchange");
-    let uplink = content().project("lunar_laser_uplink").unwrap();
-    let cap = economy::cap(&r, &g, "energy").unwrap();
-    let day = |g: &mut GameState, made: &str| {
-        g.run.today = Default::default();
-        g.run.resources.insert("energy".into(), cap + f(made));
-        g.run.today.produced.insert("energy".into(), f(made));
-        let credits = g.amount("credits");
-        economy::clamp(&r, g);
-        g.amount("credits") - credits
-    };
-    let paid = |g: &GameState| projects::progress(g, uplink).and_then(|m| m.get("energy")).copied().unwrap_or(Fx::ZERO);
-    // Excess off: the Treaty sells all 120.
-    r.apply(&mut g, &Action::SetExcessFunding { on: false }).unwrap();
-    let all_sold = day(&mut g, "120");
-    assert_eq!(paid(&g), Fx::ZERO);
-    assert_eq!(g.amount("energy"), cap);
-    // On: 50 to the Uplink, the Treaty sells 70 of it.
-    r.apply(&mut g, &Action::SetExcessFunding { on: true }).unwrap();
-    let sold = day(&mut g, "120");
-    assert_eq!(paid(&g), f("50"), "at most 50 a day");
-    assert_eq!(projects::excess_rate(&g, uplink, "energy"), f("50"));
-    assert_eq!(g.amount("energy"), cap, "the stock stays at its cap");
-    assert_eq!(g.run.today.overflow.get("energy"), None, "what the Treaty sold is not lost (489)");
-    assert_eq!(sold * f("120"), all_sold * f("70"), "the Treaty sold 70 of 120");
-    // Less over the cap than the limit: the project takes it all, nothing sells.
-    assert_eq!(day(&mut g, "30"), Fx::ZERO);
-    assert_eq!(paid(&g), f("80"));
-    // A set rate shares the 50: a rate of 40 leaves room for 10 of the excess.
-    r.apply(&mut g, &Action::SetProjectRate { project: uplink.id.clone(), resource: "energy".into(), rate: f("40") })
-        .unwrap();
-    day(&mut g, "120");
-    assert_eq!(paid(&g), f("90"), "10 from the excess (the rate drains at step 8, not at the clamp)");
+    let treaty = content().project("power_exchange").unwrap();
+    super::set_rank(&r, &mut g, "nationalist", 5);
+    r.advance(&mut g, 1);
+    let costs = |res: &str| projects::cost(&r, &g, treaty, res);
+    let (energy, all): (Fx, std::collections::BTreeMap<String, Fx>) =
+        (costs("energy"), treaty.costs.keys().map(|res| (res.clone(), costs(res))).collect());
+    let mut paid = all;
+    paid.insert("energy".into(), energy - f("10"));
+    g.career.projects.progress.insert(treaty.id.clone(), paid);
+    assert!(projects::unlocked(&r, &g, treaty));
+    assert!(day_past_the_cap(&r, &mut g, "120") > Fx::ZERO, "what is left sells");
+    assert_eq!(projects::completions(&g, treaty), 1);
+    // Titanium over its cap goes to projects as before.
+    let grant = content().project("foundation_grant").unwrap();
+    g.run.enabled_projects.insert(grant.id.clone());
+    let cap = economy::cap(&r, &g, "titanium").unwrap();
+    g.run.today = Default::default();
+    g.run.resources.insert("titanium".into(), cap + f("5"));
+    g.run.today.produced.insert("titanium".into(), f("5"));
+    economy::clamp(&r, &mut g);
+    assert_eq!(projects::excess_rate(&g, grant, "titanium"), f("5"));
 }
 
 /// Projects drain (step 8) after buildings' upkeep (step 7): a set energy rate never takes the

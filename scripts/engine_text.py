@@ -23,7 +23,7 @@ may quote the old words (grep `crates/` and `web/src` for them), and a rebuild f
 
     [engine effects.rs]                           a file of crates/hh-core/src/view/ (or view.rs)
     # modifier_sentence                           the function or table the lines under it are in
-    142: {} costs {p} {more}. => Buy Power costs 10% less.
+    142: {} costs {p} {more}. => Buy Energy costs 10% less.
 
 A line is `<line number>: <template>`, a `{...}` where the code puts a name or a number, then ` => `
 and a text the game showed with it. A template with no `{...}` is its own example. A second one on

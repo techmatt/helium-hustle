@@ -820,7 +820,7 @@ fn focus_lasts_through_a_retirements_gap() {
 }
 
 /// 444: projects raise Earth's own research (the Telescope 4 a day, Artificial Cognition 3,
-/// the Laser Uplink 2, its total): split over the passive tracks with none lost, Focus takes
+/// the Laser Uplink 1, its total; 613): split over the passive tracks with none lost, Focus takes
 /// its share, not counted as made, named on the view, kept through a retirement, gone with
 /// the timeline.
 #[test]
@@ -833,7 +833,7 @@ fn projects_raise_earths_own_research() {
     let all = ["industry", "space", "society", "fringe"];
     let sum = |g: &GameState| all.iter().fold(Fx::ZERO, |a, t| a + pts(g, t));
     let mut want = base;
-    for (id, amount) in [("deep_space_telescope", "4"), ("artificial_cognition", "3"), ("lunar_laser_uplink", "2")] {
+    for (id, amount) in [("deep_space_telescope", "4"), ("artificial_cognition", "3"), ("lunar_laser_uplink", "1")] {
         crate::modules::projects::mark_completed(&mut g, id);
         want += f(amount);
         assert_eq!(own(&g), want, "{id}");
@@ -846,7 +846,7 @@ fn projects_raise_earths_own_research() {
             ("Earth's scientists", base),
             ("Deep Space Telescope", f("4")),
             ("Artificial Cognition", f("3")),
-            ("Laser Uplink", f("2"))
+            ("Laser Uplink", f("1"))
         ]
     );
     // A day adds all of it, focused or not, and none counts as made.
@@ -857,7 +857,9 @@ fn projects_raise_earths_own_research() {
     let (s0, f0) = (sum(&g), pts(&g, "fringe"));
     earth_tech::day(&r, &mut g);
     assert_eq!(sum(&g) - s0, want);
-    assert_eq!(pts(&g, "fringe") - f0, want * earth_tech::focus_share(&r, &g), "Focus takes its share of it");
+    // (To a step: 1 a day splits three ways.)
+    let short = want * earth_tech::focus_share(&r, &g) - (pts(&g, "fringe") - f0);
+    assert!(short >= Fx::ZERO && short <= Fx::EPSILON, "Focus takes its share of it: {short:?} short");
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made);
     // The gap runs it too, and it holds after the retirement.
     let days = (timeline::gap_end(&r, &g).unwrap() - g.saga.timeline.as_ref().unwrap().day) as i64;

@@ -28,12 +28,14 @@ export function Projects({ s }: { s: Store }) {
   const groups: [string, (p: ProjectView) => boolean, string, string | null][] = projectGroups(v).map(([k, member, title]) => [k, member, title, notes[k] ?? null]);
   // Finished one-offs show as done cards unless hidden (the default).
   const hide = useHideCompleted(HIDE_COMPLETED_PROJECTS_KEY, true);
+  // 613: once the Power Export Treaty sells energy past its cap, the switch's hover says projects get none.
+  const excessHint = [panelText('projects.excess_hint'), ...v.excess_sales.map((x) => panelText('projects.excess_sold', x))].join(' ');
   return (
     <div class="panel" data-panel="projects">
       <PanelHeader title="Projects" help="projects.intro">
         {/* 299: one global switch, on by default, kept through retirements and falls; in the
             header beside Hide completed since 415. */}
-        <label class="hide-completed" {...tip(panelText('projects.excess_hint'))} data-testid="projects-excess">
+        <label class="hide-completed" {...tip(excessHint)} data-testid="projects-excess">
           <input
             type="checkbox"
             checked={v.excess_to_projects}

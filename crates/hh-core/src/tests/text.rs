@@ -214,7 +214,7 @@ fn promote_names_its_good_after_it() {
 }
 
 /// 351 (amendment #13174): Buy is one parameterized command: `buy ice` names the group and
-/// the target, written as its row's name; Buy Power by its name or its resource; `buy land`
+/// the target, written as its row's name (613: Buy Energy too, `buy power` no longer); `buy land`
 /// stays its own line.
 #[test]
 fn buy_names_its_resource_after_it() {
@@ -223,12 +223,12 @@ fn buy_names_its_resource_after_it() {
         assert_eq!(parse_op(line), Ok(ice.clone()), "{line}");
     }
     assert_eq!(crate::program_text::op_text(&ice), "10x buy ice");
-    let power = Op::command("buy", Some("energy"), 1);
-    assert_eq!(parse_op("buy power"), Ok(power.clone()));
-    assert_eq!(parse_op("buy energy"), Ok(power.clone()));
-    assert_eq!(crate::program_text::op_text(&power), "buy power");
+    let energy = Op::command("buy", Some("energy"), 1);
+    assert_eq!(parse_op("buy energy"), Ok(energy.clone()));
+    assert!(parse_op("buy power").unwrap_err().contains("Buy can't target"));
+    assert_eq!(crate::program_text::op_text(&energy), "buy energy");
     assert_eq!(parse_op("buy land"), Ok(Op::BuyLand { up_to: None }));
-    assert!(parse_op("buy").unwrap_err().contains("buy <regolith | ice | titanium | propellant | science | power>"));
+    assert!(parse_op("buy").unwrap_err().contains("buy <regolith | ice | titanium | propellant | science | energy>"));
     assert!(parse_op("buy circuit boards").unwrap_err().contains("Buy can't target"));
 }
 

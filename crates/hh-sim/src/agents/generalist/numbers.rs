@@ -8,7 +8,7 @@ pub(super) use crate::agents::planner::model::FUEL;
 pub(super) const MAIN: u32 = 0;
 pub(super) const FUND: u32 = 1;
 pub(super) const TOOL: u32 = 2;
-/// The slot of the power bought from Earth (519).
+/// The slot of the energy bought from Earth (519).
 pub(super) const GRID: u32 = 3;
 /// Percent of boredom's cap past which a growing run buys nothing more for itself (484; strategy).
 pub(super) const LATE_AT: i64 = 85;
@@ -16,7 +16,7 @@ pub(super) const LATE_AT: i64 = 85;
 pub(super) const MARKET: u32 = 4;
 /// Repeats of the credit command's line, so a cycle mostly earns.
 pub(super) const EARN_COUNT: u32 = 10;
-/// Credits a unit of energy is worth wherever one is priced (strategy; 601): about what Buy Power asks, its step
+/// Credits a unit of energy is worth wherever one is priced (strategy; 601): about what Buy Energy asks, its step
 /// with it. (It was 1, and 3 for research. Of one price for all, 1 and 1.5 left the fleet smaller, and at 3 most
 /// careers stuck in Act 1.)
 pub(super) const ENERGY_PRICE: i64 = 2;

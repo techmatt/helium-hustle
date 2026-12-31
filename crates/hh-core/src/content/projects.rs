@@ -111,7 +111,7 @@ pub enum ProjectReward {
         costs: Amounts,
     },
     /// `command` costs `costs` and makes `produces` instead of its own while completed (513: the
-    /// Microwave Receiver's Buy Power), before every factor on it.
+    /// Microwave Receiver's Buy Energy), before every factor on it.
     ReplaceCommand {
         command: String,
         costs: Amounts,

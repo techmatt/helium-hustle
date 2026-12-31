@@ -158,14 +158,8 @@ fn group_error(w: &[&str]) -> Option<String> {
     })
 }
 
-/// (493) Whether `name` is a word a grouped command's line takes after its name (`buy power`).
-pub fn group_target(name: &str) -> bool {
-    let word = norm(name);
-    content().command_groups.iter().any(|g| target_names(&g.id).contains(&word))
-}
-
 /// (351) A group's targets as a line names them, lowercase: each row's name past the
-/// group's (`ice`, `power`).
+/// group's (`ice`, `energy`).
 fn target_names(group: &str) -> Vec<String> {
     let c = content();
     let head = c.command_group(group).map_or(String::new(), |g| format!("{} ", norm(&g.name)));

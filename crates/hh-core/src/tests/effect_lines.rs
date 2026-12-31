@@ -71,7 +71,7 @@ fn every_project_effect_but_production_reads_as_a_sentence() {
         said("blueprint_archive")
     );
     // 513 (Matt): the Microwave Receiver's own words, and the Broadcast Tower's as a resting level.
-    assert_eq!(said("microwave_receiver"), ["Replaces Buy Power: 40 credits for 40 energy."]);
+    assert_eq!(said("microwave_receiver"), ["Replaces Buy Energy: 40 credits for 40 energy."]);
     assert_eq!(said("broadcast_tower"), ["Every market's resting demand rises from 50% to 60%."]);
     // 495: the Archive's other reward stays a sentence, its Science a production line.
     assert_eq!(said("research_archive"), ["Research you bought earlier this timeline costs 50% less."]);
@@ -102,10 +102,10 @@ fn the_cards_matt_named_read_as_ruled() {
     );
     assert_eq!(research("liquid_cooling"), ["Opens command: Run Simulations"]);
     let project = all(&crate::view::effects::project(&r, content().project("microwave_receiver").unwrap()));
-    assert_eq!(project, ["Replaces Buy Power: 40 Credits cost, 40 Energy"]);
+    assert_eq!(project, ["Replaces Buy Energy: 40 Credits cost, 40 Energy"]);
     let grid = content().earth_tech("earth_grid_expansion_tech").unwrap();
     let opens = all(&crate::view::effects::tech(&grid.effects, Some(&grid.id)));
-    assert_eq!(opens, ["Opens command: Buy Power", "Opens project: Microwave Receiver"]);
+    assert_eq!(opens, ["Opens command: Buy Energy", "Opens project: Microwave Receiver"]);
     let row = content().earth_tech("meditation_garden_tech").unwrap();
     let parts: Vec<_> =
         row.parts.iter().flatten().map(|p| all(&crate::view::effects::tech(&p.effects, Some(&p.id)))).collect();

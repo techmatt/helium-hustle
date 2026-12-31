@@ -76,7 +76,7 @@ pub struct EffectItem {
     pub value: Fx,
     /// Decimal places the number needs at most (a tiny nudge needs more than one).
     pub digits: u8,
-    /// After the number: "Circuit Boards", "Credits each", "Buy Power".
+    /// After the number: "Circuit Boards", "Credits each", "Buy Energy".
     pub label: String,
     /// The change helps the player (shown green) or costs them (red).
     pub good: bool,
@@ -737,7 +737,7 @@ fn sale(p: &Project) -> Option<Fx> {
 
 /// `p` with what its excess sells for as the credits paid now (489): the factor every credit
 /// takes in (`income::credit_factor`), to a thousandth, as the sentences read it. (516) So a
-/// command it replaces, at what that would cost and give now (Buy Power's talent).
+/// command it replaces, at what that would cost and give now (Buy Energy's talent).
 pub(super) fn as_paid<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Cow<'a, Project> {
     let replaces = |x: &ProjectReward| matches!(x, ProjectReward::ReplaceCommand { .. });
     if sale(p).is_none() && !p.rewards.iter().any(replaces) {

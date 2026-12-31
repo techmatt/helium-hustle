@@ -41,8 +41,10 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Power as a price (Matt, 2026-12-08; 300).** Making more power than you use is worth
   something to projects. A project may take up to 50 energy a day (`energy_per_day`; AEGIS more, in step with its credits, 550; the credit and other limits unchanged), and energy works like any other
   project resource: set rates, `fund <project> max`, and excess sending (the limit covers
-  set rates and excess together). Over-cap energy goes to projects first; the Power Export
-  Treaty sells what is left (299's default, agreed). He gave the Power Export Treaty an energy
+  set rates and excess together). **A completed Power Export Treaty sells over-cap energy before projects get
+  any** (Matt, Dec 30; 613, reversing 299's default); before it, overflow may pay for the Treaty itself. **The Laser Uplink and the
+  Foundation Grant cost 8,000 energy (Matt, Dec 30; 613).** *Why both:* overflow paid the Uplink's price unasked; an energy
+  cost should be something the player sets out to pay. He gave the Treaty an energy
   cost for half its titanium, and the Laser Uplink and the Broadcast Tower one for all of theirs,
   the Swarm Jammer one for its Helium-3; AEGIS's was added.
 - **Funding a project is never easy or automatic (Matt, Dec 27; 537).** Each is a clear, interesting
@@ -54,11 +56,11 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   projects' default second cost; six rows took energy, propellant, Helium-3 or ice in its place, or
   in circuits' or titanium's. Matt sets project costs (the rows:
   [rules/costs.md](../rules/costs.md), *Projects*); no item tunes them from sim reads.
-- **Buy Power and the Microwave Receiver (Matt, Dec 26; 513).** Earth Grid Expansion, Aerospace's row 2, opens Buy
-  Power (30 credits for 20 energy; Matt, Dec 27; 521) and offers the Microwave Receiver project (20,000
+- **Buy Energy and the Microwave Receiver (Matt, Dec 26; 513).** Earth Grid Expansion, Aerospace's row 2, opens Buy
+  Energy (30 credits for 20 energy; Matt, Dec 27; 521) and offers the Microwave Receiver project (20,000
   credits, 2,000 titanium, 1,000 circuits, for the timeline), which replaces it with 40 for 40. The card says
-  so: "Replaces Buy Power: 40 credits for 40 energy." The Cortex's Energy talent applies to both. *Why
-  these numbers (521):* a processor buying power all day should be worth a few Solar Panels, not double a
+  so: "Replaces Buy Energy: 40 credits for 40 energy." The Cortex's Energy talent applies to both. *Why
+  these numbers (521):* a processor buying energy all day should be worth a few Solar Panels, not double a
   mid Act 2 base's energy the day it opens. **No scaling with earlier runs' peak energy (Matt, Dec 27; 521):** it came
   from the old build, made the price depend on an earlier run, and sold a new run far more energy than
   it can store. Peak energy stays a figure on the Retirement and Stats pages.
@@ -90,7 +92,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Made, never bought (Matt, Dec 26; 499; standing).** A production or output bonus applies to
   everything the player **makes**; a **Buy** command gives exactly its amount, whatever the bonuses.
   So every "Science gain" bonus is on all the science made, from Research Labs, projects, Theorize,
-  Introspect's talent and the Cortex's daily science, and never on Buy Science. Buy Power's
+  Introspect's talent and the Cortex's daily science, and never on Buy Science. Buy Energy's
   talent is its own term and stays. *Defaults (499):* Scout Study's science is made
   too; Epiphany, on all production, follows the same rule on science.
 - **Bonus stacking (2026-11-21).** Bonuses from one source add; separate
@@ -103,7 +105,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Foundation Grant starts the base (Matt, Dec 18; 401; Dec 28; 538).** A "get the base started" purchase
   worth the investment: its starting buildings are 2 Solar Panels (3 before 538), 2 Excavators, a Smelter
   and a Launch Pad. It is a starter (next line). Beside its credits it takes
-  3,000 Regolith, 4,000 energy and 500 titanium, not 1,000, which stopped a casual player. **Its free panels keep a run's first day energy
+  3,000 Regolith, 8,000 energy (above) and 500 titanium, not 1,000, which stopped a casual player. **Its free panels keep a run's first day energy
   positive with everything it gives running:** 2 leave +8 a day, 1 would leave +1 (+5 and -1 before a panel made 7; Matt keeps 2, 544). A change to those buildings' upkeep
   or output rechecks this (the test `foundation_grant_starts_the_base`). Its text (Matt, Dec 23; 474): the trust is for newcomers to the Moon in
   general, not a gift to the player's next self.
@@ -140,5 +142,5 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   percentage of the most each may still take that day, up to what it owes (516) (Matt, Dec 26; 506, overruling 504's default of one group);
   never below the cap; the daily limit covers set rates and excess together; credits and
   science (no cap) only by set rates. The card shows it and counts it in "Done in N days".
-  *(default, 299)* Projects take the excess before the Power Export Treaty sells it.
+  A completed Power Export Treaty's energy never reaches them (613, *Power as a price*).
 - **The retirement gap and the swarm's clock:** [retirement.md](retirement.md) (split in 538).

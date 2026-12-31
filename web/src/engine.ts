@@ -241,7 +241,7 @@ export interface CommandView {
   /** (489) What one Promote adds to its good's demand today, in percentage points; null before
    * Market Awareness and for the rest. */
   promote_math: LineMath | null;
-  /** (513) Buy Power's credits and energy a run, each with its math; empty for the rest. */
+  /** (513) Buy Energy's credits and energy a run, each with its math; empty for the rest. */
   flow_math: Record<string, LineMath>;
   /** The axis whose boredom tool it is, if any. */
   ideology: string | null;
@@ -2096,6 +2096,9 @@ export interface View {
   live_rewards: LiveReward[];
   /** "Send excess production to projects" is on (299). */
   excess_to_projects: boolean;
+  /** (613) What completed projects sell past its cap before that switch sends any, by name (the
+   * Power Export Treaty's energy). */
+  excess_sales: { project: string; resource: string }[];
   career: CareerView;
   timeline_runs: TimelineRuns;
   next_run: NextRunView;

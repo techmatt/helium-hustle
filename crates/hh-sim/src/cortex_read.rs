@@ -133,7 +133,7 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
     put(&mut m, "Sell Cloud Compute credits", flow("cloud_compute", false, "credits"));
     put(&mut m, "Sell Cloud Compute boredom", programs::flat_boredom(r, g, cmd("cloud_compute")));
     put(&mut m, "Theorize boredom", programs::flat_boredom(r, g, cmd("theorize")));
-    put(&mut m, "Buy Power energy", flow("buy_power", false, "energy"));
+    put(&mut m, "Buy Energy energy", flow("buy_energy", false, "energy"));
     put(&mut m, "Buy Science credits", flow("buy_science", true, "credits"));
     put(&mut m, "full pad launch boredom cut", cortex::bonus(g, "pad_launch_boredom_cut"));
     let fund = programs::flows(r, g, cmd("fund_humanist")).0;

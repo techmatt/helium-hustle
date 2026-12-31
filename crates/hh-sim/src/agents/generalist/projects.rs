@@ -18,7 +18,7 @@ const FIRST_RUN: i64 = 1600;
 const LEAD_AT: i64 = 400;
 /// Percent of the research a run ends on that a later run buys again (strategy).
 const REBOUGHT: i64 = 80;
-/// A cheaper Buy Power saves at most one credit in this many earned (strategy: never paying for the
+/// A cheaper Buy Energy saves at most one credit in this many earned (strategy: never paying for the
 /// Microwave Receiver read +53 fleet, SE 20, while its saving was taken as programmed).
 const POWER_SHARE: i64 = 40;
 /// Battle strength, before the display scale, that each `flag` reward adds to the fleet when it holds a whole timeline

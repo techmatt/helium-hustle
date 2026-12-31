@@ -4,6 +4,6 @@ pick building_energy_cut
 while boredom > CALM%
   dream
 if credits > 4000 and energy < 60%
-  2x buy power
+  2x buy energy
 else
   8x introspect

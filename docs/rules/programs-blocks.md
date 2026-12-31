@@ -92,7 +92,7 @@ Anything else is **done**:
   a `research cheapest` once nothing it could buy is on sale: locked items, and those behind a prerequisite, never hold it;
 - an `if` or `while` once decided;
 - a `buy <resource>` run with that resource at its cap (417, Matt; outcome `done`, nothing bought). At its cap: no room for one
-  more buy (held + output > cap), but for Buy Power, which buys what fits, only at or over it (525). The cap is
+  more buy (held + output > cap), but for Buy Energy, which buys what fits, only at or over it (525). The cap is
   checked before the costs, so a buy short of credits or energy too is done (commands.md, *Running a command*). Any other command past its cap is still skipped, not
   done (none outside `buy` makes a capped output now: credits and science have no cap);
 - an `Nx` buy that fills up partway (its result partial, "bought 1 of 3, at cap");

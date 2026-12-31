@@ -164,7 +164,7 @@ export function Left({
                 let shown = r.cap === null ? amount : `${amount} / ${bored ? compact(r.cap, true) : num(r.cap)}`;
                 // The rate is the engine's (tomorrow's). At its
                 // cap it reads the surplus the cap throws away, muted and marked; capped
-                // Energy's surplus is spare power, good news: it shows green. Short, it reads
+                // Energy's surplus is spare energy, good news: it shows green. Short, it reads
                 // the demand left unmet, marked.
                 const capped = isCapped(r);
                 // The plain rate's text (null when capped, its surplus used, or short), or the text that replaces it.

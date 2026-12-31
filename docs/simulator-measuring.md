@@ -33,7 +33,7 @@ paid, and what the player reckoned they would cost against their price in credit
 **Every field of a timeline** (`timelines --json`, each record of `falls`): `timelines::Fall`
 (`crates/hh-sim/src/timelines.rs`; each field's comment says what it holds): `end` (the state's `TimelineEnd`:
 battles, chronicle, records), `done`, `launches`, `spent`, `fleet`, `earth_tech`, `science`, `market`, `cortex`,
-`ship_funding`, `projects_paid` and more.
+`ship_funding`, `projects_paid`, `projects_excess` (613: its part from excess production) and more.
 
 **What Focus gave a track** (447, `timelines --json` without `--lean`): each timeline's
 `falls[].earth_tech.focused`, by track, up to the arrival, gaps included; `tracks` beside it has

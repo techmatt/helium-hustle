@@ -8,4 +8,4 @@ if credits < 3000 and energy > ENERGY_FLOOR
 if credits > 1000 and energy > ENERGY_FLOOR
   10x promote helium-3
 if credits > 4000 and energy < 60%
-  5x buy power
+  5x buy energy

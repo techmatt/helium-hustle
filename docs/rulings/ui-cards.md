@@ -8,7 +8,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   shows it as lines: a target ("Dream upgrade (per garden)", "Fabricator upgrade", "New power
   plants", "Opens command"; a research card also lists the projects and research it opens,
   429) and then items of an icon and a number ("−0.4 Boredom", "+50%
-  Circuit Boards", "+2,000 Credits each", "Buy Power"). The lines are generated from the
+  Circuit Boards", "+2,000 Credits each", "Buy Energy"). The lines are generated from the
   content's effect data by one shared renderer (the engine's `view/effects.rs` builds them,
   `web/src/ui/effectLines.tsx` draws them), never typed into a description; an effect kind
   the renderer can't draw fails a check (the test `every_effect_in_content_renders`). A

@@ -56,7 +56,7 @@ energy goes unpaid is shut the next day, neither loading nor launching, its carg
 the programs, makers and pads are paid, and of the other power makers' once those have run ([rules/day.md](rules/day.md), steps 5 to 7). What is left is counted whole (519): what the
 buildings make less what they eat, ATLAS's Grid disruption, the programs' own lines and the launches of
 what is sold. While that is below zero, the makers that earn least for their energy are switched off,
-unless Buy Power is open and one earns more than Earth asks (`grid`): then the power is bought.
+unless Buy Energy is open and one earns more than Earth asks (`grid`): then the energy is bought.
 A maker of a good its pads leave lying rests (a cargo a pad, and three quarters of its cap). A maker of an input rests while its stock covers
 `STOCKED_DAYS` of its use, unless the next building is short of it; a lab rests with no research
 left for it when the circuits it eats would sell for more. Pads, processors and engines stay on.

@@ -287,7 +287,7 @@ fn energys_breakdown_lists_its_users_in_the_order_they_are_paid() {
     let r = rules();
     let mut g = base(&r, &[("fuel_cell", 0), ("solar_panel", 6)], 4);
     r.advance(&mut g, 1);
-    // A program that bought power some days ago still uses it today.
+    // A program that bought energy some days ago still uses it today.
     let bought = Flow { produced: f("5"), consumed: Fx::ZERO };
     g.run.flow_average.entry("energy".into()).or_default().insert("program:0".into(), bought);
     let v = r.view(&g);

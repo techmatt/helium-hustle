@@ -45,8 +45,9 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   - **Industry:** R1's other pick is 20% less building energy upkeep; R7 is the Cryo Data Center alone
     (the Ice Extractors' research went); R6 is empty.
   - **Aerospace** (order Matt, Dec 28; 550): R1 the Laser Uplink, its price cut to suit row 1 (6,000 credits, 400
-    circuit boards, 2,000 energy), aiming at a payback in about one early run with two processors on Run Simulations; R6 the
-    Vault ([buildings.md](buildings.md)); R2 **Earth Grid Expansion**, which opens Buy Power and
+    circuit boards), aiming at a payback in about one early run with two processors on Run Simulations; its energy is 8,000
+    since 613 (Matt, Dec 30; was 2,000), so that the player sets out to pay it ([projects.md](projects.md), *Power as a price*); R6 the
+    Vault ([buildings.md](buildings.md)); R2 **Earth Grid Expansion**, which opens Buy Energy and
     offers the Microwave Receiver project; R4 Momentum Tether (R3 until 542: every track's first ship is at R3) halves a pad launch's propellant and its
     energy; R5 Heavy Lift or launches pay 20% more; R7 the Mass Driver; R11 Rapid Cycling, launches +20% pay,
     pads back in 10 days, not 20, and Mass Driver launches at half the energy (Matt, 550).

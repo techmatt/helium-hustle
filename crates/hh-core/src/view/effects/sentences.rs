@@ -131,7 +131,11 @@ pub(super) fn reward_sentence(
             format!("Replaces {}: {} for {}.", command_name(command), of(costs), of(produces))
         }
         ProjectReward::SellExcess { resource, credits } => {
-            format!("{} past its cap sells for {} credits each.", res_name(resource), words(*credits))
+            format!(
+                "{} past its cap sells for {} credits each, before projects get any.",
+                res_name(resource),
+                words(*credits)
+            )
         }
         ProjectReward::DemandMult { good, value } => {
             let higher = *value > Fx::ONE;

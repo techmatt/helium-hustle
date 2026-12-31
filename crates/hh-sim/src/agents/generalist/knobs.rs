@@ -261,7 +261,7 @@ pub struct Generalist {
     pub(super) returns: i64,
     /// `ship_goods=1` (498): the goods of a funded ship whose credits are all paid are bought.
     pub(super) ship_goods: bool,
-    /// `grid` (519, on; off for casual and the simple player): Buy Power is a source of energy like
+    /// `grid` (519, on; off for casual and the simple player): Buy Energy is a source of energy like
     /// another: bought daily for what earns more than it costs, and priced into growth.
     pub(super) grid: bool,
     /// `quay=N` (519; [`QUAY`], 0 for the tiers below skilled): the market tab launches and loads

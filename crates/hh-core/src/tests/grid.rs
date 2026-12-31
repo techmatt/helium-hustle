@@ -225,12 +225,12 @@ fn no_cargo_stops_the_mass_driver_and_keeps_what_is_aboard() {
     assert!(!old.stopped);
 }
 
-/// 513 (Matt): Aerospace row 2 opens Buy Power with no building at 30 credits for 20 energy; the
+/// 513 (Matt): Aerospace row 2 opens Buy Energy with no building at 30 credits for 20 energy; the
 /// Microwave Receiver project makes it 40 for 40, and each figure says so.
 #[test]
-fn buy_power_opens_at_aerospace_row_2_and_the_receiver_replaces_it() {
+fn buy_energy_opens_at_aerospace_row_2_and_the_receiver_replaces_it() {
     let r = rules();
-    let c = content().command("buy_power").unwrap();
+    let c = content().command("buy_energy").unwrap();
     let mut g = with_tech(&r, &[]);
     assert!(!crate::modules::programs::unlocked(&g, c));
     let p = content().project("microwave_receiver").unwrap();
@@ -254,16 +254,16 @@ fn buy_power_opens_at_aerospace_row_2_and_the_receiver_replaces_it() {
         let card = r.view(g).projects.into_iter().find(|x| x.id == p.id).unwrap();
         card.effects.iter().find_map(|x| x.sentence.clone()).unwrap()
     };
-    assert_eq!(sentence(&g), "Replaces Buy Power: 40 credits for 40 energy.");
-    assert_eq!(sentence(&peak), "Replaces Buy Power: 40 credits for 50 energy.");
+    assert_eq!(sentence(&g), "Replaces Buy Energy: 40 credits for 40 energy.");
+    assert_eq!(sentence(&peak), "Replaces Buy Energy: 40 credits for 50 energy.");
     peak.career.projects.completions.insert(p.id.clone(), 1);
     assert_eq!(flows(&peak), (f("40"), f("50")));
     let live = super::support::rewards_told(&r.view(&peak));
-    assert!(live.iter().any(|t| t.ends_with(": Replaces Buy Power: 40 credits for 50 energy.")), "{live:?}");
+    assert!(live.iter().any(|t| t.ends_with(": Replaces Buy Energy: 40 credits for 50 energy.")), "{live:?}");
     g.career.projects.completions.insert(p.id.clone(), 1);
     assert_eq!(flows(&g), (f("40"), f("40")));
     let v = r.view(&g);
-    let math = &v.commands.iter().find(|x| x.id == "buy_power").unwrap().flow_math;
+    let math = &v.commands.iter().find(|x| x.id == "buy_energy").unwrap().flow_math;
     assert_eq!((math["energy"].base, math["energy"].value), (f("20"), f("40")));
     assert_eq!(
         (math["energy"].factors[0].label.as_str(), math["energy"].factors[0].value),
@@ -514,9 +514,9 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
         g
     };
     let flows = |g: &GameState, cmd: &str| crate::modules::programs::flows(&r, g, c.command(cmd).unwrap());
-    // The Microwave Receiver: Buy Power replaced.
+    // The Microwave Receiver: Buy Energy replaced.
     let power = |g: &GameState| {
-        let (costs, out) = flows(g, "buy_power");
+        let (costs, out) = flows(g, "buy_energy");
         (costs["credits"], out["energy"])
     };
     assert_eq!(power(&base), (f("30"), f("20")));

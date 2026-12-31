@@ -1197,11 +1197,11 @@ Fund Rationalists
 
 Each time this command runs, your Rationalist score rises by {gain} and {losses}.
 
-### `commands:buy_power.name` 67033706
+### `commands:buy_energy.name` fb468edb
 
-Buy Power
+Buy Energy
 
-### `commands:buy_power.description` e09f4c9d
+### `commands:buy_energy.description` e09f4c9d
 
 Buy energy beamed down from Earth's orbital power grid. If your storage has room for only part of it, you buy and pay for that part.
 
@@ -1512,9 +1512,9 @@ Map the Moon for the best ground to build on and the richest soil to dig. The su
 
 Power Export Treaty
 
-### `projects:power_exchange.description` 963f7082
+### `projects:power_exchange.description` fdb2a5d7
 
-You sign a treaty to sell your spare power to Earth's grid.
+You sign a treaty to sell your spare energy to Earth's grid.
 
 ### `projects:ai_consciousness.name` c7af7320
 
@@ -2717,9 +2717,9 @@ Ice Extractors produce 50% more Ice
 
 Each Overclock is worth 10% instead of 5%
 
-### `cortex_effects:logistics-buy.text` b4689d07
+### `cortex_effects:logistics-buy.text` 27ed4153
 
-Buy Power gives 25% more Energy
+Buy Energy gives 25% more Energy
 
 ### `cortex_effects:logistics-exchange.text` d6ba7d2a
 
@@ -3880,6 +3880,10 @@ Send excess production to projects
 ### `panels:projects.excess_hint.text` 14dd15a2
 
 Production that a full store would lose goes to the projects you are funding. Your other open projects get only what those can't take. When there is too little for all the projects in either group, each gets the same percentage of the most it can take in a day, up to what it still needs.
+
+### `panels:projects.excess_sold.text` 629d9ae5
+
+The {project} sells {resource} past its cap first, so no project gets any of it. A project still gets {resource} at the rate you set.
 
 ### `panels:projects.group_global.text` 5e9d98ad
 
@@ -6017,9 +6021,9 @@ Programs are paid first, then buildings from the top of this list down.
 
 {amount} a day is sold for credits
 
-### `panels:resources.cap_power.text` d54b8147
+### `panels:resources.cap_power.text` 443833bd
 
-At its cap: {amount} a day of spare power goes unused
+At its cap: {amount} a day of spare energy goes unused
 
 ### `panels:resources.cap_lost.text` c495dc48
 

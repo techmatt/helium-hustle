@@ -234,7 +234,7 @@ fn a_line_does_what_the_same_line_with_the_name_does() {
     typed(&r, &mut base, "PICK", VarType::Project, super::fund_up_to::CUTTER);
     own(&mut base, "launch_pad", 3);
     own(&mut base, "data_center", 3);
-    base.career.flags.insert("buy_power".into());
+    base.career.flags.insert("buy_energy".into());
     own(&mut base, crate::modules::shipments::MASS_DRIVER, 1);
     set(&mut base, "titanium", "400");
     // The names a line holds, and the results' texts, aside.

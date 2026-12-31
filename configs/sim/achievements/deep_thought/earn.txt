@@ -7,6 +7,6 @@ while OPENED = 0
 if credits < 3000 and energy > ENERGY_FLOOR
   5x sell cloud compute
 if credits > 4000 and energy < 60%
-  5x buy power
+  5x buy energy
 if energy > INTRO%
   5x introspect

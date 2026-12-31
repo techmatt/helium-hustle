@@ -13,8 +13,9 @@ timeline (after `--stop-won` they are fewer each time: the `careers` row).
     --mean A-B   one column: each career's mean over timelines A to B (`--mean 2-4` with `--keys strength`
                  is the sim tiers' measure, 433)
     --keys K,K   only the measures whose names hold K; also `paid:PROJECT` or `paid:PROJECT:GOOD` (what a
-                 timeline paid into a project, credits unless GOOD is named) and `day:PROJECT` (the
-                 timeline's day its first copy finished, over the pairs in which both sides finished it)
+                 timeline paid into a project, credits unless GOOD is named), `excess:PROJECT:GOOD` (how much
+                 of it was excess production, not a set rate) and `day:PROJECT` (the
+                 calendar day, counted from 2100, its first copy finished, over the pairs in which both sides finished it)
 
 `win` prints the first timeline won (the Resonator beaten): the median, the 10th to 90th percentile, how
 many never won, the count by timeline, the first timelines whose waves 1 and 2 were won, and how many
@@ -41,7 +42,7 @@ NEVER = 99
 MOVED_SE = 3
 PROJECTS = Path(__file__).resolve().parent.parent / "content" / "projects.json"
 # What a `--lean` read leaves empty: blank in the table, never a false 0.
-LEAN_EMPTY = ("market", "ship_funding", "projects_paid")
+LEAN_EMPTY = ("market", "ship_funding", "projects_paid", "projects_excess")
 
 
 def alert(f):
@@ -127,13 +128,17 @@ MEASURES = {
 
 
 def project_measure(key):
-    """`paid:PROJECT[:GOOD]` or `day:PROJECT`; None for any other key."""
+    """`paid:PROJECT[:GOOD]`, `excess:PROJECT:GOOD` or `day:PROJECT`; None for any other key."""
     kind, _, rest = key.partition(":")
     project, _, good = rest.partition(":")
-    if kind in ("paid", "day") and all(p["id"] != project for p in json.loads(PROJECTS.read_text(encoding="utf-8"))):
+    if kind in ("paid", "excess", "day") and all(p["id"] != project for p in json.loads(PROJECTS.read_text(encoding="utf-8"))):
         sys.exit(f"--keys: {key}: no project {project!r} in content/projects.json")
     if kind == "paid":
         return lambda f: f["projects_paid"].get(project, {}).get(good or "credits", 0)
+    if kind == "excess":
+        if not good:
+            sys.exit(f"--keys: {key}: name the good (excess:{project}:energy)")
+        return lambda f: float(f["projects_excess"].get(project, {}).get(good, 0))
     if kind == "day":
         return lambda f: next(
             (p["at"]["day"] for p in f["end"]["chronicle"]["pins"] if p["kind"] == "project" and p["id"] == project), None
@@ -150,7 +155,7 @@ def measures(keys):
         own = project_measure(key)
         found = {key: own} if own else {k: g for k, g in MEASURES.items() if key.lower() in k.lower()}
         if not found:
-            sys.exit(f"--keys: no measure holds {key!r}; they are: {', '.join(MEASURES)}, paid:PROJECT[:GOOD], day:PROJECT")
+            sys.exit(f"--keys: no measure holds {key!r}; they are: {', '.join(MEASURES)}, paid:PROJECT[:GOOD], excess:PROJECT:GOOD, day:PROJECT")
         out.update(found)
     return out
 

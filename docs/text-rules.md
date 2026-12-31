@@ -43,7 +43,7 @@ buys…", rule 15).
 **3. Each fact causes the next** (story, card). Plain and concrete, with a little dry wit ("a standard,
 if boring, method"*).
 - Bad: The grid is old. Your panels are clean. A new era begins.
-- Good: Earth's grids fail most evenings, so their operators ask for your spare power.
+- Good: Earth's grids fail most evenings, so their operators ask for your spare energy.
 
 **4. No maxims** (all). No aphorism opening a text, no moral closing it.
 - Bad: Power, in the end, is patience.

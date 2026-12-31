@@ -13,12 +13,12 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
 1. **Locked** (its `requires` doesn't hold): fails.
 2. **Flows:** its `costs`, with any researched `command_cost_override` replacing that cost,
    and its `produces`, both replaced while a completed project has a `replace_command` for it (513: the
-   Microwave Receiver's Buy Power); a completed project's
+   Microwave Receiver's Buy Energy); a completed project's
    `command_costs` adds to them (283: the AI Consciousness Act's circuits on Introspect). An `insight` product (Introspect)
    is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). **Science a command makes takes every production bonus on science** (499;
    `economy::as_produced`), a talent's extra included, and whatever it makes of an ideology axis's
    resource that axis's output factor (515; [ideology.md](ideology.md), *What a rank does*); **a Buy command gives exactly its amount**
-   (`Command::buys`; Buy Power's talent is its own). A `credits`
+   (`Command::buys`; Buy Energy's talent is its own). A `credits`
    product pays the same however much the run has sold (Matt, 488); the credit factor every
    credit takes comes after the command's modifiers (`income::credit_factor`).
 3. **Full cost or nothing** (no partial purchases): unless every cost is held in full, it
@@ -33,7 +33,7 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    a buy whose output would pass its cap ("full": no room for one more buy, held + output >
    cap) is `done` (nothing paid, nothing made, no short noted) even
    short of credits or energy; `until done` counts it done ([programs-blocks.md](programs-blocks.md)).
-   **(525, Matt) Buy Power buys what fits** (its row's `fills_cap`, the only one): with room for only part
+   **(525, Matt) Buy Energy buys what fits** (its row's `fills_cap`, the only one): with room for only part
    of its output it makes that part and its costs are the same share of the whole (room for 8 of 20: 12 of
    the 30 credits), so nothing is lost and a unit's price is the same. Step 3 then asks for that part's
    cost. Each run reads the room left; it is done only with its product at or over the cap.

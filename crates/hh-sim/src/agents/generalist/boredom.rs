@@ -18,7 +18,7 @@ pub(super) fn dreams_a_day(v: &View) -> Fx {
 }
 
 /// Steps a day the player's own programs run command `id`: each program's processors by the line's share of
-/// its counts (537: read off the resource's income, Buy Power was credited with all the panels made).
+/// its counts (537: read off the resource's income, Buy Energy was credited with all the panels made).
 pub(super) fn programmed(v: &View, id: &str) -> Fx {
     v.programs.iter().fold(Fx::ZERO, |a, x| {
         let count = |own: bool| -> i64 {

@@ -67,8 +67,8 @@ grants*); **Fringe Dividends** gives `credit_income_mult` on every credit the ru
 (`building_energy_upkeep_mult`), or 15% more ideology from every Fund (`ideology_gain_mult`). Every
 other building row opens its own outright.
 
-**Earth Grid Expansion** (Aerospace; 513): its flag (`buy_power`) opens the Buy Power command, and the row held
-offers the **Microwave Receiver** project, which replaces Buy Power with a better one
+**Earth Grid Expansion** (Aerospace; 513): its flag (`buy_energy`) opens the Buy Energy command, and the row held
+offers the **Microwave Receiver** project, which replaces Buy Energy with a better one
 (`replace_command`: [projects-rewards.md](projects-rewards.md)).
 
 **The Broadcast Tower** (Society): its project's `demand_nudge` is said as what it does to the

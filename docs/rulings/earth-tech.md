@@ -58,7 +58,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   the tracks with passive growth, and counts as passive (Focus and the gain multipliers apply, the gaps too,
   not counted as made):
   - *Projects (Matt, Dec 21; 444):* Deep Space Telescope +4 a day, Artificial Cognition +3, Laser
-    Uplink +2, in all, for as long as the project lasts.
+    Uplink +1 (Matt, Dec 30; 613; was 2), in all, for as long as the project lasts. *Why 1:* doubling Cloud Compute
+    and Run Simulations pay is what the Uplink is for, and it shouldn't match a Science Institute Grant's 2.
   - *Science Institute Grant (Matt, Dec 22; 448):* a repeatable project,
     open from Act 2's start in every timeline, no limit, every cost growing a
     step a completion ([rules/costs.md](../rules/costs.md), *Projects*); each, for the rest of the timeline and through

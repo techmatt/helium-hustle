@@ -491,17 +491,17 @@ fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built
 fn a_timeline_end_clears_timeline_projects_and_what_they_replace_but_keeps_finished_forever_ones() {
     let r = rules();
     let mut g = revealed(&r);
-    let replaced = |g: &GameState| crate::modules::projects::replaced_command(g, "buy_power").is_some();
+    let replaced = |g: &GameState| crate::modules::projects::replaced_command(g, "buy_energy").is_some();
     assert!(!replaced(&g));
     g.career.projects.completions.insert("microwave_receiver".into(), 1);
-    assert!(replaced(&g), "the Microwave Receiver replaces Buy Power");
+    assert!(replaced(&g), "the Microwave Receiver replaces Buy Energy");
     // A forever book's progress and completions (the book itself, by an id no row has).
     g.career.forever_projects.completions.insert("some_forever".into(), 3);
     g.career.forever_projects.progress.insert("some_forever".into(), [("credits".to_string(), f("5"))].into());
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1);
     assert!(g.career.projects.completions.is_empty(), "timeline projects reset");
-    assert!(!replaced(&g), "Buy Power is back to its own with the timeline");
+    assert!(!replaced(&g), "Buy Energy is back to its own with the timeline");
     assert_eq!(g.career.forever_projects.completions.get("some_forever"), Some(&3));
     assert!(g.career.forever_projects.progress.is_empty(), "part-paid progress goes (558)");
 }

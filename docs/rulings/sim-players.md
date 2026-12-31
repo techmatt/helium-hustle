@@ -97,7 +97,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   all at once, medium two, casual one, and each the Foundation Grant first, before any of them, until all of its costs are paid (Matt, 538, 540) ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
   and launches seats of their own (`quay`, only while something is promoted) and puts its best
   class's goods first (`lead`; since 551 `owed` does it for every ship and project already paid into, in every tier:
-  [../generalist-growth.md](../generalist-growth.md)); skilled and medium buy power
+  [../generalist-growth.md](../generalist-growth.md)); skilled and medium buy energy
   daily, weigh a maker by what it saves (`grid`, `save`) and play a Humanist's free runs to rank 3 and a
   Rationalist's to rank 5 (`act2_rank`); every tier prices growth and energy at its buildings' real rates. Medium and skilled price an
   Arbitrage Engine with the waves still to come counted (Matt, Dec 29; 574). Resting a good, which 484's prompt expected of

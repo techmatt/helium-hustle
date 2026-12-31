@@ -126,6 +126,9 @@ pub struct Fall {
     /// 537: what each project was paid over the timeline, by resource, unfinished ones too (what a super
     /// timeline carried in counted). When each was done: `end.chronicle.pins`.
     pub projects_paid: BTreeMap<String, BTreeMap<String, Fx>>,
+    /// 613: how much of `projects_paid` was excess production (`Run.project_excess`, summed a day at a
+    /// time); the rest came by a set rate. A run's last day is missed: its takes go with the run.
+    pub projects_excess: BTreeMap<String, BTreeMap<String, Fx>>,
 }
 
 /// Earth Tech at a timeline's end (237's pacing read): per track `(id, rows reached, rows,
@@ -394,6 +397,7 @@ struct Falls {
     /// 340's read ([`ShipFunding`]).
     ship_funding: ShipFunding,
     projects_paid: BTreeMap<String, BTreeMap<String, Fx>>,
+    projects_excess: BTreeMap<String, BTreeMap<String, Fx>>,
     /// `--lean` (429): the ship-funding, achievement, Earth Tech, market, science and projects-paid reads are not
     /// taken (their parts of each [`Fall`] and of the [`Career`] stay empty). Play is the
     /// same: no read acts, and `--earth-tech`'s sending still does.
@@ -597,6 +601,12 @@ impl Watch for Falls {
             // (The book as the day began: a timeline's end clears it. What the last day itself paid is left out.)
             if s.state.saga.timeline.is_some() {
                 self.projects_paid = projects_paid(&s.rules, &s.state);
+                for (p, takes) in &s.state.run.project_excess {
+                    let sums = self.projects_excess.entry(p.clone()).or_default();
+                    for (res, n) in takes {
+                        *sums.entry(res.clone()).or_default() += *n;
+                    }
+                }
             }
             let ships_before = ShipFunding::before(&s.rules, &s.state);
             let (credits0, rate0) = (s.state.amount("credits"), ShipFunding::rate_set(&s.state));
@@ -756,6 +766,7 @@ impl Watch for Falls {
                 },
                 ship_funding: std::mem::take(&mut self.ship_funding),
                 projects_paid: std::mem::take(&mut self.projects_paid),
+                projects_excess: std::mem::take(&mut self.projects_excess),
             });
             self.just_fell = true;
             self.from_year = v.year.unwrap_or(v.start_year);
@@ -876,6 +887,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         programs: (0, 0),
         ship_funding: ShipFunding::default(),
         projects_paid: BTreeMap::new(),
+        projects_excess: BTreeMap::new(),
         lean: false,
     }
 }

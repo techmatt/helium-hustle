@@ -38,7 +38,7 @@ at 0), and `n` times each starting building; the two Earth Tech amounts, `focus_
   execution ([commands.md](commands.md)).
 - (283) `command_costs`: each execution of `command` also costs `costs` while completed,
   added before the command's factors ([commands.md](commands.md)); `sell_excess`: at the
-  day's clamp, `resource` past its cap sells for `credits` each, paid as income (the credit
+  day's clamp, `resource` past its cap sells for `credits` each, before projects get any (613), paid as income (the credit
   factors as any credit, in the day's credit rate since 489, and counting toward the speculators' waves,
   [economy.md](economy.md)); what sold is no overflow.
 - `research_discount`: research bought in an earlier run of this timeline (`career.researched`) costs `mult` of its
@@ -55,7 +55,7 @@ at 0), and `n` times each starting building; the two Earth Tech amounts, `focus_
   content check).
 - (513) `replace_command`: while completed, `command`'s row costs `costs` and makes `produces`
   instead of its own (`projects::replaced_command`); a talent on the command
-  applies as before. The card: "Replaces Buy Power: 40 credits for 40 energy." (the Microwave Receiver), at what it
+  applies as before. The card: "Replaces Buy Energy: 40 credits for 40 energy." (the Microwave Receiver), at what it
   would cost and give now.
 - (271) `demand_mult`: `good`'s demand at launch × `value` ([shipments.md](shipments.md));
   `demand_nudge`: `amount` added to every good's demand level a day, up to 1 ([demand.md](demand.md));

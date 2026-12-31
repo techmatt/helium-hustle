@@ -12,7 +12,7 @@ Each player has one job (131): balance work reads the tiers, the fixtures guard 
 |---|---|---|
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
-| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=45` and `CASUAL_KNOBS`) | **Casual tier** (200, 221; by knowledge since 433): the generalist with plain programs, no speculator counters, every good sold by price (Matt, Dec 28; 545), the simple ship rule and the simple talent order (449), no bought power (519), no rank but the early one every tier plays for (545), a look every 45 days | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
+| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=45` and `CASUAL_KNOBS`) | **Casual tier** (200, 221; by knowledge since 433): the generalist with plain programs, no speculator counters, every good sold by price (Matt, Dec 28; 545), the simple ship rule and the simple talent order (449), no bought energy (519), no rank but the early one every tier plays for (545), a look every 45 days | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
 | `simple` (`agents::simple(k)`: skilled's spec plus `SIMPLE_KNOBS`) | **A player like Matt's own** (484): two pads on Helium-3, one processor on Promote, no Arbitrage Engines, the rest as casual, at medium's looks; not a tier | `hh-sim timelines --player simple` |
 | `medium` (`agents::medium(k)`: skilled's spec plus `MEDIUM_KNOBS`) | **Medium tier** (200, 221; by knowledge since 433): the generalist with the simple ship rule (a second class once credits pile up, 519), the simple talent order (449) and no seats of its own for the pads' loads (519), at skilled's looks | ladder, the judge, `axes` medium, the live autoplayer, `hh-sim generalist` |
 | `earth-first`, `own-ships` (skilled plus `EARTH_FIRST_KNOBS`, `OWN_SHIPS_KNOBS`) | **Specialists** (551), not tiers: [generalist-ships.md](generalist-ships.md), *The two specialists* | `hh-sim timelines --player` |
@@ -64,7 +64,7 @@ the generalist tiers play none. What a plan is and how the author follows it:
   `loadout=<path>`, docs/experiments.md, the author's `plan=` and `strat=`, and the generalist's `talents=`); a name
   labels a player (`slow=generalist:min_gap=200`); an unknown knob is an error.
 - **Program slots:** the author's five (main, Dream, Fund, market, construction; main and
-  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 Introspect and its axis's tool command, 3 Buy Power, 4 Promote in Act 2; the side
+  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 Introspect and its axis's tool command, 3 Buy Energy, 4 Promote in Act 2; the side
   driver's the last; the hands-off player's its loadout's.
 - **Who seats processors, and when** (a run starts with one on A, 436): the generalist and
   the author (`set_seats`) at every look, the run's day 0 included; hands-off by its loadout's

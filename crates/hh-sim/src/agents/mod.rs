@@ -343,7 +343,7 @@ pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1,quay=0,projects=
 /// What casual does not know to do (433): medium's, and plain-line programs only (`plain`),
 /// no speculator counters (no Arbitrage Engines, no Promote, neither Trade Promotion nor
 /// Speculator Analysis: `engines=0,promote=0`; since 498 nor Market Awareness, which in Act 2 has
-/// nothing left to return without them); and (519) power bought from Earth as a daily source and a maker weighed against what it
+/// nothing left to return without them); and (519) energy bought from Earth as a daily source and a maker weighed against what it
 /// would save buying (`grid=0,save=0`), and a rank worth playing for once the quests ask none (`act2_rank=0`).
 /// It does sell whatever pays best, as medium (Matt, Dec 28; 545), and pay a second ship beside the first once
 /// credits pile up (545).

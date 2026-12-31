@@ -73,7 +73,7 @@ export function surplusUsed(r: ResourceView): boolean {
 }
 
 /** A resource's engine rate as shown in Resources and the status bar: capped (the
- * surplus, muted; Energy's green as spare power), short (demand left unmet) or plain. */
+ * surplus, muted; Energy's green as spare energy), short (demand left unmet) or plain. */
 export function RateCell({ r, compact = false }: { r: ResourceView; compact?: boolean }) {
   if (isCapped(r)) return <CappedRate net={r.per_day} lost={r.overflow} toProjects={r.to_projects} sold={r.sold} compact={compact} spare={r.id === 'energy'} />;
   if (surplusUsed(r)) return <UsedRate net={r.per_day} toProjects={r.to_projects} sold={r.sold} compact={compact} />;

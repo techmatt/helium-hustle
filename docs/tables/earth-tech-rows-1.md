@@ -27,8 +27,8 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 
 | Row | Name | Kind | Effect | Add-on |
 |---|---|---|---|---|
-| 1 | Laser Uplink | project | Project Laser Uplink (6,000 Credits, 400 Circuit Boards, 2,000 Energy): Sell Cloud Compute pays 100% more credits. Run Simulations pays 100% more credits. Earth's scientists make 2 more Earth Tech a day. |  |
-| 2 | Earth Grid Expansion | commands, project | Engineers on Earth extend the orbital power grid to reach the Moon. Command Buy Power: Buy energy beamed down from Earth's orbital power grid. If your storage has room for only part of it, you buy and pay for that part. Project Microwave Receiver (20,000 Credits, 2,000 Titanium, 1,000 Circuit Boards): Replaces Buy Power: 40 credits for 40 energy. |  |
+| 1 | Laser Uplink | project | Project Laser Uplink (6,000 Credits, 400 Circuit Boards, 8,000 Energy): Sell Cloud Compute pays 100% more credits. Run Simulations pays 100% more credits. Earth's scientists make 1 more Earth Tech a day. |  |
+| 2 | Earth Grid Expansion | commands, project | Engineers on Earth extend the orbital power grid to reach the Moon. Command Buy Energy: Buy energy beamed down from Earth's orbital power grid. If your storage has room for only part of it, you buy and pay for that part. Project Microwave Receiver (20,000 Credits, 2,000 Titanium, 1,000 Circuit Boards): Replaces Buy Energy: 40 credits for 40 energy. |  |
 | 3 | Hornet-class | ship | Earth's yards build Hornets (light). |  |
 | 4 | Momentum Tether | research | Research Momentum Tether (1,000 Science): Pad launches: −50% Energy a launch, −50% Propellant a launch. |  |
 | 5 | Pick one | Pick one: passive | Pick one of the parts below |  |

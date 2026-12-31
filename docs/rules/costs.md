@@ -63,7 +63,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `fund_nationalist` | credits 5, energy 2 | - | 0 |
 | `fund_humanist` | credits 5, energy 2 | - | 0 |
 | `fund_rationalist` | credits 5, energy 2 | - | 0 |
-| `buy_power` | credits 30 | energy 20 | 0 |
+| `buy_energy` | credits 30 | energy 20 | 0 |
 | `introspect` | energy 2 | insight 1 | 0 |
 <!-- /params -->
 
@@ -120,7 +120,7 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | Project | Costs | Step |
 |---|---|---|
 | `blueprint_archive` | credits 6000, science 1000 | - |
-| `foundation_grant` | credits 6000, energy 4000, regolith 3000, titanium 500 | - |
+| `foundation_grant` | credits 6000, energy 8000, regolith 3000, titanium 500 | - |
 | `lunar_cartography` | credits 4000, propellant 500, regolith 2000 | - |
 | `power_exchange` | credits 20000, energy 8000, science 300, titanium 500 | - |
 | `ai_consciousness` | circuits 500, credits 15000, he3 1000 | - |
@@ -141,7 +141,7 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `aegis` | circuits 4500, credits 225000, energy 30000, he3 3000, titanium 6000 | - |
 | `swarm_jammer` | circuits 1500, credits 30000, energy 8000, science 3000 | - |
 | `microwave_receiver` | circuits 1000, credits 20000, titanium 2000 | - |
-| `lunar_laser_uplink` | circuits 400, credits 6000, energy 2000 | - |
+| `lunar_laser_uplink` | circuits 400, credits 6000, energy 8000 | - |
 | `broadcast_tower` | circuits 2000, credits 40000, energy 10000 | - |
 | `fusion_accord` | credits 35000, he3 1500, science 1000 | - |
 | `lunar_land_grant` | credits 20000, he3 1500 | - |

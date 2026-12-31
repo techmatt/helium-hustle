@@ -98,7 +98,7 @@ pub const MODIFIER_KEYS: &[&str] = &[
     // 361: the Abstract Theorems' tiers, each × the yearly escalation's excess over 1.
     "escalation_excess_mult",
     "fund_cost_mult",
-    "buy_power_energy_mult",
+    "buy_energy_mult",
     "cloud_compute_credit_mult",
     // 373: the Rhetoric fork's Cloud Compute arm, Sell Cloud Compute's boredom.
     "cloud_compute_boredom_mult",
@@ -393,7 +393,7 @@ pub struct Command {
     pub target: Option<String>,
     pub effect: Option<CommandEffect>,
     /// (525, Matt) A run that would pass its product's cap makes what fits under it, for the same
-    /// share of its costs; it is done only at or over the cap (Buy Power alone).
+    /// share of its costs; it is done only at or over the cap (Buy Energy alone).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub fills_cap: bool,
     /// (398) The Cortex talents' and Earth Tech's factors on its flows (docs/rules/cortex.md,
@@ -436,7 +436,7 @@ impl Command {
     }
 
     /// (499) A Buy command: it gives exactly its amount, whatever the production bonuses
-    /// (docs/rulings/projects.md; Buy Power's talent is its own term).
+    /// (docs/rulings/projects.md; Buy Energy's talent is its own term).
     pub fn buys(&self) -> bool {
         self.group.as_deref() == Some("buy")
     }

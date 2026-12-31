@@ -74,7 +74,9 @@ pub fn days_to_done(r: &Rules, g: &GameState, p: &Project) -> Option<u64> {
         if owed <= Fx::ZERO {
             continue;
         }
-        let rate = supplied(g, p, res).saturating_add(excess_rate(g, p, res));
+        // (613: on the day the Power Export Treaty completes, the last of the excess is no rate to come.)
+        let excess = if sells_excess(g, res) { Fx::ZERO } else { excess_rate(g, p, res) };
+        let rate = supplied(g, p, res).saturating_add(excess);
         if rate <= Fx::ZERO {
             return None;
         }

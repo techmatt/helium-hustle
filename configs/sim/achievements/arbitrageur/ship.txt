@@ -1,7 +1,7 @@
 var MIN_DEMAND = 55
 
 if credits > 3000 and energy < 50%
-  buy power
+  buy energy
 8x load pads
 if market awareness not researched or helium-3 demand >= MIN_DEMAND
   launch pads he3

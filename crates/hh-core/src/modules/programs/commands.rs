@@ -39,7 +39,7 @@ fn command_factors_may_be_live(r: &Rules, g: &GameState) -> bool {
 }
 
 /// A command's costs and production now: a completed project's in place of its own (513:
-/// the Microwave Receiver's Buy Power), research cost overrides, then its
+/// the Microwave Receiver's Buy Energy), research cost overrides, then its
 /// scale modifier on both, then the talents' factors and extras (a Fund's costs ×
 /// `fund_cost_mult`), and last the production bonuses on the science it makes (499) and the
 /// ideology rank on whatever else of an axis's it makes (515); a Buy command's output takes neither.
@@ -212,7 +212,7 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     }
     let (mut costs, mut produces) = flows(r, g, c);
     // A run whose output would pass a cap doesn't happen (held + output > cap); (525, Matt)
-    // Buy Power's shrinks to what fits, and doesn't happen only with no room at all.
+    // Buy Energy's shrinks to what fits, and doesn't happen only with no room at all.
     let no_room = if c.fills_cap {
         crate::modules::economy::full(r, g, &produces)
     } else {

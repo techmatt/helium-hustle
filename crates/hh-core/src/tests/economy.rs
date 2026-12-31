@@ -408,12 +408,12 @@ fn commands_convert_in_full_or_not_at_all_and_never_past_a_cap() {
 
 #[test]
 fn the_cap_overflow_check_counts_a_scaled_output() {
-    // Buy Power's output is scaled by its Cortex talent: the check judges the scaled amount
-    // (held + output > cap), not the content's 20 (Buy Power itself shrinks to fit: buy_at_cap.rs).
+    // Buy Energy's output is scaled by its Cortex talent: the check judges the scaled amount
+    // (held + output > cap), not the content's 20 (Buy Energy itself shrinks to fit: buy_at_cap.rs).
     let r = rules();
     let mut g = r.new_game(1);
     super::support::hold(&mut g, "logistics-buy", None);
-    let c = crate::content::content().command("buy_power").unwrap();
+    let c = crate::content::content().command("buy_energy").unwrap();
     let (_, produces) = crate::modules::programs::flows(&r, &g, c);
     let out = produces["energy"];
     assert_eq!(out, f("25"));
@@ -642,7 +642,7 @@ fn a_grouped_rows_id_is_its_group_on_its_target() {
         serde_json::to_string(&want).unwrap(),
         r#"{"op":"command","command":"promote","target":"titanium","count":2}"#
     );
-    assert_eq!(Entry::command("buy_power", 1), Entry::targeted("buy", "energy", 1));
+    assert_eq!(Entry::command("buy_energy", 1), Entry::targeted("buy", "energy", 1));
     // A plain command's JSON carries no target.
     assert_eq!(
         serde_json::to_string(&Entry::command("idle", 1)).unwrap(),

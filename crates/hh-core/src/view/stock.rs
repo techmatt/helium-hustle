@@ -160,6 +160,24 @@ fn to_projects(run: &Run, resource: &str) -> Fx {
     run.project_excess.values().filter_map(|m| m.get(resource)).fold(Fx::ZERO, |a, &v| a.saturating_add(v))
 }
 
+/// (613) A completed project that sells a resource past its cap before projects get any.
+#[derive(Debug, Clone, Serialize)]
+pub struct ExcessSaleView {
+    pub project: Text,
+    pub resource: Text,
+}
+
+/// Each completed `sell_excess` project and what it sells, by name.
+pub(super) fn excess_sales(g: &GameState) -> Vec<ExcessSaleView> {
+    let c = content();
+    projects::sell_excess(g)
+        .into_iter()
+        .filter_map(|(p, res, _)| {
+            Some(ExcessSaleView { project: &c.project(p)?.name, resource: &c.resource(res)?.name })
+        })
+        .collect()
+}
+
 /// What of `resource`'s excess the completed `sell_excess` projects sold in the run's last day.
 fn sold(g: &GameState, run: &Run, resource: &str) -> Fx {
     let flows = run.today.flows.get(resource);

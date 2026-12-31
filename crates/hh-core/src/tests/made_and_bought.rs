@@ -96,7 +96,7 @@ fn science_gain_reaches_all_the_science_made() {
 }
 
 /// Matt's rule: with every talent, Earth Tech row, project and research held, a Buy command
-/// still gives exactly its row's amount. Buy Power alone has terms of its own.
+/// still gives exactly its row's amount. Buy Energy alone has terms of its own.
 #[test]
 fn no_bonus_reaches_a_buy_command() {
     let r = rules();
@@ -120,14 +120,14 @@ fn no_bonus_reaches_a_buy_command() {
     assert!(makes(&r, &g, "theorize", "science") > f("0.5") * f("1.36"), "bonuses are on");
     let buys: Vec<_> = c.commands.iter().filter(|x| x.buys()).collect();
     assert!(buys.len() >= 6);
-    for cmd in buys.into_iter().filter(|x| x.id != "buy_power") {
+    for cmd in buys.into_iter().filter(|x| x.id != "buy_energy") {
         assert_eq!(programs::flows(&r, &g, cmd).1, cmd.produces, "{}", cmd.id);
     }
-    // Buy Power, the Microwave Receiver's 40 with every project done: its own talent, no Energy
+    // Buy Energy, the Microwave Receiver's 40 with every project done: its own talent, no Energy
     // production bonus.
     let own = f("40");
     let m = |k: &str| crate::modifiers::modifier(&r, &g, k);
-    assert_eq!(makes(&r, &g, "buy_power", "energy"), own * m("buy_power_energy_mult"));
+    assert_eq!(makes(&r, &g, "buy_energy", "energy"), own * m("buy_energy_mult"));
     assert!(m("energy_output_mult") > Fx::ONE);
     // Run, as a program does, the stock rises by exactly that (the Earth Tech funnel at 0).
     g.saga.earth_tech.funnel = 0;

@@ -93,17 +93,16 @@ building makes (Fuel Cell) reaches programs the next day, through the stock. Eac
 The Ice Extractor is last in row 1 so that the Electrolysis Plants get the little energy there is
 once some ice is held; first, it would take it all every day. A Fuel Cell chain so restarts from any
 energy programs leave; only programs that take all of each day's energy keep it off. One on Fusion Plants
-with no Helium-3 held needs enough for rows 1 to 3 before its Refineries: with less it stays down until a program is paused or power bought (Matt: no special row for it).
+with no Helium-3 held needs enough for rows 1 to 3 before its Refineries: with less it stays down until a program is paused or energy bought (Matt: no special row for it).
 
 Energy produced by buildings in the day (gross) updates the run's peak energy (the career's
 `peak_power` takes it at retirement, [career.md](career.md)).
 
 **Clamp** (end of the day, `economy::clamp`): what the cut would take of each stock (over
-`economy::kept`) is read first. While excess funding is on, it goes first to open projects,
-funded ones before the rest (299, `projects::fund_excess`: [projects-ships.md](projects-ships.md)); then, while a
-`sell_excess` project counts as completed (283: the Power Export Treaty, energy at its
-reward's `credits` in `content/projects.json`), what is left of its resource's excess sells, paid as income and counted in the day's credit rate
-([projects-rewards.md](projects-rewards.md)): consumed, not lost (489). Then a stock over its cap is cut to the cap or to
+`economy::kept`) is read first. While a `sell_excess` project counts as completed (the Power Export
+Treaty, energy at its reward's `credits`), all its resource's excess sells first (613), paid as income and counted in the day's credit rate
+([projects-rewards.md](projects-rewards.md)): consumed, not lost (489). Then, while excess funding is on, the rest goes to open projects,
+funded ones before the rest (299, `projects::fund_excess`: [projects-ships.md](projects-ships.md)). Then a stock over its cap is cut to the cap or to
 what it held without today's production (`today.produced`), whichever is more; energy and
 boredom to the cap. The cut is the day's overflow; every resource below zero (left by `upkeep_epsilon`) is
 raised to zero.

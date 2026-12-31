@@ -188,6 +188,12 @@ pub fn sell_excess(g: &GameState) -> Vec<(&'static str, &'static str, Fx)> {
     out
 }
 
+/// Whether a completed project sells `resource` past its cap (613, Matt): it sells before projects
+/// take any, so they get none of the excess.
+pub fn sells_excess(g: &GameState, resource: &str) -> bool {
+    sell_excess(g).iter().any(|(_, res, _)| *res == resource)
+}
+
 /// What completed projects make this day (486, `produce_per_day`), each its amount times its
 /// completions through a building's multipliers (`economy::as_produced`), as production under
 /// the project's name (`project:<id>`). Energy passes ATLAS's Grid disruption as buildings'

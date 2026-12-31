@@ -13,12 +13,12 @@ const INPUT_VALUE: i64 = 4;
 /// (strategy).
 const BUYERS: i64 = 3;
 
-/// Days of Buy Power's price kept on hand before it is run (strategy).
+/// Days of Buy Energy's price kept on hand before it is run (strategy).
 const GRID_DAYS: i64 = 10;
-/// One processor in this many buys power at most (strategy).
+/// One processor in this many buys energy at most (strategy).
 const GRID_SHARE: u32 = 3;
 
-/// Energy bought from Earth (Buy Power).
+/// Energy bought from Earth (Buy Energy).
 pub(super) struct Grid {
     /// Energy one step brings.
     pub made: Fx,
@@ -29,7 +29,7 @@ pub(super) struct Grid {
 }
 
 impl Generalist {
-    /// Buy Power as a source (519), once it is open and its next days are paid for.
+    /// Buy Energy as a source (519), once it is open and its next days are paid for.
     pub(super) fn grid(&self, v: &View) -> Option<Grid> {
         if !self.grid || !self.grows(v) || self.broke(v) {
             return None;

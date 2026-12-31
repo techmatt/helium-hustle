@@ -25,10 +25,10 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 |---|---|---|---|
 | 1 | Head start | Each run starts with +500 Credits and +100 of every other basic good (Regolith, Ice, Helium-3, Titanium, Circuit Boards, Propellant) | the core |
 | 1 | Steady supply | Titanium, Circuit Board, and Propellant output +10% | the core |
-| 2 |  | Buy Power gives 25% more Energy | Head start or Passive Thermal Regeneration |
+| 2 |  | Buy Energy gives 25% more Energy | Head start or Passive Thermal Regeneration |
 | 2 |  | Regolith, Ice, and Helium-3 gathering +10% | Head start or Steady supply or "Launch pads are 25% bigger" or "Overclock / Propellant output +50%" |
 | 2 | Cold Fabrication | Circuit Board output +20%, and each Fabricator uses 1 less Energy a day | Steady supply or "Overclock / Propellant output +50%" |
-| 3 | Passive Thermal Regeneration | Each Battery makes 2 Energy a day | "Buy Power gives 25% more Energy" or the bridge Calm industry or "Each Overclock is worth 10% instead of 5%" |
+| 3 | Passive Thermal Regeneration | Each Battery makes 2 Energy a day | "Buy Energy gives 25% more Energy" or the bridge Calm industry or "Each Overclock is worth 10% instead of 5%" |
 | 3 |  | Launch pads are 25% bigger | "Regolith, Ice, and Helium-3 gathering +10%" or "Each Overclock is worth 10% instead of 5%" or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" |
 | 3 |  | Pick one: **Overclock**: Energy production +10% **or** Propellant output +50% | "Regolith, Ice, and Helium-3 gathering +10%" or Cold Fabrication or the bridge Lean grid or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" or "Titanium contributions to global projects +25%" |
 | 4 |  | Each Overclock is worth 10% instead of 5% | Passive Thermal Regeneration or "Launch pads are 25% bigger" or Knowledge Exchange |

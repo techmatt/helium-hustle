@@ -41,13 +41,13 @@ New fixed rows go in a table here (the next is 553): `| # | Finding | Fix | Guar
 |---|---|---|---|
 | 496 | With a resource short, a project's last credits took weeks or never came, while its card said days | Shared by rate, at most what is owed (revision 218) | `a_project_on_a_short_stock_finishes_when_its_card_says` |
 | 497 | A ship finished by `up to N` took a full day's excess over its most a day | The day's take counts | `the_day_the_last_completes_…` |
-| 498 | The Microwave Receiver's card and Stats said 80 for 80 when Buy Power paid more | As paid now | `buy_power_opens_…` |
+| 498 | The Microwave Receiver's card and Stats said 80 for 80 when Buy Energy paid more | As paid now | `buy_energy_opens_…` |
 | 499 | A Mass Driver with no segment working said "Launches today"; one without storage, "needs energy" | Its own states | `no_cargo_stops_…`; 516's hunt.mjs D |
 | 500 | A breakdown named a faction rank over bought goods or flat Insight | Only over what it moved | `a_breakdown_names_the_rank_…` |
 | 501 | Big Launch's goal left out that speculators count | "after the speculators' cut" | none |
 | 502 | Stats' wave size left out a talent; one row for every overclock run | The real size; one row a category | `talents_and_the_dossier_…`, `stats_adds_up_…` |
 | 503 | `max` on a closed project gave a rate | Why it has none | `max_on_a_closed_project_…` |
-| 512 | The `buy <resource>` card said no room means no buy; Buy Power does buy | "When your storage is full" | none |
+| 512 | The `buy <resource>` card said no room means no buy; Buy Energy does buy | "When your storage is full" | none |
 | 522 | Earth Tech said the funnel sends science "one for one" while a bonus made it ×1.1, named nowhere there | The page names each bonus | `the_view_names_what_multiplies_…`; 516's hunt.mjs H |
 | 523 | A talent taken while paused "starts once a point is free" with points free; its notice stayed after | Says "when you resume", then goes | `a_paused_draft_grants_nothing_…`; hunt.mjs H |
 | 524 | "Recalibration" cut off on Earth Tech at 1280 | Tighter letters | hunt.mjs E |

@@ -602,8 +602,8 @@ fn kept_under(g: &GameState, resource: &str, cap: Option<Fx>) -> Fx {
 /// today's overflow. Anything below zero (an upkeep tolerance) is lifted to zero.
 ///
 /// 299: what each stock would lose is read first (`keep`, before any take changes today's
-/// stock), and goes first to projects (`projects::fund_excess`), then to the Power Export
-/// Treaty's sale; the clamp cuts what is left.
+/// stock). 613 (Matt): what the Power Export Treaty sells goes first, all of it, so projects get none;
+/// the rest goes to projects (`projects::fund_excess`), and the clamp cuts what is left.
 pub fn clamp(r: &Rules, g: &mut GameState) {
     // In key order, so `keeps[i]` is `ids[i]`'s and an id is found by a binary search.
     let ids: Vec<String> = g.run.resources.keys().cloned().collect();
@@ -612,15 +612,23 @@ pub fn clamp(r: &Rules, g: &mut GameState) {
         let mut m = Memo::new(r, g);
         ids.iter().map(|id| kept_in(&mut m, id)).collect()
     };
-    let over: BTreeMap<String, Fx> = ids
+    let mut over: BTreeMap<String, Fx> = ids
         .iter()
         .zip(&keeps)
         .map(|(id, keep)| (id, (g.amount(id) - *keep).max(Fx::ZERO)))
         .filter(|(_, v)| *v > Fx::ZERO)
         .map(|(id, v)| (id.clone(), v))
         .collect();
+    let keep_of = |res: &str| ids.binary_search_by(|id| id.as_str().cmp(res)).ok().map(|i| keeps[i]);
+    let mut sold = sell_excess(r, g, keep_of);
+    if sold {
+        for (id, v) in &mut over {
+            *v = (g.amount(id) - keep_of(id).expect("listed")).max(Fx::ZERO);
+        }
+    }
     let taken = super::projects::fund_excess(r, g, &over);
-    let sold = sell_excess(r, g, |res| ids.binary_search_by(|id| id.as_str().cmp(res)).ok().map(|i| keeps[i]));
+    // A Treaty this paid off sells what is left the same day.
+    sold |= !taken.is_empty() && sell_excess(r, g, keep_of);
     // The cuts below move stocks only, and `storage_cap_mult` reads a stock only through an
     // Earth Tech row's condition (`boredom_above`): with none on it, read once (305).
     let storage = (!super::earth_tech::conditional(STORAGE_CAP_MULT)).then(|| modifier(r, g, STORAGE_CAP_MULT));
@@ -650,8 +658,8 @@ pub fn clamp(r: &Rules, g: &mut GameState) {
     }
 }
 
-/// 283: each completed project's `sell_excess` (the Power Export Treaty) sells what the
-/// clamp is about to cut of its resource at its own price. Both sides count under its name
+/// 283: each completed project's `sell_excess` (the Power Export Treaty) sells what is past
+/// the clamp's keep of its resource at its own price. Both sides count under its name
 /// (`project:<id>`): the resource it takes, so the clamp cuts none of it (489), and the
 /// credits, which join the day's credits rate (`Run.day_net`, noted before the clamp).
 fn sell_excess(r: &Rules, g: &mut GameState, keeps: impl Fn(&str) -> Option<Fx>) -> bool {

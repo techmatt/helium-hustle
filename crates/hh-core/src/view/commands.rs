@@ -46,7 +46,7 @@ pub struct CommandView {
     /// (489) What one Promote adds to its good's demand today, in percentage points, with the
     /// math; none before Market Awareness and for every other command.
     pub promote_math: Shown<Option<LineMath>>,
-    /// (513) Buy Power's credits and energy a run, each with its math; (515) the Insight any
+    /// (513) Buy Energy's credits and energy a run, each with its math; (515) the Insight any
     /// command makes, with the Humanist rank on it. Empty for every other.
     pub flow_math: Shown<BTreeMap<String, LineMath>>,
     /// The axis whose boredom tool it is, if any.
@@ -123,7 +123,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, next: Option<&GameState>, skip:
         .collect()
 }
 
-/// (513) What one run of Buy Power costs and makes, as math: its content's figure, what the
+/// (513) What one run of Buy Energy costs and makes, as math: its content's figure, what the
 /// project that replaces it changes, then the multipliers `programs::flows` puts on it. (515) For
 /// a command that makes Insight, that Insight's ([`insight_math`]).
 fn flow_math(

@@ -1208,7 +1208,7 @@ async function pass(seed, width, theme, others = []) {
       await clear();
       const PROGRAMS = [
         ['nested3', ['while credits < 1000000:', '  if energy < 1%:', '    while science < 5:', '      sell cloud compute', '  else:', '    sell cloud compute', 'build solar panel']],
-        ['two-whiles', ['while credits < 50:', '  sell cloud compute', 'while energy < 10:', '  buy power']],
+        ['two-whiles', ['while credits < 50:', '  sell cloud compute', 'while energy < 10:', '  buy energy']],
       ];
       for (const [name, body] of PROGRAMS) {
         await panel('programs');
@@ -1238,7 +1238,7 @@ async function pass(seed, width, theme, others = []) {
       await clear();
       await panel('programs');
       await openText();
-      await setValue('[data-testid="text-editor-area"]', ['build solar panel', 'buy power', 'load pads', 'launch pads', 'build data center', 'nonsense line', 'sell cloud compute'].join('\n') + '\n');
+      await setValue('[data-testid="text-editor-area"]', ['build solar panel', 'buy energy', 'load pads', 'launch pads', 'build data center', 'nonsense line', 'sell cloud compute'].join('\n') + '\n');
       await sleep(400);
       if (await evaluate(`!document.querySelector('[data-testid="text-editor-apply"]')?.disabled`)) await click('[data-testid="text-editor-apply"]', 'Apply');
       await click('[data-testid="mode-blocks"]', 'Blocks mode');

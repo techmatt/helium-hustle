@@ -152,12 +152,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "a12f5d8379412ac9"),
     ("greedy", 1, "7ffe4b8fea41bba1"),
     ("greedy", 2, "ba94b08d5fa90ac2"),
-    ("author", 1, "c3df95b754328d1f"),
-    ("author", 2, "8bc41058cb241c90"),
-    ("casual", 1, "c0db355298f00ada"),
-    ("casual", 2, "062828f1604666c0"),
-    ("handsoff", 1, "8ba86f5c03b4a0d0"),
-    ("handsoff", 2, "a22753d246923d71"),
+    ("author", 1, "a8904a18bb11ba66"),
+    ("author", 2, "1700553627998b75"),
+    ("casual", 1, "5c270f6d96afb169"),
+    ("casual", 2, "23b89f41919d477f"),
+    ("handsoff", 1, "9159436642dd4924"),
+    ("handsoff", 2, "6b03d277ce87ef5b"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -336,7 +336,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "664088a4c413d1a3";
+const HANDSOFF_PIN: &str = "365e06861375cae2";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -647,7 +647,7 @@ fn effect_lines_lists_each_cards_lines() {
         assert!(out.lines().any(|l| l.starts_with(head)), "{head}: {out}");
     }
     let grid: Vec<&str> = out.lines().skip_while(|l| *l != "projects:microwave_receiver").take(4).collect();
-    assert!(grid.contains(&"  line: Replaces Buy Power: 40 credits for 40 energy."), "{grid:?}");
+    assert!(grid.contains(&"  line: Replaces Buy Energy: 40 credits for 40 energy."), "{grid:?}");
 }
 
 /// `effect-rows` gives every kind of source as cards of rows (scripts/effect_audit.py's

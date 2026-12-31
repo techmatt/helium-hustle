@@ -12,7 +12,7 @@ Every per-rank effect is linear in the rank; a passive line does nothing at a ne
 
 | Rank | Kind | Milestone |
 |---|---|---|
-| 5 | project | Power Export Treaty (20,000 Credits, 300 Science, 500 Titanium, 8,000 Energy; funding it needs rank 2): Energy past its cap sells for 0.25 credits each. |
+| 5 | project | Power Export Treaty (20,000 Credits, 300 Science, 500 Titanium, 8,000 Energy; funding it needs rank 2): Energy past its cap sells for 0.25 credits each, before projects get any. |
 | 10 | passive | Shipyards: Shipyard output +20%, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 4 |

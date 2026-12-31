@@ -98,9 +98,9 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   each execution, or that execution doesn't happen (a red dot naming what's short; its day
   still spent); each run pays its own cost; a buy whose output would overflow its cap
   doesn't run, judged as the line runs (held + output > cap, even if upkeep would drain it
-  later), for every command with a capped product but Buy Power;
+  later), for every command with a capped product but Buy Energy;
   loading pads still tops up partially (not a purchase); fractions from production rates
-  stay. **Buy Power pays only for what fits (Matt, Dec 27; 525, replacing 513's full
+  stay. **Buy Energy pays only for what fits (Matt, Dec 27; 525, replacing 513's full
   price):** it buys the energy there is room for and pays the same share of its credits (room for 8: 12 of
   30, or 8 of the Receiver's 40), done at no cost at or over the cap. Short of the credits for that part it
   fails: it never shrinks to what the player can afford. Several runs in a day each read the room left.

@@ -44,8 +44,8 @@ pub(super) fn name_allowed(r: &Rules, name: &str, what: &str) -> Result<(), Stri
     if name.chars().count() > max {
         return Err(format!("{name:?}: a {what}'s name is at most {max} characters"));
     }
-    // 446: `max` ends a `fund` line. 493: so is a grouped command's target word (`buy power`).
-    if !not_a_game_word(name) || name == "MAX" || crate::program_text::group_target(name) {
+    // 446: `max` ends a `fund` line.
+    if !not_a_game_word(name) || name == "MAX" {
         return Err(format!("{name:?} is already a name in the game"));
     }
     Ok(())

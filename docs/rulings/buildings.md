@@ -5,8 +5,8 @@ How buildings are bought, priced and run; card text and looks are [ui.md](ui.md)
 boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildings.md](../rules/buildings.md).
 
 - **The Microwave Receiver is a project, not a building (Matt, Dec 26; 513, replacing 269's once-only
-  building and 283's Earth Grid Expansion project).** One project about Buy Power, not two, and one building
-  fewer: [projects.md](projects.md), *Buy Power*. Act 1 has no Buy Power.
+  building and 283's Earth Grid Expansion project).** One project about Buy Energy, not two, and one building
+  fewer: [projects.md](projects.md), *Buy Energy*. Act 1 has no Buy Energy.
 - **Who is paid first in a shortage (Matt, Dec 30; 604).** Rows, each settled before the next: the
   propellant chain and power plants; Data Centers; Excavators and Launch Pads; Smelters and Refineries;
   Research Labs, Arbitrage Engines, Proving Grounds and Meditation Gardens; Fabricators. One order for every upkeep resource; programs come before all of it. Why: a short spell
@@ -17,7 +17,7 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   never restarts. A day that can pay everyone is played as before. **No special row for a base on Fusion
   Plants,** whose Excavators and Refineries wait for rows 1 to 3: an order that changes with what is
   switched on is a special case, and so little energy is rare and helped by pausing a program or buying
-  power. Energy's breakdown lists its users in this order.
+  energy. Energy's breakdown lists its users in this order.
 - **One output buff a building before any gets a second (Matt, 2026-12-07; 289).** No
   building gets a second buff before the others have a first: Deep Core Survey (extractors
   ×1.25) went, as Regolith Processing already buffs Excavators; Precision Lithography
@@ -56,7 +56,7 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   param and binds only buildings the cut reaches.
 - **A Solar Panel makes 7 energy a day (Matt, Dec 28; 544; was 6).** Why: energy was too tightly tuned early
   on; advanced players can deal with it, and the balance run after it (545) strengthened the swarm. Nothing
-  else about energy moved: Panel Efficiency still adds 1, and upkeeps, Buy Power and the Fuel Cell stay. A new
+  else about energy moved: Panel Efficiency still adds 1, and upkeeps, Buy Energy and the Fuel Cell stay. A new
   run gains 3 a day before anything is built.
 - **The Storage Depot's stores (Matt, Dec 20; 428).** A depot stores titanium 40 (was 30) and
   regolith 80 (was 75); its other four stores stay. Why: solar panels were too restrictive to

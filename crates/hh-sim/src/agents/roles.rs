@@ -230,7 +230,7 @@ mod tests {
         assert_eq!(
             input_bridges(),
             vec![
-                ("energy", "buy_power"),
+                ("energy", "buy_energy"),
                 ("titanium", "buy_titanium"),
                 ("regolith", "buy_regolith"),
                 ("ice", "buy_ice")

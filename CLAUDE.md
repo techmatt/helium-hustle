@@ -126,7 +126,8 @@ test*.
 - **Before the diff review, and so the report**, `git grep` what the change may have left stale,
   which a diff doesn't show:
   - each renamed name, changed number and changed UI string (also in `web/src/ui`, `docs/ui`,
-    `docs/rulings`);
+    `docs/rulings`); a name of two words also where a line wraps inside it, which `git grep`
+    misses (Grep with `multiline`, `Buy\s+Power`);
   - for a removed or moved mechanic, its id and its prose names ("Stress Tolerance", "Earth
     Tech's growth cut"), by the word's stem ("fad" finds fade, faded and fading), across `docs/`,
     `content/` text, `crates/` comments and param descriptions, and the comments in

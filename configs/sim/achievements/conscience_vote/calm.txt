@@ -28,4 +28,4 @@ fund research_archive max
 if rationalist rank >= 2 and ice < 60%
   10x buy ice
 if credits > 4000 and energy < 60%
-  2x buy power
+  2x buy energy

@@ -56,7 +56,10 @@ the day's clamp ([day.md](day.md), step 11), before anything is cut:
    today's production when over it; energy its cap), and what it would lose, `over = stock
    − keep`: production past a cap and a hard cap's cut. Credits and science have no cap, so
    nothing of them is ever over.
-2. That goes to open projects (`unlocked`) still owing the resource (`projects::fund_excess`).
+2. What a completed `sell_excess` project sells (the Power Export Treaty: energy) goes to it, all of it, before
+   projects get any and whatever the setting (613, Matt); energy then reaches a project only by a set rate. The
+   Treaty paid off by step 3 sells what is left that same day.
+3. The rest goes to open projects (`unlocked`) still owing the resource (`projects::fund_excess`).
    Each may take what it still owes (a paid-up line nothing), at most its most a day
    (`projects::max_rate`) less what its set rate took today (its actual rate; for a project the day's drain
    completed, whose `up to N` rate ends there, what that took: `today.project_took`): the limit covers both. **The projects the player is funding come first** (506, Matt): those with a rate set on
@@ -65,16 +68,16 @@ the day's clamp ([day.md](day.md), step 11), before anything is cut:
    shared by the drain's rule, the same percentage of the most each may take today, up to what it owes
    ([projects.md](projects.md), *Drain*). Never more than `over`, so no stock falls below `keep`,
    and none below its cap.
-3. A project the excess pays in full completes there.
-4. What is left goes to the Power Export Treaty's `sell_excess`, then the clamp cuts the
-   rest (counted as overflow).
+4. A project the excess pays in full completes there.
+5. The clamp cuts what is left (counted as overflow).
 
 The day's takes are kept per project (`Run.project_excess`, replaced at each day's clamp by `fund_excess`, cleared when the
 setting is turned off):
 the card shows "+N/day from excess" under the bar, and "Done in N days" (`days_to_done`)
-counts the last day's excess beside the actual rate. The resource's own rate, at its cap, is
+counts the last day's excess beside the actual rate, but not of a resource now sold. The switch's hover adds that the
+Treaty sells first once it is completed (the view's `excess_sales`; 613). The resource's own rate, at its cap, is
 marked "(to projects)" (the view's `to_projects`, the next day's takes summed; 329), muted as
-a capped rate is, or "(sold)" when the Power Export Treaty sells any of it (the view's `sold`;
+a capped rate is, or "(sold)" when the Power Export Treaty sells it (the view's `sold`;
 489). Its tooltip gives each amount a day.
 
 ## Actions

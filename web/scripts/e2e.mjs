@@ -1682,7 +1682,7 @@ async function readability() {
   const bar = await evaluate(`document.querySelector('[data-testid="energy-rate"]').textContent`);
   // The status bar marks Energy at its cap as Resources does (496, Matt).
   check(bar === capped, `the status bar's Energy rate, marked as Resources': "${bar}"`);
-  // Capped Energy's surplus is spare power: green (the text token), not muted.
+  // Capped Energy's surplus is spare energy: green (the text token), not muted.
   const spare = await evaluate(`(() => {
     const el = document.querySelector('tr[data-res="energy"] [data-capped]');
     const root = getComputedStyle(document.documentElement);

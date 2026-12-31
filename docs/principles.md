@@ -132,7 +132,7 @@ Found by the oracle, a rollout player since removed (rev 3, [011's findings](../
 a balance item starts here:
 
 - **Energy is the late wall.** Every source but Solar Panel opens in Act 2, by an Earth Tech
-  row (Fuel Cell Array, Fusion Plant; Buy Power, a better one with the Microwave Receiver project), and Solar Panel's titanium price soon passes the titanium cap. With
+  row (Fuel Cell Array, Fusion Plant; Buy Energy, a better one with the Microwave Receiver project), and Solar Panel's titanium price soon passes the titanium cap. With
   energy at 0, income topped out short of M6's rate. Programs, Dream and Promote all draw on
   it.
 - **Demand stopped binding under Promote.** One processor promoting what ships held He-3 and

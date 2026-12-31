@@ -131,7 +131,7 @@ pub(super) const KEYS: &[KeyLine] = &[
     // Its number alone, after its target: "Yearly boredom escalation: −20%" (462, Matt).
     k(ESCALATION_KEY, Plain("Yearly boredom escalation"), Some("boredom"), "", false),
     k("fund_cost_mult", Plain("Fund commands"), Some("credits"), "Cost", false),
-    f("buy_power_energy_mult", "Energy bought", true),
+    f("buy_energy_mult", "Energy bought", true),
     f("cloud_compute_credit_mult", "Credits", true),
     f("cloud_compute_boredom_mult", "Boredom made", false),
     k("atlas_price_mult", Plain("ATLAS"), Some("insight"), "Insight he asks", false),
