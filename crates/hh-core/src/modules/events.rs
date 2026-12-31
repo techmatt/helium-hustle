@@ -98,6 +98,24 @@ pub fn side_started(g: &GameState, e: &Event) -> bool {
     e.is_side() && (triggered(g, e) || g.career.completed_quests.contains(&e.id))
 }
 
+/// (629) The quests open now, main and side. Taken as a day begins ([`check`]), or as a check
+/// between days does ([`check_goals`]), they are the ones a player could have been told: a
+/// quest whose turn comes and goes within the day never opened.
+pub fn open_quests(g: &GameState) -> Vec<&'static str> {
+    let sides = content()
+        .events
+        .iter()
+        .filter(|e| e.is_side() && !g.career.completed_quests.contains(&e.id) && triggered(g, e));
+    active_quest(g).into_iter().chain(sides).map(|e| e.id.as_str()).collect()
+}
+
+/// (629) `q` completes or is skipped: recorded as never opened unless it is among `open`.
+fn note_unopened(g: &mut GameState, q: &Event, open: &[&str]) {
+    if !open.contains(&q.id.as_str()) {
+        g.career.unopened_quests.insert(q.id.clone());
+    }
+}
+
 /// The quest is active now or completed (in any run).
 pub fn quest_open_or_done(g: &GameState, quest: &str) -> bool {
     g.career.completed_quests.contains(quest) || active_quest(g).is_some_and(|e| e.id == quest)
@@ -570,13 +588,14 @@ fn skipper(r: &Rules, g: &GameState, q: &Event) -> Option<&'static Event> {
 /// unlocks, but no note, so no popup or scene of its own and no Events line; each is marked
 /// skipped for the view, whose page lists them in one popup (564: Ahead of Schedule). `s` then
 /// completes in play as usual.
-fn skip_to(r: &Rules, g: &mut GameState, s: &Event) {
+fn skip_to(r: &Rules, g: &mut GameState, s: &Event, open: &[&str]) {
     for e in content().events.iter().filter(|e| e.is_chain()).take_while(|e| e.id != s.id) {
         if g.career.completed_quests.contains(&e.id) {
             continue;
         }
         latch(r, g, e);
         g.career.skipped_quests.insert(e.id.clone());
+        note_unopened(g, e, open);
         complete_quietly(g, e);
     }
 }
@@ -596,6 +615,7 @@ pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String>
     let Some(q) = active_quest(g).or_else(waiting) else {
         return Err("cheat: no active quest".into());
     };
+    note_unopened(g, q, &open_quests(g));
     latch(r, g, q);
     if let Condition::AllOf { sub_objectives } = &q.condition {
         for s in sub_objectives {
@@ -633,26 +653,28 @@ pub fn sim_completes(q: &Event) -> bool {
 /// End of tick: the active quest completes if its condition holds (and the
 /// next may too, the same day); then each one-off event not yet fired this
 /// run fires if triggered and its condition holds; then each side quest not
-/// yet completed completes if triggered and its condition holds.
-pub fn check(r: &Rules, g: &mut GameState) {
-    check_chain(r, g);
+/// yet completed completes if triggered and its condition holds. `open`: the quests open as the
+/// day began ([`open_quests`]).
+pub fn check(r: &Rules, g: &mut GameState, open: &[&str]) {
+    check_chain(r, g, open);
     // One-off events before side quests, so a flag one sets starts a side
     // quest the same day.
     fire_one_offs(r, g);
-    check_side(r, g);
+    check_side(r, g, open);
 }
 
 /// (521) [`check`] without the one-off events: a quest's goal and the side quests', once more
 /// as the player retires (`career::last_goals`).
 pub(super) fn check_goals(r: &Rules, g: &mut GameState) {
-    check_chain(r, g);
-    check_side(r, g);
+    let open = open_quests(g);
+    check_chain(r, g, &open);
+    check_side(r, g, &open);
 }
 
 /// The active quest, and each after it that completes the same day. With none active (Busy Skies
 /// waiting for a timeline's end), the next one unfinished may still be skipped: timeline 1's first
 /// wave beaten (625).
-fn check_chain(r: &Rules, g: &mut GameState) {
+fn check_chain(r: &Rules, g: &mut GameState, open: &[&str]) {
     let next =
         |g: &GameState| content().events.iter().find(|e| e.is_chain() && !g.career.completed_quests.contains(&e.id));
     while let Some(q) = active_quest(g).or_else(|| next(g)) {
@@ -661,10 +683,11 @@ fn check_chain(r: &Rules, g: &mut GameState) {
             latch(r, g, q);
         }
         if active && holds(r, g, &q.id, &q.condition) {
+            note_unopened(g, q, open);
             complete(g, q);
         } else if let Some(s) = skipper(r, g, q) {
             // 299: a later quest's goal met skips the quests before it; it completes next.
-            skip_to(r, g, s);
+            skip_to(r, g, s, open);
         } else {
             break;
         }
@@ -673,9 +696,10 @@ fn check_chain(r: &Rules, g: &mut GameState) {
 
 /// Side quests: each completes once a career, once triggered and its condition holds, beside
 /// the chain (it never waits on them).
-fn check_side(r: &Rules, g: &mut GameState) {
+fn check_side(r: &Rules, g: &mut GameState, open: &[&str]) {
     for e in content().events.iter().filter(|e| e.is_side()) {
         if !g.career.completed_quests.contains(&e.id) && triggered(g, e) && holds(r, g, &e.id, &e.condition) {
+            note_unopened(g, e, open);
             complete(g, e);
         }
     }

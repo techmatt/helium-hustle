@@ -669,6 +669,10 @@ pub struct Career {
     /// given, one popup for all of them (564). Display only.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub skipped_quests: BTreeSet<String>,
+    /// (629) Quests, main or side, completed or skipped before they had opened
+    /// (`events::open_quests`): their story is never told. Display only.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub unopened_quests: BTreeSet<String>,
     /// (299) The player turned "Send excess production to projects" off (on by default; kept
     /// through retirements and falls).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

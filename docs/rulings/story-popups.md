@@ -38,8 +38,12 @@ quest text, scenes, Story cards and quest pictures stay there.
   when it has none: Smelting, Friends in High Places, Deep Space Telescope), then the next quest's *intro* (its story panels, then its
   Goal only, never another quest's reward; a side quest's popup from the right panel too; an
   act's first quest gets its act scene instead: [story-ui.md](story-ui.md), *Act scenes*).
+  **An opening page is told only if the quest opened** (Matt, Dec 31; 629), main and side: it sets up a goal, and a
+  quest finished or skipped before it opened has none left to set up. One finished so shows its completion alone (First
+  Encounter, its wave won in timeline 1), then the next quest's intro. *Default (629):* one whose goal is already met as
+  its turn comes is done in the same moment, so it never opened either.
   A quest with neither payoff nor reward shows its title and goal (582). The last one, Silence the Resonator, shows
-  its completion before the ending scene, so "To be continued" is the last word (Matt, Dec 31; 623). Replay in Story is the quest's intro, then its completion. **Popup order**
+  its completion before the ending scene, so "To be continued" is the last word (Matt, Dec 31; 623). Replay in Story is the quest's intro (if it opened), then its completion. **Popup order**
   (Matt, 2026-11-28; 140): popups due together show the trigger-based ones first (events,
   research and feasibility beats, side quests, project completions), then the main-quest
   boundary last and together (the completion, then the next quest's intro), never split by

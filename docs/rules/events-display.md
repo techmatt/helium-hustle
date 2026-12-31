@@ -8,7 +8,10 @@ side, has a `story` (no `body`: that is a one-off's) and may have a `payoff`. Ea
 is one text: panels split by a line holding only `--`, paragraphs inside a panel by a blank
 line; the view carries the panels (`content::panels`), one modal page each, and Story's
 cards show one at a time; a one-off's popup is its `story` pages (Burnout's) or its `body`.
-What each popup shows and when: rulings/story-popups.md, *Popups*. A
+What each popup shows and when: rulings/story-popups.md, *Popups*. **A quest that never opened** (629: one in the
+career's `unopened_quests`, [events.md](events.md)) has an empty `story` in the view, so no popup, Story card or replay
+tells it; one also skipped has an empty `payoff` too. The complete-quest cheat records it of a quest still waiting on
+its trigger; a scenario's starting quests and the side-quest cheat's count as opened. A
 quest (chain or side) may name a `picture`, the stem of a web asset (`[a-z0-9_]`; the view
 carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-ui.md,
 *Quest pictures*). **Act scenes** (`content/scenes.json`, UI only): slides with an image

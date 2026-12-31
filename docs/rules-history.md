@@ -15,6 +15,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 282 | 629_quest_story_only_if_it_opened | Plays the same. The career records the quests, main or side, completed or skipped before they opened; their opening story is never shown, in a popup or in Story. 281 → 282. | Matt (Dec 31): a wave 1 won in timeline 1 told First Encounter's opening, untrue there, just before its closing text. |
 | 281 | 627_speculators_wait_for_third_launch | Until a career has met the speculators, no wave lands before its third launch (any launch, in any run); one due sooner is passed over, as one too small is. 280 → 281. | Matt (Dec 31): cloud compute alone brought them before any launch, and their popup says they trade ahead of launches. |
 | 280 | 625_own_ships_by_earth_tech_and_winnable_wave_one | A ship project is open while its Earth Tech row is held, in every timeline (was: any light from timeline 2). Timeline 1's wave 1 is an ordinary fight; its wave 2 now comes again until the fleet is gone. Wave 1 is 1.3 times as strong (shown 100 → 130). A won wave skips quests with none open. 279 → 280. | Matt (Dec 31): one rule for ships, and an exceptional fleet can win timeline 1's first wave. |
 | 279 | 620_library_rename_and_one_save | Renaming a saved program or talent setup also renames it in the `load` lines that load it, with no tab unsaved and no program restarted (was: they failed); a name another one has is refused. 278 → 279. | Matt (Dec 31): a rename should break nothing. |

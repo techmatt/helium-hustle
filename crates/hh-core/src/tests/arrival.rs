@@ -350,7 +350,15 @@ fn busy_skies_opens_after_a_fall_and_first_encounter_completes_when_wave_1_is_be
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 2);
     assert!(g.career.completed_quests.contains("qfirst_encounter"), "wave 1 beaten");
+    // 629: both opened, so both tell their stories.
+    assert_eq!([texts_told(&r, &g, "qearths_armada"), texts_told(&r, &g, "qfirst_encounter")], [(true, true); 2]);
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qsilenced"));
+}
+
+/// 629: whether the view gives quest `id`'s story, and its payoff.
+fn texts_told(r: &Rules, g: &GameState, id: &str) -> (bool, bool) {
+    let q = r.view(g).story.into_inner().into_iter().find(|s| s.id == id).expect("completed");
+    (!q.story.is_empty(), !q.payoff.is_empty())
 }
 
 /// A timeline won outright with no fall before it still moves the chain on: Busy
@@ -446,6 +454,14 @@ fn a_wave_1_won_in_timeline_1_moves_the_chain_to_silence_the_resonator() {
         assert_eq!(told.collect::<Vec<_>>(), ["qfirst_encounter"], "one popup of its own");
         let v = r.view(&g);
         assert_eq!(v.story.iter().filter(|s| s.skipped).map(|s| s.id).collect::<Vec<_>>(), skipped);
+        // 629: neither opened, so neither story is told, nor the skipped one's payoff. The Base Runs Itself
+        // had opened: skipped or done, it keeps both.
+        let stories = |g: &GameState| {
+            assert_eq!(texts_told(&r, g, "qfirst_encounter"), (false, true));
+            assert_eq!(texts_told(&r, g, "qearths_armada"), (false, false));
+            assert_eq!(texts_told(&r, g, "qbase_runs_itself"), (true, true));
+        };
+        stories(&g);
         for row in ["hands_free_timelines", "row4"] {
             assert!(v.achievements.rows.iter().any(|x| x.id == row && x.visible), "{row} revealed");
         }
@@ -454,6 +470,7 @@ fn a_wave_1_won_in_timeline_1_moves_the_chain_to_silence_the_resonator() {
         }
         r.advance(&mut g, 1);
         assert_eq!((g.saga.timeline.as_ref().unwrap().number, active(&g)), (2, Some("qsilenced")));
+        stories(&g);
     }
 }
 

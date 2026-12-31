@@ -7,6 +7,12 @@ use crate::content::content;
 use crate::modules::{economy, events, projects, scouts};
 use crate::{Action, Fx, GameState, Rules};
 
+/// The day's end's check, the quests open now the ones open as the day began.
+fn check(r: &Rules, g: &mut GameState) {
+    let open = events::open_quests(g);
+    events::check(r, g, &open);
+}
+
 /// Timeline 2 with Busy Skies started (its quests before it completed) and the three light classes'
 /// Earth Tech rows held: the Ships group is open.
 pub(super) fn armada(r: &Rules) -> GameState {
@@ -14,7 +20,7 @@ pub(super) fn armada(r: &Rules) -> GameState {
     open_lights(&mut g);
     super::ended(&mut g, |_| ());
     complete_chain_before(&mut g, "qearths_armada");
-    events::check(r, &mut g);
+    check(r, &mut g);
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qearths_armada"));
     g
 }
@@ -291,7 +297,7 @@ fn feed_the_yards_turns_launches_into_shipyard_output_for_good() {
     let t = |g: &GameState| g.saga.timeline.clone().unwrap();
     assert_eq!((t(&g).launches, t(&g).quest_launches), (Fx::from_int(2 * whole), Fx::ZERO));
     complete_chain_before(&mut g, "qfeed_the_yards");
-    events::check(&r, &mut g);
+    check(&r, &mut g);
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qfeed_the_yards"), "not done at once");
     // Open: a half-full pad counts half, up to half a launch short of the target.
     launch(&mut g, cap.mul_ratio(1, 2));
@@ -299,11 +305,11 @@ fn feed_the_yards_turns_launches_into_shipyard_output_for_good() {
         launch(&mut g, cap);
     }
     assert_eq!(t(&g).quest_launches, count - f("0.5"));
-    events::check(&r, &mut g);
+    check(&r, &mut g);
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qfeed_the_yards"));
     assert_eq!(scouts::launch_factor(&r, &g), Fx::ONE, "nothing from launches before it is done");
     launch(&mut g, cap.mul_ratio(1, 2));
-    events::check(&r, &mut g);
+    check(&r, &mut g);
     assert!(g.career.completed_quests.contains("qfeed_the_yards"));
     assert!(scouts::launch_factor(&r, &g) > Fx::ONE, "all the timeline's launches count at once");
     // Done: later launches add to the timeline's count, not the quest's.
@@ -320,7 +326,7 @@ fn know_thyself_gives_one_more_talent_point_for_good() {
     let r = rules();
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, "qfeed_the_yards");
-    events::check(&r, &mut g);
+    check(&r, &mut g);
     let started = |g: &GameState| r.view(g).side_quests.iter().any(|s| s.id == "qknow_thyself");
     assert!(started(&g), "open once Artificial Cognition is done");
     let points = crate::modules::cortex::bonus_points(&r, &g);
@@ -328,10 +334,10 @@ fn know_thyself_gives_one_more_talent_point_for_good() {
     for n in &nodes[..2] {
         hold(&mut g, n, None);
     }
-    events::check(&r, &mut g);
+    check(&r, &mut g);
     assert!(!g.career.completed_quests.contains("qknow_thyself"), "two spent");
     hold(&mut g, &nodes[2], None);
-    events::check(&r, &mut g);
+    check(&r, &mut g);
     assert!(g.career.completed_quests.contains("qknow_thyself"), "three spent");
     assert_eq!(crate::modules::cortex::bonus_points(&r, &g), points + 1);
     super::reach_arrival(&r, &mut g);

@@ -87,6 +87,8 @@ impl Rules {
         g.tick += 1;
         // 288: the Telescope's completion today (step 12 sets the reveal) ends Act 1's run.
         let act1 = career::act1(g);
+        // 629: a quest that opens and is done within the day was never open to the player.
+        let open = events::open_quests(g);
         economy::fold_flow_average(self, g);
         g.run.today = Default::default();
         // The stock as the day begins: the day's rate is the day's change.
@@ -133,7 +135,7 @@ impl Rules {
         }
         programs::note_day_net(g, &start);
         economy::clamp(self, g);
-        events::check(self, g);
+        events::check(self, g, &open);
         achievements::check(self, g);
         if !sandbox {
             ideology::track(self, g);

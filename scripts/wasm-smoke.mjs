@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 // Must equal GOLDEN_* in crates/hh-core/src/tests/mod.rs (a fast-lane test checks it).
-const GOLDEN_REVISION = 281;
+const GOLDEN_REVISION = 282;
 const GOLDEN_FINGERPRINT = '1ffdc1023a8da394';
 const GOLDEN_CONTENT_HASH = '155144a12f8504a6';
 const GOLDEN_CONFIG_HASH = '73919b0390b82911';
