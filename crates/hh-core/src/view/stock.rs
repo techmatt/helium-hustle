@@ -307,7 +307,7 @@ pub(super) fn output_factor(r: &Rules, g: &GameState, resource: &str) -> Option<
 }
 
 /// A card's effect lines, each one copy's value this run as the sim computes it
-/// (`economy::resolve_stage`, `economy::cap`, `boredom::cap`),
+/// (`economy::upkeep`, `economy::cap`, `boredom::cap`),
 /// what its live overclock makes of its output and its materials included (577).
 fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
     let mut out = Vec::new();

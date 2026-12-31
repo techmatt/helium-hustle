@@ -152,11 +152,11 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "1dae46c44b9afcd0"),
     ("greedy", 1, "ca7f04be4a35d23a"),
     ("greedy", 2, "1b775ce9079f2ffd"),
-    ("author", 1, "74d026cfa69021e7"),
-    ("author", 2, "afd7407cd7a8c783"),
-    ("casual", 1, "97f514b08bdad437"),
-    ("casual", 2, "aeae78797b5a91f5"),
-    ("handsoff", 1, "a5c866c38bbc9eb7"),
+    ("author", 1, "7137a2e1738ca35e"),
+    ("author", 2, "f86c608329d6dbdb"),
+    ("casual", 1, "12048cd759350d9e"),
+    ("casual", 2, "5159c28b194f78d5"),
+    ("handsoff", 1, "779dc835cb998ebc"),
     ("handsoff", 2, "1b6fc2c6d315dfc1"),
 ];
 
@@ -336,7 +336,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "44db0a34bfa6480a";
+const HANDSOFF_PIN: &str = "6623e3d470b2d53b";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -511,7 +511,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "d240a63b1736ba8e";
+const GENERALIST_PIN: &str = "c115004fcf91449d";
 
 #[test]
 fn the_generalist_is_pinned() {

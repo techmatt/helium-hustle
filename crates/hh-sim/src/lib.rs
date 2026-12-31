@@ -36,6 +36,7 @@ pub mod playlog;
 pub mod playrecord;
 pub mod pool;
 pub mod readout;
+pub mod short_days;
 pub mod strategize;
 pub mod summary;
 pub mod timelines;

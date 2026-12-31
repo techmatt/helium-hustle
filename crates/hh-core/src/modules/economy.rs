@@ -1,7 +1,8 @@
 //! **economy**: resources, storage caps, the buildings' multi-pass daily resolution with
 //! partial production and stall tracking, and the end-of-tick clamp
 //! (docs/rules/economy.md). Buying, pricing, selling and switching off buildings, and land:
-//! `economy/buildings.rs` (docs/rules/buildings.md), re-exported here.
+//! `economy/buildings.rs` (docs/rules/buildings.md), re-exported here. Who is paid upkeep first:
+//! `economy/upkeep.rs`.
 
 use std::collections::BTreeMap;
 
@@ -11,10 +12,15 @@ use crate::content::{content, Amounts, Building, BuildingEffect, RateOn, Require
 use crate::fx::Fx;
 use crate::modifiers::{modifier, Memo, Source};
 use crate::rules::Rules;
-use crate::state::{Flow, GameState, Holding, Short, Stall};
+use crate::state::{Flow, GameState, Holding, Short};
 
 mod buildings;
+mod upkeep;
 pub use buildings::*;
+pub(crate) use upkeep::pay_position;
+use upkeep::resolve_stage;
+#[cfg(test)]
+pub(crate) use upkeep::{Order, ORDER};
 
 pub const ENERGY: &str = "energy";
 pub const CREDITS: &str = "credits";
@@ -156,7 +162,7 @@ pub fn full(r: &Rules, g: &GameState, products: &Amounts) -> bool {
 }
 
 /// The fraction of `needs` the stock covers, at most 1: the scarcest input's (a
-/// building's partial run; a command below 1 fails).
+/// command below 1 fails).
 pub fn input_fraction(g: &GameState, needs: &Amounts) -> Fx {
     let mut frac = Fx::ONE;
     for (res, &need) in needs {
@@ -416,7 +422,7 @@ pub fn overclock_raises_upkeep(resource: &str) -> bool {
 }
 
 /// What a copy of `b` uses of `resource` a day now, from its row's `base`: its flat cuts, then every
-/// multiplier (`resolve_stage` takes the copies in before the multipliers, for the rounding).
+/// multiplier (`upkeep::day_runs` takes the copies in before the multipliers, for the rounding).
 pub fn upkeep_each(r: &Rules, g: &GameState, ch: &BaseChanges, b: &Building, resource: &str, base: Fx) -> Fx {
     base_upkeep(ch, b, resource, base) * upkeep_factor(r, g, resource) * upkeep_overclock(r, g, b, resource)
 }
@@ -526,14 +532,12 @@ pub fn produce_free(r: &Rules, g: &mut GameState) -> Fx {
     resolve_stage(r, g, true)
 }
 
-/// The day's building production after programs, in content order
-/// (docs/rules/economy.md, *Daily resolution*): of the buildings that take
-/// upkeep, passes in which every one that can pay its full upkeep (within
-/// `upkeep_epsilon`) pays and produces, repeated while any succeeds; then one
-/// pass where the rest run at the fraction their scarcest input allows
-/// (`input_starved`). `free_energy`: what [`produce_free`] made today.
+/// The day's building production after programs (docs/rules/economy.md, *Daily resolution*):
+/// the buildings that take upkeep pay and produce, all in full when the day has enough, by
+/// `content/upkeep_order.json`'s rows when it is short (`economy/upkeep.rs`). `free_energy`:
+/// what [`produce_free`] made today.
 pub fn resolve(r: &Rules, g: &mut GameState, free_energy: Fx) {
-    // Who goes unpaid is decided afresh each day: the partial pass sets it below.
+    // Who goes unpaid is decided afresh each day: `upkeep::note` sets it below.
     let before: Vec<u32> = g.run.buildings.values().map(|h| h.unpaid).collect();
     for h in g.run.buildings.values_mut() {
         h.unpaid = 0;
@@ -556,111 +560,6 @@ pub fn resolve(r: &Rules, g: &mut GameState, free_energy: Fx) {
 pub(crate) fn building_sources() -> &'static [String] {
     static S: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
     S.get_or_init(|| content().buildings.iter().map(|b| format!("building:{}", b.id)).collect())
-}
-
-/// One stage of the building pass: the upkeep-free buildings (`free`) or the
-/// rest. Returns the energy made.
-fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
-    let eps = r.p.economy.upkeep_epsilon;
-    let adds = base_changes(g);
-    let mut energy_made = Fx::ZERO;
-    // Per running building: (id, production, upkeep) for its active count, all read from
-    // the day's state before any building runs (its modifiers remembered: 305).
-    // Each building's production and upkeep in its maps' (resource) order.
-    type Flows = Vec<(&'static str, Fx)>;
-    let mut pending: Vec<(&'static str, &'static str, Flows, Flows)> = Vec::new();
-    let mut capped: Vec<&'static str> = Vec::new();
-    {
-        let mut m = Memo::new(r, g);
-        // Per resource, found once a pass: its output factor (`resource_factor_in`) and its upkeep factor.
-        let mut res_f: BTreeMap<&str, Fx> = BTreeMap::new();
-        let mut upk_f: BTreeMap<&str, Fx> = BTreeMap::new();
-        for (b, src) in content().buildings.iter().zip(building_sources()) {
-            let n = g.active(&b.id) as i64;
-            if n == 0 || b.upkeep.is_empty() != free {
-                continue;
-            }
-            let f = output_factor_in(&mut m, b);
-            let prod: Flows = adds
-                .made(b)
-                .map(|(res, v)| {
-                    let rf = *res_f.entry(res).or_insert_with(|| resource_factor_in(&mut m, res));
-                    (res, base_output(&adds, b, res, v).mul_int(n) * f * rf)
-                })
-                .collect();
-            let upk: Flows = b
-                .upkeep
-                .iter()
-                .map(|(res, &v)| {
-                    let uf = *upk_f.entry(res.as_str()).or_insert_with(|| upkeep_factor_in(&mut m, res));
-                    (res.as_str(), base_upkeep(&adds, b, res, v).mul_int(n) * uf * upkeep_overclock(r, g, b, res))
-                })
-                .collect();
-            if !prod.is_empty() && prod.iter().all(|&(res, _)| cap_in(&mut m, res).is_some_and(|c| g.amount(res) >= c))
-            {
-                capped.push(&b.id);
-            }
-            pending.push((&b.id, src, prod, upk));
-        }
-    }
-    for id in capped {
-        g.run.today.stalls.insert(id.to_string(), Stall::OutputCapped);
-    }
-    loop {
-        let mut progressed = false;
-        let mut retry = Vec::new();
-        for (id, src, prod, upk) in pending {
-            if upk.iter().all(|&(res, need)| g.amount(res) >= need - eps) {
-                for &(res, v) in &upk {
-                    g.consume(src, res, v);
-                }
-                for &(res, v) in &prod {
-                    super::income::produce(r, g, src, res, v);
-                    if res == ENERGY {
-                        energy_made += v;
-                    }
-                }
-                progressed = true;
-            } else {
-                retry.push((id, src, prod, upk));
-            }
-        }
-        pending = retry;
-        if !progressed || pending.is_empty() {
-            break;
-        }
-    }
-    for (id, src, prod, upk) in pending {
-        let upk: Amounts = upk.into_iter().map(|(res, v)| (res.to_string(), v)).collect();
-        let frac = input_fraction(g, &upk);
-        if let Some(s) = scarcest(g, &upk, frac) {
-            g.run.today.shorts.insert(src.to_string(), s);
-        }
-        // An earlier partial building may have made what this one lacked: run in full,
-        // it is not starved.
-        if frac < Fx::ONE {
-            // Copies left unpaid: whole copies short of the fraction paid.
-            if let Some(h) = g.run.buildings.get_mut(id) {
-                let paid = frac.mul_int(i64::from(h.active)).floor_int().clamp(0, i64::from(h.active));
-                h.unpaid = h.active - paid as u32;
-            }
-            g.run.today.stalls.insert(id.to_string(), Stall::InputStarved);
-        }
-        note_unmet(g, &upk, frac.max(Fx::ZERO));
-        if frac <= Fx::ZERO {
-            continue;
-        }
-        for (res, &v) in &upk {
-            g.consume(src, res, v * frac);
-        }
-        for &(res, v) in &prod {
-            super::income::produce(r, g, src, res, v * frac);
-            if res == ENERGY {
-                energy_made += v * frac;
-            }
-        }
-    }
-    energy_made
 }
 
 /// Whether `resource` keeps a hard cap, cut to it at the day's clamp however it got past:

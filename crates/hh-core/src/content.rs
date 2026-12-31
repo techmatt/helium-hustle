@@ -1,7 +1,8 @@
 //! Game data, embedded at compile time from `content/` (`hh-core` reads no
 //! files). Ids are unique across all content and are what states, actions and
 //! records name, so reordering a file never breaks a save. Order matters where
-//! the rules say so: buildings resolve in file order, quests chain in file order.
+//! the rules say so: a day with no shortage pays buildings in file order (a short one by
+//! `upkeep_order.json`), quests chain in file order.
 //!
 //! The rows were converted from the Godot build's `reference/data/*.json`
 //! (docs/rules/README.md, *Content*). Numbers that are global tunables live in
@@ -53,6 +54,7 @@ pub(crate) const FILES: &[(&str, &str)] = &[
     ("cortex.json", include_str!("../../../content/cortex.json")),
     ("cortex_effects.json", include_str!("../../../content/cortex_effects.json")),
     ("command_groups.json", include_str!("../../../content/command_groups.json")),
+    ("upkeep_order.json", include_str!("../../../content/upkeep_order.json")),
 ];
 
 /// The modifier keys rewards may name (docs/rules/modifiers.md).
@@ -293,6 +295,16 @@ pub struct Building {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cost_modifiers: Vec<String>,
     pub description: String,
+}
+
+/// (604) A row of the order buildings are paid their upkeep in on a short day (`economy::upkeep`):
+/// its buildings, first paid first. Rows go top down; every building with upkeep is in one (`check`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UpkeepRow {
+    /// 1 for the first: only a label for a reader, checked against the file's order.
+    pub row: u32,
+    pub buildings: Vec<String>,
 }
 
 /// (449) A talent key's sum (`cortex::bonus`) on one resource of a building's rates, a copy a
@@ -685,6 +697,8 @@ pub const MESSAGES: &[&str] = &[
 pub struct Content {
     pub resources: Vec<Resource>,
     pub buildings: Vec<Building>,
+    /// (604) Who is paid first when an upkeep resource runs short (`upkeep_order.json`).
+    pub upkeep_order: Vec<UpkeepRow>,
     pub commands: Vec<Command>,
     /// (351) The parameterized commands (Buy, Promote): their targets are `commands` rows.
     pub command_groups: Vec<CommandGroup>,
@@ -803,6 +817,7 @@ impl Content {
         let mut c = Content {
             resources: parse("resources.json")?,
             buildings: parse("buildings.json")?,
+            upkeep_order: parse("upkeep_order.json")?,
             commands: parse("commands.json")?,
             command_groups: parse("command_groups.json")?,
             research: parse("research.json")?,

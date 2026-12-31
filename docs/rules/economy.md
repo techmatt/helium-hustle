@@ -1,9 +1,7 @@
 # Economy (module `economy`, variant `arc1`)
 
 Resources, storage caps, buildings (buy, sell, set active), land, the daily building
-production and the end-of-day clamp. In [the day](day.md), demand is set first;
-then upkeep-free buildings produce, programs run, and the buildings that take upkeep resolve
-on what is left; the clamp runs late in the day, after shipments and any speculator wave. Prices and amounts are `Fx`; counts
+production and the end-of-day clamp. Where each falls in the day: [the day](day.md). Prices and amounts are `Fx`; counts
 (owned, active, land bought) are integers.
 
 ## Rules
@@ -28,7 +26,7 @@ returns, quest, event and timeline grants. Energy and boredom keep a hard cap
 
 **Working copies.** A building's effects (`grant`, `store`, a Launch Pad's pad,
 `remove_speculators`) come from its *working* copies: the active ones whose upkeep the last
-building pass paid. A type run at `frac` in the partial pass leaves `active −
+building pass paid. A type that ran at `frac` in all leaves `active −
 floor(active × frac)` copies unpaid until a later day's pass pays them, so a Data Center short
 of energy costs its processor from the next day (production is scaled by `frac` the same day). A
 Meditation Garden's effect goes by its effectiveness instead ([buildings.md](buildings.md)).
@@ -53,11 +51,10 @@ quarter of the land owned that day ([projects-rewards.md](projects-rewards.md), 
 (`economy::land_owned`: the free land plus the land under paid copies) is what ATLAS notices
 and grows with (307). `land_bought` counts this run's purchases.
 
-**Daily resolution**, over building types in content order, each type's active copies
-together, in two stages around the programs ([the day](day.md)): first the
+**Daily resolution**, each building type's active copies together, in two stages around the programs ([the day](day.md)): first the
 types that take no upkeep (`produce_free`: Solar Panels, and Batteries once a talent makes
 them produce), then programs run and pay, then
-the types that take upkeep (`resolve`) on what is left. So programs are paid before any
+the types that take upkeep (`resolve`, in `economy/upkeep.rs`) on what is left. So programs are paid before any
 building's upkeep, from the stock and the upkeep-free production; energy an upkeep
 building makes (Fuel Cell) reaches programs the next day, through the stock. Each stage:
 
@@ -71,13 +68,32 @@ building makes (Fuel Cell) reaches programs the next day, through the stock. Eac
    (`upkeep` less the talents' cut, never below 0, × any `building_scale` naming it).
 2. A type whose every product is at or over its cap is marked `output_capped` for the day; it
    still pays and produces.
-3. **Full passes:** each pending type whose every upkeep resource has at least
-   `need − upkeep_epsilon` pays its upkeep and adds its production. Passes repeat while one
-   succeeds and any remain, so a type later in content order can feed an earlier one.
-4. **Partial pass:** each remaining type, in order, runs at `frac` = the least of
-   `max(held, 0) / need` over its upkeep (at most 1), paying and producing that fraction, and
-   is marked `input_starved` (also when `frac` is 0 and it does nothing) unless an earlier
-   partial type made what it lacked and it ran in full.
+3. **A day with enough:** full passes over the types in content order. Each pending type whose every
+   upkeep resource has at least `need − upkeep_epsilon` pays its upkeep and adds its production;
+   passes repeat while one succeeds, so a later type can feed an earlier one. If that pays every type
+   (tried on the amounts first), it is the day.
+4. **A short day** (604) goes by the rows of `content/upkeep_order.json`, for every upkeep resource
+   alike, each row settled before the next is paid. A row takes full passes, then each type
+   still short, in order, runs at `frac` = the least of `max(held, 0) / owed` over its upkeep,
+   paying and producing that share of what is left of its day; after each that moved anything the
+   row starts over. Once it is settled, the rows so far are asked again from the first, until none
+   can take more: Fusion Plants get the day's Helium-3, Regolith Electrolysis the day's regolith,
+   before the next row is paid. A type's second and later partial runs need more than
+   `upkeep_epsilon` of each input. One that ends the day short is marked `input_starved`.
+
+| Row | Paid in this order |
+|---|---|
+| 1 | Electrolysis Plant, Regolith Electrolysis, Fuel Cell Array, Fusion Plant, Ice Extractor |
+| 2 | Data Center, Cryo Data Center |
+| 3 | Excavator, Launch Pad |
+| 4 | Smelter, Refinery |
+| 5 | Research Lab, Arbitrage Engine, Proving Grounds, Meditation Garden |
+| 6 | Fabricator, then the later acts' (Tachyon Condenser, Neodymium Mine, Dyson Foundry) |
+
+The Ice Extractor is last in row 1 so that the Electrolysis Plants get the little energy there is
+once some ice is held; first, it would take it all every day. A Fuel Cell chain so restarts from any
+energy programs leave; only programs that take all of each day's energy keep it off. One on Fusion Plants
+with no Helium-3 held needs enough for rows 1 to 3 before its Refineries: with less it stays down until a program is paused or power bought (Matt: no special row for it).
 
 Energy produced by buildings in the day (gross) updates the run's peak energy (the career's
 `peak_power` takes it at retirement, [career.md](career.md)).
@@ -98,14 +114,15 @@ under its source for the day (`today.flows`: each building type, each program, p
 loading and switch returns, launches, building and land purchases, sales, research,
 projects, boredom growth, `command:<id>` boredom, and `cap`, what a cap cut). Player actions after a
 tick count in that day. Who ran short is recorded too (`today.shorts`): a building type
-in the partial pass, or a program line's run short of a cost (that run failed, fraction 0): the scarcest
-input, the need, what there was and the fraction run. At each tick's
+that ended the day short, or a program line's run short of a cost (that run failed, fraction 0): the scarcest
+input, the day's need, what there was of it and the fraction run. At each tick's
 start the day folds into a rolling average, `avg += (day − avg) / k`, `k` the days folded
 this run up to `flow_average_days` (`Run.flow_days`, counted from the first fold with a
 flow: actions before the first tick are one): a source new to it enters at zero and one
 absent from the day counts zero, so it is a true mean over the run's first `k` days (a
 one-off 200 on day 30 reads 10); a step too small to move it lands on the day's value, so a quiet source
-reaches zero and drops out. The view's `breakdown` lists both per resource, sources first.
+reaches zero and drops out. The view's `breakdown` lists both per resource, sources first; Energy's
+programs, then buildings, come last, in the order they are paid, one that got none too (604).
 
 **New run:** resources from `starting_resources` (energy 20 of its 100 cap: the bar climbs
 from near-empty), buildings from `starting_buildings` (owned
@@ -161,6 +178,9 @@ research, and its completion shows the second). The Recreation
 Dome requires research Recreation Dome Blueprints, shown from the first retirement
 ([research.md](research.md)). Costs, land, output and upkeep:
 [costs.md](costs.md).
+
+`content/upkeep_order.json`: the pay order's rows (`row`, `buildings`), every building with upkeep in one, once
+(checked at load). It orders nothing else: the Buildings page and other lists keep `buildings.json`'s.
 
 Six resource ids are fixed in code (`economy.rs` constants), named by content rows:
 `energy` (its cap skips `storage_cap_mult`; its output counts toward peak power),

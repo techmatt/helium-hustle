@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **266** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **267** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md). The page's layout: [web/SCREEN.md](../../web/SCREEN.md); its views: `docs/ui/`.
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -61,7 +61,7 @@ don't repeat them. Ids are unique across all files but `nav.json`, whose ids are
 `messages.json` holds UI prose the view carries (display only; ids in `content::MESSAGES`);
 `scenes.json` (14) act scenes (display, but for `EarthTechTrack::opens_with`); `panels.json`
 the page's help lines, hovers and notices (display only, outside the content hash: [../rules-changes.md](../rules-changes.md)).
-Buildings resolve and quests chain in file order. `content/prose.md` is not
+Quests chain in file order, and buildings are paid in it unless the day is short, when `upkeep_order.json` says who comes first ([economy.md](economy.md)). `content/prose.md` is not
 content: every player-facing string, from `scripts/prose.py` (forms: its `--help`).
 
 Content ids fixed in code (`const`s in `hh-core`), by page: [economy.md](economy.md) the

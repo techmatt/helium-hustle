@@ -6272,6 +6272,10 @@ Your plan
 
 Nothing changed this resource on the last day.
 
+### `panels:resources.breakdown_pay_order.text` 1c47f33e
+
+Programs are paid first, then buildings from the top of this list down.
+
 ### `panels:resources.breakdown_rank.text` 4e58ee17
 
 {rank}: output {change}, counted above

@@ -23,8 +23,8 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 6. **Programs** run, paid first: each program with a processor running takes one line, run
    once per processor running (an `if`, `while` or `until done` checked once) (programs, with shipments,
    demand, ideology and dream for their commands' effects, economy for `build`).
-7. **Buildings that take upkeep** resolve on what is left: full passes, then partial
-   production (economy), Grid disruption draining its share of the energy they made
+7. **Buildings that take upkeep** resolve on what is left: all in full if the day has
+   enough, else row by row (economy, *Daily resolution*), Grid disruption draining its share of the energy they made
    (atlas); the Meditation Gardens' effectiveness moves toward the share of their energy paid (dream); then what completed projects make a day (projects), then the **Cortex**'s daily credits, science and Insight (cortex).
 8. **Projects** drain their funding (projects).
 9. The **Mass Driver** loads and may launch, then returning **pads**' timers run down (shipments).

@@ -310,8 +310,8 @@ impl Model {
     }
 
     /// The steady state: each resource's net rate a day.
-    /// A flow resource short of supply scales its consumers down together (the engine's
-    /// partial pass, without its order); stock resources (credits, science) never limit here,
+    /// A flow resource short of supply scales its consumers down together (the engine
+    /// pays them in order instead: `content/upkeep_order.json`); stock resources (credits, science) never limit here,
     /// their rate just goes negative. Stock on hand is not supply.
     pub fn solve(&self, n: &Counts) -> Vec<Fx> {
         let k = self.res.len();

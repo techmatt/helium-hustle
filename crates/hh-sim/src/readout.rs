@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::agents;
 use crate::career::{drive, Watch};
+use crate::short_days::ShortDays;
 use crate::{load_config, usage, Fail, BASELINE, THREADS};
 
 /// The run by which the Telescope is the bar (Matt, 2026-12-03).
@@ -38,6 +39,9 @@ pub struct Career {
     /// Each run's best score on any axis, whole points (229: progress toward a rank the
     /// rank alone hides).
     pub scores: Vec<i64>,
+    /// (604) Days with a building short of its upkeep.
+    #[serde(default)]
+    pub short_days: ShortDays,
 }
 
 impl Career {
@@ -53,6 +57,7 @@ struct Seen {
     runs: u32,
     ranks: Vec<i64>,
     scores: Vec<i64>,
+    short: ShortDays,
 }
 
 impl Seen {
@@ -82,6 +87,7 @@ impl Seen {
 impl Watch for Seen {
     fn tick(&mut self, s: &mut Session) -> Result<(), String> {
         s.advance(1);
+        self.short.note(&s.state);
         self.see(s);
         Ok(())
     }
@@ -98,7 +104,8 @@ pub fn career(agent: &str, seed: u64, runs: u32, max_ticks: u64) -> Result<Caree
     let mut s = Session::new(&config, seed, None)?;
     let mut a = agents::build(agents::named(agent).1, seed)?;
     let quests = act1();
-    let mut w = Seen { done: vec![None; quests.len()], quests, runs, ranks: Vec::new(), scores: Vec::new() };
+    let done = vec![None; quests.len()];
+    let mut w = Seen { done, quests, runs, ranks: Vec::new(), scores: Vec::new(), short: ShortDays::default() };
     w.see(&s);
     drive(&mut s, a.as_mut(), max_ticks, &mut w)?;
     Ok(Career {
@@ -108,6 +115,7 @@ pub fn career(agent: &str, seed: u64, runs: u32, max_ticks: u64) -> Result<Caree
         ticks: s.state.tick,
         ranks: w.ranks,
         scores: w.scores,
+        short_days: w.short,
     })
 }
 

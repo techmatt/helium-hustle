@@ -205,6 +205,8 @@ export interface FlowRow {
   consumed: Fx;
   avg_produced: Fx;
   avg_consumed: Fx;
+  /** One of Energy's users, listed in the order they are paid: programs, then buildings. */
+  in_pay_order: boolean;
 }
 
 export interface BreakdownView {

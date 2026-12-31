@@ -113,6 +113,8 @@ pub struct Fall {
     pub fleet: FleetRead,
     pub runs_land: Vec<RunLand>,
     pub atlas: AtlasRead,
+    /// 604: days with a building short of its upkeep.
+    pub short_days: crate::short_days::ShortDays,
     /// 310: credits by source, the speculators' take and the counters' costs.
     pub market: MarketRead,
     /// 498: science by source and use, research bought by item, full launches' relief.
@@ -701,7 +703,7 @@ impl Watch for Falls {
                 })
                 .collect();
             self.reads.met(end.fleet_strength);
-            let (fleet, runs_land, atlas) = self.reads.take(g);
+            let (fleet, runs_land, atlas, short_days) = self.reads.take(g);
             let rec = hh_core::modules::timeline::records(r, g);
             let ranks = hh_core::content::AXES
                 .iter()
@@ -745,6 +747,7 @@ impl Watch for Falls {
                 spent: std::mem::take(&mut self.spent),
                 fleet,
                 runs_land,
+                short_days,
                 atlas,
                 market: self.market.take(),
                 science: self.science.take(),

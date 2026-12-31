@@ -85,5 +85,8 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 7863-7886 | 601 | 265 | tuning | `--stop-won` | the new players under three levers, by config: yard output, ship price, the waves |
 | 7911-7958 | 602 | 266 | fresh | `timelines --timelines 2 --ideology nationalist --json`, all tiers | main 8385e6d1 (and with last credits worth nothing) against 602's rules with 601's players and with its own |
 | 6657-6664 | 602 | 266 | tuning | the same, local | what strength is worth to the players while no ship can open: its old price or none |
+| 7959-8006 | 604 | 267 | fresh | `timelines --timelines 2 --ideology nationalist --json`, all tiers; `generalist` (Act 1) | main 17b1af43 (with the short-days counter) against the pay order, and an arm with Fabricators first in row 5 |
+| 8007-8054 | 604 | 267 | fresh | T, every ideology; `handsfree --timelines 8 --json` on the first 24 | the same two; the arm hands-free |
+| 8007-8150 | 604 | 267 | fresh | `generalist` (Act 1) | the same two |
 
-Next free: 7959
+Next free: 8151

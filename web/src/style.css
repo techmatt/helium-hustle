@@ -2107,6 +2107,14 @@ div.effect-source {
   text-align: right;
   white-space: nowrap;
 }
+/* (604) Energy's users, in the order they are paid: the line that says so, and a short one's note. */
+.breakdown-table tr.pay-order td {
+  padding-top: 6px;
+  white-space: normal;
+}
+.breakdown-table .row-short {
+  font-size: 0.9em;
+}
 /* What the cap threw away (496): beside the point, so grayed. */
 .breakdown-table tr.lost td {
   color: var(--muted);

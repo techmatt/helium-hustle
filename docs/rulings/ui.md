@@ -120,6 +120,7 @@ the screen: [web/SCREEN.md](../../web/SCREEN.md).
 - **Stats (Matt, Dec 14; 368).** Each resource's breakdown opens with a bold, ruled-off Net
   row (its sources summed, last day and average; Matt, Dec 24, 496: before the cap cuts it, as the
   Resources list's rate; what the cap threw away is a gray, unsigned "At cap, lost" row under it).
+  Energy's lists its users as they are paid, programs first, under a line that says so (Matt, Dec 30, 604).
   Active modifiers list each source and its own share under the total (one
   source on the same line), percents to at most one place.
 - **The Stats page's layout (Matt, Dec 27; 535).** Laid out as Retirement is, with no art, each figure

@@ -104,6 +104,7 @@ impl Content {
             }
         };
         self.check_buildings(&mut need);
+        self.check_upkeep_order(&mut need);
         self.check_commands(&mut need);
         self.check_research(&mut need);
         self.check_events(&mut need);
@@ -124,6 +125,19 @@ impl Content {
         } else {
             Err(format!("content: {}", errors.join("; ")))
         }
+    }
+
+    /// (604) The pay order: rows numbered from 1, each building with upkeep in it once, no other.
+    fn check_upkeep_order(&self, need: &mut impl FnMut(bool, String)) {
+        let numbered = self.upkeep_order.iter().zip(1..).all(|(x, n)| x.row == n);
+        need(numbered, "upkeep_order: rows are not numbered 1, 2, ...".into());
+        let mut listed: Vec<&str> = self.upkeep_order.iter().flat_map(|x| &x.buildings).map(String::as_str).collect();
+        let mut paid: Vec<&str> =
+            self.buildings.iter().filter(|b| !b.upkeep.is_empty()).map(|b| b.id.as_str()).collect();
+        listed.sort_unstable();
+        paid.sort_unstable();
+        let what = format!("upkeep_order: lists {listed:?}, the buildings with upkeep are {paid:?}");
+        need(listed == paid, what);
     }
 
     /// Resources and buildings.

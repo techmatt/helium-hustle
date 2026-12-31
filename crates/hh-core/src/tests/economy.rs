@@ -117,7 +117,7 @@ fn buildings_resolve_in_passes_with_partial_production() {
     let r = rules();
     let mut g = r.new_game(1);
     // 4 regolith a day for a smelter that wants 2 and a refinery that wants 5:
-    // the smelter (earlier in content order) runs fully, the refinery on the 2 left.
+    // the smelter (first in their row of the pay order) runs fully, the refinery on the 2 left.
     own(&mut g, "excavator", 2);
     own(&mut g, "smelter", 1);
     own(&mut g, "refinery", 1);
@@ -164,9 +164,9 @@ fn programs_processors(g: &GameState) -> u32 {
 
 #[test]
 fn a_partial_pass_building_that_ran_in_full_is_not_starved() {
-    // The Fabricator, short of regolith, runs at 0.9 in the partial pass and makes the
-    // circuits the Research Lab (later in content order) lacked: the Lab runs in full and
-    // is neither stalled nor short.
+    // The Fabricator, short of regolith, runs at 0.9 and makes the circuits the Research Lab
+    // (a row before it) lacked: the Lab, asked again, runs in full and is neither stalled nor
+    // short.
     let r = rules();
     let mut g = r.new_game(1);
     own(&mut g, "solar_panel", 4);

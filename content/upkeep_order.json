@@ -1,0 +1,8 @@
+[
+  {"row": 1, "buildings": ["electrolysis", "regolith_electrolysis", "fuel_cell", "fusion_plant", "ice_extractor"]},
+  {"row": 2, "buildings": ["data_center", "superconductive_data_center"]},
+  {"row": 3, "buildings": ["excavator", "launch_pad"]},
+  {"row": 4, "buildings": ["smelter", "refinery"]},
+  {"row": 5, "buildings": ["research_lab", "arbitrage_engine", "proving_grounds", "meditation_garden"]},
+  {"row": 6, "buildings": ["fabricator", "tachyon_condenser", "neodymium_mine", "dyson_foundry"]}
+]

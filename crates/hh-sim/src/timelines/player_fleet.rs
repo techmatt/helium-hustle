@@ -10,6 +10,7 @@
 //! - **what the player added to the yards**: the rest. Launches' and Orbital Drydocks' factor on their output,
 //!   Earth Tech's rows on it, ship tech on their ships, and what the player's ships fill of their mix.
 
+use crate::short_days::ShortDays;
 use hh_core::state::GameState;
 use hh_core::{Fx, Rules};
 use serde::Serialize;
@@ -102,6 +103,7 @@ pub struct Reads {
     atlas: AtlasRead,
     insight: Fx,
     next: Standing,
+    short: ShortDays,
 }
 
 impl Reads {
@@ -145,6 +147,7 @@ impl Reads {
             self.retirements = g.career.retirements;
         }
         self.run.push(hh_core::modules::economy::land_owned(g));
+        self.short.note(g);
         let ins = g.amount(hh_core::modules::cortex::INSIGHT);
         if ins > self.insight {
             self.atlas.insight_gained += ins - self.insight;
@@ -222,7 +225,7 @@ impl Reads {
     }
 
     /// At a fall: the timeline's reads, cleared for the next.
-    pub fn take(&mut self, g: &GameState) -> (FleetRead, Vec<RunLand>, AtlasRead) {
+    pub fn take(&mut self, g: &GameState) -> (FleetRead, Vec<RunLand>, AtlasRead, ShortDays) {
         self.close_run();
         self.close_choice();
         self.retirements = g.career.retirements;
@@ -230,7 +233,7 @@ impl Reads {
         let mut atlas = std::mem::take(&mut self.atlas);
         // What he was paid never reached the stock.
         atlas.insight_gained += atlas.paid;
-        (std::mem::take(&mut self.fleet), std::mem::take(&mut self.runs), atlas)
+        (std::mem::take(&mut self.fleet), std::mem::take(&mut self.runs), atlas, std::mem::take(&mut self.short))
     }
 }
 

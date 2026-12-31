@@ -7,6 +7,18 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
 - **The Microwave Receiver is a project, not a building (Matt, Dec 26; 513, replacing 269's once-only
   building and 283's Earth Grid Expansion project).** One project about Buy Power, not two, and one building
   fewer: [projects.md](projects.md), *Buy Power*. Act 1 has no Buy Power.
+- **Who is paid first in a shortage (Matt, Dec 30; 604).** Rows, each settled before the next: the
+  propellant chain and power plants; Data Centers; Excavators and Launch Pads; Smelters and Refineries;
+  Research Labs, Arbitrage Engines, Proving Grounds and Meditation Gardens; Fabricators, then later acts'
+  buildings. One order for every upkeep resource; programs come before all of it. Why: a short spell
+  without enough energy must not lock a base up. In Matt's play a Grid disruption stopped his Fuel Cells
+  and they never restarted, as cheaper buildings took the energy Electrolysis Plants needed. A higher row
+  short of what a lower one makes gets another try once that row is settled, and so does the row just
+  settled, until nothing more can be paid. The Ice Extractor is last in its row: first, a base with little energy
+  never restarts. A day that can pay everyone is played as before. **No special row for a base on Fusion
+  Plants,** whose Excavators and Refineries wait for rows 1 to 3: an order that changes with what is
+  switched on is a special case, and so little energy is rare and helped by pausing a program or buying
+  power. Energy's breakdown lists its users in this order.
 - **One output buff a building before any gets a second (Matt, 2026-12-07; 289).** No
   building gets a second buff before the others have a first: Deep Core Survey (extractors
   ×1.25) went, as Regolith Processing already buffs Excavators; Precision Lithography

@@ -90,6 +90,8 @@ MEASURES = {
     "Earth Tech made": lambda f: f["end"]["earth_tech_made"],
     "Insight kept": lambda f: float(f["end"]["insight"]) - float(f["end"]["insight_start"]),
     "Insight made": lambda f: float(f["end"]["insight"]) - float(f["end"]["insight_start"]) + float(f["atlas"]["paid"]),
+    "days a building was short": lambda f: f.get("short_days", {}).get("days"),
+    "days a Data Center was short": lambda f: f.get("short_days", {}).get("processors"),
     "Insight to ATLAS": lambda f: f["atlas"]["paid"],
     "Introspect processors": introspecting,
     "talent points at the peak": lambda f: f["cortex"]["peak_spent"],

@@ -23,6 +23,9 @@ pub struct FlowRow {
     pub consumed: Fx,
     pub avg_produced: Fx,
     pub avg_consumed: Fx,
+    /// (604) Energy's users: it is one of the rows paid in the order they are listed in, programs
+    /// first, then buildings by the pay order (`economy::pay_position`).
+    pub in_pay_order: bool,
 }
 
 /// Who ran short the last day, and of what (`state::Short`, labeled).
@@ -41,7 +44,8 @@ pub struct ShortView {
 }
 
 /// A resource's breakdown: its sources and sinks (sources first, each side
-/// largest first; `cap` is what the clamp cut), and who went short of it.
+/// largest first; `cap` is what the clamp cut), and who went short of it. (604) Energy's
+/// programs and buildings come last, in the order they are paid, one that got none too.
 #[derive(Debug, Clone, Serialize)]
 pub struct BreakdownView {
     pub resource: Text,
@@ -220,6 +224,22 @@ pub(super) fn short_view(r: &Rules, g: &GameState, source: &str, s: &Short) -> S
     }
 }
 
+/// (604) A user's place in the order Energy is paid in: programs by slot, then the buildings whose
+/// upkeep it is. None for any other source or resource.
+fn pay_place(resource: &str, source: &str) -> Option<(bool, usize, usize)> {
+    if resource != economy::ENERGY {
+        return None;
+    }
+    match source.split_once(':')? {
+        ("program", n) => Some((false, n.parse().ok()?, 0)),
+        ("building", id) => {
+            let uses = content().building(id)?.upkeep.contains_key(resource);
+            economy::pay_position(id).filter(|_| uses).map(|(row, place)| (true, row, place))
+        }
+        _ => None,
+    }
+}
+
 /// Every resource with a flow (the last day's or the average's) or a shortfall.
 pub(super) fn breakdown(r: &Rules, g: &GameState) -> Vec<BreakdownView> {
     let (today, avg) = (&g.run.today.flows, &g.run.flow_average);
@@ -229,6 +249,13 @@ pub(super) fn breakdown(r: &Rules, g: &GameState) -> Vec<BreakdownView> {
         .filter_map(|res| {
             let mut sources: Vec<&String> =
                 today.get(&res.id).into_iter().chain(avg.get(&res.id)).flat_map(|m| m.keys()).collect();
+            // Who got none of it still has a place in the pay order: a program by its slot, whatever
+            // the line short.
+            let short_of = g.run.today.shorts.iter().filter(|(_, s)| s.resource == res.id);
+            let source_of =
+                |k: &String| k.match_indices(':').nth(1).map_or(k.as_str(), |(end, _)| &k[..end]).to_string();
+            let short_of: Vec<String> = short_of.map(|(k, _)| source_of(k)).collect();
+            sources.extend(short_of.iter().filter(|k| pay_place(&res.id, k).is_some()));
             sources.sort();
             sources.dedup();
             let get = |m: &BTreeMap<String, BTreeMap<String, Flow>>, s: &String| {
@@ -245,14 +272,26 @@ pub(super) fn breakdown(r: &Rules, g: &GameState) -> Vec<BreakdownView> {
                         consumed: d.consumed,
                         avg_produced: a.produced,
                         avg_consumed: a.consumed,
+                        in_pay_order: false,
                     }
                 })
                 .collect();
-            // Sources (net in) first, then sinks, each largest first.
+            // Who is paid in order: by the last day, or by the average if it neither moved any
+            // that day nor ran short.
+            let place = |r: &FlowRow| {
+                let moved = r.produced != Fx::ZERO || r.consumed != Fx::ZERO || short_of.contains(&r.source);
+                let user = if moved { r.produced <= r.consumed } else { r.avg_produced <= r.avg_consumed };
+                pay_place(&res.id, &r.source).filter(|_| user)
+            };
+            // Sources (net in) first, then sinks, each largest first; then who is paid in order.
             rows.sort_by_key(|r| {
                 let net = (r.produced - r.consumed, r.avg_produced - r.avg_consumed);
-                (net.0 <= Fx::ZERO && net.1 <= Fx::ZERO, std::cmp::Reverse((net.0.max(-net.0), net.1.max(-net.1))))
+                let sink = net.0 <= Fx::ZERO && net.1 <= Fx::ZERO;
+                (place(r), sink, std::cmp::Reverse((net.0.max(-net.0), net.1.max(-net.1))))
             });
+            for r in &mut rows {
+                r.in_pay_order = place(r).is_some();
+            }
             let shorts: Vec<ShortView> = g
                 .run
                 .today

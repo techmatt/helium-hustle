@@ -8,7 +8,7 @@ import { capitalize } from '../format';
 import { panelText } from '../panelText.ts';
 
 /** Capacity (storage and boredom caps) is the second section, after Core (Matt, 140).
- * Display only: the building rows keep their content order, which the engine resolves in. */
+ * Display only: the building rows keep their content order. */
 function sectionOrder(cats: string[]): string[] {
   const rest = cats.filter((c) => c !== 'core' && c !== 'capacity');
   return [...cats.filter((c) => c === 'core'), ...cats.filter((c) => c === 'capacity'), ...rest];
