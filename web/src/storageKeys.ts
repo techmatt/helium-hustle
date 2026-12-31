@@ -47,8 +47,6 @@ export const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
 export const BREAK_ON_LOAD_KEY = 'hh-break-on-load';
 /** (435) Settings' "Speed after retirement": `pause` (the default), `keep` or a speed. */
 export const SPEED_AFTER_RETIREMENT_KEY = 'hh-speed-after-retirement';
-/** A Settings skip switch (store.ts `DEV_SKIPS`): `hh-skip-<id>`. */
-export const skipKey = (id: string) => `hh-skip-${id}`;
 /** The debug autoplayer's choices (autoplay.ts). */
 export const AUTOPLAY_KEY = 'hh.autoplay';
 /** The debug toolbar's Click through (219). */

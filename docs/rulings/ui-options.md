@@ -44,13 +44,16 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
 - **The Settings tab (Matt, Dec 15; 372: the Options page).** What Matt sees is only what he
   asked for or needs for play: the settings (Theme, Hide popups for events you've seen, Break
   on load failure (Dec 20; 416: [programs-status.md](programs-status.md), *Breaks*), Speed
-  after retirement (Dec 21; 435, below), Skip intro) and Cheats (the switch; Set current
+  after retirement (Dec 21; 435, below)) and Cheats (the switch; Set current
   quest; Play scene; the autoplayer's Player and Ideology), and the saves set
   aside whenever there is one (Matt, Dec 18; 401: where the set-aside notice sends every
   player). Executors' tools (scenarios, seed and replay check, the engine line, the play-log line,
   the debug timeline, Insight grants, saved autoplayer checkpoints, Telescope run) sit behind
   a developer switch he never sees (`?dev` in the URL, web/README.md), kept for executors'
   checks and scripts; code nothing uses is deleted (the space battle mock).
+- **A new game always plays its opening (Matt, Dec 31; 628):** Act 1's scene, then First
+  Light's intro, with no setting to turn it off. Esc skips the scene's slides; to start later,
+  "New game from…" (with Cheats on) has Act 2 and Mid-Act 2.
 - **Speed after retirement (Matt, Dec 21; 435).** A Settings row: Pause (the default), Keep
   previous, and each game speed the speed bar offers (1x, 3x, 10x, 50x, 200x; only those
   unlocked). It applies at the start of every new run (a retirement by hand, forced, or by

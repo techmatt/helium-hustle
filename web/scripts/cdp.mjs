@@ -173,11 +173,6 @@ export async function launch({ width, height, emulate = false, profileRoot, port
   };
   try {
     await send('Page.enable');
-    // Settings' "Skip intro" (a development switch, default on) is off under every browser
-    // lane with page storage unless a script sets it: the checks see a new game as a player will, scene first.
-    await send('Page.addScriptToEvaluateOnNewDocument', {
-      source: `try { if (localStorage.getItem('hh-skip-intro') === null) localStorage.setItem('hh-skip-intro', '0'); } catch {}`,
-    });
     // 435: Settings' "Speed after retirement" (the page's default: Pause) is 1x under every
     // browser lane unless a script sets it: their runs play on after a summary's Continue,
     // as they did before the setting. `afterRetirement: null` leaves the page's default.

@@ -2027,9 +2027,9 @@ async function pass(seed, width, theme, others = []) {
       await click('#start-scenario', `start ${sc}`);
       await sleep(300);
       await knownFrame(`the debug scenario ${sc}'s start`);
-      // A day-0 scenario is a new game: Act 1's scene plays first (Skip intro is off under
-      // the harness). Read through it, or it holds the clock: no day played, no breakdown,
-      // and the autopilot's Everything refused (204).
+      // A day-0 scenario is a new game: Act 1's scene plays first. Read
+      // through it, or it holds the clock: no day played, no breakdown, and the autopilot's
+      // Everything refused (204).
       await capture(`scenario-${sc}-start`);
       await page.readScene();
       await moments(await look());
@@ -2135,9 +2135,12 @@ async function pass(seed, width, theme, others = []) {
         await send('Page.navigate', { url });
         await waitFor('!window.__stale', 'the navigation');
         await waitFor(READY, 'the page with storage blocked', 15000);
+        await page.readStory(); // a new game's opening holds the clock
+        const d0 = await day();
         await speed(10);
         await sleep(1200);
         await speed(0);
+        if ((await day()) <= d0) note('input', `storage blocked: the game did not play on from day ${d0}`);
         const said = await evaluate(`document.getElementById('notice')?.textContent ?? ''`);
         if (!/Autosave failed/.test(said)) note('text', `storage blocked: no autosave notice (notice "${said.slice(0, 80)}")`);
         await capture('storage-blocked');

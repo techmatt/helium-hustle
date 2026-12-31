@@ -99,7 +99,6 @@ import {
   STORAGE_PREFIX,
   TALENTS_KEY,
   refusedKey,
-  skipKey,
 } from './storageKeys';
 import { linesKey } from './ui/programEdit';
 import { markAfterChange, markAfterImport, markText, newRunSpeedOf, readAfterRetirement, readMark, type AfterRetirement } from './startupMark';
@@ -135,15 +134,6 @@ const ANOTHER_TAB = () => panelText('notice.another_tab');
 const SAVE_HELD = () => panelText('notice.save_held');
 /** Autosave at most this often while ticking (and always on an action or leaving). */
 const SAVE_EVERY_MS = 1000;
-
-/** Settings' skip switches: things to skip while developing (Matt, 199), not meant for the
- * final game. One row a switch (its id, its label, its hover, its default); it is remembered
- * per browser under `hh-skip-<id>` and read with `store.skips[id]`. Adding one: a row here
- * and the place that reads it. */
-export const DEV_SKIPS = [
-  { id: 'intro', label: 'Skip intro', says: 'A new game starts straight in play; the scene still replays from Story.', on: true },
-] as const;
-export type DevSkip = (typeof DEV_SKIPS)[number]['id'];
 
 interface Game {
   state: string;
@@ -238,8 +228,6 @@ export interface Store {
    * frames it as the current line, a load's `reason` beside it. Cleared when the game plays
    * on once Programs has opened on it. */
   programBreak: ProgramBreak | null;
-  /** Settings' skip switches (`DEV_SKIPS`; per browser). */
-  skips: Record<DevSkip, boolean>;
   cheatsEnabled: boolean;
   seed: string;
   scenario: Scenario | null;
@@ -326,7 +314,6 @@ export const store: Store = {
   afterRetirement: readAfterRetirement(storageGet(SPEED_AFTER_RETIREMENT_KEY)),
   startupMark: null,
   programBreak: null,
-  skips: Object.fromEntries(DEV_SKIPS.map((k) => [k.id, (storageGet(skipKey(k.id)) ?? (k.on ? '1' : '0')) === '1'])) as Record<DevSkip, boolean>,
   // On unless switched off (Matt, 289: on by default for now).
   cheatsEnabled: storageGet(CHEATS_KEY) !== '0',
   seed: '0',
@@ -436,7 +423,7 @@ const told = newTold();
  * column's Events list (`eventItems`). `ending`: a timeline has just ended. */
 function tell(v: View, mode: 'load' | 'intro' | 'play', ending = false): void {
   const scenesBefore = told.scenes.size;
-  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, scenes: allScenes(), skipIntro: store.skips.intro, ending });
+  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, scenes: allScenes(), ending });
   if (pages.length > 0) openStory(pages);
   // A big beat's occasion came in play (a fall, its year): kept at once, since a reload
   // counts falls afresh from the save and would never play it (215).
@@ -652,13 +639,6 @@ export function setAfterRetirement(choice: AfterRetirement): void {
 function newRunSpeed(): Speed {
   const v = store.view;
   return newRunSpeedOf(autoplayLive() ? 'keep' : store.afterRetirement, speedBeforeHold, v.game_speeds, (s) => offeredSpeed(v, s));
-}
-
-/** Settings' skip switches (remembered per browser). */
-export function setDevSkip(id: DevSkip, on: boolean): void {
-  store.skips = { ...store.skips, [id]: on };
-  storageSet(skipKey(id), on ? '1' : '0');
-  emit();
 }
 
 export function setCheatsEnabled(on: boolean): void {

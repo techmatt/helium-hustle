@@ -7,7 +7,7 @@ open stays open while the page lives.
 - **Saves** (`ui/Saves.tsx`): named saves, autosaves, the two restart points, "New game
   from…" and the files, below.
 - **Settings** (`ui/Settings.tsx`): what Options held (the theme, Hide popups for events
-  you've seen, Skip intro, Cheats, the Developer section behind `?dev`), Break on
+  you've seen, Cheats, the Developer section behind `?dev`), Break on
   load failure (416), Speed after retirement (below), the saves set aside
   when there are any, and **Wipe everything**, behind a confirmation: every save, both
   libraries, the settings and the game in play go, and the page reloads as a first visit. A

@@ -119,8 +119,7 @@ keep its box.
   sees the change (`storage` event), stops and says to reload.
 - **The Menu's Settings tab** (372, Matt: only what he asked for or needs for play): the
   theme, Hide popups for events you've seen, Break on load failure (416), Speed after retirement
-  (435: docs/ui/menu.md),
-  Skip intro, the saves set aside (when there are
+  (435: docs/ui/menu.md), the saves set aside (when there are
   any, 401), Wipe everything; then **Cheats** (on
   by default for now, 289; `hh.cheats` '0' switches them off): with it on, the Saves tab's
   **New game from…** starts (Act 2 start, Mid-Act 2 (Timeline 4): docs/checkpoints.md; a new career

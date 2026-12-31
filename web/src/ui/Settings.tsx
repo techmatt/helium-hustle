@@ -1,6 +1,6 @@
 // The Menu's Settings tab (396; Options before it, 372, Matt: only what he asked for or needs
 // for play): the settings (theme, seen popups, 416's break on load failure, 435's Speed after
-// retirement, Skip intro), Cheats (the switch; with it on,
+// retirement), Cheats (the switch; with it on,
 // Set current quest, Play scene and the autoplayer's Player and Ideology), the
 // saves set aside when there are any (401: for every player) and Wipe everything, behind a
 // confirmation. A new career and the saved starts are the Saves tab's "New game from…" (Saves.tsx). Cheats
@@ -25,8 +25,6 @@ import {
   setHideSeenPopups,
   setBreakOnLoad,
   setAfterRetirement,
-  setDevSkip,
-  DEV_SKIPS,
   act,
   setCurrentQuest,
   staleText,
@@ -76,19 +74,6 @@ export function Settings({ s }: { s: Store }) {
             /> }} /></label>
         </p>
         <AfterRetirementPick s={s} />
-        {DEV_SKIPS.map((k) => (
-          <p key={k.id}>
-            <label {...tip(k.says)}>
-              <input
-                type="checkbox"
-                data-testid={`skip-${k.id}`}
-                checked={s.skips[k.id]}
-                onChange={(ev) => setDevSkip(k.id, (ev.target as HTMLInputElement).checked)}
-              />{' '}
-              {k.label}
-            </label>
-          </p>
-        ))}
       </div>
       <Section title="Cheats" testid="cheats-section">
         <label class="opt-row" {...tip(CHEATS_TIP())}>
