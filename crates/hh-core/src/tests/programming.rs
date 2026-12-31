@@ -19,7 +19,8 @@ fn research_shown(r: &crate::Rules, g: &GameState, id: &str) -> bool {
 }
 
 /// The chain quests before Friends in High Places.
-const BEFORE_FRIENDS: [&str; 5] = ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade"];
+const BEFORE_FRIENDS: [&str; 6] =
+    ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qdouble_duty", "qtrade"];
 
 /// A game with the research panel open and Friends in High Places started, science to spare.
 fn past_supply_line(r: &crate::Rules) -> GameState {
@@ -37,10 +38,10 @@ fn programming_is_sold_from_friends_in_high_places_and_bought_once_for_the_caree
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     set(&mut g, "science", "500");
     assert!(!nav_shown(&r, &g, "programs"), "a new game has no Programs tile");
-    g.career.completed_quests.extend(BEFORE_FRIENDS[..4].iter().map(|q| q.to_string()));
+    g.career.completed_quests.extend(BEFORE_FRIENDS[..5].iter().map(|q| q.to_string()));
     super::support::own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
-    assert!(!research_shown(&r, &g, FLAG), "not on sale after 1.4 or with the first lab");
+    assert!(!research_shown(&r, &g, FLAG), "not on sale before Supply Line is done, nor with the first lab");
     assert!(r.apply(&mut g, &Action::Research { research: FLAG.into() }).is_err());
     g.career.completed_quests.insert("qtrade".into());
     assert_eq!(r.view(&g).quest.unwrap().id, "qa_voice");

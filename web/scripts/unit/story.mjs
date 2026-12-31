@@ -25,7 +25,7 @@ import { tally } from './setup.mjs';
 // since 288; no side quest since 513: 1.c, Blueprints for Everyone, went in 129, and 288
 // moved 1.b and 1.d to Act 2 as 2.a and 2.b) carries one.
 const act1 = act1Quests();
-assert.equal(act1.length, 7, 'Act 1 has 7 quests');
+assert.equal(act1.length, 8, 'Act 1 has 8 quests');
 assert.ok(!content('events.json').some((e) => /^1\./.test(e.beat ?? '')), 'and no side quest');
 for (const e of act1) assert.ok(e.picture, `${e.beat ?? e.title} ${e.id} carries a picture`);
 tally.n += act1.length;
@@ -300,7 +300,7 @@ tally.n += act1.length;
   assert.deepEqual(rows(bare), [['q0', 'payoff', '', undefined, '20 propellant.'], ...intro], 'no payoff: a completion of its title and reward, then the intro');
   assert.deepEqual(paragraphsOf(bare[2].text), ['Two.', 'Two, second paragraph.'], 'a panel keeps its paragraphs');
   assert.deepEqual(rows(shift(['Paid.'])), [['q0', 'payoff', 'Paid.', undefined, '20 propellant.'], ...intro], 'a payoff carries its own reward');
-  assert.deepEqual(rows(shift(['Paid.'], '')), [['q0', 'payoff', 'Paid.', undefined, undefined], ...intro], 'no reward: no Reward line (1.6)');
+  assert.deepEqual(rows(shift(['Paid.'], '')), [['q0', 'payoff', 'Paid.', undefined, undefined], ...intro], 'no reward: no Reward line');
   assert.equal(shift([])[0].close, 'Continue', 'a completion ends on its own button');
   const alone = newTold();
   alone.lastQuest = 'q0';

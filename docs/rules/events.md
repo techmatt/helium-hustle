@@ -56,7 +56,7 @@ quest), and for good once Silence the Resonator, the last, is done. The page the
 
 Quests complete once per career. Their conditions read this run, so progress that isn't
 latched (cumulative He-3, shipments, science made) starts over after a retirement. The sim
-players and the live autoplayer don't play for Parallel Processing, Letting Go and The Base Runs Itself: a cheat of theirs completes each at
+players and the live autoplayer don't play for Double Duty (Act 1's), Parallel Processing, Letting Go and The Base Runs Itself: a cheat of theirs completes each at
 their next look after it opens ([cheats.md](cheats.md), *Sim quest*). A
 scenario may name only its last completed quest: `events::fill_chain`, at its start, completes
 every chain quest before that one.

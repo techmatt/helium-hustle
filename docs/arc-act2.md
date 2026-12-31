@@ -5,7 +5,7 @@ beats, quests and what its first run opens. Split from arc.md in 345.
 
 ## Act 2: the arrival (phase 1 built, draft)
 
-Act 2 starts when the Telescope (1.7) is finished, on a fresh base: Act 1's run retires at
+Act 2 starts when the Telescope (1.8) is finished, on a fresh base: Act 1's run retires at
 once. Its story as the game tells it: [storyline.md](storyline.md). The beats themselves are in the
 design doc's Storyline tab (linked there); phase 1 (216) builds the loop's spine, and the beats with
 no mechanic yet are unbuilt (named at the end of this page).

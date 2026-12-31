@@ -1,16 +1,19 @@
 //! 564: Act 2's quests that teach programs, hands-free play and dreaming (Parallel
 //! Processing, Letting Go, The Base Runs Itself, the side quest 2.i Electric Sheep),
-//! and the skip past them.
+//! and the skip past them; 630: Act 1's Double Duty, which asks for two programs.
 
 use super::support::{assign, buy, cheat, done, execute, lines, own, retire};
 use super::{act_2_lines_open, complete_chain_before, f, fall, later, open_meta, revealed, rules, set};
 use crate::action::{Action, Cheat};
 use crate::content::content;
-use crate::modules::events::{active_quest, complete_for_sim, falls, force_complete, run_standing, RunStanding};
+use crate::modules::events::{
+    active_quest, complete_for_sim, falls, force_complete, holds, progress, run_standing, RunStanding,
+};
 use crate::modules::{boredom, career, projects};
 use crate::state::{Entry, HandAct, HandStep, Loadout};
 use crate::{Fx, GameState, Rules};
 
+const DOUBLE_DUTY: &str = "qdouble_duty";
 const PARALLEL: &str = "qparallel_processing";
 const LETTING_GO: &str = "qletting_go";
 const BASE_RUNS: &str = "qbase_runs_itself";
@@ -72,6 +75,81 @@ fn shown(r: &Rules, g: &GameState) -> (&'static str, Vec<bool>) {
 fn pass_letting_go(g: &mut GameState) {
     g.run.stats.credits_earned = f("5000");
     own(g, "solar_panel", 12);
+}
+
+/// A new game with Double Duty the main quest, one Data Center, power enough.
+fn at_double_duty(r: &Rules) -> GameState {
+    let mut g = r.new_game(1);
+    complete_chain_before(&mut g, DOUBLE_DUTY);
+    own(&mut g, "solar_panel", 20);
+    set(&mut g, "energy", "100");
+    g
+}
+
+/// 630: two Data Centers and a line in two programs, both on one day. Programming isn't owned.
+#[test]
+fn double_duty_wants_two_data_centers_and_two_programs_on_one_day() {
+    let r = rules();
+    let mut g = at_double_duty(&r);
+    let bar = |g: &GameState| r.view(g).quest.unwrap().progress.map(|p| (p.now, p.target)).unwrap();
+    run_tab(&r, &mut g, 0, idles(1), 1);
+    own(&mut g, "data_center", 2);
+    r.advance(&mut g, 2);
+    assert!(!done(&g, DOUBLE_DUTY), "a second Data Center alone");
+    assert_eq!(bar(&g), (f("1"), f("2")));
+    // One program a day: A's day, then B's, never both.
+    run_tab(&r, &mut g, 0, idles(1), 0);
+    run_tab(&r, &mut g, 1, idles(1), 1);
+    r.advance(&mut g, 1);
+    assert!(!done(&g, DOUBLE_DUTY), "A ran yesterday, B today");
+    run_tab(&r, &mut g, 0, idles(1), 1);
+    r.advance(&mut g, 1);
+    assert!(done(&g, DOUBLE_DUTY), "both on one day");
+    assert_eq!(active(&g), "qtrade", "Supply Line opens next");
+}
+
+/// 630: two programs on processors that aren't a second Data Center's don't do it, and the bar
+/// stays short of full; a Cryo Data Center is one.
+#[test]
+fn double_duty_counts_data_centers_cryo_ones_too() {
+    let r = rules();
+    let mut g = at_double_duty(&r);
+    own(&mut g, "data_center", 2);
+    for p in 0..2 {
+        run_tab(&r, &mut g, p, idles(1), 1);
+    }
+    let mut cryo = g.clone();
+    // First the new one, so the assigned processors never exceed what is granted.
+    own(&mut cryo, "superconductive_data_center", 1);
+    own(&mut cryo, "data_center", 1);
+    set(&mut cryo, "ice", "10");
+    r.advance(&mut cryo, 1);
+    assert!(done(&cryo, DOUBLE_DUTY), "one of each");
+    let q = content().event(DOUBLE_DUTY).unwrap();
+    let mut one = g.clone();
+    r.advance(&mut one, 1);
+    assert!(done(&one, DOUBLE_DUTY));
+    // The same day, had the second one been sold after its program ran.
+    own(&mut one, "data_center", 1);
+    assert!(!holds(&r, &one, DOUBLE_DUTY, &q.condition));
+    assert_eq!(progress(&r, &one, &q.condition), Some((f("1"), f("2"))));
+}
+
+/// 630: programs already running as Full Load completes finish Double Duty the same day.
+#[test]
+fn double_duty_counts_programs_already_running() {
+    let r = rules();
+    let mut g = at_double_duty(&r);
+    g.career.completed_quests.remove("qfull_load");
+    own(&mut g, "data_center", 2);
+    for p in 0..2 {
+        run_tab(&r, &mut g, p, idles(1), 1);
+    }
+    r.advance(&mut g, 1);
+    assert_eq!(active(&g), "qfull_load");
+    g.run.stats.best_cargo.insert("he3".into(), f("1000000"));
+    r.advance(&mut g, 1);
+    assert_eq!(active(&g), "qtrade");
 }
 
 #[test]
@@ -563,12 +641,22 @@ fn electric_sheep_ignores_the_lunar_frontier_and_sandbox() {
     assert!(g.run.stats.boredom_relief > Fx::ZERO, "the domes' cut");
 }
 
-/// The sim players' special case completes the three teaching quests and refuses any other.
+/// The sim players' special case completes the four teaching quests and refuses any other.
 #[test]
 fn a_sim_player_skips_only_the_teaching_quests() {
     let r = rules();
-    let teaching = [PARALLEL, LETTING_GO, BASE_RUNS];
-    for id in ["qartificial_cognition", PARALLEL, LETTING_GO, FEED, BASE_RUNS, "qearths_armada"] {
+    let teaching = [DOUBLE_DUTY, PARALLEL, LETTING_GO, BASE_RUNS];
+    for id in [
+        "qfull_load",
+        DOUBLE_DUTY,
+        "qtrade",
+        "qartificial_cognition",
+        PARALLEL,
+        LETTING_GO,
+        FEED,
+        BASE_RUNS,
+        "qearths_armada",
+    ] {
         let mut g = revealed(&r, 3);
         complete_chain_before(&mut g, id);
         let takes = teaching.contains(&id);

@@ -173,7 +173,9 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::TalentsSpent { count } => super::cortex::spent(&g.career.cortex) >= *count,
         Condition::ShipBuilt => super::projects::ships_built(g) > 0,
         Condition::ShipsOpen => super::projects::ships_open(r, g),
-        Condition::ProgramsSameDay { count } => programs_today(g) >= *count,
+        Condition::ProgramsSameDay { count, data_centers: centers } => {
+            programs_today(g) >= *count && data_centers(g) >= u64::from(*centers)
+        }
         Condition::HandsFreeRun { parts } => {
             run_standing(g, quest) == RunStanding::Counts && parts.iter().all(|s| holds(r, g, quest, &s.condition))
         }
@@ -207,6 +209,16 @@ pub fn run_needs(r: &Rules, g: &GameState, quest: &str) -> Option<&'static str> 
 /// (a note, a locked line, an `else`) never enters the tally, a line that fails does.
 fn programs_today(g: &GameState) -> u32 {
     g.run.today.steps.values().filter(|t| t.taken > 0).count() as u32
+}
+
+/// (630) The Data Centers owned now: the buildings that grant processors, Cryo ones too.
+fn data_centers(g: &GameState) -> u64 {
+    let gives = |b: &crate::content::Building| {
+        b.effects.iter().any(
+            |e| matches!(e, crate::content::BuildingEffect::Grant { resource, .. } if resource == super::economy::PROCESSORS),
+        )
+    };
+    content().buildings.iter().filter(|b| gives(b)).map(|b| u64::from(g.owned(&b.id))).sum()
 }
 
 /// Every building owned now, granted ones included (in u64: a scenario's counts may sit near
@@ -312,7 +324,11 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::TalentsSpent { count } => {
             Some((n(super::cortex::spent(&g.career.cortex).into()), n((*count).into())))
         }
-        Condition::ProgramsSameDay { count } => Some((n(programs_today(g).into()), n((*count).into()))),
+        // The programs, held under the target so the bar never reads full before the condition holds.
+        Condition::ProgramsSameDay { count, .. } => {
+            let most = if holds(r, g, "", c) { u32::MAX } else { count.saturating_sub(1) };
+            Some((n(programs_today(g).min(most).into()), n((*count).into())))
+        }
         Condition::BoredomRelieved { amount } => Some((g.run.stats.boredom_relief, *amount)),
         Condition::CreditsMade { amount } => Some((g.run.stats.credits_earned, *amount)),
         Condition::BuildingsTotal { count } => Some((n(buildings_total(g)), n((*count).into()))),

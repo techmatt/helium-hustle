@@ -34,7 +34,7 @@ same conditions through `events::holds`.
 | `ship_built` | (299) a Ships-group project has completed this timeline (2.d A Ship of Your Own) |
 | `ships_open` | (625) the Ships group is open: Earth Tech has opened a warship class this timeline (`projects::ships_open`; The Ships Group's card) |
 | `earth_builds` | (299) Earth's yards build the warship class `ship` this timeline: each a held Earth Tech `ship` effect opens, or the battle config's starting one while none is (`earth_tech::open_ships`) |
-| `programs_same_day` | (564) today, at least `count` programs each ran a line that takes its program's day, a line that failed included; a note or another free line doesn't count, nor a program with no processor (Parallel Processing) |
+| `programs_same_day` | (564) today, at least `count` programs each ran a line that takes its program's day, a line that failed included; a note or another free line doesn't count, nor a program with no processor; and (630) at least `data_centers` Data Centers are owned that day, Cryo ones too (0: none asked). Nothing latches; the bar shows the programs, never full before the condition holds (Double Duty, Parallel Processing) |
 | `hands_free_run` | (564) every condition in `parts` holds now and the run counts, having begun after the quest opened (595; *A run that counts*, below); nothing latched (Letting Go, The Base Runs Itself) |
 | `credits_made` | (564) at least `amount` credits made this run (`stats.credits_earned`: before spending, a run's starting credits aside) |
 | `buildings_total` | (564) at least `count` buildings owned now, every kind, free starting ones included |

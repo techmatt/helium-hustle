@@ -33,7 +33,7 @@ its lasting reward holds from now, as on a run's day 0; what a completion gives 
 is not given; nothing for one already completed, refused on any other event. The "Mid-Act 2"
 start's override, no accelerator.
 **Sim quest** (564, `sim_quest`) completes the main quest if its goal is `programs_same_day` or
-`hands_free_run` (Parallel Processing, Letting Go, The Base Runs Itself), refused on any other: the sim players', and the live autoplayer's
+`hands_free_run` (Double Duty, Parallel Processing, Letting Go, The Base Runs Itself), refused on any other: the sim players', and the live autoplayer's
 while it plays, at the player's next look after each opens (`agents::Player::new`). It is no
 accelerator, and the one cheat that doesn't set `cheated`.
 The cheats' numbers are debug constants in

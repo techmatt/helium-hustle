@@ -87,7 +87,8 @@ pub struct Directives {
 pub(crate) const TRADE_QUEST: &str = "qtrade";
 /// The quest Friends in High Places (rank 5 on any axis): the quests profile's ideology stretch.
 pub(crate) const VOICE_QUEST: &str = "qa_voice";
-/// The quest Full Load: its completion starts Supply Line.
+/// The quest Full Load: its completion starts Double Duty, which a sim player passes at its next look, so
+/// Supply Line.
 const FULL_LOAD_QUEST: &str = "qfull_load";
 /// The projects a committed player with no plan banks for and funds side by side at the
 /// cap once open (131: those Friends in High Places' start opened; since 288 the Archive

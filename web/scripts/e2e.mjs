@@ -4,7 +4,7 @@
 //      Center offered, the right-column program and Add to Program but no Run,
 //      Programs tile or Editor link (Programming isn't bought, Cheats on or not: 563), two
 //      quick adds both land, Act 1's scene, then First Light's objective modal alone,
-//      then the opening through Full Load (`qfull_load`; quests by id, in content's order; each
+//      then the opening through Double Duty (`qdouble_duty`; quests by id, in content's order; each
 //      quest change a modal chain holding the clock; the first pad offers Titanium only;
 //      Launch Pads never shown), no Retirement tile and boredom with no cap (Act 1 is
 //      one run, 288), the career's play log on disk as a bot's. Then from the Telescope's
@@ -278,23 +278,47 @@ async function programOrder(fast) {
 // The Act 1 opening, as a player would: two Solar Panels (qpower_boot_sequence), an Excavator,
 // Buy Science and Basic Blueprints, the Smelter (qsmelting), storage, the Launch Pad
 // and its titanium shipment (qfirst_shipment, which opens the Refinery), then Refineries and a
-// full pad of Helium-3 (qfull_load).
+// full pad of Helium-3 (qfull_load), a second Data Center and a second program (qdouble_duty: `doubleDuty`).
 const ORDER = [
   ['solar_panel', 2], ['excavator', 1], ['smelter', 1], ['solar_panel', 3], ['excavator', 2],
   ['storage_depot', 1], ['solar_panel', 4], ['launch_pad', 1], ['solar_panel', 5],
   ['refinery', 1], ['solar_panel', 6], ['refinery', 2], ['solar_panel', 7],
 ];
-/** Where play stops: Full Load (qfull_load) done, Supply Line active. */
+/** Double Duty's own builds: the second Data Center takes circuits, which
+ * a Fabricator makes, and it needs the regolith of more Excavators. */
+const DOUBLE_ORDER = [['fabricator', 1], ['excavator', 4], ['data_center', 2]];
+/** Where play stops: Double Duty (qdouble_duty) done, Supply Line active. */
 const OPENING_END = 'qtrade';
 /** Act 1's main quests' ids in content order (content.mjs's `act1Quests`: through the
  * Telescope): the opening's checks name quests by id, never by their numbers. */
 const ACT1 = act1Quests().map((e) => e.id);
 
+/** Double Duty (630), from the right column alone, as a new player has no Programs view: with the second
+ * Data Center bought, its processor is free and a few days pass without the quest completing; then
+ * Program B's tab, a command added to it from Commands, and `+` for its processor. Program A keeps its lines. */
+async function doubleDuty() {
+  check(!(await navVisible('programs')) && !(await exists('[data-testid="open-editor"]')), 'Double Duty comes before the Programs view: no tile, no Editor link');
+  await panel('commands');
+  const free = () => evaluate(`document.querySelector('[data-testid="proc-count"]').textContent`);
+  const d0 = await day();
+  await waitFor(`Number(document.getElementById('day').dataset.day) > ${d0} + 2`, 'two days with a second Data Center alone', 8000);
+  check((await look()).quest === 'qdouble_duty', `a second Data Center alone doesn't complete Double Duty (days ${d0}-${await day()}): ${await free()}`);
+  await click('.prog-tabs button[data-program="1"]', "Program B's tab");
+  check(await evaluate(`document.querySelectorAll('.lines li').length === 0`), 'Program B opens empty');
+  await click('[data-testid="add-cloud_compute"]', 'add a command to Program B');
+  check(await evaluate(`document.querySelectorAll('.lines li').length === 1`), 'the command went to Program B');
+  check(!(await evaluate(`document.querySelector('[data-testid="proc-plus"]').disabled`)), `the new Data Center's processor is free to give: ${await free()}`);
+  await click('[data-testid="proc-plus"]', "Program B's processor");
+  await shot('double-duty-program-b');
+  await waitFor(`document.querySelector('[data-testid="quest"]')?.dataset.quest !== 'qdouble_duty'`, 'Double Duty to complete', 8000);
+  await click('.prog-tabs button[data-program="0"]', "Program A's tab");
+}
+
 /** Plays the opening from the screen, reading each story modal as it opens. Returns the
  * quests reached and the transitions seen; checks as it goes that every quest change came
  * with a modal that held the clock, that the first pad offered Titanium only, and that
  * Launch Pads never showed. qa.mjs's run 1 is the other copy of this loop, kept apart
- * on purpose: it plays on past Full Load to look at screens (a longer ORDER, a launch at 10
+ * on purpose: it plays on past Double Duty to look at screens (a longer ORDER, a launch at 10
  * cargo), where this one stops there checking the story (a full pad before a launch). */
 async function playOpening() {
   await speed(10);
@@ -367,14 +391,15 @@ async function playOpening() {
       console.log(`     day ${s.day}, quest ${s.quest}, credits ${s.res.credits}, science ${s.res.science ?? '-'}, titanium ${s.res.titanium ?? '-'}, he3 ${s.res.he3 ?? '-'}, propellant ${s.res.propellant ?? '-'}, pad ${pad}, program ${s.lines.join(',')}`);
     }
     // One read of the page (383): Full Load can complete between `look()` and here, its wake
-    // showing Launch Pads with qtrade's modal; only a sighting while the same render still
+    // showing Launch Pads with qdouble_duty's modal; only a sighting while the same render still
     // shows this quest, no modal open, is too early.
     const early = await evaluate(`(() => !!document.querySelector('[data-panel="commands"] [data-id="launch_pads"], [data-testid="add-launch_pads"], [data-panel="commands"] option[value="launch_pads"]')
       && document.querySelector('[data-testid="quest"]')?.dataset.quest === ${q(quest)}
       && !document.querySelector('[data-testid="story-modal"]'))()`);
-    if (early) fullPads = true;
-    // Research: Basic Blueprints for the Smelter and the pad (Full Load's Refinery too, 544).
-    const want = quest === 'qsmelting' || quest === 'qfirst_shipment' ? 'basic_blueprints' : null;
+    if (early && quest !== 'qdouble_duty') fullPads = true;
+    // Research: Basic Blueprints for the Smelter and the pad (Full Load's Refinery too, 544), Advanced
+    // Blueprints for Double Duty's Fabricator.
+    const want = quest === 'qsmelting' || quest === 'qfirst_shipment' ? 'basic_blueprints' : quest === 'qdouble_duty' ? 'advanced_blueprints' : null;
     let science = false;
     if (want && (await navVisible('research'))) {
       await panel('research');
@@ -387,7 +412,12 @@ async function playOpening() {
     }
     await panel('buildings');
     const b = await buildings();
-    const goal = ORDER.find(([id, n]) => b[id] && b[id].owned < n);
+    const double = quest === 'qdouble_duty';
+    if (double && b.data_center.owned >= 2) {
+      await doubleDuty();
+      continue;
+    }
+    const goal = (double ? DOUBLE_ORDER : ORDER).find(([id, n]) => b[id] && b[id].owned < n);
     if (goal && b[goal[0]].buyable) {
       await click(`[data-testid="buy-${goal[0]}"]`);
       continue;
@@ -395,7 +425,7 @@ async function playOpening() {
     const credits = s.res.credits ?? 0;
     let cmd = 'cloud_compute';
     if (science) cmd = credits >= 15 ? 'buy_science' : 'cloud_compute';
-    else if ((b.launch_pad?.owned ?? 0) > 0) {
+    else if (!double && (b.launch_pad?.owned ?? 0) > 0) {
       await panel('launch_pads');
       const pad = await evaluate(`(() => { const p = document.querySelector('[data-pad="0"]'); return p && { good: p.querySelector('select').value,
         offered: [...p.querySelectorAll('select option')].map((o) => o.value), cargo: Number(p.dataset.cargo),
@@ -1904,7 +1934,7 @@ async function freshGame() {
   const two = await evaluate(`[...document.querySelectorAll('.lines li')].map((li) => li.dataset.command).join(',')`);
   check(two === 'cloud_compute,idle', `two quick adds both land: ${two}`);
 
-  // ---- 1. a fresh game through Full Load in the normal UI, then the Telescope ending Act 1's one run ----
+  // ---- 1. a fresh game through Double Duty in the normal UI, then the Telescope ending Act 1's one run ----
   const reached = await playOpening();
   const opening = ACT1.slice(0, ACT1.indexOf(OPENING_END) + 1);
   check(reached.join(',') === opening.join(','), `played the opening's quests in order by day ${await day()}: ${reached.join(' -> ')}`);

@@ -21,8 +21,8 @@ design doc, in its *Act 3* and *Acts 4-5* tabs ([storyline.md](storyline.md) lin
 
 Skill: from clicking commands to programs that run a whole run. **Act 1 is one run** (Matt,
 288; [rulings/act1.md](rulings/act1.md)): boredom has no cap, no retirement is possible, and
-1.7's completion retires the run at once ([rules/career.md](rules/career.md), *Act 1's
-end*). The chain is 1.1 to 1.7 in order, each opening one mechanic at a time, and marks
+1.8's completion retires the run at once ([rules/career.md](rules/career.md), *Act 1's
+end*). The chain is 1.1 to 1.8 in order, each opening one mechanic at a time (1.5 opens none: it has the player use two programs), and marks
 only significant things; Act 1 has no side quest (513). A new game can build only Solar Panels and Data Centers. Each chain
 quest's transition is a story modal in the UI (its `story` and `payoff` panels in
 `content/events.json`, Matt's text; no doc copies them; [rules/events-display.md](rules/events-display.md)). The Opens columns are the design's, by hand; `hh-sim gates` lists what each
@@ -35,9 +35,10 @@ conditions' and rewards' numbers are content's (`content/events.json`).
 | 1.2 Smelting | `qsmelting` | 1.1 | a Smelter owned | (pads carry Titanium only while it is active; no reward) | draft |
 | 1.3 First shipment | `qfirst_shipment` | 1.2 | one launch carrying titanium | while it is active pads carry Titanium only, and a partial pad launches by hand from its card; done, the Refinery opens for a run that has Basic Blueprints, and Advanced Blueprints (Battery, Fabricator, Research Lab) goes on sale | aligned |
 | 1.4 Full load | `qfull_load` | 1.3 | one launch carrying a full pad of He-3 | (teaches He-3, the claim's real export); the Launch Pads command | aligned |
-| 1.5 Supply Line | `qtrade` | 1.4 | credits from launches this run (from before the quest's start too) | nothing. Speculators come on their own (in waves sized by credits earned, the first after the career's third launch, [speculators.md](rules/speculators.md)) | draft |
-| 1.6 Friends in High Places | `qa_voice` | 1.5 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1) | draft |
-| 1.7 Deep Space Telescope | `qdeep_space_telescope` | 1.6 | the Deep Space Telescope global project (Act 1's capstone, four costs: Matt's numbers) | the run retires at once (`act1_end`); Act 2 on a fresh base: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, Earth Tech, ATLAS | draft |
+| 1.5 Double Duty | `qdouble_duty` | 1.4 | two Data Centers owned (Cryo ones count), and two programs each run a line that takes a day, on one day (630) | nothing (the second processor is the reward) | aligned |
+| 1.6 Supply Line | `qtrade` | 1.5 | credits from launches this run (from before the quest's start too) | nothing. Speculators come on their own (in waves sized by credits earned, the first after the career's third launch, [speculators.md](rules/speculators.md)) | draft |
+| 1.7 Friends in High Places | `qa_voice` | 1.6 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1) | draft |
+| 1.8 Deep Space Telescope | `qdeep_space_telescope` | 1.7 | the Deep Space Telescope global project (Act 1's capstone, four costs: Matt's numbers) | the run retires at once (`act1_end`); Act 2 on a fresh base: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, Earth Tech, ATLAS | draft |
 
 **Silent unlocks** (one-off events, re-applied from day 0 of every later run once seen; the
 research they reveal waits for each run's own firing):
@@ -45,7 +46,7 @@ research they reveal waits for each run's own firing):
 | When | Event | Opens |
 |---|---|---|
 | the first Research Lab | `research_lab_built` | each run: the Self-Maintenance and Extraction research (Regolith Processing, Panel Efficiency, Liquid Cooling: opens Run Simulations) |
-| Friends in High Places' start (1.6) | `a_voice_projects` | the Projects panel and Lunar Cartography |
+| Friends in High Places' start (1.7) | `a_voice_projects` | the Projects panel and Lunar Cartography |
 | Programming owned | none (its flag) | the Conditional Logic research (opens `if`; 348: never before the Programs view) |
 | the first speculator wave (a career's first: after its third launch) | `speculators_arrive` | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis makes each Arbitrage Engine remove more speculators, and opens Speculator Dossier) |
 | ATLAS met (Act 2, flag `atlas_met`) | `atlas_arrives` | the Adversaries panel; each run: Threat Forecasting |

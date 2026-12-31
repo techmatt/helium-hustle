@@ -106,11 +106,11 @@ fn an_act_2_run_digs_at_once_and_ships_helium_on_basic_blueprints() {
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
 }
 
-/// The quest list a new game reads: 1.1-1.7 in Matt's order (1.4 Science deleted,
-/// 2026-11-26; 1.2 Smelting added, 288's P2), numbered from the chain, and the side quests,
+/// The quest list a new game reads: 1.1-1.8 in Matt's order (1.4 Science deleted,
+/// 2026-11-26; 1.2 Smelting added, 288's P2; 1.5 Double Duty, 630), numbered from the chain, and the side quests,
 /// all Act 2's (288, 513).
 #[test]
-fn act_1_reads_1_1_to_1_7() {
+fn act_1_reads_1_1_to_1_8() {
     let c = crate::content::content();
     let act1: Vec<(&str, &str)> = c
         .events
@@ -125,9 +125,10 @@ fn act_1_reads_1_1_to_1_7() {
             ("1.2", "1.2 — Smelting"),
             ("1.3", "1.3 — First Shipment"),
             ("1.4", "1.4 — Full Load"),
-            ("1.5", "1.5 — Supply Line"),
-            ("1.6", "1.6 — Friends in High Places"),
-            ("1.7", "1.7 — Deep Space Telescope"),
+            ("1.5", "1.5 — Double Duty"),
+            ("1.6", "1.6 — Supply Line"),
+            ("1.7", "1.7 — Friends in High Places"),
+            ("1.8", "1.8 — Deep Space Telescope"),
         ]
     );
     // Each act numbers from 1. Act 2's chain holds only what the player must achieve (258):
@@ -156,10 +157,10 @@ fn act_1_reads_1_1_to_1_7() {
         );
     }
     // A reward line lists only real grants: none for a quest that grants nothing, and
-    // panels aren't rewards (1.7 opens the Timeline and Earth Tech unlisted; 136).
+    // panels aren't rewards (the Telescope opens the Timeline and Earth Tech unlisted; 136).
     let reward = |id: &str| c.event(id).unwrap().reward.as_str();
     assert_eq!(reward("qfull_load"), "You get the Launch Pads command.");
-    for id in ["qsmelting", "qfirst_shipment", "qtrade", "qa_voice", "qdeep_space_telescope"] {
+    for id in ["qsmelting", "qfirst_shipment", "qdouble_duty", "qtrade", "qa_voice", "qdeep_space_telescope"] {
         assert_eq!(reward(id), "", "{id} grants nothing");
     }
     let side: Vec<&str> = c.events.iter().filter(|e| e.is_side()).filter_map(|e| e.beat.as_deref()).collect();
@@ -200,7 +201,7 @@ fn unlocks_are_staggered() {
     g.run.events.insert("speculators_arrive".into(), g.run.day);
     assert!(shown(&r, &g).contains(&"market_awareness"));
     // Friends in High Places: Geopolitical Intelligence and Programming as it starts.
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qdouble_duty"] {
         g.career.completed_quests.insert(q.into());
     }
     assert!(!shown(&r, &g).contains(&"geopolitical_intelligence") && !shown(&r, &g).contains(&"programming"));
@@ -262,7 +263,9 @@ fn overclocking_node_and_modular_construction() {
     // Act 1: the panel open, every quest to the Telescope done, no Modular Construction.
     let mut g = r.new_game(1);
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade", "qa_voice"] {
+    for q in
+        ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qdouble_duty", "qtrade", "qa_voice"]
+    {
         g.career.completed_quests.insert(q.into());
     }
     assert!(!shown(&g).contains(&"modular_construction"));
@@ -297,7 +300,7 @@ fn overclocking_node_and_modular_construction() {
 fn research_groups_reveal_by_this_runs_triggers() {
     let r = rules();
     let mut g = r.new_game(1);
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade"] {
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qdouble_duty", "qtrade"] {
         g.career.completed_quests.insert(q.into());
     }
     for id in ["regolith_processing", "liquid_cooling", "market_awareness", "propellant_synthesis", "basic_blueprints"]
@@ -314,7 +317,7 @@ fn research_groups_reveal_by_this_runs_triggers() {
         r.view(g).research.into_iter().filter(|x| x.visible).map(|x| x.category).collect()
     };
     let day0: Vec<_> = groups(&g).into_iter().collect();
-    // 563: Accelerated Scheduling, from quest 1.6 on, waits for no Lab.
+    // 563: Accelerated Scheduling, from Friends in High Places on, waits for no Lab.
     assert_eq!(day0, ["Blueprints", "Political Influence", "Programs", "Self-Maintenance"]);
     own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
@@ -398,10 +401,10 @@ fn growth_waits_for_burnout_and_command_boredom_does_not() {
 }
 
 /// 563: with Cheats' grants gone, a new game owns none of the five researches kept for good; from
-/// quest 1.6's start science alone buys them all, each opening its speed or lines, and they
-/// outlast the Telescope's retirement and a fall.
+/// Friends in High Places' start science alone buys them all, each opening its speed or lines, and
+/// they outlast the Telescope's retirement and a fall.
 #[test]
-fn act_1_buys_the_language_and_the_speeds_from_quest_1_6() {
+fn act_1_buys_the_language_and_the_speeds_from_friends_in_high_places() {
     use crate::modules::programs;
     let r = rules();
     let mut g = r.new_game(1);
@@ -437,7 +440,7 @@ fn act_1_buys_the_language_and_the_speeds_from_quest_1_6() {
     assert!(on_sale(&g).is_empty(), "each bought once");
     assert_eq!(spent, f("3200"));
     let owned = |g: &GameState| r.view(g).speed_max == 200 && programs::if_unlocked(g) && programs::meta_open(g);
-    // 1.6, then the Telescope, whose completion retires the run.
+    // Friends in High Places, then the Telescope, whose completion retires the run.
     for _ in 0..2 {
         super::support::cheat(&r, &mut g, crate::Cheat::CompleteQuest);
         r.advance(&mut g, 1);
@@ -449,9 +452,9 @@ fn act_1_buys_the_language_and_the_speeds_from_quest_1_6() {
     assert!(owned(&g), "through a fall");
 }
 
-/// The scheduling researches wait for quest 1.6, whatever science there is.
+/// The scheduling researches wait for Friends in High Places, whatever science there is.
 #[test]
-fn accelerated_scheduling_waits_for_quest_1_6() {
+fn accelerated_scheduling_waits_for_friends_in_high_places() {
     let r = rules();
     let mut g = r.new_game(1);
     let listed = |g: &GameState| r.view(g).research.iter().any(|x| x.id == "accelerated_scheduling" && x.visible);
@@ -524,7 +527,7 @@ fn the_lab_opens_with_advanced_blueprints() {
     assert_eq!((g.owned("research_lab"), g.owned("data_center")), (1, 1));
 }
 
-/// 1.4 Full Load's completion opens Launch Pads.
+/// Full Load's completion opens Launch Pads.
 #[test]
 fn full_load_opens_launch_full_pads() {
     let r = rules();
@@ -537,10 +540,10 @@ fn full_load_opens_launch_full_pads() {
     g.career.completed_quests.insert("qfull_load".into());
     assert!(open(&g));
     r.advance(&mut g, 1);
-    assert_eq!(r.view(&g).quest.unwrap().id, "qtrade", "Supply Line follows 1.4");
+    assert_eq!(r.view(&g).quest.unwrap().id, "qdouble_duty", "Double Duty follows Full Load");
 }
 
-/// The launch pay 1.5 Supply Line asks for.
+/// The launch pay Supply Line asks for.
 fn trade_target() -> Fx {
     match crate::content::content().event("qtrade").unwrap().condition {
         crate::content::Condition::TradeCredits { amount } => amount,
@@ -548,15 +551,13 @@ fn trade_target() -> Fx {
     }
 }
 
-/// 1.5 Supply Line counts all of this run's launch pay, from before the quest's start
+/// Supply Line counts all of this run's launch pay, from before the quest's start
 /// too (Matt, 2026-11-26); a retirement starts the count over.
 #[test]
 fn trade_counts_the_whole_run() {
     let r = rules();
     let mut g = r.new_game(1);
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
-        g.career.completed_quests.insert(q.into());
-    }
+    complete_chain_before(&mut g, "qtrade");
     let short = trade_target() - f("100");
     g.run.stats.trade_credits = short;
     r.advance(&mut g, 1);
@@ -624,7 +625,7 @@ fn side_quest_rewards_are_permanent_modifiers() {
     assert!(crate::modules::ideology::gap_decay_factor(&r, &g) > plain, "decays slower");
 }
 
-/// Playtest batch 1 (093): 1.5 is trade credits with no speculator data in the
+/// Playtest batch 1 (093): Supply Line is trade credits with no speculator data in the
 /// view before speculators come; the Blueprints cost 10 and 20; building cards
 /// carry prose only for flavor (289: effect lines show the mechanics); the first Research
 /// Lab opens its research items silently; Regolith Processing digs 50% more.
@@ -639,11 +640,11 @@ fn playtest_batch_1_reads_as_ruled() {
     // 289: effect lines carry the mechanics; prose stays only where it says more (the Mass
     // Driver's "no pads"; 291 cut the Garden's flavor line, Matt's ask).
     assert_eq!(lines, ["mass_driver"]);
-    // Through 1.4: 1.5 asks for trade credits, and no market has speculator data.
+    // Supply Line asks for trade credits, and no market has speculator data.
     complete_chain_before(&mut g, "qtrade");
     let v = r.view(&g);
     let q = v.quest.as_ref().unwrap();
-    assert_eq!((q.id, q.kind, q.beat), ("qtrade", "trade_credits", Some("1.5")));
+    assert_eq!((q.id, q.kind, q.beat), ("qtrade", "trade_credits", Some("1.6")));
     assert!(
         !q.title.contains("peculator")
             && !q.goal.contains("peculator")
@@ -651,7 +652,7 @@ fn playtest_batch_1_reads_as_ruled() {
     );
     assert!(v.markets.iter().all(|m| m.speculators.is_none()));
     assert!(!g.run.enabled_panels.contains("adversaries"));
-    // 1.5 counts this run's launch pay only (trade_counts_the_whole_run).
+    // Supply Line counts this run's launch pay only (trade_counts_the_whole_run).
     r.advance(&mut g, 1);
     g.run.stats.trade_credits = trade_target();
     r.advance(&mut g, 1);

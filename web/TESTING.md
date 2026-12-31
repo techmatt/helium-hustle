@@ -39,7 +39,7 @@ build once `cargo test-all` has rewritten the checkpoints: `dist/` holds its own
 `HH_BROWSER` for a browser off the usual paths, `HH_SHOTS=<dir>` to save PNGs (in the
 item's `out/<item>/`: CLAUDE.md, *Files and wording*).
 About 3 min (187 s in 547, a quiet box; each section prints its time): section 1 ~1:08
-(Act 1's opening at 10x, its fastest, to Full Load, then the Telescope's checkpoint and the
+(Act 1's opening at 10x, its fastest, through Double Duty, then the Telescope's checkpoint and the
 autopilot into Act 2), 3, 6 and 12 ~20 s each, 10 ~14 s, the rest ~1-12 s each. Game time at the
 page's speeds is most of it: what is left to cut is in 383's write-up.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up
@@ -49,8 +49,8 @@ Act 1 is one run (288): where a section needs a new run from an Act 1 scenario, 
 completes the main quest by cheat through the Telescope, whose completion retires the run
 into Act 2 (as the driver's `toAct2` does from an Act 1 checkpoint).
 
-1. A fresh game through the normal UI only, the opening through Full Load, no Retirement and
-   no boredom cap; then from the Telescope's checkpoint into Act 2 (2120, run 2, no run
+1. A fresh game through the normal UI only, the opening through Double Duty (a second program
+   set up from the right column), no Retirement and no boredom cap; then from the Telescope's checkpoint into Act 2 (2120, run 2, no run
    summary), and at Act 2's boredom cap the forced retirement's summary and the next run.
 2. Every panel (`late_unlocks`), the cheats and the replay check.
 3. Speeds, click-to-buy, a reload keeping the save, another revision's save loaded as it is (290).

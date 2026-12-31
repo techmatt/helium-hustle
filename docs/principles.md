@@ -40,7 +40,7 @@ credits, a building count) is not seen.
 |---|---|---|---|---|
 | M1 | First Light: self-sustaining energy | 2 Solar Panels owned (the quest First Light) | capability | run 1, day 0–350 |
 | M2 | First Shipment: full pipeline working | first shipment launched | event | run 1, day 250–700 |
-| M3 | Program Awakening: first meaningful automation | 2 Data Centers owned: a second processor (no quest asks for it) | capability | runs 1–2 |
+| M3 | Program Awakening: first meaningful automation | 2 Data Centers owned: a second processor (the quest Double Duty asks for it) | capability | runs 1–2 |
 | M4 | First Retirement | first retirement (since 288 always Act 1's end, at the Telescope) | event | end of run 1 (its day: run 1's length bands, below) |
 | M5 | Positive Credit Flow | credits earned in the run over the last 100 days ≥ 25 a day | rate | runs 2–4 |
 | M6 | Speed Becomes Useful: automation + speed synergy | 3 Data Centers owned and credits earned ≥ 100 a day over 100 days | capability + rate | runs 3–5 |

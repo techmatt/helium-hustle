@@ -108,7 +108,7 @@ const BIG: &str = "qbig_launch";
 fn big_launch_asks_for_a_full_launch_at_110_percent_demand() {
     let r = rules();
     let mut g = r.new_game(1);
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade"] {
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qdouble_duty", "qtrade"] {
         g.career.completed_quests.insert(q.into());
     }
     assert!(r.view(&g).side_quests.is_empty(), "Act 1 has no side quest");

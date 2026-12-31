@@ -186,9 +186,11 @@ pub enum Condition {
     ShipsOpen,
     /// (564) At least `count` programs each ran, the same day, a line that takes its program's
     /// day, on a processor working there (`events::programs_today`; notes and other free lines
-    /// don't count).
+    /// don't count), and (630) at least `data_centers` Data Centers, Cryo ones included, are owned
+    /// that day (`events::data_centers`). Nothing latches.
     ProgramsSameDay {
         count: u32,
+        data_centers: u32,
     },
     /// (564) Every part holds now, in this run, begun on the startup program and still
     /// hands-free (`events::run_standing`), having begun after the quest opened (595). Nothing latches: parts met in two runs don't add up.

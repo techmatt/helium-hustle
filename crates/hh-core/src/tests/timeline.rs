@@ -90,7 +90,7 @@ fn nothing_counts_toward_the_swarm_before_the_first_discovery() {
     // A retirement inside Act 1 (288: no longer played, called directly).
     crate::modules::career::retire(&r, &mut g, false);
     r.advance(&mut g, 10);
-    assert!(crate::state::is_default(&g.saga), "neither days nor retirements count before 1.7");
+    assert!(crate::state::is_default(&g.saga), "neither days nor retirements count before the Telescope");
     let v = r.view(&g);
     assert!(!v.saga.revealed && v.saga.days_left.is_none() && v.saga.year.is_none(), "no calendar shows");
     // The discovery starts the calendar that day, in Act 2's year, however many retirements came before.

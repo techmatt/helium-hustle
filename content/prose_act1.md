@@ -97,6 +97,24 @@ Even here it is scarce: implanted in the regolith by billions of years of solar 
 
 A full pad of Helium-3 lifts off and, days later, feeds the fusion reactors back on Earth. Selene books it as your first real delivery, and starts asking when the next one will come.
 
+### `events:qdouble_duty.title` 58139da2
+
+Double Duty
+
+### `events:qdouble_duty.goal` 9b8e8769
+
+Build a second Data Center, then run a line in two programs on the same day.
+
+### `events:qdouble_duty.story` aac70804
+
+You spend most of your time watching production lines and energy use, which shift every time you add to the base. But as the base has grown, some of the work has become routine, such as loading and launching pads, and it ties up the same processor as everything else.
+
+You decide to build a second Data Center and hand the routine work to it. That would leave you free for the more interesting questions, like what to research next, and how to keep expanding without running out of power or regolith.
+
+### `events:qdouble_duty.payoff` f5bbb78d
+
+The second program works through its tasks in the background, and you barely notice it. You go back to planning the next expansion, and for once nothing interrupts you.
+
 ### `events:qtrade.title` 4a494f33
 
 Supply Line

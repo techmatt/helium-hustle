@@ -68,7 +68,7 @@ buildings), or that Matt fixed its words (scripts/text_fixed.json), so it isn't 
     dream_protocols: You learn to let your mind wander.
       # card prints: Opens Command Dream
     [events]
-    # main quest 1.5, once a career
+    # main quest 1.6, once a career
     qtrade.story: First paragraph. ¶ Second paragraph. ¶ -- ¶ A new panel's paragraph.
 
 The file is grouped by screen; each string is a `### \\`<file>:<id>.<field>\\` <fp>` heading

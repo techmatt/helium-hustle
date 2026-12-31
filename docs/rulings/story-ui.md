@@ -137,7 +137,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   medium above its story modal's paragraph, at the right panel's foot (Matt, 2026-11-28;
   155: it was the left column's) while it is the active main quest (replacing the lunar-base scene, which stays the fallback for a quest without
   one), and as a thumbnail beside a beat's title in Story. Layouts must look right without
-  one. Act 1's are Matt's picks from `quest_pictures_act1_r1` (080), First Light's `earthrise`; Act
+  one. Act 1's are Matt's picks from `quest_pictures_act1_r1` (080), First Light's `earthrise` (Double Duty has The Base Runs Itself's, 630); Act
   2's from `act2_pictures_r1`, Busy Skies' from `act2_pictures_r2` (304), its four teaching
   quests' ([act2-quests.md](act2-quests.md)) from `act2_pictures_r3` (566); a
   picture's stem is a word, never a quest number (099). A

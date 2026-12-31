@@ -353,8 +353,8 @@ pub struct Today {
     #[serde(skip)]
     pub replaced: LinesPassed<u32>,
     /// Per program, the runs its processors made today (one line a day, a run per processor) and
-    /// how they went: a program tab's light, and (564) which programs ran at all, which Parallel
-    /// Processing's goal reads.
+    /// how they went: a program tab's light, and (564) which programs ran at all, which Double
+    /// Duty's and Parallel Processing's goals read.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub steps: BTreeMap<u32, StepTally>,
     /// Every flow by resource, then by source: the resource breakdown, and

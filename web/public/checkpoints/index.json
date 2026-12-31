@@ -1,7 +1,7 @@
 [
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -17,15 +17,15 @@
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
     "quest": "qpower_boot_sequence",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 1,
     "seed": "193147",
     "tick": 0
   },
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
     "day": 61,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -43,15 +43,15 @@
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
     "quest": "qsmelting",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 1,
     "seed": "193147",
     "tick": 61
   },
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
     "day": 121,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -70,15 +70,15 @@
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
     "quest": "qfirst_shipment",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 1,
     "seed": "193147",
     "tick": 121
   },
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
     "day": 241,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -98,15 +98,15 @@
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
     "quest": "qfull_load",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 1,
     "seed": "193147",
     "tick": 241
   },
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
     "day": 436,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -120,22 +120,52 @@
       "side_quests": [],
       "waves_beaten": []
     },
-    "id": "qtrade",
-    "name": "1.5 — Supply Line",
+    "id": "qdouble_duty",
+    "name": "1.5 — Double Duty",
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
-    "quest": "qtrade",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "quest": "qdouble_duty",
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 1,
     "seed": "193147",
     "tick": 436
   },
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
+    "day": 450,
+    "format": "hh-checkpoint/1",
+    "holds": {
+      "achievements": [],
+      "quests": [
+        "1.1 — First Light",
+        "1.2 — Smelting",
+        "1.3 — First Shipment",
+        "1.4 — Full Load",
+        "1.5 — Double Duty"
+      ],
+      "side_quests": [],
+      "waves_beaten": []
+    },
+    "id": "qtrade",
+    "name": "1.6 — Supply Line",
+    "named": false,
+    "overrides": [],
+    "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
+    "player_code": "73b16423ee47a9e2",
+    "quest": "qtrade",
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
+    "run": 1,
+    "seed": "193147",
+    "tick": 450
+  },
+  {
+    "config_hash": "73919b0390b82911",
+    "content_code": "76f2eaca6fdef18a",
     "day": 791,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -145,27 +175,28 @@
         "1.2 — Smelting",
         "1.3 — First Shipment",
         "1.4 — Full Load",
-        "1.5 — Supply Line"
+        "1.5 — Double Duty",
+        "1.6 — Supply Line"
       ],
       "side_quests": [],
       "waves_beaten": []
     },
     "id": "qa_voice",
-    "name": "1.6 — Friends in High Places",
+    "name": "1.7 — Friends in High Places",
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
     "quest": "qa_voice",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 1,
     "seed": "193147",
     "tick": 791
   },
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
     "day": 1499,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -175,28 +206,29 @@
         "1.2 — Smelting",
         "1.3 — First Shipment",
         "1.4 — Full Load",
-        "1.5 — Supply Line",
-        "1.6 — Friends in High Places"
+        "1.5 — Double Duty",
+        "1.6 — Supply Line",
+        "1.7 — Friends in High Places"
       ],
       "side_quests": [],
       "waves_beaten": []
     },
     "id": "qdeep_space_telescope",
-    "name": "1.7 — Deep Space Telescope",
+    "name": "1.8 — Deep Space Telescope",
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
     "quest": "qdeep_space_telescope",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 1,
     "seed": "193147",
     "tick": 1499
   },
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -206,9 +238,10 @@
         "1.2 — Smelting",
         "1.3 — First Shipment",
         "1.4 — Full Load",
-        "1.5 — Supply Line",
-        "1.6 — Friends in High Places",
-        "1.7 — Deep Space Telescope"
+        "1.5 — Double Duty",
+        "1.6 — Supply Line",
+        "1.7 — Friends in High Places",
+        "1.8 — Deep Space Telescope"
       ],
       "side_quests": [],
       "waves_beaten": [
@@ -246,15 +279,15 @@
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
     "quest": "qexperiments_service",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 2,
     "seed": "193147",
     "tick": 3502
   },
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -264,9 +297,10 @@
         "1.2 — Smelting",
         "1.3 — First Shipment",
         "1.4 — Full Load",
-        "1.5 — Supply Line",
-        "1.6 — Friends in High Places",
-        "1.7 — Deep Space Telescope"
+        "1.5 — Double Duty",
+        "1.6 — Supply Line",
+        "1.7 — Friends in High Places",
+        "1.8 — Deep Space Telescope"
       ],
       "side_quests": [],
       "waves_beaten": [
@@ -304,15 +338,15 @@
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
     "quest": "qexperiments_service",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 2,
     "seed": "193147",
     "tick": 3502
   },
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
     "day": 1499,
     "dev": true,
     "format": "hh-checkpoint/1",
@@ -323,8 +357,9 @@
         "1.2 — Smelting",
         "1.3 — First Shipment",
         "1.4 — Full Load",
-        "1.5 — Supply Line",
-        "1.6 — Friends in High Places"
+        "1.5 — Double Duty",
+        "1.6 — Supply Line",
+        "1.7 — Friends in High Places"
       ],
       "side_quests": [],
       "waves_beaten": []
@@ -347,15 +382,15 @@
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
     "quest": "qdeep_space_telescope",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 1,
     "seed": "193147",
     "tick": 1499
   },
   {
     "config_hash": "73919b0390b82911",
-    "content_code": "f642ad8242939845",
+    "content_code": "76f2eaca6fdef18a",
     "day": 0,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -379,9 +414,10 @@
         "1.2 — Smelting",
         "1.3 — First Shipment",
         "1.4 — Full Load",
-        "1.5 — Supply Line",
-        "1.6 — Friends in High Places",
-        "1.7 — Deep Space Telescope",
+        "1.5 — Double Duty",
+        "1.6 — Supply Line",
+        "1.7 — Friends in High Places",
+        "1.8 — Deep Space Telescope",
         "2.1 — The Lunar Frontier",
         "2.2 — Artificial Cognition",
         "2.3 — Parallel Processing",
@@ -463,8 +499,8 @@
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
     "player_code": "73b16423ee47a9e2",
     "quest": "qsilenced",
-    "rules_code": "8f46a81e42feface",
-    "rules_revision": 282,
+    "rules_code": "2944807a22430fcc",
+    "rules_revision": 283,
     "run": 1,
     "seed": "193147",
     "tick": 62353

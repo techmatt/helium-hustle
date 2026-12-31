@@ -33,7 +33,7 @@ beats, quest line, side quests and unlocks, and its pads.
 - **Act 1's main quest line (2026-11-26, numbers placeholders, in `content/`).** First
   Light (Solar Panels), Smelting (a Smelter; Matt's parked edit, 288), First
   Shipment (a titanium launch), Full Load (a full He-3 pad; the Launch Pads command opens),
-  Supply Line (credits from launches this run), Friends in High Places (rank 5 on any
+  Double Duty (two Data Centers, two programs on one day; below), Supply Line (credits from launches this run), Friends in High Places (rank 5 on any
   axis; Geopolitical Intelligence and Programming open as it starts), Deep Space
   Telescope. A quest's number comes from its place in the chain, never the data. No Science
   quest (deleted 2026-11-26): players find Research Labs useful on their own. Blueprints is no quest: players work it out
@@ -51,6 +51,14 @@ beats, quest line, side quests and unlocks, and its pads.
   hand from its card. Load Pads opens with the first pad. Supply Line never mentions
   speculators, who arrive on their own (playtest batch 1, 2026-11-25). *Default (095):* Friends in High
   Places reads this run's rank.
+- **Double Duty teaches a second program (Matt, Dec 31; 630),** between Full Load and Supply Line: two Data
+  Centers owned and two programs each running a line that takes a day, all on one day; programs already
+  running count. *Why:* nothing else in Act 1 asks for a second Data Center or a second program, so Act 2's
+  Parallel Processing would jump from one program to five, and Act 1 has no boredom cap, so it is the safe
+  place to try two. It gives nothing (the processor is the reward) and no unlock waits on it. Programming
+  isn't open yet, so all of it works from the right column, with no tutorial popup. Sim players pass it by
+  *Sim quest* ([rules/cheats.md](../rules/cheats.md)). *Default (630):* the quest shows one bar, the programs
+  that ran a line today, with no ticked parts (Matt: stands); its picture is The Base Runs Itself's.
 - **Burnout and the rival AI leave the line (2026-11-25).** Burnout: the first time boredom bites is
   a modal story event (*default (095):* boredom's phase 2, once a career, `boredom_bites`);
   every forced retirement (Act 2 on) is a modal saying why the AI retired and that years

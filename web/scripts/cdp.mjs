@@ -193,10 +193,11 @@ export async function launch({ width, height, emulate = false, profileRoot, port
 
 /** The buy command a first-shipment loop runs for a building it can't afford yet: its
  * `short` resources (a card's `data-short`) and the credits in hand pick Buy Titanium,
- * then Buy Regolith; null when neither applies. Pure: e2e's and qa's loops share it. */
+ * then Buy Regolith, then Buy Ice; null when none applies. Pure: e2e's and qa's loops share it. */
 export function shortCommand(short, credits) {
   if (short.includes('titanium') && credits >= 25) return 'buy_titanium';
   if (short.includes('regolith') && credits >= 12) return 'buy_regolith';
+  if (short.includes('ice') && credits >= 12) return 'buy_ice';
   return null;
 }
 

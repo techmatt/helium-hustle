@@ -1430,7 +1430,7 @@ async function pass(seed, width, theme, others = []) {
     // Run 1, Act 1's one run (288: no retirement, no boredom cap), played from the screen:
     // buildings in a fixed order, a program that sells compute or buys what the next
     // building lacks, loads and launches. e2e.mjs's playOpening is the other copy, kept apart
-    // on purpose: it stops at Full Load and checks the story on the way (its own ORDER, a
+    // on purpose: it stops at Double Duty and checks the story on the way (its own ORDER, a
     // full pad before a launch), where this one plays on to look at screens (a
     // longer ORDER, a launch at 10 cargo, but a full pad during Full Load; Programming goes
     // on sale only as Friends in High Places starts, bought then, which ends the played part).
@@ -1439,6 +1439,9 @@ async function pass(seed, width, theme, others = []) {
       ['storage_depot', 1], ['solar_panel', 4], ['launch_pad', 1], ['solar_panel', 5], ['refinery', 1],
       ['excavator', 3], ['refinery', 2], ['solar_panel', 7], ['fabricator', 1], ['research_lab', 1], ['data_center', 2],
     ];
+    // During Double Duty, only what the second Data Center needs (e2e.mjs's DOUBLE_ORDER): a second Refinery's
+    // regolith would go to the Smelter as fast as it is bought.
+    const DOUBLE_ORDER = [['fabricator', 1], ['excavator', 4], ['data_center', 2]];
     const look = () =>
       evaluate(`(() => {
         const res = {};
@@ -1501,6 +1504,7 @@ async function pass(seed, width, theme, others = []) {
     await speed(RUN1_SPEED);
     const started = Date.now();
     let retireTileNoted = false;
+    let secondProgram = false;
     // Act 1 never ends on its own before the Telescope: the played part ends once
     // Programming is bought, or after RUN1_MS (the autopilot plays the rest).
     while (Date.now() - started < RUN1_MS) {
@@ -1517,7 +1521,17 @@ async function pass(seed, width, theme, others = []) {
       if (s.nav.includes('programs')) break;
       await panel('buildings');
       const bs = await page.buildings();
-      const goal = ORDER.find(([id, n]) => bs[id] && bs[id].owned < n);
+      // Double Duty (630): the second Data Center's processor goes to a line in Program B, once.
+      if (s.quest === 'qdouble_duty' && bs.data_center?.owned >= 2 && !secondProgram) {
+        secondProgram = true;
+        await panel('commands');
+        await click('.prog-tabs button[data-program="1"]', 'Program B');
+        await click('[data-testid="add-cloud_compute"]', 'a line in Program B');
+        await click('[data-testid="proc-plus"]', "Program B's processor");
+        await click('.prog-tabs button[data-program="0"]', 'Program A');
+        continue;
+      }
+      const goal = (s.quest === 'qdouble_duty' ? DOUBLE_ORDER : ORDER).find(([id, n]) => bs[id] && bs[id].owned < n);
       if (goal && bs[goal[0]].buyable) {
         // The run may end (a forced retirement's summary) between the read and the click.
         if (await exists(`[data-testid="buy-${goal[0]}"]`)) await click(`[data-testid="buy-${goal[0]}"]`, `buy ${goal[0]}`);
@@ -1546,7 +1560,10 @@ async function pass(seed, width, theme, others = []) {
           continue;
         }
       }
-      if ((bs.launch_pad?.owned ?? 0) > 0) {
+      // Double Duty's second Data Center needs circuits: what the next building lacks comes before the pad
+      // (a Fabricator costs ice, which only Buy Ice brings).
+      const buyShort = goal ? shortCommand(bs[goal[0]].short, credits) : null;
+      if ((bs.launch_pad?.owned ?? 0) > 0 && !(s.quest === 'qdouble_duty' && buyShort)) {
         await panel('launch_pads');
         // A new pad has no cargo: pick Helium-3, or Titanium while First Shipment allows only that.
         if ((await evaluate(`document.querySelector('[data-pad="0"] select')?.value ?? null`)) === '') {
@@ -1577,7 +1594,7 @@ async function pass(seed, width, theme, others = []) {
         const pads = await page.padNumbers();
         if ((s.res.propellant ?? 0) < pads.fuel && credits >= 12) cmd = 'buy_propellant';
         else if ((s.res[good] ?? 0) >= pads.load && (fullLoad ? !full : cargo < firstLoad)) cmd = 'load_pads';
-      } else if (goal) cmd = shortCommand(bs[goal[0]].short, credits) ?? cmd;
+      } else cmd = buyShort ?? cmd;
       await page.runOnly(cmd, s.lines, { skipDisabled: true });
       await sleep(60);
     }
