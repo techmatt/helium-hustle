@@ -2,7 +2,7 @@
 // side, the swarm's scouts and Earth's warships, drawn with Matt's picked art
 // (`src/assets/space/<id>.webp`: `space_art` for Earth, the Moon and Earth's ships, cut by
 // experiments/results/241_space_view_rework/cut_sprites.py with `swarm_art`'s Resonator;
-// the crystal Scout, Surveyor, Drone and Lancer and AEGIS from `first_contact_art_r1`/`_r2`,
+// the crystal Scout, Surveyor, Shard and Lancer and AEGIS from `first_contact_art_r1`/`_r2`,
 // cut by experiments/results/261_wire_first_contact_art/cut.py).
 // Display only: where each unit is drawn is spacePlace.ts's (the framing, sizes, trips,
 // drift and parking orbit). Earth's warships, and a scout while they fight it, are drawn

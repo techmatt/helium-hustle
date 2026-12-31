@@ -127,14 +127,16 @@ fn complete_quest_moves_the_chain_on_and_replays() {
     let (g, warnings) = Record::from_json(&s.record().to_json()).unwrap().replay().unwrap();
     assert!(warnings.is_empty(), "{warnings:?}");
     assert_eq!(g.fingerprint(), s.state.fingerprint());
-    // The chain's end never completes.
+    // The last quest completes like any other; then the main quest's place holds the closing line.
     let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
     for _ in 0..chain.len() {
         if s.apply(&Action::Cheat { cheat: crate::Cheat::CompleteQuest }).is_err() {
             break;
         }
     }
-    assert_eq!(crate::modules::events::active_quest(&s.state).unwrap().id, chain.last().unwrap().id);
+    assert!(s.state.career.completed_quests.contains(&chain.last().unwrap().id));
+    assert!(crate::modules::events::active_quest(&s.state).is_none());
+    assert_eq!(crate::modules::events::no_quest(&s.state), Some("story_over"));
     assert!(s.apply(&Action::Cheat { cheat: crate::Cheat::CompleteQuest }).is_err());
 }
 

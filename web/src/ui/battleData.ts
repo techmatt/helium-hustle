@@ -101,7 +101,7 @@ type Look = { color: string; trim: string; size: number; px: number; shown: numb
  * battleLook.mjs checks it): its silhouette's hull and trim colors (583, Matt's pick: the six
  * ships in their track's hue, a light one a dim hull outlined in it, a heavy one solid; the enemy's
  * in reds and ambers) and its size in field units. Since 239 every ship and every
- * Drone and Lancer is three times 238's (fewer, stronger units), drawn about 1.2 times the
+ * Shard and Lancer is three times 238's (fewer, stronger units), drawn about 1.2 times the
  * size (Picket 11 → 13.5; larger crowds the formation's slots); the Scout and Surveyor are
  * unchanged, and the mothership grew (48 → 60) to stay well above the Dreadnought. */
 export const LOOK: Record<string, Look> = {

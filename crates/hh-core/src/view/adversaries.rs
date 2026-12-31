@@ -104,13 +104,43 @@ pub struct AtlasView {
     pub timeline: Option<AtlasTimelineView>,
 }
 
-/// One of ATLAS's actions: the size of its effect now (a share; 0 when none is under way) and
-/// the days until it is gone.
+/// One of ATLAS's actions: the size of its effect now (a share; 0 when none is under way), the
+/// days until it is gone, and (609) what it took over the last full day, in Credits, Energy or
+/// Regolith (`None` with none under way, or before the run's first day is played).
 #[derive(Debug, Clone, Serialize)]
 pub struct AtlasEffectView {
     pub action: Text,
     pub size: Fx,
     pub days: u64,
+    pub taken: Option<Fx>,
+}
+
+/// What `action`'s effect took of the last day's income, read from that day's flows: the Land tax's
+/// and Grid disruption's own, and for Lunar fracking what the buildings' regolith would have been
+/// more without it.
+fn taken(g: &GameState, action: &str, size: Fx) -> Option<Fx> {
+    if size <= Fx::ZERO || g.run.day == 0 {
+        return None;
+    }
+    let flow = |resource: &str, source: &str| {
+        g.run.today.flows.get(resource).and_then(|by| by.get(source)).map_or(Fx::ZERO, |f| f.consumed)
+    };
+    Some(match action {
+        atlas::LAND_TAX => flow(crate::modules::economy::CREDITS, atlas::TAX_SOURCE),
+        atlas::GRID_DISRUPTION => flow(crate::modules::economy::ENERGY, crate::modules::adversaries::ATLAS),
+        _ => {
+            let made = g.run.today.flows.get(atlas::REGOLITH).map_or(Fx::ZERO, |by| {
+                by.iter()
+                    .filter(|(source, _)| crate::content::content().building(source).is_some())
+                    .fold(Fx::ZERO, |sum, (_, f)| sum + f.produced)
+            });
+            let left = Fx::ONE - size;
+            if left <= Fx::ZERO {
+                return None;
+            }
+            made * size / left
+        }
+    })
 }
 
 /// (477) ATLAS's effects and actions over the `days` ahead, soonest first
@@ -199,10 +229,10 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
         acted: a.landed,
         effects: atlas::ACTIONS
             .iter()
-            .map(|&action| AtlasEffectView {
-                action,
-                size: atlas::effect(g, action),
-                days: a.effects.get(action).map_or(0, |e| e.left),
+            .map(|&action| {
+                let size = atlas::effect(g, action);
+                let days = a.effects.get(action).map_or(0, |e| e.left);
+                AtlasEffectView { action, size, days, taken: taken(g, action, size) }
             })
             .collect(),
         price: next.map_or(Fx::ZERO, |m| m.price),

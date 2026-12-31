@@ -219,18 +219,17 @@ def rows_of(texts, keep=None):
     return [r for s, _ in SCREENS for r in out[s]]
 
 
-def picker(texts, unreviewed=False, rules=None, names=True, all_acts=False, only=None, act=None):
-    """What rows_of keeps for `export`'s flags: Acts 1-2 unless `all_acts`; `unreviewed` the
+def picker(texts, unreviewed=False, rules=None, names=True, only=None, act=None):
+    """What rows_of keeps for `export`'s flags: `unreviewed` the
     strings the ledger doesn't hold as they read now, or, with `rules` (numbers), those rules'
     strings that are unreviewed or were reviewed under an older sheet."""
-    later = text_sheet.later_acts(texts)
     in_slice = in_act(texts, act) if act is not None else None
     version, sheet_rules = text_sheet.sheet()
     ledger = text_sheet.read_ledger() if unreviewed else {}
     asked = [(n, sheet_rules[n]) for n in rules or []]
 
     def keep(key, value, row):
-        if not value or (not all_acts and later(key, row)) or (not names and text_sheet.kind(key) == 'names'):
+        if not value or (not names and text_sheet.kind(key) == 'names'):
             return False
         if in_slice is not None and not in_slice(key.split(':')[0], key, row):
             return False

@@ -31,7 +31,7 @@ Split from [ui.md](ui.md) (219) at its size margin; the UI's own rulings stay th
   (`quinn_young_r1` candidate 6) is canonical: every draw that shows Dr. Quinn uses it as
   its reference image. She never has a cane, in any image (Matt, 2026-12-02).
 - **First contact's look (Matt, Dec 5; first_contact_art_r1 and _r2, wired by 261).** The
-  swarm is faceted crystal: Scout violet, Surveyor cyan, Drone cyan (three blades round a gem
+  swarm is faceted crystal: Scout violet, Surveyor cyan, Shard cyan (three blades round a gem
   core), Lancer violet (crescent and needle threaded with three rings); the Resonator keeps its
   dark-glass sprite. AEGIS, humanity's one supership, is the phoenix (swept wings of gold
   radiator vanes), drawn about twice a Dreadnought's size. The first-contact, first-kill,

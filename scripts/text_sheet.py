@@ -1,7 +1,6 @@
 """What the text tools (`prose.py`, `text_check.py`) know of docs/text-rules.md and the strings:
 the sheet's version and which kinds of text each rule covers (read from the page itself), a
-string's kind, whether it belongs to Act 3 or later, the ledgers of reviewed strings and the strings
-whose words are Matt's own.
+string's kind, the ledgers of reviewed strings and the strings whose words are Matt's own.
 
 A string's kind: `story`, `card`, `help`, `terse` or `names` (the page's *Which text a rule
 covers*), from its content file and field.
@@ -30,18 +29,6 @@ NAMES = {'name', 'title'}
 STORY = {'story', 'payoff', 'summary', 'body'}
 TERSE_FILES = {'cortex_effects', 'earth_tech_tracks', 'projects', 'cortex'}  # their `text` and `parts`
 TERSE_PREFIXES = ('panels:menu.key_', 'panels:retirement.carries_')
-
-# Act 3 and later, by id prefix: what no field of the row says. The quests, side quests, acts
-# and scenes say it themselves (`later_acts`). A prefix that matches nothing fails
-# `prose.py check`.
-LATER = (
-    'buildings:tachyon_condenser.', 'buildings:neodymium_mine.', 'buildings:dyson_foundry.',
-    'projects:dyson_sphere.',
-    'resources:tachyon.', 'resources:neodymium.', 'resources:dyson_material.',
-    'nav:vault.', 'nav:dyson.',
-    'panels:vault.', 'panels:dyson.', 'panels:earth_tech.after_victory.', 'panels:activity.victory.',
-    'panels:timeline.super_next.', 'panels:timeline.spent_vault.',
-)
 
 
 def sheet():
@@ -108,26 +95,6 @@ def quest_acts(texts):
             current = opens.get(e['id'], current)
             acts[e['id']] = current
     return acts
-
-
-def later_acts(texts):
-    """A predicate on (key, row): does the string belong to Act 3 or later? A quest by its act
-    (acts.json: the act opening at or before it), a side quest by its beat, an act by its
-    number. The scene into Act 3 is Act 2's ending (its slides; Matt, #18604)."""
-    act_of = quest_acts(texts)
-
-    def later(key, row):
-        stem = key.split(':', 1)[0]
-        if stem == 'events':
-            if row.get('category') == 'side':
-                return int(str(row['beat']).split('.')[0]) >= 3
-            return act_of.get(row['id'], 1) >= 3
-        if stem == 'acts':
-            return row['act'] >= 3
-        if stem == 'scenes':
-            return (row.get('act') or 1) >= 4 or key.startswith('scenes:act3.objective.')
-        return key.startswith(LATER)
-    return later
 
 
 def read_fixed():

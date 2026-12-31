@@ -183,7 +183,7 @@ import { tally } from './setup.mjs';
   assert.equal(andList([]), '');
   assert.equal(andList(['Industry']), 'Industry');
   assert.equal(andList(['Industry', 'Fringe']), 'Industry and Fringe');
-  assert.equal(andList(['Industry', 'Aerospace', 'Society']), 'Industry, Aerospace and Society');
+  assert.equal(andList(['Industry', 'Aerospace', 'Society']), 'Industry, Aerospace, and Society');
   const tot = dayTotals([{ ...ind, from_focus: '0.25', from_funnel: '3', from_proving_grounds: '1' }, sp, { ...fr, from_passive: '9' }]);
   assert.deepEqual(tot, { own: 1.25, directed: 4, total: 5.25, funnel: 3, provingGrounds: 1 });
   // The popup's news: nothing on the first look, then what was reached since.

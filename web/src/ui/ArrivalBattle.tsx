@@ -202,7 +202,7 @@ export function ArrivalBattle({
     // The wave's whole size from its first tick (its units enter staggered), less those destroyed.
     const swarmLeft = f ? Math.max(0, f.wave_size - f.wave_killed) : 0;
     // An endless wave cleared, its next coming (timeline 1): the field is empty a while. Not
-    // the opening's lead-in, before any wave came (341: "Regrouping · back in 0 s" at every
+    // the opening's lead-in, before any wave came (341: it read "0 s" at every
     // wave's start, and all the while a story page held it).
     const regroup = f && !f.outcome && f.cleared && f.wave_size > 0 && f.next_wave_at !== null ? Math.max(0, (f.next_wave_at - f.tick) / TICKS_PER_SECOND) : null;
     return (
@@ -229,13 +229,9 @@ export function ArrivalBattle({
             <div class="space-card-title"><PanelLine id="arrival.the_swarm" /></div>
             <div class="space-card-big">
               {regroup !== null ? (
-                <>
-                  Regrouping
-                  <span class="space-card-unit" data-testid="battle-regroup">
-                    {' '}
-                    <PanelLine id="arrival.regroup" vars={{ seconds: regroup.toFixed(0) }} />
-                  </span>
-                </>
+                <span class="space-card-unit" data-testid="battle-regroup">
+                  <PanelLine id="arrival.regroup" vars={{ seconds: regroup.toFixed(0) }} />
+                </span>
               ) : f && f.wave_size > 0 ? (
                 <>
                   {swarmLeft}

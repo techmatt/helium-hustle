@@ -169,7 +169,7 @@ pub struct View {
     pub boost: Option<crate::action::Boost>,
     /// Sandbox is on (`Cheat::Sandbox`): the bottom bar's SANDBOX tag, with Cheats on or off.
     pub sandbox: bool,
-    /// The later acts (draft): calendar, swarm, vault, ending.
+    /// The timeline: calendar, swarm's arrival, records, past timelines.
     pub saga: SagaView,
     /// Earth Tech (earth_tech.md), from Act 2's start.
     pub earth_tech: Option<EarthTechView>,
@@ -251,6 +251,9 @@ pub struct View {
     pub ideology: Vec<AxisView>,
     pub projects: Vec<ProjectView>,
     pub quest: Option<QuestView>,
+    /// (609) Why there is none (`events::no_quest`: `story_over`, `swarm_coming`): the page says so
+    /// where the main quest shows.
+    pub no_quest: Option<Text>,
     pub completed_quests: Vec<Text>,
     /// The completed quests' texts, in chain order.
     pub story: Shown<Vec<StoryView>>,
@@ -550,6 +553,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         live_rewards: Shown::new(skip, "live_rewards", || self::projects::live_rewards(r, g)),
         excess_to_projects: !g.career.excess_off,
         quest,
+        no_quest: crate::modules::events::no_quest(g),
         completed_quests: quests::completed_quests(g),
         story: Shown::new(skip, "story", || quests::story_list(g)),
         side_quests,

@@ -20,13 +20,13 @@ the swarm's scouts come in waves and Earth builds warships to hunt them, its typ
 opened by Earth Tech. At the arrival the battle comes in three waves a year apart
 ([rules/arrival.md](rules/arrival.md); placeholders): Earth falls when its fleet is wiped out
 (the temporal reset, after which the timeline records pass down), and the mothership in the
-third wave destroyed ends the timeline too, the next one in Act 3 (Matt, message 7409).
+third wave destroyed ends the timeline too (Matt, message 7409).
 
 **The main quest line holds only what the player must achieve** (Matt, Dec 5; 258;
 [rulings/act2.md](rulings/act2.md)): beats that come with time (the countdown, scouts, the
 arrival, Dr. Quinn's scenes) are scenes and banners, never quests. The Countdown is Act 2's
-objective modal (its text has no date; the date is a UI line under it); the arrival's Drones
-text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
+objective modal (its text has no date; the date is a UI line under it); The Swarm, on the
+fleet in sight, is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 ([rules/arrival.md](rules/arrival.md), *Fleet strength*).
 
 | Quest (id) | Condition | Opens | Status |
@@ -39,7 +39,7 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | 2.6 The Base Runs Itself `qbase_runs_itself` (564) | in one such run, started after this quest opens: 10 full pads launched, 25 buildings owned, 5 research items completed. Opens in timeline 1 | once: 1,000 Science (582) | draft |
 | 2.7 Busy Skies `qearths_armada` (once a timeline has ended, 602) | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | | draft |
 | 2.8 First Encounter `qfirst_encounter` | wave 1 beaten (timeline 1's fall is certain, so a later timeline's goal); met early, it skips what is left before it, told in one popup | | draft |
-| 2.9 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
+| 2.9 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`) | nothing: the ending scene, closing on the card "To be continued", and play goes on (609) | draft |
 | 2.a Full cluster `qfull_cluster` (side, beside 2.1 on flag `act2`) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
 | 2.b Friends Everywhere `qthree_voices` (side, beside 2.1 on flag `later_timeline`: from timeline 2) | rank 5 on each axis in one timeline, in any of its runs (489) | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
 | 2.c Know Thyself `qknow_thyself` (side, after 2.2) | 3 talent points spent | for good: one more talent point | draft |
@@ -50,6 +50,10 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | 2.h Big Launch `qbig_launch` (side, beside 2.1 on flag `act2`; 513) | a full launch, by pad or Mass Driver, at 110% demand or more (586), after the speculators' cut (Matt) | for good: each run's first full launch sells at 125% demand | draft |
 | 2.i Electric Sheep `qelectric_sheep` (side, beside 2.1 on flag `retired_in_act2`: from the first retirement within Act 2; 564) | 1,000 boredom relieved in one run, by anything repeatable (Matt) | for good: boredom cap +100 | draft |
 
+**With no main quest open** (609) one line stands in its place, in the quest box and Story: after The Base
+Runs Itself in timeline 1, how long until the swarm reaches Earth; after Silence the Resonator, that the
+story is to be continued ([rules/events-display.md](rules/events-display.md), *No main quest*).
+
 **Act 2's first run opens** (288, what Act 1 no longer has): the first retirement's
 `first_retirement` (flag `retired`): the Retirement panel (voluntary retirement), Blueprint
 Archive and Foundation Grant, and Daydreaming, Thought Experiments (Theorize) and
@@ -58,10 +62,9 @@ Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built; `
 by the boredom cap Act 2 has); and the three rank-5 ideology projects, together.
 
 The design doc's story beats as built: Pressure valve, Rules, not orders
-and Packing light are unbuilt (no boredom sink; the control program and compression ruled
-Act 3 or later). Know thyself is Artificial Cognition's project and 2.c. Scouts: from 2160
+and Packing light are unbuilt (no boredom sink, control program, or compression). Know thyself is Artificial Cognition's project and 2.c. Scouts: from 2160
 ([rules/scouts.md](rules/scouts.md)), First Contact's slides at timeline 1's first wave,
 a modal at each later timeline's first wave and once a career at a second wave; other waves
-only an activity line. Drones: the arrival (2200, flag `swarm_arrived`), no retirement from then on.
+only an activity line. The arrival (2200, flag `swarm_arrived`): no retirement from then on.
 First fall: Dr. Quinn's scene, then the timeline summary. The mothership: wave 3, down 3
 vectors.

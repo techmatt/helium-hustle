@@ -13,13 +13,12 @@ excess production funding projects: [projects-ships.md](projects-ships.md).
 - No `run` scope (Matt, 246: every project lasts the timeline; run-long upgrades are
   research): a row naming it fails to load.
 - `timeline` (*global projects* to the player): in the career, kept across retirements, cleared at a
-  timeline's end unless a super timeline follows ([timeline.md](timeline.md)). Act 1 shares
+  timeline's end ([timeline.md](timeline.md)). Act 1 shares
   timeline 1's book: a `timeline` project completed in Act 1 (the Telescope) still counts as
   completed after the reveal, until timeline 1 ends.
 - `forever`: its completions are kept through every timeline end (271: Earth Tech's "Lasting
   research", no longer offered once completed). Its unfinished progress is not (Matt, Dec 29;
-  558): a retirement keeps it, a fall or a win loses it, and only a super timeline carries it
-  on. Until it is finished its card says so (the view's `one_timeline`).
+  558): a retirement keeps it, a fall or a win loses it. Until it is finished its card says so (the view's `one_timeline`).
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
@@ -131,7 +130,7 @@ waits. `fund <project> <resource> <N | max> [up to N]` (470) sets one cost's ([p
 
 ## Content
 
-`content/projects.json` (the Ships group, six ships and AEGIS: [projects-ships.md](projects-ships.md); the Dyson Sphere: draft, [timeline.md](timeline.md)); every
+`content/projects.json` (the Ships group, six ships and AEGIS: [projects-ships.md](projects-ships.md)); every
 row is `timeline` but one `forever`: Fringe's Lasting research. Each has `scope`, `unlock`, `costs`,
 `rewards` (only the Ships group's classes, the Science Institute Grant and the Orbital Drydock repeat).
 

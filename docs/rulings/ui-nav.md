@@ -16,8 +16,7 @@ Split from [ui.md](ui.md) in 440. The rest of the UI rulings are there.
   bar keeps full figures (Matt via 398). The order (Matt, Dec 7; 290, over 124's):
   Buildings, Research, Commands, Programs, Launch Pads, Projects, Adversaries, Ideologies,
   Timeline, Earth Tech, Space, Cortex, Retirement, Achievements, Story, Stats, Menu; hidden
-  tiles close up. *(default, 290)* Vault and Dyson go after Cortex and before
-  Retirement, still hidden (Meta's tile deleted in 293). Painted icons, no chip glyphs; the Cortex tile's is a stand-in
+  tiles close up. Painted icons, no chip glyphs; the Cortex tile's is a stand-in
   (Artificial Cognition's project art) and shows a green dot while a talent point can be spent.
 - **Icons (025-027).** One icon module, `web/src/ui/icons.tsx`, over
   `web/src/assets/{chips,nav,horizon}/`, so a new style swaps files only. Painterly nav icons

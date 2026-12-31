@@ -13,6 +13,7 @@ import {
   replayPages,
   scenePages,
   sideQuestPages,
+  summaryUp,
   tellPages,
 } from '../../src/story.ts';
 import { act1Quests, content } from '../content.mjs';
@@ -87,13 +88,13 @@ tally.n += act1.length;
 {
   const q = (id, o = {}) => ({ id, title: id.toUpperCase(), summary: '', goal: 'Do.', reward: '', effect: '', body: '', chain: true, skipped: true, story: ['Begin.'], payoff: ['Paid.'], picture: null, ...o });
   const story = [q('letting_go'), q('yards', { reward: 'More output.' }), q('base_runs'), q('encounter', { skipped: false })];
-  const act3 = { id: 'act3', act: 3, name: 'act3', quest: 'next', title: 'next', summary: ['Now.'], goal: 'Go.', picture: null, slides: [{ id: 'act3_1', card: false, image: 'act3_1', title: '', text: 'x', view: null, pan: null }] };
+  const next = { id: 'next_act', act: 3, name: 'next_act', quest: 'next', title: 'next', summary: ['Now.'], goal: 'Go.', picture: null, slides: [{ id: 'next_1', card: false, image: 'next_1', title: '', text: 'x', view: null, pan: null }] };
   const v = { run: 9, day: 5, story, event_texts: [], project_done: [], quest: { id: 'next', title: 'Next', goal: 'Go.', story: ['On.'], picture: null, act: 3 }, completed_quests: story.map((s) => s.id), saga: { ended: 1 } };
-  const opts = { pilot: false, hideSeen: true, scenes: [act3] };
+  const opts = { pilot: false, hideSeen: true, scenes: [next] };
   const told = () => Object.assign(newTold(), { lastQuest: 'letting_go', lastAct: 2 });
   const t = told();
   const pages = tellPages(v, 'play', t, opts);
-  assert.deepEqual(pages.map((p) => p.quest), ['encounter', 'encounter', 'act3', 'next', 'ahead_of_schedule'], "the win's popups and scene, then one page");
+  assert.deepEqual(pages.map((p) => p.quest), ['encounter', 'encounter', 'next_act', 'next', 'ahead_of_schedule'], "the win's popups and scene, then one page");
   const last = pages.at(-1);
   assert.deepEqual([last.title, last.close], ['Ahead of Schedule', 'OK']);
   assert.deepEqual(last.ahead.map((a) => [a.title, a.reward]), [['LETTING_GO', ''], ['YARDS', 'More output.'], ['BASE_RUNS', '']]);
@@ -171,16 +172,34 @@ tally.n += act1.length;
   const first = tellPages(view(1, 2), 'play', t, opts());
   assert.deepEqual(first.map((p) => [p.quest, p.kind]), [['first_fall', 'slide'], ['first_fall', 'slide']], 'the first fall: its scene, no objective');
   assert.deepEqual(tellPages(view(1, 2), 'play', t, opts()), [], 'once');
-  // 602: the quest a fall opens is told after the fall's scene.
+  // 609: the quest a fall opens is told after the timeline summary: its pages wait for it.
   const opened = newTold();
   tellPages(view(0), 'load', opened, opts());
   const skies = { ...view(1, 2), quest: { id: 'skies', act: 2, title: 'Q', goal: 'G.', story: ['T.'] } };
-  assert.deepEqual(tellPages(skies, 'play', opened, opts()).map((p) => p.quest), ['first_fall', 'first_fall', 'skies'], 'the fall, then its quest');
-  tally.n += 1;
+  const told = tellPages(skies, 'play', opened, opts({ ending: true }));
+  assert.deepEqual(told.map((p) => [p.quest, !!p.afterSummary]), [['first_fall', false], ['first_fall', false], ['skies', true]], 'the fall, then its quest');
+  const up = (phase, storyPages) => summaryUp({ fall: phase && { phase }, storyPages });
+  assert.deepEqual([up('story', told), up('summary', told), up('summary', told.slice(2)), up('summary', []), up(null, [])], [false, false, true, true, false], "the summary shows once the fall's own pages are read");
+  // 609: the first arrival won plays the act's end once a career; a load past it plays nothing.
+  const end = [beat('act2_end', { on: 'won' }, ['a2_end1', 'a2_close'])];
+  const w = newTold();
+  tellPages(view(1, 2), 'load', w, opts({ scenes: end }));
+  const won = (n) => view(1, 2 + n, Array.from({ length: n }, () => ({ outcome: 'won' })));
+  assert.deepEqual(tellPages(won(1), 'play', w, opts({ scenes: end })).map((p) => p.quest), ['act2_end', 'act2_end'], 'the first win: its slides');
+  assert.deepEqual(tellPages(won(2), 'play', w, opts({ scenes: end })), [], 'once a career');
+  assert.deepEqual(tellPages(won(1), 'load', newTold(), opts({ scenes: end })), [], 'a load past it: nothing');
+  // The quest it finishes has no closing text: no empty popup after "To be continued".
+  const last = { ...text('qlast', null), chain: true, story: ['S.'], goal: 'G.', reward: '' };
+  const over = (q) => tellPages({ ...won(1), story: [q], quest: null, no_quest: 'story_over' }, 'play', w, opts({ scenes: end })).map((p) => p.quest);
+  w.lastQuest = 'qlast';
+  assert.deepEqual(over(last), [], 'the ending told it');
+  w.lastQuest = 'qlast2';
+  assert.deepEqual(over({ ...last, id: 'qlast2', payoff: ['P.'] }), ['qlast2'], 'one with a payoff still shows it');
+  tally.n += 7;
   const second = tellPages(view(2, 3), 'play', t, opts());
   assert.deepEqual(second.map((p) => [p.quest, p.kind, p.panel, p.close, p.title]), [['fall_again', 'story', 'm', 'OK', 'fall_again']], 'a later fall: one modal, its painting');
   assert.equal(tellPages(view(3, 4), 'play', t, opts()).length, 1, 'every later fall');
-  assert.deepEqual(tellPages(view(3, 4, [{ outcome: 'super' }]), 'play', t, opts()), [], 'a super timeline is no fall');
+  assert.deepEqual(tellPages(view(3, 4, [{ outcome: 'won' }]), 'play', t, opts()), [], 'a timeline won is no fall');
   assert.ok(t.scenes.has('first_fall') && t.scenes.has('fall_again') && !t.scenes.has('forum'), 'played beats count as played');
   // The calendar hook given a year: the forum in timeline 1 once, the short form each timeline from 3.
   const cal = (y) => opts({ calendar: () => y });
@@ -261,8 +280,6 @@ tally.n += act1.length;
   const opened = tellPages(view(1, [], q), 'play', newTold(), opts());
   assert.deepEqual(opened.map((p) => [p.text, p.task]), [['Begin.', 'Do it.']], 'a new quest opens with its task last');
   assert.equal(opened.at(-1).close, undefined, 'a quest intro ends on Begin');
-  const epilogue = tellPages(view(1, [], { ...q, id: 'qepilogue' }), 'play', newTold(), opts());
-  assert.equal(epilogue.at(-1).close, 'OK', "the Epilogue's intro ends on OK (Matt, 165)");
   // A quest boundary is two modals (139): the finished quest's completion (its payoff if
   // any, then its own reward, if any) and the next quest's intro (its story, its goal
   // last, never a reward).

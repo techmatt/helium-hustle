@@ -184,13 +184,6 @@ pub enum Action {
     SetStartup {
         loadout: Option<u32>,
     },
-    // Draft (042), the later acts (docs/rules/timeline.md):
-    /// Move the run's whole stock of a resource into the vault.
-    Deposit {
-        resource: String,
-    },
-    /// Spend the vault on a super timeline.
-    BeginSuperTimeline,
     // The Cortex (docs/rules/cortex.md):
     /// A rank in a node, or a split socket's part (picked, or switched free once owned).
     CortexAdd {
@@ -275,8 +268,8 @@ pub enum Cheat {
     CompleteResearch,
     /// Completes the active main quest as play would (its unlocks and
     /// `on_complete` grants), its condition unmet: the debug "Set current
-    /// quest" uses it past where a sim player gets. Refused on a quest that
-    /// never completes (the Epilogue).
+    /// quest" uses it past where a sim player gets. Refused once the
+    /// last one is done.
     CompleteQuest,
     /// Sets what a project's completions cost, for the rest of the career, in place of
     /// its content row's costs (`GameState::cost_overrides`): the same resources, each

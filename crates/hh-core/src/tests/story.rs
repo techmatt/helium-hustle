@@ -209,8 +209,8 @@ fn unlocks_are_staggered() {
     assert!(shown(&r, &g).contains(&"geopolitical_intelligence") && shown(&r, &g).contains(&"programming"));
     g.career.completed_quests.insert("qa_voice".into());
     assert!(shown(&r, &g).contains(&"programming"));
-    // 350: Overclock Boost waits for Earth Tech's Overclocking; Modular Construction for Act 3
-    // (409).
+    // 350: Overclock Boost waits for Earth Tech's Overclocking; Modular Construction for
+    // nothing built (409).
     assert!(!shown(&r, &g).contains(&"overclock_boost") && !shown(&r, &g).contains(&"modular_construction"));
     // 452, 563: each waits for the one it builds on alone, in Act 1 too.
     assert!(!shown(&r, &g).contains(&"conditional_logic"));
@@ -246,8 +246,8 @@ fn stats_adds_up_a_categorys_overclocks() {
 }
 
 /// 350 (Matt): Earth Tech's Overclocking (Industry row 2) opens the overclock commands and
-/// Overclock Boost; Modular Construction (1000 science) is hidden until an Act 3 gate (409: none
-/// yet); an earlier run's
+/// Overclock Boost; Modular Construction (1000 science) is hidden (409: Act 3's, nothing
+/// opens it yet); an earlier run's
 /// purchase never stands in for a `research_purchased` gate this run (Efficient Dreaming).
 #[test]
 fn overclocking_node_and_modular_construction() {
@@ -980,7 +980,11 @@ fn quinn_beats_are_triggered_scenes() {
     assert_eq!(first.slides[5].image, "a1_1", "the wake reuses Act 1's boot painting");
     for s in views.iter().filter(|s| s.trigger.is_some()) {
         assert!(s.act.is_none() && s.quest.is_empty() && s.summary.is_empty(), "{}: a beat has no objective", s.id);
-        assert!(s.slides.iter().all(|l| !l.card && !l.text.is_empty()), "{}: a beat's slides all carry text", s.id);
+        for l in &s.slides {
+            // Act 2's end closes on a card: its painting and its title, no text (609).
+            let closing = l.id == "a2_close";
+            assert_eq!((l.card, l.text.is_empty()), (closing, closing), "{}: a beat's slides all carry text", s.id);
+        }
     }
 }
 

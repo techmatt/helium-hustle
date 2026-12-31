@@ -114,8 +114,8 @@ the others, and all of them while the quest's own basket (a rank's score) plus `
 doesn't fit the run's days left; science waits for the planner's research before a project
 takes it; a boredom tool that spends science (none at present) waits while the goal asks for it; labs pause when nothing asks for
 science; a run earning more a day (by the model) than it has averaged is not retired as
-stale; a look ends at a retirement; the author's later-act hand (`agents/arc.rs`) stays out
-unless the `acts` knob names a later act (the autopilot's drivers: `acts=9`).
+stale; a look ends at a retirement; the author's Act 2 hand (`agents/arc.rs`: The Lunar Frontier's Proving Grounds and the
+startup program) stays out unless `acts` is over 1 (the autopilot's drivers: `acts=9`).
 
 **Names** (197; binds the expert, 221). No source file the expert runs names a building, a
 command or a research: each is asked of content by the part it plays (`agents/roles.rs`:
@@ -171,7 +171,7 @@ Not built. What the player would need for Act 2 and later:
 - **Timing.** Demand is one expected number. The calendar, the swarm's clock and a hard
   reset's date need the run's days left to come from the timeline, not from boredom alone.
 - **Cross-run value.** The search's career stage (200) scores a run by the career it leaves
-  over Act 1's runs (strategies.md); Earth Tech, the vault and anything kept across a reset
+  over Act 1's runs (strategies.md); Earth Tech, the timeline records, and anything else kept across a reset
   are not in that score yet.
-- **Later-act goals.** The goal walk stops at Act 1's quests (`acts`); Proving Grounds,
-  Earth Tech points and the Dyson Sphere are conditions it doesn't read yet.
+- **Act 2's goals.** The goal walk stops at Act 1's quests (`acts`); it doesn't read Act 2's
+  conditions yet.

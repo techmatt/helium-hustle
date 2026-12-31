@@ -131,8 +131,6 @@ pub enum WaveReward {
     FirstRunCredits { amount: Fx },
     /// A modifier key's factor, live from then on.
     Modifier { key: String, value: Fx },
-    /// Opens Act 3 (as quest Silence the Resonator does; display only: the quest's rule).
-    OpensAct3,
 }
 
 /// One wave achievement (290): beating arrival wave `wave` for the first time, in any
@@ -144,7 +142,9 @@ pub struct WaveAchievement {
     pub wave: u32,
     pub name: String,
     pub description: String,
-    pub reward: WaveReward,
+    /// None: a record of the win alone (the Resonator's).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reward: Option<WaveReward>,
     #[serde(default)]
     pub placeholder: bool,
 }

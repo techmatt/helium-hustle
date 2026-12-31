@@ -182,7 +182,7 @@ fn signed_percent(f: Fx) -> String {
 /// One milestone slot on an axis's card (283): `rank`; `revealed` once any timeline's rank
 /// on the axis reached it (the career-wide record, `Saga::ideology_record`); `on` while the
 /// current rank is at least it; `text` what it gives, only once revealed (the card shows
-/// "??" without it), but "Requires Act 3" always for a slot with nothing in it (15 and 20),
+/// "??" without it), but "Requires Act 3" or "Requires Act 4" always for a slot with nothing in it (15, 20),
 /// which is never `on`.
 #[derive(Debug, Clone, Serialize)]
 pub struct MilestoneView {
@@ -191,10 +191,10 @@ pub struct MilestoneView {
     pub on: bool,
     pub text: Option<String>,
     /// What the slot gives, revealed or not, for Cheats' reveal (P8, Matt, Dec 7; 289: display
-    /// only); none for a slot with nothing in it, whose `text` always says "Requires Act 3".
+    /// only); none for a slot with nothing in it, whose `text` always says the act it waits for.
     pub cheat_text: Option<String>,
     /// The short label under the slot's circle on the card's track (349): the project's name,
-    /// the passive's effect, or "Act 3". Shown under the same rule as `text` (the card shows
+    /// the passive's effect, or the act ("Act 3", "Act 4"). Shown under the same rule as `text` (the card shows
     /// "??" while `text` is none, cheats aside).
     pub label: String,
     /// The slot's circle shows filled on the track (349): a project's once reached (the
@@ -247,8 +247,10 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
                 let label = parts.join("; ");
                 (format!("{label} while rank {m} or more"), label)
             } else {
-                // Matt, 2026-12-08: nothing at 15 or 20 in Act 2; the slot says so, reached or not.
-                ("Requires Act 3".to_string(), "Act 3".to_string())
+                // Matt, 2026-12-08: nothing at 15 or 20 in Act 2; the slot says so, reached or not. The last
+                // slot waits for Act 4, any before it for Act 3 (609).
+                let act = if p.milestone_ranks.last() == Some(&m) { "Act 4" } else { "Act 3" };
+                (format!("Requires {act}"), act.to_string())
             };
             let cheat_text = designed.then(|| text.clone());
             let text = (revealed || !designed).then_some(text);

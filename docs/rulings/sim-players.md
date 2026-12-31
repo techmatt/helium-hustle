@@ -11,8 +11,8 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   checkpoints, and sizing or pacing reads. The **expert** is the search-then-play player
   ([sim-expert.md](sim-expert.md)), kept intact and run only when Matt asks. Its stored strategies leave routine
   work: no stale marks or warnings in reports, no regenerating after rules changes.
-  The debug autopilot's drivers (Accelerate) stay the expert's: they chase side content and
-  later acts the generalist does not play. *Defaults (221, open):* "expert" is the live
+  The debug autopilot's drivers (Accelerate) stay the expert's: they chase side content
+  the generalist does not play. *Defaults (221, open):* "expert" is the live
   autoplayer's last Player choice and
   never the default; the judge's tiers are the generalist too. *(default, 354)* The live
   autoplay's default Player is `strong`, since 369 the generalist as skilled.

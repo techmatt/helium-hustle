@@ -362,7 +362,9 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
         match cl.modulo.or(cl.modulo_var.as_ref().map(|_| 1)) {
             None => Ok(()),
             Some(0) => Err("% 0: a remainder needs a number from 1".to_string()),
-            Some(_) if !cl.reading.takes_modulo() => Err("% goes only on run day, run number and timeline".to_string()),
+            Some(_) if !cl.reading.takes_modulo() => {
+                Err("% goes only on run day, run number, and timeline".to_string())
+            }
             Some(_) => Ok(()),
         }
     };
@@ -372,7 +374,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             Some(_) if !matches!(cl.reading, Reading::Variable { .. }) || cl.var.is_some() => {
                 Err("only a variable is compared with a name".to_string())
             }
-            Some(id) if variables::kind_of(id).is_none() => Err(format!("{id:?} is no ideology, resource or project")),
+            Some(id) if variables::kind_of(id).is_none() => Err(format!("{id:?} is no ideology, resource, or project")),
             _ => Ok(()),
         }
     };
@@ -932,8 +934,9 @@ pub(crate) fn costs_words(p: &crate::content::Project) -> String {
         .filter_map(|id| c.resource(id))
         .map(|x| x.name.as_str())
         .collect();
-    match names.split_last() {
-        Some((last, rest)) if !rest.is_empty() => format!("It costs {} and {last}.", rest.join(", ")),
+    match names.as_slice() {
+        [one, two] => format!("It costs {one} and {two}."),
+        [rest @ .., last] if !rest.is_empty() => format!("It costs {}, and {last}.", rest.join(", ")),
         _ => format!("It costs {}.", names.concat()),
     }
 }

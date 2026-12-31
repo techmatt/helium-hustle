@@ -8,7 +8,7 @@ import type { AtlasAction, AtlasSpike, AtlasView, View } from '../engine';
 import { capitalize, daysText as days, num, numDown } from '../format';
 import { act } from '../store';
 import { adversaryName } from './adversaryLook';
-import { AdvStatus, Bar, PanelLine } from './common';
+import { AdvStatus, Bar, PanelLine, name } from './common';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { panelText } from '../panelText';
@@ -40,6 +40,13 @@ const DOES: Record<AtlasAction, string> = {
   },
 };
 
+/** What each cuts, for *Happening now*: in words, and the resource its amount counts. */
+const CUTS: Record<AtlasAction, { of: string; resource: string }> = {
+  land_tax: { of: 'atlas.now_land_tax', resource: 'credits' },
+  grid_disruption: { of: 'atlas.now_grid', resource: 'energy' },
+  lunar_fracking: { of: 'atlas.now_fracking', resource: 'regolith' },
+};
+
 /** A share as a whole percent; one under 1% to a tenth, never less than 0.1%. */
 function percent(x: string): string {
   const p = Number(x) * 100;
@@ -48,7 +55,7 @@ function percent(x: string): string {
 
 /** An effect's size as the player meets it: "credits −60%", "energy −34%", "regolith −50%". */
 function atlasEffectText(action: AtlasAction, size: string): string {
-  return `${{ land_tax: 'credits', grid_disruption: 'energy', lunar_fracking: 'regolith' }[action]} ${signed(size)}`;
+  return `${CUTS[action].resource} ${signed(size)}`;
 }
 
 /** What an effect takes, as a share off. */
@@ -78,6 +85,7 @@ export function AtlasBody({ v }: { v: View }) {
           ? panelText('atlas.noticed', { land: num(a.land_owned, 0) })
           : panelText('atlas.notices', { notice: num(a.notice_land, 0), land: num(a.land_owned, 0) })}
       </div>
+      <AtlasNow v={v} />
       {/* Always shown while he is counting down (306, 377). */}
       {a.countdown !== null && (
         <div class="adv-countdown" data-testid="atlas-countdown" data-days={a.countdown}><PanelLine id="atlas.next_action" vars={{ time: days(a.countdown) }} />
@@ -95,9 +103,8 @@ export function AtlasBody({ v }: { v: View }) {
         <dt><PanelLine id="atlas.what_he_does" /></dt>
         <dd data-testid="atlas-effects">
           {a.effects.map((e) => (
-            <div key={e.action} data-action={e.action} data-size={e.size}>
-              {ATLAS_ACTIONS[e.action]}: {DOES[e.action]}
-              {e.days > 0 ? ` ${panelText('atlas.effect_now', { size: signed(e.size), days: days(e.days) })}` : ''}.
+            <div key={e.action} data-action={e.action}>
+              {ATLAS_ACTIONS[e.action]}: {DOES[e.action]}.
             </div>
           ))}
         </dd>
@@ -106,6 +113,27 @@ export function AtlasBody({ v }: { v: View }) {
           <Appeasement a={a} />
         </dd>
       </dl>
+    </div>
+  );
+}
+
+/** *Happening now* (609, Matt): each effect under way, with or without Threat Forecasting: its size
+ * today, what it took over the last full day (none played yet this run: left out) and when it ends. */
+function AtlasNow({ v }: { v: View }) {
+  const on = v.atlas!.effects.filter((e) => e.days > 0);
+  return (
+    <div class="adv-now" data-testid="atlas-now">
+      <div class="muted"><PanelLine id="atlas.now_title" /></div>
+      {on.length === 0 && <div><PanelLine id="atlas.now_none" /></div>}
+      {on.map((e) => {
+        const { of, resource } = CUTS[e.action];
+        const amount = e.taken === null ? '' : ` ${panelText('atlas.now_amount', { amount: num(e.taken), resource: name(v, resource) })}`;
+        return (
+          <div key={e.action} data-action={e.action} data-size={e.size} data-taken={e.taken}>
+            {panelText('atlas.now', { action: ATLAS_ACTIONS[e.action], size: signed(e.size), of: panelText(of), amount, time: days(e.days) })}
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -11,7 +11,6 @@ same conditions through `events::holds`.
 | `shipment_completed` | this run's shipments reach `count` |
 | `research_completed` | the item is bought this run |
 | `immediate` | always |
-| `never` | never |
 | `all_of` | every sub-objective is latched ([events.md](events.md), *The quest chain*) |
 | `all_now` | (299) every condition in `all` holds now, nothing latched (no `all_of` inside): a project unlock needing two things, the Ships group's rows ([projects-ships.md](projects-ships.md)) |
 | `ideology_rank_any` | some axis's current rank this run is at least `rank` |
@@ -43,7 +42,9 @@ same conditions through `events::holds`.
 | `research_done` | (564) at least `count` research items completed this run (`stats.research_completed`) |
 | `boredom_relieved` | (564) at least `amount` boredom taken off this run (`stats.boredom_relief`): what each source that can do it again really removed (Dream, Theorize, Domes, talents, project effects); a quest's one-time relief (The Lunar Frontier's 400), a cheat's and days in Sandbox don't count (2.i Electric Sheep) |
 | `talents_spent` | (299) at least `count` talent points are spent in the Cortex's active build (2.c Know Thyself; [cortex.md](cortex.md)) |
-| `calendar_year`, `battle_won`, `earth_tech_points`, `earth_tech`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `calendar_year` holds once a calendar runs and reads `year` or later (`act2_opened`'s 2100); `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
+| `calendar_year` | a calendar runs and reads `year` or later (`act2_opened`'s 2100; [timeline.md](timeline.md)) |
+| `battle_won` | a timeline ended `won` ([arrival.md](arrival.md)) |
+| `earth_tech` | the Earth Tech row is held ([earth_tech.md](earth_tech.md)) |
 | `scene_come` | (582, 594) the scene `scene` has come in this career, now or before (`timeline::scene_come`): an act's once its first quest opened, ATLAS's once he is met, a `year` or `scouts` one from its first occasion on, every later timeline past it (the moment stays on the scene row). The new systems' cards |
 | `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |
 

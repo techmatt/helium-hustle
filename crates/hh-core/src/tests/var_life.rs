@@ -204,24 +204,6 @@ fn a_renamed_program_declared_it_before() {
     assert_eq!(r.view(&g).variables[0].programs.declared.as_deref(), Some("Opening"));
 }
 
-/// A `timeline var` passes into a super timeline, as timeline projects do, and ends with it.
-#[test]
-fn a_timeline_var_passes_into_a_super_timeline() {
-    let r = rules();
-    let mut g = act_2_lines_open(&r);
-    write(&r, &mut g, "timeline var COUNT = 0\nvar STEP = 0\nCOUNT = 6\nSTEP = 6\nidle");
-    r.advance(&mut g, 2);
-    assert_eq!((value(&g, "COUNT"), value(&g, "STEP")), (f("6"), f("6")));
-    g.career.flags.insert("vault".into());
-    g.career.completed_quests.insert("qfilling_vault".into());
-    g.run.resources.insert("tachyon".into(), f("3000"));
-    r.apply(&mut g, &Action::Deposit { resource: "tachyon".into() }).unwrap();
-    r.apply(&mut g, &Action::BeginSuperTimeline).unwrap();
-    assert!(g.saga.timeline.as_ref().unwrap().super_timeline);
-    assert_eq!(g.run.variables.get("COUNT"), Some(&f("6").into()));
-    assert_eq!(g.run.variables.get("STEP"), Some(&f("0").into()), "started over by the tab kept (549)");
-}
-
 /// × takes the value with the line, unless another program's line declares the name.
 #[test]
 fn removing_a_variable_lets_its_value_go() {

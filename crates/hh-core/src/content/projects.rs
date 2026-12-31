@@ -7,7 +7,7 @@ use super::*;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Scope {
-    /// Kept across retirements, reset at a timeline's end (kept into a super timeline).
+    /// Kept across retirements, reset at a timeline's end.
     Timeline,
     /// Completions kept for good, timeline ends included; progress as a `timeline` one's (558).
     Forever,

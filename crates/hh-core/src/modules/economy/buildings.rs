@@ -21,19 +21,15 @@ pub fn waits_on<'a>(g: &GameState, req: &'a Requirement) -> &'a Requirement {
     req.parts().iter().find(|x| !requirement_met(g, x)).unwrap_or(req)
 }
 
-/// Buyable now, prices aside: its requirement holds and, if an event gates it,
-/// the event enabled it this run.
+/// Buyable now, prices aside: its requirement holds.
 pub fn unlocked(g: &GameState, b: &Building) -> bool {
-    requirement_met(g, &b.requires) && (!content().event_gated(&b.id) || g.run.enabled_buildings.contains(&b.id))
+    requirement_met(g, &b.requires)
 }
 
 /// Shown to the player: unlocked, or (for a building-count requirement only)
 /// owned in any run.
 pub fn visible(g: &GameState, b: &Building) -> bool {
-    unlocked(g, b)
-        || (matches!(b.requires, Requirement::Building { .. })
-            && !content().event_gated(&b.id)
-            && g.career.owned_buildings.contains(&b.id))
+    unlocked(g, b) || (matches!(b.requires, Requirement::Building { .. }) && g.career.owned_buildings.contains(&b.id))
 }
 
 /// The next one's price: `cost × cost_step ^ (owned − bonus)` ([`cost_step`]), then rounded to
@@ -84,15 +80,14 @@ pub fn cost_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
 /// (269, `research::growth_cut`, for a building they reach), its growth then × the talents'
 /// `building_cost_growth_mult` ([`cut_step`]).
 pub fn unfloored_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
-    let flat = if growth_cut_applies(r, b) { crate::modules::research::growth_cut(g, &b.id) } else { Fx::ZERO };
+    let flat = if growth_cut_applies(r, b) { crate::modules::research::growth_cut(g) } else { Fx::ZERO };
     cut_step(b.cost_scaling - flat, modifier(r, g, "building_cost_growth_mult"))
 }
 
 /// The flat growth cuts (Modular Construction since 350) can reach `b` (Matt, Dec 5; 269): its `cost_scaling` is
-/// above `building_growth_floor` and some cut in content doesn't leave it out (`research::growth_cut_excepted`: the Act 3+ placeholders get no
-/// cut and no floor). Which cuts done reach it: `research::growth_cut`.
+/// above `building_growth_floor`. The cuts done: `research::growth_cut`.
 pub fn growth_cut_applies(r: &Rules, b: &Building) -> bool {
-    b.cost_scaling > r.p.economy.building_growth_floor && !crate::modules::research::growth_cut_excepted(&b.id)
+    b.cost_scaling > r.p.economy.building_growth_floor
 }
 
 /// Each land purchase's price step: `land_cost_scaling`, its growth × the talents'

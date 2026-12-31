@@ -30,9 +30,6 @@ const RESOURCE_COLORS: Record<string, string> = {
   boredom: '#8a8a8a',
   processors: '#d63ad6',
   earth_tech_points: '#2f7fd0',
-  tachyon: '#00c2c7',
-  neodymium: '#5f7d8c',
-  dyson_material: '#ff9f1c',
   insight: '#f5a524',
 };
 

@@ -1,31 +1,17 @@
-// The later acts' panels (DRAFT, 042; docs/arc.md): Vault and Dyson
-// (with the outcome once won), the bottom bar's calendar and the timeline summary's body. Each shows
+// The bottom bar's calendar and the timeline summary's body. Each shows
 // what the view's `saga` has; every number and rule comes from the engine. (The Timeline
 // view: TimelineView.tsx; Earth Tech: EarthTechView.tsx.)
 
 import type { ComponentChildren } from 'preact';
 import type { EndSummary, View } from '../engine';
 import { capitalize, num, otherFactions, percentLess, sharePercent as pct } from '../format';
-import { panelEntries } from './resourceOrder';
-import { act, type Store } from '../store';
-import { paragraphsOf } from '../story';
-import { Bar, PanelHeader, PanelLine, ResChip, Section, modText, name } from './common';
-import { Project } from './Projects';
+import { PanelLine, modText } from './common';
 import { Chip } from './icons';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { useRetireHover } from './retireHover';
 import { bonusText } from './timelineData';
 import { panelText } from '../panelText';
-
-/** The tag on every draft panel's header. */
-function Draft() {
-  return (
-    <span class="draft-tag" {...tip(panelText('vault.draft'))}>
-      <PanelLine id="vault.draft_tag" />
-    </span>
-  );
-}
 
 // ---- The bottom bar's calendar (249) ------------------------------------------------
 
@@ -45,7 +31,7 @@ export function CalendarHead({ v }: { v: View }) {
   if (!calendarShown(v) || !t) return null;
   return (
     <span class="status-timeline" data-testid="calendar-strip">
-      {t.super_timeline ? <><PanelLine id="status.super" /><span class="super-word"> <PanelLine id="status.super_word" /></span></> : <PanelLine id="status.timeline" />} <b data-testid="calendar-timeline">{t.number}</b>
+      <PanelLine id="status.timeline" /> <b data-testid="calendar-timeline">{t.number}</b>
     </span>
   );
 }
@@ -178,131 +164,4 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
         <PanelLine id="timeline.summary_records" vars={{ waves: sum.waves === 0 ? panelText('timeline.summary_no_waves') : sum.waves === 1 ? panelText('timeline.summary_wave_won') : panelText('timeline.summary_waves_won', { waves: sum.waves }), bonus: bonusText(sum.wave_bonus) }} /></p>
     </>
   );
-}
-
-// ---- Vault ---------------------------------------------------------------------
-
-const TACHYON = 'tachyon';
-
-export function Vault({ s }: { s: Store }) {
-  const v = s.view;
-  const g = v.saga;
-  const stored = g.vault[TACHYON] ?? '0';
-  return (
-    <div class="panel" data-panel="vault">
-      <PanelHeader
-        title={
-          <>
-            <PanelLine id="vault.title" /> <Draft />
-          </>
-        }
-        help="vault.intro"
-      />
-      {!g.vault_open && (
-        <p class="muted">
-          <PanelLine id="vault.locked" />
-        </p>
-      )}
-      <Section title={panelText('vault.section')}>
-        {Object.keys(g.vault).length === 0 ? (
-          <p class="muted">
-            <PanelLine id="vault.empty" />
-          </p>
-        ) : (
-          <table class="grid-table kv">
-            <tbody>
-              {panelEntries(v.resources, g.vault).map(([res, amt]) => (
-                <tr key={res}>
-                  <td>
-                    <ResChip v={v} id={res} /> {name(v, res)}
-                  </td>
-                  <td class="num">{num(amt)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </Section>
-      <Section title={panelText('vault.deposit')}>
-        <p>
-          <ResChip v={v} id={TACHYON} /> <PanelLine id="vault.on_hand" vars={{ resource: name(v, TACHYON), amount: <strong>{num(g.tachyon_here)}</strong> }} />{' '}
-          <button
-            type="button"
-            disabled={g.deposit_blocker !== null}
-            {...tip(g.deposit_blocker ?? undefined)}
-            onClick={() => act({ type: 'deposit', resource: TACHYON })}
-          >
-            <PanelLine id="vault.deposit" />
-          </button>
-        </p>
-      </Section>
-      <Section title={panelText('vault.super_title')}>
-        <div class="saga-bar">
-          <Bar frac={Number(stored) / Number(g.super_tachyon)} label={`${num(stored)} / ${num(g.super_tachyon)}`} />
-        </div>
-        <p class="muted small">
-          <PanelLine id="vault.super" vars={{ amount: num(g.super_tachyon), resource: name(v, TACHYON) }} />
-        </p>
-        {/* Why it can't begin is the engine's refusal: the disabled button's tooltip, as
-            Deposit's is, never panel text. */}
-        <button
-          type="button"
-          class="big"
-          disabled={g.super_blocker !== null}
-          {...tip(g.super_blocker ?? undefined)}
-          onClick={() => act({ type: 'begin_super_timeline' })}
-        ><PanelLine id="vault.begin" /></button>
-      </Section>
-    </div>
-  );
-}
-
-// ---- Dyson ---------------------------------------------------------------------
-
-const DYSON = 'dyson_sphere';
-
-export function Dyson({ s }: { s: Store }) {
-  const v = s.view;
-  const p = v.projects.find((x) => x.id === DYSON);
-  return (
-    <div class="panel" data-panel="dyson">
-      <PanelHeader
-        title={
-          <>
-            <PanelLine id="dyson.title" /> <Draft />
-          </>
-        }
-        help="dyson.intro"
-      />
-      {p ? (
-        <Project v={v} p={p} fresh={s.fresh} />
-      ) : (
-        <p class="muted">
-          <PanelLine id="dyson.locked" />
-        </p>
-      )}
-      {v.saga.victory && (
-        <Section title={panelText('dyson.ending')}>
-          <blockquote data-testid="ending">{endingText(v)}</blockquote>
-        </Section>
-      )}
-    </div>
-  );
-}
-
-// ---- The ending ----------------------------------------------------------------
-// No modal of its own (Matt, 165): the Epilogue's popup tells the outcome; the Dyson
-// panel keeps it after.
-
-/** The quest whose story tells the outcome: the Epilogue's since 150 moved it there
- * (Overload's story is its setup; 165: the ending showed the setup). */
-const OUTCOME_QUEST = 'qepilogue';
-const ENDING_FALLBACK = () => panelText('dyson.ending_fallback');
-
-/** The outcome's paragraphs (a blank line apart in the text; one panel's). */
-function endingText(v: View) {
-  // The Epilogue is the quest in progress after victory (`story` lists completed ones).
-  const ep = v.story.find((e) => e.id === OUTCOME_QUEST) ?? (v.quest?.id === OUTCOME_QUEST ? v.quest : undefined);
-  const text = ep?.story?.join('\n\n') || ENDING_FALLBACK();
-  return paragraphsOf(text).map((p) => <p key={p}>{p}</p>);
 }

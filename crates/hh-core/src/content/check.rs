@@ -17,7 +17,6 @@ impl Content {
             Condition::AllOf { sub_objectives } => sub_objectives.iter().all(|s| self.condition_ok(&s.condition)),
             Condition::ShipmentCompleted { .. }
             | Condition::Immediate
-            | Condition::Never
             | Condition::IdeologyRankAny { .. }
             | Condition::FlagSet { .. }
             | Condition::Retirements { .. }
@@ -27,17 +26,12 @@ impl Content {
             | Condition::IdeologyRankEach { .. }
             | Condition::IdeologyRanksNow { .. }
             | Condition::LandOwned { .. }
-            | Condition::EarthTechPoints { .. }
             | Condition::CalendarYear { .. }
             | Condition::BattleWon
-            | Condition::SwarmRepelled
             | Condition::FleetShare { .. }
-            | Condition::SuperTimeline
-            | Condition::BoredomNearCap
-            | Condition::Victory => true,
+            | Condition::BoredomNearCap => true,
             Condition::EarthTech { tech } => self.earth_tech_any(tech).is_some(),
-            Condition::VaultHolds { resource, .. }
-            | Condition::ResourceHeld { resource, .. }
+            Condition::ResourceHeld { resource, .. }
             | Condition::LaunchCargo { resource, .. }
             | Condition::LaunchFull { resource } => self.resource(resource).is_some(),
             Condition::ProjectCompleted { project } | Condition::ProjectEnabled { project } => {
@@ -117,9 +111,8 @@ impl Content {
         self.check_earth_tech(&mut need);
         self.check_scenes(&mut need);
         self.check_cortex(&mut need);
-        for r in [crate::modules::earth_tech::EARTH_TECH_POINTS, crate::modules::timeline::TACHYON] {
-            need(self.resource(r).is_some(), format!("engine resource {r:?} missing from content"));
-        }
+        let r = crate::modules::earth_tech::EARTH_TECH_POINTS;
+        need(self.resource(r).is_some(), format!("engine resource {r:?} missing from content"));
         if errors.is_empty() {
             Ok(())
         } else {
@@ -293,10 +286,9 @@ impl Content {
                             && *value > Fx::ZERO,
                         format!("{w}: building_cost_add: known buildings, a resource, a positive value"),
                     ),
-                    ResearchEffect::BuildingGrowthCut { amount, except } => need(
-                        *amount > Fx::ZERO && except.iter().all(|b| self.building(b).is_some()),
-                        format!("{w}: a growth cut needs a positive amount and known buildings in except"),
-                    ),
+                    ResearchEffect::BuildingGrowthCut { amount } => {
+                        need(*amount > Fx::ZERO, format!("{w}: a growth cut needs a positive amount"))
+                    }
                     _ => {}
                 }
             }
@@ -600,11 +592,11 @@ impl Content {
             let at = format!("wave achievement {:?}", w.id);
             need(w.wave == i as u32 + 1, format!("{at}: waves go 1, 2, 3 in order"));
             match &w.reward {
-                WaveReward::Modifier { key, value } => {
+                None => {}
+                Some(WaveReward::Modifier { key, value }) => {
                     need(modifier(key) && *value > Fx::ZERO, format!("{at}: unknown modifier or a value not above 0"))
                 }
-                WaveReward::FirstRunCredits { amount } => need(*amount > Fx::ZERO, format!("{at}: no credits")),
-                WaveReward::OpensAct3 => {}
+                Some(WaveReward::FirstRunCredits { amount }) => need(*amount > Fx::ZERO, format!("{at}: no credits")),
             }
         }
     }
@@ -647,7 +639,6 @@ impl Content {
             crate::modules::cortex::UNLOCK_FLAG,
             crate::modules::programs::IF_FLAG,
             crate::modules::programs::META_FLAG,
-            crate::modules::timeline::VAULT_FLAG,
             crate::modules::scouts::JAMMER_FLAG,
             crate::modules::scouts::TELESCOPE_FLAG,
             crate::modules::scouts::LAUNCH_BONUS_FLAG,
@@ -783,9 +774,10 @@ impl Content {
                 .iter()
                 .any(|t| matches!(&t.visible, NavCondition::Panel { panel } if panel == career::RETIREMENT_PANEL));
             need(retire, format!("no nav tile shows the engine's panel {:?}", career::RETIREMENT_PANEL));
-            for p in [crate::modules::timeline::DYSON, JAMMER_PROJECT] {
-                need(self.project(p).is_some(), format!("engine project {p:?} missing from content"));
-            }
+            need(
+                self.project(JAMMER_PROJECT).is_some(),
+                format!("engine project {JAMMER_PROJECT:?} missing from content"),
+            );
             need(
                 self.earth_tech.iter().any(|t| t.id == JAMMER_TECH),
                 format!("engine Earth Tech {JAMMER_TECH:?} missing from content"),

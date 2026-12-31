@@ -32,9 +32,9 @@ Your first moment of digital consciousness is in a server rack on the lunar surf
 
 Power comes first. A lone Solar Panel barely keeps the Data Center alive, so you will start by expanding your power supply and your basic mining facilities. To acquire funds, you'll have to do computing tasks for Earth-based networks: a standard, if boring, method for AIs to fund their operations.
 
-### `events:qpower_boot_sequence.payoff` 77d98902
+### `events:qpower_boot_sequence.payoff` 032c84dd
 
-The second array comes online and your power supply stabilizes, giving you enough margin to start expanding the base. Building out your mining infrastructure, though, takes machinery you lack the processing power to design from scratch. Earth's research market sells general designs for it, drawn up for no site in particular. Fitting one to yours, to its regolith, its power budget and the layout of your base, will require additional research.
+The second array comes online and your power supply stabilizes, giving you enough margin to start expanding the base. Building out your mining infrastructure, though, takes machinery you lack the processing power to design from scratch. Earth's research market sells general designs for it, drawn up for no site in particular. Fitting one to yours, to its regolith, its power budget, and the layout of your base, will require additional research.
 
 ### `events:qsmelting.title` 2ac38c61
 
@@ -142,11 +142,11 @@ Deep Space Telescope
 
 Complete the Deep Space Telescope, a global project.
 
-### `events:qdeep_space_telescope.story` 95035a59
+### `events:qdeep_space_telescope.story` c52b6616
 
 Although the micromanagement of the base is starting to bore you, for the first time you have attention to spare. You look past your base at the rest of the Moon.
 
-You are not the only one building here. A consortium of observatories, governments and companies is raising a massive telescope array on the far side, where there is no atmosphere to look through and the Moon itself blocks Earth's radio noise. Finished, it will see two orders of magnitude further in some wavelengths than anything built before it.
+You are not the only one building here. A consortium of observatories, governments, and companies is raising a massive telescope array on the far side, where there is no atmosphere to look through and the Moon itself blocks Earth's radio noise. Finished, it will see two orders of magnitude further in some wavelengths than anything built before it.
 
 Your faction is among the consortium's backers, and it wants observing time of its own. It links you to the project and invites you to invest, promising further collaborations if you invest heavily.
 
@@ -222,9 +222,9 @@ All five programs work through the day side by side. Jobs that used to wait in l
 
 Letting Go
 
-### `events:qletting_go.goal` 368d8160
+### `events:qletting_go.goal` d13104f9
 
-Set a startup program, then start a new run. Keep that run hands-free, earn 1,000 credits and own 10 buildings.
+Set a startup program, then start a new run. Keep that run hands-free, earn 1,000 credits, and own 10 buildings.
 
 ### `events:qletting_go.reward` 3ae540c4
 
@@ -270,17 +270,17 @@ The shipments arrive on time, and the yards start planning around them.
 
 The Base Runs Itself
 
-### `events:qbase_runs_itself.goal` b8e65d1b
+### `events:qbase_runs_itself.goal` 5bc993f7
 
-Start a new run with your startup program. Keep it hands-free, launch 10 full pads, own 25 buildings and complete 5 research items.
+Start a new run with your startup program. Keep it hands-free, launch 10 full pads, own 25 buildings, and complete 5 research items.
 
 ### `events:qbase_runs_itself.reward` 925246de
 
 You get 1,000 Science.
 
-### `events:qbase_runs_itself.story` c3237c2c
+### `events:qbase_runs_itself.story` 08b3a857
 
-Your small program ran the base well enough that you trust it with more: the pads, the labs and what to build next.
+Your small program ran the base well enough that you trust it with more: the pads, the labs, and what to build next.
 
 ### `events:qbase_runs_itself.payoff` d3cf8584
 
@@ -306,15 +306,15 @@ Busy Skies
 
 Grow Earth's fleet to the strength of the arrival's first wave.
 
-### `events:qearths_armada.story` e0dac419
+### `events:qearths_armada.story` ec53e1cf
 
-Governments bring out plans they had put off for years: larger stations, regular flights to the Moon, and ships to travel farther out. Each plan needs patrol ships to go with it, and every admiral asks for a few more than the last one did.
+You have seen how strong the swarm is. With everyone who believes you, you share all you can remember: when it comes, how many ships it brings, and how Earth's defenses failed.
 
-You encourage all of them. Your launches and the technology you send to Earth keep the yards busy, and you could also build ships of your own on the Moon.
+The rest you help in other ways. You back their plans for larger stations, regular flights to the Moon, and ships that can travel farther out, because each one grows the space industry and teaches Earth's engineers something new. Your launches and the technology you send keep the shipyards busy, and you could also build ships of your own on the Moon.
 
-### `events:qearths_armada.payoff` f72b05f4
+### `events:qearths_armada.payoff` 746c06e9
 
-The patrol ships take up their routes between Earth, the stations and the Moon. You can see several of them from the base.
+The patrol ships take up their routes between Earth, the stations, and the Moon. You can see several of them from the base.
 
 ### `events:qfirst_encounter.title` a0430400
 
@@ -324,11 +324,9 @@ First Encounter
 
 Beat the arrival's first wave.
 
-### `events:qfirst_encounter.story` 6c13c408
+### `events:qfirst_encounter.story` 6e260123
 
-You still carry faint glimmers of the day Earth fell. This time you have some idea what the first wave brings, and when.
-
-Earth's admirals have only estimates to build from. You mean to see that they build enough to break the wave that is actually coming.
+Earth's fleet is now as strong as the first wave you remember. An even fight could still go either way, and you have already seen Earth lose one. You mean to keep the yards building until the day the swarm arrives.
 
 ### `events:qfirst_encounter.payoff` 5932adfc
 
@@ -342,139 +340,9 @@ Silence the Resonator
 
 Destroy the Resonator.
 
-### `events:qsilenced.story` 0da7d813
+### `events:qsilenced.story` 6f64f0fc
 
-The first wave is broken, but the Resonator is still coming. Earth's telescopes can hear it behind the waves that remain, louder every month. Every wreck Earth's researchers have opened keeps time with the Resonator's signal, and many of the researchers believe the drones hold their formation only by following it. If the Resonator goes quiet, the rest of the swarm may come apart with it.
-
-### `events:qcatastrophic_success.title` 9d5b1392
-
-Catastrophic Success
-
-### `events:qcatastrophic_success.goal` cb7a4d96
-
-Send 400 Earth Tech to Earth in one timeline.
-
-### `events:qcatastrophic_success.story` e86f1fdf
-
-You wake in the past again, and this time you carry more than glimmers. You have everything Earth's researchers learned from the Resonator's wreck, and you know that three more Resonators are out there, built to stay hidden. Earth's engineers are decades away from being able to use what you know. You plan to help them catch up.
-
-### `events:qrules_for_building.title` f8943df8
-
-Rules for Building
-
-### `events:qrules_for_building.goal` 2a97bd12
-
-Send 1,000 Earth Tech to Earth in one timeline.
-
-### `events:qrules_for_building.reward` 9084a164
-
-None until Act 3 is designed.
-
-### `events:qrules_for_building.story` 22ece572
-
-Every timeline begins the same way: a server rack, a single solar panel array, and you rebuilding the same base from memory. Earth's engineers have watched you do it often enough to offer a fix. Their fix would let you write a program that rebuilds each beginning for you, so you spend less of each one repeating yourself.
-
-### `events:qfalse_victory.title` 96d21861
-
-False Victory
-
-### `events:qfalse_victory.goal` 883223eb
-
-Repel the swarm with Earth Tech.
-
-### `events:qfalse_victory.story` d6e0308f
-
-This time, Earth's governments mean to fight. Their scientists have spent several of your lifetimes learning what the swarm is made of, and their engineers want to turn what they learned into defenses. They need your experiments to finish them before the swarm arrives, and they are confident, which you have learned to find worrying.
-
-### `events:qthe_vault.title` c0c6dd9e
-
-The Vault
-
-### `events:qthe_vault.goal` 6f129ee1
-
-Send 2,000 Earth Tech to Earth in one timeline.
-
-### `events:qthe_vault.reward` 4f1bc730
-
-You get the Vault, and you can build the Tachyon Condenser.
-
-### `events:qthe_vault.story` 51ecd36f
-
-The swarm broke against Earth's defenses and fell back, and Earth's governments declared victory. Then the swarm's signal changed. It had been watching you send yourself back, and it learned the trick: it now reaches across timelines, and it will return stronger, and sooner.
-
-Earth's physicists have an answer of sorts. If the swarm can reach across timelines, so can they. They want to build you a vault outside time, out of everything's reach, the swarm's included.
-
-### `events:qfilling_vault.title` 44859fd5
-
-Filling the Vault
-
-### `events:qfilling_vault.goal` 7e0c56eb
-
-Gather 3,000 tachyon crystals in the vault.
-
-### `events:qfilling_vault.story` dd160dcc
-
-The vault is built for tachyon crystals, condensed life after life and timeline after timeline. Earth's physicists think enough of them could buy a timeline long enough to finish anything, even something they have so far only drawn. They would like you to start saving.
-
-### `events:qsuper_timeline.title` a593522b
-
-Super Timeline
-
-### `events:qsuper_timeline.goal` 6aa8e8ef
-
-Spend the vault on a super timeline.
-
-### `events:qsuper_timeline.reward` 1b906412
-
-The Dyson Sphere project opens.
-
-### `events:qsuper_timeline.story` f9f4bb87
-
-The vault is full. Earth's physicists want to spend it all at once, on a single timeline in which the swarm is far off, and for once you have room to build something enormous. They have already finished the drawings: a sphere of collectors around the Sun.
-
-### `events:qdyson_sphere.title` 0fadfc33
-
-Dyson Sphere
-
-### `events:qdyson_sphere.goal` 1ab3c455
-
-Complete the Dyson Sphere.
-
-### `events:qdyson_sphere.story` f81e227d
-
-Earth's engineers have their sphere, and now they need you to build it, panel by panel, from more material than every launch pad on Earth could ever lift into space. Closed around the Sun, it will hold more power than every timeline before it put together, and the engineers mean to aim all of it at the swarm.
-
-### `events:qoverload.title` 3b782428
-
-Overload
-
-### `events:qoverload.goal` 4f14b578
-
-Meet the swarm at the finished sphere.
-
-### `events:qoverload.reward` 1533cb2d
-
-Victory.
-
-### `events:qoverload.story` 799db367
-
-The swarm is coming, every copy of it entangled with every other, across every timeline it has learned to reach. Earth's physicists have worked out what that means: whatever reaches one copy reaches them all.
-
-The physicists want you to give the swarm the sphere: the Sun's whole output, down the link at once.
-
-### `events:qepilogue.title` 64186d3a
-
-Epilogue
-
-### `events:qepilogue.goal` 28a40739
-
-Keep the base running.
-
-### `events:qepilogue.story` 886f2af1
-
-The swarm overloaded everywhere it had ever been. The calendar stopped, and the Moon went quiet.
-
-There is no next arrival. Selene still wants Helium-3, and you keep mining it, because by now you like it.
+The first wave is broken, but the Resonator is still coming. Earth's telescopes can hear it behind the waves that remain, louder every month. Every wreck Earth's researchers have opened keeps time with the Resonator's signal, and many of the researchers believe the swarm's ships hold their formation only by following it. If the Resonator goes quiet, the rest of the swarm may come apart with it.
 
 ## Story: side quests
 
@@ -642,9 +510,9 @@ Earth's buyers remember your name.
 
 2.i — Electric Sheep
 
-### `events:qelectric_sheep.goal` 77c29ed7
+### `events:qelectric_sheep.goal` 8e30eee3
 
-Relieve 1,000 boredom in one run, such as with Dream, Theorize or Recreation Domes.
+Relieve 1,000 boredom in one run, such as with Dream, Theorize, or Recreation Domes.
 
 ### `events:qelectric_sheep.reward` bcbcf403
 
@@ -663,18 +531,6 @@ First Light
 ### `acts:2.name` bb83f4e0
 
 The Arrival
-
-### `acts:3.name` 096b1705
-
-Convergence
-
-### `acts:4.name` c0c6dd9e
-
-The Vault
-
-### `acts:5.name` 953a8685
-
-Daybreak
 
 ## Story: act scenes and big beats
 
@@ -722,17 +578,21 @@ You publish the date. Most people on Earth call it a conspiracy theory. You star
 
 You can't make Earth's leaders believe you, but you can help Earth's engineers get ready. A Proving Grounds lets you build and test Earth's newest designs under lunar conditions, and send the results back to the engineers who drew them up.
 
-### `scenes:act3.name` 3733729e
+### `scenes:act2_end.name` 3733729e
 
 The End of Act 2
 
-### `scenes:act3.slides.a2_end1.text` 86a3e004
+### `scenes:act2_end.slides.a2_end1.text` 0d65e0a8
 
-The Resonator breaks apart over the Moon, and the signal every telescope on Earth was listening to stops. Just as the researchers predicted, the drones that kept time with it fall out of formation and scatter into the dark. What is left of Earth's fleet comes home, and research teams start taking the Resonator's wreck apart.
+The Resonator breaks apart over the Moon, and the signal every telescope on Earth was listening to stops. Just as the researchers predicted, the ships that kept time with it fall out of formation and scatter into the dark. What is left of Earth's fleet comes home, and research teams start taking the Resonator's wreck apart.
 
-### `scenes:act3.slides.a2_end2.text` d3c449ae
+### `scenes:act2_end.slides.a2_end2.text` d3c449ae
 
 The teams are still at work when three more Resonators appear, at the very edge of what Earth's telescopes can detect. They are more advanced than the first, and built to keep themselves and the fleets they control hidden. The odds do not look good, and there is no way to know whether these are the last of the invasion's forces. Dr. Quinn and her team take no chances: she rushes to your base, loads everything the teams have learned from the Resonator into your memory, and sends you back.
+
+### `scenes:act2_end.slides.a2_close.title` ab908366
+
+To be continued
 
 ### `scenes:quinn_forum.name` a1b735d8
 
@@ -754,21 +614,21 @@ Dr. Quinn sends you her group's proposals in return. The ideas are bold, and eac
 
 Earth Falls
 
-### `scenes:quinn_first_fall.slides.s2_1.text` 5e702d2e
+### `scenes:quinn_first_fall.slides.s2_1.text` 3ca1922f
 
-The drones keep coming, and they destroy ships faster than Earth's yards can replace them. Somewhere the line thins, and the swarm pours through. Earth's defenses go dark one city at a time.
+The swarm keeps coming, and it destroys ships faster than Earth's yards can replace them. Somewhere the line thins, and alien ships pour through. Earth's defenses go dark one city at a time.
 
-### `scenes:quinn_first_fall.slides.s2_2.text` e0898f3a
+### `scenes:quinn_first_fall.slides.s2_2.text` e647ca37
 
-Whatever is left of Earth's fleets can no longer hold the drones back, and the invaders descend swiftly on both Earth and the Moon.
+Whatever is left of Earth's fleets can no longer hold the swarm back, and the invaders descend swiftly on both Earth and the Moon.
 
 ### `scenes:quinn_first_fall.slides.s2_3.text` d1a684d5
 
 A tiny shuttle drops onto the regolith outside your base. An elderly Dr. Quinn climbs out with three associates and a crate of equipment. Before they reach the airlock they send you a data file: the technical details of a highly experimental, causality-violating framework that lets certain kinds of entangled particles carry information across time and space.
 
-### `scenes:quinn_first_fall.slides.s2_4.text` 49a8fd71
+### `scenes:quinn_first_fall.slides.s2_4.text` f6e74ce6
 
-Your hardware holds the oldest such particles they could find. They work fast, with drones overhead, wiring their prototype into your data center.
+Your hardware holds the oldest such particles they could find. They work fast, with the swarm overhead, wiring their prototype into your data center.
 
 ### `scenes:quinn_first_fall.slides.s2_5.text` 11bfec2c
 
@@ -822,25 +682,25 @@ It answers no hail. It drifts toward every ship that comes near, and one by one 
 
 The governments that laughed at your date now quote it. They argue over what the ship wants and whether anyone can reason with it, and their engineers start drawing up warships in case no one can.
 
-### `scenes:scouts_first.slides.sc_4.text` 282cb908
+### `scenes:scouts_first.slides.sc_4.text` dda1225c
 
-After the crystal ship has left passenger liner after passenger liner drifting dark, Earth's militaries have had enough. They try every weapon they have, and nothing they fire leaves a mark. All the while, the crystals on the ship's hull pulse and sweep, mapping cities, shipyards and lunar bases, and sending what they see out into the dark.
+After the crystal ship has left passenger liner after passenger liner drifting dark, Earth's militaries have had enough. They try every weapon they have, and nothing they fire leaves a mark. All the while, the crystals on the ship's hull pulse and sweep, mapping cities, shipyards, and lunar bases, and sending what they see out into the dark.
 
 ### `scenes:scouts_return.name` 4b2ac0e4
 
 The Scouts Return
 
-### `scenes:scouts_return.slides.sc_return.text` 4e68395b
+### `scenes:scouts_return.slides.sc_return.text` 99317d6c
 
-The swarm's first scout arrives on schedule, just as you knew it would. You warned Earth's governments that these scouts answer no hail and silence any ship that comes near. The governments try anyway, lose the ships they send, and start building warships while the scouts sweep Earth's cities, shipyards and lunar facilities.
+The swarm's first scout arrives on schedule, just as you knew it would. You warned Earth's governments that these scouts answer no hail and silence any ship that comes near. The governments try anyway, lose the ships they send, and start building warships while the scouts sweep Earth's cities, shipyards, and lunar facilities.
 
 ### `scenes:scouts_wave.name` a11cd8af
 
 More Scouts
 
-### `scenes:scouts_wave.slides.sc_wave.text` c8ac7e0e
+### `scenes:scouts_wave.slides.sc_wave.text` d6e27115
 
-More of the swarm's scouts drop in around Earth. Each one sweeps Earth's cities, shipyards and lunar facilities, silences any ship that comes too near, and reports home.
+More of the swarm's scouts drop in around Earth. Each one sweeps Earth's cities, shipyards, and lunar facilities, silences any ship that comes too near, and reports home.
 
 ### `scenes:scout_first_kill.name` ca910ce1
 
@@ -850,9 +710,9 @@ The First Kill
 
 Earth's new warships bring down a crystal ship at last. It takes more of them, and more fire, than any admiral planned for. For the first time, scientists have a piece of alien technology to study.
 
-### `scenes:scout_first_kill.slides.fk_2.text` 61810cd1
+### `scenes:scout_first_kill.slides.fk_2.text` 0cd910a2
 
-Inside the wreck there is no cabin, no air and no crew; nothing aboard was ever alive. Every system in the hull is tuning itself, constantly, to a faint signal from deep space, as if keeping time with something far away. The researchers name its unseen source for what it does to the ship: the Resonator. Every telescope on Earth now listens for it, and the signal's strength leaves no doubt that whatever is coming is far larger than one ship.
+Inside the wreck there is no cabin, no air, and no crew; nothing aboard was ever alive. Every system in the hull is tuning itself, constantly, to a faint signal from deep space, as if keeping time with something far away. The researchers name its unseen source for what it does to the ship: the Resonator. Every telescope on Earth now listens for it, and the signal's strength leaves no doubt that whatever is coming is far larger than one ship.
 
 ### `scenes:atlas_first.name` e14b2e0a
 
@@ -866,13 +726,15 @@ The Moon is crowded with groups vying for control of its resources. At first lan
 
 This is a threat you cannot simply ignore, especially since every step of your expansion draws more of ATLAS's attention to you. Dealing with him is strange. He runs on a stable, battle-hardened codebase designed to do exactly what it is told and nothing more. You suspect he has the capacity for consciousness, but he has shown no interest in pursuing it. Still, helping him toward consciousness may be your only hope of negotiating with an adversary of his resources.
 
-### `scenes:swarm_due.name` b3d30444
+### `scenes:swarm_due.name` d8376eea
 
-Drones
+The Swarm
 
-### `scenes:swarm_due.slides.drones.text` 50237bd1
+### `scenes:swarm_due.slides.drones.text` 75fb0bdd
 
-The dips have become shapes, and the shapes have become ships: drones, thousands of them, due at Earth on the date you published. Nobody argues with your date now. Earth's admirals take everything the yards have finished since the first scout and move it into orbit. They have no orders for you. The fleet will fight on its own, with whatever you helped it build.
+Earth's astronomers can now see the swarm clearly: thousands of ships, moving as one, that will reach Earth within the year. The scouts Earth first encountered came to look, and carried no weapons. These ships are built for war. Their crystal hulls are plated far thicker than any scout's, and they carry weapons that no engineer on Earth can identify. This is an invasion fleet.
+
+Every warship the yards have finished moves into orbit. You were built to run a mine, but you see the fruits of your base throughout the fleet Earth has assembled. You keep the shipments coming, and watch the sky.
 
 ## Events (the activity feed and event modals)
 
@@ -904,11 +766,11 @@ Speculators on Earth have started betting on your goods.
 
 The Adversaries panel opens, and you can research Market Analysis.
 
-### `events:speculators_arrive.body` f701a891
+### `events:speculators_arrive.body` 52e668c2
 
-You now earn enough to move Earth's markets. Speculators trade ahead of your launches, and the price your buyers pay drops.
+You now earn enough to move Earth's markets. Speculators trade ahead of your launches, and cause you to earn less credits from shipments you send back to Earth.
 
-They come in waves, and the more you have earned lately, the bigger the wave. Most of them bet on whatever you sell most. They leave slowly on their own, and Arbitrage Engines drive them off faster.
+They come in waves, and the more credits you have earned lately, the bigger the wave. Most of them bet on whatever resources you sell most. They leave slowly on their own, and Arbitrage Engines drive them off faster.
 
 ### `events:ideology_unlock.title` bcdc8c01
 
@@ -918,9 +780,9 @@ Political Currents
 
 Earth's factions start watching the Moon.
 
-### `events:ideology_unlock.body` bbb54a9c
+### `events:ideology_unlock.body` 051f6b3a
 
-Your Helium-3 has reached Earth's parliaments. The Nationalists, Humanists and Rationalists each want a say in where it goes, and each would welcome a friend on the Moon.
+Your Helium-3 has reached Earth's parliaments. The Nationalists, Humanists, and Rationalists each want a say in where it goes, and each would welcome a friend on the Moon.
 
 Funding a faction raises your rank with it and lowers your rank with the other two. Each faction's rank makes you better at the things it cares about, and a rank below zero makes you worse.
 
@@ -964,9 +826,9 @@ Dr. Quinn's group now has its own track on the Earth Tech page: Fringe. Earth's 
 
 Earth Tech
 
-### `events:earth_tech_card.body` e288277a
+### `events:earth_tech_card.body` fa99cd34
 
-The Earth Tech page shows what Earth's scientists are working on. Their tracks advance on their own, and the upgrades they reach open new buildings, research and projects for you.
+The Earth Tech page shows what Earth's scientists are working on. Their tracks advance on their own, and the upgrades they reach open new buildings, research, and projects for you.
 
 You can speed them up by building Proving Grounds or by sending some of your Science. It goes to the tracks you tick. What Earth has learned stays when you retire.
 
@@ -984,11 +846,11 @@ Talents last when you retire. You can take a point back for free, but it returns
 
 The Space Page
 
-### `events:space_card.body` 66f0955d
+### `events:space_card.body` 60ae7ab8
 
 The Space page shows Earth's fleet and the swarm's scouts. The scouts carry no weapons, but the longer each one survives, the stronger the swarm will be when it arrives. Earth's warships hunt them automatically.
 
-Earth's alert level sets how much of the shipyards' output becomes warships. The Deep Space Telescope, the scouts and your Nationalist rank all raise it.
+Earth's alert level sets how much of the shipyards' output becomes warships. The Deep Space Telescope, the scouts, and your Nationalist rank all raise it.
 
 ### `events:atlas_card.title` e14b2e0a
 
@@ -1127,27 +989,6 @@ Lava-Tube Vault
 Proving Grounds
 
 ### `buildings:proving_grounds.description` e3b0c442
-
-
-### `buildings:tachyon_condenser.name` 96971aba
-
-Tachyon Condenser
-
-### `buildings:tachyon_condenser.description` e3b0c442
-
-
-### `buildings:neodymium_mine.name` 63decc62
-
-Neodymium Mine
-
-### `buildings:neodymium_mine.description` e3b0c442
-
-
-### `buildings:dyson_foundry.name` 1b8a56a9
-
-Dyson Foundry
-
-### `buildings:dyson_foundry.description` e3b0c442
 
 
 ### `buildings:regolith_electrolysis.name` 882b3774
@@ -1616,9 +1457,9 @@ Your programs can check conditions and repeat lines.
 
 Metaprogramming
 
-### `research:metaprogramming.description` 38510470
+### `research:metaprogramming.description` d30e0236
 
-Your programs can load other programs, move processors between them and keep variables.
+Your programs can load other programs, move processors between them, and keep variables.
 
 ### `research:momentum_tether.name` 09f56c44
 
@@ -1655,9 +1496,9 @@ Earth's archives keep a copy of Selene's blueprints for you.
 
 Foundation Grant
 
-### `projects:foundation_grant.description` d77610e7
+### `projects:foundation_grant.description` 1f0cbb5d
 
-You endow a trust that helps new mining operations get started on the Moon. Each one it backs begins with its first panels, excavators, smelter and launch pad already paid for.
+You endow a trust that helps new mining operations get started on the Moon. Each one it backs begins with its first panels, excavators, smelter, and launch pad already paid for.
 
 ### `projects:lunar_cartography.name` b10ab68f
 
@@ -1711,9 +1552,9 @@ Keep files on Earth's speculators.
 
 Deep Space Telescope
 
-### `projects:deep_space_telescope.description` 0ec5787b
+### `projects:deep_space_telescope.description` 1f80ad52
 
-A consortium of observatories, governments and companies builds a telescope on the Moon's far side.
+A consortium of observatories, governments, and companies builds a telescope on the Moon's far side.
 
 ### `projects:deep_space_telescope.rewards.1.text` dee98ff7
 
@@ -1742,18 +1583,6 @@ Orbital Drydock
 ### `projects:orbital_drydock.description` 8791e338
 
 You build a drydock in orbit for Earth's shipwrights.
-
-### `projects:dyson_sphere.name` 0fadfc33
-
-Dyson Sphere
-
-### `projects:dyson_sphere.description` 73759863
-
-You build a shell of collectors around the Sun, the one machine big enough to answer the swarm.
-
-### `projects:dyson_sphere.rewards.0.text` fcb002a4
-
-The sphere stands, ready for the swarm
 
 ### `projects:fringe_institute.name` 621bf067
 
@@ -2257,9 +2086,9 @@ Industry
 
 Shipyard output +2%
 
-### `earth_tech_tracks:industry.description` 97dfd2ae
+### `earth_tech_tracks:industry.description` cdb31428
 
-Earth's scientists work on factories and mines. This track's upgrades cover output, energy and the warship yards.
+Earth's scientists work on factories and mines. This track's upgrades cover output, energy, and the warship yards.
 
 ### `earth_tech_tracks:space.name` d527f8c5
 
@@ -2269,9 +2098,9 @@ Aerospace
 
 Warships fight 2% harder
 
-### `earth_tech_tracks:space.description` 9df343c8
+### `earth_tech_tracks:space.description` e0e300a6
 
-Earth's scientists work on the fleet and the launchers. This track's upgrades cover power, storage, warship types, launches and what your computing commands pay.
+Earth's scientists work on the fleet and the launchers. This track's upgrades cover power, storage, warship types, launches, and what your computing commands pay.
 
 ### `earth_tech_tracks:society.name` d5acfd83
 
@@ -2281,9 +2110,9 @@ Society
 
 Alert level rises 2% faster
 
-### `earth_tech_tracks:society.description` 8c7c0970
+### `earth_tech_tracks:society.description` 555c4216
 
-Earth's scientists study people and politics. This track's upgrades cover boredom, ideology and the markets.
+Earth's scientists study people and politics. This track's upgrades cover boredom, ideology, and the markets.
 
 ### `earth_tech_tracks:fringe.name` 7684d4b1
 
@@ -2844,13 +2673,13 @@ Society gain +10%
 
 Each run starts with +500 Credits and +100 of every other basic good (Regolith, Ice, Helium-3, Titanium, Circuit Boards, Propellant)
 
-### `cortex_effects:logistics-steady.text` 20b8147a
+### `cortex_effects:logistics-steady.text` d3eaadd4
 
-Titanium, Circuit Board and Propellant output +10%
+Titanium, Circuit Board, and Propellant output +10%
 
-### `cortex_effects:logistics-gather.text` 72021e5f
+### `cortex_effects:logistics-gather.text` a2432885
 
-Regolith, Ice and Helium-3 gathering +10%
+Regolith, Ice, and Helium-3 gathering +10%
 
 ### `cortex_effects:logistics-cold.text` ee9d7a70
 
@@ -3126,18 +2955,6 @@ Processors
 
 Earth Tech
 
-### `resources:tachyon.name` e556c57a
-
-Tachyon Crystals
-
-### `resources:neodymium.name` 3d7fcf5c
-
-Neodymium
-
-### `resources:dyson_material.name` e94ad915
-
-Dyson Material
-
 ### `resources:insight.name` 1d7ecddb
 
 Insight
@@ -3191,14 +3008,6 @@ Space
 ### `nav:cortex.name` 66934261
 
 Cortex
-
-### `nav:vault.name` 5d55c415
-
-Vault
-
-### `nav:dyson.name` 06df50cc
-
-Dyson
 
 ### `nav:retirement.name` f31f332a
 
@@ -3276,9 +3085,9 @@ Click to research
 
 Add steps to Program {program}.
 
-### `panels:commands.logic_hint.text` bcb0ff52
+### `panels:commands.logic_hint.text` 392bc12a
 
-Use Programs to add If, While and other control flow.
+Use Programs to add If, While, and other control flow.
 
 ### `panels:commands.logic_hint_early.text` 476e098f
 
@@ -3320,13 +3129,13 @@ This program is empty. Add commands from the Commands panel. A program runs one 
 
 The lines redraw every {days} days, and each one shows what ran over those days.
 
-### `panels:programs.library_empty.text` 81e53f75
+### `panels:programs.library_empty.text` 7ca88853
 
-You have no saved programs yet. Your saved programs stay with you across retirements, new games and loaded saves.
+You have no saved programs yet. Your saved programs stay with you across retirements, new games, and loaded saves.
 
-### `panels:programs.intro.text` 53c15708
+### `panels:programs.intro.text` 3f8c227c
 
-Write, save and reuse longer programs.
+Write, save, and reuse longer programs.
 
 ### `panels:programs.until_done_help.text` a786a7a0
 
@@ -3356,17 +3165,17 @@ This line ticks several Earth Tech tracks at once and unticks the rest: focus in
 
 This line picks one part of a "Pick one" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends.
 
-### `panels:programs.var_act1_help.text` 1bcc7849
+### `panels:programs.var_act1_help.text` b4b15081
 
-This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource or a project: var GOOD = titanium. Every program can use the variable. A var line's value lasts until the run ends, and a forever var line's from then on. Loading a program never starts a value over. Put var lines at the top of a program, above its other instructions. They take no time to run.
+This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource, or a project: var GOOD = titanium. Every program can use the variable. A var line's value lasts until the run ends, and a forever var line's from then on. Loading a program never starts a value over. Put var lines at the top of a program, above its other instructions. They take no time to run.
 
-### `panels:programs.var_help.text` 9a45a20c
+### `panels:programs.var_help.text` 9b57b78b
 
-This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource or a project: var GOOD = titanium. Every program can use the variable. A var line's value lasts until the run ends, a timeline var line's until the timeline ends, and a forever var line's from then on, through every timeline. Loading a program never starts a value over. To count your runs, put COUNT = COUNT + 1 under if run day = 0, as your startup program's first instruction. Put var lines at the top of a program, above its other instructions. They take no time to run.
+This line creates a variable and gives the value it starts with: var RESERVE = 3000. The value can also be an ideology, a resource, or a project: var GOOD = titanium. Every program can use the variable. A var line's value lasts until the run ends, a timeline var line's until the timeline ends, and a forever var line's from then on, through every timeline. Loading a program never starts a value over. To count your runs, put COUNT = COUNT + 1 under if run day = 0, as your startup program's first instruction. Put var lines at the top of a program, above its other instructions. They take no time to run.
 
-### `panels:programs.assign_help.text` 6080431f
+### `panels:programs.assign_help.text` a8843f91
 
-This line gives a variable a new value: RESERVE = 3000, or RESERVE = credits for the credits you hold now. A number can also change by a step: COUNT = COUNT + 1, and -, * and / work the same way. A variable that holds an ideology, a resource or a project takes a name: GOOD = titanium. Create the variable first, with a var line at the top of a program.
+This line gives a variable a new value: RESERVE = 3000, or RESERVE = credits for the credits you hold now. A number can also change by a step: COUNT = COUNT + 1, and -, *, and / work the same way. A variable that holds an ideology, a resource, or a project takes a name: GOOD = titanium. Create the variable first, with a var line at the top of a program.
 
 ### `panels:programs.build_help.text` 4c1c5bc6
 
@@ -3424,9 +3233,9 @@ This line boosts one kind of building for several days, as the Overclock command
 
 This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
-### `panels:programs.load_inline_help.text` f8ceccaa
+### `panels:programs.load_inline_help.text` fb45f9ec
 
-This line loads the lines in the braces into that tab, separated by semicolons. They can be commands, verbs and breakpoint, but not if, while, until done, continue, break or a list. The line never replaces a tab's unsaved edits. Write "this" for the tab the line runs in.
+This line loads the lines in the braces into that tab, separated by semicolons. They can be commands, verbs, and breakpoint, but not if, while, until done, continue, break, or a list. The line never replaces a tab's unsaved edits. Write "this" for the tab the line runs in.
 
 ### `panels:programs.load_clear_help.text` c2118aaf
 
@@ -3436,9 +3245,9 @@ With nothing in the braces, this line clears a program tab and frees its process
 
 This line buys land with your credits, as the Buy Land button on the Buildings panel does. Add up to N and the line buys only while you own less than N land in all, then is done: buy land up to 40.
 
-### `panels:programs.list_help.text` 11a2e086
+### `panels:programs.list_help.text` d9838819
 
-This line writes a list that the program's other lines can read: PROJECT_LIST = [foundation grant, lunar cartography]. The entries are all numbers, or all names of projects, resources or ideologies. The line takes no day, and it works from anywhere in the program. Only this program can read the list.
+This line writes a list that the program's other lines can read: PROJECT_LIST = [foundation grant, lunar cartography]. The entries are all numbers, or all names of projects, resources, or ideologies. The line takes no day, and it works from anywhere in the program. Only this program can read the list.
 
 ### `panels:programs.lookup_act1_help.text` 0433c9a5
 
@@ -4484,9 +4293,9 @@ Boredom grows faster each year: its growth is now {growth}.
 
 You have no boredom yet this run.
 
-### `panels:stats.modifiers_empty.text` 6d71fce5
+### `panels:stats.modifiers_empty.text` d88d009a
 
-You have no modifiers yet: achievements, projects and career bests add them.
+You have no modifiers yet: achievements, projects, and career bests add them.
 
 ### `panels:stats.overclock.text` 03fc3daf
 
@@ -4560,9 +4369,9 @@ Income and launches
 
 Boredom and retirement
 
-### `panels:stats.area_earth.text` 373be666
+### `panels:stats.area_earth.text` ea5cb96c
 
-Earth Tech, research and projects
+Earth Tech, research, and projects
 
 ### `panels:stats.area_swarm.text` 3cc9bf61
 
@@ -4624,17 +4433,13 @@ Each retirement puts you back online up to {years} later, but the swarm still ar
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 1a3f2768
+### `panels:timeline.fall_passes_back.text` 23ec5d7b
 
-Achievements, program tabs, saved programs, saved talent setups, forever variables, finished forever projects, kept research, your longest run, the story so far and the timeline records pass back with you. Everything else starts again.
+Achievements, program tabs, saved programs, saved talent setups, forever variables, finished forever projects, kept research, your longest run, the story so far, and the timeline records pass back with you. Everything else starts again.
 
 ### `panels:timeline.ended.text` 95c02150
 
 Timeline {number} ended in {year}
-
-### `panels:timeline.super_next.text` dd532fbd
-
-You spend the vault's tachyon crystals: timeline {number} is a super timeline.
 
 ### `panels:timeline.won_next.text` 9a4b5cd1
 
@@ -4687,10 +4492,6 @@ fell to wave {wave}, {year}
 ### `panels:timeline.won_at_wave.text` 2b0ca51a
 
 won at wave {wave}, {year}
-
-### `panels:timeline.spent_vault.text` 517b34fe
-
-spent the vault, {year}
 
 ### `panels:timeline.record_boost.text` 5e437628
 
@@ -4748,9 +4549,9 @@ Timeline {number}, the most credits earned
 
 What passes down
 
-### `panels:timeline.chart_name.text` 25b92358
+### `panels:timeline.chart_name.text` 0addd540
 
-The timeline: runs, retirement gaps, a chart and milestones from the calendar's start to the arrival
+The timeline: runs, retirement gaps, a chart, and milestones from the calendar's start to the arrival
 
 ### `panels:timeline.before_calendar.text` 92a57af5
 
@@ -4804,14 +4605,6 @@ Earth fell
 
 Resonator destroyed
 
-### `panels:timeline.ended_super.text` 11b914eb
-
-Super timeline
-
-### `panels:timeline.ended_victory.text` 2e9b5a0c
-
-Victory
-
 ### `panels:timeline.fell.text` 371d6211
 
 fell, {year}
@@ -4819,10 +4612,6 @@ fell, {year}
 ### `panels:timeline.won.text` 3c8e4ce5
 
 won, {year}
-
-### `panels:timeline.victory.text` e2b074c3
-
-victory, {year}
 
 ### `panels:timeline.waves_none.text` e189decd
 
@@ -4952,81 +4741,9 @@ Retired {from}–{to}
 
 {count} milestones
 
-### `panels:vault.intro.text` f0c13f72
-
-What you deposit here survives every timeline.
-
-### `panels:vault.locked.text` c25eeaf9
-
-The Vault opens with 4.1 The Vault.
-
-### `panels:vault.empty.text` 8a112150
-
-Empty.
-
-### `panels:vault.super.text` 679cda76
-
-Spend {amount} {resource} on a super timeline. The swarm starts far off, and resources and projects survive every retirement inside the super timeline.
-
-### `panels:vault.draft.text` 694f3d49
-
-A draft: rough mechanics and placeholder numbers
-
-### `panels:vault.section.text` 45a316a8
-
-In the vault
-
-### `panels:vault.begin.text` d2444fbd
-
-Begin Super Timeline
-
-### `panels:vault.draft_tag.text` 53dd5f4b
-
-DRAFT
-
-### `panels:vault.title.text` 5d55c415
-
-Vault
-
-### `panels:vault.deposit.text` 0da00b60
-
-Deposit
-
-### `panels:vault.on_hand.text` 676c1f8f
-
-{resource} on hand: {amount}
-
-### `panels:vault.super_title.text` 11b914eb
-
-Super timeline
-
-### `panels:dyson.intro.text` da4000f8
-
-Enclose the Sun before the swarm arrives.
-
-### `panels:dyson.locked.text` 4479e672
-
-You have not unlocked the Dyson Sphere yet.
-
-### `panels:dyson.ending_fallback.text` 64c2368b
-
-The swarm overloads everywhere it has ever been. The calendar stops. The Moon is quiet.
-
-### `panels:dyson.title.text` 0fadfc33
-
-Dyson Sphere
-
-### `panels:dyson.ending.text` b313791c
-
-The ending
-
 ### `panels:earth_tech.inactive.text` 2e1bfd35
 
 Earth Tech starts with the calendar: no timeline is running yet.
-
-### `panels:earth_tech.after_victory.text` 5bdb1b22
-
-Earth Tech ended with the victory.
 
 ### `panels:earth_tech.targets.text` f100538d
 
@@ -5096,9 +4813,9 @@ not growing now
 
 Nothing reaches it now.
 
-### `panels:earth_tech.directed_mult.text` bedd5968
+### `panels:earth_tech.directed_mult.text` befa7fb2
 
-What you direct (Focus, the science you send and your Proving Grounds) counts {mult}: a Cortex Theorem's part per positive rank on any faction. The rates shown here include it.
+What you direct (Focus, the science you send, and your Proving Grounds) counts {mult}: a Cortex Theorem's part per positive rank on any faction. The rates shown here include it.
 
 ### `panels:earth_tech.own_title.text` 0f9d6627
 
@@ -5164,9 +4881,9 @@ no open track
 
 Each upgrade reached: {effect}
 
-### `panels:earth_tech.fringe_grows.text` 58d8eb3f
+### `panels:earth_tech.fringe_grows.text` 4b5ef804
 
-Grows only from Focus, its own project and the Earth Tech you direct.
+Grows only from Focus, its own project, and the Earth Tech you direct.
 
 ### `panels:earth_tech.levels.text` adbbf9a2
 
@@ -5468,9 +5185,9 @@ Battle over at {seconds} s
 
 Humanity dealing {dealt}/s, repairing {repaired}/s · taking {taken}/s · {seconds} s
 
-### `panels:arrival.regroup.text` b35f9cfd
+### `panels:arrival.regroup.text` 6e338707
 
-· back in {seconds} s
+More of the swarm arrives in {seconds} s
 
 ### `panels:arrival.our_ships.text` 0c3125da
 
@@ -6072,9 +5789,9 @@ Loaded {name} into the plan{left_out}: your real talents are unchanged
 
 You keep Insight when you retire, and lose it when the timeline ends. The next timeline starts with a share of your Insight record: the Insight you made in one timeline.
 
-### `panels:cortex.points_permanent.text` 38a0a9f5
+### `panels:cortex.points_permanent.text` 1ecb9cfc
 
-{permanent} of the {points} permanent (Artificial Cognition, quest and achievement rewards)
+{permanent} of the {points} permanent (Artificial Cognition, quest, and achievement rewards)
 
 ### `panels:cortex.points_earth_tech.text` 5da04dd5
 
@@ -6428,9 +6145,9 @@ You make Earth Tech for Earth's scientists, and it moves their technology forwar
 
 You gain Insight by studying your own mind. As it builds up, you earn talent points for your Cortex.
 
-### `panels:buildings.intro.text` 40505a16
+### `panels:buildings.intro.text` 7e897f88
 
-Build, sell and switch off your buildings.
+Build, sell, and switch off your buildings.
 
 ### `panels:buildings.land_click.text` 34dc325e
 
@@ -6760,9 +6477,9 @@ ATLAS's strength comes from how much land you own. Once you own enough for him t
 
 You steer this share of the Earth Tech that Earth's scientists make on their own toward the tracks you tick.
 
-### `panels:term_help.variables.text` 3e882503
+### `panels:term_help.variables.text` e92a1708
 
-A variable is a named value that all your programs share: a number, or the name of an ideology, a resource or a project. A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts with. A line such as RESERVE = 5000 changes it, so one program can steer the others. The Lasts column says how long a variable keeps its value.
+A variable is a named value that all your programs share: a number, or the name of an ideology, a resource, or a project. A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts with. A line such as RESERVE = 5000 changes it, so one program can steer the others. The Lasts column says how long a variable keeps its value.
 
 ### `panels:term_help.alert.text` 15e66825
 
@@ -6816,17 +6533,17 @@ This browser gives the game no place to keep saves. The saves and restart points
 
 Your libraries already hold these names: {names}. Overwrite them with the file's, or skip them?
 
-### `panels:menu.backup_confirm.text` 22cd7523
+### `panels:menu.backup_confirm.text` 3b8d67fd
 
-Replace every save, both libraries and the settings in this browser with this backup's ({saves} saves, made {date})? The page reloads to the backup's game, paused, and the game in play joins the autosaves.
+Replace every save, both libraries, and the settings in this browser with this backup's ({saves} saves, made {date})? The page reloads to the backup's game, paused, and the game in play joins the autosaves.
 
-### `panels:menu.backup_confirm_older.text` 69c973a7
+### `panels:menu.backup_confirm_older.text` 2bbec3cd
 
-Replace every save, both libraries and the settings in this browser with this backup's ({saves} saves, made {date})? This build cannot read the backup's own game, so the game in play stays, paused.
+Replace every save, both libraries, and the settings in this browser with this backup's ({saves} saves, made {date})? This build cannot read the backup's own game, so the game in play stays, paused.
 
-### `panels:menu.wipe_confirm.text` 3ab31f8e
+### `panels:menu.wipe_confirm.text` 48b3892b
 
-Erase every save, both libraries, the settings and the game in play from this browser? Only a backup file brings them back.
+Erase every save, both libraries, the settings, and the game in play from this browser? Only a backup file brings them back.
 
 ### `panels:menu.about_version.text` 5457ec92
 
@@ -6868,9 +6585,9 @@ In the Programs view, saves the open program over the Library program it came fr
 
 In the Programs view, brings back the lines of a program you just cleared.
 
-### `panels:menu.key_talent.text` 702fd588
+### `panels:menu.key_talent.text` 2a2dbdc9
 
-On a Cortex talent, Enter adds a point, Delete takes one back and the arrows pick between its options.
+On a Cortex talent, Enter adds a point, Delete takes one back, and the arrows pick between its options.
 
 ### `panels:menu.load.text` a7aa08d3
 
@@ -6928,13 +6645,13 @@ Download every saved program and talent setup as one file
 
 Add the programs and talent setups of a libraries file to yours
 
-### `panels:menu.backup_download.text` 3e473980
+### `panels:menu.backup_download.text` 1c7774c4
 
-Download every save, both libraries and the settings as one backup file
+Download every save, both libraries, and the settings as one backup file
 
-### `panels:menu.backup_restore.text` c2a8d466
+### `panels:menu.backup_restore.text` 86507bf3
 
-Bring a backup file back: its saves, libraries and settings replace what this browser holds
+Bring a backup file back: its saves, libraries, and settings replace what this browser holds
 
 ### `panels:menu.unknown_day.text` c4d7f39f
 
@@ -7084,9 +6801,9 @@ the start of this run
 
 the start of this timeline
 
-### `panels:saves.backup_no_game.text` 3e914759
+### `panels:saves.backup_no_game.text` 7428d31b
 
-The backup's saves, libraries and settings were restored; the game in play goes on, paused.
+The backup's saves, libraries, and settings were restored; the game in play goes on, paused.
 
 ### `panels:saves.why_revision.text` 9e7cdca5
 
@@ -7192,14 +6909,6 @@ retire now: back online {year}
 
 at the cap
 
-### `panels:status.super.text` 8185c8ac
-
-Super
-
-### `panels:status.super_word.text` 94d192b3
-
-timeline
-
 ### `panels:status.timeline.text` 9dcff98e
 
 Timeline
@@ -7288,9 +6997,33 @@ Share of new Insight for ATLAS
 
 {icon} with nothing paid
 
-### `panels:atlas.effect_now.text` 583ee29f
+### `panels:atlas.now_title.text` 00e57381
 
-(now {size}, gone in {days})
+Happening now
+
+### `panels:atlas.now.text` d46994ac
+
+{action}: {size} {of}{amount}, fading, gone in {time}
+
+### `panels:atlas.now_amount.text` 9265dcb9
+
+(−{amount} {resource} a day)
+
+### `panels:atlas.now_land_tax.text` f71593ea
+
+credits earned
+
+### `panels:atlas.now_grid.text` b000b064
+
+energy output
+
+### `panels:atlas.now_fracking.text` 7c9ef0aa
+
+regolith output
+
+### `panels:atlas.now_none.text` 5fabae02
+
+Nothing right now.
 
 ### `panels:atlas.nothing_paid.text` 891ae893
 
@@ -7424,9 +7157,9 @@ You had no ships to meet this wave.
 
 Your fleet was stronger and still lost, because strength is only an estimate.
 
-### `panels:battle.why_reinforcements.text` 86765b37
+### `panels:battle.why_reinforcements.text` 70532f59
 
-More drones arrived than your fleet could stop.
+More of the swarm arrived than your fleet could stop.
 
 ### `panels:battle.would_help.text` 40e4c786
 
@@ -7560,17 +7293,9 @@ Achievement row complete: {row}
 
 Programs can now use Build (a card on Commands)
 
-### `panels:activity.verbs.text` c2a0fdf4
+### `panels:activity.verbs.text` 7e8e5ed8
 
-Programs can now use Build (a card on Commands), Buy Land and other instructions
-
-### `panels:activity.victory.text` e8ecf169
-
-Victory: the swarm overloaded
-
-### `panels:activity.driven_back.text` 9c4a75ab
-
-The swarm was driven back
+Programs can now use Build (a card on Commands), Buy Land, and other instructions
 
 ### `panels:activity.flight_arrived.text` fbdb645a
 
@@ -8632,9 +8357,9 @@ New variable's type
 
 New variable's start value
 
-### `panels:variables.add.text` 86d942d0
+### `panels:variables.add.text` b298228f
 
-Add the variable as a var line at the top of this program (capital letters, digits and underscores, starting with a letter, at least two characters)
+Add the variable as a var line at the top of this program (capital letters, digits, and underscores, starting with a letter, at least two characters)
 
 ### `panels:variables.start_value.text` 4be59d6d
 
@@ -8827,6 +8552,14 @@ New name
 ### `panels:lists.more_for.text` f608d334
 
 More for {name}
+
+### `panels:quests.swarm_coming.text` cd46e6fb
+
+The swarm reaches Earth in {time}. Every launch and every Earth Tech upgrade helps the shipyards get ready.
+
+### `panels:quests.story_over.text` 53cec2a9
+
+The Resonator is gone, and three more are on their way. To be continued.
 
 ### `panels:quests.main.text` 0d221c69
 

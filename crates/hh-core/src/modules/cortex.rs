@@ -918,7 +918,8 @@ fn learn_blocker_in(g: Option<&GameState>, setup: &CortexSetup, t: &crate::conte
     (!missing.is_empty()).then(|| {
         let names = match missing.as_slice() {
             [one] => one.to_string(),
-            [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+            [one, two] => format!("{one} and {two}"),
+            [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
             [] => unreachable!(),
         };
         format!("{}: needs a free {names} Axiom (one of each of its branches)", t.label)

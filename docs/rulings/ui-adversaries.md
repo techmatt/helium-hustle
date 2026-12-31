@@ -48,8 +48,10 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   cover it.", then the slider, labeled as the share of new Insight. Paid off, it says so plainly;
   with no price, he asks nothing for now. No Match button. Until the Cortex is open the
   requirement stands in the slider's place (amendment #10402, [adversaries.md](adversaries.md)).
-  *What he does* lists his three actions, each with its value now and days left while it is under
-  way. *Drawn by* names the 90 land where his strength starts.
+  *What he does* lists his three actions. *Happening now*, right above his next action, with or without Threat
+  Forecasting (Matt, Dec 30; 609): a line for each effect under way, with its size today as a percent, what it took over
+  the last full day (left out before a run's first day is played), and when it ends; with none, "Nothing right now." The
+  next action's name and the graph still need Threat Forecasting. *Drawn by* names the 90 land where his strength starts.
 - **ATLAS's timeline (Matt, Dec 23; 477).** Threat Forecasting adds his next action's name and a
   small graph on his card: now at the left, about two and a half years ahead, one line with three
   colors and a legend. Each action is a spike on its landing day falling straight to 0 over its

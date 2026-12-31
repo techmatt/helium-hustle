@@ -15,12 +15,12 @@ The game's only battle view is the arrival's replay.
   Resonator destroyed) with the result's fingerprint (hh-sim's for the same inputs). On the
   Space screen the end panel is its own (`ArrivalBattle.tsx`).
 - **The arrival's picture (336's prototype, 338; `flock/`, display only):** light ships and Pickets
-  fly as wings of 8 craft, a Drone as a loose cloud of 8, a Lancer as a
+  fly as wings of 8 craft, a Shard as a loose cloud of 8, a Lancer as a
   pack of 3; heavy ships, AEGIS, the Monolith, the scouts and the Resonator as one ship
   (`world.ts` `P`, fixed: no quality setting). Craft follow hull, so losses show.
   Earth's trails, shots and rings azure, the swarm's orange-red; wings hold a V and peel off
   for strafing runs, half a wing at most; a wing still closing weaves and sends craft ahead
-  on runs, a big ship in a fight wheels slowly (no flock idles); AEGIS's repair is a beam, the Resonator releases drones. The Monolith has no
+  on runs, a big ship in a fight wheels slowly (no flock idles); AEGIS's repair is a beam, the Resonator releases Shards. The Monolith has no
   art yet: `drawUnit`'s silhouette stands in (542). **A follow camera** (Matt, Dec
   12; 339) frames Earth and every craft, eased (`World.draw`); craft keep their screen size
   (no 1.25×). Scout fights: [space.md](space.md). A wave plays at one speed (`WATCH_SPEED`, a sim second a second) whatever the game's, **Skip**

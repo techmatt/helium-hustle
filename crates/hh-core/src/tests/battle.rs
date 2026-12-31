@@ -447,7 +447,7 @@ fn shot(r: &Rules, ship: &str) -> Fx {
 /// 542: a color does `strong_damage` times its damage to the type it beats, `weak_damage` times
 /// to the one it is weak to and its own to the rest, a ship with no color its own to all; and
 /// an attack takes the types it does most to first: a Cutter's beam passes over a nearer Lancer
-/// for a Drone. The calendar's coarse hit takes the same multiple (none on a scout).
+/// for a Shard. The calendar's coarse hit takes the same multiple (none on a scout).
 #[test]
 fn colors_set_damage_and_target_order() {
     let r = rules();
@@ -593,7 +593,7 @@ fn colors_are_checked() {
     }
 }
 
-/// 542 (Matt): every wave is about a third Drones, a third Lancers and a third heavies by
+/// 542 (Matt): every wave is about a third Shards, a third Lancers and a third heavies by
 /// strength.
 #[test]
 fn every_wave_is_a_third_of_each_type() {

@@ -13,7 +13,7 @@ First Contact's slides end on it; the `space` nav tile (from the career's first 
 left column's swarm row open it. **The field** (241): one fixed, close framing of the scouts'
 whole area round Earth, the Moon to its upper right, the picked art (`src/assets/space/`,
 cut by `experiments/results/241_space_view_rework/cut_sprites.py`, then 261's `cut.py` for the
-crystal swarm, the Scout, Surveyor, Drone and Lancer, and AEGIS, the phoenix, drawn twice a
+crystal swarm, the Scout, Surveyor, Shard, and Lancer, and AEGIS, the phoenix, drawn twice a
 Dreadnought's length; the Resonator keeps 241's sprite); it draws the engine's
 `swarm` view tweened by a fractional day (display only): scouts drifting round their points
 and darting with a trail. A scout with no ship on it scans Earth now and then: a faint beam from

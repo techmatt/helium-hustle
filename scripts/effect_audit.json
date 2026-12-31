@@ -46,16 +46,6 @@
       "why": "Credits +10% twice on Matt's grid of 271: Society's Axiom add-on and Fringe's first-row Dividends part (docs/tables/earth-tech.md)"
     },
     {
-      "kind": "no-data",
-      "source": "events:qrules_for_building",
-      "why": "a draft Act 3 quest: its reward line says there is none until Act 3 is designed (docs/arc.md, 293)"
-    },
-    {
-      "kind": "no-data",
-      "source": "events:qoverload",
-      "why": "the ending: \"Victory.\" is the last quest's reward line and grants nothing (docs/arc.md)"
-    },
-    {
       "kind": "kind-unused",
       "source": "TechWhen::All",
       "why": "kept (Matt, Dec 20; 429): no shipped row uses `all` since 295 (crates/hh-core/src/content/earth_tech.rs says so), and a draft row may want it"

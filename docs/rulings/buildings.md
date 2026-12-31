@@ -9,8 +9,7 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   fewer: [projects.md](projects.md), *Buy Power*. Act 1 has no Buy Power.
 - **Who is paid first in a shortage (Matt, Dec 30; 604).** Rows, each settled before the next: the
   propellant chain and power plants; Data Centers; Excavators and Launch Pads; Smelters and Refineries;
-  Research Labs, Arbitrage Engines, Proving Grounds and Meditation Gardens; Fabricators, then later acts'
-  buildings. One order for every upkeep resource; programs come before all of it. Why: a short spell
+  Research Labs, Arbitrage Engines, Proving Grounds and Meditation Gardens; Fabricators. One order for every upkeep resource; programs come before all of it. Why: a short spell
   without enough energy must not lock a base up. In Matt's play a Grid disruption stopped his Fuel Cells
   and they never restarted, as cheaper buildings took the energy Electrolysis Plants needed. A higher row
   short of what a lower one makes gets another try once that row is settled, and so does the row just
@@ -52,10 +51,7 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   2 until 350 (now Overclocking, [earth-tech-grid.md](earth-tech-grid.md)). **Floor:** the price growth of a building the cut reaches never goes below ×1.1 (Proving Grounds start at ×1.1,
   so neither the cut nor the floor applies to them, and the Cortex's percentage cut still does). Hitting the floor is a
   design bug: a check (a test) holds that no building reaches it under every research cut and
-  the full Cortex stack; if one does, record it, and don't change content to avoid it. The Tachyon
-  Condenser, Neodymium Mine and Dyson Foundry are Act 3+ content, placeholders until designed
-  (Matt, 2026-12-08; they open only from Act 4's quests): left out of the cut, otherwise
-  unchanged. *Defaults (269):* the flat
+  the full Cortex stack; if one does, record it, and don't change content to avoid it. *Defaults (269):* the flat
   cut comes before the Cortex's percentage cut (`1 + (s − 0.05 − 1) × m`); the floor is a config
   param and binds only buildings the cut reaches.
 - **A Solar Panel makes 7 energy a day (Matt, Dec 28; 544; was 6).** Why: energy was too tightly tuned early

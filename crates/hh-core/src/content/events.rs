@@ -52,7 +52,6 @@ pub enum Condition {
         research: String,
     },
     Immediate,
-    Never,
     /// Every sub-objective, each latched in the career once met.
     AllOf {
         sub_objectives: Vec<SubObjective>,
@@ -134,11 +133,7 @@ pub enum Condition {
         resource: String,
         amount: Fx,
     },
-    // Draft (042), the later acts (docs/rules/timeline.md):
-    /// Earth Tech made this timeline.
-    EarthTechPoints {
-        amount: Fx,
-    },
+    // Act 2's, on the timeline (docs/rules/timeline.md):
     /// The Earth tech is held now.
     EarthTech {
         tech: String,
@@ -165,18 +160,10 @@ pub enum Condition {
     WaveWon {
         wave: u32,
     },
-    SwarmRepelled,
-    /// The vault holds at least `amount` of the resource.
-    VaultHolds {
-        resource: String,
-        amount: Fx,
-    },
-    SuperTimeline,
     /// The project (any scope) is completed (its completion still counts in its scope).
     ProjectCompleted {
         project: String,
     },
-    Victory,
     /// (299) Every condition holds now (nothing latched, unlike `all_of`): a project unlock
     /// that needs two things (a heavy ship's: a timeline ended and the class open).
     AllNow {
@@ -250,9 +237,6 @@ impl Condition {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Unlock {
-    EnableBuilding {
-        building: String,
-    },
     EnableNavPanel {
         panel: String,
     },
@@ -313,7 +297,6 @@ impl Unlock {
     pub(super) fn ids_ok(&self, c: &Content) -> bool {
         match self {
             Unlock::EnableNavPanel { .. } | Unlock::SetFlag { .. } => true,
-            Unlock::EnableBuilding { building } => c.building(building).is_some(),
             Unlock::EnableProject { project } => c.project(project).is_some(),
             Unlock::Grant { resource, amount } => c.resource(resource).is_some() && *amount > Fx::ZERO,
             Unlock::Modifier { key, value } => MODIFIER_KEYS.contains(&key.as_str()) && *value > Fx::ZERO,

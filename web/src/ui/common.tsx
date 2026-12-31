@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type Amounts, type CommandView, type Fx, type HandAct, type HandStep, type LineMath, type ProgressView, type QuestRunView, type QuestView, type SentCredits, type ShortView, type SideQuestView, type View } from '../engine';
-import { boredomAmount, capitalize, held, heldSome, intelMult, num, numBelow, percentChange } from '../format';
+import { boredomAmount, capitalize, held, heldSome, intelMult, num, numBelow, percentChange, timeLeft } from '../format';
 import { fillParts, panelRow, panelText } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved, pauseOffered } from '../store';
@@ -205,6 +205,14 @@ export function Quest({ v }: { v: View }) {
       <QuestProgress q={q} />
     </div>
   );
+}
+
+/** The main quest's place while there is none (609, the view's `no_quest`): one plain line, how long
+ * until the swarm comes or that the story is to be continued. */
+export function NoQuest({ v }: { v: View }) {
+  if (v.no_quest === 'story_over') return <PanelLine id="quests.story_over" />;
+  if (v.no_quest !== 'swarm_coming') return null;
+  return <PanelLine id="quests.swarm_coming" vars={{ time: timeLeft(v.saga.days_left ?? 0, v.saga.days_per_year) }} />;
 }
 
 /** The main-story quest's title, with its sub-objective count when it has some. */

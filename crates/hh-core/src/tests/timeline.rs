@@ -1,5 +1,5 @@
-//! The draft later acts (docs/rules/timeline.md): the calendar, a timeline's
-//! end, the vault and the ending (Earth Tech: `tests/earth_tech.rs`).
+//! The timeline (docs/rules/timeline.md): the calendar, its end and what the next one
+//! keeps (Earth Tech: `tests/earth_tech.rs`).
 
 use super::{f, rules, set, th};
 use crate::action::Action;
@@ -39,7 +39,7 @@ fn every_beat_kind_counts() {
     g.career.flags.insert(crate::modules::atlas::MET_FLAG.to_string());
     let met = timeline::beats_met(&r, &g);
     assert!(met > killed, "ATLAS met is a beat");
-    // Timeline 1's 2199 (the Drones modal).
+    // Timeline 1's 2199 (The Swarm's modal).
     g.saga.timeline.as_mut().unwrap().day = ((2199 - r.p.timeline.start_year) * r.p.economy.days_per_year) as u64;
     assert!(timeline::beats_met(&r, &g) > met, "a scene's year is a beat");
     // A later timeline: its fall is a beat; a kill is one only until a timeline with a kill
@@ -191,7 +191,6 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.saga.timeline.as_mut().unwrap().earth_tech_made = f("4000");
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "no fleet: wave 1 wipes it out and Earth falls that day");
-    assert_eq!(g.saga.repelled, 0);
     let end = &g.saga.history[0];
     assert_eq!(end.outcome, "fell");
     assert_eq!(end.battles.len(), 1, "the wave fought is recorded for the view");
@@ -294,16 +293,22 @@ fn act_1_funding_counts_toward_no_record() {
     assert!(g.saga.timeline.as_ref().unwrap().invested.is_empty());
 }
 
-/// Every arrival is fought in Act 2 (232): with no fleet each is a fall, and the draft
-/// repel waits for Act 3.
+/// Every arrival is fought (232): with no fleet each is a fall, whatever Earth Tech was made, and after
+/// the main story's end too (609).
 #[test]
-fn every_act_2_arrival_is_fought_even_with_earth_tech_to_repel() {
+fn every_arrival_is_fought_whatever_earth_tech_was_made() {
     let r = rules();
     let mut g = revealed(&r);
     for n in 1..=3 {
+        if n == 3 {
+            for q in crate::content::content().events.iter().filter(|e| e.is_chain()) {
+                g.career.completed_quests.insert(q.id.clone());
+            }
+            assert_eq!(r.view(&g).no_quest, Some("story_over"));
+        }
         g.saga.timeline.as_mut().unwrap().earth_tech_made = f("100000");
         reach_arrival(&r, &mut g);
-        assert_eq!((g.saga.ended, g.saga.repelled), (n, 0));
+        assert_eq!(g.saga.ended, n);
     }
     assert!(g.saga.history.iter().all(|h| h.outcome == "fell"));
     let seeds: std::collections::BTreeSet<_> = g.saga.history.iter().map(|h| h.battles[0].start.seed).collect();
@@ -502,7 +507,7 @@ fn a_timeline_end_clears_timeline_projects_and_what_they_replace_but_keeps_finis
 }
 
 /// 558 (Matt): no project is funded across timelines. Lasting research part paid is lost at a
-/// timeline's end, kept by a retirement and into a super timeline; completed, it stays for good.
+/// timeline's end, kept by a retirement; completed, it stays for good.
 /// Its card warns until then.
 #[test]
 fn a_forever_project_must_be_finished_in_one_timeline() {
@@ -531,15 +536,6 @@ fn a_forever_project_must_be_finished_in_one_timeline() {
     assert_eq!(g.saga.history.last().unwrap().outcome, "fell");
     assert_eq!(paid(&g), f("0"), "a fall takes it");
     assert!(card(&g).progress.is_empty());
-
-    // A super timeline keeps projects' progress.
-    let mut g = part_paid();
-    g.career.flags.insert("vault".into());
-    g.career.completed_quests.insert("qfilling_vault".into());
-    set(&mut g, "tachyon", "3000");
-    r.apply(&mut g, &Action::Deposit { resource: "tachyon".into() }).unwrap();
-    r.apply(&mut g, &Action::BeginSuperTimeline).unwrap();
-    assert_eq!(paid(&g), f("10"), "a super timeline keeps it");
 
     let mut g = part_paid();
     finish(&r, &mut g, id);
@@ -623,66 +619,6 @@ fn a_telescope_leaves_nationalist_funding_alone() {
     let before = crate::modules::ideology::score(&g, "nationalist");
     crate::modules::ideology::fund(&r, &mut g, "nationalist");
     assert_eq!(crate::modules::ideology::score(&g, "nationalist") - before, plain);
-}
-
-#[test]
-fn from_act_3_a_later_swarm_can_be_repelled_once_and_returns_entangled() {
-    let r = rules();
-    let mut g = revealed(&r);
-    g.saga.ended = 1;
-    // Act 3 reached: the quest before its opener is done (as after the mothership's fall).
-    g.career.completed_quests.insert("qsilenced".into());
-    g.saga.timeline.as_mut().unwrap().earth_tech_made = f("3000");
-    let t = g.saga.timeline.clone().unwrap();
-    reach_arrival(&r, &mut g);
-    assert_eq!(g.saga.repelled, 1);
-    assert!(g.saga.entangled);
-    let t2 = g.saga.timeline.clone().unwrap();
-    assert_eq!(t2.number, 1, "the timeline goes on");
-    assert_eq!(t2.arrival, t.arrival + 600);
-    // The entangled swarm comes sooner in every later timeline.
-    reach_arrival(&r, &mut g);
-    let t3 = g.saga.timeline.clone().unwrap();
-    assert_eq!(t3.number, 2);
-    let base = timeline::day_of_year(&r, r.p.timeline.arrival_year);
-    assert_eq!(t3.arrival, base * 2 / 3, "the fixed arrival / entangle_mult");
-}
-
-#[test]
-fn the_vault_buys_a_super_timeline_and_a_finished_sphere_wins() {
-    let r = rules();
-    let mut g = revealed(&r);
-    assert!(r.apply(&mut g, &Action::Deposit { resource: "tachyon".into() }).is_err(), "needs the vault");
-    g.career.flags.insert("vault".into());
-    set(&mut g, "tachyon", "3000");
-    r.apply(&mut g, &Action::Deposit { resource: "tachyon".into() }).unwrap();
-    assert!(r.apply(&mut g, &Action::BeginSuperTimeline).is_err(), "4.2 Filling the Vault first");
-    g.career.completed_quests.insert("qfilling_vault".into());
-    g.career.projects.completions.insert("foundation_grant".into(), 1);
-    r.apply(&mut g, &Action::BeginSuperTimeline).unwrap();
-    let t = g.saga.timeline.clone().unwrap();
-    assert!(t.super_timeline);
-    assert_eq!((t.day, t.arrival), (7_300, 36_500), "eighty years, as any timeline");
-    assert!(g.career.projects.completions.contains_key("foundation_grant"), "projects survive into it");
-    r.advance(&mut g, 1);
-    assert_eq!(g.saga.timeline.as_ref().unwrap().day, 7_301, "its countdown runs from its first day");
-    // A retirement inside it keeps resources.
-    set(&mut g, "neodymium", "40");
-    retire(&r, &mut g, 1);
-    assert_eq!(g.amount("neodymium"), f("40"));
-    // Earth Tech made on a retirement day still reaches Earth.
-    set(&mut g, "earth_tech_points", "7");
-    let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
-    retire(&r, &mut g, 1);
-    let got = g.saga.timeline.as_ref().unwrap().earth_tech_made - made;
-    assert_eq!(got, f("7"));
-    g.career.projects.completions.insert(timeline::DYSON.into(), 1);
-    reach_arrival(&r, &mut g);
-    assert!(g.saga.victory);
-    assert_eq!(g.saga.history.last().unwrap().outcome, "victory");
-    let day = g.saga.timeline.as_ref().unwrap().day;
-    r.advance(&mut g, 10);
-    assert_eq!(g.saga.timeline.as_ref().unwrap().day, day, "the calendar stops");
 }
 
 #[test]

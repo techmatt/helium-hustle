@@ -81,7 +81,7 @@ count as bought from day 0 of every run while the project counts as completed ([
   `fabricator_output_mult` (one buff a building: [../rulings/buildings.md](../rulings/buildings.md)).
 - `building_cost_add` (`buildings`, `resource`, `value`): each new copy of each named building
   costs `value` more of the resource, flat ([buildings.md](buildings.md), *Price*).
-- `building_growth_cut` (`amount`, `except`): Modular Construction (*Blueprints*,
+- `building_growth_cut` (`amount`): Modular Construction (*Blueprints*,
   `visible_when: never` since 409, kept for an Act 3 gate not designed yet; 350):
   `amount` off every reached building's price step, never below the floor
   ([buildings.md](buildings.md), *Price growth*).

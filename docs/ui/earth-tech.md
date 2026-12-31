@@ -6,8 +6,7 @@ by the engine's `earth_lab` nav tile ("Earth Tech"), which opens with the reveal
 `view.earth_tech` (`crates/hh-core/src/view/earth_tech.rs`; the rules:
 [rules/earth_tech.md](../rules/earth_tech.md)) and sends the three Earth Tech actions; it
 computes no rate or split itself (each track's rate by source comes from the engine).
-Before a timeline runs the view is null and the takeover says no timeline is running yet;
-after the victory it says Earth Tech ended with the victory. It is drawn in the Cortex's visual language
+Before a timeline runs the view is null and the takeover says no timeline is running yet. It is drawn in the Cortex's visual language
 (`Cortex.tsx`); three tracks' emblems are the Cortex's own glyphs, read from `cortexGlyphs.ts` (521;
 ruling: [rulings/ui-views.md](../rulings/ui-views.md)).
 

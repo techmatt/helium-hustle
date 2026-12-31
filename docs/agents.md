@@ -158,8 +158,8 @@ defaults; no rollouts, 197). 188's standalone
 **For Act 2 the player would need** (not built; planner.md, *Beyond Act 1*): each
 adversary's next action as a state it forecasts (ATLAS's Land tax takes a share of the credits earned); the run's
 days left from the timeline's calendar and the swarm's clock, not boredom alone; a value
-for what a run leaves across a reset (Earth techs, the vault) in the search's career score
-(200 scores Act 1's runs); the later acts' quest conditions in its goal walk.
+for what a run leaves across a reset (the timeline records) in the search's career score
+(200 scores Act 1's runs); Act 2's quest conditions in its goal walk.
 
 ## Adding a rung
 

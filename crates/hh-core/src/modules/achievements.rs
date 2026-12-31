@@ -6,8 +6,8 @@ use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::action::Action;
 use crate::config::ModuleConfig;
 use crate::content::{
-    content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, HandsFree, Project,
-    WaveAchievement, WaveReward, AXES,
+    content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, HandsFree, WaveAchievement,
+    WaveReward, AXES,
 };
 use crate::fx::Fx;
 use crate::rules::Rules;
@@ -91,8 +91,6 @@ pub fn hand_act(g: &GameState, a: &Action) -> Option<HandAct> {
         | Action::ImportLibrary { .. }
         | Action::SetExcessFunding { .. }
         | Action::SetStartup { .. }
-        | Action::Deposit { .. }
-        | Action::BeginSuperTimeline
         | Action::CortexDraft
         | Action::SaveTalents { .. }
         | Action::RenameTalents { .. }
@@ -219,7 +217,7 @@ pub fn first_run_credits(g: &GameState) -> Fx {
         return Fx::ZERO;
     }
     waves_earned(g)
-        .map(|w| if let WaveReward::FirstRunCredits { amount } = &w.reward { *amount } else { Fx::ZERO })
+        .map(|w| if let Some(WaveReward::FirstRunCredits { amount }) = &w.reward { *amount } else { Fx::ZERO })
         .fold(Fx::ZERO, |a, b| a + b)
 }
 
@@ -285,20 +283,17 @@ fn kth_rows(g: &GameState, k: u32) -> u32 {
     rows.get(k.saturating_sub(1) as usize).copied().unwrap_or(0)
 }
 
-/// Completed in this timeline: a super timeline's completions carried in from the one before
-/// don't count (322: its ships; 330: `projects_completed`'s).
-fn completed_here(g: &GameState, p: &Project) -> bool {
-    let carried = g.saga.timeline.as_ref().and_then(|t| t.projects_carried.get(&p.id).copied()).unwrap_or(0);
-    super::projects::completions(g, p) > carried
-}
-
 /// The classes with a Ships-group ship built this timeline (321), AEGIS aside (the group's one
 /// project built once); none before a timeline.
 pub fn ship_classes(g: &GameState) -> u32 {
     if g.saga.timeline.is_none() {
         return 0;
     }
-    content().projects.iter().filter(|p| p.is_ship() && p.repeat.is_some() && completed_here(g, p)).count() as u32
+    content()
+        .projects
+        .iter()
+        .filter(|p| p.is_ship() && p.repeat.is_some() && super::projects::completions(g, p) > 0)
+        .count() as u32
 }
 
 /// A condition's standing now: (have, target). `None` for one that only an
@@ -338,8 +333,7 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
             (whole(least), whole(*rank))
         }
         C::ProjectsCompleted { projects, .. } => {
-            // 330: completed in this timeline, not carried into a super timeline.
-            let done = projects.iter().filter_map(|id| content().project(id)).filter(|p| completed_here(g, p)).count();
+            let done = projects.iter().filter(|p| super::projects::completed(g, p)).count();
             (whole(done as i64), whole(projects.len() as i64))
         }
         C::CreditsInTimeline { at_least } => {

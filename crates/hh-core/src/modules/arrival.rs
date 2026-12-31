@@ -7,8 +7,7 @@
 //! Earth falls (`timeline` ends it, `fell`). A wave beaten: the calendar runs on
 //! (production, and repair: every ship mends a share of its hull a day) and the next comes
 //! a gap of `wave_gap_repairs` full repairs later (339: a small share, so damage carries). The last wave carries the mothership: beating it ends
-//! the timeline `won` (`battle_won`; Matt, message 7409: a temporal reset,
-//! the next timeline in Act 3). From the arrival no retirement is possible
+//! the timeline `won` (`battle_won`; Matt, message 7409: a temporal reset). From the arrival no retirement is possible
 //! (`career::retire_blocker`); a forced one brings the AI back online with no gap. Every
 //! number is a placeholder.
 
@@ -139,8 +138,7 @@ pub fn met(g: &GameState, wave: u32) -> bool {
         || g.saga.history.iter().any(|h| h.battles.iter().any(is))
 }
 
-/// The swarm arrives today (`timeline::arrive`, when no draft victory or repel takes the
-/// day): its first wave is due at once, and the career learns it came.
+/// The swarm arrives today (`timeline::tick`): its first wave is due at once, and the career learns it came.
 pub fn begin(g: &mut GameState) {
     let Some(t) = g.saga.timeline.as_mut() else { return };
     t.battle.begun = true;

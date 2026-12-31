@@ -1,9 +1,8 @@
-//! **timeline** (variant `draft`): Act 2's loop spine (216) and the later acts'
-//! draft (042) (docs/rules/timeline.md). The calendar (a date from Act 2 on),
-//! the swarm's fixed arrival and its battle, the fall and the temporal reset
-//! (the mind sent back), the timeline records passed down; the startup program's
-//! load at a run's start (293), the vault, the super timeline and the Dyson-sphere ending (Earth
-//! Tech, which the timeline holds, is `earth_tech`). Everything here waits on the
+//! **timeline** (variant `draft`): Act 2's loop spine (216; docs/rules/timeline.md).
+//! The calendar (a date from Act 2 on), the swarm's fixed arrival and its battle, the
+//! fall and the temporal reset (the mind sent back), the timeline records passed down
+//! and the startup program's load at a run's start (293). Earth
+//! Tech, which the timeline holds, is `earth_tech`. Everything here waits on the
 //! swarm's reveal (the flag the quest Deep Space Telescope sets), so Act 1 never meets it.
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
@@ -18,16 +17,6 @@ use std::collections::BTreeMap;
 /// the calendar starts. A career flag: every later timeline runs its calendar
 /// from its first day, Telescope rebuilt or not (the rebuild gives only its passive).
 pub const REVEAL_FLAG: &str = "swarm_revealed";
-/// The career flag opening the vault (the draft Act 4; content sets it).
-pub const VAULT_FLAG: &str = "vault";
-/// The vault's resource.
-pub const TACHYON: &str = "tachyon";
-/// The project whose completion turns the super timeline's arrival into victory.
-pub const DYSON: &str = "dyson_sphere";
-/// The act whose reaching lets a later swarm be repelled (the draft false
-/// victory, Act 3): before it, every arrival is fought (232, the `arrival` module).
-pub const REPEL_FROM_ACT: u32 = 3;
-
 pub static DEF: ModuleDef = ModuleDef {
     id: "timeline",
     variants: &[VariantDef {
@@ -35,13 +24,7 @@ pub static DEF: ModuleDef = ModuleDef {
         params: &[
             param("start_year", K::Int, Some(("0", "100000")), "the calendar's first year: Act 1, uncounted, spans it to act2_year, and shipyard output grows from it"),
             param("act2_year", K::Int, Some(("0", "100000")), "the year every timeline starts in, on its first day (timeline 1's: the reveal, Act 2's start)"),
-            param("arrival_year", K::Int, Some(("0", "100000")), "the swarm arrives on the first day of this year, the same date in every timeline (before entanglement)"),
-            param("entangle_mult", K::Fx, Some(("1", "100")), "the swarm's strength once it learns entanglement (after the first false victory)"),
-            param("repel_science", K::Fx, Some(("0", "100000000")), "Earth Tech made this timeline that repels the swarm once, from Act 3"),
-            param("return_days", K::Int, Some(("1", "10000000")), "calendar days until a repelled swarm returns"),
-            param("super_tachyon", K::Fx, Some(("0", "100000000")), "tachyon in the vault a super timeline spends"),
-            param("super_arrival_days", K::Int, Some(("1", "10000000")), "calendar days to the swarm in a super timeline"),
-            param("super_carry", K::FxMap, Some(("0", "1")), "fraction of each resource a super timeline's retirement keeps for the next run"),
+            param("arrival_year", K::Int, Some(("0", "100000")), "the swarm arrives on the first day of this year, the same date in every timeline"),
             param("record_credit_scale", K::Fx, Some(("1", "1000000000000")), "the credit record's multiplier is (1 + C / this) ^ record_credit_power, C a timeline's credits before the record's own multiplier"),
             param("record_credit_power", K::Fx, Some(("0", "1")), "the power the credit record grows by: it slows, and never stops"),
             param("record_cross_per_rank", K::Fx, Some(("0", "100")), "per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank"),
@@ -58,12 +41,6 @@ pub struct Params {
     pub start_year: i64,
     pub act2_year: i64,
     pub arrival_year: i64,
-    pub entangle_mult: Fx,
-    pub repel_science: Fx,
-    pub return_days: u64,
-    pub super_tachyon: Fx,
-    pub super_arrival_days: u64,
-    pub super_carry: BTreeMap<String, Fx>,
     pub record_credit_scale: Fx,
     pub record_credit_power: Fx,
     pub record_cross_per_rank: Fx,
@@ -74,20 +51,10 @@ pub struct Params {
 
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
-        let super_carry = mc.fx_map("super_carry");
-        if let Some(bad) = super_carry.keys().find(|r| content().resource(r).is_none()) {
-            return Err(format!("config: timeline.super_carry: unknown resource {bad:?}"));
-        }
         let p = Params {
             start_year: mc.int("start_year"),
             act2_year: mc.int("act2_year"),
             arrival_year: mc.int("arrival_year"),
-            entangle_mult: mc.fx("entangle_mult"),
-            repel_science: mc.fx("repel_science"),
-            return_days: mc.int("return_days") as u64,
-            super_tachyon: mc.fx("super_tachyon"),
-            super_arrival_days: mc.int("super_arrival_days") as u64,
-            super_carry,
             record_credit_scale: mc.fx("record_credit_scale"),
             record_credit_power: mc.fx("record_credit_power"),
             record_cross_per_rank: mc.fx("record_cross_per_rank"),
@@ -99,21 +66,6 @@ impl Params {
             return Err("config: timeline: needs start_year <= act2_year < arrival_year".into());
         }
         Ok(p)
-    }
-}
-
-/// The vault is open: its flag, set by its quest (The Vault), holds.
-pub fn vault_open(g: &GameState) -> bool {
-    super::career::flag_set(g, VAULT_FLAG)
-}
-
-/// The swarm's strength: 1, or `entangle_mult` once it learned entanglement
-/// (the false victory's later escalation). The arrival's day divides by it.
-fn strength(r: &Rules, g: &GameState) -> Fx {
-    if g.saga.entangled {
-        r.p.timeline.entangle_mult
-    } else {
-        Fx::ONE
     }
 }
 
@@ -159,7 +111,7 @@ pub fn scene_come(r: &Rules, g: &GameState, scene: &str) -> bool {
         Some(T::AtlasMet) => super::atlas::met(g),
         Some(T::Year { year, timelines }) => since(timelines.from, &|t| year_of(r, t.day) >= i64::from(*year)),
         Some(T::Scouts { waves, timelines, .. }) => since(timelines.from, &|t| t.swarm.waves >= waves.from),
-        Some(T::Fall { .. } | T::ScoutKills { .. }) => false,
+        Some(T::Fall { .. } | T::Won | T::ScoutKills { .. }) => false,
     }
 }
 
@@ -168,8 +120,8 @@ pub fn scene_come(r: &Rules, g: &GameState, scene: &str) -> bool {
 /// year; a `scouts` beat at each wave in its span this timeline (a `once` one until a timeline
 /// whose scouts reached its span has ended); a `scout_kills` beat at each
 /// scout destroyed in its span this timeline, until a timeline with a kill has ended (the
-/// beat plays once a career, 261); a `fall` beat at each fall in its span; the
-/// `atlas_met` beat once ATLAS is met. A change is a beat due (the page's fast play stops on
+/// beat plays once a career, 261); a `fall` beat at each fall in its span; a `won` beat
+/// once an arrival is won; the `atlas_met` beat once ATLAS is met. A change is a beat due (the page's fast play stops on
 /// its day). It counts occasions only: whether a beat plays (a kill beat once a career, none
 /// under the autopilot) is the page's told record's.
 pub fn beats_met(r: &Rules, g: &GameState) -> usize {
@@ -187,6 +139,7 @@ pub fn beats_met(r: &Rules, g: &GameState) -> usize {
         .filter_map(|s| s.trigger.as_ref())
         .map(|tr| match (tr, t) {
             (SceneTrigger::Fall { falls: span }, _) => count(falls, span),
+            (SceneTrigger::Won, _) => usize::from(g.saga.history.iter().any(|h| h.outcome == "won")),
             (SceneTrigger::AtlasMet, _) => usize::from(super::atlas::met(g)),
             (_, None) => 0,
             (SceneTrigger::Year { year, timelines }, Some(t)) => {
@@ -212,37 +165,17 @@ pub fn beats_met(r: &Rules, g: &GameState) -> usize {
 
 /// Starts timeline `number`. Its calendar runs from `act2_year`'s first day ([`first_day`];
 /// 598), timeline 1's from the reveal. The swarm
-/// arrives on `arrival_year`'s first day, every timeline: nothing pushes it.
-/// Only entanglement (after the draft false victory) brings it sooner, by its
-/// strength; a super timeline's comes its own `super_arrival_days` after its start.
-fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: bool) {
-    let p = &r.p.timeline;
-    let strength = strength(r, g);
+/// arrives on `arrival_year`'s first day, every timeline: nothing moves it.
+fn start_timeline(r: &Rules, g: &mut GameState, number: u32) {
     // Timeline 1 starts the eve of `act2_year`: the tick that starts it moves it a day, so
     // the run Act 1's end opens reads 2120, day 1 on its day 0 (288), as every later one's does.
     let day = if number == 1 { first_day(r).saturating_sub(1) } else { first_day(r) };
-    let arrival = if super_timeline {
-        day.saturating_add(p.super_arrival_days)
-    } else {
-        let base = Fx::from_int(day_of_year(r, p.arrival_year) as i64);
-        (base / strength).floor_int().max(0) as u64
-    };
-    let arrival = arrival.max(day + 1);
+    let arrival = day_of_year(r, r.p.timeline.arrival_year).max(day + 1);
     let first_run = g.career.run_number;
-    let mut t = Timeline { number, day, arrival, super_timeline, first_run, ..Default::default() };
+    let mut t = Timeline { number, day, arrival, first_run, ..Default::default() };
     super::scouts::timeline_start(r, &mut t);
     if number == 1 {
         t.chronicle = crate::chronicle::act1_handover(g, day + 1);
-    }
-    if super_timeline {
-        // Its projects survive (`end_timeline`): those already completed aren't this one's.
-        t.projects_carried = content()
-            .projects
-            .iter()
-            .filter(|p| p.scope == crate::content::Scope::Timeline)
-            .map(|p| (p.id.clone(), super::projects::completions(g, p)))
-            .filter(|&(_, n)| n > 0)
-            .collect();
     }
     g.saga.timeline = Some(t);
     super::earth_tech::start_tracks(r, g);
@@ -254,14 +187,11 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
 /// Earth Tech has its day (`earth_tech::day`), the calendar advances and
 /// meets the swarm on its day (not in Sandbox: the date stands).
 pub fn tick(r: &Rules, g: &mut GameState) {
-    if g.saga.victory {
-        return;
-    }
     if g.saga.timeline.is_none() {
         if !super::career::flag_set(g, REVEAL_FLAG) {
             return;
         }
-        start_timeline(r, g, 1, false);
+        start_timeline(r, g, 1);
     }
     super::earth_tech::day(r, g);
     if g.run.sandbox {
@@ -275,8 +205,11 @@ pub fn tick(r: &Rules, g: &mut GameState) {
     super::scouts::day(r, g, None);
     super::events::fire_cards(r, g);
     let t = g.saga.timeline.as_ref().expect("started above");
-    if !t.battle.begun && (t.day < t.arrival || !arrive(r, g)) {
-        return;
+    if !t.battle.begun {
+        if t.day < t.arrival {
+            return;
+        }
+        super::arrival::begin(g);
     }
     // From the arrival: the calendar's repair, and the wave due today (232). The last
     // wave beaten ends the timeline too (Matt, message 7409: a temporal reset, `won`).
@@ -285,52 +218,6 @@ pub fn tick(r: &Rules, g: &mut GameState) {
         super::arrival::Day::Fell => end_timeline(r, g, "fell"),
         super::arrival::Day::Won => end_timeline(r, g, "won"),
     }
-}
-
-/// The act the main quest line has reached: the act of the last act opener
-/// whose quest before it in the chain is completed (1 at the start).
-fn act_reached(g: &GameState) -> u32 {
-    let c = content();
-    let mut prev: Option<&str> = None;
-    let mut act = 1;
-    for e in c.events.iter().filter(|e| e.is_chain()) {
-        if let Some(a) = c.acts.iter().find(|a| a.opens_with == e.id) {
-            if prev.is_some_and(|q| g.career.completed_quests.contains(q)) {
-                act = a.act;
-            }
-        }
-        prev = Some(&e.id);
-    }
-    act
-}
-
-/// The swarm arrives: victory at a finished sphere in a super timeline; from
-/// Act 3 on, once, a repelling (the draft false victory: the swarm learns
-/// entanglement); else its battle begins (232, the `arrival` module: its first
-/// wave today). True when the battle begins.
-fn arrive(r: &Rules, g: &mut GameState) -> bool {
-    let p = &r.p.timeline;
-    let t = g.saga.timeline.clone().expect("a timeline");
-    let dyson = super::projects::completed(g, DYSON);
-    if t.super_timeline && dyson {
-        g.saga.victory = true;
-        let end = timeline_end(r, g, "victory");
-        std::sync::Arc::make_mut(&mut g.saga.history).push(end);
-        g.note("victory", "swarm_overloaded");
-        return false;
-    }
-    // The draft repel waits for Act 3.
-    let can_repel = !t.super_timeline && g.saga.ended >= 1 && g.saga.repelled == 0 && act_reached(g) >= REPEL_FROM_ACT;
-    if can_repel && t.earth_tech_made >= p.repel_science {
-        g.saga.repelled += 1;
-        g.saga.entangled = true;
-        let tl = g.saga.timeline.as_mut().expect("a timeline");
-        tl.arrival = tl.day + p.return_days;
-        g.note("swarm_repelled", "false_victory");
-        return false;
-    }
-    super::arrival::begin(g);
-    true
 }
 
 /// The record of the timeline ending now: its calendar, Earth Tech, credits earned, each axis's
@@ -379,7 +266,6 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     let number = end.number;
     std::sync::Arc::make_mut(&mut g.saga.history).push(end);
     g.saga.ended += 1;
-    g.saga.carry.clear();
     g.note("timeline_end", outcome);
     // 371: the run the timeline's end cuts short (one lasting to the arrival) counts toward the
     // career's longest run as a retirement's does, Sandbox runs excepted (`career::close_run`).
@@ -387,11 +273,8 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         g.career.best_run_days = g.career.best_run_days.max(g.run.day);
     }
     let c = std::mem::take(&mut g.career);
-    let super_timeline = outcome == "super";
     // 527: a `timeline var` lasts as timeline projects do (below).
-    if !super_timeline {
-        super::programs::variables::end(&mut g.run, VarLife::Timeline);
-    }
+    super::programs::variables::end(&mut g.run, VarLife::Timeline);
     g.career = Career {
         run_number: 1,
         flags: c.flags,
@@ -415,13 +298,9 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         // 360: saved talent setups, kept as the library is (the setup working is wiped).
         talents: c.talents,
         startup: c.startup,
-        // A super timeline keeps every project, progress and completions. Any other end keeps
-        // only the `forever` ones' completions: no project is funded across timelines (558).
-        projects: if super_timeline { c.projects } else { Default::default() },
-        forever_projects: ProjectBook {
-            progress: if super_timeline { c.forever_projects.progress } else { Default::default() },
-            completions: c.forever_projects.completions,
-        },
+        // Only the `forever` projects' completions last: no project is funded across timelines (558).
+        projects: Default::default(),
+        forever_projects: ProjectBook { progress: Default::default(), completions: c.forever_projects.completions },
         // Reset with the timeline, named so a new career field must pick a side (246: the
         // best ideology ranks are a timeline's, not the career's).
         retirements: 0,
@@ -445,11 +324,16 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         unlocked: c.unlocked,
     };
     super::research::timeline_reset(g);
-    start_timeline(r, g, number + 1, super_timeline);
+    start_timeline(r, g, number + 1);
     super::events::recall_cards(g);
     super::career::new_run(r, g);
     super::events::fire_cards(r, g);
     super::cortex::timeline_start(r, g);
+    // 609: a win completes its quest here, not at the new timeline's first day: the page shows that
+    // timeline, often paused, right after the ending. Last, so a passed-over quest's reward lands in it.
+    if outcome == "won" {
+        super::events::check_goals(r, g);
+    }
 }
 
 /// One timeline record (216): the ended timeline whose **boosted** effect is the best of any
@@ -615,11 +499,9 @@ pub fn gap_end(r: &Rules, g: &GameState) -> Option<u64> {
 /// A retirement's gap (`career.gap_days`, the one gap of every act) moves the
 /// calendar, at most to the eve of the arrival: the arrival is a fixed date,
 /// so a gap that would cross it ends the next day, at the arrival (216); from the
-/// arrival on (a forced retirement: 232) it moves nothing. In a super timeline the
-/// run's resources in `super_carry` are kept (by fraction) for the next run.
+/// arrival on (a forced retirement: 232) it moves nothing.
 pub fn on_retire(r: &Rules, g: &mut GameState) {
-    let p = &r.p.timeline;
-    if g.saga.victory || g.saga.timeline.is_none() {
+    if g.saga.timeline.is_none() {
         return;
     }
     // The run's Earth Tech reached Earth before the gap (`career::retire_noted`).
@@ -641,91 +523,11 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
         crate::chronicle::day(r, g, true);
         super::scouts::day(r, g, Some(from));
     }
-    let t = g.saga.timeline.as_ref().expect("checked above");
-    let super_timeline = t.super_timeline;
-    if super_timeline {
-        g.saga.carry =
-            p.super_carry.keys().map(|res| (res.clone(), carried(r, g, res))).filter(|(_, v)| *v > Fx::ZERO).collect();
-    }
-}
-
-/// How much of `res` a retirement now keeps for the next run: a super timeline's `super_carry`
-/// fraction of the stock, none in any other.
-pub fn carried(r: &Rules, g: &GameState, res: &str) -> Fx {
-    let on = g.saga.timeline.as_ref().is_some_and(|t| t.super_timeline);
-    r.p.timeline.super_carry.get(res).filter(|_| on).map_or(Fx::ZERO, |f| g.amount(res) * *f)
 }
 
 /// Run start (end of `career::new_run`, after a retirement, a fall or a won timeline
-/// alike): a super timeline's carried resources, and (293) the startup program
+/// alike): (293) the startup program
 /// ([`super::programs::load_startup`]).
 pub fn run_start(r: &Rules, g: &mut GameState) {
-    for (res, v) in std::mem::take(&mut g.saga.carry) {
-        g.add(&res, v);
-    }
     super::programs::load_startup(r, g);
-}
-
-/// Why Deposit of `resource` can't apply now, if it can't (the view and the action).
-pub fn deposit_blocker(g: &GameState, resource: &str) -> Option<String> {
-    if g.saga.timeline.is_none() {
-        return Some("deposit: the swarm is not revealed yet".into());
-    }
-    if !vault_open(g) {
-        return Some("deposit: needs 4.1 The Vault".into());
-    }
-    if resource != TACHYON {
-        return Some(format!("deposit: the vault holds only {TACHYON}"));
-    }
-    if g.amount(resource) <= Fx::ZERO {
-        return Some("deposit: nothing to deposit".into());
-    }
-    None
-}
-
-pub fn deposit(g: &mut GameState, resource: &str) -> Result<(), String> {
-    if let Some(e) = deposit_blocker(g, resource) {
-        return Err(e);
-    }
-    let v = g.amount(resource);
-    g.run.resources.insert(resource.to_string(), Fx::ZERO);
-    *crate::state::slot(&mut g.saga.vault, resource) += v;
-    Ok(())
-}
-
-/// Why a super timeline can't begin now, if it can't.
-pub fn super_blocker(r: &Rules, g: &GameState) -> Option<String> {
-    let Some(t) = g.saga.timeline.as_ref() else {
-        return Some("super timeline: the swarm is not revealed yet".into());
-    };
-    if t.super_timeline || g.saga.victory {
-        return Some("super timeline: already in one".into());
-    }
-    if !vault_open(g) {
-        return Some("super timeline: needs 4.1 The Vault".into());
-    }
-    // A quest waiting on the vault's stock completes first (spending it at
-    // once would strand that quest).
-    let waiting = content().events.iter().any(|e| {
-        e.is_chain()
-            && matches!(e.condition, crate::content::Condition::VaultHolds { .. })
-            && !g.career.completed_quests.contains(&e.id)
-    });
-    if waiting {
-        return Some("super timeline: the vault's quest isn't complete yet".into());
-    }
-    let held = g.saga.vault.get(TACHYON).copied().unwrap_or(Fx::ZERO);
-    if held < r.p.timeline.super_tachyon {
-        return Some("super timeline: the vault holds too little tachyon".into());
-    }
-    None
-}
-
-pub fn begin_super(r: &Rules, g: &mut GameState) -> Result<(), String> {
-    if let Some(e) = super_blocker(r, g) {
-        return Err(e);
-    }
-    *crate::state::slot(&mut g.saga.vault, TACHYON) -= r.p.timeline.super_tachyon;
-    end_timeline(r, g, "super");
-    Ok(())
 }

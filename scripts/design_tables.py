@@ -491,7 +491,7 @@ def ideology(d):
                     f"{r['what']} {signed((Decimal(r['value']) - 1) * 100)}%" for r in rows)
                     + f", while the rank is at least {rank}"])
             elif not held:
-                body.append([str(rank), "", "Requires Act 3"])
+                body.append([str(rank), "", f"Requires Act {4 if rank == p['milestone_ranks'][-1] else 3}"])
         blocks.append("\n\n".join([
             f"## {axis.capitalize()}",
             f"- **Outputs:** {' and '.join(made)}, {either('output_gain_per_rank', 'output_loss_per_rank')}.\n"

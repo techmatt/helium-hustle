@@ -255,7 +255,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let r = rules();
     let mut g = revealed(&r, 3);
     let b = shipped();
-    // A light's one beam: √(900 × 150) = 367.42; a Lancer's √(270 × 30) = 90; a Drone's burst
+    // A light's one beam: √(900 × 150) = 367.42; a Lancer's √(270 × 30) = 90; a Shard's burst
     // √(36 × 12) = 20.78; a scout, with no weapon, nothing; each times the one display scale (281).
     let scale = b.cfg.waves.strength_scale;
     assert_eq!(unit_strength(b, "lancer"), Fx::from_int(90) * scale);
@@ -379,7 +379,9 @@ fn a_timeline_won_outright_moves_the_chain_past_first_encounter() {
     }
     assert_eq!(g.saga.history.last().map(|h| h.outcome.as_str()), Some("won"), "the arrival beaten");
     assert_eq!(events::falls(&g), 0);
-    r.advance(&mut g, 2);
+    // 609: done as the new timeline opens, before its first day: the page shows it right after the ending.
+    let v = r.view(&g);
+    assert_eq!((v.day, v.quest.is_none(), v.no_quest), (0, true, Some("story_over")));
     assert!(g.career.completed_quests.contains("qfirst_encounter"), "First Encounter done without a fall");
     assert!(g.career.completed_quests.contains("qsilenced"), "Silence the Resonator done");
 }

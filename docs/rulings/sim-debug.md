@@ -12,7 +12,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   one (a scout run finds it; play is deterministic) and the complete-quest cheat finishes
   each quest left; the notice says so. Every scene up to the quest's act counts as seen.
   *Checkpoints (Matt, 2026-12-01; 193):* a quest with a saved checkpoint loads it instead
-  (live play in the page took minutes from 191 until 197's rollout-free player); a quest with none (later acts) keeps the
+  (live play in the page took minutes from 191 until 197's rollout-free player); a quest with none keeps the
   behavior above.
 - **Debug checkpoints (Matt, 2026-12-01; 193;** [checkpoints.md](../checkpoints.md)**).** A
   checkpoint is a saved game at the moment a quest becomes current, made natively by the
@@ -59,4 +59,4 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   autopilot must meet every main quest before Busy Skies (The Base Runs Itself too, since 602), whose fleet strength its fleets can't reach
   (258, 281), and prints the side steps it missed (203_1; 206: the side driver,
   [simulator-measuring.md](../simulator-measuring.md), *Accelerators*, plays side content; the autopilot's
-  only, never a tier). Nothing plays the quests past it to the ending.
+  only, never a tier). Nothing plays the quests past it.

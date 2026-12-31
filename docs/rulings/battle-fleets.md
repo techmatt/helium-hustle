@@ -15,7 +15,7 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
     special abilities. A color deals double damage to one swarm type and half to another. The Picket and
     AEGIS have no color and deal normal damage. Seven ships and AEGIS: the Ark is gone.
   - **The swarm** is always diverse: every wave, at any intel rank, is about a third
-    Drones, Lancers and heavies by strength. The mothership and the scouts are neutral. The heavy's
+    Shards, Lancers, and heavies by strength (Shard since 609, Matt; its id is still `drone`). The mothership and the scouts are neutral. The heavy's
     name, look and size are a placeholder (the Monolith).
   - **Strength by color (Matt, Dec 29; 555; replaces 542's mix rule, "every 2% short costs 1%").** A
     fleet has a strength in each color and one combined, `((I^p + A^p + C^p)/3)^(1/p)`, `p` about 2/3: an

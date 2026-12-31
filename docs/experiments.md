@@ -59,7 +59,7 @@ sides' tables; `--out` writes `compare.md`.
 **`trace`** prints the agent's actions and notes (`#`), then the **career log**, one line an
 entry: `<tick>  run <n> day <d>  <kind> <id>`, `kind` one of `quest`, `achievement`,
 `achievement_row`, `wave_achievement`, `project`, `research`, `unlock`, `retired`,
-`forced_retirement`, `act1_end`, `timeline`, `victory`, `swarm_repelled`, `timeline_end`,
+`forced_retirement`, `act1_end`, `timeline`, `timeline_end`,
 `earth_tech`, `scouts` (`wave_<wave>_<count>`, `destroyed_<scout>`, `cleared_<wave>`),
 `warships` (`launched_<type>`), `battle` (`GameState::note` calls). `--at T`
 prints the state at tick T instead: resources, buildings with their next price, each

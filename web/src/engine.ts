@@ -884,7 +884,7 @@ export interface MilestoneView {
    * only); null for a slot not designed yet. */
   cheat_text: string | null;
   /** The short label under the slot's circle on the card's track (349): a project's name,
-   * the passive's effect, or "Act 3"; shown as `text` is ("??" while it is null). */
+   * the passive's effect, "Act 3" or "Act 4"; shown as `text` is ("??" while it is null). */
   label: string;
   /** The circle shows filled (349): a project's once reached this timeline, the passive's
    * only while it holds; never a slot with nothing in it. */
@@ -1238,7 +1238,9 @@ export type SceneTrigger =
   | { on: 'scouts'; waves: Span; timelines: Span; once?: boolean }
   | { on: 'scout_kills'; kills: Span; timelines: Span }
   /** ATLAS is met (306): once a career. */
-  | { on: 'atlas_met' };
+  | { on: 'atlas_met' }
+  /** An arrival is won (609): once a career, the first timeline that ends `won`. */
+  | { on: 'won' };
 
 /** A scene (`content/scenes.json`, texts filled in). An act scene (`act`): its slides, then
  * its objective modal (`quest`'s numbered title, the summary's paragraphs, its goal and
@@ -1433,7 +1435,6 @@ export interface TimelineView {
   arrival: number;
   /** Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not passive. */
   earth_tech_made: Fx;
-  super_timeline: boolean;
   /** This timeline's Earth Tech: each track's points, and each upgrade reached with its calendar day. */
   earth_tech: { tracks: Record<string, Fx>; reached: Record<string, number> };
   /** This timeline's scouts, intel and warships (raw state; the view's `swarm` reads it). */
@@ -1462,7 +1463,7 @@ export interface TimelineEnd {
   days: number;
   year: number;
   earth_tech_made: Fx;
-  /** `fell`, `won` (232: the arrival's last wave beaten), `super` or `victory`. */
+  /** `fell`, `won` (232: the arrival's last wave beaten). */
   outcome: string;
   /** Credits earned in all its runs (the credit record counts them without its own bonus, hh-core
    * `TimelineEnd::credits_base`), and each axis's positive investment (the ideology records' measure). */
@@ -1650,8 +1651,7 @@ export interface EarthTechTrackView {
   upgrades: EarthTechUpgradeView[];
 }
 
-/** Earth Tech (hh-core `view::EarthTechView`, docs/rules/earth_tech.md): null before Act 2
- * and after the victory. */
+/** Earth Tech (hh-core `view::EarthTechView`, docs/rules/earth_tech.md): null before Act 2. */
 export interface EarthTechView {
   /** The funnel's percent of what is left of each day's new science, and the step it moves in. */
   funnel: number;
@@ -1853,7 +1853,7 @@ export interface CortexView {
   talents: { setup: number; name: string; points: number; blocked: string | null; load: Action }[];
 }
 
-/** The later acts (hh-core `view::SagaView`, draft): calendar, swarm, vault, ending. */
+/** The timeline (hh-core `view::SagaView`): calendar, the swarm's arrival, records, past timelines. */
 export interface SagaView {
   revealed: boolean;
   timeline: TimelineView | null;
@@ -1878,16 +1878,7 @@ export interface SagaView {
   /** The last timeline's end (null before the first). */
   last_end: EndSummary | null;
   ended: number;
-  victory: boolean;
   history: TimelineEnd[];
-  vault_open: boolean;
-  vault: Amounts;
-  /** Tachyon on hand this run (what Deposit would move). */
-  tachyon_here: Fx;
-  deposit_blocker: string | null;
-  super_tachyon: Fx;
-  /** Why Begin Super Timeline can't apply now (null: it can). */
-  super_blocker: string | null;
   /** The year a retirement now comes back online in (null: no retirement possible). */
   back_online_year: number | null;
   /** Each chronicle pin's name and what it opened, keyed `kind:id` (243). */
@@ -1960,9 +1951,10 @@ export interface AtlasView {
   countdown: number | null;
   /** His actions landed with an effect this timeline. */
   acted: number;
-  /** Each of his actions, in his cycle's order: its effect's size now (a share) and the days
-   * until it is gone (0: none under way). */
-  effects: { action: AtlasAction; size: Fx; days: number }[];
+  /** Each of his actions, in his cycle's order: its effect's size now (a share), the days until it
+   * is gone (0: none under way), and what it took over the last full day, in Credits, Energy or
+   * Regolith (609; null: none under way, or no day played yet this run). */
+  effects: { action: AtlasAction; size: Fx; days: number; taken: Fx | null }[];
   /** The Insight he wants before his next action (0: nothing), what is paid of it, what is
    * left, and what a day would cover that in time (null: he acts before any more comes in). */
   price: Fx;
@@ -2006,7 +1998,7 @@ export interface View {
   boost: { production: Fx; research: Fx; boredom: Fx } | null;
   /** Sandbox is on (256, a cheat): the bottom bar's SANDBOX tag, with Cheats on or off. */
   sandbox: boolean;
-  /** The later acts (draft). */
+  /** The timelines: the calendar, the arrival and what a career keeps of them. */
   saga: SagaView;
   /** Earth Tech, from Act 2's start (null before). */
   earth_tech: EarthTechView | null;
@@ -2074,6 +2066,8 @@ export interface View {
   ideology: AxisView[];
   projects: ProjectView[];
   quest: QuestView | null;
+  /** (609) Why there is none: the main story is told, or none is open yet before the arrival. */
+  no_quest: 'story_over' | 'swarm_coming' | null;
   completed_quests: string[];
   story: StoryView[];
   /** Side quests started or completed, in content order. */

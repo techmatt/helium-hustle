@@ -218,7 +218,7 @@ function formula(e: IdeologyEffect): string {
  * at each slot's rank with a short label under it and the slot's whole text on hover (423:
  * a shown project slot's hover is that project's Projects card, the text its note). A
  * circle fills as the engine's `lit` says (a project once reached, the passive while it
- * holds); a slot with nothing in it ("Requires Act 3") shows dimmed. 437: a project's
+ * holds); a slot with nothing in it ("Requires Act 3", "Requires Act 4") shows dimmed. 437: a project's
  * hover names the rank that opens it, the rank that funds it and, under that, the
  * player's own (the engine's `gate`), and its filled circle carries a small lock while the
  * project can't be funded (`locked`). */
@@ -238,9 +238,9 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
           const room = Math.min(...[milestones[i - 1], milestones[i + 1]].filter((x) => x !== undefined).map((x) => Math.abs(x.rank - m.rank)), end);
           // Cheats on (Matt, 289): an unrevealed slot's text shows as a player sees it once
           // revealed, unmarked (Matt, Dec 14); display only. One with nothing in it (15, 20)
-          // always reads "Requires Act 3" (the engine's text).
+          // always reads "Requires Act 3" or "Requires Act 4" (the engine's text).
           const cheat = s.cheatsEnabled && m.text === null && m.cheat_text != null;
-          const act3 = m.cheat_text == null;
+          const later = m.cheat_text == null;
           const shown = m.text !== null || cheat;
           const full = cheat ? (m.cheat_text ?? '??') : (m.text ?? '??');
           const hidden = !m.revealed && !cheat;
@@ -251,7 +251,7 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
           return (
             <div
               key={m.rank}
-              class={`axis-milestone${m.lit ? ' axis-milestone-on' : ''}${act3 ? ' axis-milestone-act3' : ''}${hidden ? ' axis-milestone-hidden' : ''}`}
+              class={`axis-milestone${m.lit ? ' axis-milestone-on' : ''}${later ? ' axis-milestone-later' : ''}${hidden ? ' axis-milestone-hidden' : ''}`}
               style={{ left: at(m.rank), width: `calc(${(room / end) * 100}% - 6px)` }}
               data-rank={m.rank}
               data-revealed={m.revealed ? '1' : '0'}

@@ -124,8 +124,6 @@ function endedText(why: string | null): string | null {
     act1_end: panelText('timeline.ended_act1'),
     fell: panelText('timeline.ended_fell'),
     won: panelText('timeline.ended_won'),
-    super: panelText('timeline.ended_super'),
-    victory: panelText('timeline.ended_victory'),
   };
   return t[why] ?? why;
 }
@@ -135,8 +133,6 @@ export function outcomeText(e: TimelineEnd): string {
   const wave = e.battles.length ? e.battles[e.battles.length - 1].wave : null;
   if (e.outcome === 'fell') return wave !== null ? panelText('timeline.fell_to_wave', { wave, year: e.year }) : panelText('timeline.fell', { year: e.year });
   if (e.outcome === 'won') return wave !== null ? panelText('timeline.won_at_wave', { wave, year: e.year }) : panelText('timeline.won', { year: e.year });
-  if (e.outcome === 'super') return panelText('timeline.spent_vault', { year: e.year });
-  if (e.outcome === 'victory') return panelText('timeline.victory', { year: e.year });
   return `${e.outcome}, ${e.year}`;
 }
 

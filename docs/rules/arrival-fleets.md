@@ -12,9 +12,9 @@ ships apart. Every ship of a size shares one `classes` row: price, build time, h
 
 | Color | Light, track row 3 | Heavy, track row 8 | Double damage to | Half damage to |
 |---|---|---|---|---|
-| Industry | Tender | Dreadnought | Monoliths | Drones |
+| Industry | Tender | Dreadnought | Monoliths | Shards |
 | Aerospace | Hornet | Ranger | Lancers | Monoliths |
-| Society | Cutter | Carrier | Drones | Lancers |
+| Society | Cutter | Carrier | Shards | Lancers |
 | none | Picket, Earth's starter | AEGIS (Aerospace's row 12) | - | - |
 
 A color does normal damage to the third type, and a colorless ship to every type

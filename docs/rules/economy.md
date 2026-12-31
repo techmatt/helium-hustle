@@ -88,7 +88,7 @@ building makes (Fuel Cell) reaches programs the next day, through the stock. Eac
 | 3 | Excavator, Launch Pad |
 | 4 | Smelter, Refinery |
 | 5 | Research Lab, Arbitrage Engine, Proving Grounds, Meditation Garden |
-| 6 | Fabricator, then the later acts' (Tachyon Condenser, Neodymium Mine, Dyson Foundry) |
+| 6 | Fabricator |
 
 The Ice Extractor is last in row 1 so that the Electrolysis Plants get the little energy there is
 once some ice is held; first, it would take it all every day. A Fuel Cell chain so restarts from any

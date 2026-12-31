@@ -38,16 +38,8 @@ export function Sky() {
   );
 }
 
-const ACT_BANDS = stems(import.meta.glob<string>('../assets/story/act*.webp', { eager: true, query: '?url', import: 'default' }));
 const SCENE_PANELS = stems(import.meta.glob<string>('../assets/scenes/*.webp', { eager: true, query: '?url', import: 'default' }));
 const QUEST_PICTURES = stems(import.meta.glob<string>('../assets/quests/*.webp', { eager: true, query: '?url', import: 'default' }));
-
-/** An act band's painting: the card image of the act's scene (`card`, its slide's `image`
- * stem: the same panel the scene shows, so a newly shipped card updates the band too), else
- * the act's own side band (src/assets/story/act<N>.webp), else none (the plain band). */
-export function actBand(act: number, card?: string): string | undefined {
-  return (card ? SCENE_PANELS[card] : undefined) ?? ACT_BANDS[`act${act}`];
-}
 
 /** The Retirement page's banner, the old base going dark (514; made by
  * experiments/results/514_retirement_page_pass_and_two_numbers/art/banner.py). */

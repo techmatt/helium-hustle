@@ -188,9 +188,9 @@ fn programs_are_paid_before_upkeep_and_the_breakdown_shows_who_went_short() {
     // One panel fewer than the scenario's six, whose 42 energy would feed everything.
     own(&mut g, "solar_panel", 5);
     let v = r.view(&g);
-    // Every Act 1 tile open; the later acts' four (draft) open with their quests, Space
-    // with the first scout (225), the Cortex with Artificial Cognition (290) and Achievements with Act 2 (337).
-    assert_eq!(v.nav.iter().filter(|t| t.visible).count(), v.nav.len() - 7, "every Act 1 tile open");
+    // Every Act 1 tile open; the other five open later.
+    let shut: Vec<&str> = v.nav.iter().filter(|t| !t.visible).map(|t| t.id).collect();
+    assert_eq!(shut, ["timeline", "earth_lab", "space", "cortex", "achievements"], "every Act 1 tile open");
     // A scenario's pads start with No cargo, like a new run's.
     assert!(g.run.pads.iter().all(|p| p.good.is_none()));
     for pad in 0..g.run.pads.len() as u32 {

@@ -343,7 +343,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   const setBoredom = (amount) => cheat({ kind: 'set_boredom', amount: String(amount) });
   /** Completes all research. */
   const completeResearch = () => cheat({ kind: 'complete_research' });
-  /** Jumps ahead `days` days. */
+  /** Jumps ahead `days` days. For an exact calendar day, set it instead: editSave `g.saga.timeline.day` (609). */
   const jump = async (days) => {
     await evaluate(`window.hhDebug.jump(${Number(days)})`);
     await sleep(settle / 5);

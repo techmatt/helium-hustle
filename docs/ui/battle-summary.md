@@ -35,7 +35,7 @@ After a loss, also:
   *intel*, even (within 5%) or ahead without the swarm's intel; *damaged hulls*, even or ahead at
   full hull; *the mix* (542), even or ahead had the fleet been even in the three colors, naming the color it
   was shortest of (of these, the one worth more points); else *too few ships*. When the wave came
-  again (605): "More drones arrived than your fleet could stop." A timeline 1 fleet lost to the first
+  again (605): "More of the swarm arrived than your fleet could stop." A timeline 1 fleet lost to the first
   group gets the usual sentence. The summary never says that no fleet could have won.
 - **What would help** (never in timeline 1, where nothing would have been enough), after how many points short of even the fleet was, biggest first, each in
   points, so a small one reads as small. *More ships:* how many like the fleet's average make it

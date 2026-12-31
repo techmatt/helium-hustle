@@ -63,7 +63,7 @@ pub struct GameState {
     /// content row's, by project id. Absent from the JSON while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub cost_overrides: BTreeMap<String, BTreeMap<String, Fx>>,
-    /// The later acts (draft, docs/rules/timeline.md): what outlives a
+    /// The timelines (docs/rules/timeline.md): what outlives a
     /// career. Absent from the JSON until the swarm is revealed.
     #[serde(default, skip_serializing_if = "is_default")]
     pub saga: Saga,
@@ -536,7 +536,6 @@ pub struct Run {
     /// Story's order; rules read only which fired).
     pub events: BTreeMap<String, u64>,
     /// Unlocked by event effects this run (re-applied from seen events at start).
-    pub enabled_buildings: BTreeSet<String>,
     pub enabled_panels: BTreeSet<String>,
     pub enabled_projects: BTreeSet<String>,
     /// 1-based boredom phase.
@@ -632,8 +631,7 @@ pub struct LogEntry {
     pub day: u64,
     /// `quest`, `achievement`, `achievement_row`, `project`, `research`, `unlock`, the
     /// endings (`career::Ending`: `retired`, `forced_retirement`, `act1_end`), and the
-    /// timeline's: `timeline` (id `timeline_N`), `victory` (`swarm_overloaded`),
-    /// `swarm_repelled` (`false_victory`), `timeline_end` (the outcome), `earth_tech` (the
+    /// timeline's: `timeline` (id `timeline_N`), `timeline_end` (the outcome), `earth_tech` (the
     /// tech's id), `wave_achievement`, `warships` (`launched_<type>`); the swarm's `scouts`
     /// (`wave_W_N`, `destroyed_N`, `cleared_W`) and the arrival's `battle`
     /// (`arrived`, `won_W`, `lost_W`).
@@ -673,10 +671,9 @@ pub struct Career {
     /// `quest:sub_objective`, latched.
     pub completed_sub_objectives: BTreeSet<String>,
     /// `timeline`-scoped projects' progress and completions (a timeline's end
-    /// clears them, unless a super timeline follows).
+    /// clears them).
     pub projects: ProjectBook,
-    /// `forever`-scoped projects': completions kept through every timeline end, progress only into
-    /// a super timeline (558).
+    /// `forever`-scoped projects': completions kept through every timeline end, progress never (558).
     pub forever_projects: ProjectBook,
     /// Achievement entries earned (282's grid; an id not in the content counts for nothing).
     pub achievements: BTreeSet<String>,

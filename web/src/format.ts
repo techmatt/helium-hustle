@@ -68,6 +68,13 @@ export function span(days: number, daysPerYear: number): string {
   return `${(d / daysPerYear).toFixed(1)} years`;
 }
 
+/** Time left on the calendar (609, Matt): whole years, rounded down ("3 years", "1 year"), then days
+ * in the last year ("364 days", "1 day"). */
+export function timeLeft(days: number, daysPerYear: number): string {
+  const [n, unit] = days >= daysPerYear ? [Math.floor(days / daysPerYear), 'year'] : [Math.max(0, days), 'day'];
+  return `${n} ${unit}${n === 1 ? '' : 's'}`;
+}
+
 /** A run's length (445, Matt), the one format for it: years and days by the game's own year,
  * "9 years, 113 days", "9 years" at exactly nine, days only in a first year; `short`, where
  * the full form has no room: "9y 113d". `days` is the count a program's `run day` reads. */
@@ -346,9 +353,10 @@ export function fadeYears(days: Fx | number, daysPerYear: number): string {
   return (Number(days) / daysPerYear).toFixed(1);
 }
 
-/** Names as prose: "A", "A and B", "A, B and C". */
+/** Names as prose: "A", "A and B", "A, B, and C". */
 export function andList(names: string[]): string {
-  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  if (names.length < 3) return names.join(' and ');
+  return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
 }
 
 export function capitalize(s: string): string {

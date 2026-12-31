@@ -43,11 +43,10 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   It lists what those programs declare or name: a variable that lasts but none of them mentions is unlisted till one does; one
   named but not declared shows as text, its hover naming the program that did declare it (527). × takes the value with the line, unless
   another program declares the name.
-  *Defaults (527; Matt, Dec 27: the first three "right"):* a `timeline var` passes into a super timeline, as timeline projects do; × on a row
+  *Defaults (527; Matt, Dec 27: "right"):* × on a row
   no loaded program declares is refused, naming the line that uses it (declare it again, then ×); Add on a name whose value lasts keeps the
   value; a list may take a name only a kept value holds; a program that declares the name with another lifetime shows its whole line in the hover.
-  *Defaults (328):* the unlock is a career flag, so
-  it carries into a super timeline; a variable may be a repeat count; a `load` line leaves a
+  *Defaults (328):* the unlock is a career flag; a variable may be a repeat count; a `load` line leaves a
   hands-free run alone, a panel edit after day 0 breaks it; a name is at least two characters and
   never a game name (`AEGIS`); editing a start value sets the current value too; a line whose
   reading reads nothing fails and leaves the variable; a count or `up to` at 0 or less is done; the panel

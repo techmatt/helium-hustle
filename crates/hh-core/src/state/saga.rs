@@ -4,7 +4,7 @@
 
 use super::*;
 
-/// Draft (042): the timelines above the career. A timeline ends when the swarm
+/// The timelines above the career. A timeline ends when the swarm
 /// arrives and the mind is sent back: a hard reset of the career
 /// (`timeline::end_timeline`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -15,17 +15,8 @@ pub struct Saga {
     /// Earth Tech's settings and what the mind remembers of it (earth_tech.md): a
     /// fall keeps them; the timeline's own Earth Tech is `Timeline::earth_tech`.
     pub earth_tech: EarthTechCareer,
-    /// Timelines ended so far, and the swarm repelled (false victories).
+    /// Timelines ended so far.
     pub ended: u32,
-    pub repelled: u32,
-    /// The swarm learned entanglement (after the first false victory).
-    pub entangled: bool,
-    /// The vault's stock (Act 4), by resource.
-    pub vault: BTreeMap<String, Fx>,
-    /// Resources kept across a retirement inside a super timeline.
-    pub carry: BTreeMap<String, Fx>,
-    /// The ending was reached.
-    pub victory: bool,
     /// Every finished timeline, oldest first (display: the Timeline view). Shared, copied
     /// only when changed (305: the view's day-on copy and an action's trial copy share it).
     pub history: Arc<Vec<TimelineEnd>>,
@@ -52,8 +43,6 @@ pub struct Timeline {
     /// Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not the
     /// tracks' passive growth.
     pub earth_tech_made: Fx,
-    /// A super timeline (Act 4): vault spent, resources and projects survive retirements.
-    pub super_timeline: bool,
     /// This timeline's Earth Tech: kept through retirements, wiped by a fall.
     pub earth_tech: EarthTechProgress,
     /// This timeline's scouts, intel and Earth's warships (225): wiped by a fall.
@@ -87,11 +76,6 @@ pub struct Timeline {
     /// retirements, wiped by a fall. Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
     pub quest_launches: Fx,
-    /// A super timeline's `timeline`-scope project completions carried in from the timeline
-    /// before (322: Ships-group ones; 330: every one): Full Roster and `projects_completed`
-    /// (Conscience Vote) count only completions in this one. Absent while empty.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub projects_carried: BTreeMap<String, u32>,
     /// (532) Insight made this timeline, across its runs, less what ATLAS takes (Self-Taught, and the
     /// Insight record). Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
@@ -369,7 +353,7 @@ pub struct TimelineEnd {
     /// Earth Tech made in it.
     pub earth_tech_made: Fx,
     /// `fell` (the swarm won), `won` (232: the arrival's last wave beaten, the mothership
-    /// destroyed), `super` (spent the vault), `victory`.
+    /// destroyed).
     pub outcome: String,
     /// Credits earned in all its runs.
     pub credits_earned: Fx,

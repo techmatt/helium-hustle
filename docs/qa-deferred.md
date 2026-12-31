@@ -20,7 +20,6 @@ fixed, to qa-findings.md's; declined, to [qa-wont-fix.md](qa-wont-fix.md).
 | The autoplayer's On/Off mashed saves one identical checkpoint per Off, pushing older ones out of the 10 kept | Skip a checkpoint at the newest one's tick |
 | `playlog`/`vs-human` say the autoplayer "played to tick N+1" on a checkpoint's log | Print the logged handover tick |
 | A planner `fit=N` knob is ignored wherever stored strategies play (the run's strategy overwrites it) (204) | Refuse `fit` beside `strat`, or let the knob win |
-| The super timeline has no AEGIS (draft, 252) | Matt's design |
 | The `cortex` debug scenario starts at land 200, past ATLAS's mark (120): his scene opens over it (322) | (Matt's call) land under 120 |
 | qa: from a hand-played run 1 the debug autopilot's quest step at the Telescope didn't finish in 90 s on 2 of 3 passes (seeds 12, 13: Programs A and C held all 5 processors, credits −15/day); a rerun of seed 12 finished at once (381) | qa's note now carries the pilot's line: read it when it recurs before touching the generalist |
 | (584) A main quest finished by a run's last day pays its credits or science into the run that ends: the popup, read in the next run, says "You get 5,000 credits" and the stock shows none of it. Letting Go and The Base Runs Itself (Parallel Processing's Insight is kept) | (Matt's call) pay it into the next run's opening stock |

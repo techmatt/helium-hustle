@@ -26,7 +26,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 | Retirements | `career.retirements`, `run_number` | +1 at each retirement | 0, run 1 | built |
 | Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end, and at a timeline's end (371) | kept | built |
 | Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`G` at each retirement (at most to `A` − 1) | `t0` | draft |
-| Arrival day `A` | `saga.timeline.arrival` | set at the timeline's start; a repel moves it | set anew | draft |
+| Arrival day `A` | `saga.timeline.arrival` | set at the timeline's start; nothing moves it | set anew | draft |
 | Days to the next speculator wave | `run.waves.left` | −1 a tick; at 0 and at each retirement, back to the interval (`modules.speculators.params.wave_days` × its modifier) | full | built |
 
 - **Act 1 is one run** (288): no boredom cap (so no clamp from above, no forced retirement,
@@ -64,16 +64,11 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 - **A timeline** starts at `t0 = day_of(T.act2_year)` (598): the first the day the Deep Space Telescope first
   completes (after that tick's Act 1 retirement, at `t0 − 1`, then +1 that tick), each later one on the tick
   the one before ends. On the first tick with `t ≥ A` (`timeline::tick`, the day's last step, after
-  retirement) the swarm arrives, unless that arrival is repelled (once a game, from Act 3: `A`
-  becomes `t + T.return_days`) or is a super timeline's victory; the timeline then ends at the
-  arrival (below): fallen, or won by `A + 2W`. The player's `begin_super_timeline` also ends
-  it, between ticks. At a timeline's start `A = day_of(T.arrival_year) / strength`,
-  strength 1, or `T.entangle_mult` in timelines after the repel; a super timeline's is
-  `t0 + T.super_arrival_days`; never below `t0 + 1`. Nothing else moves `A`. **Draft.**
+  retirement) the swarm arrives; the timeline then ends at the arrival (below): fallen, or won by `A + 2W`. `A = day_of(T.arrival_year)`, never below `t0 + 1`,
+  and nothing moves it. **Draft.**
 - **A temporal reset** (a timeline's end: a fall or a win) sets the clocks as the table says: the
   `Career` state restarts at run 1, so retirements, career days and gap days go (the longest
-  run stays, 371), and `timeline` projects with them (a super timeline keeps
-  them), and the timeline's Earth Tech ends, and the Cortex's setup with them (its boredom talents). Flags (Burnout's among them: boredom grows from day 0), seen events (so
+  run stays, 371), and `timeline` projects with them, and the timeline's Earth Tech ends, and the Cortex's setup with them (its boredom talents). Flags (Burnout's among them: boredom grows from day 0), seen events (so
   voluntary retirement stays legal), quests, the library and finished `forever` projects stay
   (timeline.md). **Draft.**
 - **A career** in the rules pages is the whole game ("career-long"); the `Career` state's

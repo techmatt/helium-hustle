@@ -18,8 +18,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   Society, Fringe none (542: [battle-fleets.md](battle-fleets.md)). No ship type is mandatory.
   Scouts and the arrival share one set of rules and rows. No retirement from 2200 (a retired AI is brought back online).
   **Costs** go by size, the same in every color (542). **The win** (message 7409): after wave 3 is won the Act 2
-  ending forces a temporal reset (outcome `won`), the next timeline starting in Act 3; Acts
-  3 to 5's draft quests stay as they are. **Repair** (message 7411): one calendar rate for
+  ending forces a temporal reset (outcome `won`), and play goes on. **Repair** (message 7411): one calendar rate for
   every ship, no separate layer. **Every wave costs something that carries forward** (Matt,
   Dec 12; 339, amendment #12531): damage is kept and healing is hard, so a fleet that
   overwhelms wave 1 doesn't meet wave 2 fresh (319's sizing assumes attrition carries); the
@@ -84,8 +83,9 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   **Timeline 1's fall (Matt, Dec 30; 605; replaces "No fleet could have won this one"):** the summary never
   says or implies that no fleet could have won. *Why:* the numbers explain the loss, and the Earth Falls scene
   right after carries the meaning. Lost to the first group, it gives the usual reason; after the wave came
-  again, a "Reinforcements" row counts every further group and the reason is that more drones arrived than the
-  fleet could stop. The row is an honest count, never adjusted, even if the total reads below the fleet's.
+  again, a "Reinforcements" row counts every further group and the reason is "More of the swarm arrived than
+  your fleet could stop." While the next group is on its way the swarm's card counts down to it: "More of the swarm
+  arrives in 3 s" (Matt; 609). Story and this summary say "the swarm" or "ships", never a ship type (609). The row is an honest count, never adjusted, even if the total reads below the fleet's.
   "What would help" and how the wave looked stay out: nothing would have been enough. Only this summary shows them.
 - **Strength left, not odds (Matt, Dec 29; 555; replaces 278's and 281's shown odds;
   [rules/arrival-fleets.md](../rules/arrival-fleets.md), *Strength left after a wave*).** No screen shows a
@@ -123,7 +123,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   the Ships projects' and Earth Tech ship rows' prices; the generalist
   improved before the battle is softened. *(defaults, 319)* The battle line (ships form up
   short of the enemy by a share of their reach, abreast; near it they close at their own
-  speed); drones circle what they attack; waves 2 and 3 cut for Lanchester's attrition (a won wave 2 left too little for
+  speed); Shards circle what they attack; waves 2 and 3 cut for Lanchester's attrition (a won wave 2 left too little for
   wave 3; 559 raised wave 2 again).
 - **The Space screen (Matt, Dec 4; 250):** in [ui-views.md](ui-views.md), *The Space screen*
   (moved in 338).

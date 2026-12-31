@@ -720,7 +720,7 @@ pub fn launch_action(r: &Rules, g: &mut GameState, pad: u32) -> Result<(), Strin
     }
     if !can_launch(r, g, i) {
         return Err(format!(
-            "launch: pad {} can't launch (inactive, returning, empty, no fuel or short of energy)",
+            "launch: pad {} can't launch (inactive, returning, empty, no fuel, or short of energy)",
             pad + 1
         ));
     }

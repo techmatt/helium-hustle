@@ -11,8 +11,6 @@
   {"id": "earth_lab", "name": "Earth Tech", "visible": {"type": "panel", "panel": "earth_lab"}},
   {"id": "space", "name": "Space", "visible": {"type": "flag", "flag": "scouts_seen"}},
   {"id": "cortex", "name": "Cortex", "visible": {"type": "flag", "flag": "introspect"}},
-  {"id": "vault", "name": "Vault", "visible": {"type": "panel", "panel": "vault"}},
-  {"id": "dyson", "name": "Dyson", "visible": {"type": "panel", "panel": "dyson"}},
   {"id": "retirement", "name": "Retirement", "visible": {"type": "panel", "panel": "retirement"}},
   {"id": "achievements", "name": "Achievements", "visible": {"type": "flag", "flag": "act2"}},
   {"id": "story", "name": "Story", "visible": {"type": "always"}},

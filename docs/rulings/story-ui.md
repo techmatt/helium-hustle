@@ -36,17 +36,14 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   [text-rules.md](../text-rules.md) (rules 1-11, 14, 16, 17, 24, 25). *Matt, Dec 26 (504):* the
   company may act in a sentence HELIOS tells (rule 7), and a quest's story never states an effect: its
   reward line does (rule 12). No content text (quests,
-  events, cards, names) carries a "DRAFT" marker: later acts' text is a plain, short working draft until
-  they are designed. The later-act panels' DRAFT header badge stays (their mechanics are
-  still rough; amendment #4496).
+  events, cards, names) carries a "DRAFT" marker.
 - **Act scenes (Matt, 2026-11-29, design doc's Storyline tab; 172).** "The start of Act 1
   and every act boundary play a scene, once per career, because acts never go back. A scene
   is a chain of full-screen slides. Each slide is one image with a few lines of text in a band
   at its foot (a dark fade under the text), advanced by a click, Enter or Space. Esc skips the
   scene, and the clock is paused. A slide may reuse a painting with a different crop or a slow
-  pan. At a boundary, the ending act's slides run first (the end of Acts 2 and 3 carry the
-  longer ones: the fleet reveal; the false victory and Haven). Then the next act's card plays:
-  one slide with the image and the act's title ("Act 3: Convergence"), nothing else. The card
+  pan. At a boundary, the ending act's slides run first [...]. Then the next act's card plays:
+  one slide with the image and the act's title [...], nothing else. The card
   is followed by that act's intro slides. The scene replaces the act's story modal. It ends in
   one short modal that sums up where things stand and states the act's mechanical objective,
   then the normal UI. Act 1's scene opens a new game. Each scene can be rewatched from a Scenes
@@ -62,7 +59,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   (Matt, 2026-11-29, 172); an objective's `image` (a scene panel) shows over its text in place
   of the quest's picture (261: Act 2's Countdown). Drafted scene text carries `"draft": true` on its slide, never a
   DRAFT in the text. Act 1 is named "First Light" (Matt, 172); a card shows "Act N: <its
-  act's name>" from acts.json, which names the design doc's five acts (174); a row's own
+  act's name>" from acts.json; a row's own
   title only where it differs. A slide with no painting is a
   plain dark slide. The panels shipped are Matt's picks from `scene_panels_r1` (173) and,
   for the end of Act 1 (`a1_end1`-`a1_end4`), from `scene_panels_r2` (176). The Act 2 card
@@ -75,7 +72,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   `trigger`: *The Forum* (the calendar reaches 2140 in timeline 1; three slides since 582), *Earth Falls* (named so by Matt, Dec 27; 523; Earth's
   first fall; its wake reuses `a1_1`), *Earth Falls Again* (every later fall: a normal modal
   with its painting, `modal`), *The Forum Again* (2140 in timeline 2) and its one-slide short
-  form (2140 in timeline 3 and on). Each plays once an occasion, after everything else due (*default, 602:* but before the intro of a quest the fall opens, Busy Skies).
+  form (2140 in timeline 3 and on). Each plays once an occasion, after everything else due (a quest's intro told as a timeline ends comes later still: [story-popups.md](story-popups.md), *After a timeline*).
   Triggers fire on their own once Act 2 makes the moment reachable. Defaults (215): the falls
   hook the timeline's end (`fell` in the saga history); the year beats read `calendarYear`,
   the engine's calendar year since 216 (null in Act 1). Each also plays
@@ -131,12 +128,9 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
 - **The right panel, popups and the Recent Activity filter**: [story-popups.md](story-popups.md) (split in 375).
 - **Story art and title (2026-11-23, story_title_art_r2).** Each act opens with a painted
   side band (3:1, title at the left) showing its act's card image, the one its scene uses,
-  so a newly picked card updates the band too (Matt, 2026-11-30; 176). An act without a card
-  image falls back to its round's side painting: Act 1 round 2's `side3`, Acts 2-4 round 1's
-  `side`. No sky, bleed, tall backdrop, painted spine or full-width takeover:
+  so a newly picked card updates the band too (Matt, 2026-11-30; 176). No sky, bleed, tall backdrop, painted spine or full-width takeover:
   Story stays in the middle column on the amber spine. Title: `split-glow` (HELIUM in ink,
-  HUSTLE in glowing amber, a glowing rule), CSS on the theme tokens. Later acts' art shows
-  only once the act is reached.
+  HUSTLE in glowing amber, a glowing rule), CSS on the theme tokens.
 - **Quest pictures (2026-11-23).** Every quest may carry a picture (content, display only):
   medium above its story modal's paragraph, at the right panel's foot (Matt, 2026-11-28;
   155: it was the left column's) while it is the active main quest (replacing the lunar-base scene, which stays the fallback for a quest without
@@ -146,6 +140,6 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   quests' ([act2-quests.md](act2-quests.md)) from `act2_pictures_r3` (566); a
   picture's stem is a word, never a quest number (099). A
   side quest shows its picture in its popups (112; the completion banner is gone).
-- **The ending (Matt, 2026-11-29; 165).** No Ending modal: the Epilogue's popup tells the
-  outcome (the Dyson panel keeps it after). Its last intro page's goal reads "Keep the base
-  running." under an OK button.
+- **The end of Act 2 (Matt, Dec 30; 609).** The first arrival won plays a scene once a
+  career: two slides, then a closing card, "To be continued". Play goes on in the
+  next timeline. The main quest's place then says the same in one line ([story-popups.md](story-popups.md)).

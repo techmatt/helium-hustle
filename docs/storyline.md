@@ -1,8 +1,8 @@
 # Storyline
 
 The story of Acts 1 and 2 as the game tells it. The canonical story is the Storyline tab of the design doc, "Helium Hustle — Design"
-(https://claude.ai/artifact/Kujg6rarYRw9TgWpnLbKda, a Claude Doc, not a Drive file); Acts 3 to 5
-(the hidden fleet, entanglement, Haven, the ending) are only there. Open it only when a
+(https://claude.ai/artifact/Kujg6rarYRw9TgWpnLbKda, a Claude Doc, not a Drive file); later acts are only
+there, in its *Act 3* and *Acts 4-5* tabs. Open it only when a
 prompt names a tab to read. **To read it, export it:** when the docs connector offers `export`, export
 the doc as markdown (`scope: all`, `format: markdown`) to a file outside git (your `out/<item>/`) and search that; the
 export comes as base64, in `data.bytes_b64` of the saved tool result. Reading tabs through the
@@ -31,11 +31,10 @@ the story call it the Swarm.
   runs itself, on its own clock, decided by what
   humanity has when it starts (Matt, 2026-12-02; [ui/battle.md](ui/battle.md)). The
   arrival comes in three waves; Earth falls when its fleet is wiped out ([rules/arrival.md](rules/arrival.md)).
-- **The mothership**, the Resonator, comes with the third wave. Destroying it ends Act 2: the drones scatter, then
+- **The mothership**, the Resonator, comes with the third wave. Destroying it ends Act 2: the swarm scatters, then
   three more Resonators appear, better hidden than the first, and Dr. Quinn sends HELIOS back.
 - **The loop.** Every time Earth is overwhelmed, a fringe scientist, Dr. Maeve
-  Quinn, sends HELIOS's mind back to the Moon of 2120, before the Telescope was built (a temporal reset; 598),
-  until the final victory. The first timeline ends in the arrival's first wave: humanity
+  Quinn, sends HELIOS's mind back to the Moon of 2120, before the Telescope was built (a temporal reset; 598). The first timeline ends in the arrival's first wave: humanity
   is overwhelmed, and she sends HELIOS back. That first
   loss is guaranteed however well you play. Her goal is personal. HELIOS meets her in 2140 on a forum
   of the few who believe the date, and she never remembers you in the next
@@ -43,7 +42,7 @@ the story call it the Swarm.
 
 ## Scenes
 
-**Act scenes.** The start of Act 1 and every act boundary play a scene, once per career,
+**Act scenes.** The start of Act 1 and of Act 2 each play a scene, once per career,
 because acts never go back: full-screen slides, the ending act's first, then the next act's card,
 then one short modal with the act's objective. The format, the controls and the replays (an act's band in Story, no Scenes
 row): [rulings/story-ui.md](rulings/story-ui.md), *Act scenes*.
@@ -52,11 +51,12 @@ row): [rulings/story-ui.md](rulings/story-ui.md), *Act scenes*.
 act boundary. These scenes need an event trigger inside an act, a replay spot in Story and a
 short form for repeats, and they are used sparingly. Dr. Quinn's are the first (215): the forum (2140, timeline 1, then a card on how Fringe works: 582),
 the first fall, where she sends the mind back (a modal at every later fall), and the forum
-again (timeline 2; a one-slide short form from timeline 3). The scouts' first contact (225) and first kill and
-ATLAS's introduction are the others. Story's Scenes section replays the ones
+again (timeline 2; a one-slide short form from timeline 3). The scouts' first contact (225) and first kill,
+ATLAS's introduction, and the end of Act 2 (609: the first arrival won, closing on the card "To be
+continued"; play goes on) are the others. Story's Scenes section replays the ones
 played ([rulings/story-ui.md](rulings/story-ui.md), *Big beats*). When each plays is its row's
 `trigger` in `content/scenes.json` (`year` with `timelines`, `fall` with `falls`, `scouts`
-with `waves`, `scout_kills` with `kills`, `atlas_met`).
+with `waves`, `scout_kills` with `kills`, `won`, `atlas_met`).
 
 ## Time rules
 

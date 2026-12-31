@@ -38,10 +38,10 @@ A `requires` (on a building or command, [commands.md](commands.md)) is one of: `
 (a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag`);
 `all_of` (`all`: two or more of the others, all of them met: the Refinery's; a reason names the first one not met).
 
-**Visible:** unlocked, or (for a building-count requirement only, and not event-gated) owned
+**Visible:** unlocked, or (for a building-count requirement only) owned
 in any run of the career. A locked card names what it needs (the view's `lock_reason`, 329):
-"Needs research: …", "Opens once <quest> is done", "Needs N …", "Needs Earth Tech: …" (the row, or
-its part, that sets the flag), or for an event-gated one "Opened by … this run".
+"Needs research: …", "Opens once <quest> is done", "Needs N …", or "Needs Earth Tech: …" (the row, or
+its part, that sets the flag).
 
 **Rates a talent changes** (449). A building's `talent_rates` name a talent key, a resource and
 `output` or `upkeep`: the key's sum is added to what each copy makes a day, or taken off its
@@ -66,9 +66,7 @@ the flat growth cuts done this run (`building_growth_cut` research effects, [res
 Modular Construction's), its growth above ×1 then cut by the Cortex's
 `building_cost_growth_mult` ([cortex.md](cortex.md)): `1 + (cost_scaling − cuts − 1) × m`.
 The flat cuts reach only a building whose `cost_scaling` is above `building_growth_floor`
-(economy.md, *Params*), and not one a cut's `except`
-names (the Tachyon Condenser, Neodymium Mine and Dyson Foundry, Act 3+ placeholders until
-designed: no cut and no floor). For a building they reach the step never goes below the floor. Reaching the floor is a
+(economy.md, *Params*). For a building they reach the step never goes below the floor. Reaching the floor is a
 design bug, not a rule meant to bind: the test `growth_floor_never_reached` checks every such
 building stays above it with every research cut and every Cortex growth cut at full rank at
 once, and fails naming any that doesn't (none does now). The view's price hover shows the

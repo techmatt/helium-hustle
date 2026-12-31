@@ -235,7 +235,6 @@ pub(super) const PROSE_FLAGS: &[&str] = &[
     crate::modules::programs::SPEED_FLAGS[1].1,
     crate::modules::scouts::JAMMER_FLAG,
     crate::modules::scouts::TELESCOPE_FLAG,
-    "dyson_complete",
     crate::modules::programs::IF_FLAG,
     crate::modules::programs::META_FLAG,
 ];

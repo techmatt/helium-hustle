@@ -119,7 +119,7 @@ import {
   type Standing,
 } from './saves';
 import { checkpointsRead, fetchCheckpoint, loadIndex, savedCheckpoints, type SavedCheckpoint } from './checkpoints';
-import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectPages, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
+import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectPages, replayPages, sideQuestPages, summaryUp, tellPages, type StoryPage } from './story';
 import { panelText } from './panelText.ts';
 import { saidText } from './said';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
@@ -165,7 +165,8 @@ export interface SummaryBase {
 }
 
 /** A fall (216) on screen: the battle at the arrival, then the fall's story pages, then the
- * timeline summary; the clock is held throughout. `summary` is the engine's
+ * timeline summary, then the quest it opens (609: `StoryPage.afterSummary`); the clock is held
+ * throughout. `summary` is the engine's
  * `saga.last_end` (the save keeps only the phase); the screen behind it is the fallen timeline's last day
  * (`backdrop`, set where `refresh` detects a fall). */
 export interface Fall {
@@ -383,8 +384,8 @@ function clickThrough(): void {
   const paused = stayPaused;
   if (store.summary) continueAfterRetirement();
   else if (store.fall?.phase === 'battle') return;
+  else if (summaryUp(store)) continueAfterFall();
   else if (store.storyPages.length > 0) nextStoryPage();
-  else if (store.fall) continueAfterFall();
   if (!held() && !paused) setSpeed(resume);
 }
 
@@ -424,10 +425,10 @@ const told = newTold();
 
 /** Tells the story (`story.ts` `tellPages`): queues the pages of a main-story transition,
  * a completed side quest or a one-off event fired. Either way an event lands in the right
- * column's Events list (`eventItems`). */
-function tell(v: View, mode: 'load' | 'intro' | 'play'): void {
+ * column's Events list (`eventItems`). `ending`: a timeline has just ended. */
+function tell(v: View, mode: 'load' | 'intro' | 'play', ending = false): void {
   const scenesBefore = told.scenes.size;
-  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, scenes: allScenes(), skipIntro: store.skips.intro });
+  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, scenes: allScenes(), skipIntro: store.skips.intro, ending });
   if (pages.length > 0) openStory(pages);
   // A big beat's occasion came in play (a fall, its year): kept at once, since a reload
   // counts falls afresh from the save and would never play it (215).
@@ -443,6 +444,10 @@ function openStory(pages: StoryPage[]): void {
   // Queued before the clock stops: setSpeed's settling wake then finds the gate shut
   // (runTicks plays nothing while pages wait), so no day passes the transition unseen.
   store.storyPages.push(...pages);
+  // The ended run's last day and the new timeline are told apart: what waits for the timeline
+  // summary goes after both (609).
+  const waits = (p: StoryPage) => !!p.afterSummary;
+  store.storyPages = [...store.storyPages.filter((p) => !waits(p)), ...store.storyPages.filter(waits)];
   if (first) speedBeforeStory = holdClock();
 }
 
@@ -513,7 +518,7 @@ export function skipScene(): void {
   movedAt = performance.now();
   while (store.storyPages[0]?.kind === 'slide' && store.storyPages[0].quest === first.quest) store.storyPages.shift();
   playlog.log('scene_skipped', { id: first.quest });
-  if (store.storyPages.length === 0) {
+  if (pagesDone()) {
     storyDone();
     storyEnded(first.quest);
     return;
@@ -582,7 +587,7 @@ export function nextStoryPage(pause = false): void {
   if (pause) stayPaused = true;
   movedAt = performance.now();
   const p = store.storyPages.shift();
-  if (p && store.storyPages.length === 0) {
+  if (p && pagesDone(p)) {
     playlog.log('story_read', { id: p.quest });
     storyDone();
     storyEnded(p.follows ?? p.quest);
@@ -820,8 +825,9 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   endedState = null;
   track(v, reset);
   if (reset) baselineRead(v);
-  if (ended) tell(ended, story);
-  tell(v, story);
+  const ending = endedBefore !== undefined && v.saga.ended > endedBefore && !reset;
+  if (ended) tell(ended, story, ending);
+  tell(v, story, ending);
   if (act1End && store.storyPages.length === 0) {
     // No page queued (the autopilot tells none): nothing for the ended run to stand behind,
     // and `storyDone`, which would clear it, never comes.
@@ -1695,6 +1701,13 @@ export function held(): boolean {
   return heldBy() !== null;
 }
 
+/** No page left to read now: none at all, or, in a fall, only those that wait for its timeline
+ * summary (609). `read`: the page just read. */
+function pagesDone(read?: StoryPage): boolean {
+  if (store.storyPages.length === 0) return true;
+  return !!store.fall && !!store.storyPages[0].afterSummary && !read?.afterSummary;
+}
+
 /** The last story page was read: a fall goes on to its timeline summary; otherwise play on
  * at the speed before the story. */
 function storyDone(): void {
@@ -1717,7 +1730,7 @@ function storyDone(): void {
 export function arrivalBattleDone(): void {
   if (stoodDown || !store.fall || store.fall.phase !== 'battle') return;
   movedAt = performance.now();
-  store.fall = { ...store.fall, phase: store.storyPages.length > 0 ? 'story' : 'summary' };
+  store.fall = { ...store.fall, phase: pagesDone() ? 'summary' : 'story' };
   playlog.log('arrival_battle_done');
   save();
   emit();
@@ -1734,7 +1747,8 @@ export function waveBattleDone(): void {
 }
 
 /** Closes the timeline summary: the new timeline's first run starts at Settings' "Speed
- * after retirement" (435: `newRunSpeed`), or paused by its Pause (`pause`, 475). */
+ * after retirement" (435: `newRunSpeed`), or paused by its Pause (`pause`, 475). The quest the fall
+ * opened is told first (609), the clock still held. */
 export function continueAfterFall(pause = false): void {
   if (stoodDown || !store.fall) return;
   if (pause) stayPaused = true;
@@ -1744,7 +1758,14 @@ export function continueAfterFall(pause = false): void {
   backdropState = null;
   playlog.log('continue_after_fall');
   dropBreak();
-  playOn(newRunSpeed());
+  const sp = newRunSpeed();
+  if (held()) {
+    speedBeforeStory = sp;
+    save();
+    emit();
+    return;
+  }
+  playOn(sp);
 }
 
 /** Drops a standing break and its notice: when play goes on (`setSpeed`), and (435) with the

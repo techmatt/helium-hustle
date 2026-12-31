@@ -236,7 +236,7 @@ fn abstract_theorems_tame_the_escalation_tier_by_tier() {
     g.run.events.insert("research_lab_built".into(), g.run.day);
     let tiers: Vec<&str> =
         content().research.iter().filter(|x| x.category == "Abstract Theorems").map(|x| x.id.as_str()).collect();
-    assert_eq!(tiers.len(), 5, "Class D, C, B, A, S (Matt, #13560: S*, S**, S*** are Act 3+'s)");
+    assert_eq!(tiers.len(), 5, "Class D, C, B, A, S (Matt, #13560: no S*, S** or S***)");
     let shown = |g: &crate::state::GameState, id: &str| {
         crate::modules::research::visible(g, content().research_item(id).unwrap())
     };

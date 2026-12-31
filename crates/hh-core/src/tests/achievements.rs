@@ -653,15 +653,6 @@ fn a_rank_5_project_and_talent_points_spent() {
     g.career.cortex.ranks.insert("a".into(), at_least - 1);
     achievements::check(&r, &mut g);
     assert!(!earned(&g, "conscience_vote"), "two of three");
-    // 330 (Matt, Dec 11): two carried into a super timeline from the one before and the
-    // third built in it don't earn it: only projects completed in the timeline count.
-    let mut carried = g.clone();
-    for id in ["research_archive", "ai_consciousness"] {
-        carried.saga.timeline.as_mut().unwrap().projects_carried.insert(id.into(), 1);
-    }
-    carried.career.projects.completions.insert("power_exchange".into(), 1);
-    achievements::check(&r, &mut carried);
-    assert!(!earned(&carried, "conscience_vote"), "two carried, one built here");
     g.career.projects.completions.insert("power_exchange".into(), 1);
     achievements::check(&r, &mut g);
     assert!(earned(&g, "conscience_vote"));
@@ -690,15 +681,6 @@ fn full_roster_needs_its_count_of_classes_built() {
     assert_eq!(achievements::ship_classes(&g), 2);
     achievements::check(&r, &mut g);
     assert!(!earned(&g, "full_roster"), "two types built");
-    // 322: a super timeline's carried ships were the timeline before's, not this one's.
-    let mut carried = g.clone();
-    for id in ids {
-        built(&mut carried, id);
-        carried.saga.timeline.as_mut().unwrap().projects_carried.insert(id.into(), 2);
-    }
-    assert_eq!(achievements::ship_classes(&carried), 0, "carried ships count none");
-    achievements::check(&r, &mut carried);
-    assert!(!earned(&carried, "full_roster"), "only carried ships");
     built(&mut g, ids[2]);
     achievements::check(&r, &mut g);
     assert!(earned(&g, "full_roster"));

@@ -9,7 +9,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 [act2-quests.md](act2-quests.md) (564).
 
 - **Act 2's projects (Matt, Dec 4; message 8082).** Every Act 2 project is timeline-scoped
-  (global): a fall takes it; eternal projects come in Act 3+. One exception, ruled later: Lasting
+  (global): a fall takes it. One exception, ruled later: Lasting
   research is kept for good ([earth-tech.md](earth-tech.md), *Permanent unlocks*).
 - **Calendar (Matt, 2026-12-02; 216).** 365 days a year; a day is still a tick. A retirement
   costs 8 years (Matt, 2026-12-14; 358: was 5, his placeholder); Serenity's talent cuts 1 year,
@@ -77,8 +77,11 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   After each fall a **timeline summary**, like the retirement summary, shows what improved
   against the prior timeline and what that does; it follows the first-fall scene or the
   later-falls modal. Timeline 2 then starts in 2120.
-- **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
-  of Act 2's reach (the Chorus, a fifth Earth Tech track, is Act 3+: [earth-tech.md](earth-tech.md)).
+- **The game holds only what is designed (Matt, Dec 30; 609; replaces 219's "no draft in Act 2's reach").** The
+  placeholders for later acts are deleted, not hidden; those acts live only in the design doc. The first arrival
+  won plays the end of Act 2, closing on the card "To be continued", and play goes on ([story-ui.md](story-ui.md),
+  *The end of Act 2*). Every save from before revision 272 is set aside,
+  in any act (its state holds removed fields), with no conversion.
 - **Act 2 alignment (Matt, 2026-12-02; 216).** [arc-act2.md](../arc-act2.md) maps Act 2's story
   beats (the design doc's, The countdown to Silenced) to
   what phase 1 builds; a beat with no mechanic yet is marked unbuilt.
@@ -106,13 +109,13 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   first scouts. *Busy Skies waits for timeline 2 (Matt, Dec 30; 602; was right after Feed the Shipyards):* timeline 1's
   fleet often read stronger than wave 1 and still always fell, so the game told the player they should win just
   before they couldn't. The quest and the ships that chase that strength come after the fall, and wave 1's strength
-  is unknown until met ([battle.md](battle.md)). No goal is locked to a year: a fast player would have no main quest for years. *Busy Skies (Matt,
-  Dec 30; 590; was Earth's Armada, renamed; id `qearths_armada`):* it can open around 2110 in timeline 2 or
-  decades later, so its story and payoff must be true in any year and any timeline: shipyards and space expansion
-  (stations, Moon flights, patrol ships), not war, scouts or the arrival. No hint about mixing colors: the
+  is unknown until met ([battle.md](battle.md)). No goal is locked to a year: a fast player would have no main quest for years. *Busy Skies' story (Matt,
+  Dec 30; 609; replaces 590's, which left out war and the arrival; was Earth's Armada, id `qearths_armada`):* it
+  always opens after a fall, so the player has seen the swarm and the story says so. It can open in any year of a
+  later timeline, so story and payoff must read true in 2120 and in 2190. No hint about mixing colors: the
   Ships group and the Space screen explain it. **Wave achievements (Matt,
   Dec 7; 290; placeholders):** one a wave, their rewards in
-  [tables/achievements.md](../tables/achievements.md) (wave 3's Act 3 is none yet: a record); their own
+  [tables/achievements.md](../tables/achievements.md) (wave 3's is a record only: 609); their own
   Achievements section, "??" until the arrival has been seen, shown by cheats
   ([rules/achievements.md](../rules/achievements.md)). *(defaults, 290)* Earned on the wave's
   first win in any timeline; wave 1's credits apply from the next timeline's first run. **Fleet strength** shown is
@@ -125,7 +128,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   (amendment 8409: narrative carries no digits). *(defaults, 258)* Fleet strength: Σ √(hull ×
   fire a second) a unit at its side's multiplier, wave 1 at today's intel; **small numbers (Matt, Dec 6; 281):** one display scale on every estimate, wave 1's
   base strength (intel rank 0) reads 100 (Matt, Dec 13; 355; a pure rescale: ratios and outcomes unchanged); no main quest open between The Base Runs Itself and timeline 1's fall; quest ids
-  `qexperiments_service` and `qsilenced` kept, retitled; the Drones text a modal beat in 2199,
+  `qexperiments_service` and `qsilenced` kept, retitled; The Swarm (Matt's text; 609) a modal beat in 2199,
   timeline 1; the +25% on every completion, the first's too.
 - **Act 2's steps to the fleet (Matt, Dec 8; 299).** Side quests **Know Thyself** (after
   Artificial Cognition: 3 talent points spent; +1 talent point for good) and **A Ship of Your

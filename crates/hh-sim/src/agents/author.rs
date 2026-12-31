@@ -1246,8 +1246,7 @@ impl Agent for Author {
         self.pads(p, target.as_deref());
         self.programs(p, target.as_deref(), gap, hold);
         self.gap = gap;
-        // Last, so its project funding (the Dyson Sphere) outlives the
-        // author's own stop of every project but its pick.
+        // Last: what a quest alone asks for, after the author's own picks.
         if self.brain.later_acts() {
             super::arc::act(p);
         }

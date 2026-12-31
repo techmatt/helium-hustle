@@ -246,7 +246,7 @@ import { tally } from './setup.mjs';
   await importEverything(backup);
   assert.deepEqual(
     [left.at(-1), restores - restores0, JSON.parse(await db.get('points')).run.tick, (await db.list()).map((m) => m.name).sort()],
-    [{ reload: 'a backup restored, its game not loaded', notice: "The backup's saves, libraries and settings were restored; the game in play goes on, paused." }, 2, 800, ['Autosave', 'kept']],
+    [{ reload: 'a backup restored, its game not loaded', notice: "The backup's saves, libraries, and settings were restored; the game in play goes on, paused." }, 2, 800, ['Autosave', 'kept']],
   );
   leaveOk = true;
   await initSaves(host, async () => db);

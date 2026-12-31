@@ -503,11 +503,10 @@ pub enum ResearchEffect {
         value: Fx,
     },
     /// Takes `amount` off the price step (`cost_scaling`) of every building the flat cuts
-    /// reach (`economy::growth_cut_applies`) but those in `except`, while it is done this run
+    /// reach (`economy::growth_cut_applies`), while it is done this run
     /// (269's Earth Tech cut, Modular Construction since 350; `research::growth_cut`).
     BuildingGrowthCut {
         amount: Fx,
-        except: Vec<String>,
     },
     /// Several effects at once, each as on its own (289: Grid Recalibration's output and
     /// surcharge). Never nested.
@@ -661,7 +660,7 @@ pub struct NavTile {
     pub visible: NavCondition,
 }
 
-/// An act of the story, in order (display, and `timeline::act_reached`). It opens
+/// An act of the story, in order (display only). It opens
 /// with the chain quest `opens_with`; each chain quest belongs to the last act
 /// opened at or before it in file order.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -727,11 +726,9 @@ pub struct Content {
     ids: Ids,
 }
 
-/// Row positions by id (the first row of each id), and the buildings an event gates. Built
+/// Row positions by id (the first row of each id). Built
 /// once content has loaded; a lookup by id checks the row it finds and scans on a miss, so a
-/// copy edited since (a test's) still finds what a scan would. `gated` has no such check: it
-/// is the loaded events', so a copy whose events' `enable_building` changed still answers as
-/// loaded (no test edits one).
+/// copy edited since (a test's) still finds what a scan would.
 #[derive(Debug, Clone, Default)]
 struct Ids {
     resources: BTreeMap<String, usize>,
@@ -745,7 +742,6 @@ struct Ids {
     achievement_rows: BTreeMap<String, usize>,
     /// Each Earth Tech row's and part's id: its row and part index, the first in content order.
     earth_tech_any: BTreeMap<String, (usize, Option<usize>)>,
-    gated: Option<std::collections::BTreeSet<String>>,
 }
 
 fn positions<'a>(ids: impl Iterator<Item = &'a String>) -> BTreeMap<String, usize> {
@@ -861,16 +857,6 @@ impl Content {
                 }
                 m
             },
-            gated: Some(
-                c.events
-                    .iter()
-                    .flat_map(|e| &e.unlocks)
-                    .filter_map(|u| match u {
-                        Unlock::EnableBuilding { building } => Some(building.clone()),
-                        _ => None,
-                    })
-                    .collect(),
-            ),
         };
         Ok(c)
     }
@@ -1061,16 +1047,6 @@ impl Content {
 
     pub fn achievement_row(&self, id: &str) -> Option<&AchievementRow> {
         by_id(&self.achievement_rows, &self.ids.achievement_rows, id, |x| &x.id)
-    }
-
-    /// Buildings an event's `enable_building` gates: buyable only once enabled this run.
-    pub fn event_gated(&self, building: &str) -> bool {
-        if let Some(gated) = &self.ids.gated {
-            return gated.contains(building);
-        }
-        self.events
-            .iter()
-            .any(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::EnableBuilding { building: b } if b == building)))
     }
 }
 

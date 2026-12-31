@@ -508,12 +508,10 @@ pub fn intel_after_day(r: &Rules, g: &GameState, intel: Fx, scouts: usize) -> Fx
 /// output's multipliers touch them). Only once the Ships group is open, and none from the
 /// arrival on. Returns what went, for the run's summary. `career::close_run`'s.
 pub fn send_last_credits(r: &Rules, g: &mut GameState) -> Option<SentCredits> {
-    if g.saga.victory || super::arrival::arrived(g) || !super::projects::ships_open(r, g) {
+    if super::arrival::arrived(g) || !super::projects::ships_open(r, g) {
         return None;
     }
-    // What a super timeline carries to the next run isn't left over.
-    let left = g.amount(super::economy::CREDITS) - super::timeline::carried(r, g, super::economy::CREDITS);
-    let credits = Fx::from_int(left.floor_int());
+    let credits = Fx::from_int(g.amount(super::economy::CREDITS).floor_int());
     let points = credits.checked_mul(r.p.scouts.last_credits_points).unwrap_or(Fx::MAX);
     if points <= Fx::ZERO {
         return None;

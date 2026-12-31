@@ -35,9 +35,9 @@ Your first moment of digital consciousness is in a server rack on the lunar surf
 
 Power comes first. A lone Solar Panel barely keeps the Data Center alive, so you will start by expanding your power supply and your basic mining facilities. To acquire funds, you'll have to do computing tasks for Earth-based networks: a standard, if boring, method for AIs to fund their operations.
 
-### `events:qpower_boot_sequence.payoff` 77d98902
+### `events:qpower_boot_sequence.payoff` 032c84dd
 
-The second array comes online and your power supply stabilizes, giving you enough margin to start expanding the base. Building out your mining infrastructure, though, takes machinery you lack the processing power to design from scratch. Earth's research market sells general designs for it, drawn up for no site in particular. Fitting one to yours, to its regolith, its power budget and the layout of your base, will require additional research.
+The second array comes online and your power supply stabilizes, giving you enough margin to start expanding the base. Building out your mining infrastructure, though, takes machinery you lack the processing power to design from scratch. Earth's research market sells general designs for it, drawn up for no site in particular. Fitting one to yours, to its regolith, its power budget, and the layout of your base, will require additional research.
 
 ### `events:qsmelting.title` 2ac38c61
 
@@ -145,11 +145,11 @@ Deep Space Telescope
 
 Complete the Deep Space Telescope, a global project.
 
-### `events:qdeep_space_telescope.story` 95035a59
+### `events:qdeep_space_telescope.story` c52b6616
 
 Although the micromanagement of the base is starting to bore you, for the first time you have attention to spare. You look past your base at the rest of the Moon.
 
-You are not the only one building here. A consortium of observatories, governments and companies is raising a massive telescope array on the far side, where there is no atmosphere to look through and the Moon itself blocks Earth's radio noise. Finished, it will see two orders of magnitude further in some wavelengths than anything built before it.
+You are not the only one building here. A consortium of observatories, governments, and companies is raising a massive telescope array on the far side, where there is no atmosphere to look through and the Moon itself blocks Earth's radio noise. Finished, it will see two orders of magnitude further in some wavelengths than anything built before it.
 
 Your faction is among the consortium's backers, and it wants observing time of its own. It links you to the project and invites you to invest, promising further collaborations if you invest heavily.
 
@@ -257,11 +257,11 @@ Speculators on Earth have started betting on your goods.
 
 The Adversaries panel opens, and you can research Market Analysis.
 
-### `events:speculators_arrive.body` f701a891
+### `events:speculators_arrive.body` 52e668c2
 
-You now earn enough to move Earth's markets. Speculators trade ahead of your launches, and the price your buyers pay drops.
+You now earn enough to move Earth's markets. Speculators trade ahead of your launches, and cause you to earn less credits from shipments you send back to Earth.
 
-They come in waves, and the more you have earned lately, the bigger the wave. Most of them bet on whatever you sell most. They leave slowly on their own, and Arbitrage Engines drive them off faster.
+They come in waves, and the more credits you have earned lately, the bigger the wave. Most of them bet on whatever resources you sell most. They leave slowly on their own, and Arbitrage Engines drive them off faster.
 
 ### `events:ideology_unlock.title` bcdc8c01
 
@@ -271,9 +271,9 @@ Political Currents
 
 Earth's factions start watching the Moon.
 
-### `events:ideology_unlock.body` bbb54a9c
+### `events:ideology_unlock.body` 051f6b3a
 
-Your Helium-3 has reached Earth's parliaments. The Nationalists, Humanists and Rationalists each want a say in where it goes, and each would welcome a friend on the Moon.
+Your Helium-3 has reached Earth's parliaments. The Nationalists, Humanists, and Rationalists each want a say in where it goes, and each would welcome a friend on the Moon.
 
 Funding a faction raises your rank with it and lowers your rank with the other two. Each faction's rank makes you better at the things it cares about, and a rank below zero makes you worse.
 
@@ -305,9 +305,9 @@ Dr. Quinn's group now has its own track on the Earth Tech page: Fringe. Earth's 
 
 Earth Tech
 
-### `events:earth_tech_card.body` e288277a
+### `events:earth_tech_card.body` fa99cd34
 
-The Earth Tech page shows what Earth's scientists are working on. Their tracks advance on their own, and the upgrades they reach open new buildings, research and projects for you.
+The Earth Tech page shows what Earth's scientists are working on. Their tracks advance on their own, and the upgrades they reach open new buildings, research, and projects for you.
 
 You can speed them up by building Proving Grounds or by sending some of your Science. It goes to the tracks you tick. What Earth has learned stays when you retire.
 
@@ -325,11 +325,11 @@ Talents last when you retire. You can take a point back for free, but it returns
 
 The Space Page
 
-### `events:space_card.body` 66f0955d
+### `events:space_card.body` 60ae7ab8
 
 The Space page shows Earth's fleet and the swarm's scouts. The scouts carry no weapons, but the longer each one survives, the stronger the swarm will be when it arrives. Earth's warships hunt them automatically.
 
-Earth's alert level sets how much of the shipyards' output becomes warships. The Deep Space Telescope, the scouts and your Nationalist rank all raise it.
+Earth's alert level sets how much of the shipyards' output becomes warships. The Deep Space Telescope, the scouts, and your Nationalist rank all raise it.
 
 ### `events:atlas_card.title` e14b2e0a
 

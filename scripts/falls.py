@@ -14,8 +14,8 @@ Reads both record shapes a farm writes (docs/farming.md), one career a line:
   `end` (`number`, `outcome`, `battles`).
 
 A fall is a timeline whose outcome is `won` (Earth's fleet beat wave 3), as 337's `falls.py` and
-339's `summ.py` count it. 340's `summ.py` counted the first outcome that is not `fell`, which also
-counts `super` and `victory` endings; this reader does not.
+339's `summ.py` count it. 340's `summ.py` counted the first outcome that is not `fell`: the same, now
+that a timeline ends no other way (609).
 
 Per file: careers that fell the mothership (fell n/N), the first fall's median and mean (a career
 with no fall counts as `--never`, default 9), how many first fell at timeline 2, Earth's ships and

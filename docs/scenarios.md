@@ -20,8 +20,8 @@ errors naming them. `hh-sim run --scenario NAME` (or `--scenario-file F`) and th
 Developer section (`?dev`) use them. A record carries its scenario in full, so a later edit to the file
 can't change an old record. `everything` (first, the menu's default) is Matt's test-all
 start: Act 1's quests before the Telescope's done, Act 2's side quests 2.a, 2.b and 2.h too, every Act 1 view open, a rich working base;
-the rest serve tests and e2e (`golden_start` the golden; `story_acts`, every chain quest
-before Act 5's done, shows Story's five act bands; `cortex`, Act 2 with the `introspect` flag and
+the rest serve tests and e2e (`golden_start` the golden; `story_acts`, every main quest
+done, shows Story's two act bands and the closing line; `cortex`, Act 2 with the `introspect` flag and
 1,500 Insight, the Cortex view; these two and `fumes_jump` copy `everything`'s resources and
 buildings, each with its own changes and no link between the files: edit the four together). Their contents are asserted on: hh-core's
 `tests/economy.rs` reads `late_unlocks`' one-energy shortage and its programs,

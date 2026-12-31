@@ -1,6 +1,6 @@
 # Text rules
 
-Sheet version: 2
+Sheet version: 3
 
 Every sentence the player reads follows this page: how it is worded, and only that. Where text
 sits, how it looks and what each field is for stay in `docs/rulings/`. The rules are Matt's
@@ -161,7 +161,12 @@ doesn't cover.
 - Bad, on an event: For the first time, you see a scout.
 - Good: A scout crosses the Moon's shadow.
 
+**26. The Oxford comma, always** (all, terse, names). A list of three or more has a comma before its last
+"and" or "or" (Matt, Dec 30, every project).
+- Bad: Build, sell and switch off your buildings.
+- Good: Build, sell, and switch off your buildings.
+
 *Rules 1-15 are the Voice list (1, 7, 9, 12 and 15 as Matt settled them against other rules, Dec 26;
-504), 16-21 Matt's of Dec 26, 22-25 older rulings ([rulings/game.md](rulings/game.md), *Prose
+504), 16-21 Matt's of Dec 26, 22-25 older rulings, 26 his of Dec 30 ([rulings/game.md](rulings/game.md), *Prose
 round-trip*; [rulings/ui-adversaries.md](rulings/ui-adversaries.md); [rulings/story-ui.md](rulings/story-ui.md), *Story voice and page breaks* and *Act 1's faint
 transits*).*

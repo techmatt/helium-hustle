@@ -100,9 +100,6 @@
   --res-boredom: #5d5d5d;
   --res-processors: #a021a0;
   --res-earth_tech_points: #235f9c;
-  --res-tachyon: #006669;
-  --res-neodymium: #49616c;
-  --res-dyson_material: #8a4f00;
   --res-insight: #825206;
 }
 :root[data-theme='dark'] {
@@ -185,9 +182,6 @@
   --res-boredom: #a4a4a4;
   --res-processors: #e480e4;
   --res-earth_tech_points: #74a9e0;
-  --res-tachyon: #00c2c7;
-  --res-neodymium: #90a8b4;
-  --res-dyson_material: #ff9f1c;
   --res-insight: #f5a524;
 }
 :root {
@@ -629,10 +623,6 @@ ul.plain {
 @media (max-width: 1599px) {
   .status > .status-when.revealed {
     width: 510px;
-  }
-  /* "Super 5" for "Super timeline 5" (445). */
-  .status-timeline .super-word {
-    display: none;
   }
   /* Room for "−12.5/day (short)". */
   .status:has(> .autoplay) .status-rate {
@@ -2499,11 +2489,11 @@ div.effect-source {
   color: var(--text);
   box-shadow: none;
 }
-/* A slot with nothing in it ("Requires Act 3"): dimmed and dashed, as Earth Tech's not-open row. */
-.axis-milestone-act3 {
+/* A slot with nothing in it ("Requires Act 3", "Requires Act 4"): dimmed and dashed, as Earth Tech's not-open row. */
+.axis-milestone-later {
   opacity: 0.45;
 }
-.axis-milestone-act3 .axis-milestone-dot {
+.axis-milestone-later .axis-milestone-dot {
   border-style: dashed;
   border-color: var(--muted);
 }
@@ -2836,6 +2826,15 @@ div.effect-source {
   color: var(--muted);
   font-weight: 600;
   letter-spacing: 0.2em;
+}
+/* The main quest's place with none open (609): a line to read, not a "???". */
+.beat-node.is-unknown.is-line {
+  opacity: 1;
+}
+.beat-node.is-line .beat-card {
+  color: var(--ink);
+  font-weight: 400;
+  letter-spacing: normal;
 }
 /* Side quests: smaller nodes off the beat, joined by a short line. */
 .side-branches {
@@ -4296,27 +4295,6 @@ button.big.popup-pause {
   overflow-y: auto;
   box-shadow: 0 8px 30px var(--shadow);
 }
-/* ---- the later acts (draft, Saga.tsx) ---- */
-.draft-tag {
-  display: inline-block;
-  vertical-align: middle;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  /* Plex Mono ships at 400 and 600 (main.tsx). */
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--accent-text);
-  border: 1px solid var(--accent);
-  border-radius: 3px;
-  padding: 0 5px;
-}
-/* A Saga panel's own progress bar (the calendar, the super timeline's price): a track of
-   its own width, not its label's. */
-.saga-bar .bar {
-  display: block;
-  max-width: 360px;
-  margin: 4px 0 8px;
-}
 /* The battle at the arrival (216): it takes the whole screen over the game. */
 .arrival-back {
   place-items: stretch;
@@ -4898,6 +4876,7 @@ button.big.popup-pause {
   margin-left: auto;
   color: var(--tone);
 }
+.adv-now,
 .adv-countdown,
 .adv-forecast {
   font-size: 13px;

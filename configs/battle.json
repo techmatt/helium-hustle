@@ -52,7 +52,7 @@
     { "id": "aegis", "name": "AEGIS", "class": "flagship", "color": null }
   ],
   "enemies": [
-    { "id": "drone", "name": "Drone", "hull": "36", "speed": "130", "boss": false, "scout": false, "placeholder": false, "orbit": "0.3", "abilities": [
+    { "id": "drone", "name": "Shard", "hull": "36", "speed": "130", "boss": false, "scout": false, "placeholder": false, "orbit": "0.3", "abilities": [
       { "kind": "burst", "strength": "12", "targets": 1, "reach": "40", "period": 2 } ] },
     { "id": "lancer", "name": "Lancer", "hull": "270", "speed": "75", "boss": false, "scout": false, "placeholder": false, "orbit": "0", "abilities": [
       { "kind": "beam", "strength": "30", "targets": 1, "reach": "160", "period": 1 } ] },

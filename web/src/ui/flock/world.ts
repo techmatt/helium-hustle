@@ -12,7 +12,7 @@ import { SPACE_ART } from '../spaceDraw';
 
 /** The flocks' look, fixed (Matt, Dec 11: no slider, no effects-quality setting). Craft a
  * flock at full hull: Earth's wings 8 (336's 6, grown with 337's ships three times stronger,
- * so fewer of them), a Drone cloud 8, a Lancer pack 3. Display numbers, not rules. */
+ * so fewer of them), a Shard cloud 8, a Lancer pack 3. Display numbers, not rules. */
 const P = {
   earthCraft: 8,
   droneCraft: 8,

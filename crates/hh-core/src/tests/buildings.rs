@@ -64,9 +64,7 @@ fn modular_construction_takes_a_twentieth_off_each_building_it_reaches() {
     for b in &content().buildings {
         let (before, after) = (economy::cost_step(&r, &g0, b), economy::cost_step(&r, &g, b));
         assert_eq!(before, b.cost_scaling, "{}: no cut without the research", b.id);
-        let excepted = ["tachyon_condenser", "neodymium_mine", "dyson_foundry"].contains(&b.id.as_str());
-        let reached = b.cost_scaling > f("1.1") && !excepted;
-        let want = if reached { b.cost_scaling - f("0.05") } else { b.cost_scaling };
+        let want = if b.cost_scaling > f("1.1") { b.cost_scaling - f("0.05") } else { b.cost_scaling };
         assert_eq!(after, want, "{}", b.id);
     }
     // A Storage Depot's next price uses ×1.45 (the done-when's bar).
@@ -118,13 +116,13 @@ fn growth_floor_never_reached() {
     let r = rules();
     let c = content();
     let floor = r.p.economy.building_growth_floor;
-    let mut cuts: Vec<(Fx, &[String])> = Vec::new();
+    let mut flat = Fx::ZERO;
     for e in c.research.iter().flat_map(|x| x.effects()) {
-        if let ResearchEffect::BuildingGrowthCut { amount, except } = e {
-            cuts.push((*amount, except));
+        if let ResearchEffect::BuildingGrowthCut { amount } = e {
+            flat += *amount;
         }
     }
-    assert!(!cuts.is_empty(), "Modular Construction is in content");
+    assert!(flat > Fx::ZERO, "Modular Construction is in content");
     let mut m = Fx::ONE;
     for t in &c.cortex.effects {
         for term in t.effects.iter().filter(|x| x.key == "building_cost_growth_mult") {
@@ -135,7 +133,6 @@ fn growth_floor_never_reached() {
     }
     let mut hits = Vec::new();
     for b in c.buildings.iter().filter(|b| economy::growth_cut_applies(&r, b)) {
-        let flat = cuts.iter().filter(|(_, ex)| !ex.contains(&b.id)).fold(Fx::ZERO, |s, (a, _)| s + *a);
         let step = economy::cut_step(b.cost_scaling - flat, m);
         if step <= floor {
             hits.push(format!("{} (×{} with every cut)", b.id, step));

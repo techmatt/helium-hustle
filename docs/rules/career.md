@@ -118,8 +118,7 @@ first day. A forced retirement and a program's `retire` follow the day's own che
     speculators, no credits counted and a full countdown to the first wave
     ([speculators.md](speculators.md)).
 12. Boredom phase 1.
-13. The later acts' run start (`timeline::run_start`, [timeline.md](timeline.md)): a super
-    timeline's carried resources (draft), then, once Metaprogramming is researched, the startup program
+13. Once Metaprogramming is researched, the startup program (`timeline::run_start`) is
     loaded into Program A unless it has unsaved edits (549, [programs-startup.md](programs-startup.md)).
 14. The Cortex: every active start-of-run talent pays (`cortex::run_start`), then waiting
     additions start (`cortex::promote`, [cortex.md](cortex.md)).

@@ -43,7 +43,7 @@ else: no restart, no program edit ([achievements.md](achievements.md)), no order
 ([timeline.md](timeline.md)). Code in braces has none.
 
 **Variables** (328, [programs-variables.md](programs-variables.md)). A word in capitals,
-digits and underscores (two characters or more, no game name) where a number goes is a
+digits, and underscores (two characters or more, no game name) where a number goes is a
 variable: `while credits < RESERVE`, `if energy < LOW%`, `if MODE = 2` (on the left, a
 reading), `if run day % CYCLE = 0`, `BATCH x sell cloud compute` (a count: the name, a spaced
 `x`), `build solar panel up to PANELS`, `load pads above LOW%`, `buy land up to ACRES`, `send science SHARE%`. A game name in capitals where

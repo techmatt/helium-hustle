@@ -59,7 +59,7 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
   measured the median ship's: the fleet came in piecemeal, about 25% weaker for its strength).
   The enemy closes on the
   nearest ship to inside its own reach, each at its own offset so a swarm surrounds; a type
-  with `orbit` (the Drone) circles what it attacks at that offset, `orbit` turns a second,
+  with `orbit` (the Shard) circles what it attacks at that offset, `orbit` turns a second,
   never holding still.
 - **Color (542).** A colored ship deals `colors.strong_damage` times its damage to the enemy type its
   color beats and `colors.weak_damage` to the one it is weak to, and every attack takes the
@@ -79,8 +79,8 @@ the starter fire one beam, a heavy two, all reaching across the fight, so ships 
 differ in nothing but what they beat. AEGIS keeps its own weapons,
 hull and cost, its three attacks reaching as far as the rest (542).
 
-The enemy (numbers: `configs/battle.json`, `enemies`): **drones** (small, a sting up close),
-**lancers** (a mid-range laser), **Monoliths** (slow, a longer laser; name, look and size a
+The enemy (numbers: `configs/battle.json`, `enemies`): **Shards** (id `drone`; small, a sting up close),
+**Lancers** (a mid-range laser), **Monoliths** (slow, a longer laser; name, look and size a
 placeholder, 542) and the **mothership** (by far the biggest hull; a laser, flak and
 long-reaching missiles). Waves:
 [rules/arrival.md](../rules/arrival.md), *Patterns*. **Scouts** (225) are enemy rows marked
@@ -127,9 +127,9 @@ timeline's own warships (each at its hull) against the swarm at its intel's stre
 - **What opens the battle**: each arrival wave, on the Space screen, joined
   at once, replaying the wave's record while the calendar runs on (338): a wave beaten,
   Continue, a newer wave or the run's end closes it; the fleet wiped out, on to the fall's scene and the timeline summary; the
-  mothership destroyed, to the timeline summary.
+  mothership destroyed, on to the end of Act 2's scene (the first win only) and the timeline summary.
 - **What unlocks types**: Earth Tech's `ship` rows (232, [rules/earth_tech.md](../rules/earth_tech.md));
   Picket from the start.
 - **What a timeline keeps**: nothing; a fall wipes the fleet and intel
   ([rules/timeline.md](../rules/timeline.md)).
-  The win ends the timeline too, the next in Act 3. How the opening year relates to the run: open.
+  The win ends the timeline too, and play goes on. How the opening year relates to the run: open.

@@ -1,7 +1,7 @@
 //! Scenes (docs/rulings/story-ui.md, *Act scenes*): display only, no rule reads them.
 //! An act scene opens an act (Act 1's a new game, each later one at its boundary): a chain
 //! of full-screen slides, then one objective modal. A big beat (`trigger`) is a one-off
-//! scene inside an act, slides only, or one normal modal (`modal`). A slide's text is its own
+//! scene inside an act, slides only (a closing card may end them: 609, Act 2's end), or one normal modal (`modal`). A slide's text is its own
 //! (`text`) or a paragraph of a quest's story (`from`), so a split story keeps one text
 //! (Matt, 141); the objective modal takes its summary from a quest's story paragraphs (or
 //! its own `text`, 258) and its goal from that quest's `goal`. When a beat plays is the web's (`story.ts` `beatPages`).
@@ -45,6 +45,8 @@ pub enum SceneTrigger {
     /// Earth falls (a timeline ends with the swarm's win), the fall counted within `falls`
     /// (1: the first).
     Fall { falls: Span },
+    /// (609) An arrival is won: the first timeline that ends `won`, once a career.
+    Won,
     /// A wave of the swarm's scouts comes (225), the wave counted within `waves` (1: the
     /// timeline's first) in a timeline numbered within `timelines`. `once` (357): only in the
     /// first timeline whose scouts reach `waves` (the beat plays once a career).
@@ -71,8 +73,8 @@ pub struct Span {
     pub to: Option<u32>,
 }
 
-/// One full-screen slide: an image with a few lines in a band at its foot, or an act's
-/// card (its image and title, nothing else).
+/// One full-screen slide: an image with a few lines in a band at its foot, or a
+/// card (its image and title, nothing else): an act's, or a big beat's closing one.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Slide {
@@ -82,6 +84,9 @@ pub struct Slide {
     /// The panel's file stem (`web/src/assets/scenes/<stem>.webp`); a missing file shows a
     /// plain dark slide.
     pub image: String,
+    /// A big beat's card's title; an act's card takes its act's name.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub title: String,
     /// The slide's own text; a card has none, a slide has this or `from`.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub text: String,
@@ -229,7 +234,10 @@ impl Content {
                             id: l.id.clone(),
                             card: l.card,
                             image: l.image.clone(),
-                            title: if l.card { self.card_title(s.act.unwrap_or_default()) } else { String::new() },
+                            title: match s.act {
+                                Some(act) if l.card => self.card_title(act),
+                                _ => l.title.clone(),
+                            },
                             text: match &l.from {
                                 Some(p) => self.passage(&p.quest, p.paragraph).unwrap_or_default(),
                                 None => l.text.clone(),
@@ -264,11 +272,11 @@ impl Content {
     }
 
     /// Scenes: ids unique (scenes and slides, a namespace of their own); each an act scene
-    /// (`act` and `objective`) or a big beat (`trigger`, no objective, no card), never both;
+    /// (`act` and `objective`) or a big beat (`trigger`, no objective), never both;
     /// one act scene per act at most, each naming a real act and opening it with a quest of
     /// that act, Act 1's there; a trigger's span from 1 and never ending before it starts; a
     /// modal a beat of one slide; a card has no text, its title its
-    /// act's own, a slide its own text or a real story paragraph (never both); an image a
+    /// act's own or, in a beat, its row's, a slide its own text or a real story paragraph (never both); an image a
     /// plain stem; a crop's focus inside the painting and its zoom 100% or more; the
     /// objective a chain quest of the scene's act with a goal and real paragraphs.
     pub(super) fn check_scenes(&self, need: &mut dyn FnMut(bool, String)) {
@@ -312,7 +320,7 @@ impl Content {
                         format!("{w}: a scout kills trigger's kills and timelines run from 1, `to` not before `from`"),
                     );
                 }
-                Some(SceneTrigger::AtlasMet) | None => {}
+                Some(SceneTrigger::AtlasMet | SceneTrigger::Won) | None => {}
             }
             need(
                 !s.modal || (s.trigger.is_some() && s.slides.len() == 1),
@@ -324,8 +332,11 @@ impl Content {
                 let w = format!("{w} slide {:?}", l.id);
                 need(ids.insert(l.id.clone()), format!("{w}: id not unique"));
                 need(stem(&l.image), format!("{w}: image is not a plain stem"));
+                need(
+                    l.title.is_empty() != (l.card && s.act.is_none()),
+                    format!("{w}: a title is a beat's card's, and it needs one"),
+                );
                 if l.card {
-                    need(s.act.is_some(), format!("{w}: only an act scene has a card"));
                     need(l.text.is_empty() && l.from.is_none(), format!("{w}: a card has no text"));
                 } else {
                     need(

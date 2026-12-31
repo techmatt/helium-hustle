@@ -55,6 +55,8 @@ launches theirs ([launches.md](launches.md)).
   near-repeats its own popup text is dropped and the feed shows the title alone (Matt, 142).
   Side quests may have a `payoff` too (amendment #4248), shown above the Reward on their
   completion.
+- **The Oxford comma, always (Matt, Dec 30; 609; every project of his).** Every list of three or more has it, in the
+  game's text, the docs, and reports: [text-rules.md](../text-rules.md), rule 26. Older docs take it as their lines are edited.
 - **Name who acts on Earth (Matt, Dec 8; 299), State only conditions that can vary (Matt, Dec 11),
   Terse card text (Matt, Dec 13; 353; Dec 22; 448).** Wording: [text-rules.md](../text-rules.md),
   rules 8, 20, 19 and 13; never "its" for Earth, possessives too (rule 9; Matt, Dec 26; 504, ending

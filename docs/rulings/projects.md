@@ -95,7 +95,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   too; Epiphany, on all production, follows the same rule on science.
 - **Bonus stacking (2026-11-21).** Bonuses from one source add; separate
   sources multiply. Exponential stacking only for a few named exceptions (Paradigms, late
-  techs, the catastrophic-success tech); repeatable projects are rare exceptions.
+  techs); repeatable projects are rare exceptions.
 - **Starting buildings are free extras (Matt, 130).** A project's `starting_buildings`
   reward is owned and running (every building count includes it) but outside the price
   curve and the average price paid, and sells for no refund

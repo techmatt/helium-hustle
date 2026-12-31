@@ -12,7 +12,7 @@ has no cap, so any amount), and
 **jump ahead** marks a jump whose days then pass as usual, **complete research** finishes
 every research item not done this run (free; known to the career as if bought, so later
 runs see it), **complete quest** completes the active main quest as play would (its
-unlocks and rewards, its condition unmet; the Epilogue is refused), **project costs** sets a
+unlocks and rewards, its condition unmet), **project costs** sets a
 project's costs for the rest of the career in place of its row's (state `cost_overrides`,
 absent while empty; a debug checkpoint's override, [checkpoints.md](../checkpoints.md)), and the **cheat building** (1 credit, `Run`'s `cheat_buildings`, absent while
 0, gone at retirement) adds per copy, unboosted, 1000 credits a day and 10 a day to every

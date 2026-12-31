@@ -406,9 +406,8 @@ fn research_effect(e: &ResearchEffect) -> Vec<Row> {
                     .unit("price")
             })
             .collect(),
-        ResearchEffect::BuildingGrowthCut { amount, except } => {
-            let b = c.buildings.iter().find(|b| !except.contains(&b.id));
-            let was = b.map_or(Fx::ZERO, |b| b.cost_scaling);
+        ResearchEffect::BuildingGrowthCut { amount } => {
+            let was = c.buildings.first().map_or(Fx::ZERO, |b| b.cost_scaling);
             vec![row("every building's price growth per copy", "add")
                 .value(-*amount)
                 .span(was, was - *amount)
@@ -443,7 +442,6 @@ fn tech_effect(e: &TechEffect) -> Vec<Row> {
 
 fn unlock(u: &Unlock) -> Row {
     match u {
-        Unlock::EnableBuilding { building } => row(format!("opens building {}", bld(building)), "flag"),
         Unlock::EnableNavPanel { panel } => row(format!("opens panel {panel}"), "flag"),
         Unlock::EnableProject { project } => {
             let name = content().project(project).map_or(project.as_str(), |p| p.name.as_str());
@@ -741,11 +739,11 @@ fn dump(r: &Rules, config: &Value) -> Dump {
     }
     for w in &c.wave_achievements {
         let rs = match &w.reward {
-            WaveReward::FirstRunCredits { amount } => {
+            None => Vec::new(),
+            Some(WaveReward::FirstRunCredits { amount }) => {
                 vec![row("each later timeline's first run: Credits", "add").value(*amount).unit("yield")]
             }
-            WaveReward::Modifier { key, value } => vec![modifier_row(key, *value)],
-            WaveReward::OpensAct3 => vec![row("opens Act 3", "flag")],
+            Some(WaveReward::Modifier { key, value }) => vec![modifier_row(key, *value)],
         };
         let rows = with_shown(rs, lines(&effects::wave(w)));
         cards.push(card("wave_achievements", &w.id, &w.name, &w.description, rows, &(&w.reward, w.wave)));

@@ -23,7 +23,7 @@ import { Sky } from './art';
 import { Buildings } from './Buildings';
 import { Bar, BoredomBar, navShown, PanelLine } from './common';
 import { RateCell, isCapped, surplusUsed } from './rates';
-import { endsScene } from '../story';
+import { endsScene, summaryUp } from '../story';
 import { HelpLayer } from './HelpCard';
 import { Left } from './Left';
 import { Menu } from './Menu';
@@ -38,7 +38,7 @@ import { Stats } from './Stats';
 import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';
-import { CALENDAR_TIP, CalendarHead, CalendarRetire, calendarShown, Dyson, Vault } from './Saga';
+import { CALENDAR_TIP, CalendarHead, CalendarRetire, calendarShown } from './Saga';
 import { TakeoverView } from './Takeover';
 import { Scene } from './Scene';
 import { cortexTakeover } from './Cortex';
@@ -217,6 +217,8 @@ export function App() {
       )}
     </>
   );
+  // A story page shows: not behind a run summary, a fall's battle or the timeline summary it waits for.
+  const pageUp = !s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && !summaryUp(s);
   return (
     <div class={`app${takeover ? ' taking-over' : ''}`}>
       <Left
@@ -248,7 +250,7 @@ export function App() {
       {live.summary && <Summary s={live} />}
       {/* A timeline's end at its arrival (216, 232: a fall, or the mothership destroyed):
           its last wave's battle takes over first, then the fall's story (Dr. Quinn's scene
-          or modal), then the timeline summary. */}
+          or modal), then the timeline summary, then the quest it opened (609). */}
       {!spaceBattle && !s.summary && s.fall?.phase === 'battle' && s.fall.summary.end.battles.length > 0 && (
         <div class="modal-back arrival-back">
           <ArrivalBattle
@@ -267,24 +269,24 @@ export function App() {
           <WaveBattle s={s} />
         </div>
       )}
-      {!s.summary && s.fall?.phase === 'summary' && s.storyPages.length === 0 && <TimelineSummary s={s} />}
+      {!s.summary && summaryUp(s) && <TimelineSummary s={s} />}
       {/* Never two modals at once: a story chain that came with a retirement waits for
           the summary's Continue (the clock stays stopped throughout). */}
       {/* The backdrop stays for the whole scene, so each slide fades in over black, never
           over the game behind it. A fall's battle goes first; an arrival wave's (232) holds
           behind a story page that came on its day (338: it holds no clock of its own). */}
-      {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && s.storyPages[0].slide && (
+      {pageUp && s.storyPages[0].slide && (
         <div class="scene-back" data-testid="scene-back">
           <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} ends={endsScene(s.storyPages, allScenes())} />
         </div>
       )}
-      {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
+      {pageUp && !s.storyPages[0].slide && <StoryModal s={s} />}
     </div>
   );
 }
 
 /** The middle column's panel for a nav id (content/nav.json). Each is in the file of its name
- * but Achievements (`Story.tsx`), Vault and Dyson (`Saga.tsx`) and Adversaries
+ * but Achievements (`Story.tsx`) and Adversaries
  * (`adversaries.tsx`). The takeovers' tiles (Programs, Earth Tech, Space, Timeline, Cortex)
  * open a view defined in its own file (`Programs.tsx`, `EarthTechView.tsx`, `SpaceView.tsx`,
  * `TimelineView.tsx`, `Cortex.tsx`), listed in `App`'s `takeovers` above. */
@@ -308,10 +310,6 @@ function Panel({ id, s, program }: { id: string; s: Store; program: number }) {
       return <Story s={s} />;
     case 'achievements':
       return <Achievements s={s} />;
-    case 'vault':
-      return <Vault s={s} />;
-    case 'dyson':
-      return <Dyson s={s} />;
     case 'retirement':
       return <Retirement s={s} />;
     case 'menu':

@@ -96,7 +96,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { READY, TAKEOVER_TILES, driver, launch as launchBrowser, pageUrl, q, shortCommand, sleep } from './cdp.mjs';
 import { AUDIT, FRAMES, artIds } from './audit.mjs';
-import { content, storyQuests } from './content.mjs';
+import { storyQuests } from './content.mjs';
 import { FAST, FRAME_MS, HEAP_GROWTH_MB, longRun, pace } from './qa-long.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -291,7 +291,7 @@ async function pass(seed, width, theme, others = []) {
     moment++;
     lastDay = await day().catch(() => lastDay);
     for (const f of await evaluate(AUDIT)) note(f.kind, f.what);
-    // A Recent Activity line ending in a content id (165: "swarm_overloaded", Earth techs).
+    // A Recent Activity line ending in a content id (165: Earth techs).
     for (const t of await evaluate(`[...document.querySelectorAll('[data-testid="events-activity"] li')].map((li) => li.textContent.trim()).filter((t) => /:\\s*[a-z0-9]+(_[a-z0-9]+)+$/.test(t))`)) note('text', `a raw id in Recent Activity: "${t}"`);
     for (const id of await evaluate(`[...document.querySelectorAll('.card.building img.card-art')].filter((i) => i.complete && i.naturalWidth === 192).map((i) => i.closest('.card').dataset.id)`)) artSeen.add(id);
     const worst = await worstFrame();
@@ -1125,7 +1125,7 @@ async function pass(seed, width, theme, others = []) {
       const r = await evaluate(`(() => {
         const now = Number(document.getElementById('day')?.dataset.day ?? -1);
         return { now, lines: [...document.querySelectorAll('[data-testid="activity-list"] li')].map((l) => [Number(l.dataset.day), l.dataset.kind ?? '', l.textContent]).filter(([, k]) => /^atlas_(land|grid|lunar)/.test(k)),
-          rows: Object.fromEntries([...document.querySelectorAll('[data-testid="atlas-effects"] [data-action]')].map((e) => [e.dataset.action, e.textContent.trim()])) };
+          rows: Object.fromEntries([...document.querySelectorAll('[data-testid="atlas-now"] [data-action]')].map((e) => [e.dataset.action, e.textContent.trim()])) };
       })()`);
       atlasLog.push({ at: 'action', ...r });
       const fresh = r.lines.filter(([d]) => d === r.now - 1);
@@ -2014,8 +2014,7 @@ async function pass(seed, width, theme, others = []) {
     await panel('menu');
     if (!(await exists('#scenario'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
     // story_acts first: the autopilot's Everything below plays on from the last one, and
-    // story_acts' chain quests are marked done with no game behind them (no ending in
-    // three minutes; 082).
+    // story_acts has every main quest done (082, 609).
     const scenarios = (await evaluate(`[...document.querySelectorAll('#scenario option')].map((o) => o.value)`)).sort(
       (a, b) => (b === 'story_acts') - (a === 'story_acts'),
     );
@@ -2067,9 +2066,9 @@ async function pass(seed, width, theme, others = []) {
       }
     }
     phase("the autopilot's Everything");
-    // The later acts (the Saga draft): the debug autopilot's "Everything" plays this game on
+    // Act 2: the debug autopilot's "Everything" plays this game on
     // to Busy Skies, where it is stopped (below), then every panel it opened is audited
-    // (16 tiles and the calendar in the left column).
+    // (every tile and the calendar in the left column).
     try {
       heapBeforeEnd = heap.length;
       // A popup from the last scenario's probes (Charged Start's, 584) holds the clock, and
@@ -2091,16 +2090,11 @@ async function pass(seed, width, theme, others = []) {
         await page.clearModals({ pause: 300, arrivalMs: 120000 });
       }
       if (Date.now() - t0 > 60000) note('frame', `the autopilot's Everything took ${Math.round((Date.now() - t0) / 1000)} s`);
-      // The outcome shows in the Dyson panel once won (no Ending modal since 170: Matt, 165).
-      if ((await look()).nav.includes('dyson')) await panel('dyson');
+      // Past the wall, the story told: its line stands in the main quest's place (609).
       if (walled) ended = 'wall';
-      else if (!(await exists('[data-testid="ending"]'))) note('input', `the autopilot's Everything ended without the ending: ${(await page.pilotText()).slice(0, 120)}`);
+      else if (!(await exists('[data-testid="no-quest"][data-why="story_over"]'))) note('input', `the autopilot's Everything ended without the ending: ${(await page.pilotText()).slice(0, 120)}`);
       else ended = true;
       await knownFrame("the debug autopilot's ending");
-      // The outcome is the Epilogue's story, not Saga.tsx's stand-in (165: Overload's setup, then the stand-in).
-      const endText = await evaluate(`document.querySelector('[data-testid="ending"]')?.textContent ?? ''`);
-      const epilogue = content('events.json').find((e) => e.id === 'qepilogue')?.story ?? '';
-      if (ended === true && !endText.startsWith(epilogue.split('\n')[0].trim())) note('text', `the Ending reads "${endText.slice(0, 80)}", not the Epilogue's outcome`);
       await capture('ending');
       await sleep(300);
       await moments(await look());

@@ -22,11 +22,8 @@ Split from [projects.md](projects.md) (538) when that part reached the docs size
 - **The swarm's clock (2026-11-24; the calendar since 2026-12-02, [act2.md](act2.md)).** The
   calendar starts when the Deep Space Telescope completes; before that nothing counts toward
   the swarm, so a player who hasn't finished it never reaches a timeline's end. The discovery
-  is career-long (2026-11-24, 086): from then on every timeline, super timelines too, runs its
+  is career-long (2026-11-24, 086): from then on every timeline runs its
   calendar and meets the swarm on its date whether or not the Telescope has been rebuilt (same
   cost, no cheaper rebuild); the rebuild gives only its passive (its Alert included, 325). The arrival is a fixed date
   ([act2.md](act2.md), *Calendar*), replacing the countdown and its pushes. No per-timeline
-  shortening or arrival floor (escalation is an Act 4 idea); the false victory's entanglement
-  still shortens later timelines (Matt, question 085_1: the draft's intended escalation), and
-  the other draft swarm mechanics stand. *Default (598):* a super timeline's
-  `super_arrival_days`, counted from its first day, is every timeline's 80 years.
+  shortening or arrival floor.

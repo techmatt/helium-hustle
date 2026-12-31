@@ -27,9 +27,10 @@ of every run.
 [events-conditions.md](events-conditions.md).
 
 **The quest chain.** The active quest is the first `story` row in file order that is not
-completed and whose trigger has happened; the last quest's condition is `never`. One may be
-none: in timeline 1 between The Base Runs Itself and its end, First Encounter's `fell` trigger waits (the
-complete-quest cheat completes the waiting quest). Each check:
+completed and whose trigger has happened. There may be none: in timeline 1 between The Base Runs
+Itself and its end, as Busy Skies' `fell` trigger waits (the complete-quest cheat completes the waiting
+quest), and for good once Silence the Resonator, the last, is done. The page then says why
+([events-display.md](events-display.md), *No main quest*). Each check:
 
 1. For the active quest, if its condition is `all_of`, each sub-objective whose condition
    holds now is latched in the career (`quest:sub_objective`) and stays met for good,
@@ -46,7 +47,7 @@ complete-quest cheat completes the waiting quest). Each check:
    the view marks each `skipped`). The page tells them all in one popup, Ahead of Schedule, after the
    win's own (564; each with its `reward`). The later quest then completes in play as in 2. Only
    goals no ordinary earlier play meets carry the mark: First Encounter (wave 1 beaten)
-   and Silence the Resonator; never a later act's draft. A fall alone skips nothing.
+   and Silence the Resonator. A fall alone skips nothing.
 4. The chain stops at the first active quest whose condition doesn't hold and that no
    later quest skips to.
 
@@ -87,7 +88,6 @@ new system's card, 594) is also checked as the calendar moves (a day's last step
 
 | Unlock | Effect |
 |---|---|
-| `enable_building` | the building may be bought this run. A building named by any event's `enable_building` is locked until one enables it ([economy.md](economy.md)). |
 | `enable_nav_panel` | the panel is shown this run. Two gate a rule: `retirement` (the Retire action, [career.md](career.md)) and `research` (buying research, [research.md](research.md)); others (`adversaries` once the first speculator wave lands, `projects` from Friends in High Places' start, `ideologies`, ...) are display, and the view shows such a tile at once when its event would fire at the tick's end (`events::pending_panels`: a purchase while paused). |
 | `enable_project` | a project whose unlock is `project_enabled` may be funded this run ([projects.md](projects.md)) |
 | `set_flag` | sets a career flag |
@@ -118,9 +118,8 @@ order within a day (side quests aside).
 
 **Story modals and the activity feed** (display only): [events-display.md](events-display.md).
 
-**Story's timeline** (display only; the act reached also gates repelling the swarm,
-[timeline.md](timeline.md)). Each chain quest belongs to an act: `content/acts.json`
-names the acts (placeholder names) and the chain quest each opens with; a quest is in the
+**Story's timeline** (display only). Each chain quest belongs to an act: `content/acts.json`
+names the two acts and the chain quest each opens with; a quest is in the
 last act opened at or before it. The view carries each quest's `beat` and `act`, the acts
 reached (`acts`: an act whose first quest is active or completed), whether a later chain
 quest exists (`quest.more`), and `side_quests`: each side quest started (its trigger
@@ -149,8 +148,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 - **`story`:** Act 1's beats First Light, Smelting, ... Deep Space
   Telescope (the swarm's reveal, which ends Act 1's one run: [career.md](career.md);
   [../arc.md](../arc.md)), Act 2's from The Lunar Frontier to Silence the Resonator ([../arc-act2.md](../arc-act2.md); Feed the Shipyards' `set_flag` `yards_fed`
-  turns launches into shipyard output, [production.md](production.md)), then the drafts
-  of Acts 3 to 5, the Epilogue last.
+  turns launches into shipyard output, [production.md](production.md)).
 - **`side`**, each with a reward: 2.h Big Launch a `first_full_launch`, 2.b Friends Everywhere a
   `modifier`, 2.a Full Cluster a `grant` (50 Science, so every later run starts with it),
   2.c Know Thyself a `talent_points` (one), 2.d A Ship of Your Own a `grant` (2,000 Science), once, 2.e

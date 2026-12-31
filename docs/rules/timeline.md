@@ -1,10 +1,8 @@
 # Timeline (module `timeline`, variant `draft`)
 
-Act 2's loop (216, phase 1: the calendar, the arrival, the temporal reset and the timeline
-records; the arrival's battle is [arrival.md](arrival.md)) and, still **draft**, Acts 3 to 5's mechanics (the repel, entanglement, the
-vault, the super timeline, the ending): placeholder numbers and text, for Matt to keep, cut
-or rewrite. The story they serve is [../arc.md](../arc.md) and
-[../storyline.md](../storyline.md). Nothing here runs before the swarm's reveal (the quest Deep Space Telescope),
+Act 2's loop (216): the calendar, the arrival, the temporal reset, and the timeline
+records; the arrival's battle is [arrival.md](arrival.md). The story they serve is
+[../arc.md](../arc.md) and [../storyline.md](../storyline.md). Nothing here runs before the swarm's reveal (the quest Deep Space Telescope),
 so Act 1 doesn't see it.
 
 ## Rules
@@ -40,27 +38,17 @@ waves, production, fire, intel); on the arrival day the swarm arrives, and from 
 arrival's day (repair, the wave due: arrival.md).
 
 **The arrival** is a fixed date: `arrival_year`'s (2200) first day, the same in every
-timeline. Nothing pushes it. Once the swarm has learned entanglement (draft, below) the
-arrival day is divided by its strength, `entangle_mult`; a super timeline's is
-`super_arrival_days` after its first day. It is never before the timeline's first day plus one.
+timeline. Nothing moves it.
 
-**The swarm arrives.**
+**The swarm arrives:** the battle at the arrival begins (232, [arrival.md](arrival.md)), three
+waves, the first that day. A timeline ends in one of two ways. Earth's fleet wiped out, **Earth
+falls**: `fell`. The mothership destroyed in the last wave: `won` (Matt, message 7409: a temporal
+reset all the same), and `battle_won` holds from then on, so Silence the
+Resonator is done as the new timeline opens, before its first day.
+The web app replays each wave in the battle view ([../ui/battle-view.md](../ui/battle-view.md))
+from its record; `hh-sim timelines` reports them.
 
-1. In a super timeline with the Dyson Sphere project completed: **victory** (draft). The
-   calendar stops for good.
-2. Otherwise, once per game, from the second timeline on and only once Act 3 is reached (the
-   quest before Act 3's opener completed, `REPEL_FROM_ACT`), if `earth_tech_made ≥
-   repel_science`: the swarm is **repelled** (draft, the false victory). It learns
-   entanglement: its strength becomes `entangle_mult` for the rest of the game, and it
-   returns `return_days` later.
-3. Otherwise the **battle at the arrival** begins (232, [arrival.md](arrival.md)): three
-   waves, the first that day. Earth's fleet wiped out, **Earth falls**: the timeline ends
-   `fell`. The mothership destroyed in the last wave, the timeline ends `won` (Matt,
-   message 7409: a temporal reset all the same), and `battle_won` holds from then on.
-   The web app replays each wave in the battle view ([../ui/battle-view.md](../ui/battle-view.md))
-   from its record; `hh-sim timelines` reports them.
-
-**A timeline ends** (the temporal reset; or a super timeline begins). The timeline goes to
+**A timeline ends** (the temporal reset). The timeline goes to
 the history (`TimelineEnd`): number, calendar day and year, Earth Tech made,
 outcome, its credits earned, and the same before the credits record's multiplier
 (`credits_base`, what that record reads; 550), and each axis's investment (all counted from its start in
@@ -72,7 +60,7 @@ rank, swarm strength and scouts. Then:
   lifetime totals, bests but the longest run, ideology (bests and carried scores),
   ATLAS's state (not his `atlas_met` flag), gap days, peak power, and `timeline`
   (persistent, global) projects with every reward and building they give, the
-  Archive's Blueprints included, and a `forever` project's unfinished progress (558; a super timeline keeps both), and the values of
+  Archive's Blueprints included, and a `forever` project's unfinished progress (558), and the values of
   `timeline var` variables with them (527). Research goes
   back to its start (`research::timeline_reset`, 219): the career's `researched` empties
   but for the career-flag items (Programming, Conditional Logic, Metaprogramming, Accelerated and Priority Scheduling: purchase and flag
@@ -106,25 +94,15 @@ reveal with Act 1's length. The view adds
 when a retirement now comes back online (the gap stopped on the arrival's eve), each pin's
 name and what it opened, and the chart's figures now.
 
-**The draft features** are career flags their quests set: `vault` (The Vault), its goal
-an amount of Earth Tech made in one timeline ([../arc.md](../arc.md)). The quest Rules for
-Building keeps its place with no unlock until Act 3 is designed (293: the Meta panel's reset
-plan is gone; the startup program, Metaprogramming's, replaces it:
-[programs-startup.md](programs-startup.md)). **Run start** (`timeline::run_start`, a
-new run's step 13: [career.md](career.md)) loads it, after a carried super timeline's resources.
-
-**Vault** (draft; `deposit`): moves the run's whole tachyon stock into the vault, which
-outlives every timeline. **Super timeline** (draft; `begin_super_timeline`): legal once the
-vault holds `super_tachyon` and no quest waits on the vault's stock; spends it and ends the
-timeline into a super timeline. Inside one, each retirement keeps `super_carry` fractions of
-those resources for the next run; only the credits it doesn't keep go to the shipyards (526).
+**Run start** (`timeline::run_start`, a new run's step 13: [career.md](career.md)) loads the
+startup program ([programs-startup.md](programs-startup.md)).
 
 The Sandbox cheat freezes the date while on, Earth Tech's own growth with it, and keeps its
 days out of the timeline's credits, investment and Insight records ([cheats.md](cheats.md)).
 
 ## Actions
 
-`deposit {resource}`, `begin_super_timeline`.
+None.
 
 ## Params
 
@@ -133,13 +111,7 @@ days out of the timeline's credits, investment and Insight records ([cheats.md](
 |---|---|---|---|
 | `start_year` | 2100 | 0 to 100000 | The calendar's first year: Act 1, uncounted, spans it to act2_year, and shipyard output grows from it. |
 | `act2_year` | 2120 | 0 to 100000 | The year every timeline starts in, on its first day (timeline 1's: the reveal, Act 2's start). |
-| `arrival_year` | 2200 | 0 to 100000 | The swarm arrives on the first day of this year, the same date in every timeline (before entanglement). |
-| `entangle_mult` | 1.5 | 1 to 100 | The swarm's strength once it learns entanglement (after the first false victory). |
-| `repel_science` | 3000 | 0 to 100000000 | Earth Tech made this timeline that repels the swarm once, from Act 3. |
-| `return_days` | 600 | 1 to 10000000 | Calendar days until a repelled swarm returns. |
-| `super_tachyon` | 3000 | 0 to 100000000 | Tachyon in the vault a super timeline spends. |
-| `super_arrival_days` | 29200 | 1 to 10000000 | Calendar days to the swarm in a super timeline. |
-| `super_carry` | credits 0.25, dyson_material 1, neodymium 1 | 0 to 1 | Fraction of each resource a super timeline's retirement keeps for the next run. |
+| `arrival_year` | 2200 | 0 to 100000 | The swarm arrives on the first day of this year, the same date in every timeline. |
 | `record_credit_scale` | 1000000 | 1 to 1000000000000 | The credit record's multiplier is (1 + C / this) ^ `record_credit_power`, C a timeline's credits before the record's own multiplier. |
 | `record_credit_power` | 0.35 | 0 to 1 | The power the credit record grows by: it slows, and never stops. |
 | `record_cross_per_rank` | 0.02 | 0 to 100 | Per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank. |
@@ -150,12 +122,10 @@ days out of the timeline's credits, investment and Insight records ([cheats.md](
 
 ## Content
 
-Resources `tachyon`, `neodymium`, `dyson_material`; buildings Tachyon Condenser, Neodymium Mine, Dyson Foundry; the Dyson Sphere project; Act 2's quests, in order:
+Act 2's quests, in order:
 The Lunar Frontier (a Proving Grounds), Artificial Cognition (its project), Parallel Processing (`programs_same_day`),
 Letting Go (`hands_free_run`), Feed the Shipyards (`quest_launches`), The Base Runs Itself (`hands_free_run`), Busy Skies (after a fall, `fleet_share`),
 First Encounter (`wave_won`), Silence the Resonator
-(`battle_won`: the mothership destroyed), then Acts 3 to 5's draft quests and the
-Epilogue ([../arc.md](../arc.md)); nav tiles `timeline`, `earth_lab`, `vault`,
-`dyson`. Fixed in code (`timeline.rs`):
-`swarm_revealed`, `tachyon`, `dyson_sphere`, the `vault` flag and
-`REPEL_FROM_ACT`.
+(`battle_won`: the mothership destroyed), the last ([../arc.md](../arc.md)); nav tiles `timeline`
+and `earth_lab`. Fixed in code (`timeline.rs`):
+`swarm_revealed`.

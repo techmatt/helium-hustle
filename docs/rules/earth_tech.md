@@ -60,8 +60,7 @@ day's last step (`timeline::tick`, before the calendar moves):
 
 Each split's shares round down; the last takes the remainder, so none is lost. A track's
 points never fall. What Active sent (after the multiplier; not passive or Focus) is the
-timeline's Earth Tech made (`Timeline.earth_tech_made`, the `earth_tech_points` condition and
-the draft repel's measure, [timeline.md](timeline.md)).
+timeline's Earth Tech made (`Timeline.earth_tech_made`, [timeline.md](timeline.md)).
 
 **Pacing** (Matt, 444; [../rulings/earth-tech.md](../rulings/earth-tech.md)).
 1 Earth Tech is 1 science. On its own Earth gets through about a third of each passive track by
@@ -162,7 +161,7 @@ build (Artificial Cognition, [projects-rows.md](projects-rows.md); the rule: [ru
 
 | Action | Refused when |
 |---|---|
-| `set_earth_tech_funnel {percent}` | no timeline running (before Act 2, after the victory); over 100 or not a multiple of `funnel_step` |
+| `set_earth_tech_funnel {percent}` | no timeline running (before Act 2); over 100 or not a multiple of `funnel_step` |
 | `set_earth_tech_track {track, on}` | no timeline running; no such track; locked |
 | `earth_tech_pick {upgrade, part}` | no timeline running; no such upgrade, or it has no parts; not reached; picked already; not its part |
 

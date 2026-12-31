@@ -57,7 +57,7 @@ pub const ACTIONS: &[&str] = &[LAND_TAX, GRID_DISRUPTION, LUNAR_FRACKING];
 /// The energy his Grid disruption drains each day is taken from.
 const ENERGY: &str = super::economy::ENERGY;
 /// The resource whose production Lunar fracking cuts.
-const REGOLITH: &str = "regolith";
+pub const REGOLITH: &str = "regolith";
 /// All of new Insight: the most he can be given, and what a bare `pay atlas` gives him.
 pub const WHOLE: u32 = 100;
 /// How many actions ahead his timeline shows (five six-month intervals: two and a half

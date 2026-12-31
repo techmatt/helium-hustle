@@ -1171,7 +1171,7 @@ async function storyView() {
     return {
       // Every act band shown (337: the reached acts' only, Cheats on or off).
       bands: [...p.querySelectorAll('[data-testid="act-band"]')].map((b) => b.textContent),
-      // Reached acts only (Act 3's scene, 232: the plain band).
+      // Reached acts only.
       bandArt: [...p.querySelectorAll('[data-reached="1"] > [data-testid="act-band"]')].map((b) => /url\\(/.test(getComputedStyle(b).backgroundImage)),
       thumbs: [...p.querySelectorAll('[data-testid="story-beat-done"]')].map((b) => b.querySelector('[data-testid="quest-pic-thumb"]')?.dataset.picture ?? ''),
       leftPic: document.querySelector('.col-right > .quest-scene [data-testid="quest-pic-scene"]')?.dataset.picture ?? null,

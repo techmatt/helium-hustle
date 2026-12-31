@@ -29,7 +29,7 @@ impl From<Fx> for VarValue {
     }
 }
 
-/// A name a variable may take: ALL CAPS, digits and underscores, a capital first, at least
+/// A name a variable may take: ALL CAPS, digits, and underscores, a capital first, at least
 /// two characters (one capital letter is a program tab's), at most `variable_name_max`.
 pub fn name_ok(r: &Rules, name: &str) -> Result<(), String> {
     name_allowed(r, name, "variable")
@@ -68,7 +68,7 @@ pub fn is_name(id: &str) -> bool {
 /// Why `name`, not [`well_formed`], can't name a `what` ("variable" or "list").
 pub(crate) fn name_form(name: &str, what: &str) -> String {
     format!(
-        "{name:?}: a {what}'s name is capital letters, digits and underscores, starting with a letter, \
+        "{name:?}: a {what}'s name is capital letters, digits, and underscores, starting with a letter, \
          at least two characters"
     )
 }

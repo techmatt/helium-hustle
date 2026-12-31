@@ -112,7 +112,7 @@ fn whole(x: Fx) -> i64 {
 ///   `running_on_fumes`; quests are `quest_*`);
 /// - `rank:<axis>:<n>`, an axis's ideology rank changing;
 /// - `log:<kind>:<id>`, a career log entry the others don't cover (achievements,
-///   unlocks, the timeline's: timeline, victory, earth tech, timeline end).
+///   unlocks, the timeline's: timeline, earth tech, timeline end).
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Seen {
     quest: Option<String>,

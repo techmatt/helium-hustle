@@ -114,14 +114,29 @@ fn story_timeline_view_has_acts_beats_and_started_side_quests() {
     }
     g.career.completed_quests.remove(&chain[chain.len() - 1].id);
     let v = r.view(&g);
-    // The design doc's five acts (placeholder quests past Act 1), each a band in Story.
+    // The acts, each a band in Story.
     let names: Vec<_> = v.acts.iter().map(|a| (a.act, a.name)).collect();
-    assert_eq!(names, [(1, "First Light"), (2, "The Arrival"), (3, "Convergence"), (4, "The Vault"), (5, "Daybreak")]);
+    assert_eq!(names, [(1, "First Light"), (2, "The Arrival")]);
     let q = v.quest.as_ref().unwrap();
-    assert_eq!((q.act, q.more), (Some(5), false));
-    assert_eq!(crate::content::content().act_of("qfalse_victory"), Some(3));
-    assert_eq!(crate::content::content().act_of("qthe_vault"), Some(4));
-    assert_eq!(crate::content::content().act_of("qfilling_vault"), Some(4));
+    assert_eq!((q.id, q.act, q.more, v.no_quest), ("qsilenced", Some(2), false, None));
+    // 609: the last quest done, no quest is active and the view says the story is told.
+    g.career.completed_quests.insert("qsilenced".into());
+    let v = r.view(&g);
+    assert!(v.quest.is_none() && v.no_quest == Some("story_over"));
+    // The Base Runs Itself done and no timeline ended: none is open until the fall (602).
+    for q in ["qearths_armada", "qfirst_encounter", "qsilenced"] {
+        g.career.completed_quests.remove(q);
+    }
+    assert_eq!(r.view(&g).no_quest, None, "no calendar yet");
+    let mut g = super::revealed(&r, 7);
+    for q in crate::content::content().events.iter().filter(|e| e.is_chain()).take_while(|e| e.id != "qearths_armada") {
+        g.career.completed_quests.insert(q.id.clone());
+    }
+    let v = r.view(&g);
+    assert!(v.quest.is_none() && v.no_quest == Some("swarm_coming"));
+    super::reach_arrival(&r, &mut g);
+    let v = r.view(&g);
+    assert_eq!((v.quest.unwrap().id, v.no_quest), ("qearths_armada", None), "the fall opens Busy Skies");
 }
 
 #[test]

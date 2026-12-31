@@ -22,6 +22,11 @@ quest text, scenes, Story cards and quest pictures stay there.
   hover has the full name, goal and reward, never the box itself; a click opens its intro popup
   (story, goal). *Default (568):* in a window too short for both, the two together take at most 60% of the
   panel's height and the main quest's text scrolls inside its block, every side quest still in view.
+- **No main quest open (Matt, Dec 30; 609).** The place is never blank: one plain line stands there and in Story,
+  with no number, goal, or progress. After The Base Runs Itself in timeline 1: "The swarm reaches Earth in 3 years.
+  Every launch and every Earth Tech upgrade helps the shipyards get ready." After Silence the Resonator: "The
+  Resonator is gone, and three more are on their way. To be continued." *Default (609):* the time is whole years
+  rounded down, days in the last year.
 - **Popups (Matt, 2026-11-26; 112).** Every one-off event (Propellant discovery, Political
   Currents, Burnout, Running on Fumes, a new system's card, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
   popup when it fires (the story modal, the clock held until its last button). Every quest's
@@ -33,8 +38,9 @@ quest text, scenes, Story cards and quest pictures stay there.
   when it has none: Smelting, Friends in High Places, Deep Space Telescope), then the next quest's *intro* (its story panels, then its
   Goal only, never another quest's reward; a side quest's popup from the right panel too; an
   act's first quest gets its act scene instead: [story-ui.md](story-ui.md), *Act scenes*).
-  A quest with neither payoff nor reward (Silence the Resonator, until Matt words its closing text)
-  shows its title and goal (582). Replay in Story is the quest's intro, then its completion. **Popup order**
+  A quest with neither payoff nor reward shows its title and goal (582). *Default (609):* but the last one
+  (Silence the Resonator) has no completion popup until Matt words its closing text: the ending scene tells it, and
+  "To be continued" is the last word. Replay in Story is the quest's intro, then its completion. **Popup order**
   (Matt, 2026-11-28; 140): popups due together show the trigger-based ones first (events,
   research and feasibility beats, side quests, project completions), then the main-quest
   boundary last and together (the completion, then the next quest's intro), never split by
@@ -48,6 +54,9 @@ quest text, scenes, Story cards and quest pictures stay there.
   description under it (Matt, 2026-11-28, 150), its card picture and its rewards as bullets under one "Now:" (Matt, 357; no Cost line, the
   card keeps it), in the card's own sentences, one source for both (Matt, Dec 23; 471) and for Stats' Project rewards, amounts summed (521); it lists in Events. A project card before its first
   completion shows one "When completed:" heading over its effects as bullets (357).
+- **After a timeline (Matt, Dec 30; 609; replaces 602's default).** The main quest's intro told as a timeline ends
+  (Busy Skies after a fall) waits for the timeline summary's Continue, the clock held, so a goal for the next
+  timeline never shows over the one that ended.
 - **Pause on popups (Matt, Dec 23; 475).** At 50x or 200x the next popup can come before the
   player can pause, so a **Pause** button stands beside the button that resumes play, at every
   speed: it closes the popup as that button does and leaves the game paused; playing on by hand

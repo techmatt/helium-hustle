@@ -53,7 +53,7 @@ fn opened(g: &GameState, item: &Research) -> bool {
 fn research_gates_hold(g: &GameState, v: &Visibility) -> bool {
     match v {
         Visibility::ResearchPurchased { .. } | Visibility::EarthTech { .. } => shows(g, v),
-        // 409: a row not placed in the game (Modular Construction until an Act 3 gate) stays
+        // 409: a row not placed in the game (Modular Construction) stays
         // hidden whatever an earlier run bought.
         Visibility::Never => false,
         Visibility::AllOf { all } => all.iter().all(|x| research_gates_hold(g, x)),
@@ -233,41 +233,14 @@ fn cost_add_rows() -> &'static [CostAddRow] {
     })
 }
 
-/// Every `building_growth_cut` in content, in content order, found once: the item, its
-/// amount and the buildings it leaves out (269's cut, research since 350).
-type GrowthCutRow = (&'static str, Fx, &'static [String]);
-fn growth_cut_rows() -> &'static [GrowthCutRow] {
-    static ROWS: std::sync::OnceLock<Vec<GrowthCutRow>> = std::sync::OnceLock::new();
-    ROWS.get_or_init(|| {
-        content()
-            .research
-            .iter()
-            .flat_map(|item| item.effects().iter().map(move |e| (item, e)))
-            .filter_map(|(item, e)| match e {
-                ResearchEffect::BuildingGrowthCut { amount, except } => {
-                    Some((item.id.as_str(), *amount, except.as_slice()))
-                }
-                _ => None,
-            })
-            .collect()
+/// The flat growth cuts done this run on a building's price step, summed (269; Modular
+/// Construction since 350): each done `building_growth_cut`. Whether the cuts reach a
+/// building at all (its step above the floor) is `economy::growth_cut_applies`.
+pub fn growth_cut(g: &GameState) -> Fx {
+    live_effects(g).fold(Fx::ZERO, |sum, e| match e {
+        ResearchEffect::BuildingGrowthCut { amount } => sum + *amount,
+        _ => sum,
     })
-}
-
-/// Every flat growth cut in content leaves `building` out (269; true with none): no cut can
-/// reach it, so the floor doesn't bind it either (`economy::growth_cut_applies`).
-pub fn growth_cut_excepted(building: &str) -> bool {
-    growth_cut_rows().iter().all(|(_, _, except)| except.iter().any(|b| b == building))
-}
-
-/// The flat growth cuts done this run on `building`'s price step, summed (269; Modular
-/// Construction since 350): each `building_growth_cut` not leaving it out. Whether the cuts
-/// reach the building at all (its step above the floor) is
-/// `economy::growth_cut_applies`.
-pub fn growth_cut(g: &GameState, building: &str) -> Fx {
-    growth_cut_rows()
-        .iter()
-        .filter(|(id, _, except)| g.run.research.contains(*id) && !except.iter().any(|b| b == building))
-        .fold(Fx::ZERO, |sum, (_, amount, _)| sum + *amount)
 }
 
 /// A research item revealing exact demand is done this run.

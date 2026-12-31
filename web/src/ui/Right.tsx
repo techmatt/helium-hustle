@@ -20,7 +20,7 @@ import {
   type Store,
 } from '../store';
 import { daysPerWake } from '../clock';
-import { PanelLine, Quest, ResChip, Section, name, navShown, sideQuestName } from './common';
+import { NoQuest, PanelLine, Quest, ResChip, Section, name, navShown, sideQuestName } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
 import { openPrograms } from './views';
@@ -64,16 +64,22 @@ export function Right({
 
 /** The quest box, above the part that scrolls (568, Matt): the main quest's amber block, then
  * the open side quests (started, not done) in a gray block of their own (578, Matt). Nothing when
- * there is neither: a finished quest lives only in the Story view. */
+ * there is neither: a finished quest lives only in the Story view. With none open yet
+ * before the arrival, or the story told, the amber block says so in a line (609: `NoQuest`). */
 function QuestBox({ v }: { v: View }) {
   const open = v.side_quests.filter((q) => !q.done);
-  if (!v.quest && open.length === 0) return null;
+  if (!v.quest && !v.no_quest && open.length === 0) return null;
   return (
     <div class="quest-slot">
       {v.quest && (
         <div class="quest-pin" data-testid="quest-pin">
           <div class="quest-pin-label"><PanelLine id="quests.main" /></div>
           <Quest v={v} />
+        </div>
+      )}
+      {!v.quest && v.no_quest && (
+        <div class="quest-pin" data-testid="no-quest" data-why={v.no_quest}>
+          <div class="quest"><NoQuest v={v} /></div>
         </div>
       )}
       {open.length > 0 && (
@@ -443,13 +449,9 @@ function describe(v: View, a: Activity): ComponentChildren {
       // 348: Build from its Commands card; the rest from the Programs view.
       // 516: only Build while the view is closed.
       return panelText(navShown(v, 'programs') ? 'activity.verbs' : 'activity.verbs_early');
-    // The timeline's lines (165: their ids showed, "swarm_overloaded").
+    // The timeline's line (165: its id showed, "timeline_2").
     case 'timeline':
       return panelText('activity.timeline_began', { number: a.id.replace(/^timeline_/, '') });
-    case 'victory':
-      return panelText('activity.victory');
-    case 'swarm_repelled':
-      return panelText('activity.driven_back');
     case 'earth_tech':
       return `Earth Tech: ${name(v, a.id)}`;
     // The swarm's scouts (225): `wave_<n>_<count>`, `destroyed_<number>`,

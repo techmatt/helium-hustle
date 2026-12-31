@@ -45,11 +45,11 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `speculator_share_in_year` | at a run-year's end (its days 1 to `days_per_year`, then the next `days_per_year`): launches paid at least `pay_at_least` credits in it, and speculators took under `share_under` of what they would have paid with none (take ÷ (pay + take), the take read against the same launch with no speculators on its market: [demand.md](demand.md), *Without speculators*) |
 | `ideology_rank` | at least `axes` axes are at rank `rank` or more on what this run gained (the score now less the one carried in, ranked by the ideology's thresholds) |
 | `ideology_ranks_held` | every axis is at rank `rank` or more now, on its whole score, the part carried in included |
-| `projects_completed` | every one of `projects` is completed in this timeline, in a year up to `by_year` if given (the rank-5 ideology projects are `timeline`-scoped: all three in one timeline; Matt, Dec 10); in a super timeline, not one carried in from the timeline before (`Timeline.projects_carried`; Matt, Dec 11; 330) |
+| `projects_completed` | every one of `projects` is completed in this timeline, in a year up to `by_year` if given (the rank-5 ideology projects are `timeline`-scoped: all three in one timeline; Matt, Dec 10) |
 | `credits_in_timeline` | this timeline's credits made (its record's count) reach `at_least` |
 | `insight_in_timeline` | this timeline's Insight made (less what ATLAS takes; `Timeline.insight_made`, so none it started with) reaches `at_least` |
 | `talent_points_spent` | talent points held in the active Cortex setup (`Career.cortex`: a build queued for the next retirement counts once it takes over, [cortex.md](cortex.md), *Switching*) reach `at_least` |
-| `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline (in a super timeline, not one carried in: 322) of `classes` classes, any of the group's; AEGIS is no class |
+| `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline of `classes` classes, any of the group's; AEGIS is no class |
 | `earth_tech_rows` | at least `tracks` Earth Tech tracks have each reached `rows` upgrades (rows) this timeline; the bar shows the short track's count |
 | `earth_tech_rows_by_year` | every Earth Tech track has reached `rows` rows, in a year up to `by_year` |
 | `wave_won_keeping_ships` | at an arrival wave won (wave `wave`, any wave if absent): at least `share_at_least` of the ships that met it are still alive |
@@ -71,7 +71,7 @@ only then** (`achievements::hand_act`, which sorts every action):
 - **Leaves it:** selling a building, pausing a pad, unticking the last focused track, the switch that sends excess
   production to projects, a program's Restart (377), an edit of blank lines alone (492), a
   Text draft, the startup mark, saving, renaming, deleting or importing in the Library and the talents library,
-  a Cortex draft, a deposit in the vault, beginning a super timeline, and cheats.
+  a Cortex draft, and cheats.
 - What a program does is no action, so it never ends one, `load`, `load talents` and `retire`
   included. The game's speed and pauses are the page's clock, never an action either, so no speed
   change, pause or break (416) touches it; a player speed change applies a pending Text draft (391),
@@ -113,15 +113,13 @@ timeline:
 `placeholder`), apart from the grid: one per arrival wave, earned on that wave's first win in
 any timeline (`achievements::on_wave_won`, at the fight, [arrival.md](arrival.md)), logged
 (`wave_achievement`) and named in the timeline's end summary. Kept in the saga
-(`Saga.waves_beaten`), so a fall keeps them. Rewards (`reward`):
+(`Saga.waves_beaten`), so a fall keeps them. Rewards (`reward`, optional: wave 3 has
+none, so it is a record only; 609):
 
 - `first_run_credits` (wave 1): `amount` credits added at the start
   of each later timeline's first run (`career::new_run`, after the Selene stipend; granted,
   not earned), so from the next timeline on.
 - `modifier` (wave 2): `earth_tech_gain_mult`, live at once.
-- `opens_act3` (wave 3): shows "Opens: Act 3" and is a record that changes no
-  play itself: Act 3 (a draft) opens through the quest chain on the same win, as `battle_won`
-  completes Silence the Resonator.
 
 The Achievements view shows them in their own section; each is "??" until the arrival has been
 seen this career (the `swarm_arrived` flag) or while cheats are on.

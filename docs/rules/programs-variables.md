@@ -41,7 +41,7 @@ other end. All programs share them.
 | Line | Its value lasts until |
 |---|---|
 | `var STEP = 0` | the run ends |
-| `timeline var AXIS = nationalist` | the timeline ends, as a timeline project's progress does (so it passes into a super timeline) |
+| `timeline var AXIS = nationalist` | the timeline ends, as a timeline project's progress does |
 | `forever var PLAN = 1` | never, in this save |
 
 - **The current value** (`Run.variables`) is given the start value once, when the variable first appears
@@ -69,7 +69,7 @@ amount (not land or processors). The view's `variable_types` lists the types and
 be given in the panel: every ideology, and the resources and projects seen this career
 (`variables::choices`). A line's text may name any.
 
-**Names.** A name is capital letters, digits and underscores, starting with a letter, at
+**Names.** A name is capital letters, digits, and underscores, starting with a letter, at
 least two characters (a single capital letter is a program tab's) and at most
 `variable_name_max` characters (`variables::name_ok`). A name may not be a command's,
 building's, resource's, research's, project's or Earth Tech track's id or name in any case

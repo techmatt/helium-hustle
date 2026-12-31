@@ -15,9 +15,22 @@ carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-
 stem and their own text or a quest story's paragraph, then an objective from a chain quest.
 A big beat in the same file has a `trigger` (a calendar year, or a wave of scouts
 ([scouts.md](scouts.md)), within a span of timelines, Earth's falls within a span, a scout
-kill, or ATLAS met, `atlas_met` (his first notice of the land owned), once a career: his story card, `atlas_first`, two painted slides;
+kill, an arrival won, `won` (609: once a career, at the first), or ATLAS met, `atlas_met` (his first
+notice of the land owned), once a career: his story card, `atlas_first`, two painted slides;
 [atlas.md](atlas.md)) instead of an act and an objective, and may be one normal
-modal (`modal`). When they play: rulings/story-ui.md. 
+modal (`modal`). An act's card slide takes its act's name; a beat's card has its own `title`. When they
+play: rulings/story-ui.md.
+
+**The end of Act 2** (`act2_end`, on `won`; 609): `a2_end1` and `a2_end2`, then the closing card "To be
+continued" (`a2_close`). It opens nothing, and play goes on in the next timeline.
+
+**No main quest** (609; `events::no_quest`, the view's `no_quest`). While no chain quest is open, one line
+stands in its place in the quest box and in Story, with no number, goal, or progress: `story_over`, once
+Silence the Resonator is done, that the story is to be continued; `swarm_coming`, on the calendar before
+the arrival (The Base Runs Itself done, timeline 1 not yet fallen), how long until the swarm reaches
+Earth, in whole years rounded down, in days in the last year, and what helps. The lines: `quests.*` in
+`content/panels.json`. Any other gap shows nothing.
+
 **Cards** (582, 594). A new system's card is a one-off, `once` a career, that unlocks nothing and
 waits on a scene (`scene_come`, in the view as `after_scene`) or names a chain quest (`after_quest`):
 Fringe Research (`quinn_forum`), Earth Tech (`act2`), The Cortex (Artificial Cognition), The Space

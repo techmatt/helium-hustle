@@ -4,23 +4,18 @@ A map from the design doc's beats (the story as told: [storyline.md](storyline.m
 `content/events.json`; a side quest carries its `beat` id, a chain quest's number comes from its
 place in the chain) and their status. It records the current state
 only. Status: **aligned** (matches the design), **draft** (the beat's trigger and opens are
-in, every mechanic in its simplest form, placeholder numbers and text), **unaligned** (the 042
-scaffolding, not yet aligned with the design doc). The rules are in [rules/](rules/README.md):
+in, every mechanic in its simplest form, placeholder numbers and text). The rules are in [rules/](rules/README.md):
 [events.md](rules/events.md) for quests, [speculators.md](rules/speculators.md) and
 [atlas.md](rules/atlas.md) for the adversaries, [career.md](rules/career.md) for retirement, [timeline.md](rules/timeline.md) for
-Acts 2-5. A chain quest's number (`act.k`, the `k`th quest of its act) is derived at load
+Act 2. A chain quest's number (`act.k`, the `k`th quest of its act) is derived at load
 (`Content::number_chain`), so a reorder or deletion touches only the chain. Docs and comments name
 a chain quest by its title (567). Numbers are still written out here, in [arc-act2.md](arc-act2.md)
-and in some tests, web/scripts, scenario descriptions, two refusals in `modules/timeline.rs` and
-the `vault.locked` row of `content/panels.json`: a renumbering greps each moved number
-(`git grep -n '\b4\.1\b'`).
+and in some tests, web/scripts, and scenario descriptions: a renumbering greps each moved number
+(`git grep -n '\b2\.7\b'`).
 
-The acts are the design doc's five, by name (`content/acts.json`, display only: Story's
-chapter bands and the scene cards): Act 1 First Light (1.1), Act 2 The Arrival (2.1 The
-Lunar Frontier), Act 3 Convergence (3.1 Catastrophic Success), Act 4 The Vault (4.1 The Vault),
-Act 5 Daybreak (5.1 Dyson Sphere). Act 2 follows the design doc's beats as far as phase 1
-(216) builds them; past it only the names do: the 042 quests are split across Acts 3-5 as
-placeholders (174).
+The acts, by name (`content/acts.json`, display only: Story's chapter bands and the scene cards):
+Act 1 First Light (1.1) and Act 2 The Arrival (2.1 The Lunar Frontier). Later acts live only in the
+design doc, in its *Act 3* and *Acts 4-5* tabs ([storyline.md](storyline.md) links it).
 
 ## Act 1: the lunar operation (draft-playable)
 
@@ -65,13 +60,13 @@ summary.
 Placeholder choices (049), all for Matt to keep or replace:
 
 - **Milestones (Matt, Dec 7; 283, replacing the rank-5 major ranks).** Each axis's milestone ranks give
-  one thing each, the later ones undesigned ([rules/ideology.md](rules/ideology.md), *Milestones*). Every
+  one thing each, ranks 15 and 20 nothing yet ([rules/ideology.md](rules/ideology.md), *Milestones*). Every
   rank also moves the axis's outputs, boredom tool and passive ([rules/ideology.md](rules/ideology.md)).
 - **Techniques.** Speculators: Arbitrage Engines remove some from every market a day (more with
   Speculator Analysis), Speculator Dossier spaces their waves out, and Promote answers
   your own launches: it raises a good's demand level and leaves its speculators. ATLAS (Act 2):
   appeasement, an Insight price per action;
-  neutralizing him is Act 3+.
+  nothing neutralizes him for good.
 - **Retirement.** None in Act 1 but its end's. A gap of years
   ([rules/career.md](rules/career.md), *The retirement gap*), far longer than the ideology scores' half-life, so a run
   starts with a small share of the last one's scores. Retirement
@@ -89,23 +84,3 @@ run.
 
 The calendar, the main quest line (2.1-2.9) and side quests (2.a-2.i), what Act 2's first run
 opens and the story's beats as built: [arc-act2.md](arc-act2.md).
-
-## Acts 3-5: unaligned with the design doc
-
-The 042 scaffolding: rough mechanics, placeholder numbers and art, and working-draft text
-(plain and short, in the story voice of rulings/story-ui.md), kept playable. **Unaligned with the design doc.** Act 3 opens after 2.9
-Silence the Resonator: the next timeline after the mothership falls. The false victory's entangled swarm comes
-sooner in later timelines (by `entangle_mult`); a super timeline's is its own
-`super_arrival_days`.
-
-| Story step | Quest | Opens | Status |
-|---|---|---|---|
-| Catastrophic Success | 3.1 `qcatastrophic_success`: 400 Earth Tech made in a timeline (a threshold from before 255/258's track rescale, waiting on Act 3's design) | | unaligned |
-| Rules for Building | 3.2 `qrules_for_building`: 1,000 Earth Tech made in a timeline (threshold predates 255/258's rescale) | none until Act 3 is designed (293: the Meta view and reset plan deleted) | unaligned |
-| False Victory | 3.3 `qfalse_victory`: repel the swarm once | a stronger, sooner swarm | unaligned |
-| The Vault | 4.1 `qthe_vault`: 2,000 Earth Tech made in a timeline (threshold predates 255/258's rescale; waits on Act 3's design) | the Vault view, the Tachyon Condenser | unaligned |
-| Filling the Vault | 4.2 `qfilling_vault`: tachyon in the vault | | unaligned |
-| Super Timeline | 4.3 `qsuper_timeline`: spend the vault | the Dyson view, Neodymium Mine, Dyson Foundry, the Dyson Sphere | unaligned |
-| Dyson Sphere | 5.1 `qdyson_sphere`: complete the Dyson Sphere | | unaligned |
-| Overload | 5.2 `qoverload`: the swarm meets the finished sphere | the ending | unaligned |
-| Epilogue | 5.3 `qepilogue`, never completed | the game runs on | unaligned |

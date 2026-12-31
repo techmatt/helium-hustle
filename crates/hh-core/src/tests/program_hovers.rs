@@ -293,7 +293,7 @@ fn what_the_game_hasnt_shown_has_no_number() {
         ("if industry tech level < 1:", "industry"),
         ("if humanist rank < 1:", "humanist"),
         ("if fusion plant owned < 1:", "fusion"),
-        ("if dyson sphere complete:", "dyson"),
+        ("if fusion accord complete:", "accord"),
         ("if trade promotion researched:", "trade"),
         ("if circuit boards < 5:", "circuit"),
         ("if circuit boards per day < 5:", "circuit"),
@@ -324,10 +324,10 @@ fn what_the_game_hasnt_shown_has_no_number() {
         assert_eq!(now.contains("no value yet"), hides, "{line}: {now}");
     }
     // A project not met: neither what it costs nor how fast, nor how many.
-    for (line, word) in [("fund dyson sphere max", "max"), ("fund dyson sphere up to 3", "up to 3")] {
+    for (line, word) in [("fund orbital drydock max", "max"), ("fund orbital drydock up to 3", "up to 3")] {
         if parse_line(line).is_ok() {
             let now = said(&r, &g, line, word);
-            assert!(!digits(&now) && now.contains("Dyson Sphere has no value yet"), "{line}: {now}");
+            assert!(!digits(&now) && now.contains("Orbital Drydock has no value yet"), "{line}: {now}");
         }
     }
 }

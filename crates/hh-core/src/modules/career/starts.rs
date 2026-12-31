@@ -46,8 +46,6 @@ pub enum Origin {
     QueuedTalents,
     /// Processors, from the buildings the run starts with.
     Buildings,
-    /// What a super timeline carries over.
-    SuperTimeline,
     /// The startup program setting.
     Startup,
     /// Research bought for good (`research::flag_held`): every run has it.

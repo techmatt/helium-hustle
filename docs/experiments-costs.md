@@ -133,8 +133,8 @@ debug build ([generalist-ships.md](generalist-ships.md)); `timelines --json` car
 Where a single timeline's credits went: `trace --agents skilled --first-seed S --at T` at a
 tick in that timeline, or `trace --economy --timeline T --max-ticks M` for its runs over time
 (a run number restarts in each timeline, 345). 340's `summ.py` tables a `timelines --json` farm (falls, own ships, strength,
-launches, ship credits) and pairs it against a base; its first fall is any ending but `fell`
-(`super` and `victory` too), `scripts/falls.py`'s only `won`.
+launches, ship credits) and pairs it against a base; its first fall is any ending but `fell`,
+`scripts/falls.py`'s `won`: the same thing.
 
 **A timeline's income by source:** the `ship funding` line of `hh-sim timelines --timelines 2`
 (`earned X commands Y`; the rest is launches). Credits have not been a strong player's limit since 484.

@@ -71,5 +71,4 @@ now". A retirement plays at once: the run summary shows, and the open view has t
 ## Not built
 
 181's played-out retirement (the gap growing over about 1.5 s, then Continue) is not in the
-settled design (243). Act 4's rows (vault deposits) and paging between timelines wait for
-Act 4.
+settled design (243). Nor is paging between timelines.

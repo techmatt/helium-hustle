@@ -255,8 +255,8 @@ mod tests {
     /// hand's effect from the planner's: with Earth Tech growing in the gap both seats do The
     /// Countdown alone. The Proving Grounds that made Experiments as a Service was never the
     /// hand's goal (`agents/arc.rs`
-    /// builds them only once Fringe opens): likely the planner's, on land the hand bought
-    /// trying Act 3's locked buildings. What stands: the seat with acts does an Act 2 quest.
+    /// then built them only once Fringe opened): likely the planner's, on land the hand bought
+    /// trying locked buildings. What stands: the seat with acts does an Act 2 quest.
     /// 258: Act 2's first quest is The Lunar Frontier now, a Proving Grounds, which the hand builds
     /// while it is active.)
     #[test]

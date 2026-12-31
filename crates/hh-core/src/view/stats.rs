@@ -244,7 +244,6 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
         Origin::Talent(id) => format!("{} (Cortex)", cortex::talent_name(id)),
         Origin::QueuedTalents => "Talents that start with the run (Cortex)".to_string(),
         Origin::Buildings => "The buildings you start with".to_string(),
-        Origin::SuperTimeline => "Carried over by the super timeline".to_string(),
         Origin::Startup => "Your startup program".to_string(),
         Origin::ForGood => "Researched for good".to_string(),
     };
@@ -378,10 +377,8 @@ pub(super) fn timeline_runs(g: &GameState) -> TimelineRunsView {
     // A Sandbox day moves the run's clock and not the calendar, so a run longer than its
     // stretch of calendar had one (`cheat::sandbox_hold`).
     // Longer by one alone is a run boredom ended, before its last day's calendar moved: so a
-    // single Sandbox day isn't told, nor any for a run begun before the calendar. A victory
-    // stops the calendar for good: from then on none is told.
-    let sandboxed =
-        |m: &RunMark, end: &When| !g.saga.victory && !m.start.act1 && m.days > end.day.saturating_sub(m.start.day) + 1;
+    // single Sandbox day isn't told, nor any for a run begun before the calendar.
+    let sandboxed = |m: &RunMark, end: &When| !m.start.act1 && m.days > end.day.saturating_sub(m.start.day) + 1;
     let act1_end = Some(career::Ending::Act1End.kind());
     let counted: Vec<&RunMark> = runs
         .iter()

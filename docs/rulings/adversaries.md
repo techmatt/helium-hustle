@@ -132,7 +132,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   - **He acts whether or not Insight is open (Matt, Dec 9; amendment #10402).** Until it is (the
     Artificial Cognition project's first build opens Introspect), his appeasement control shows
     the requirement in its place ("Complete Artificial Cognition to share Insight with ATLAS").
-  - *Neutralizing him for good* is Act 3+: nothing for it now.
+  - *Nothing neutralizes him for good.*
   - *The generalist* pays him only for an action that would cost more than its price, and casual never
     (Matt, Dec 30; 601: [../generalist-insight.md](../generalist-insight.md)). Every written set that makes Insight pays him 100% (Matt, Dec 23; 477), by its
     economy tab's `pay atlas` line, early in each of his cycles (594), as the expert does at a look.

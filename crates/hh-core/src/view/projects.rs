@@ -222,7 +222,6 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::ShipmentCompleted { count } => format!("Ship {count} times this run"),
         Condition::ResearchCompleted { research } => format!("Research {}", name(research)),
         Condition::Immediate => "Open from the start".to_string(),
-        Condition::Never => "Not available".to_string(),
         Condition::AllOf { sub_objectives } => {
             sub_objectives.iter().map(|s| s.label.as_str()).collect::<Vec<_>>().join("; ")
         }
@@ -260,7 +259,6 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::ResourceHeld { resource, amount } => format!("Hold {} {} at once", n(*amount), name(resource)),
         Condition::LaunchCargo { resource, amount } => format!("Launch {} {} at once", n(*amount), name(resource)),
         Condition::LaunchFull { resource } => format!("Launch a full pad of {}", name(resource)),
-        Condition::EarthTechPoints { amount } => format!("{} Earth Tech this timeline", n(*amount)),
         Condition::EarthTech { tech } => {
             format!("Hold {}", content().earth_tech_name(tech))
         }
@@ -269,13 +267,9 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
             format!("Reach {}", content().scenes.iter().find(|s| s.id == *scene).map_or("", |s| s.name.as_str()))
         }
         Condition::BattleWon => "Win the battle at the arrival".to_string(),
-        Condition::SwarmRepelled => "Repel the swarm".to_string(),
         Condition::FleetShare { share } => format!("Earth's fleet at {}% of wave 1's strength", n(share.mul_int(100))),
         Condition::WaveWon { wave } => format!("Beat the arrival's wave {wave}"),
-        Condition::VaultHolds { resource, amount } => format!("The vault holds {} {}", n(*amount), name(resource)),
-        Condition::SuperTimeline => "In a super timeline".to_string(),
         Condition::ProjectCompleted { project } => format!("Complete {}", name(project)),
-        Condition::Victory => "Victory".to_string(),
         Condition::AllNow { all } => all.iter().map(|c| condition_text(r, c)).collect::<Vec<_>>().join("; "),
         Condition::EarthBuilds { ship } => format!("Earth's yards build the {}", ship_name(ship)),
         Condition::QuestLaunches { count } => format!("Launch {} full pads", n(*count)),

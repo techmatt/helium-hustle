@@ -109,8 +109,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
     reveals a building, command, panel or story beat early; an empty row isn't shown, and
     Boredom's "cap from" lists only met cap sources (Recreation Domes), never "Act 2"
     (amendment, 302).
-  - Not quests (the quest box stays one goal line) or the later acts' resources: they keep
-    what they had. Nothing needed to make progress lives only in
+  - Not quests: the quest box stays one goal line. Nothing needed to make progress lives only in
     a hover.
 - **Hover cards look like the normal cards (Matt, Dec 12; 344).** A hover naming a command
   (program rows in Blocks, the right column and the Text mode's notes; the Commands panel's
@@ -152,8 +151,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
 - **Interface text (Matt, 2026-12-08; 302).** Wording: [text-rules.md](../text-rules.md), rule 15:
   why the player wants a thing is said only when it isn't obvious (Matt, Dec 26; 504).
   *Since 421 (Matt, Dec 20; 422's survey)* quest `reward` lines are sentences too ("You
-  get the Launch Pads command."; the placeholder rewards "Victory." and "None until Act 3 is
-  designed." were not in its list). Staying terse: the Menu's keyboard-shortcut lines (verb first), the
+  get the Launch Pads command."). Staying terse: the Menu's keyboard-shortcut lines (verb first), the
   effect-line fields (`cortex_effects` texts, a track's lever text, an achievement's
   `reward_description`, a project reward's `text`) and Retirement's carries-over noun list (it names the Cortex's points and talents
   and Earth Tech's progress, each once its page is open: Matt, Dec 20; 429; and "Research kept for

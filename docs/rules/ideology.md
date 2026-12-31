@@ -83,8 +83,8 @@ The first rank opens a timeline project ([projects.md](projects.md)); at `passiv
 holds while the current rank is at least that, in a retirement's gap by each day's faded score too (521). Which, by axis:
 [../tables/ideology.md](../tables/ideology.md).
 
-Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3",
-reached or not (display only). A rank-5
+Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3" and
+"Requires Act 4" (609), reached or not (display only). A rank-5
 project opens and funds as every `ideology_rank` project ([projects.md](projects.md)): never
 in Act 1, so the three open together from Act 2's first run (288), and meanwhile the card's
 rank-5 milestone reads "Opens the X project in Act 2". A
@@ -93,8 +93,8 @@ modifier framework ([modifiers.md](modifiers.md)) while on.
 
 **The milestone record.** The Ideologies card shows each axis's milestones as a track (349):
 a circle at each slot's rank on a row from 0 filling to the current rank, a short label under
-each (the project's name, the passive's effect, "Act 3"); one not yet reached reads "??" (15
-and 20: "Requires Act 3", above, dimmed). At the end of each tick each axis's rank raises its career-wide record
+each (the project's name, the passive's effect, "Act 3", "Act 4"); one not yet reached reads "??" (but
+15 and 20 as above, dimmed). At the end of each tick each axis's rank raises its career-wide record
 (`Saga::ideology_record`, never cleared, unlike the career's bests): a milestone at or under
 the record stays revealed in every later timeline. A project's circle shows filled once
 reached this timeline (the current rank or the career's best rank, which a timeline's end

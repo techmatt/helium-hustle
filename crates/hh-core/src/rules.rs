@@ -120,9 +120,7 @@ impl Rules {
         speculators::waves(self, g);
         // 271: Scout Study's science from the scouts alive, in the run's day (its rate, the
         // clamp) and before the day's send.
-        if !g.saga.victory {
-            earth_tech::scout_science(self, g);
-        }
+        earth_tech::scout_science(self, g);
         // 606: Earth gets its share of the day's new science last, once all else has spent.
         earth_tech::send_science(g);
         if let Some(sources) = sources {
@@ -205,8 +203,6 @@ impl Rules {
             Action::SetEarthTechTrack { track, on } => earth_tech::set_track(self, &mut h, track, *on),
             Action::EarthTechPick { upgrade, part } => earth_tech::pick(self, &mut h, upgrade, part),
             Action::SetStartup { loadout } => programs::set_startup(&mut h, *loadout),
-            Action::Deposit { resource } => timeline::deposit(&mut h, resource),
-            Action::BeginSuperTimeline => timeline::begin_super(self, &mut h),
             Action::CortexAdd { node, part } => cortex::add(self, &mut h, node, *part),
             Action::CortexRemove { node } => cortex::remove(self, &mut h, node),
             Action::CortexLearn { theorem } => cortex::learn(self, &mut h, theorem),

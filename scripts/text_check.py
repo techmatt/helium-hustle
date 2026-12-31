@@ -2,11 +2,10 @@
 engine's own sentences and two-word labels (scripts/engine_text.py): one `<id>: rule <N>: <what>` line a flag.
 
     python scripts/text_check.py                 strings new or changed since the branch left main
-    python scripts/text_check.py --all           every string of Acts 1 and 2 (and any allowed flag
+    python scripts/text_check.py --all           every string (and any allowed flag
                                                  that no longer trips)
     python scripts/text_check.py --draft FILE    the strings of FILE (any form `prose.py import`
                                                  reads) as they would read once imported
-        [--all-acts]                             Act 3 and later too
         [--no-effects]                           skip rule 13 (it runs `hh-sim effect-lines`, on the
                                                  test lanes' build)
 
@@ -244,7 +243,7 @@ def since_main(texts):
     return set(out)
 
 
-def check(exe=None, scope='changed', all_acts=False, draft=None):
+def check(exe=None, scope='changed', draft=None):
     """(the flags not allowed, how many strings were read, the allowed flags that didn't trip)."""
     texts = read_all()
     if draft is not None:
@@ -254,9 +253,9 @@ def check(exe=None, scope='changed', all_acts=False, draft=None):
         texts, gone, *_ = apply(texts, {k: (None, t) for k, (_, t) in entries.items()}, unstamped_ok=True)
         for k in gone:
             print(f'{k}: no such string in content')
-    # Every string is there to be repeated; Act 3 and later isn't wanted unless asked for.
-    strings = {k: v for k, v, _ in rows_of(texts, picker(texts, all_acts=True))}
-    wanted = [k for k, _, _ in rows_of(texts, picker(texts, all_acts=all_acts))]
+    # Every string is there to be repeated.
+    strings = {k: v for k, v, _ in rows_of(texts, picker(texts))}
+    wanted = list(strings)
     if draft is not None:
         wanted = [k for k in wanted if k in entries]
     elif scope == 'changed':
@@ -279,7 +278,7 @@ def main(argv):
         i = args.index('--draft')
         draft = args[i + 1] if i + 1 < len(args) else ''
         del args[i:i + 2]
-    if [a for a in args if a not in ('--all', '--all-acts', '--no-effects')] or draft == '':
+    if [a for a in args if a not in ('--all', '--no-effects')] or draft == '':
         print(__doc__)
         return 2
     exe = None
@@ -289,7 +288,7 @@ def main(argv):
             print(f'hh-sim build failed: {why.splitlines()[-1:]}')
             return 1
     try:
-        found, read, stale = check(exe, 'all' if '--all' in args else 'changed', '--all-acts' in args, draft)
+        found, read, stale = check(exe, 'all' if '--all' in args else 'changed', draft)
     except (ValueError, FileNotFoundError) as e:  # a draft that is no file, or no form prose.py reads
         print(f'{draft}: {e}')
         return 1

@@ -13,7 +13,6 @@ use hh_core::content::{content, Condition, Content, Requirement, Trigger, Unlock
 
 fn unlock(u: &Unlock) -> String {
     match u {
-        Unlock::EnableBuilding { building } => format!("building {building}"),
         Unlock::EnableNavPanel { panel } => format!("panel {panel}"),
         Unlock::EnableProject { project } => format!("project {project}"),
         Unlock::SetFlag { flag } => format!("flag {flag}"),

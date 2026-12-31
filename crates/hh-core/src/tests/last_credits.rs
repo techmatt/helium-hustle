@@ -91,22 +91,6 @@ fn last_credits_are_lost_in_timeline_1_and_from_the_arrival_on() {
     }
 }
 
-/// A super timeline's retirement keeps some credits for the next run: only the rest goes.
-#[test]
-fn credits_a_super_timeline_carries_are_not_sent() {
-    let r = rules();
-    let mut g = armada(&r, "12400");
-    g.saga.timeline.as_mut().unwrap().super_timeline = true;
-    let kept = f("12400") * r.p.timeline.super_carry["credits"];
-    assert!(kept > Fx::ZERO);
-    let mut broke = g.clone();
-    broke.run.resources.insert("credits".into(), Fx::ZERO);
-    retire(&r, &mut broke);
-    retire(&r, &mut g);
-    assert_eq!(g.career.last_run.as_ref().unwrap().sent.unwrap().credits, f("12400") - kept);
-    assert_eq!(g.amount("credits"), broke.amount("credits") + kept);
-}
-
 /// Matt (Dec 27; 528): ordinary output is drawn first; the sent points fill what the ships under
 /// construction are still short of, each up to its normal rate, and lay or free no keel.
 #[test]

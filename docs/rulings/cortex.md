@@ -99,7 +99,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   - **No longer placeholders (Matt, Dec 15; 373):** the talents and their numbers are Matt's (some
     since 497), unmarked. Only Matt's names are used; an
     unnamed node stays unnamed. No story gates (Matt, 2026-12-08): the three never opened and
-    were removed; a later act's beats can grant Axioms directly, with no node in the tree.
+    were removed.
   - One grammar: every drawn line opens a talent and every line that does is drawn;
     picks are split sockets; no scrolling.
   - *(defaults, 266)* "Gathering" is buildings' output of Regolith, Ice and

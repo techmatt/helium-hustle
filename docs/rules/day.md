@@ -80,7 +80,7 @@ ticks (a hand Launch) counts in the day just ended.
    `scouts::send_last_credits`, `career.last_run`, the lifetime totals, the bests, the retirement and run counts, the
    scores into the career, then `gap`: those scores fade and ATLAS's cycle runs on (`atlas::gap_days`).
 4. `timeline::on_retire`, in a timeline not won: each day of the gap the ended run's scores fade,
-   `earth_tech::gap_day`, the calendar moves, `scouts::day`. Then a super timeline sets its `super_carry` aside.
+   `earth_tech::gap_day`, the calendar moves, `scouts::day`.
 5. `new_run_noted`: the new run ([career.md](career.md), *A new run*).
 6. What steps 1 and 4 told opens the new run's feed, dated its day 0.
 7. At Act 1's end only, `events::fire_one_offs`; then, after any retirement, `events::fire_cards` (a

@@ -9,7 +9,7 @@
 
 import { useState } from 'preact/hooks';
 import type { VariableKind, VariableLife, VariableTypeView, VariableView, View } from '../engine';
-import { capitalize, decimalOf, num } from '../format';
+import { andList, capitalize, decimalOf, num } from '../format';
 import { act, setNotice } from '../store';
 import { Term } from './HelpCard';
 import { buttonTip, tip } from './helpText';
@@ -73,7 +73,7 @@ export function VariablesPanel({ v, program }: { v: View; program: number }) {
 /** (524) Which programs declare and use a variable, and any that declare it with another value. */
 function variablePrograms(x: VariableView): string {
   const { declares, declared, uses, others } = x.programs;
-  const list = uses.length > 1 ? `${uses.slice(0, -1).join(', ')} and ${uses[uses.length - 1]}` : (uses[0] ?? '');
+  const list = andList(uses);
   return [
     declares !== null ? panelText('variables.declares', { program: declares, name: x.name }) : panelText('variables.undeclared', { name: x.name }),
     ...(declares === null && declared !== null ? [panelText('variables.declared_before', { program: declared })] : []),

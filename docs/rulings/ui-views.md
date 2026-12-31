@@ -14,7 +14,6 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   the rule's are one set; what a line opens, and the layout: [cortex.md](cortex.md). Hovering a
   locked node outlines every talent that would open it and the lines to them, owned and missing
   apart.
-  Not built: an Act 4 upgrade lets a fan hold several parts at once.
 - **Timeline and Earth Tech views (Matt, 2026-11-30; 179).** Both built to finished quality
   as UI only, on placeholder data, ahead of the calendar and Earth Tech systems. **Both are
   real now:** Earth Tech since 224 (`view.earth_tech`, the engine's `earth_lab` tile), the
@@ -120,9 +119,9 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
 - **Flocks (Matt, Dec 11; 338; spec [ui/battle-view.md](../ui/battle-view.md), *The arrival's picture*;
   336's prototype approved).** The Space view draws arrival waves, scout fights and the fall's
   wave as flocks. Light ships fly as a flock of craft (542: the Tender too); heavy ones (the Ranger too),
-  the Scout, the Surveyor and the mothership as single ships; Drones
-  loose organic clouds, Lancers tight packs; the mothership releases drones. Craft a flock fixed
-  (no slider), about 6 for Earth and 8 a Drone, grown to suit 337's stronger ships; craft
+  the Scout, the Surveyor and the mothership as single ships; Shards
+  loose organic clouds, Lancers tight packs; the mothership releases Shards. Craft a flock fixed
+  (no slider), about 6 for Earth and 8 a Shard, grown to suit 337's stronger ships; craft
   follow hull, so losses show. One color for Earth's trails, shots and rings, the opposite
   for the swarm's, and distinct motion: disciplined wings peeling off for strafing runs
   against an organic cloud. **No idle drifting:** a flock with nothing in range closes at

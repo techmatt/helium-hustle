@@ -9,8 +9,8 @@ The battle model and its screen: [../ui/battle.md](../ui/battle.md). Its pacing 
 
 ## Rules
 
-**When.** On `timeline.arrival_year`'s first day (2200), unless a draft victory or repel takes
-the day ([timeline.md](timeline.md)), the swarm **arrives**: the career flag `swarm_arrived`
+**When.** On `timeline.arrival_year`'s first day (2200; [timeline.md](timeline.md)),
+the swarm **arrives**: the career flag `swarm_arrived`
 (kept through falls) and the first wave, that same day. Every calendar
 day from then on, after the scouts' day (`timeline::tick`): repair, then the wave due today.
 
@@ -30,8 +30,8 @@ when one side is wiped out (the mothership's fall ends its wave); one not over b
 
 **Patterns.** Each wave's units come in at evenly spaced entry points round the field's edge,
 the first at a seeded angle and each nudged by up to a quarter of the spacing: `point` (one
-entry), `vectors` (2 or 3) or `spread` (8 or more). Each wave is about a third Drones, a third
-Lancers and a third Monoliths by strength (Matt, 542), with one neutral ship or two beside them: wave 1 at one
+entry), `vectors` (2 or 3) or `spread` (8 or more). Each wave is about a third Shards, a third
+Lancers, and a third Monoliths by strength (Matt, 542), with one neutral ship or two beside them: wave 1 at one
 point with a Scout, wave 2 spread over 12 with a Scout, wave 3 down 3 vectors with a Surveyor and the
 mothership. How many of each: `waves.list` in `configs/battle.json`; how strong each wave is and the fleet it takes:
 [../scaffold-battle.md](../scaffold-battle.md), *The three waves*. Winning a wave costs a fleet
@@ -40,7 +40,7 @@ still have the mothership's measure. **The Monolith** (542), the swarm's heavy, 
 (`placeholder: true` on its row).
 
 **Scale (239).** Matt's budget ([../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Scale*): about
-40 Earth ships and 150 swarm units a battle at most. Each ship and each Drone and Lancer stands
+40 Earth ships and 150 swarm units a battle at most. Each ship and each Shard and Lancer stands
 for three of 238's: three times the hull and fire, a third as many (the one-off mothership,
 Scout and Surveyor as they were).
 **Fewer, stronger ships (337;** [../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Scale*): Earth's
@@ -68,8 +68,8 @@ if it lost no more, and a wave's damage mostly meets the next one. Only AEGIS me
 
 **The mothership destroyed** (the last wave beaten): the timeline ends `won` (Matt, message
 7409: the Act 2 ending forces a temporal reset, as a fall does). The `battle_won` condition
-holds from then on (Silence the Resonator, [events.md](events.md)), so the next
-timeline starts in Act 3.
+holds from then on (Silence the Resonator, [events.md](events.md)), which ends
+the main story; the next timeline plays as any other.
 
 **No retirement from the arrival** (a retired AI is brought back online).
 

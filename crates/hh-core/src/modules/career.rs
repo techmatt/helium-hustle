@@ -401,7 +401,6 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     g.run.boredom_phase = super::boredom::phase(r, 0);
     super::timeline::run_start(r, g);
     if let Some(l) = ledger.as_deref_mut() {
-        l.note(g, Origin::SuperTimeline);
         // The startup program, where Program A holds it: not where unsaved edits kept it out (549).
         let held = g.run.programs.first().is_some_and(|p| p.startup_held);
         let startup = g
@@ -450,7 +449,7 @@ fn retire_noted(r: &Rules, g: &mut GameState, ending: Ending, ledger: Option<&mu
     // The run's Earth Tech reaches Earth before the gap is measured (271: a row reached by
     // the send, the Retirement gaps row's `gap_days_mult`, then shortens the career's gap and the
     // calendar's alike; its upgrades date from the retirement).
-    if !g.saga.victory && g.saga.timeline.is_some() {
+    if g.saga.timeline.is_some() {
         super::earth_tech::send(r, g);
     }
     close_run(r, g, ending);

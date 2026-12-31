@@ -154,12 +154,13 @@ pub(super) fn pct(f: Fx) -> String {
     format!("{}%", words((f - Fx::ONE).mul_int(100)))
 }
 
-/// Names in a sentence: "A", "A and B", "A, B and C".
+/// Names in a sentence: "A", "A and B", "A, B, and C".
 pub(super) fn listed(names: &[String]) -> String {
     match names {
         [] => String::new(),
         [one] => one.clone(),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+        [one, two] => format!("{one} and {two}"),
+        [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
     }
 }
 
@@ -642,9 +643,9 @@ pub fn research(item: &Research) -> Vec<EffectGroup> {
                     )],
                 ))
             }
-            // Not every one: the row's `except` list and buildings at the growth
-            // floor are left out (`economy::growth_cut_applies`).
-            ResearchEffect::BuildingGrowthCut { amount, .. } => out.push(group(
+            // Not every one: buildings at the growth floor are left out
+            // (`economy::growth_cut_applies`).
+            ResearchEffect::BuildingGrowthCut { amount } => out.push(group(
                 "Most buildings",
                 vec![EffectItem::new(None, Form::Add, -*amount, "Price growth per copy", true)],
             )),
@@ -949,12 +950,12 @@ fn project_times(r: &Rules, p: &Project, times: u32) -> Vec<EffectGroup> {
 pub fn wave(w: &crate::content::WaveAchievement) -> Vec<EffectGroup> {
     use crate::content::WaveReward as W;
     match &w.reward {
-        W::FirstRunCredits { amount } => vec![group(
+        None => Vec::new(),
+        Some(W::FirstRunCredits { amount }) => vec![group(
             "Each later timeline's first run starts with",
             vec![EffectItem::new(res_icon("credits"), Form::Add, *amount, res_name("credits"), true)],
         )],
-        W::Modifier { key, value } => modifier(key, *value).into_iter().collect(),
-        W::OpensAct3 => vec![group("Opens", vec![EffectItem::name("Act 3")])],
+        Some(W::Modifier { key, value }) => modifier(key, *value).into_iter().collect(),
     }
 }
 

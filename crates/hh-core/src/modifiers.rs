@@ -49,7 +49,7 @@ fn sources(key: &str) -> Option<&'static Sources> {
                 }
             }
             for w in &c.wave_achievements {
-                if let WaveReward::Modifier { key: k, value } = &w.reward {
+                if let Some(WaveReward::Modifier { key: k, value }) = &w.reward {
                     ix.entry(k.as_str()).or_default().waves.push((w.wave, &w.id, *value));
                 }
             }

@@ -30,9 +30,6 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `recreation_dome` | circuits 30, credits 300 | 1.5 | 3 | - | - |
 | `lava_tube_vault` | credits 3000, titanium 150 | 1.7 | 0 | - | - |
 | `proving_grounds` | credits 600, energy 100 | 1.1 | 6 | credits 0.5, earth_tech_points 2 | energy 3 |
-| `tachyon_condenser` | credits 2000, titanium 10 | 1.3 | 2 | tachyon 0.1 | energy 8 |
-| `neodymium_mine` | credits 800, titanium 5 | 1.3 | 2 | neodymium 1 | energy 4, regolith 2 |
-| `dyson_foundry` | circuits 4, credits 1500 | 1.3 | 2 | dyson_material 0.5 | energy 6, neodymium 1, titanium 0.5 |
 | `regolith_electrolysis` | circuits 20, credits 300, titanium 30 | 1.5 | 2 | propellant 1, titanium 1.5 | energy 8, regolith 3 |
 | `superconductive_data_center` | circuits 20, credits 600, energy 100, titanium 40 | 1.5 | 2 | - | energy 2, ice 3 |
 | `fusion_plant` | circuits 100, credits 5000, energy 200, titanium 300 | 1.5 | 3 | energy 60 | he3 1 |
@@ -134,7 +131,6 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `artificial_cognition` | circuits 1000, credits 25000, science 2000, titanium 1000 | - |
 | `science_institute_grant` | credits 25000, science 1000 | 1.25 |
 | `orbital_drydock` | credits 25000, propellant 2000, titanium 1300 | 1.3 |
-| `dyson_sphere` | credits 20000, dyson_material 1000 | - |
 | `fringe_institute` | credits 15000, science 800, titanium 1000 | - |
 | `ship_tender` | credits 40500, titanium 4500 | 1 |
 | `ship_hornet` | circuits 1800, credits 40500 | 1 |

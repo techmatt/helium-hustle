@@ -87,7 +87,7 @@ function EarthTechView({ s }: { s: Store }) {
     return (
       <div class="xv et-view" data-view="earth-tech">
         <p class="muted">
-          <PanelLine id={v.saga.victory ? 'earth_tech.after_victory' : 'earth_tech.inactive'} />
+          <PanelLine id="earth_tech.inactive" />
         </p>
       </div>
     );

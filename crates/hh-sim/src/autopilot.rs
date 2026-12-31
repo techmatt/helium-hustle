@@ -53,8 +53,7 @@ pub struct Step {
 }
 
 /// Every step there is, milestones first (file order), then every quest, main and
-/// side, in content order, each quest's sub-objectives before it. A quest that can
-/// never complete (condition `never`: the next act's hook) is left out.
+/// side, in content order, each quest's sub-objectives before it.
 pub fn steps(ms: &Milestones) -> Vec<Step> {
     let mut v: Vec<Step> = ms
         .milestones
@@ -63,17 +62,13 @@ pub fn steps(ms: &Milestones) -> Vec<Step> {
         .collect();
     // Side quests (2.a, 2.b ...) are steps too, in file order.
     for e in content().events.iter().filter(|e| !e.is_one_off()) {
-        match &e.condition {
-            Condition::Never => continue,
-            Condition::AllOf { sub_objectives } => {
-                for s in sub_objectives {
-                    v.push(Step {
-                        id: format!("quest:{}", sub_key(&e.id, &s.id)),
-                        name: format!("{}: {}", e.title, s.label),
-                    });
-                }
+        if let Condition::AllOf { sub_objectives } = &e.condition {
+            for s in sub_objectives {
+                v.push(Step {
+                    id: format!("quest:{}", sub_key(&e.id, &s.id)),
+                    name: format!("{}: {}", e.title, s.label),
+                });
             }
-            _ => {}
         }
         v.push(Step { id: format!("quest:{}", e.id), name: e.title.clone() });
     }
@@ -490,15 +485,14 @@ mod tests {
     }
 
     #[test]
-    fn steps_come_from_the_data_and_leave_out_never_quests() {
+    fn steps_come_from_the_data() {
         let (_, ms, _) = fresh(0);
         let st = steps(&ms);
         assert_eq!(st.iter().filter(|s| s.id.starts_with("milestone:")).count(), ms.milestones.len());
         assert!(st.iter().any(|s| s.id == "quest:qpower_boot_sequence"));
         assert!(st.iter().any(|s| s.id == "quest:qa_voice"));
         assert!(st.iter().any(|s| s.id == "quest:qbig_launch"), "side quests are steps");
-        assert!(st.iter().any(|s| s.id == "quest:qoverload"), "the later acts' quests are steps");
-        assert!(!st.iter().any(|s| s.id == "quest:qepilogue"), "a `never` quest is no step");
+        assert!(st.iter().any(|s| s.id == "quest:qsilenced"), "Act 2's quests are steps");
     }
 
     #[test]
@@ -542,7 +536,7 @@ mod tests {
         assert!(Target::parse("current:qbig_launch").is_err(), "a side quest is no main quest");
     }
 
-    /// The Epilogue is past anything a sim player reaches: it stops at a stall, long before
+    /// Silence the Resonator is past anything this sim player reaches: it stops at a stall, long before
     /// the budget. (286: split from the test above, whose qtrade half takes 0.1 s; this
     /// half plays on until a stall. 547: greedy, which stalls in Act 1, not the medium player,
     /// which played ~9,000 ticks more first: the giving up is the test, not the player.)
@@ -550,7 +544,7 @@ mod tests {
     #[ignore = "slow lane: a player that stalls in Act 1, STALL ticks on (~2 s)"]
     fn current_gives_up_on_a_stall() {
         let (_, ms, g) = fresh(5);
-        let target = Target::parse("current:qepilogue").unwrap();
+        let target = Target::parse("current:qsilenced").unwrap();
         let mut ap = Autopilot::new(g, ms, "greedy", target, None, 1_000_000, &[]).unwrap();
         let st = ap.step(u64::MAX);
         assert!(!st.reached && st.gave_up, "{st:?}");
@@ -615,10 +609,9 @@ mod tests {
                     println!("clock: tick {} discovery: swarm in {:?} days", g.tick, seen.first);
                 }
                 if was.as_ref().is_some_and(|a| a.number != b.number) {
-                    // 0 when the swarm ended the last at the day's end; 1 when
-                    // the vault was spent during the day (that day counts).
+                    // The swarm ended the last at the day's end.
                     let day = b.day - hh_core::modules::timeline::first_day(&r);
-                    assert!(day <= 1, "a new timeline's countdown starts on its first day: {day}");
+                    assert_eq!(day, 0, "a new timeline's countdown starts on its first day");
                     println!(
                         "clock: tick {} timeline {} begins (day {}): swarm in {} days",
                         g.tick,
@@ -629,7 +622,7 @@ mod tests {
                 }
             }
             if let (Some(a), Some(b)) = (&was, &g.saga.timeline) {
-                let same = a.number == b.number && b.arrival == a.arrival && !g.saga.victory;
+                let same = a.number == b.number && b.arrival == a.arrival;
                 if same {
                     let retired = u64::from(g.career.retirements - retirements);
                     // A gap stops on the arrival's eve (216). Its length is the engine's
@@ -723,7 +716,7 @@ mod tests {
             if side_left.is_empty() { "none".to_string() } else { side_left.join("; ") }
         );
         assert!(early.is_empty(), "main-quest steps before Busy Skies left: {early:?}");
-        assert!(!ap.state().saga.victory && !st.reached, "no ending: the battle is lost");
+        assert!(!st.reached, "Silence the Resonator is left: the battle is lost");
         assert!(ap.state().career.completed_quests.contains("qartificial_cognition"), "Artificial Cognition: met");
         // Each fall is a temporal reset; the drivers still fund global projects after it (084).
         assert!(ap.state().saga.ended >= 2, "falls: {}", ap.state().saga.ended);

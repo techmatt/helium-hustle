@@ -73,6 +73,21 @@ pub fn active_quest(g: &GameState) -> Option<&'static Event> {
         .find(|e| !g.career.completed_quests.contains(&e.id) && triggered(g, e))
 }
 
+/// Why no chain quest is active (609): `story_over`, the chain's last quest (Silence the Resonator)
+/// is done and none will come; `swarm_coming`, on the calendar before the arrival, none is open yet
+/// (The Base Runs Itself done, Busy Skies waiting for a fall: 602). `None` while one is active, and in
+/// any other gap.
+pub fn no_quest(g: &GameState) -> Option<&'static str> {
+    if active_quest(g).is_some() {
+        return None;
+    }
+    let last = content().events.iter().rfind(|e| e.is_chain());
+    if last.is_some_and(|e| g.career.completed_quests.contains(&e.id)) {
+        return Some("story_over");
+    }
+    g.saga.timeline.as_ref().is_some_and(|t| t.day < t.arrival).then_some("swarm_coming")
+}
+
 /// Every chain quest before the last one a scenario starts with completed counts as completed.
 /// Called at a scenario's start.
 pub fn fill_chain(g: &mut GameState) {
@@ -103,7 +118,6 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::ShipmentCompleted { count } => g.run.stats.shipments >= *count,
         Condition::ResearchCompleted { research } => g.run.research.contains(research),
         Condition::Immediate => true,
-        Condition::Never => false,
         Condition::AllOf { sub_objectives } => {
             sub_objectives.iter().all(|s| g.career.completed_sub_objectives.contains(&sub_key(quest, &s.id)))
         }
@@ -132,20 +146,15 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::IdeologyRanksNow { rank } => lowest_rank(r, g) >= *rank,
         Condition::LandOwned { amount } => super::economy::land_owned(g) >= *amount,
         Condition::ResourceHeld { resource, amount } => g.amount(resource) >= *amount,
-        Condition::EarthTechPoints { amount } => g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech_made >= *amount),
         Condition::EarthTech { tech } => super::earth_tech::held(g, tech),
         Condition::CalendarYear { year } => super::timeline::year(r, g).is_some_and(|y| y >= *year),
         Condition::SceneCome { scene } => super::timeline::scene_come(r, g, scene),
         Condition::BattleWon => g.saga.history.iter().any(|h| h.outcome == "won"),
-        Condition::SwarmRepelled => g.saga.repelled >= 1,
         Condition::FleetShare { share } => {
             super::scouts::fleet_strength(r, g) >= super::scouts::wave_strength(r, g, 1) * *share
         }
         Condition::WaveWon { wave } => wave_won(g, *wave),
-        Condition::VaultHolds { resource, amount } => g.saga.vault.get(resource).is_some_and(|v| v >= amount),
-        Condition::SuperTimeline => g.saga.timeline.as_ref().is_some_and(|t| t.super_timeline),
         Condition::ProjectCompleted { project } => super::projects::completed(g, project),
-        Condition::Victory => g.saga.victory,
         Condition::AllNow { all } => all.iter().all(|c| holds(r, g, quest, c)),
         Condition::EarthBuilds { ship } => {
             g.saga.timeline.is_some() && super::earth_tech::open_ships(g).iter().any(|s| s == ship)
@@ -272,13 +281,7 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::ResourceHeld { resource, amount } => Some((g.amount(resource), *amount)),
         Condition::LaunchCargo { resource, amount } => Some((best_cargo(g, resource), *amount)),
         Condition::LaunchFull { resource } => Some((best_cargo(g, resource), super::shipments::pad_capacity(r, g))),
-        Condition::EarthTechPoints { amount } => {
-            Some((g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made), *amount))
-        }
         Condition::CalendarYear { year } => super::timeline::year(r, g).map(|y| (Fx::from_int(y), Fx::from_int(*year))),
-        Condition::VaultHolds { resource, amount } => {
-            Some((g.saga.vault.get(resource).copied().unwrap_or(Fx::ZERO), *amount))
-        }
         // Whole numbers (281: the estimates are unrounded), each to the nearest as Space shows it (570),
         // the fleet held under the target so the bar never reads full before the condition holds.
         Condition::FleetShare { share } => {
@@ -315,7 +318,6 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::ShipmentCompleted { .. } => "shipment_completed",
         Condition::ResearchCompleted { .. } => "research_completed",
         Condition::Immediate => "immediate",
-        Condition::Never => "never",
         Condition::AllOf { .. } => "all_of",
         Condition::IdeologyRankAny { .. } => "ideology_rank_any",
         Condition::IdeologyRank { .. } => "ideology_rank",
@@ -334,18 +336,13 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::IdeologyRanksNow { .. } => "ideology_ranks_now",
         Condition::LandOwned { .. } => "land_owned",
         Condition::ResourceHeld { .. } => "resource_held",
-        Condition::EarthTechPoints { .. } => "earth_tech_points",
         Condition::EarthTech { .. } => "earth_tech",
         Condition::CalendarYear { .. } => "calendar_year",
         Condition::SceneCome { .. } => "scene_come",
         Condition::BattleWon => "battle_won",
-        Condition::SwarmRepelled => "swarm_repelled",
         Condition::FleetShare { .. } => "fleet_share",
         Condition::WaveWon { .. } => "wave_won",
-        Condition::VaultHolds { .. } => "vault_holds",
-        Condition::SuperTimeline => "super_timeline",
         Condition::ProjectCompleted { .. } => "project_completed",
-        Condition::Victory => "victory",
         Condition::AllNow { .. } => "all_now",
         Condition::EarthBuilds { .. } => "earth_builds",
         Condition::QuestLaunches { .. } => "quest_launches",
@@ -425,9 +422,6 @@ fn latch(r: &Rules, g: &mut GameState, quest: &Event) {
 pub fn apply_unlocks(g: &mut GameState, e: &Event) {
     for u in &e.unlocks {
         match u {
-            Unlock::EnableBuilding { building } => {
-                g.run.enabled_buildings.insert(building.clone());
-            }
             Unlock::EnableNavPanel { panel } => {
                 g.run.enabled_panels.insert(panel.clone());
             }
@@ -601,7 +595,7 @@ fn skip_to(r: &Rules, g: &mut GameState, s: &Event) {
 
 /// The complete-quest cheat (`cheat.rs`): the active main quest starts (if it hadn't) and
 /// completes as in play, whether or not its condition holds; its sub-objectives latch as
-/// done. A `never` quest (the chain's end) is refused. With none active while a `fell`
+/// done. Refused past the chain's end. With none active while a `fell`
 /// quest waits for Earth's first fall (258: First Encounter), that one completes: the cheat
 /// skips the wait.
 pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String> {
@@ -614,9 +608,6 @@ pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String>
     let Some(q) = active_quest(g).or_else(waiting) else {
         return Err("cheat: no active quest".into());
     };
-    if matches!(q.condition, Condition::Never) {
-        return Err(format!("cheat: {} never completes", q.id));
-    }
     latch(r, g, q);
     if let Condition::AllOf { sub_objectives } = &q.condition {
         for s in sub_objectives {

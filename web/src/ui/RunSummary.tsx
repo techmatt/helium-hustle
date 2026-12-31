@@ -36,10 +36,7 @@ export function TimelineSummary({ s }: { s: Store }) {
       <div class="modal" role="dialog" aria-label={panelText('timeline.summary_title')} data-testid="timeline-summary">
         <h2><PanelLine id="timeline.ended" vars={{ number: sum.end.number, year: sum.end.year }} />
         </h2>
-        {sum.end.outcome === 'super' ? (
-          // The draft vault's way out (Acts 3 to 5): no battle, no fall.
-          <p><PanelLine id="timeline.super_next" vars={{ number: sum.end.number + 1 }} /></p>
-        ) : sum.end.outcome === 'won' ? (
+        {sum.end.outcome === 'won' ? (
           // 232 (Matt, message 7409): the mothership's fall ends the timeline too.
           <p><PanelLine id="timeline.won_next" vars={{ number: sum.end.number + 1, start_year: v.saga.act2_year }} /></p>
         ) : (

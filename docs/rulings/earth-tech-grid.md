@@ -20,8 +20,7 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   with an obvious winner; no foresight effects; Axiom add-ons and nodes don't repeat their
   track's passive lever. **Numbers:** vague amounts get concrete numbers, each
   checked against the params (Matt, Dec 15; 374); per-run bonuses on cheap commands stay
-  tiny. **Names:** nothing is named that the design doesn't name. **Off limits:** the Tachyon
-  Condenser, Neodymium Mine and Dyson Foundry (Act 3+ placeholders until designed). **Artificial Cognition**
+  tiny. **Names:** nothing is named that the design doesn't name. **Artificial Cognition**
   (Society R1 since 289, swapped with the Meditation Garden at R2 so its main quest doesn't
   wait on a late row; Matt, 2026-12-07) is the Earth Tech tutorial: its project's unlock moves from the quest to the
   row, the quest Artificial Cognition points there and still completes on the project, and

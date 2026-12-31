@@ -69,7 +69,7 @@ the screen: [web/SCREEN.md](../../web/SCREEN.md).
   the Timeline view, Matt, Dec 5, 258; the Space screen's countdown overlay keeps them, 355).
   *Defaults:* before the reveal "Year 2 · Run 1 · Uptime: 1 year, 39 days"; under 1600 px the
   uptime is short ("9y 113d") in a Sandbox run, gives its place to "retire now: back online" with
-  the autoplayer's toolbar on, and a super timeline reads "Super 5".
+  the autoplayer's toolbar on.
 - **A run's length is its uptime (Matt, Dec 21; 445):** years and days in one format
   (`uptimeText`), days only in a first year, the days in its hover; the count is the one a
   program's `run day` reads (the days finished, so a run's first day is 0). On the bar, the

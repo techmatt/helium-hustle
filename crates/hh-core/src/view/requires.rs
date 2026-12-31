@@ -106,12 +106,6 @@ pub fn requirement(r: &Rules, g: &GameState, req: &Requirement) -> String {
     }
 }
 
-/// The event whose unlocks open `building`.
-pub(super) fn opens_building(building: &str) -> Option<&'static Event> {
-    let opens = |u: &Unlock| matches!(u, Unlock::EnableBuilding { building: x } if x == building);
-    content().events.iter().find(|e| e.unlocks.iter().any(opens))
-}
-
 /// The event whose unlocks open `project`.
 pub(super) fn opens_project(project: &str) -> Option<&'static Event> {
     let opens = |u: &Unlock| matches!(u, Unlock::EnableProject { project: x } if x == project);
@@ -175,11 +169,7 @@ pub fn condition(r: &Rules, c: &Condition) -> String {
         Condition::IdeologyRankEach { rank } => format!("rank {rank} in every ideology"),
         Condition::ProjectCompleted { project } => name(project),
         Condition::EarthTech { tech } => content().earth_tech_name(tech).to_string(),
-        Condition::EarthTechPoints { amount } => {
-            format!("{} Earth Tech this timeline", super::numbers::hundredths(*amount))
-        }
         Condition::CalendarYear { year } => format!("the year {year}"),
-        Condition::SuperTimeline => "a super timeline".to_string(),
         // 493: speculators each run, once a wave has landed in it; ATLAS once in the career.
         Condition::AdversaryPresent { adversary } if adversary == crate::modules::adversaries::SPECULATORS => {
             "a wave of speculators this run".to_string()
@@ -192,7 +182,6 @@ pub fn condition(r: &Rules, c: &Condition) -> String {
             row.map_or_else(|| name(ship), |t| t.name.clone())
         }
         Condition::Immediate => "nothing".to_string(),
-        Condition::Never => "something not in the game yet".to_string(),
         _ => lower_first(&super::projects::condition_text(r, c)),
     }
 }
@@ -257,14 +246,9 @@ impl RankGate {
     }
 }
 
-/// What a locked building waits on: its `requires`, else the gate of the event that
-/// enables it.
+/// What a locked building waits on: its `requires`.
 pub fn building(r: &Rules, g: &GameState, b: &crate::content::Building) -> String {
-    if !crate::modules::economy::requirement_met(g, &b.requires) {
-        return requirement(r, g, &b.requires);
-    }
-    let by = opens_building(&b.id);
-    by.map_or_else(|| requirement(r, g, &b.requires), |e| event_gate(r, e))
+    requirement(r, g, &b.requires)
 }
 
 /// What a hidden research item waits on: its `visible_when` (an earlier run's purchase

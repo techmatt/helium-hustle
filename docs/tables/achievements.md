@@ -90,4 +90,4 @@ Apart from the rows, one per arrival wave.
 |---|---|---|
 | First Wave Broken | Beat the arrival's first wave, in any timeline. | Each later timeline's first run starts with: +1,000 Credits. (placeholder) |
 | Second Wave Broken | Beat the arrival's second wave, in any timeline. | Earth Tech: +10% Every gain. (placeholder) |
-| The Resonator | Beat the arrival's third wave and destroy the Resonator, in any timeline. | Opens: Act 3. (placeholder) |
+| The Resonator | Beat the arrival's third wave and destroy the Resonator, in any timeline. | (placeholder) |

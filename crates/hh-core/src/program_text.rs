@@ -558,7 +558,7 @@ fn clause(words: &[&str]) -> Result<Clause, String> {
             named_reading(&all).transpose()?;
             return Err("completed counts: completed < 3, say (complete asks whether it is built at all)".to_string());
         }
-        return Err("no comparison (>, <, >=, <= or =)".to_string());
+        return Err("no comparison (>, <, >=, <=, or =)".to_string());
     };
     let cmp = cmp_of(words[at]).unwrap_or(Cmp::Gt);
     let mut what = words[..at].join(" ");
@@ -578,7 +578,7 @@ fn clause(words: &[&str]) -> Result<Clause, String> {
     let mut c = clause_rest(words, at, cmp, &what)?;
     if modulo.is_some() {
         if !c.reading.takes_modulo() {
-            return Err("% goes only on run day, run number and timeline".to_string());
+            return Err("% goes only on run day, run number, and timeline".to_string());
         }
         c.modulo = modulo;
     }
@@ -605,7 +605,7 @@ fn clause_rest(words: &[&str], at: usize, cmp: Cmp, what: &str) -> Result<Clause
         Err(_) if mark_word(&what).is_some() && !pct => {
             let right = words[at + 1..].join(" ");
             let name = thing_named(&right)
-                .ok_or_else(|| format!("{right:?} isn't a number, or an ideology, resource or project"))?;
+                .ok_or_else(|| format!("{right:?} isn't a number, or an ideology, resource, or project"))?;
             return Ok(Clause { name: Some(name), ..Clause::new(Reading::Variable { name: what }, cmp, Fx::ZERO) });
         }
         Err(_) => return Err(format!("{raw:?} isn't a number")),
@@ -745,7 +745,7 @@ pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
             }
             let (op, var) = parse_line(line).map_err(|e| at(k, &e))?;
             if op.opens_block() {
-                return Err(at(k, "plain lines only: no if, while, else or until done"));
+                return Err(at(k, "plain lines only: no if, while, else, or until done"));
             }
             if matches!(op, Op::Continue {} | Op::Break {}) {
                 return Err(at(k, "plain lines only: no continue or break (breakpoint pauses the game)"));

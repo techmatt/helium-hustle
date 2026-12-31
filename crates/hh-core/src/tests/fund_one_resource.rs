@@ -317,7 +317,7 @@ fn the_line_reads_writes_and_refuses() {
         to_text(&parse(&r, &g, "fund ai_consciousness he3 2").entries).trim_end(),
         "fund ai consciousness act helium-3 2"
     );
-    let costs = "It costs Helium-3, Circuit Boards and Credits.";
+    let costs = "It costs Helium-3, Circuit Boards, and Credits.";
     for (text, why) in [
         ("fund ai consciousness act titanium 2", format!("AI Consciousness Act costs no Titanium. {costs}")),
         ("fund ai consciousness act cheese 2", format!("no resource \"cheese\" after AI Consciousness Act. {costs}")),

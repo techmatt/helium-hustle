@@ -43,8 +43,8 @@ least score carried: [retirement.md](retirement.md), *A softer fade*.
   - *Rank 5:* a timeline project (opens at best rank 5 this timeline, funds at floor(5/2) = 2; Matt,
     288: the three open together from Act 2's first run, none in Act 1): the three below.
   - *Rank 10:* a strong passive while the current rank is at least 10.
-  - *Ranks 15 and 20* have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3",
-    reached or not (display only; the ranks stay reachable).
+  - *Ranks 15 and 20* have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3" and
+    "Requires Act 4" (Matt, Dec 30; 609), reached or not (display only; the ranks stay reachable).
   - *Nationalist's per-rank alert level* is kept low enough that it matters to the fleet without
     deciding it alone.
 - **The rank-5 projects.**
@@ -66,10 +66,10 @@ least score carried: [retirement.md](retirement.md), *A softer fade*.
     circles at 5 / 10 / 15 / 20 on a row from 0 that fills by rank (empty at 0 or below, every
     circle still shown), a short label under each and the full text on hover (cheats marker
     included); a project's circle fills once reached (this timeline's best), the passive's
-    only while it holds, "Requires Act 3" ones dimmed as Earth Tech's not-open row.
+    only while it holds, "Requires Act …" ones dimmed as Earth Tech's not-open row.
   - *Hover (Matt, Dec 20; 423):* a rank-5 project milestone's hover is that project's
     full Projects card (cost, effects, description; read-only, its text the card's note);
-    rank-10 passives and Act 3 slots keep their short text.
+    rank-10 passives and the empty slots keep their short text.
   - *Funding lock (Matt, Dec 21; 437):*
     a faction project opened this timeline says both ranks wherever it shows (the milestone
     hover's top line, its Projects card, a program's `fund` row), with the player's own while

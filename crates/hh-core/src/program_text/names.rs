@@ -305,7 +305,7 @@ pub(super) fn var_line(line: &str) -> Result<Option<Op>, String> {
         return Err(format!("{name} is a name in the game, so it can't be a variable"));
     }
     let Some(right) = right.filter(|x| !x.is_empty()) else {
-        return Err(format!("var {name} = what? (a number, or an ideology, resource or project)"));
+        return Err(format!("var {name} = what? (a number, or an ideology, resource, or project)"));
     };
     if right.starts_with('[') {
         return Err(format!("a list takes no var: {name} = [a, b, c]"));
@@ -317,7 +317,7 @@ pub(super) fn var_line(line: &str) -> Result<Option<Op>, String> {
         named.ok_or_else(|| format!("a variable can't hold {}", thing_name(&id)))?
     } else {
         return Err(format!(
-            "{right:?} isn't a number, or an ideology, resource or project: a start value is written out"
+            "{right:?} isn't a number, or an ideology, resource, or project: a start value is written out"
         ));
     };
     Ok(Some(Op::Var { name: name.to_string(), value, life }))
@@ -358,7 +358,7 @@ fn list_line(name: &str, right: &str) -> Result<Op, String> {
                 .and_then(|k| VarValue::named(k, &id))
                 .ok_or_else(|| format!("a list can't hold {}", programs::variables::thing_name(&id))),
             None => {
-                Err(format!("{text:?} isn't a number, or an ideology, resource or project: entries are written out"))
+                Err(format!("{text:?} isn't a number, or an ideology, resource, or project: entries are written out"))
             }
         }
     };
@@ -386,7 +386,7 @@ fn lookup_line(var: &str, right: &str) -> Result<Op, String> {
         None => return Err(format!("no closing bracket: {var} = {list}[key]")),
     };
     if key.is_empty() {
-        return Err(format!("{list}[which entry?]: a number from 1, a number variable or a reading"));
+        return Err(format!("{list}[which entry?]: a number from 1, a number variable, or a reading"));
     }
     let key = if let Ok(v) = Fx::parse(key) {
         ListKey::Number(v)
@@ -395,7 +395,7 @@ fn lookup_line(var: &str, right: &str) -> Result<Op, String> {
     } else {
         ListKey::Reading(reading_given(key).map_err(|why| {
             if is_sum(key) {
-                "a list's brackets take a number, a number variable or a reading: no sums".to_string()
+                "a list's brackets take a number, a number variable, or a reading: no sums".to_string()
             } else {
                 why
             }

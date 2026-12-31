@@ -97,7 +97,8 @@ reveals Threat Forecasting that run ([research-rows.md](research-rows.md)).
 
 **Display.** The view's `atlas`, once he is met: his `strength`, `noticed` (this timeline),
 `notice_land`, `stir_land`, `full_land` and `land_owned`, `countdown`, `acted` (his actions landed
-with an effect this timeline), `effects` (each of the three: its size now and days left), the
+with an effect this timeline), `effects` (each of the three: its size now, days left, and
+`taken`, what it took over the last full day, none before the run's first day is played; 609), the
 `price` with its `paid`, `owed` and `a_day` (Insight a day that would meet it before he acts), `cut`
 (how much weaker his next action is for what has been paid) and `full_cut`, the `share` set and
 `share_blocked`; with Threat Forecasting this run, `next_action` and the

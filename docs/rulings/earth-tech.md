@@ -18,7 +18,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   investment in the Earth Tech record, which raises Focus in later timelines. Why: three Proving Grounds
   made as much as all of Earth, so Focus was worth almost nothing.
 - **Four tracks (Matt, Dec 4; 248; design doc, Earth Tech row).** Industry, Aerospace, Society and
-  Fringe (a fifth, the Chorus, is Act 3+, not built). The Space track is Aerospace everywhere players
+  Fringe. The Space track is Aerospace everywhere players
   see it (270: its Axiom "Aerospace Axiom", hover cards, docs); the Space panel (the battle view) keeps its name.
   *(default, 270)* The track id stays `space` (saves and keys).
 - **Fringe (Matt, Dec 4; 248)** is tech humanity can do but that is sketchy: no passive growth, and it
@@ -40,8 +40,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   Grounds, the Charter bought first; the player's own funnel and ticks off, 272) in timeline 2.
 - **Track scale (Matt; 444, Dec 21).** Tracks end at **1,000,000**, and passive is 10 a day a track. Every
   in-track relation scales with a track's end: the row thresholds, passive and Fringe's daily project
-  at about passive's rate. What is made or sent, the funnel, the record's half-point and
-  quests Catastrophic Success, Rules for Building and The Vault don't. Shipyard output doesn't come from track points
+  at about passive's rate. What is made or sent, the funnel, and the record's half-point don't. Shipyard output doesn't come from track points
   ([shipyards.md](shipyards.md), *Shipyard output*), so the fleet moves only through when
   rows are reached (ship rows, Total Mobilization) and the tracks' levers.
 - **Players invest to raise Earth's research (Matt, Dec 22; 448).** Act 2's numbers must leave
@@ -119,8 +118,6 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
 - **Upgrades and boredom (Matt, 2026-12-04; 236).** No dedicated boredom sink; the existing tools (Dream
   and the like) grow stronger with upgrades: Society row 2's Meditation Garden and Fringe row 6's Dream
   research here, Efficient Dreaming in research, and Serenity's talents in the Cortex.
-- **Moved out of Act 2 (Matt, 2026-12-04; 236):** compression (to Act 3, as mothership tech) and
-  the control program (to Act 3 or later).
 
 ## What lasts
 
@@ -144,8 +141,5 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   rebuilding it sometimes.
 - **Its quests (224).** The Cortex's unlock is the quest Artificial Cognition's project (258;
   [act2.md](act2.md), *Act 2's main quest line*), opened by Society row 1 (289). The Consensus Engine,
-  Meta-Controller and Temporal Vault are deleted (never approved), and zero-cost Fund with the Consensus
-  Engine. *(defaults, 224)* Their quests (Catastrophic Success, Rules for Building, The Vault) ask for
-  400, 1,000 and 2,000 Earth Tech made in a timeline; The Vault sets the `vault` flag; Rules for Building keeps its place with
-  no unlock until Act 3 is designed (Matt, 2026-12-07; 293: no Meta panel or reset plan, the
-  startup program replacing them; Vault and Dyson drafts stay).
+  Meta-Controller, and Temporal Vault are deleted (never approved), and zero-cost Fund with the Consensus
+  Engine.

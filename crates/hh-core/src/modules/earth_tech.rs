@@ -293,7 +293,7 @@ fn even_split(v: Fx, n: usize) -> Vec<Fx> {
 
 /// Earth Tech runs: a timeline is running (Act 2's start in timeline 1, day 0 of every later one).
 pub fn active(g: &GameState) -> bool {
-    g.saga.timeline.is_some() && !g.saga.victory
+    g.saga.timeline.is_some()
 }
 
 /// The `year` trigger of scene `scene` (a track's `opens_with`): its year and timelines.
@@ -926,7 +926,7 @@ pub fn pick_line(r: &Rules, g: &mut GameState, part: &str) -> Result<LineOutcome
 
 fn running(g: &GameState) -> Result<(), String> {
     if !active(g) {
-        return Err("earth tech: no timeline running (before Act 2, or after the victory)".into());
+        return Err("earth tech: no timeline running (before Act 2)".into());
     }
     Ok(())
 }

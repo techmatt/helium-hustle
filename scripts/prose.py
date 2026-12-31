@@ -12,7 +12,7 @@
         [--rules N[,N...]]                  # also those reviewed before the current rule sheet,
                                             # of the kinds these rules cover, and no others
         [--compact]                         # the form for a model to read (below)
-        [--names] [--all-acts]              # with these three: names in; Act 3 and later in
+        [--names]                           # with these three: names in
         [--no-effects]                      # with --compact: no `card prints` lines, so no hh-sim build
     python scripts/prose.py reviewed FILE   # mark FILE's strings reviewed: those whose text there
                                             # is the content's (import it first)
@@ -49,8 +49,7 @@ of reviewed strings, scripts/text_ledger.json, holds each one's fingerprint and 
 docs/text-rules.md it was reviewed under; a string absent from it or changed since is
 unreviewed. When a rule is added, or changed so that reviewed text could break it, the sheet's
 version goes up and `--unreviewed --rules N` gives the strings that rule covers which were
-reviewed under an older version, with the unreviewed ones it covers. These exports, and any
-`--compact` one, hold Acts 1 and 2 only unless `--all-acts` (what is later: scripts/text_sheet.py).
+reviewed under an older version, with the unreviewed ones it covers.
 
 The compact form holds no empty string, fingerprint or screen heading, and no names unless
 `--names`. A `[<file> .<field>]` line opens each file's strings, the field left off its ids when
@@ -227,7 +226,7 @@ def export_cmd(texts, args):
             print(f'--rules needs rule numbers of docs/text-rules.md (1-{len(known)})')
             return 2
         del args[i:i + 2]
-    flags = {f: f in args for f in ('--nonempty', '--unreviewed', '--compact', '--names', '--all-acts', '--no-effects')}
+    flags = {f: f in args for f in ('--nonempty', '--unreviewed', '--compact', '--names', '--no-effects')}
     args = [a for a in args if a not in flags]
     unknown = [a for a in args if a.startswith('--')]
     if unknown:
@@ -235,8 +234,8 @@ def export_cmd(texts, args):
         return 2
     nonempty = flags['--nonempty']
     picking = flags['--unreviewed'] or flags['--compact']
-    if (rules and not flags['--unreviewed']) or ((flags['--names'] or flags['--all-acts']) and not picking):
-        print('--rules goes with --unreviewed; --names and --all-acts with --unreviewed or --compact')
+    if (rules and not flags['--unreviewed']) or (flags['--names'] and not picking):
+        print('--rules goes with --unreviewed; --names with --unreviewed or --compact')
         return 2
     if flags['--no-effects'] and not flags['--compact']:
         print('--no-effects goes with --compact')
@@ -265,7 +264,7 @@ def export_cmd(texts, args):
         path = Path(args[0])
         if picking:
             rows = rows_of(texts, picker(texts, flags['--unreviewed'], rules, flags['--names'] or not flags['--compact'],
-                                         flags['--all-acts'], only, act))
+                                         only, act))
             if flags['--compact']:
                 exe, why = (None, '') if flags['--no-effects'] else build_sim()
                 if exe is None and not flags['--no-effects']:
@@ -359,15 +358,11 @@ def check(texts):
         print(f'content files with player-facing text not in SCREENS (add each): {missing}')
         return 1
     keys = [key for stem in FILES for key, *_ in scan(stem, texts[stem])]
-    empty = [p for p in text_sheet.LATER if not any(k.startswith(p) for k in keys)]
-    if empty:
-        print(f'scripts/text_sheet.py LATER names no string: {empty}')
-        return 1
     lost = [k for k in text_sheet.read_fixed() if k not in keys]
     if lost:
         print(f'scripts/text_fixed.json names no string: {lost}')
         return 1
-    small = compact(rows_of(texts, picker(texts, all_acts=True)), text_context.contexts(texts), text_context.marks(texts))
+    small = compact(rows_of(texts, picker(texts)), text_context.contexts(texts), text_context.marks(texts))
     new, gone, _, _, _ = apply(texts, parse(small), unstamped_ok=True)
     bad = [s for s in FILES if new[s] != texts[s]] + gone
     if bad:

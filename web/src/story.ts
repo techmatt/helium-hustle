@@ -51,6 +51,15 @@ export interface StoryPage {
   /** A modal beat's or an objective modal's painting (a scene panel's stem, art.tsx
    * `scenePanel`), over its text. */
   panel?: string;
+  /** The active main quest's intro, told as a timeline ends (609: Busy Skies after a fall): it waits
+   * for the timeline summary, so it never shows over the timeline that ended. */
+  afterSummary?: boolean;
+}
+
+/** (609) The timeline summary is up: a fall's battle and story are done, and what is left of the
+ * pages waits for its Continue. */
+export function summaryUp(s: { fall: { phase: string } | null; storyPages: StoryPage[] }): boolean {
+  return s.fall?.phase === 'summary' && (s.storyPages.length === 0 || !!s.storyPages[0].afterSummary);
 }
 
 /** What this page session has told. */
@@ -120,13 +129,8 @@ export function completionPages(q: StoryView, close: string): StoryPage[] {
 function introPages(q: { id: string; title: string; goal?: string; story?: string[]; picture?: string | null }): StoryPage[] {
   const pages: StoryPage[] = (q.story ?? []).map((text) => ({ quest: q.id, title: q.title, kind: 'story' as const, text, picture: q.picture ?? null }));
   if (pages.length > 0 && q.goal) pages[pages.length - 1].task = q.goal;
-  // The Epilogue has nothing to begin: OK (Matt, 165).
-  if (pages.length > 0 && q.id === EPILOGUE) pages[pages.length - 1].close = 'OK';
   return pages;
 }
-
-/** The last quest: its goal is a send-off, not a task to begin. */
-const EPILOGUE = 'qepilogue';
 
 /** A one-off event's popup: its story (its body when it has none), its effect; a system card's
  * picture over its text. */
@@ -213,7 +217,7 @@ export function calendarYear(v: Pick<View, 'saga'>): number | null {
 }
 
 /** Earth's falls this career: finished timelines the swarm won (`fell`), the reset's hook
- * for the fall beats (a timeline spent on a super timeline or won is no fall). */
+ * for the fall beats (a timeline won is no fall). */
 function fallCount(v: Pick<View, 'saga'>): number {
   return v.saga.history.filter((h) => h.outcome === 'fell').length;
 }
@@ -245,7 +249,8 @@ function inSpan(n: number, s: Span): boolean {
  * (261: until played, each timeline in its span gets its own chance); the ATLAS beat once a
  * career, when the view first has him (306). Only in play: a load, a
  * scenario's start or a new game marks what has come as come, playing nothing. Under the
- * autopilot nothing plays and nothing counts as seen, but the occasion passes. A played
+ * autopilot nothing plays and nothing counts as seen, but the occasion passes. A `won` beat plays
+ * once a career, at the first arrival won (609). A played
  * beat's id joins `t.scenes` (Story's Scenes lists it). */
 function beatsDue(
   v: View,
@@ -288,6 +293,8 @@ function beatsDue(
     } else if (tr?.on === 'atlas_met' && v.atlas) {
       // ATLAS met (306): once a career, from the first view that has him.
       come(s, 'met');
+    } else if (tr?.on === 'won' && v.saga.history.some((h) => h.outcome === 'won')) {
+      come(s, 'won');
     }
   }
   return due;
@@ -350,7 +357,8 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  * itself tells.
  *
  * A big beat (a scene with a `trigger`, `beatsDue`) plays after everything else but that, once an
- * occasion; a fall's comes before the intro of the quest that fall opens (602: Busy Skies).
+ * occasion. As a timeline ends (`ending`), the active main quest's intro (a fall opens Busy Skies)
+ * comes last and waits for the timeline summary (609, as the Ships group's card does: 602).
  *
  * A new system's card (`after_scene`, `after_quest`; 582, 594) comes right after the scene or the
  * quest's completion that introduces the system (a quest a win skipped: after Ahead of Schedule).
@@ -361,7 +369,7 @@ export function tellPages(
   v: View,
   mode: 'load' | 'intro' | 'play',
   t: Told,
-  opts: { pilot: boolean; hideSeen: boolean; scenes?: SceneView[]; skipIntro?: boolean; calendar?: (v: View) => number | null },
+  opts: { pilot: boolean; hideSeen: boolean; scenes?: SceneView[]; skipIntro?: boolean; ending?: boolean; calendar?: (v: View) => number | null },
 ): StoryPage[] {
   // Popups due together (Matt, 140): the trigger-based ones first (side quests, events,
   // project completions), then the main-quest boundary last and together, never split: the
@@ -408,7 +416,10 @@ export function tellPages(
       boundary.push(...scenePages(due));
       placed = true;
     } else if (q.id !== t.lastQuest) boundary.push(...introPages(q));
-    boundary.push(...completionPages(q, 'Continue'), ...cardsAfter(questFollowed(q.id)));
+    // 609: the story's last quest, with no payoff and no reward: the ending scene has told it, and "To be
+    // continued" is the last word.
+    const told = v.no_quest === 'story_over' && !q.payoff?.length && !q.reward;
+    boundary.push(...(told ? [] : completionPages(q, 'Continue')), ...cardsAfter(questFollowed(q.id)));
   }
   for (const e of v.event_texts) {
     const key = `${runTag(v)}:${e.id}`;
@@ -443,12 +454,14 @@ export function tellPages(
       scene.push(...introPages(quest));
     }
   }
-  // A big beat plays alone, after everything else due this tick (as an act scene does), but for the quest a
-  // fall opens, whose intro follows the fall's scene. Each scene is followed by its card.
+  // A big beat plays alone, after everything else due this tick (as an act scene does), but for a main
+  // quest's intro as a timeline ends, which waits for its summary. Each scene is followed by its card.
   const beats = beatsDue(v, mode, t, opts.scenes ?? [], opts.pilot, opts.calendar ?? calendarYear);
-  const beatsOf = (fall: boolean) => beats.filter((b) => (b.trigger?.on === 'fall') === fall).flatMap((b) => [...beatPages(b), ...cardsAfter(b.id)]);
-  pages.push(...boundary, ...beatsOf(true), ...scene, ...(due ? cardsAfter(due.id) : []), ...beatsOf(false));
+  const beatPagesDue = beats.flatMap((b) => [...beatPages(b), ...cardsAfter(b.id)]);
+  if (due) scene.push(...cardsAfter(due.id));
+  pages.push(...boundary, ...(opts.ending ? [] : scene), ...beatPagesDue);
   if (ahead.length > 0) pages.push(aheadPage(ahead), ...ahead.flatMap((q) => cardsAfter(questFollowed(q.id))));
+  if (opts.ending) pages.push(...scene.map((p) => ({ ...p, afterSummary: true })));
   // A chain completion nothing follows ends the chain: its button closes it.
   const end = pages.at(-1);
   if (end?.kind === 'payoff' && end.close === 'Continue') end.close = 'OK';

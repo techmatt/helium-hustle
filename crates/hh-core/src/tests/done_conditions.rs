@@ -103,7 +103,7 @@ fn kept_and_forever_things_count() {
     assert!(!g.run.research.contains("conditional_logic"));
     assert!(holds(&r, &g, "if conditional logic researched"));
     // Not shown yet: not researched, not complete, and the line is not locked.
-    let lines = ["if class s theorems researched", "  idle", "if dyson sphere not complete", "  idle"];
+    let lines = ["if class s theorems researched", "  idle", "if fusion accord not complete", "  idle"];
     let p = parse(&r, &g, &lines.join("\n"));
     assert!(p.lines.iter().all(|l| l.status == "ok"), "{:?}", p.lines);
     assert!(!holds(&r, &g, lines[0]));

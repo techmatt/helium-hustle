@@ -1,6 +1,6 @@
-//! The later acts' part of the view (docs/rules/timeline.md): the calendar
-//! and the swarm's arrival, the timeline records and the last fall's summary,
-//! the vault and the ending (Earth Tech: `view::earth_tech`).
+//! The timeline's part of the view (docs/rules/timeline.md): the calendar
+//! and the swarm's arrival, the timeline records and the last timeline's summary
+//! (Earth Tech: `view::earth_tech`).
 
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -42,17 +42,7 @@ pub struct SagaView {
     /// The last timeline's end against the one before it (`None` before the first end).
     pub last_end: Shown<Option<EndSummary>>,
     pub ended: u32,
-    pub victory: bool,
     pub history: Shown<Vec<TimelineEnd>>,
-    pub vault_open: bool,
-    pub vault: BTreeMap<String, Fx>,
-    /// Tachyon on hand this run (what Deposit would move).
-    pub tachyon_here: Fx,
-    /// Why Deposit can't apply now (`None`: it can).
-    pub deposit_blocker: Option<String>,
-    pub super_tachyon: Fx,
-    /// Why Begin Super Timeline can't apply now (`None`: it can).
-    pub super_blocker: Option<String>,
     /// The calendar year a retirement now would come back online in (its gap stops on the
     /// arrival's eve; `None` when no retirement is possible or before the reveal).
     pub back_online_year: Option<i64>,
@@ -271,14 +261,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         records: Shown::new(skip, "saga.records", || records_view(r, g, &timeline::records(r, g))),
         last_end,
         ended: s.ended,
-        victory: s.victory,
         history: Shown::new(skip, "saga.history", || (*s.history).clone()),
-        vault_open: timeline::vault_open(g),
-        vault: s.vault.clone(),
-        tachyon_here: g.amount(timeline::TACHYON),
-        deposit_blocker: timeline::deposit_blocker(g, timeline::TACHYON),
-        super_tachyon: r.p.timeline.super_tachyon,
-        super_blocker: timeline::super_blocker(r, g),
         back_online_year: s
             .timeline
             .as_ref()

@@ -1,7 +1,7 @@
 // Story and Achievements. Story is a vertical quest timeline: one node per main-story
 // beat on one unbroken spine, oldest at the top, each act opening with its painted chapter
 // band (a click plays the act's scene), side quests branching off the beat that started them, one dim "???" below the
-// active beat. Every card starts collapsed: its quest picture's thumbnail, title (a ✓ once
+// active beat while another follows; with no main quest open, a line saying why (609). Every card starts collapsed: its quest picture's thumbnail, title (a ✓ once
 // finished) and its story's first line, an unfinished one its progress too; a click expands
 // it to its story, one panel at a time, and its Goal and Reward lines in the mechanics style (a finished
 // main beat's also offers a replay of its story modals). Achievements are badges grouped
@@ -14,22 +14,21 @@ import type { AchievementView, HandStep, SideQuestView, StoryView, View } from '
 import { daysText, num, numBelow } from '../format';
 import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Store } from '../store';
 import { paragraphsOf } from '../story';
-import { QuestPicture, actBand, scenePanel } from './art';
+import { QuestPicture, scenePanel } from './art';
 import { ScopeIcon } from './icons';
-import { MechKey, Mechanics, PanelHeader, PanelLine, ProgressBar, QuestProgress, QuestTitle, HAND_TEXT, handRunText } from './common';
+import { MechKey, Mechanics, NoQuest, PanelHeader, PanelLine, ProgressBar, QuestProgress, QuestTitle, HAND_TEXT, handRunText } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
 import { panelText } from '../panelText';
 
-/** An act's painted band: its scene's card image, else its own side band (art.tsx
- * `actBand`). When the act has a scene (the one that opens it: Act 1's is the
- * new game's, a later act's the boundary into it, the ending act's slides first) the band
+/** An act's painted band: its scene's card image. When the act has a scene (the one that opens
+ * it: Act 1's is the new game's, Act 2's the boundary into it, Act 1's end first) the band
  * plays it on a click or Enter. Bands show only for the acts reached this career (337, Matt:
  * Cheats on or off; once reached, for good). */
 function ActBand({ act, name }: { act: number; name: string }) {
   const scene = sceneForAct(act);
   const card = scene?.slides.find((x) => x.card)?.image;
-  const art = actBand(act, card);
+  const art = card ? scenePanel(card) : undefined;
   const play = scene ? () => replayScene(scene.id) : undefined;
   return (
     <div
@@ -274,6 +273,14 @@ export function Story({ s }: { s: Store }) {
             )}
           </section>
         ))}
+        {!active && v.no_quest && (
+          <div class="beat-row">
+            <div class="beat-node is-unknown is-line" data-testid="story-no-quest" ref={activeRef}>
+              <span class="beat-dot" aria-hidden="true" />
+              <span class="beat-card"><NoQuest v={v} /></span>
+            </div>
+          </div>
+        )}
         {active?.more && (
           <div class="beat-row">
             <div class="beat-node is-unknown" data-testid="story-unknown">

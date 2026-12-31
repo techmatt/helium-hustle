@@ -435,18 +435,11 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
 }
 
 /// A locked building's requirement, named (329); none while unlocked. An Earth Tech flag is
-/// named by the upgrade (or its part) that sets it; an event-gated building by the event
-/// that opens it this run.
+/// named by the upgrade (or its part) that sets it.
 fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
     use crate::content::Requirement as R;
     if economy::unlocked(g, b) {
         return None;
-    }
-    if economy::requirement_met(g, &b.requires) {
-        return Some(match super::requires::opens_building(&b.id) {
-            Some(e) if !e.title.is_empty() => format!("Opened by {} this run", e.title),
-            _ => "Opened by an event this run".to_string(),
-        });
     }
     Some(match economy::waits_on(g, &b.requires) {
         R::None | R::AllOf { .. } => return None,

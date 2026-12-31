@@ -21,8 +21,7 @@ Three columns, a status bar:
   short of fuel. Stats: this run's tiles (`RunTiles.tsx`, Retirement's too) beside Boredom by source, every other
   resource's breakdown in packed columns (`Packed.tsx`, `columnPack.ts`), Runs compared, Active modifiers. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
-  Achievements: the grid (282), rows of six with each entry's progress and each row's reward. Acts 3 and 4 (`Saga.tsx`, DRAFT; `docs/arc.md`):
-  Vault, Dyson (the outcome, once won).
+  Achievements: the grid (282), rows of six with each entry's progress and each row's reward.
 - **Right** (`Right.tsx`): the quest box, the main quest's block over the open side quests' (small progress
   cells), which stays put while the rest (`.col-right`) scrolls; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
