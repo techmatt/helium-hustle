@@ -2,7 +2,8 @@
 //! game knows exactly one replacement for, that replacement; nothing for any other. Three kinds,
 //! in order: a word misspelled by one letter, a variable with no `var` line, and an error whose
 //! message gives the exact line. (616) And for a line warned that nothing sets a variable to its text, the one
-//! text it could hold that is a letter away. Display only: no rule reads it, and nothing changes without a
+//! text it could hold that is a letter away; (620) for one warned that nothing is saved under its name, the one
+//! saved name that is. Display only: no rule reads it, and nothing changes without a
 //! click.
 //!
 //! Whatever the kind, a fix is offered only when the draft, read again with it in, has the line
@@ -45,7 +46,7 @@ pub struct Fix {
 }
 
 /// The fixes of the red lines in `text`, a draft of program `program`, and (616) of the lines whose text
-/// nothing sets: at most one a line, in order.
+/// nothing sets, (620) or that load by a name nothing is saved under: at most one a line, in order.
 pub fn fixes(r: &Rules, g: &GameState, text: &str, program: u32) -> Vec<Fix> {
     let h = drafted(r, g, text, program);
     let read = warned(r, &h, read_text(r, &h, text), Some(program));
@@ -60,6 +61,7 @@ pub fn fixes(r: &Rules, g: &GameState, text: &str, program: u32) -> Vec<Fix> {
     let d = Draft { r, g, h, program, lines: text.split('\n').collect(), before, read: RefCell::default() };
     let fix = |k: usize| match &d.before[k] {
         l if l.status == "red" => d.fix(k, offered.as_ref()?),
+        l if warns(l) && programs::is_load_line(&entries[l.entry?]) => d.saved_as(k),
         l if warns(l) => d.respelled(k, &entries[l.entry?].op, texts.as_ref()?),
         _ => None,
     };
@@ -145,6 +147,39 @@ impl Draft<'_> {
         let ((from, open), (to, _)) = (quotes.get(2 * k)?, quotes.get(2 * k + 1)?);
         let new = format!("{}{right}{}", &raw.trim()[..from + open.len()], &raw.trim()[*to..]);
         match self.one(line, indent, vec![new]) {
+            Found::One(text) => Some(Fix { line, kind: FixKind::Line, at: line, text, select: None }),
+            _ => None,
+        }
+    }
+
+    /// (620) Line `line`, a `load` by a name nothing is saved under, with the one saved name a letter away,
+    /// capitals aside. Two names that differ in capitals alone are two.
+    fn saved_as(&self, line: usize) -> Option<Fix> {
+        let raw = self.lines[line];
+        // The first name in the line, its braces too, that nothing is saved under.
+        let wrong = RefCell::new(None);
+        with_names(raw, &|verb, name| {
+            let op = Op::act(verb, Some(name), None, None);
+            if wrong.borrow().is_none() && programs::nothing_saved(&self.h, &op).is_some() {
+                *wrong.borrow_mut() = Some((verb, name.to_string()));
+            }
+            None
+        });
+        let (verb, name) = wrong.into_inner()?;
+        let career = &self.h.career;
+        let saved: BTreeSet<&str> = if verb == Verb::LoadTalents {
+            career.talents.iter().map(|t| t.name.as_str()).collect()
+        } else {
+            career.library.iter().map(|l| l.name.as_str()).collect()
+        };
+        let low = name.to_lowercase();
+        let mut close = saved.into_iter().filter(|n| near(&low, &n.to_lowercase()));
+        let (Some(right), None) = (close.next(), close.next()) else {
+            return None;
+        };
+        let new = with_names(raw, &|v, n| (v == verb && n == name).then(|| right.to_string()))?;
+        let indent = &raw[..raw.len() - raw.trim_start().len()];
+        match self.one(line, indent, vec![new.trim().to_string()]) {
             Found::One(text) => Some(Fix { line, kind: FixKind::Line, at: line, text, select: None }),
             _ => None,
         }

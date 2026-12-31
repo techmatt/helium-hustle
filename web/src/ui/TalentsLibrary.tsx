@@ -17,6 +17,7 @@ import { act, store } from '../store';
 import { tip } from './helpText';
 import { ListRow, useRowMenus } from './ListRow';
 import { nextNumbered, savedIndex, useSavedFlash } from './savedFlash';
+import { renameSaved } from './textDraft';
 import { panelText } from '../panelText';
 import { PanelLine } from './common';
 
@@ -96,7 +97,7 @@ export function TalentsLibrary({ cx, nameMax, say, plan }: { cx: CortexView; nam
               btn="cx-btn"
               name={t.name}
               nameMax={nameMax}
-              onRename={(name) => act({ type: 'rename_talents', setup: i, name })}
+              onRename={(name) => renameSaved({ type: 'rename_talents', setup: i, name })}
               label={
                 <span class="loadout-name" data-testid={`talents-name-${i}`}>
                   {t.name}

@@ -58,13 +58,14 @@ The ways IndexedDB fails that the page must survive, each found in a review and 
 
 ## Saves
 
-- **Named saves** are rows in the Programs Library's layout and wording: a "Save game as
+- **Named saves** are rows in the Programs Library's layout: a "Save game as
   [name] Save" box, then per row **Load** and **Overwrite**, and under "…" **Rename**,
   **Export** and **Delete**. Saving under a name already held replaces that save, and a
   rename to a name another save holds is refused. Overwrite and Save show no notice (the
   row flashes); Delete asks first. The row is the Library's own (429: `ui/ListRow.tsx`, the
   Talents library's too): "…" closes on a press outside the row, on Esc, or when focus
-  leaves the row; Rename's box renames on Enter and cancels on Esc or leaving it.
+  leaves the row; Rename's box takes the whole row (620: none of its buttons shows), the name selected; Enter or a press
+  elsewhere keeps the new name, Esc cancels, a blank or unchanged one changes nothing.
 - **Autosaves** are their own list, the newest few (`saves.ts` `MAX_AUTOSAVES`): one every
   few minutes of play (`AUTOSAVE_MS`), and one of the game in play just before anything
   replaces it (a load, a restart, a new game, a backup). None is written while the newest

@@ -7,8 +7,8 @@ decisions. How each works: [rules/cortex.md](../rules/cortex.md), *Switching*, *
 and [rules/cortex-setups.md](../rules/cortex-setups.md), *Talents library*; the panel: [ui/cortex.md](../ui/cortex.md), *The Talents library*.
 
 - **The Talents library (Matt, Dec 14; 360).** Talent setups have their own library, apart from
-  programs, labeled "Talents" in the Cortex, in the Programs view's Library pattern (Overwrite beside
-  Load since 395). Loading is a free respec into the setup; loading a program never touches talents.
+  programs, labeled "Talents" in the Cortex, in the Programs view's Library pattern, but with Overwrite beside
+  Load (395; 620: it stays here, though the programs' own row lost its Save). Loading is a free respec into the setup; loading a program never touches talents.
   No cap (the list scrolls). A program's `load talents "<name>"` line does what Load does
   ([programs-meta.md](programs-meta.md), *Metaprogramming lines*). *(defaults, 360)* The panel
   sits in the Cortex's left column above the Grand Theorems; the library is kept through
@@ -16,6 +16,8 @@ and [rules/cortex-setups.md](../rules/cortex-setups.md), *Talents library*; the 
   [ui-options.md](ui-options.md)); a setup's name follows a saved program's rules. Saving under a
   held name replaces that setup in place, and saves are quiet (Matt, Dec 17; 389,
   392: [programs-library.md](programs-library.md), *Saving under a held name overwrites*, *Saves are quiet*).
+  A rename works as a program's, and the `load talents` lines that load the setup follow it (Matt, Dec 31; 620:
+  [programs-library.md](programs-library.md), *A rename follows into the lines*).
 - **Ordered setups and loading (Matt, Dec 7; 290; Dec 20; 432).** A setup keeps the order its
   talents were taken in. One that costs more than the player has is not refused, by the Load
   button outside planner mode or the `load talents` line: it fills in order and stops when the points run

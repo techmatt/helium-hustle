@@ -127,7 +127,7 @@ Insight record, [timeline-records.md](timeline-records.md)).
 | `cortex_draft` (opens a draft; nothing if one is open: *Draft*) | not unlocked |
 | `save_talents {slot, name, plan?}` (`slot` null: a new setup; `plan`: the planner's, saved in place of the build) | not unlocked; no such setup; a blank or overlong name; a `plan` that is not a legal tree in its order |
 | `load_talents {setup}` | not unlocked; no such setup |
-| `rename_talents {setup, name}` / `delete_talents {setup}` | no such setup; a blank or overlong name (deleting moves later setups up) |
+| `rename_talents {setup, name}` / `delete_talents {setup}` | no such setup; a blank or overlong name, or one another setup has (620: the `load talents` lines follow, [programs-library.md](programs-library.md), *Renaming*; deleting moves later setups up) |
 | `import_talents {talents}` (all replaced: the web copy) | a blank or overlong name |
 
 ## Params

@@ -5,9 +5,10 @@
 // whatever the caller puts under it (Saves' Delete confirm). One behavior for all three:
 // - the "…" button opens and closes the menu; a press outside the row, focus leaving the
 //   row, or Esc closes it; picking an item acts, then closes it;
-// - Rename swaps the name for a box holding it, focused: Enter renames (not to a blank
-//   name), Esc or focus leaving cancels, and Esc there reaches nothing behind it (a view's
-//   or the Menu's close).
+// - Rename swaps the whole row for a box holding the name, selected, so no other button of the
+//   row can be taken for its own (620, Matt: the old Save beside it was). Enter or a press
+//   elsewhere keeps the new name, a blank or unchanged one changing nothing; Esc cancels, and
+//   reaches nothing behind it (a view's or the Menu's close). The caller refuses a held name.
 // The callers draw the name, the row's buttons and the menu's items themselves (their tips,
 // classes and `data-testid`s stay in their files, where scripts/testids.mjs reads them).
 
@@ -44,7 +45,18 @@ export function useRowMenus<K extends string | number>(attr: string): RowMenus<K
 function RenameBox({ name, max, onRename, onDone }: { name: string; max: number; onRename: (name: string) => void; onDone: () => void }) {
   const [text, setText] = useState(name);
   const box = useRef<HTMLInputElement>(null);
-  useEffect(() => box.current?.focus(), []);
+  // Closed: a box going away while it is typed in may still blur.
+  const left = useRef(false);
+  useEffect(() => {
+    box.current?.focus();
+    box.current?.select();
+  }, []);
+  const leave = (to: string | null) => {
+    if (left.current) return;
+    left.current = true;
+    onDone();
+    if (to !== null && to.trim() !== '' && to.trim() !== name) onRename(to.trim());
+  };
   return (
     <input
       type="text"
@@ -53,18 +65,17 @@ function RenameBox({ name, max, onRename, onDone }: { name: string; max: number;
       aria-label={panelText('lists.new_name')}
       maxLength={max}
       ref={box}
-      onInput={(e) => setText((e.target as HTMLInputElement).value)}
+      onInput={(e) => setText(e.currentTarget.value)}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' && text.trim()) {
-          onRename(text);
-          onDone();
-        } else if (e.key === 'Escape') {
+        if (e.key === 'Enter') leave(e.currentTarget.value);
+        else if (e.key === 'Escape') {
           // Cancels the rename only, not the whole view or the Menu.
           e.stopPropagation();
-          onDone();
+          leave(null);
         }
       }}
-      onBlur={onDone}
+      // The window losing the focus is no press elsewhere: the box stays.
+      onBlur={(e) => document.activeElement !== e.currentTarget && leave(e.currentTarget.value)}
     />
   );
 }
@@ -102,10 +113,11 @@ export function ListRow<K extends string | number>({
   /** The menu's items (`role="menuitem"` buttons). */
   items: ComponentChildren;
   below?: ComponentChildren;
-  /** What stands between the name and the "…" button: tags, a count, Load, Overwrite. */
+  /** What stands between the name and the "…" button: tags, a count, Load, Overwrite. Not shown while renaming. */
   children: ComponentChildren;
 }) {
   const open = rows.menu === id;
+  const renaming = rows.renaming === id;
   const close = () => rows.setMenu(null);
   return (
     <li
@@ -119,19 +131,25 @@ export function ListRow<K extends string | number>({
       onKeyDown={(e) => e.key === 'Escape' && open && (e.stopPropagation(), close())}
     >
       <div class="loadout-row">
-        {rows.renaming === id ? <RenameBox name={name} max={nameMax} onRename={onRename} onDone={() => rows.setRenaming(null)} /> : label}
-        {children}
-        <button
-          type="button"
-          class={`${btn} loadout-more`}
-          data-testid={menuTestid}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          aria-label={panelText('lists.more_for', { name })}
-          onClick={() => rows.setMenu(open ? null : id)}
-        >
-          …
-        </button>
+        {renaming ? (
+          <RenameBox name={name} max={nameMax} onRename={onRename} onDone={() => rows.setRenaming(null)} />
+        ) : (
+          <>
+            {label}
+            {children}
+            <button
+              type="button"
+              class={`${btn} loadout-more`}
+              data-testid={menuTestid}
+              aria-haspopup="menu"
+              aria-expanded={open}
+              aria-label={panelText('lists.more_for', { name })}
+              onClick={() => rows.setMenu(open ? null : id)}
+            >
+              …
+            </button>
+          </>
+        )}
       </div>
       {open && (
         // An item's click acts, then bubbles here and the menu closes (a disabled item
@@ -140,7 +158,7 @@ export function ListRow<K extends string | number>({
           {items}
         </div>
       )}
-      {below}
+      {!renaming && below}
     </li>
   );
 }

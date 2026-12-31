@@ -59,7 +59,10 @@ unsaved edits. Every reason shown names the tab ("Program B has unsaved edits").
 **A `load` line's name** (619, Matt; `variables::name_among`), a saved program's or a talent setup's, quoted or a
 text variable's: the first saved one with exactly that name, else the first that differs only in capitals. The variables
 that program declares, whether it is already loaded, and a failure's note go by the same one. Saving, renaming and
-importing mind capitals.
+importing mind capitals. (620) A line whose name nothing is saved under carries a warning (`programs::warning`: it still
+runs, and fails; a lock's note comes first): No saved program is named "PhaseX". By a text variable, only when none of the
+texts it could hold names one ([programs-variables-text.md](programs-variables-text.md)); a `load {...}` line carries
+that of the first `load` in its braces; the empty library's placeholder has none.
 
 **Load failures** (416). A `load <saved program> into`, `load {...} into` or `load talents`
 line that fails (outcome `failed`) is listed for the day it failed

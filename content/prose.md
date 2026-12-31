@@ -7713,17 +7713,21 @@ The startup program: it loads into Program A at the start of every run
 
 Replace Program {program}'s lines with these
 
-### `panels:library.save_source.text` 641e6ab8
+### `panels:library.save_source.text` 6629969b
 
-Save Program {program}'s lines over this one, its source (Ctrl+S)
+Save Program {program}'s lines over {name}, its source (Ctrl+S)
 
-### `panels:library.save_again.text` 1343af4d
+### `panels:library.save_over.text` 006e8ee7
 
-Press again to save Program {program}'s lines over this one
+Replace the lines saved as {name} with Program {program}'s
 
-### `panels:library.save_over.text` 2f34d10c
+### `panels:library.discard.text` df13f6c7
 
-Save Program {program}'s lines over this one, keeping its name (asks first)
+Discard edits?
+
+### `panels:library.replace_again.text` 58fd5c80
+
+Press again to replace Program {program}'s lines, unsaved edits and all, with these
 
 ### `panels:light.processor.text` 4a9b144d
 
@@ -8088,6 +8092,26 @@ This project can be built more than once. Without 'up to N', this line is done a
 ### `panels:line.never_true.text` 13989015
 
 ⚠ never true
+
+### `panels:line.not_saved.text` c4559e3a
+
+⚠ not saved
+
+### `panels:line.no_saved_program.text` b9a2cb73
+
+No saved program is named "{name}".
+
+### `panels:line.no_saved_talents.text` 86db188e
+
+No saved talent setup is named "{name}".
+
+### `panels:line.no_text_program.text` f3656958
+
+None of the texts {name} could hold names a saved program.
+
+### `panels:line.no_text_talents.text` 8cfb65d9
+
+None of the texts {name} could hold names a saved talent setup.
 
 ### `panels:line.nothing_sets.text` 3b9601ef
 

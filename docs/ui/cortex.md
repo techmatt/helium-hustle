@@ -58,7 +58,7 @@ Scripts: each mark carries `data-lit` (`1` glowing); a capstone, `data-axiom-glo
 ## The Talents library
 
 "Save talents as [name] Save", then a row per saved setup: its name, its size ("12 talents":
-its ranks and Theorems), Load, Overwrite and a "…" menu (Rename, Delete). The list scrolls. A save shows
+its ranks and Theorems), Load, Overwrite and a "…" menu (Rename, Delete; the box as in [menu.md](menu.md), *Saves*). The list scrolls. A save shows
 no notice: the row it wrote flashes, and a refused one says why. Load is a free respec
 into the setup; while the player has paused it is a draft edit, as any Cortex edit is: `store.ts` sends
 `cortex_draft` first when the speed is 0 and no modal holds the clock.

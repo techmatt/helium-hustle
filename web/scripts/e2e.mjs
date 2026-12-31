@@ -1582,6 +1582,9 @@ async function textLayout() {
   check(/^\s*7\b/.test(count), `the Library counts its lines without them: "${count}"`);
   await setValue(AREA, 'idle');
   await sleep(400);
+  // 620: over unsaved edits the first press only asks.
+  await click(`[data-testid="loadout-load-${slot}"]`);
+  await sleep(100);
   await click(`[data-testid="loadout-load-${slot}"]`);
   await sleep(200);
   const loaded = await reopen();

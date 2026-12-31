@@ -24,12 +24,12 @@ it). For a text line with the caret at its end, the rest of the word being typed
   `else:` comes before `else if`; it and `until done:` bring their colon, where a condition may go on.
 
 **Fixes** (615, Matt; `program_text::fixes`, wasm `program_fixes`; display only, and nothing changes without a
-click). For a red line of a draft, or (616) one comparing with a text nothing sets, the one replacement the game knows, or nothing. Offered only when the draft read again
+click). For a red line of a draft, one comparing with a text nothing sets (616), or a `load` whose quoted name nothing is saved under (620), the one replacement the game knows, or nothing. Offered only when the draft read again
 with it has the line no longer red and no other line newly red, and when one way alone does. In order:
 - **A misspelling:** one word with one letter wrong, missing or extra, or two neighbors swapped (a digit is no
   letter: `STAGE_2` is no slip of `STAGE_1`). Matched with what All instructions lists now, the
   player's variables and the draft's lists, so nothing unmet is named; two lines it could be, no fix.
-  A text nothing sets is one word here, matched with those the variable could hold.
+  A text nothing sets is one word here, matched with those the variable could hold, and so is a `load` line's name, with the saved ones.
 - **A missing variable:** `var X = <value>` below the `var` lines at the top. The value is the number, name or text the
   line gives X, else the first line that gives it one; none, and X only a number's place, 0 (selected after the click). A resource's
   name is the resource only where another line uses X as one (`promote X`), else its amount, so 0. None where X stands

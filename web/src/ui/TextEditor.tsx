@@ -114,6 +114,8 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // 443: a clear the browser's undo knows nothing of (made in Blocks, or before this text area
   // opened or its text was rewritten): Ctrl+Z on the empty text puts it back.
   const elsewhere = useRef<number | null>(p.undo_clear);
+  // 620: the draft as a rename just left it: no typing, so what holds it back from applying still does.
+  const renamedTo = useRef<string | null>(null);
   // The page rewrites the text: the browser's undo history of it is gone.
   const rewrite = (text: string) => {
     drops.current = [];
@@ -156,8 +158,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   }, [s.version]);
 
   // 524: a variable came, went or changed type (a line in another program, the Variables panel):
-  // the lines naming it read otherwise now, paused too.
-  const names = v.variables.map((x) => `${x.name}:${x.kind}`).join();
+  // the lines naming it read otherwise now, paused too. 620: so do `load` lines as a program or talent
+  // setup is saved, renamed or deleted.
+  const names = JSON.stringify([v.variables.map((x) => [x.name, x.kind]), v.library.map((l) => l.name), v.talents.map((t) => t.name)]);
   const namesSeen = useRef(names);
   useEffect(() => {
     if (namesSeen.current === names) return;
@@ -434,6 +437,24 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         setApplyError(null);
         syncDraft(program, false);
       },
+      // 620: the draft, the text it is compared with, and the texts an undo would bring back.
+      rename: (to) => {
+        const l = latest.current;
+        const [text, own] = [to(l.draft), to(l.base.text)];
+        const stale = [...drops.current, ...redrops.current].some((d) => to(d.text) !== null);
+        const synced = JSON.stringify(store.view.programs[program]?.entries ?? []) === l.base.entries;
+        return () => {
+          if (text === null && own === null && !stale) return;
+          const entries = synced ? JSON.stringify(store.view.programs[program]?.entries ?? []) : l.base.entries;
+          const next = { entries, text: own ?? l.base.text };
+          const draft = text ?? l.draft;
+          latest.current = { draft, base: next, parsed: parse(draft, program) };
+          setBase(next);
+          setParsed(latest.current.parsed);
+          if (text !== null) renamedTo.current = text;
+          if (text !== null || stale) rewrite(draft);
+        };
+      },
     });
     return () => {
       drafts.delete(program);
@@ -455,6 +476,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     return !!a && document.activeElement === a && numberHalfTyped(a.value, a.selectionStart, latest.current.base.text);
   };
   useEffect(() => {
+    const byRename = renamedTo.current === draft;
+    renamedTo.current = null;
+    if (byRename && held !== null) return;
     setHeld(!pausedNow.current && draft !== latest.current.base.text ? 'running' : null);
     if (!pausedNow.current) return;
     const fire = () => {

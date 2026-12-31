@@ -456,6 +456,15 @@ pub fn program_fixes(state_json: &str, text: &str, program: u32) -> Result<Strin
     Ok(to_json(&hh_core::program_text::fixes(&r, &g, text, program)))
 }
 
+/// (620) A draft's text after the rename `action_json` (`rename_loadout` or `rename_talents`), asked before it
+/// is applied, or `null` where it changes nothing (`hh_core::modules::programs::renamed_draft`).
+#[wasm_bindgen]
+pub fn renamed_draft(state_json: &str, action_json: &str, text: &str) -> Result<String, JsValue> {
+    let (r, g) = load(state_json)?;
+    let a: Action = parse(action_json, "action")?;
+    Ok(to_json(&hh_core::modules::programs::renamed_draft(&r, &g, &a, text)))
+}
+
 /// (512) What each word of text line `line` of a draft of program `program` is, or comes to now:
 /// `[{"from", "to", "role", "card"?, "main"?, "said": [{"row", "vars"}]}]`
 /// (`hh_core::program_hovers::draft_line`).

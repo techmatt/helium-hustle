@@ -397,12 +397,18 @@ pub const WARNING_ROWS: &[(&str, &[&str])] = &[
     ("line.fund_once", &[]),
     ("line.never_true", &[]),
     ("line.nothing_sets", &["name", "text"]),
+    ("line.not_saved", &[]),
+    ("line.no_saved_program", &["name"]),
+    ("line.no_saved_talents", &["name"]),
+    ("line.no_text_program", &["name"]),
+    ("line.no_text_talents", &["name"]),
 ];
 
 /// (466) What the editors warn of on line `line`, which still runs: a `fund` of
 /// a repeatable project (not `fund P 0`, nor 470's line for one resource) with no `up to`, anywhere
 /// inside an `until done:`; (616) a condition that compares a text variable with a text it could never
-/// hold ([`variables::never_holds`]). `texts`: what the programs give the text variables, asked for only then.
+/// hold ([`variables::never_holds`]); (620) a `load` line that names nothing saved ([`names_nothing`]).
+/// `texts`: what the programs give the text variables, asked for only where a line needs them.
 pub fn warning(
     g: &GameState,
     entries: &[Entry],
@@ -419,6 +425,9 @@ pub fn warning(
             full: say("line.nothing_sets", [("name", text(name)), ("text", text(with))]),
         });
     }
+    if super::is_load_line(&entries[line]) {
+        return names_nothing(g, &entries[line], texts);
+    }
     let e = variables::named(g, &entries[line]);
     let Op::Act { verb: Verb::Fund, target: Some(p), resource: None, amount, up_to: None, .. } = &e.op else {
         return None;
@@ -427,6 +436,33 @@ pub fn warning(
     let inside = || loops_around(entries, line).iter().any(|&u| matches!(entries[u].op, Op::UntilDone {}));
     (*amount != Some(Amount::N(0)) && repeats && inside())
         .then(|| Warning { short: say("line.done_after_first", []), full: say("line.fund_once", []) })
+}
+
+/// (620) A `load` line's warning where no saved program or talent setup has the name it gives, or any of the
+/// texts its variable could hold; for a `load {...}` line, that of the first line in its braces with one.
+fn names_nothing(g: &GameState, e: &Entry, texts: &dyn Fn() -> Rc<variables::Texts>) -> Option<Warning> {
+    let Op::Act { verb, target, .. } = &e.op else {
+        return None;
+    };
+    let talents = *verb == Verb::LoadTalents;
+    let (row, name) = match (verb, target, &e.var) {
+        (Verb::LoadInline, Some(code), _) => {
+            let lines = crate::program_text::inline_lines(code).ok()?;
+            return lines.iter().filter(|e| super::is_load_line(e)).find_map(|e| names_nothing(g, e, texts));
+        }
+        (_, _, Some(v)) => {
+            let none = |t: &String| super::nothing_saved(g, &Op::act(*verb, Some(t), None, None)).is_some();
+            if variables::kind(g, v) != Some(VarType::Text) || !texts().of(g, v).iter().all(none) {
+                return None;
+            }
+            (if talents { "line.no_text_talents" } else { "line.no_text_program" }, v.as_str())
+        }
+        _ => {
+            let (_, name) = super::nothing_saved(g, &e.op)?;
+            (if talents { "line.no_saved_talents" } else { "line.no_saved_program" }, name)
+        }
+    };
+    Some(Warning { short: say("line.not_saved", []), full: say(row, [("name", text(name))]) })
 }
 
 /// (456) A line's goal met now, for `until done`: [`held`]'s targets, `research <item>`

@@ -11,6 +11,19 @@ duplicate; duplicates already held, from an import, stay until deleted); loading
 processors unchanged. Its `var` lines carry its variables' start values
 ([programs-variables.md](programs-variables.md)). A saved program keeps every line, locked, note and unparsed ones too, and its blank lines (492; not in its count of lines).
 
+**Renaming** (620; `rename_loadout`, `loadouts::Rename`). A name another saved program has is refused (capitals count);
+the same name changes nothing. The `load "<program>" into` lines that load the program under its old name
+([programs-verbs.md](programs-verbs.md), *A `load` line's name*) take the new one: in every saved program, in every
+tab (with the lines it was last saved with and those `undo_clear` puts back), in the code of `load {...}` braces, and
+in a line kept as text that reads as a `load`. It is no edit: `Program.saved`, pointers, variables and a hands-free run
+stand. A text a variable holds stays, and so does code in braces that a name with a double quote in it would break. A game saved
+before the rename (a named save, a restart point) keeps the old name in its tabs' lines, which then name nothing. The page puts a Text draft through the same rule (wasm `renamed_draft`).
+`rename_talents` does all this for a setup and the `load talents "<setup>"` lines.
+
+**The order shown** (620, display only; the view's `library_order`): the startup program, then by name, capitals
+aside, a number in a name by its size (Phase2 before Phase10). The Library and the `load` choices use it; slots, and
+"the first" of two names, go by the order saved.
+
 **Unsaved edits (395).** Each tab keeps how its lines stand against the library
 (`Program.saved`): `never` loaded or saved, the `same` lines as last loaded into it or saved
 from it, or edited since (`was`, with those lines). A tab has unsaved edits when it holds
@@ -22,7 +35,7 @@ own and stays unsaved, 493: any other takes the load's); `set_program` and
 `edit_program` are edits. (398) A tab also has unsaved edits, empty or not, while
 `Program.draft` is set: the page's Text editor holds a draft of it not applied yet
 (`set_program_draft`, sent when that changes; no program edit). The `load` verb never replaces unsaved edits
-([programs-verbs.md](programs-verbs.md)), its inline form (410) and a load into `this` (442, the line's own tab) included; `load_loadout` always replaces, and a run's
+([programs-verbs.md](programs-verbs.md)), its inline form (410) and a load into `this` (442, the line's own tab) included; `load_loadout` always replaces (the page asks first, 620), and a run's
 start loads the startup program over saved lines only (549, [programs-startup.md](programs-startup.md)). A new run's tabs
 stand as they did; a new game's start empty, `never`.
 

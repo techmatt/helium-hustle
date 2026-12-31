@@ -311,6 +311,7 @@ fn skip_shown(v: &mut crate::view::View) {
     v.timeline_runs = Shown::Skipped("timeline_runs");
     v.kept_research = Shown::Skipped("kept_research");
     v.verbs = Shown::Skipped("verbs");
+    v.library_order = Shown::Skipped("library_order");
     v.variable_types = Shown::Skipped("variable_types");
     v.story = Shown::Skipped("story");
     v.event_texts = Shown::Skipped("event_texts");

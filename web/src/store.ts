@@ -1069,6 +1069,16 @@ export function programFixes(text: string, program: number): LineFix[] {
   return engine.programFixes(game.state, text, program);
 }
 
+/** (620) Plays the days owed now, for what is read off the game just before an `act`: none pass between. */
+export function settleClock(): void {
+  if (!stoodDown && !held() && !pilotBusy()) clock.wake();
+}
+
+/** (620) A Text draft's text after `rename`, asked before it is applied: null where it changes nothing. */
+export function renamedDraft(rename: Action, text: string): string | null {
+  return engine.renamedDraft(game.state, rename, text);
+}
+
 /** (512) The hovers on one line of a Text draft, against the game in play. */
 export function draftLineHovers(text: string, line: number, program: number): LineHover[] {
   return engine.draftLineHovers(game.state, text, line, program);

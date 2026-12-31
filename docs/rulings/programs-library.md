@@ -16,10 +16,18 @@ panel and its rows: [programs-panels.md](programs-panels.md).
   the Talents library ([cortex-setups.md](cortex-setups.md)) alike, saving under a name already in that
   library replaces that entry in place (its position kept), no duplicate, no confirm dialog.
   Duplicate names already held stay until deleted; a save under that name replaces the first
-  one listed.
+  one saved.
 - **Saves are quiet (Matt, Dec 17; 392; replaces 389's "Replaced <name>" notice).** In both
-  libraries a save (new, over a held name, or a row's Save) shows no notice; the row it wrote
+  libraries a save (new, over a held name, or over a tab's source or a setup by its row) shows no notice; the row it wrote
   flashes briefly in the list, scrolled into view. A refused save (an empty name, say) still
   says why.
+- **A rename follows into the lines (Matt, Dec 31; 620).** Renaming a saved program changes the
+  `load "<program>" into` lines that load it today, in every saved program and every tab, an open Text
+  draft and code in `load {...}` braces included; a talent setup's rename does so for `load talents`. *Why:* a
+  rename is not an edit, so nothing that worked should stop: no tab becomes unsaved, no program restarts, no
+  variable resets, and a hands-free run goes on. Texts in variables (`NEXT = "PhaseB"`) stay as written, since a
+  text may mean anything. A name another entry has is refused; names that differ only in capitals are two.
+  *Defaults (620):* a line that doesn't read yet, kept as text, counts by its words only where they read as a
+  `load`; a draft's own undo history ends at the rename.
 - **Programs persist (2026-11-22).** A player's programs carry over across runs (a saved
   library); built as the loadout library (*Program loadouts*, above).

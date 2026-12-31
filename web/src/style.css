@@ -4013,6 +4013,10 @@ button.go:hover:not(:disabled) {
   flex: 1;
   min-width: 0;
 }
+/* The box is taller than a row's text: the rows below stay put as it opens. */
+.loadout-row .loadout-rename {
+  margin-block: -2px;
+}
 .library-list .loadout-name {
   cursor: help;
   overflow: hidden;
@@ -4043,7 +4047,7 @@ button.go:hover:not(:disabled) {
   color: var(--muted);
 }
 /* 402: the open tab's source program: light green clean, yellow with unsaved edits; a row's
-   Save asking "Overwrite?" stands out. */
+   Load asking "Discard edits?" stands out (620). */
 .library-list li.source-clean {
   background: var(--met-tint);
 }

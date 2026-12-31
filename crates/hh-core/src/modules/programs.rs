@@ -136,7 +136,7 @@ pub fn load_failed_why(g: &GameState, program: u32, line: u32) -> Said {
 /// (616) A `load` line's name where nothing is saved under it, and what it names: a saved program or
 /// a talent setup. `None` for the empty library's placeholder, which loads nothing and is done (391), and for
 /// any other line. `op` has its variable's text in it ([`variables::named`]).
-pub(super) fn nothing_saved<'a>(g: &GameState, op: &'a Op) -> Option<(&'static str, &'a str)> {
+pub(crate) fn nothing_saved<'a>(g: &GameState, op: &'a Op) -> Option<(&'static str, &'a str)> {
     let Op::Act { verb, target, .. } = op else {
         return None;
     };

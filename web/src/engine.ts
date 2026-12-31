@@ -2045,6 +2045,8 @@ export interface View {
   variable_name_max: number;
   /** The loadout library (career): saved programs, in slot order. */
   library: Loadout[];
+  /** (620) Its slots in the order the Library lists them: the startup program, then by name. */
+  library_order: number[];
   /** (360) The Talents library as saved (kept in browser storage too, as the library). */
   talents: { name: string; setup: unknown }[];
   /** The startup program's library slot (293). */
@@ -2247,6 +2249,8 @@ export const engine = {
   programComplete: (state: string, text: string, line: number, program: number): Completion | null => JSON.parse(wasm.program_complete(state, text, line, program)),
   /** (615) The click-to-fix of each red line, and (616) of each with a warning, there is one for. */
   programFixes: (state: string, text: string, program: number): LineFix[] => JSON.parse(wasm.program_fixes(state, text, program)),
+  /** (620) A draft's text after `rename`, asked before it is applied; null where it changes nothing. */
+  renamedDraft: (state: string, rename: Action, text: string): string | null => JSON.parse(wasm.renamed_draft(state, JSON.stringify(rename), text)),
   /** (512) What each word of text line `line` of a draft of program `program` is, or comes to now. */
   draftLineHovers: (state: string, text: string, line: number, program: number): LineHover[] => JSON.parse(wasm.draft_line_hovers(state, text, line, program)),
   /** (512) The same for line `line` of program `program` as it stands (Blocks). */

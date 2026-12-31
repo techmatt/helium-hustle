@@ -26,12 +26,14 @@ mod complete;
 mod fix;
 mod instructions;
 mod names;
+mod saved_names;
 mod write;
 pub use complete::{complete, complete_draft, Completion};
 pub use fix::{fixes, Fix, FixKind};
 pub use instructions::{instructions, Instruction, InstructionChoice, InstructionGroup};
 use names::*;
 pub(crate) use names::{list_name, list_pieces, var_parts, var_text, QUOTES, TEXT_BESIDE};
+pub(crate) use saved_names::{rename_lines, with_names};
 pub use write::*;
 
 /// (328) A variable's stand-in while a line naming some is read: the k-th name

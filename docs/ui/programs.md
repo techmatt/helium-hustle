@@ -110,11 +110,13 @@ dropdown ([programs-variables.md](programs-variables.md), *The modes*).
 
 Saved programs live in the Programs view (Matt, Dec 12; 344), a **Library** list in the
 right column under Variables, in both modes (`Library.tsx`; 352). Its header folds it and
-shows the count saved ("Library 3"; 360: no cap, the list scrolls); on top, "Save Program X as [name]
-**Save**" (the tab open in the view, as a new slot); then each saved program as a row with
-its line count, **Load** (into that tab), **Save** (that tab's lines over it, keeping
-the name; 395: beside Load; 402: was Overwrite) and a **…** menu opening under the row: **Startup** (once Metaprogramming is researched;
-the startup program's row is tagged "startup"), **Rename** and **Delete**. Its preview card shows only on the
+shows the count saved ("Library 3"; 360: no cap, the list scrolls); on top, the one place to save (620), "Save Program X
+as [name] **Save**": the box starts with the name of the open tab's source (none: "Program A, run 1") and follows both, what is
+typed standing until either changes. Save writes over the source, or adds a program under a new name; under another
+saved program's it reads **Replace**, one press. Then each saved program as a row, by name (the view's `library_order`), with
+its line count, **Load** (into that tab; over unsaved edits or a draft it reads "Discard edits?" first and loads on a second press, ~3 s,
+a press elsewhere or another tab disarming it) and a **…** menu opening under the row: **Startup** (once Metaprogramming is researched;
+the startup program's row is tagged "startup"), **Rename** (`ListRow.tsx`, [menu.md](menu.md), *Saves*) and **Delete**. Its preview card shows only on the
 saved program's name, titled with that name ("Program A, run 1"), then its lines
 (`loadoutHelp`); the buttons show none. In Text mode a save applies an open draft first
 (399). **The tab's source** (402): each tab remembers the Library program it was loaded from
@@ -125,9 +127,7 @@ engine's `inline`; no source, so Ctrl+S goes to Save-as). In Blocks the Load row
 picker ends with **code…**: it shows a text box for the inline lines (`;` between), read on
 Enter or leaving the box as the engine reads `load {...} into <tab>`; code that reads becomes
 the row, code that doesn't stays in the box, "doesn't read" beside it and the engine's reason its hover. An
-empty box is `load {}` (491), its placeholder "clears the tab" in an inline load's row; just picked, Enter applies it, leaving it doesn't. Only that row is tinted (light green clean, yellow unsaved), and its Save
-saves at once; another row's Save reads "Overwrite?" on a first press and saves on a second
-(~3 s or a press elsewhere disarms). **Ctrl+S** (Cmd+S; the letter S on any layout, 429) saves the open tab over its source,
+empty box is `load {}` (491), its placeholder "clears the tab" in an inline load's row; just picked, Enter applies it, leaving it doesn't. Only the source's row is tinted (light green clean, yellow unsaved). **Ctrl+S** (Cmd+S; the letter S on any layout, 429) saves the open tab over its source,
 holding off the browser's dialog; with none, it focuses (unfolding) the Save-as name box.
 Blocks' Build, Research and Fund dropdowns list their choices under `<optgroup>` headings,
 the Buildings, Research and Projects panels' sections in their order (`pickerGroups.ts`). The game screen's right column keeps the running program, its

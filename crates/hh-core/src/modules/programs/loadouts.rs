@@ -2,7 +2,7 @@
 
 use crate::action::Action;
 use crate::rules::Rules;
-use crate::state::{slot_letter, Entry, GameState, Loadout, Program};
+use crate::state::{slot_letter, Entry, GameState, Loadout, Program, Saved, Verb};
 
 /// A loadout name as kept: trimmed, not empty, at most `loadout_name_max`
 /// characters.
@@ -176,13 +176,129 @@ pub fn load_inline(r: &Rules, g: &mut GameState, lines: &[Entry], program: u32) 
     Ok(())
 }
 
+/// Renames a saved program, (620) and the `load` lines that load it ([`Rename`]). A name another one has is
+/// refused.
 pub fn rename_loadout(r: &Rules, g: &mut GameState, loadout: u32, name: &str) -> Result<(), String> {
     let name = loadout_name(r, name)?;
-    let was = std::mem::replace(&mut loadout_mut(g, loadout)?.name, name.clone());
+    let was = loadout_mut(g, loadout)?.name.clone();
+    if name == was {
+        return Ok(());
+    }
+    let rename = Rename::of(g, Verb::LoadProgram, loadout, &name)?;
+    loadout_mut(g, loadout)?.name.clone_from(&name);
+    rename.lines(g);
     super::variables::renamed(g, &was, &name);
     // 524: other `load` lines may name it now.
     super::variables::refresh(r, g);
     Ok(())
+}
+
+/// (620) A saved program's or talent setup's new name, carried into the lines that load it by its old one: a
+/// `load "<program>"` or `load talents "<setup>"` line, in a `load {...}` line's braces too. No edit of the
+/// player's: every tab's saved lines change with its own, so none becomes unsaved, and no pointer moves.
+pub struct Rename {
+    verb: Verb,
+    /// The library's names before it, in slot order.
+    names: Vec<String>,
+    at: u32,
+    to: String,
+}
+
+impl Rename {
+    /// Entry `at` of `verb`'s library named `to`, before it is; refused where another entry has that name.
+    pub(crate) fn of(g: &GameState, verb: Verb, at: u32, to: &str) -> Result<Rename, String> {
+        let (what, names): (_, Vec<String>) = if verb == Verb::LoadTalents {
+            ("talent setup", g.career.talents.iter().map(|t| t.name.clone()).collect())
+        } else {
+            ("program", g.career.library.iter().map(|l| l.name.clone()).collect())
+        };
+        if names.iter().enumerate().any(|(i, n)| i != at as usize && n == to) {
+            return Err(format!("Another saved {what} is already named \"{to}\"."));
+        }
+        Ok(Rename { verb, names, at, to: to.to_string() })
+    }
+
+    /// The new name, for a line of verb `verb` whose name `name` means the entry.
+    fn name(&self, verb: Verb, name: &str) -> Option<String> {
+        let means = || super::variables::name_among(self.names.iter().map(String::as_str), name.trim());
+        (verb == self.verb && means() == Some(self.at)).then(|| self.to.clone())
+    }
+
+    /// Every line of the game that loads it: the saved programs', and each tab's, with those it was last
+    /// saved with and those a clear took from it.
+    pub(crate) fn lines(&self, g: &mut GameState) {
+        let to = |verb: Verb, name: &str| self.name(verb, name);
+        let put = |lines: &mut Vec<Entry>| crate::program_text::rename_lines(lines, &to);
+        let base = |saved: &mut Saved| {
+            if let Saved::Was(lines) = saved {
+                put(lines);
+            }
+        };
+        g.career.library.iter_mut().for_each(|l| put(&mut l.entries));
+        for p in &mut g.run.programs {
+            put(&mut p.entries);
+            base(&mut p.saved);
+            for c in &mut p.cleared {
+                put(&mut c.entries);
+                base(&mut c.saved);
+            }
+        }
+    }
+
+    /// A draft's text, likewise.
+    pub fn text(&self, text: &str) -> String {
+        let to = |verb: Verb, name: &str| self.name(verb, name);
+        let line = |l: &str| crate::program_text::with_names(l, &to).unwrap_or_else(|| l.to_string());
+        text.split('\n').map(line).collect::<Vec<_>>().join("\n")
+    }
+}
+
+/// (620) What the rename `a`, not applied yet, makes of a draft's text the page holds; `None` where it changes
+/// nothing, is refused, or `a` is no rename.
+pub fn renamed_draft(r: &Rules, g: &GameState, a: &Action, text: &str) -> Option<String> {
+    r.apply(&mut g.clone(), a).ok()?;
+    let (verb, at, name) = match a {
+        Action::RenameLoadout { loadout, name } => (Verb::LoadProgram, *loadout, name),
+        Action::RenameTalents { setup, name } => (Verb::LoadTalents, *setup, name),
+        _ => return None,
+    };
+    let new = Rename::of(g, verb, at, name.trim()).ok()?.text(text);
+    (new != text).then_some(new)
+}
+
+/// (620) The saved programs' slots in the order the Library and the `load` pickers list them: the startup
+/// program, then by name, capitals aside, a number in it by its size. Display only: the slots stay as they are.
+pub fn library_order(g: &GameState) -> Vec<u32> {
+    let mut slots: Vec<u32> = (0..g.career.library.len() as u32).collect();
+    slots.sort_by_cached_key(|&i| (g.career.startup != Some(i), name_key(&g.career.library[i as usize].name)));
+    slots
+}
+
+/// A piece of a name, as [`library_order`] compares it: a number (its digits' count, then the digits, leading
+/// zeros aside) or the text between two.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum NamePiece {
+    Number(usize, String),
+    Text(String),
+}
+
+fn name_key(name: &str) -> Vec<NamePiece> {
+    let low = name.to_lowercase();
+    let mut out = Vec::new();
+    let mut rest = low.as_str();
+    while let Some(first) = rest.chars().next() {
+        let digit = first.is_ascii_digit();
+        let end = rest.find(|c: char| c.is_ascii_digit() != digit).unwrap_or(rest.len());
+        let (piece, after) = rest.split_at(end);
+        out.push(if digit {
+            let n = piece.trim_start_matches('0');
+            NamePiece::Number(n.len(), n.to_string())
+        } else {
+            NamePiece::Text(piece.to_string())
+        });
+        rest = after;
+    }
+    out
 }
 
 /// Removes a loadout; later ones move up a slot.

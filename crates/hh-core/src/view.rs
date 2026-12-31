@@ -215,6 +215,8 @@ pub struct View {
     pub variable_name_max: usize,
     /// The loadout library (career): saved programs, in slot order.
     pub library: Vec<Loadout>,
+    /// (620) The library's slots in the order its panel lists them ([`programs::library_order`]).
+    pub library_order: Shown<Vec<u32>>,
     /// (360) The Talents library as saved (the web client keeps a copy, as the library's).
     pub talents: Vec<crate::state::TalentSetup>,
     /// The startup program's slot (293).
@@ -530,6 +532,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         meta_open: crate::modules::programs::meta_open(g),
         variable_name_max: r.p.programs.variable_name_max,
         library: g.career.library.clone(),
+        library_order: Shown::new(skip, "library_order", || crate::modules::programs::library_order(g)),
         talents: g.career.talents.clone(),
         startup: g.career.startup,
         kept_research: Shown::new(skip, "kept_research", || lab::kept(r, g)),

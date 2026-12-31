@@ -1032,7 +1032,8 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         )
         .collect();
     let mut saved: Vec<Choice> = Vec::new();
-    for l in &g.career.library {
+    // 620: in the Library's own order.
+    for l in programs::library_order(g).into_iter().map(|i| &g.career.library[i as usize]) {
         if !saved.iter().any(|c| c.value == l.name) {
             saved.push(Choice::new(l.name.clone(), l.name.clone()));
         }

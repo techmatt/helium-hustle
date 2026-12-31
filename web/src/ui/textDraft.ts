@@ -2,8 +2,8 @@
 // Library and the Variables panel, and what is read off one: its parse, whether it holds an edit, its
 // block lines' colons, and its lines sent as the program.
 
-import { engine, type Entry, type ParsedText } from '../engine';
-import { act, parseProgramText, store } from '../store';
+import { engine, type Action, type Entry, type ParsedText } from '../engine';
+import { act, parseProgramText, renamedDraft, settleClock, store } from '../store';
 import { panelText } from '../panelText';
 import { blockHalfTyped, blockWord, insertedAt, isVarLine, matchOrigins, originsOf, withColons } from './programEdit';
 
@@ -13,10 +13,27 @@ import { blockHalfTyped, blockWord, insertedAt, isVarLine, matchOrigins, origins
 export const unsaved = new Map<number, { text: string; epoch: number }>();
 
 /** (399) The open Text draft, for the Library beside it (Library.tsx). The Library's Save
- * (new and a row's, 402: and Ctrl+S) save the lines on screen, so an edited draft is applied first (`flush`:
- * null, or why it would not apply); its Load overwrites the tab without a block (395), a
- * draft included, so the editor then shows the loaded lines (`follow`). */
-export const drafts = new Map<number, { flush: () => string | null; follow: () => void; lines: () => number | null }>();
+ * (402: and Ctrl+S) saves the lines on screen, so an edited draft is applied first (`flush`:
+ * null, or why it would not apply); its Load (620: asked twice over unsaved edits) replaces the tab, a
+ * draft included, so the editor then shows the loaded lines (`follow`). (620) `rename`: a saved program or
+ * talent setup is about to be renamed, `to` giving a text after it; what it returns is called once it is. */
+export const drafts = new Map<
+  number,
+  { flush: () => string | null; follow: () => void; lines: () => number | null; rename: (to: (text: string) => string | null) => () => void }
+>();
+
+/** (620) Renames a saved program or talent setup, in the Text drafts too: the engine renames it in the
+ * lines that load it, which it holds. No draft is an edit more or less for it. Whether it was taken. */
+export function renameSaved(action: Action): boolean {
+  settleClock();
+  const to = (text: string) => renamedDraft(action, text);
+  const kept = [...unsaved.values()].map((d) => ({ d, text: to(d.text) }));
+  const open = [...drafts.values()].map((d) => d.rename(to));
+  if (!act(action)) return false;
+  for (const { d, text } of kept) if (text !== null) d.text = text;
+  for (const then of open) then();
+  return true;
+}
 
 /** Applies program `program`'s edited Text draft, if one is open: null when there is none
  * or it applied, else why not. */

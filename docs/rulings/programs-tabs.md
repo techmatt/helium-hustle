@@ -21,7 +21,8 @@ The `load` line itself: [programs-meta.md](programs-meta.md).
   own tab's light goes yellow with "<tab> has unsaved edits" (the "no pad ready" pattern); 441: the page may pause on it
   ([programs-status.md](programs-status.md), *Breaks*).
   Saving the tab to the Library, or a manual Load into it, clears the state, and the next
-  pass loads normally. A manual Load from the Library still overwrites without a block. The
+  pass loads normally. A manual Load from the Library asks once first (620:
+  [programs-panels.md](programs-panels.md), *Load asks once*), since a stray press lost the edits. The
   state is saved with the game and goes wherever the tab's text goes. *Defaults (395):* a
   line loading into its own tab is held back the same way; a tab already holding the named
   program's lines is done as before (no yellow), and (446) saved from then on; an edit undone
@@ -32,7 +33,7 @@ The `load` line itself: [programs-meta.md](programs-meta.md).
   (`set_program_draft`). *Defaults (398):* told only when the clock can pass it unapplied
   (typed while running, a failed or held-back auto-apply; paused typing applies in ~300 ms);
   an empty tab's draft counts; a reload drops drafts (they live in the page), so the flag
-  clears on load. *Defaults (399):* the Library's manual Load replaces an open draft too
+  clears on load. *Defaults (399):* the Library's manual Load replaces an open draft too, asked first (620)
   (the editor shows the loaded lines); its Save applies the draft first.
 - **A tab's source program (Matt, Dec 18; 402).** Each tab remembers its source Library
   program: a Load (manual, startup or a program's `load` line), Save and Save-as set it;

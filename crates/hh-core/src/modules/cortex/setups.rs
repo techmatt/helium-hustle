@@ -48,9 +48,17 @@ pub fn save_setup(
     Ok(())
 }
 
+/// Renames a saved setup, (620) and the `load talents` lines that load it (`programs::Rename`). A name another
+/// one has is refused.
 pub fn rename_setup(r: &Rules, g: &mut GameState, at: u32, name: &str) -> Result<(), String> {
     let name = setup_name(r, name)?;
-    let old = std::mem::replace(&mut saved_mut(g, at)?.name, name.clone());
+    let old = saved_mut(g, at)?.name.clone();
+    if name == old {
+        return Ok(());
+    }
+    let rename = crate::modules::programs::Rename::of(g, crate::state::Verb::LoadTalents, at, &name)?;
+    saved_mut(g, at)?.name.clone_from(&name);
+    rename.lines(g);
     // (598) The plan loaded from it goes by its new name.
     if g.career.cortex_auto_name.as_ref() == Some(&old) {
         g.career.cortex_auto_name = Some(name);
