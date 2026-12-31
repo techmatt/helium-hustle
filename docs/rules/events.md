@@ -44,7 +44,7 @@ complete-quest cheat completes the waiting quest). Each check:
    trigger is not checked), every unfinished chain quest before it completes: latched, fired and its `on_complete` applied, so its rewards and unlocks are
    given, but with no log note, so no popup, scene or Events line of its own (career `skipped_quests`;
    the view marks each `skipped`). The page tells them all in one popup, Ahead of Schedule, after the
-   win's own (564; each with its `reward`, or what it `opened`). The later quest then completes in play as in 2. Only
+   win's own (564; each with its `reward`). The later quest then completes in play as in 2. Only
    goals no ordinary earlier play meets carry the mark: First Encounter (wave 1 beaten)
    and Silence the Resonator; never a later act's draft. A fall alone skips nothing.
 4. The chain stops at the first active quest whose condition doesn't hold and that no
@@ -113,7 +113,7 @@ the activity feed and the view's event list (display only). Text no rule reads: 
 one-off's `summary` (its feed headline, optional) and its popup text, a `body` or (a `once`
 one's) a `story`, never both, a quest's `story` and `payoff` (narrative only), and the
 mechanics fields, a quest's `goal` and `reward` (the reward lists only real grants and is
-absent, never "None.", on a quest that grants nothing; a chain quest without one may say in `opened` what it opened, for Ahead of Schedule; no `hints`) and a one-off's `effect`
+absent, never "None.", on a quest that grants nothing; no `hints`) and a one-off's `effect`
 (rulings/story-ui.md, *Quest mechanics text*; checked at load). No field repeats another's. The run records the day
 each one-off fired (`Run.events`, display only); the view lists them by that day, content
 order within a day (side quests aside).
@@ -159,8 +159,8 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   Known on Earth and 2.f Early Warning a `keep_research` (Geopolitical Intelligence, Threat
   Forecasting), 2.g Charged Start a `start_with` (Energy) and 2.i Electric Sheep a `boredom_cap`.
   Act 1 has none (513). 2.a and 2.h hang beside The Lunar Frontier on
-  `act2` (288, 513), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with Artificial Cognition's completion, 2.d beside Busy
-  Skies on `act2` (299). 2.e, 2.f and 2.g hang beside The Lunar Frontier on `later_timeline`, `atlas_met` and
+  `act2` (288, 513), 2.b beside it on `later_timeline`, so it starts in timeline 2 (489); 2.c opens with Artificial Cognition's completion, 2.d beside The
+  Lunar Frontier on `later_timeline` (602). 2.e, 2.f and 2.g hang beside The Lunar Frontier on `later_timeline`, `atlas_met` and
   `act2` (501), 2.i on `retired_in_act2`, set by any retirement but Act 1's end (564).
 - **`ongoing`:** five silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act

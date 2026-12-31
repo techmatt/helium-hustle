@@ -191,12 +191,12 @@ impl Generalist {
             .rewards
             .iter()
             .fold(Fx::ZERO, |a, w| a.saturating_add(self.reward_worth(v, ahead, w, (here, days, runs))));
-        // Points for Earth Tech come back as ships: at what the best class's strength costs.
+        // Points for Earth Tech come back as ships: at what the best open class's strength costs, nothing
+        // while none is open (602: no ship opens in timeline 1).
         let points = grant_strength(r, g, x.id, wait)
             + flag_strength(r, g, p, wait)
             + yard_strength(r, g, p, wait, v.saga.days_per_year);
-        if points > Fx::ZERO {
-            let per = best_strength(v).max(Fx::EPSILON);
+        if let Some(per) = best_strength(v).filter(|_| points > Fx::ZERO) {
             worth = worth.saturating_add((points * Fx::from_int(1000)).checked_div(per).unwrap_or(Fx::ZERO));
         }
         let price = x.costs.keys().fold(Fx::ZERO, |a, res| a + self.gives_up(v, res, owed(x, res)));
@@ -337,16 +337,10 @@ fn head_start(worth: Fx, ahead: &Ahead) -> Fx {
     hh_core::math::pow_frac(worth * ahead.credits * ahead.run, Fx::ONE.mul_ratio(1, 2)).unwrap_or(Fx::ZERO).mul_int(2)
 }
 
-/// The most battle strength 1,000 credits of a ship class buys, of those open, else of all.
-fn best_strength(v: &View) -> Fx {
-    let best = |open: bool| {
-        v.projects
-            .iter()
-            .filter(|x| x.group == Some("ships") && x.repeatable && (!open || x.unlocked))
-            .filter_map(strength_per_1000)
-            .max()
-    };
-    best(true).or_else(|| best(false)).unwrap_or(Fx::ZERO)
+/// The most battle strength 1,000 credits of an open ship class buys, if one is open.
+fn best_strength(v: &View) -> Option<Fx> {
+    let open = v.projects.iter().filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked);
+    open.filter_map(strength_per_1000).max().filter(|s| *s > Fx::ZERO)
 }
 
 /// What one more completion of a project raising shipyard output (550: Orbital Drydock) adds to the
@@ -441,4 +435,21 @@ fn grant_points(r: &Rules, g: &hh_core::GameState, id: &str, left: i64) -> Fx {
     let earth = et::passive_split(r, g, et::Focus::NONE).iter().fold(Fx::ZERO, |a, x| a + x.1);
     let gain = day(earth + own, focus.share + share) - day(earth, focus.share) + direct;
     gain.mul_int(left)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// (602) What strengthens the fleet is priced by the ships on sale, so by none in timeline 1.
+    #[test]
+    fn strength_has_no_price_while_no_ship_is_open() {
+        let price = |id: &str| {
+            let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), id).unwrap();
+            let s = hh_core::Session::resume(hh_core::GameState::from_json(&cp.state).unwrap()).unwrap();
+            best_strength(&s.rules.view(&s.state))
+        };
+        assert_eq!(price("act2_start"), None, "timeline 1");
+        assert!(price("mid_act2").is_some(), "a later timeline");
+    }
 }

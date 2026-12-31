@@ -178,7 +178,7 @@ pub enum Condition {
     },
     Victory,
     /// (299) Every condition holds now (nothing latched, unlike `all_of`): a project unlock
-    /// that needs two things (a Ships-group row: Busy Skies started and the class open).
+    /// that needs two things (a heavy ship's: a timeline ended and the class open).
     AllNow {
         all: Vec<Condition>,
     },
@@ -360,10 +360,6 @@ pub struct Event {
     pub goal: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub reward: String,
-    /// (564) A chain quest with no `reward` that opens something: what, for Ahead of Schedule, the
-    /// popup that lists the quests a win skipped (display only).
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub opened: String,
     /// A one-off event's mechanics text: what it does.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub effect: String,

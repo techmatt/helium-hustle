@@ -412,7 +412,7 @@ fn opened_by_flag(flag: &str) -> Vec<EffectGroup> {
 }
 
 /// `c` is holding Earth Tech row or part `id`, alone or as one part of an `all_now` (428:
-/// AEGIS needs its capstone row and Busy Skies started).
+/// AEGIS needs its capstone row and a timeline ended).
 fn needs_tech(c: &Condition, id: &str) -> bool {
     match c {
         Condition::EarthTech { tech } => tech == id,
@@ -444,6 +444,29 @@ fn opened_by_tech(id: &str) -> Vec<EffectGroup> {
     if !rs.is_empty() {
         out.push(group("Opens research", rs));
     }
+    out
+}
+
+/// [`tech`], pointing at no ship of the player's until the Ships group opens (602): a class Earth's
+/// yards build is named without its card, and AEGIS's project isn't named.
+pub fn tech_now(r: &Rules, g: &GameState, effects: &[TechEffect], id: Option<&str>) -> Vec<EffectGroup> {
+    let mut out = tech(effects, id);
+    if crate::modules::projects::ships_open(r, g) {
+        return out;
+    }
+    let own = |x: &EffectItem| {
+        let opens = x.opens.as_ref().filter(|o| o.kind == "project");
+        opens.and_then(|o| content().project(o.id)).is_some_and(|p| p.is_ship())
+    };
+    let builds = effects.iter().any(|e| matches!(e, TechEffect::Ship { .. }));
+    for group in &mut out {
+        if builds {
+            group.items.iter_mut().filter(|x| own(x)).for_each(|x| x.opens = None);
+        } else {
+            group.items.retain(|x| !own(x));
+        }
+    }
+    out.retain(|group| !group.items.is_empty());
     out
 }
 

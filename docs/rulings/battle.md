@@ -92,11 +92,15 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
 - **The battle ahead (Matt, Dec 29; 555; [ui/space.md](../ui/space.md), *The battle ahead*).** A second
   view inside Space, not a left-nav entry, from timeline 1's fall: the fleet "if the swarm came today" by color
   and combined; each wave fought in any timeline at today's intel, how intel raised it beside it (below), with the strength left after it carried
-  through the repairs into the next; a wave never fought is "?", with nothing estimated past it. Timeline 1's
+  through the repairs into the next; a wave never fought is "???", with nothing estimated past it. Timeline 1's
   endless wave is never shown as winnable. Plain and small: numbers and simple bars. *(defaults, 555)* Ships under
   construction aren't counted, and it says so; during the arrival, beaten waves read "Beaten" and the rest
-  are estimated from the fleet as it stands; Space's matchup card gives a never-fought wave after the first
+  are estimated from the fleet as it stands; Space's matchup card gives a never-fought wave
   no strength either.
+- **Wave 1's strength is unknown until met (Matt, Dec 30; 602; was shown from the first scout).** Until the swarm has first
+  arrived in the career it is "???" everywhere, like any wave never fought; from that arrival on it shows, in every later
+  timeline too. *Why hiding a number is right here:* nobody has met the swarm yet, so not knowing is a perfectly valid reading.
+  The intel rank and its multiplier stay shown.
 - **A wave's strength says what intel did (Matt, Dec 30; 599).** Wherever a wave's strength at today's intel shows: "Wave 1 ≈
   114 (100 × 1.14 from intel)", each wave with its own base, just the number at rank 0; the brackets go on the line below
   where there is no room, never into a hover alone. Every other place that shows intel's effect gives the same one

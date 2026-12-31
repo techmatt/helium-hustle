@@ -24,7 +24,7 @@
 //!
 //! Which act a fixture stands in: `logic_open`, `all_lines_open` and `script_state` in Act 1, where
 //! nothing can retire; `revealed`, `with_tech` and `act_2_lines_open` in timeline 1; `later` in
-//! timeline 2 (a winnable wave 1); `ships::armada` in timeline 1 with the Ships group open. End a run
+//! timeline 2 (a winnable wave 1); `ships::armada` there too, with the Ships group open. End a run
 //! with `support::retire`, a timeline with `fall` or `reach_arrival`.
 
 mod achievements;
@@ -295,9 +295,9 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 265;
+const GOLDEN_REVISION: u32 = 266;
 const GOLDEN_FINGERPRINT: &str = "c0eb23621ee7141a";
-const GOLDEN_CONTENT_HASH: &str = "a3445f3a82752229";
+const GOLDEN_CONTENT_HASH: &str = "ced166e789c776f6";
 const GOLDEN_CONFIG_HASH: &str = "3d0d99bb50e4605f";
 
 /// The golden game, played once per test binary and shared by the tests that read it

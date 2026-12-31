@@ -65,7 +65,7 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   AEGIS aside (a light's ship points over its price, goods at `base_values`): "wasted credits should feel properly used". It falls as ship prices rise: 0.04 points a
   credit on 550's (Matt, message #19905: the standing rule holds). Since 600's cheaper ships it is only about 41%, and
   the rule would give about 0.07: reported, not moved. Credits only, once the Ships
-  group is open, never at the arrival or a timeline's end; the player chooses nothing. It is
+  group is open (so never in timeline 1, whose leftovers are lost: Matt, 602), never at the arrival or a timeline's end; the player chooses nothing. It is
   not a way round a project's daily limit: the points go to Earth's yards at less than full value, not
   to a project. **The sent points finish the ships being built,
   not start more** (Matt, Dec 27; 528, was the reverse order): ordinary output is drawn first,

@@ -958,6 +958,8 @@ export interface FleetMixView {
   strength: Fx;
   /** Ships Earth's yards are building, counted in it. */
   building: number;
+  /** (602) The Ships group is open, so the player's part of a color is worth telling. */
+  own_open: boolean;
   /** Each color: the fleet's strength in it, and Earth's ships' and yours of that. */
   parts: { color: ColorView; strength: Fx; earth: Fx; yours: Fx }[];
   /** A ship of no color is in the fleet, and what one adds to each color, over its own strength. */
@@ -1140,8 +1142,6 @@ export interface StoryView {
   /** A chain quest a later quest's goal skipped (299): completed, told by no popup of its own but
    * listed in Ahead of Schedule (564). */
   skipped?: boolean;
-  /** What a chain quest with no reward opened, for that popup (empty: nothing). */
-  opened?: string;
   /** A new system's card (582, 594): the scene, or the main quest whose completion popup, its
    * own popup comes right after, and only then; null for the rest. */
   after_scene?: string | null;
@@ -2354,7 +2354,7 @@ export interface SwarmView {
   combat_strength: Fx;
   /** Earth's fleet strength estimate at its hull now (258, 344), combined over its colors (555), and
    * the next wave to come at today's intel: its number (1 until one is beaten; 0 with none left)
-   * and strength (null: a wave past the first never fought in any timeline). */
+   * and strength (null: a wave never fought in any timeline). */
   fleet_strength: Fx;
   next_wave: number;
   next_wave_strength: Fx | null;

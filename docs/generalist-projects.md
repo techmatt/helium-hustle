@@ -31,13 +31,13 @@ fixed order, and any other project dear, late or poor in reward is skipped.
 | Cheaper or more land | the cut on what this run has spent on land, a run, and once more for this one (in the last run, on what it still should) |
 | More Regolith from Excavators (Lunar Cartography, 538) | the share more of what they dig now, a day, at the price a cost in Regolith is counted at; nothing with Regolith at its cap |
 | A good's demand, or every good's | the share of launch pay it lifts, a day (a nudge: beside the good's own Promotes) |
-| More shipyard output (the Orbital Drydock, 550) | its share of the ship points Earth's yards still make by the arrival (at today's output and a full alert level, or what the last timeline made less this one's so far, the larger; 551), as fleet strength at what the best ship class's strength costs; paid for at `yards` percent of its price |
+| More shipyard output (the Orbital Drydock, 550) | its share of the ship points Earth's yards still make by the arrival (at today's output and a full alert level, or what the last timeline made less this one's so far, the larger; 551), as fleet strength at what the best open ship class's strength costs (nothing in timeline 1, where no ship opens; 602); paid for at `yards` percent of its price |
 | Rarer speculator waves | the same share of what speculators take, a day |
 | Stronger Promotes | what the launches sell for with them, less without, a day, at one Promote a day in all |
 | Cheaper Buy Power | what it saves on the power programs buy, at most 1/40 of the credits earned |
 | Cheaper Fund, better credit commands | by the steps programs give those commands (`programmed`) |
 | Science or Insight, sold spare energy | the amount a day at its price, an Insight at its worth ([generalist-insight.md](generalist-insight.md)) |
-| Earth's research, Earth Tech points, Focus | rows of Earth Tech, as fleet strength at what the best ship class's strength costs |
+| Earth's research, Earth Tech points, Focus | rows of Earth Tech, as fleet strength, priced the same way |
 | The Telescope's alert, the Jammer | a fixed strength over the years left (`FLAG_STRENGTH`) |
 
 **How it is paid.**

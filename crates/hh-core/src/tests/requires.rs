@@ -151,12 +151,12 @@ fn quest_and_rank_gates_read_as_names_and_ranks() {
     let fund = act(Verb::Fund, Some("power_exchange"), None, None);
     let why = programs::thing_locked(&r, &g, &fund).unwrap();
     assert_eq!(why, "requires Nationalist rank 5 this timeline, then rank 2 to fund it");
-    // (493) A heavy: the first of its conditions that fails, the quest, then its Earth Tech row.
+    // (493) A heavy: the first of its conditions that fails, a timeline's end (602), then its Earth Tech row.
     let ranger = act(Verb::Fund, Some("ship_ranger"), None, None);
     let why = programs::thing_locked(&r, &g, &ranger).unwrap();
-    assert!(why.starts_with("requires reaching ") && !why.contains(';'), "{why}");
+    assert_eq!(why, "requires a timeline's end");
     let mut h = g.clone();
-    h.career.completed_quests.insert("qearths_armada".into());
+    h.career.flags.insert("later_timeline".into());
     assert_eq!(programs::thing_locked(&r, &h, &ranger), Some("requires Ranger-class".to_string()));
     // A career-flag item bought for good isn't locked: the line is done (458).
     let mut g = g;

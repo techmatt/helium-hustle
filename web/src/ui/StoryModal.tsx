@@ -71,7 +71,7 @@ export function StoryModal({ s }: { s: Store }) {
             {p.ahead.map((q) => (
               <li key={q.id} data-quest={q.id}>
                 <b>{q.title}</b>
-                {(q.reward || q.opened) && <Mechanics reward={q.reward} effect={q.opened} />}
+                {q.reward && <Mechanics reward={q.reward} />}
               </li>
             ))}
           </ul>

@@ -441,13 +441,13 @@ fn an_action_by_hand_ends_a_run_for_letting_go_and_is_named() {
     assert_eq!(shown(&r, &g).0, "counts");
 }
 
-/// The Base Runs Itself opens in timeline 1 as Busy Skies completes, its three parts hold in one
-/// later run (595), even where the run it opened in counted for Letting Go, and First Encounter follows it once Earth has fallen.
+/// The Base Runs Itself opens in timeline 1 as Feed the Shipyards completes, its three parts hold in one
+/// later run (595), even where the run it opened in counted for Letting Go, and Busy Skies follows it once Earth has fallen (602).
 #[test]
-fn the_base_runs_itself_opens_in_timeline_1_and_first_encounter_follows() {
+fn the_base_runs_itself_opens_in_timeline_1_and_busy_skies_follows() {
     let r = rules();
     let mut g = started(&r, LETTING_GO);
-    for _ in [LETTING_GO, FEED, "qearths_armada"] {
+    for _ in [LETTING_GO, FEED] {
         force_complete(&r, &mut g).unwrap();
     }
     assert_eq!((active(&g), falls(&g)), (BASE_RUNS, 0), "in timeline 1");
@@ -467,16 +467,21 @@ fn the_base_runs_itself_opens_in_timeline_1_and_first_encounter_follows() {
     g.run.stats.research_completed = 5;
     r.advance(&mut g, 1);
     assert!(done(&g, BASE_RUNS));
-    assert_eq!(active(&g), "", "First Encounter waits for Earth's first fall");
+    assert_eq!(active(&g), "", "Busy Skies waits for Earth's first fall");
     fall(&r, &mut g);
     r.advance(&mut g, 1);
+    assert_eq!(active(&g), "qearths_armada");
+    let q = r.view(&g).quest.unwrap();
+    assert!(q.progress.is_some(), "with its bar");
+    force_complete(&r, &mut g).unwrap();
     assert_eq!(active(&g), "qfirst_encounter");
 }
 
 /// Beating wave 1 with Letting Go to The Base Runs Itself unfinished completes them, marked as
-/// skipped with no note, and opens the Ships group. (The page's one popup: web/scripts/unit/story.mjs.)
+/// skipped with no note. A fall alone opens the Ships group, told by one card (602), with A Ship of Your Own, whatever
+/// quest is open; Busy Skies comes as The Base Runs Itself ends. (The page's one popup: web/scripts/unit/story.mjs.)
 #[test]
-fn a_won_wave_1_skips_the_teaching_quests_and_opens_the_ships_group() {
+fn a_fall_opens_the_ships_group_and_a_won_wave_1_skips_the_teaching_quests() {
     let r = rules();
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, LETTING_GO);
@@ -484,20 +489,32 @@ fn a_won_wave_1_skips_the_teaching_quests_and_opens_the_ships_group() {
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
     assert_eq!((falls(&g), active(&g)), (1, LETTING_GO), "a fall skips nothing");
-    let cutter = content().project("ship_cutter").unwrap();
-    assert!(!projects::unlocked(&r, &g, cutter));
+    r.advance(&mut g, 1);
+    let card = |g: &GameState| r.view(g).event_texts.iter().any(|e| e.id == "ships_card");
+    let ship_quest = |g: &GameState| r.view(g).side_quests.iter().any(|q| q.id == "qship_of_your_own");
+    assert_eq!(
+        (projects::ships_open(&r, &g), card(&g), ship_quest(&g)),
+        (true, true, true),
+        "from timeline 2's first day"
+    );
+    let mut slow = g.clone();
+    for _ in [LETTING_GO, FEED, BASE_RUNS] {
+        force_complete(&r, &mut slow).unwrap();
+    }
+    assert_eq!(active(&slow), "qearths_armada", "at once, the fall long past");
+    retire(&r, &mut slow);
+    r.advance(&mut slow, 1);
+    assert!(!card(&slow), "told once a career");
     let notes = g.career.log.len();
     cheat(&r, &mut g, Cheat::Warships { count: super::arrival::STRONG });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 2);
     assert_eq!(active(&g), "qsilenced");
-    assert!(projects::unlocked(&r, &g, cutter), "the Ships group is open");
     let log = g.career.log[notes..].iter().filter(|e| e.kind == "quest");
     assert_eq!(log.map(|e| e.id.as_str()).collect::<Vec<_>>(), ["qfirst_encounter"]);
     let story = r.view(&g).story.into_inner();
-    let skipped: Vec<(&str, &str)> = story.iter().filter(|s| s.skipped).map(|s| (s.id, s.opened)).collect();
-    let ships = "The Ships group opens on the Projects screen.";
-    assert_eq!(skipped, [(LETTING_GO, ""), (FEED, ""), ("qearths_armada", ships), (BASE_RUNS, "")]);
+    let skipped: Vec<&str> = story.iter().filter(|s| s.skipped).map(|s| s.id).collect();
+    assert_eq!(skipped, [LETTING_GO, FEED, BASE_RUNS, "qearths_armada"]);
 }
 
 /// 2.i opens at the first retirement within Act 2 (not Act 1's end: story.rs), counts what a
@@ -565,7 +582,7 @@ fn electric_sheep_ignores_the_lunar_frontier_and_sandbox() {
 fn a_sim_player_skips_only_the_teaching_quests() {
     let r = rules();
     let teaching = [PARALLEL, LETTING_GO, BASE_RUNS];
-    for id in ["qartificial_cognition", PARALLEL, LETTING_GO, FEED, "qearths_armada", BASE_RUNS] {
+    for id in ["qartificial_cognition", PARALLEL, LETTING_GO, FEED, BASE_RUNS, "qearths_armada"] {
         let mut g = revealed(&r, 3);
         complete_chain_before(&mut g, id);
         let takes = teaching.contains(&id);
@@ -629,8 +646,8 @@ fn each_teaching_quest_gives_its_amount_once_and_nothing_counts_it() {
     }
 }
 
-/// 582: Letting Go comes before Feed the Shipyards. A career saved at either in the old order carries on
-/// with a main quest open and none lost.
+/// 582: Letting Go comes before Feed the Shipyards; 602: The Base Runs Itself before Busy Skies. A career saved at any in
+/// the old order carries on with a main quest open and none lost.
 #[test]
 fn a_career_from_the_old_quest_order_carries_on() {
     let r = rules();
@@ -643,12 +660,12 @@ fn a_career_from_the_old_quest_order_carries_on() {
     assert_eq!(active(&g), FEED);
     assert_eq!(r.view(&g).quest.unwrap().progress.unwrap().now, f("2"));
     force_complete(&r, &mut g).unwrap();
-    assert_eq!(active(&g), "qearths_armada");
-    // At Letting Go, Feed the Shipyards done: on to Busy Skies.
+    assert_eq!(active(&g), BASE_RUNS);
+    // At Letting Go, Feed the Shipyards done: on to The Base Runs Itself, as at Busy Skies in timeline 1.
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, LETTING_GO);
     g.career.completed_quests.insert(FEED.into());
     assert_eq!(active(&g), LETTING_GO);
     force_complete(&r, &mut g).unwrap();
-    assert_eq!(active(&g), "qearths_armada");
+    assert_eq!(active(&g), BASE_RUNS);
 }

@@ -955,9 +955,20 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     assert_eq!(g.run.ideology.get("nationalist").copied().unwrap_or(Fx::ZERO), -cross, "half the cross-penalty");
     // Space: AEGIS joins the fleet once its project completes.
     let aegis = c.project("aegis").unwrap();
-    // 299: in the Ships group, so Busy Skies must have started too.
-    assert!(!crate::modules::projects::unlocked(&r, &g, aegis), "not before Busy Skies");
-    g.career.completed_quests.insert("qearths_armada".into());
+    // 299, 602: in the Ships group, so a timeline must have ended too. Until then its row names no
+    // project, and a class Earth builds has no card of the player's.
+    assert!(!crate::modules::projects::unlocked(&r, &g, aegis), "not in timeline 1");
+    let effects = |g: &crate::GameState, id: &str| {
+        let tracks = r.view(g).earth_tech.unwrap().tracks;
+        let row = tracks.into_iter().flat_map(|t| t.upgrades).find(|u| u.id == id).unwrap();
+        let items = row.effects.iter().flat_map(|e| &e.items);
+        items.map(|x| (x.label.clone(), x.opens.is_some())).collect::<Vec<_>>()
+    };
+    assert_eq!(effects(&g, "aegis_program"), []);
+    assert_eq!(effects(&g, "cutter_yards"), [("Cutter".to_string(), false)]);
+    g.career.flags.insert("later_timeline".into());
+    assert_eq!(effects(&g, "aegis_program"), [("AEGIS".to_string(), true)]);
+    assert_eq!(effects(&g, "cutter_yards"), [("Cutter".to_string(), true)]);
     assert!(crate::modules::projects::unlocked(&r, &g, aegis));
     let n = g.saga.timeline.as_ref().unwrap().swarm.ships.len();
     for (res, amt) in &aegis.costs {

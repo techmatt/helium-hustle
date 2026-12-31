@@ -85,8 +85,8 @@ tally.n += act1.length;
 // Ahead of Schedule (564): the main quests a win skipped are told by one popup, after the win's
 // own popup and scene, and by none of their own; nothing at a load or under the autopilot.
 {
-  const q = (id, o = {}) => ({ id, title: id.toUpperCase(), summary: '', goal: 'Do.', reward: '', opened: '', effect: '', body: '', chain: true, skipped: true, story: ['Begin.'], payoff: ['Paid.'], picture: null, ...o });
-  const story = [q('letting_go'), q('armada', { opened: 'The Ships group opens.' }), q('base_runs'), q('encounter', { skipped: false })];
+  const q = (id, o = {}) => ({ id, title: id.toUpperCase(), summary: '', goal: 'Do.', reward: '', effect: '', body: '', chain: true, skipped: true, story: ['Begin.'], payoff: ['Paid.'], picture: null, ...o });
+  const story = [q('letting_go'), q('yards', { reward: 'More output.' }), q('base_runs'), q('encounter', { skipped: false })];
   const act3 = { id: 'act3', act: 3, name: 'act3', quest: 'next', title: 'next', summary: ['Now.'], goal: 'Go.', picture: null, slides: [{ id: 'act3_1', card: false, image: 'act3_1', title: '', text: 'x', view: null, pan: null }] };
   const v = { run: 9, day: 5, story, event_texts: [], project_done: [], quest: { id: 'next', title: 'Next', goal: 'Go.', story: ['On.'], picture: null, act: 3 }, completed_quests: story.map((s) => s.id), saga: { ended: 1 } };
   const opts = { pilot: false, hideSeen: true, scenes: [act3] };
@@ -96,7 +96,7 @@ tally.n += act1.length;
   assert.deepEqual(pages.map((p) => p.quest), ['encounter', 'encounter', 'act3', 'next', 'ahead_of_schedule'], "the win's popups and scene, then one page");
   const last = pages.at(-1);
   assert.deepEqual([last.title, last.close], ['Ahead of Schedule', 'OK']);
-  assert.deepEqual(last.ahead.map((a) => [a.title, a.opened]), [['LETTING_GO', ''], ['ARMADA', 'The Ships group opens.'], ['BASE_RUNS', '']]);
+  assert.deepEqual(last.ahead.map((a) => [a.title, a.reward]), [['LETTING_GO', ''], ['YARDS', 'More output.'], ['BASE_RUNS', '']]);
   assert.deepEqual(tellPages(v, 'play', t, opts), [], 'once');
   assert.deepEqual(tellPages(v, 'load', told(), opts), [], 'a load: nothing');
   assert.deepEqual(tellPages(v, 'play', told(), { ...opts, pilot: true }), [], 'the autopilot: nothing');
@@ -171,6 +171,12 @@ tally.n += act1.length;
   const first = tellPages(view(1, 2), 'play', t, opts());
   assert.deepEqual(first.map((p) => [p.quest, p.kind]), [['first_fall', 'slide'], ['first_fall', 'slide']], 'the first fall: its scene, no objective');
   assert.deepEqual(tellPages(view(1, 2), 'play', t, opts()), [], 'once');
+  // 602: the quest a fall opens is told after the fall's scene.
+  const opened = newTold();
+  tellPages(view(0), 'load', opened, opts());
+  const skies = { ...view(1, 2), quest: { id: 'skies', act: 2, title: 'Q', goal: 'G.', story: ['T.'] } };
+  assert.deepEqual(tellPages(skies, 'play', opened, opts()).map((p) => p.quest), ['first_fall', 'first_fall', 'skies'], 'the fall, then its quest');
+  tally.n += 1;
   const second = tellPages(view(2, 3), 'play', t, opts());
   assert.deepEqual(second.map((p) => [p.quest, p.kind, p.panel, p.close, p.title]), [['fall_again', 'story', 'm', 'OK', 'fall_again']], 'a later fall: one modal, its painting');
   assert.equal(tellPages(view(3, 4), 'play', t, opts()).length, 1, 'every later fall');

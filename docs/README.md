@@ -7,7 +7,7 @@ indexes, linked here. A new page elsewhere under `docs/` gets its line in this l
 **The rules as built**
 - [rules/README.md](rules/README.md): the index of the rules pages, one a mechanic, and the content ids fixed in code.
 - [tables/README.md](tables/README.md): the generated lists of talents, Earth Tech, achievements and ideology milestones.
-- [rules-history.md](rules-history.md): each `RULES_REVISION`, newest first; older: [204-230](rules-history-204-230.md), [176-203](rules-history-176-203.md), [130-175](rules-history-130-175.md), [101-129](rules-history-101-129.md), [61-100](rules-history-61-100.md), [1-60](rules-history-1-60.md).
+- [rules-history.md](rules-history.md): each `RULES_REVISION`, newest first; older: [231-255](rules-history-231-255.md), [204-230](rules-history-204-230.md), [176-203](rules-history-176-203.md), [130-175](rules-history-130-175.md), [101-129](rules-history-101-129.md), [61-100](rules-history-61-100.md), [1-60](rules-history-1-60.md).
 
 **Matt's rulings**
 - [rulings.md](rulings.md): the index's game page; [rulings-growth.md](rulings-growth.md) boredom, ideology, the Cortex and Earth Tech; [rulings-battle.md](rulings-battle.md); [rulings-programs.md](rulings-programs.md); [rulings-tools.md](rulings-tools.md) the engine, sims, art and UI.

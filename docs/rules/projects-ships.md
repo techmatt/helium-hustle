@@ -14,12 +14,11 @@ fleet has the least of its color, how many built this timeline, the funding rows
 ([arrival-fleets.md](arrival-fleets.md), *Strength by color*). A Ships-group row is checked at load: one `ship` reward, scope
 `timeline`, and no cost growth.
 
-- **Opened** by `quest_active`
-  Busy Skies (it holds while Busy Skies is active and for good once done, so in every
-  later timeline from day 0). That is all a light needs, whether or not Earth builds it (Matt, 542); a
-  heavy also needs (`all_now`, [events-conditions.md](events-conditions.md)) `earth_builds`: its Earth Tech "-class" row held this timeline. AEGIS keeps its Earth Tech row (AEGIS Program) beside Busy Skies' start.
-  In timeline 1 the group may open before the first scouts (2160): ships built then wait
-  at home.
+- **Opened** by the career flag `later_timeline` (602): the first day of timeline 2, and in every
+  later timeline from day 0, whatever quest is open. That is all a light needs, whether or not Earth builds it (Matt, 542); a
+  heavy also needs (`all_now`, [events-conditions.md](events-conditions.md)) `earth_builds`: its Earth Tech "-class" row held this timeline. AEGIS also needs its Earth Tech row (AEGIS Program).
+  The card The Ships Group (`ships_card`) tells it that day, once a career. Before then an Earth Tech row that opens a
+  class names it with no card, and AEGIS Program's row shows no line for it (`view::effects::tech_now`).
 - **Repeatable at a flat price** (`repeat: {cost_growth: 1}`): every completion adds one
   ship of the class to the timeline's fleet at Earth, at full hull (`projects::grant_ships`),
   and the rates stay on: a line paid in full shows "✓ Funded" and waits, its rate kept, and
@@ -31,7 +30,7 @@ fleet has the least of its color, how many built this timeline, the funding rows
   is done once one of the class has completed this timeline and keeps funding more, while
   `fund <project> max up to N` stops at N (466; [programs-fund.md](programs-fund.md), *Fund up
   to N*). Completions count, not ships: A Ship of Your Own's bonus ship is none.
-- 2.d A Ship of Your Own completes on the first Ships-group completion of a timeline
+- 2.d A Ship of Your Own starts as the group opens and completes on the first Ships-group completion of a timeline
   (`ship_built`); its `bonus_ship` sends a second ship of that class, once a career, or
   after an AEGIS the strongest open class by `battle::unit_strength`
   ([events.md](events.md)).

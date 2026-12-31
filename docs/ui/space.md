@@ -52,7 +52,7 @@ day, what built it and its fill); Esc, a click outside or a second click closes 
 Projects page's Ships group (596: on this screen its bar is in the Strength matchup card): the combined strength ("with ships being built" while there are some), one bar in the three tracks'
 colors, each part with its color's mark and strength, and the colors it has least of (none named when level). From
 the engine's `fleet_mix`: Earth's ships and yours, those under construction included. Its hover: each
-color's strength split into Earth's and yours, how they combine, and what Earth lays down next. **Ship cards**
+color's strength split into Earth's and yours (Earth's alone until the Ships group opens, 602), how they combine, and what Earth lays down next. **Ship cards**
 (`ShipColor`) wear their color, name the swarm type they deal double to and the one they deal half
 to, and the ones in the shortest color carry a "Most needed" tag.
 
@@ -67,7 +67,7 @@ that is longer than its build time because output is short of its draw (596, the
 sentence lists each open type's build time; the fleet as art by type, with a line on wings where it has light ships; dropdown: the open
 types, the next keel, the ship points retired runs' last credits gave, those unspent and that they top up the ships under construction, 526, 528), **Strength matchup** ("Our fleet N, T with ships being built · Wave K ≈ M", `T` the strip's total and only while some are; the fleet's color bar and, when uneven, "Uneven colors lower the total."; the strength estimates of
 [rules/arrival.md](../rules/arrival.md); Matt, Dec 12, 344: the fleet at the hull it has now, as
-a battle summary counts it, and the next wave to come, none once the last is beaten; a wave after the first that was never fought is "Wave K: ?", 555; one intel has raised says how, "Wave 1 ≈ 114 (100 × 1.14 from intel)", its brackets whole on the line below where there is no room, 599 (`FromIntel`, on every wave's strength here, in the battle ahead, on the fight's Strength card and under Busy Skies' bar); Busy Skies'
+a battle summary counts it, and the next wave to come, none once the last is beaten; a wave never fought is "Wave K: ???", the first included, 555, 602; one intel has raised says how, "Wave 1 ≈ 114 (100 × 1.14 from intel)", its brackets whole on the line below where there is no room, 599 (`FromIntel`, on every wave's strength here, in the battle ahead, on the fight's Strength card and under Busy Skies' bar); Busy Skies'
 measure is the same fleet estimate (348) against wave 1; intel's rank, its bar and "+N a day
 from K scouts"; the next wave's makeup by the three types, each in the color that beats it (542), the wave's name and strength left to the headline;
 dropdown: the makeup of the other waves already fought, how the estimate counts, our combat strength ×A, the swarm's from
@@ -89,7 +89,7 @@ the cards stay. In timeline 1 there are no buttons, since its wave can't be won.
   counted, a bar for each color and one for the combined strength.
 - **A row for each wave.** Met in any timeline: its strength at today's intel, how intel raised it, the word (clear
   win, too close to call, likely lost) and the strength the fleet would have left if it won; the next row starts from that,
-  mended. Past a wave it isn't expected to survive: "Your fleet isn't expected to get this far." Never met: "?",
+  mended. Past a wave it isn't expected to survive: "Your fleet isn't expected to get this far." Never met: "???",
   and no estimate past it.
 - **During the arrival,** between waves: beaten waves read "Beaten" and the rest are estimated from
   the fleet as it stands. While a wave plays, the fight takes the screen as below.

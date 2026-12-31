@@ -301,16 +301,19 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     hurt.career.flags.insert(scouts::SEEN_FLAG.into());
     let v = r.view(&hurt).swarm.into_inner().expect("the swarm view once a scout was seen");
     assert_eq!(v.fleet_strength, scouts::fleet_strength(&r, &hurt));
-    assert_eq!(
-        (v.next_wave, v.next_wave_strength),
-        (1, Some(scouts::wave_strength(&r, &hurt, 1))),
-        "no wave fought: wave 1 next"
-    );
+    // 602: wave 1 is next, its strength told only once it has been fought in some timeline.
+    assert_eq!((v.next_wave, v.next_wave_strength, v.battle.makeup.len()), (1, None, 0), "never met");
+    let mut met = hurt.clone();
+    cheat(&r, &mut met, Cheat::ToArrival);
+    r.advance(&mut met, 1);
+    let v = r.view(&met).swarm.into_inner().unwrap();
+    assert_eq!((v.next_wave, v.next_wave_strength), (1, Some(scouts::wave_strength(&r, &met, 1))), "met");
+    assert_eq!(v.battle.makeup.len(), 1);
     g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
     assert!(scouts::wave_strength(&r, &g, 1) > w1, "intel raises it");
     // Busy Skies holds at its share of wave 1's.
     let armada = crate::content::content().event("qearths_armada").unwrap();
-    let Condition::FleetShare { share } = armada.condition else { panic!("2.6 reads the estimate") };
+    let Condition::FleetShare { share } = armada.condition else { panic!("2.7 reads the estimate") };
     let met = scouts::fleet_strength(&r, &g) >= scouts::wave_strength(&r, &g, 1) * share;
     assert_eq!(events::holds(&r, &g, &armada.id, &armada.condition), met);
     // 570: its bar reads the target as Space does, to the nearest whole, and never full while unmet.
@@ -323,6 +326,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
         // 599: and says what intel did to it, nothing at rank 0.
         let mut open = g.clone();
         complete_chain_before(&mut open, "qearths_armada");
+        super::ended(&mut open, |_| ());
         let intel = r.view(&open).quest.as_ref().expect("Busy Skies is open").intel.clone();
         assert_eq!(intel.is_some(), rank > 0, "intel rank {rank}");
         if let Some(i) = intel {
@@ -334,29 +338,31 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     assert!(events::holds(&r, &g, &armada.id, &armada.condition), "a strong fleet passes wave 1");
 }
 
-/// Act 2's chain (258): after The Base Runs Itself nothing is open until Earth's first fall; then
-/// First Encounter, won by beating wave 1, and Silence the Resonator.
+/// Act 2's chain (258, 602): after The Base Runs Itself nothing is open until Earth's first fall; then
+/// Busy Skies, First Encounter, won by beating wave 1, and Silence the Resonator.
 #[test]
-fn first_encounter_opens_after_a_fall_and_completes_when_wave_1_is_beaten() {
+fn busy_skies_opens_after_a_fall_and_first_encounter_completes_when_wave_1_is_beaten() {
     let r = rules();
     let mut g = revealed(&r, 3);
-    complete_chain_before(&mut g, "qfirst_encounter");
-    assert!(events::active_quest(&g).is_none(), "timeline 1: nothing open between 2.7 and the fall");
+    complete_chain_before(&mut g, "qearths_armada");
+    assert!(events::active_quest(&g).is_none(), "timeline 1: nothing open between 2.6 and the fall");
     cheat(&r, &mut g, Cheat::Warships { count: 4 });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
     assert_eq!(events::falls(&g), 1);
-    assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qfirst_encounter"));
-    // Timeline 2: a strong fleet beats wave 1.
+    assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qearths_armada"));
+    // Timeline 2: a strong fleet fills the skies, then beats wave 1.
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
+    r.advance(&mut g, 1);
+    assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qfirst_encounter"));
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 2);
     assert!(g.career.completed_quests.contains("qfirst_encounter"), "wave 1 beaten");
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qsilenced"));
 }
 
-/// A timeline won outright with no fall before it still moves the chain on: First
-/// Encounter's trigger reads any ended timeline, and the won arrival completes it and Silence
+/// A timeline won outright with no fall before it still moves the chain on: Busy
+/// Skies' trigger reads any ended timeline, and the won arrival completes First Encounter and Silence
 /// the Resonator (258's diff review; since 299 only a later timeline can be won, so it is
 /// numbered 2 here with nothing ended).
 #[test]
@@ -471,7 +477,7 @@ fn a_won_wave_1_skips_an_unfinished_armada_to_silence_the_resonator() {
     let r = rules();
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, "qletting_go");
-    // Timeline 1's certain fall (First Encounter's trigger), with Letting Go still open.
+    // Timeline 1's certain fall (Busy Skies' trigger), with Letting Go still open.
     cheat(&r, &mut g, Cheat::Warships { count: 4 });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
@@ -481,7 +487,7 @@ fn a_won_wave_1_skips_an_unfinished_armada_to_silence_the_resonator() {
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 2);
-    let passed = ["qletting_go", "qfeed_the_yards", "qearths_armada", "qbase_runs_itself"];
+    let passed = ["qletting_go", "qfeed_the_yards", "qbase_runs_itself", "qearths_armada"];
     for q in passed {
         assert!(g.career.completed_quests.contains(q) && g.career.skipped_quests.contains(q), "{q} completed");
     }

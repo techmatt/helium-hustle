@@ -377,10 +377,6 @@ impl Content {
                 format!("{w}: a card (after a scene or a quest) is a shown one-off, once a career"),
             );
             need(!e.skips_earlier || e.is_chain(), format!("{w}: skips_earlier is a chain quest's"));
-            need(
-                e.opened.is_empty() || (e.is_chain() && e.reward.is_empty()),
-                format!("{w}: opened is for a chain quest with no reward"),
-            );
             if let Some(p) = &e.picture {
                 let slug =
                     !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');

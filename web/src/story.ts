@@ -39,8 +39,8 @@ export interface StoryPage {
   /** A project completion's popup (`text` empty): the project, whose card's picture,
    * description and effects it draws. */
   project?: { id: string };
-  /** (564) Ahead of Schedule's: the main quests a win skipped, and what each gave or opened. */
-  ahead?: { id: string; title: string; reward: string; opened: string }[];
+  /** (564) Ahead of Schedule's: the main quests a win skipped, and what each gave. */
+  ahead?: { id: string; title: string; reward: string }[];
   /** A new system's card (594): the scene it follows. The chain's end leads where that scene's
    * does (First Contact's, the Space screen). */
   follows?: string;
@@ -150,7 +150,7 @@ function aheadPage(quests: StoryView[]): StoryPage {
     text: panelText('quests.ahead'),
     picture: null,
     close: 'OK',
-    ahead: quests.map((q) => ({ id: q.id, title: q.title, reward: q.reward, opened: q.opened ?? '' })),
+    ahead: quests.map((q) => ({ id: q.id, title: q.title, reward: q.reward })),
   };
 }
 
@@ -346,7 +346,7 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  * itself tells.
  *
  * A big beat (a scene with a `trigger`, `beatsDue`) plays after everything else but that, once an
- * occasion.
+ * occasion; a fall's comes before the intro of the quest that fall opens (602: Busy Skies).
  *
  * A new system's card (`after_scene`, `after_quest`; 582, 594) comes right after the scene or the
  * quest's completion that introduces the system (a quest a win skipped: after Ahead of Schedule).
@@ -439,10 +439,11 @@ export function tellPages(
       scene.push(...introPages(quest));
     }
   }
-  // A big beat plays alone, after everything else due this tick (as an act scene does). Each scene
-  // is followed by its card.
+  // A big beat plays alone, after everything else due this tick (as an act scene does), but for the quest a
+  // fall opens, whose intro follows the fall's scene. Each scene is followed by its card.
   const beats = beatsDue(v, mode, t, opts.scenes ?? [], opts.pilot, opts.calendar ?? calendarYear);
-  pages.push(...boundary, ...scene, ...(due ? cardsAfter(due.id) : []), ...beats.flatMap((b) => [...beatPages(b), ...cardsAfter(b.id)]));
+  const beatsOf = (fall: boolean) => beats.filter((b) => (b.trigger?.on === 'fall') === fall).flatMap((b) => [...beatPages(b), ...cardsAfter(b.id)]);
+  pages.push(...boundary, ...beatsOf(true), ...scene, ...(due ? cardsAfter(due.id) : []), ...beatsOf(false));
   if (ahead.length > 0) pages.push(aheadPage(ahead), ...ahead.flatMap((q) => cardsAfter(questFollowed(q.id))));
   // A chain completion nothing follows ends the chain: its button closes it.
   const end = pages.at(-1);

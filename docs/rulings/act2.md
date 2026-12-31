@@ -96,18 +96,21 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   timeline's, a steady shipper finished it the day it opened; 30 full pads, any cargo: Matt, Dec 30; 590:
   at 12, Matt's own play opened the next quest in 2152, years before the first scouts;
   exact timing isn't critical, as players will be at vastly different stages; its reward, for good, is the
-  shipments bonus to shipyard output, which gives nothing and hides its line until then), **Busy Skies** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
-  estimate, about where half fell on the old one; since 299 its start opens the Ships group), **The Base Runs Itself** (564),
-  **First Encounter** (beat wave 1; opens after the first fall, so timeline 2+'s goal),
+  shipments bonus to shipyard output, which gives nothing and hides its line until then), **The Base Runs Itself** (564), **Busy Skies** (Earth's fleet
+  strength at the first wave's: since 281 an even fight; opens once a timeline has ended, so timeline 2+'s goal),
+  **First Encounter** (beat wave 1),
   **Silence the Resonator** (destroy the mothership; ends Act 2). *Feed the Shipyards (Matt, Dec 29;
   582; was Feed the Yards, before Letting Go):* a player can reach it around 2151 in timeline 1, when
   almost nobody believes the date, so its story is freighters and stations short of metal and fuel,
   not a fleet. Letting Go first, since it always needs a new run (595): the calendar is then nearer the
-  first scouts, and Busy Skies follows on the yards being supplied. Never locked to a year: a fast player would have no main quest for years. *Busy Skies (Matt,
+  first scouts. *Busy Skies waits for timeline 2 (Matt, Dec 30; 602; was right after Feed the Shipyards):* timeline 1's
+  fleet often read stronger than wave 1 and still always fell, so the game told the player they should win just
+  before they couldn't. The quest and the ships that chase that strength come after the fall, and wave 1's strength
+  is unknown until met ([battle.md](battle.md)). No goal is locked to a year: a fast player would have no main quest for years. *Busy Skies (Matt,
   Dec 30; 590; was Earth's Armada, renamed; id `qearths_armada`):* it can open around 2110 in timeline 2 or
   decades later, so its story and payoff must be true in any year and any timeline: shipyards and space expansion
   (stations, Moon flights, patrol ships), not war, scouts or the arrival. No hint about mixing colors: the
-  Ships group and the Space screen explain it. What each quest opens stays with it. **Wave achievements (Matt,
+  Ships group and the Space screen explain it. **Wave achievements (Matt,
   Dec 7; 290; placeholders):** one a wave, their rewards in
   [tables/achievements.md](../tables/achievements.md) (wave 3's Act 3 is none yet: a record); their own
   Achievements section, "??" until the arrival has been seen, shown by cheats
@@ -126,13 +129,13 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   timeline 1; the +25% on every completion, the first's too.
 - **Act 2's steps to the fleet (Matt, Dec 8; 299).** Side quests **Know Thyself** (after
   Artificial Cognition: 3 talent points spent; +1 talent point for good) and **A Ship of Your
-  Own** (beside Busy Skies: one Ships project completed; once, a second ship of that class,
+  Own** (from timeline 2, with the Ships group, 602: one Ships project completed; once, a second ship of that class,
   or after an AEGIS the strongest other open class). Side rewards like these happen once: no
   small standing bonuses filling hover text (but 501's three conveniences and Electric Sheep: [act2-quests.md](act2-quests.md)). **Skipping a main quest:** when a later main
   quest's goal is met, every unfinished main quest before it in the same act completes too,
   with its rewards and unlocks and no modal or scene of its own, then the later one completes as
-  usual; one popup after the win's own, **Ahead of Schedule**, lists them and what each gave or
-  opened (Matt, Dec 29; 564; silent until then); only goals ordinary earlier play can't meet skip, and a fall alone skips nothing.
+  usual; one popup after the win's own, **Ahead of Schedule**, lists them and what each gave
+  (Matt, Dec 29; 564; silent until then); only goals ordinary earlier play can't meet skip, and a fall alone skips nothing.
   *(default, 299)* Only First Encounter and Silence the Resonator skip (`skips_earlier`);
   Busy Skies' fleet share does not, since ordinary fleet growth can meet it early.
   **Timeline 1's loss is certain:** in timeline 1 only, wave 1 keeps spawning until Earth's

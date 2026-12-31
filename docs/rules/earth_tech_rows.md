@@ -48,7 +48,7 @@ and holding it shows Overclock Boost (`visible_when: earth_tech`); none of them 
 Mobilization**: `earth_production_mult` on shipyard output's ship points a year, at once
 ([production.md](production.md)). Aerospace's **AEGIS Program** and Fringe's **Swarm Jammer**
 hold no effect of their own: each opens a global project whose unlock is the row held
-(`earth_tech {tech}`; AEGIS's also needs Busy Skies started, 299: it is in the Ships
+(`earth_tech {tech}`; AEGIS's also needs a timeline to have ended, 602: it is in the Ships
 group, [projects-ships.md](projects-ships.md)). **AEGIS** (a `ship` reward) puts one AEGIS, a battle config ship Earth
 never builds, into the timeline's fleet at completion, once; a lost one isn't rebuilt. The
 **Swarm Jammer** (a `flag` reward, `swarm_jammer`) takes `jammer_intel_per_day` off swarm intel

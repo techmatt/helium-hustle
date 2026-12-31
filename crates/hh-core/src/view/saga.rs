@@ -128,11 +128,13 @@ fn pin_info(r: &Rules, g: &GameState, kind: &str, id: &str) -> PinInfo {
     let (name, opened, effects) = match kind {
         "earth_tech" => match c.earth_tech_any(id) {
             Some((_, Some(part))) => {
-                (part.name.clone(), part.description.clone(), fx_lines::tech(&part.effects, Some(&part.id)))
+                (part.name.clone(), part.description.clone(), fx_lines::tech_now(r, g, &part.effects, Some(&part.id)))
             }
             // A "Pick one" row's pin: its pick has a pin of its own.
             Some((t, None)) if t.parts.is_some() => (t.name.clone(), String::new(), Vec::new()),
-            Some((t, None)) => (t.name.clone(), t.description.clone(), fx_lines::tech(&t.effects, Some(&t.id))),
+            Some((t, None)) => {
+                (t.name.clone(), t.description.clone(), fx_lines::tech_now(r, g, &t.effects, Some(&t.id)))
+            }
             None => none(),
         },
         "quest" => c.event(id).map_or_else(none, |e| (e.title.clone(), e.goal.clone(), Vec::new())),

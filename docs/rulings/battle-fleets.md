@@ -24,7 +24,7 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
     a wave's shares. The shown strength, Busy Skies' measure, the battle summary and the sim players' picks all
     read it; the battle never does. Don't over-tune the fit: the battle will keep changing.
   - **Earth** builds every type its tracks opened, level by ship points ([battle.md](battle.md),
-    *Earth's ship production*). **The player** fills the gap: from Busy Skies on, any light of any color, whether
+    *Earth's ship production*). **The player** fills the gap: from timeline 2 on (602), any light of any color, whether
     or not Earth builds it; a heavy only once its track opened it; no Picket project.
   - **Prices:** equal credits within a size, each color its own good, equal in trade value. A light
     is 40,500 credits before the ship price multiplier (2.04 since 600, so 82,620), with goods worth what the old Tender's were; a

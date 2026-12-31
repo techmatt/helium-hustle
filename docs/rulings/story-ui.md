@@ -75,7 +75,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   `trigger`: *The Forum* (the calendar reaches 2140 in timeline 1; three slides since 582), *Earth Falls* (named so by Matt, Dec 27; 523; Earth's
   first fall; its wake reuses `a1_1`), *Earth Falls Again* (every later fall: a normal modal
   with its painting, `modal`), *The Forum Again* (2140 in timeline 2) and its one-slide short
-  form (2140 in timeline 3 and on). Each plays once an occasion, after everything else due.
+  form (2140 in timeline 3 and on). Each plays once an occasion, after everything else due (*default, 602:* but before the intro of a quest the fall opens, Busy Skies).
   Triggers fire on their own once Act 2 makes the moment reachable. Defaults (215): the falls
   hook the timeline's end (`fell` in the saga history); the year beats read `calendarYear`,
   the engine's calendar year since 216 (null in Act 1). Each also plays

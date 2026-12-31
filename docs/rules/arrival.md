@@ -71,6 +71,9 @@ timeline starts in Act 3.
 
 **No retirement from the arrival** (a retired AI is brought back online).
 
+**A wave's strength is unknown until met** (555, 602): the view gives none for a wave no timeline of the career has
+fought (`arrival::met`), wave 1 included, nor its makeup. It shows from the day the wave comes.
+
 **Fleet strength** (258, an estimate shown to the player and read by Busy Skies'
 `fleet_share`): a unit's is `√(hull × fire)`, fire its attacks' whole strength a second
 (278: every target an attack can take, as against a swarm; 258 divided each by its targets;
@@ -90,7 +93,7 @@ worth past its units' strength, calibrated on played fights so an even ratio is 
 fight for an evenly mixed fleet: refit in 542, waves 2 and 3 again in 559,
 wave 1's left a little low by Matt: [arrival-fleets.md](arrival-fleets.md), *Strength left after a wave*; the battle never reads it). First
 Encounter's `wave_won` reads the battle record: wave 1 beaten in this timeline or an ended one (met with Busy Skies
-unfinished, it skips the ones left before it: [events.md](events.md)). A wave's first win in any
+or an earlier one unfinished, it skips the ones left before it: [events.md](events.md)). A wave's first win in any
 timeline earns its wave achievement ([achievements.md](achievements.md)). The timeline's end keeps
 the fleet's strength as it met wave 1 (`TimelineEnd.fleet_strength`).
 `retire` is refused while the swarm is here; a forced retirement (boredom at its cap) still

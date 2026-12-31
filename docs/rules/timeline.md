@@ -152,8 +152,8 @@ days out of the timeline's credits, investment and Insight records ([cheats.md](
 
 Resources `tachyon`, `neodymium`, `dyson_material`; buildings Tachyon Condenser, Neodymium Mine, Dyson Foundry; the Dyson Sphere project; Act 2's quests, in order:
 The Lunar Frontier (a Proving Grounds), Artificial Cognition (its project), Parallel Processing (`programs_same_day`),
-Letting Go (`hands_free_run`), Feed the Shipyards (`quest_launches`), Busy Skies (`fleet_share`), The Base Runs Itself (`hands_free_run`),
-First Encounter (after a fall, `wave_won`), Silence the Resonator
+Letting Go (`hands_free_run`), Feed the Shipyards (`quest_launches`), The Base Runs Itself (`hands_free_run`), Busy Skies (after a fall, `fleet_share`),
+First Encounter (`wave_won`), Silence the Resonator
 (`battle_won`: the mothership destroyed), then Acts 3 to 5's draft quests and the
 Epilogue ([../arc.md](../arc.md)); nav tiles `timeline`, `earth_lab`, `vault`,
 `dyson`. Fixed in code (`timeline.rs`):

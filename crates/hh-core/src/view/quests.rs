@@ -157,8 +157,6 @@ pub struct StoryView {
     /// (299) A chain quest a later one's goal skipped (`events::skip_to`): completed with
     /// its rewards, but told by no popup or scene of its own: Ahead of Schedule lists it (564).
     pub skipped: bool,
-    /// (564) What a chain quest with no reward opened, for that popup.
-    pub opened: Text,
     /// (582, 594) The scene a new system's card waits on (`scene_come`), or the chain quest whose
     /// completion popup it follows: its own popup shows right after that one, and only then.
     pub after_scene: Option<Text>,
@@ -287,7 +285,6 @@ fn story(e: &'static Event) -> StoryView {
         act: content().act_of(&e.id),
         picture: e.picture.as_deref(),
         skipped: false,
-        opened: &e.opened,
         after_scene: match &e.condition {
             crate::content::Condition::SceneCome { scene } => Some(scene),
             _ => None,

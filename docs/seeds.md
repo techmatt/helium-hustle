@@ -83,5 +83,7 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 7815-7838 | 601 | 265 | tuning | T3 | all tiers, about 30 arms of the new players' parts; 7815-7826 with talent points at a fifth of their price |
 | 7863-7910 | 601 | 265 | fresh | T with 4 (skilled), 6 (medium) and 8 (casual) timelines | the players of c2545193 against the new ones; 7863-7886 skilled as Humanist and Rationalist, T3 |
 | 7863-7886 | 601 | 265 | tuning | `--stop-won` | the new players under three levers, by config: yard output, ship price, the waves |
+| 7911-7958 | 602 | 266 | fresh | `timelines --timelines 2 --ideology nationalist --json`, all tiers | main 8385e6d1 (and with last credits worth nothing) against 602's rules with 601's players and with its own |
+| 6657-6664 | 602 | 266 | tuning | the same, local | what strength is worth to the players while no ship can open: its old price or none |
 
-Next free: 7911
+Next free: 7959

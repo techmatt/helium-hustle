@@ -56,7 +56,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   screen that holds the clock (run summaries, popups and scenes, a fall's battle and timeline
   summary), then resumes the speed set before it, so timelines loop unattended.
 - **The autopilot's every-step test (Matt, 042_1; 203_1; 206).** A fresh career on the
-  autopilot must meet every main quest before Busy Skies, whose fleet strength its fleets can't reach
+  autopilot must meet every main quest before Busy Skies (The Base Runs Itself too, since 602), whose fleet strength its fleets can't reach
   (258, 281), and prints the side steps it missed (203_1; 206: the side driver,
   [simulator-measuring.md](../simulator-measuring.md), *Accelerators*, plays side content; the autopilot's
   only, never a tier). Nothing plays the quests past it to the ending.

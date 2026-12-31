@@ -7,10 +7,11 @@ use crate::content::content;
 use crate::modules::{economy, events, projects, scouts};
 use crate::{Action, Fx, GameState, Rules};
 
-/// Timeline 1 with Busy Skies started (its quests before it completed): the Ships group
+/// Timeline 2 with Busy Skies started (its quests before it completed): the Ships group
 /// is open.
 pub(super) fn armada(r: &Rules) -> GameState {
-    let mut g = revealed(r, 3);
+    let mut g = super::later(r, 3);
+    super::ended(&mut g, |_| ());
     complete_chain_before(&mut g, "qearths_armada");
     events::check(r, &mut g);
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qearths_armada"));
@@ -30,14 +31,21 @@ fn cutters(g: &GameState) -> usize {
 }
 
 #[test]
-fn the_ships_group_opens_with_earths_armada_and_each_completion_adds_a_ship_at_a_flat_price() {
+fn the_ships_group_opens_in_timeline_2_and_each_completion_adds_a_ship_at_a_flat_price() {
     let r = rules();
     let mut g = revealed(&r, 3);
     let cutter = content().project("ship_cutter").unwrap();
     assert!(cutter.is_ship());
-    assert!(!projects::unlocked(&r, &g, cutter), "not before Busy Skies starts");
+    // 602: nothing in timeline 1 opens it, every quest before First Encounter done; nor 2.d.
+    complete_chain_before(&mut g, "qfirst_encounter");
+    r.advance(&mut g, 1);
+    assert!(!projects::ships_open(&r, &g), "not in timeline 1");
+    assert!(!r.view(&g).side_quests.iter().any(|q| q.id == "qship_of_your_own"), "nor its side quest");
+    g.career.flags.insert(crate::modules::scouts::SEEN_FLAG.into());
+    assert!(!r.view(&g).fleet_mix.unwrap().own_open, "the fleet's colors tell no part of the player's");
     let mut g2 = armada(&r);
-    assert!(projects::unlocked(&r, &g2, cutter), "open from Busy Skies' start");
+    assert!(projects::unlocked(&r, &g2, cutter), "open once a timeline has ended");
+    assert!(r.view(&g2).fleet_mix.unwrap().own_open);
     // Any light, whether or not Earth's yards build it; a heavy once its row opens it (542).
     let open: Vec<&str> = content()
         .projects
@@ -65,7 +73,7 @@ fn the_ships_group_opens_with_earths_armada_and_each_completion_adds_a_ship_at_a
     assert_eq!((pv.group, pv.completions), (Some("ships"), 2));
     // A fall takes ships and counts; the group stays open in the next timeline from day 0.
     super::reach_arrival(&r, &mut g2);
-    assert_eq!(g2.saga.ended, 1);
+    assert_eq!(g2.saga.ended, 2);
     assert_eq!(projects::completions(&g2, cutter), 0);
     assert!(projects::unlocked(&r, &g2, cutter), "open in every later timeline");
     g = g2;

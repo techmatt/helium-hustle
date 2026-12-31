@@ -42,10 +42,10 @@ Lessons from 294's and 296's passes, all still true of the rules:
   target, a launch) on one, and put the lines that wait longest first. Earn first while
   nothing is affordable (311: `while credits < 3000`, where 296 used `if` with a big repeat)
   in a tab of its own.
-- **Artificial Cognition's completion opens the fleet (317).** The new start grants the
-  project's unlocks but does not complete it, and only its completion opens Feed the Shipyards,
-  Busy Skies, the Ships group and AEGIS: from 299 to 317 the set never reached them.
-  `fund artificial_cognition max` in timeline 1 opens them for the career.
+- **Artificial Cognition's completion opens the quests past it (317).** The new start grants the
+  project's unlocks but does not complete it, and only its completion opens Feed the Shipyards and what follows:
+  `fund artificial_cognition max` in timeline 1 opens them for the career. The Ships group and AEGIS need no
+  quest: they open in timeline 2 (602).
 - **Warships from spare credits (317):** funded past a reserve of credits; with no reserve, or
   a low one, the economy starves. A funding rate lasts until it is set again, so give each an
   `else` that sets it to 0. One class at a time (550): a timeline's spare credits pay for about one

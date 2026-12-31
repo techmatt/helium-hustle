@@ -266,24 +266,6 @@ Most governments on Earth still treat your arrival date as a curiosity. Their sh
 
 The shipments arrive on time, and the yards start planning around them.
 
-### `events:qearths_armada.title` 2eb96e7e
-
-Busy Skies
-
-### `events:qearths_armada.goal` f25fe90a
-
-Grow Earth's fleet to the strength of the arrival's first wave.
-
-### `events:qearths_armada.story` 1531b37a
-
-With the yards supplied, governments bring out plans they had put off for years: larger stations, regular flights to the Moon, and ships to travel farther out. Each plan needs patrol ships to go with it, and every admiral asks for a few more than the last one did.
-
-You encourage all of them. Your launches and the technology you send to Earth keep the yards busy, and you could also build ships of your own on the Moon.
-
-### `events:qearths_armada.payoff` f72b05f4
-
-The patrol ships take up their routes between Earth, the stations and the Moon. You can see several of them from the base.
-
 ### `events:qbase_runs_itself.title` e03bdd39
 
 The Base Runs Itself
@@ -316,6 +298,24 @@ Buildings owned
 
 Research items completed
 
+### `events:qearths_armada.title` 2eb96e7e
+
+Busy Skies
+
+### `events:qearths_armada.goal` f25fe90a
+
+Grow Earth's fleet to the strength of the arrival's first wave.
+
+### `events:qearths_armada.story` e0dac419
+
+Governments bring out plans they had put off for years: larger stations, regular flights to the Moon, and ships to travel farther out. Each plan needs patrol ships to go with it, and every admiral asks for a few more than the last one did.
+
+You encourage all of them. Your launches and the technology you send to Earth keep the yards busy, and you could also build ships of your own on the Moon.
+
+### `events:qearths_armada.payoff` f72b05f4
+
+The patrol ships take up their routes between Earth, the stations and the Moon. You can see several of them from the base.
+
 ### `events:qfirst_encounter.title` a0430400
 
 First Encounter
@@ -324,9 +324,9 @@ First Encounter
 
 Beat the arrival's first wave.
 
-### `events:qfirst_encounter.story` e491e59f
+### `events:qfirst_encounter.story` 6c13c408
 
-You have watched Earth fall, and faint glimmers of it stayed with you. This time you have some idea what the first wave brings, and when.
+You still carry faint glimmers of the day Earth fell. This time you have some idea what the first wave brings, and when.
 
 Earth's admirals have only estimates to build from. You mean to see that they build enough to break the wave that is actually coming.
 
@@ -1003,6 +1003,14 @@ ATLAS
 ATLAS now has a card on the Adversaries page. Every six months he acts against you, always in the same order: he taxes the credits you earn, takes part of your energy, then cuts your regolith. The more land you own, the stronger each action is.
 
 You can weaken an action by giving him Insight before it lands. Set how much of your new Insight he gets on his card.
+
+### `events:ships_card.title` 586929cd
+
+The Ships Group
+
+### `events:ships_card.body` bc7fee85
+
+The Ships group has opened on the Projects screen. You can build warships of your own on the Moon, and each one you finish joins Earth's fleet.
 
 ## Buildings
 
@@ -3384,17 +3392,17 @@ This line buys the cheapest research item on the Research panel. It fails while 
 
 This line buys the cheapest research item that costs less than N Science: research cheapest below 500. It fails while you can't pay for that item, and it is done when nothing left costs less than N.
 
-### `panels:programs.fund_help.text` 9a1a2d83
+### `panels:programs.fund_help.text` 9e5ad11a
 
-This line funds a project at the most it can take each day: fund foundation grant. The line is done once the project is complete. For a project you can build again, such as a ship, the line is done after the first one but keeps funding more.
+This line funds a project at the most it can take each day: fund foundation grant. The line is done once the project is complete. For a project you can build again, such as the Science Institute Grant, the line is done after the first one but keeps funding more.
 
-### `panels:programs.fund_amount_help.text` ba09f818
+### `panels:programs.fund_amount_help.text` 26bfc666
 
-This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. The line is done once the project is complete. A project you can build again, such as a ship, also takes up to N: fund cutter max up to 5. That line is done, and the funding stops, once N are complete this timeline. Without up to N, the line is done after the first one but keeps funding more. A rate of 0 stops the funding.
+This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. The line is done once the project is complete. A project you can build again also takes up to N: fund science institute grant max up to 5. That line is done, and the funding stops, once N are complete this timeline. Without up to N, the line is done after the first one but keeps funding more. A rate of 0 stops the funding.
 
-### `panels:programs.fund_resource_help.text` 61605c97
+### `panels:programs.fund_resource_help.text` 2f3a6674
 
-This line sets how much of one cost a project takes a day and leaves the project's other costs as they are: fund ai consciousness act helium-3 2. The amount is N a day, or max for the most the project can take. The line is done once that cost is fully paid or the project is complete. Put the line after one that funds the whole project to hold a single cost to its own rate. A project you can build again also takes up to N here: fund cutter propellant 2 up to 2. That line is done, and this cost's funding stops, once N are complete this timeline. A rate of 0 stops that cost's funding.
+This line sets how much of one cost a project takes a day and leaves the project's other costs as they are: fund ai consciousness act helium-3 2. The amount is N a day, or max for the most the project can take. The line is done once that cost is fully paid or the project is complete. Put the line after one that funds the whole project to hold a single cost to its own rate. A project you can build again also takes up to N here: fund science institute grant science 2 up to 2. That line is done, and this cost's funding stops, once N are complete this timeline. A rate of 0 stops that cost's funding.
 
 ### `panels:programs.fund_ideology_help.text` 68c1b67f
 
@@ -5320,6 +5328,10 @@ A scout that isn't destroyed within {years} years teleports away.
 
 Build warships earlier in the timeline. Earth's warships hunt the scouts on their own (see {space}).
 
+### `panels:adversaries.scout_hunt_earth.text` a9633b78
+
+Earth's warships hunt the scouts on their own (see {space}).
+
 ### `panels:adversaries.wave_days.text` f9340443
 
 Days to their next wave
@@ -5523,6 +5535,10 @@ Ships under construction are counted here.
 ### `panels:fleet.rule_no_color.text` 08313c8f
 
 A ship with no color counts for {percent} of a colored one, spread evenly over the three colors.
+
+### `panels:fleet.split_earth.text` d4afb928
+
+{color}: {earth}
 
 ### `panels:fleet.split.text` eda8e9af
 
@@ -5744,9 +5760,9 @@ Wave {wave} ≈ {strength}
 
 ({base} × {mult} from intel)
 
-### `panels:space.wave_unknown.text` a44795df
+### `panels:space.wave_unknown.text` 77e95c90
 
-Wave {wave}: ?
+Wave {wave}: ???
 
 ### `panels:space.scout_label.text` 6cc98636
 
@@ -5875,6 +5891,10 @@ These are estimates. Each wave has the strength the swarm's intel gives it today
 ### `panels:ahead.strength.text` 7d1d89f8
 
 Strength {strength}
+
+### `panels:ahead.unknown_strength.text` a03b221c
+
+???
 
 ### `panels:ahead.unknown.text` dcda47ce
 

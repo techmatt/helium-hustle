@@ -218,11 +218,11 @@ def names_tech(cond, tech):
 
 
 def other_needs(d, cond):
-    """The quests an `all_now` unlock asks for beside its Earth Tech row."""
+    """What an `all_now` unlock asks for beside its Earth Tech row."""
     out = []
     for c in cond.get("all", []):
-        if c["type"] == "quest_active":
-            out.append(f"the quest {d.quest(c['quest'])}")
+        if c == {"type": "flag_set", "flag": "later_timeline"}:
+            out.append("a timeline to have ended")
         elif c["type"] != "earth_tech":
             raise ValueError(f"an unlock condition this script doesn't word: {c}")
     return out

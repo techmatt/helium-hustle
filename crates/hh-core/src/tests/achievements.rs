@@ -140,6 +140,8 @@ fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     super::complete_chain_before(&mut yards, "qfeed_the_yards");
     assert!(!shown(&yards).contains(&"hands_free_timelines"), "nor does Feed the Shipyards, right after Letting Go");
     super::complete_chain_before(&mut yards, "qearths_armada");
+    assert!(!shown(&yards).contains(&"hands_free_timelines"), "nor does The Base Runs Itself in timeline 1");
+    super::ended(&mut yards, |_| ());
     assert!(shown(&yards).contains(&"hands_free_timelines"), "Busy Skies' start does");
     let quests: Vec<Option<&str>> = rows
         .iter()
@@ -194,6 +196,7 @@ fn a_hand_action_a_program_could_do_ends_a_hands_free_run() {
     earn_row(&mut early, "hands_free_timelines", 1);
     assert!(marker(&r, &early).unwrap().timeline, "an entry earned shows the row, and so the marker");
     super::complete_chain_before(&mut g, "qearths_armada");
+    super::ended(&mut g, |_| ());
     let m = marker(&r, &g).unwrap();
     assert_eq!((m.run_ended, m.timeline, m.timeline_ended), (Some(step), true, Some(step)));
     // A new run starts hands-free again; the timeline doesn't.
@@ -669,7 +672,7 @@ fn a_rank_5_project_and_talent_points_spent() {
 }
 
 /// Full Roster: Ships-group ships of the entry's count of types this timeline, any of them
-/// (542: the three lights are open to the player from Busy Skies on).
+/// (542: the three lights are open to the player from timeline 2 on, 602).
 #[test]
 fn full_roster_needs_its_count_of_classes_built() {
     let r = rules();

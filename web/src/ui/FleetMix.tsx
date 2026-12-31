@@ -52,7 +52,7 @@ function Cut({ segs }: { segs: Seg[] }) {
 
 /** What the strip and Space's bar say on hover. */
 function mixHover(m: FleetMixView): string {
-  const split = m.parts.map((p) => panelText('fleet.split', { color: p.color.name, earth: num(p.earth, 0), yours: num(p.yours, 0) }));
+  const split = m.parts.map((p) => panelText(m.own_open ? 'fleet.split' : 'fleet.split_earth', { color: p.color.name, earth: num(p.earth, 0), yours: num(p.yours, 0) }));
   return [
     panelText('fleet.rule'),
     ...(m.plain ? [panelText('fleet.rule_no_color', { percent: percent(m.neutral_strength) })] : []),

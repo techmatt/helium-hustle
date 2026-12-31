@@ -41,7 +41,7 @@ function Wave({ w, most, carried, mult }: { w: WaveAhead; most: number; carried:
   const theirs = Number(w.strength ?? 0);
   const base = Number(w.base ?? 0);
   const head =
-    w.state === 'unknown' ? '?' : w.state === 'beaten' ? panelText('ahead.beaten') : <>{panelText('ahead.strength', { strength: num(theirs, 0) })}<FromIntel base={base} mult={mult} /></>;
+    w.state === 'unknown' ? panelText('ahead.unknown_strength') : w.state === 'beaten' ? panelText('ahead.beaten') : <>{panelText('ahead.strength', { strength: num(theirs, 0) })}<FromIntel base={base} mult={mult} /></>;
   const left = Number(w.left ?? 0);
   return (
     <div class="ahead-wave" data-testid={`ahead-wave-${w.wave}`} data-state={w.state} data-looks={w.looks ?? ''}>

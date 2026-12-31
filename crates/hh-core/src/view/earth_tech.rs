@@ -308,7 +308,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                             picked: et::held(g, &p.id),
                             picked_day: day_of(&p.id),
                             seen_in: s.seen.get(&p.id).copied(),
-                            effects: Shown::new(skip, "effects", || fx_lines::tech(&p.effects, Some(&p.id))),
+                            effects: Shown::new(skip, "effects", || fx_lines::tech_now(r, g, &p.effects, Some(&p.id))),
                         })
                         .collect();
                     UpgradeView {
@@ -325,7 +325,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                         capstone,
                         known: et::row_known(r, g, u),
                         parts,
-                        effects: Shown::new(skip, "effects", || fx_lines::tech(&u.effects, Some(&u.id))),
+                        effects: Shown::new(skip, "effects", || fx_lines::tech_now(r, g, &u.effects, Some(&u.id))),
                         addon_effects: Shown::new(skip, "addon_effects", || {
                             u.addon.as_ref().map_or(Vec::new(), |a| fx_lines::tech(&a.effects, None))
                         }),

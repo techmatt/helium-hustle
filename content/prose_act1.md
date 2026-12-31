@@ -344,3 +344,11 @@ ATLAS
 ATLAS now has a card on the Adversaries page. Every six months he acts against you, always in the same order: he taxes the credits you earn, takes part of your energy, then cuts your regolith. The more land you own, the stronger each action is.
 
 You can weaken an action by giving him Insight before it lands. Set how much of your new Insight he gets on his card.
+
+### `events:ships_card.title` 586929cd
+
+The Ships Group
+
+### `events:ships_card.body` bc7fee85
+
+The Ships group has opened on the Projects screen. You can build warships of your own on the Moon, and each one you finish joins Earth's fleet.
