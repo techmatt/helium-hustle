@@ -15,9 +15,13 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   what became of the others ([engine.md](engine.md), *The world doesn't depend on play*). Keeping room
   between scouts may move one stop, never a later one or any day: a moved scout keeps the unmoved trip's days (Matt). A flight's scouts take
   different places, so they split the fleet; arrival waves may carry a scout or two. **Intel:**
-  each scout alive raises it a day (no arrival lump); each rank makes the arrival's swarm 1.14
+  each scout alive raises it a day (no arrival lump); every 2,000 is a rank, and each rank makes the arrival's swarm 1.05
   times as strong against human ships, every wave and every rank alike, and does nothing else (Matt, Dec 30; 599,
-  replacing 225's 1.1; the faster growth at high ranks is accepted); **it doesn't make the scouts here before the
+  replacing 225's 1.1; the faster growth at high ranks is accepted). **Small ranks, and more of them (Matt, Dec 31; 654, replacing
+  5,475 intel and 599's 1.14):** a rank was too coarse: killing a scout a few years sooner usually changed nothing the player
+  could see, then once in a while a lot. The curve stays nearly the same and climbs in smaller steps, so every scout killed early
+  shows. Accepted, not corrected for: a swarm about 4% stronger on average, as less is lost to rounding down, and rank numbers
+  past 20. *(default, 654)* A new rank stays silent: no activity line, popup or sound. **Intel doesn't make the scouts here before the
   arrival harder to kill** (Matt, Dec 30; 608), only those inside the arrival's waves; a fall resets it; shown on the battle screen and adversary
   panel. **Movement** (241: random points, below, replaced 225's named sites): a scout dwells
   a few months at one point, then darts to another; targeting is automatic, the player never

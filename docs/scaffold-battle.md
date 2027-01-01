@@ -53,7 +53,9 @@ year of the `S.flights` table, 634).
   from play. `T` falls as `a` grows and rises with `k` and with a Surveyor's `H`, and the last wave may simply lack the time before `A`.
   Whatever the player adds (`K`, `f`, `cs`, ships of their own) cuts `T`, and intel with it.
 - **Intel** after a wave of `k` living `T` years: `k · T · 365 · S.intel_per_scout_day`;
-  its rank `⌊intel / S.intel_per_rank⌋`.
+  its rank `⌊intel / S.intel_per_rank⌋`. A rank is `S.intel_per_rank / (365 · S.intel_per_scout_day)` scout-years (654: small enough that
+  a scout killed a few years sooner often saves one). Rounding down loses half a rank on average, `S.intel_rank_mult^½` of strength, and the
+  curve itself is `S.intel_rank_mult^(1 / S.intel_per_rank)` per intel: changing both params together keeps it.
 
 ## Arrival (draft: the `arrival` module, 232)
 

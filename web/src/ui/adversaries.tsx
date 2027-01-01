@@ -87,7 +87,7 @@ function SwarmCard({ v }: { v: View }) {
         <p class="adv-line">
           <PanelLine id="adversaries.swarm" />
         </p>
-        <div class="adv-intel" data-testid="adversary-swarm-intel">
+        <div data-testid="adversary-swarm-intel">
           <PanelLine id="adversaries.intel_rank" vars={{ intel: <span class="muted">
             <Term id="intel" />
           </span>, rank: <b>{sw.rank}</b>, strength: `×${intelMult(sw.strength)}` }} /></div>

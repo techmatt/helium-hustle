@@ -158,18 +158,18 @@ fn a_losss_reason_is_what_decided_it() {
         s
     };
     let fight = lost_fight(&r, 24);
-    // Even with the wave itself, then intel rank 4: intel decided it, as in Matt's picture.
+    // Even with the wave itself, then intel rank 11 (×1.71): intel decided it, as in Matt's picture.
     let even = at_ratio(&r, &fight, "1.03");
-    let s = sum(&at_rank(&r, &even, 4));
+    let s = sum(&at_rank(&r, &even, 11));
     assert_eq!((s.why, s.even_without_intel), (Some("intel"), true));
     assert_eq!(row(&s.swarm.rows, "wave"), 130, "wave 1 at intel rank 0 reads 130");
     let intel = row(&s.swarm.rows, "intel_rank");
     let help = |s: &crate::view::BattleSummary, key: &str| s.helps.iter().find(|h| h.key == key).cloned();
     assert_eq!(help(&s, "intel").map(|h| h.points), Some(intel));
-    assert!(!sum(&at_rank(&r, &at_ratio(&r, &fight, "1.2"), 4)).even_without_intel, "well ahead without it");
+    assert!(!sum(&at_rank(&r, &at_ratio(&r, &fight, "1.2"), 11)).even_without_intel, "well ahead without it");
     // Behind the wave itself: too few ships, whatever the intel; at rank 0 no intel row or line.
     let behind = at_ratio(&r, &fight, "0.61");
-    assert_eq!(sum(&at_rank(&r, &behind, 4)).why, Some("few"));
+    assert_eq!(sum(&at_rank(&r, &behind, 11)).why, Some("few"));
     let s = sum(&at_rank(&r, &behind, 0));
     assert_eq!((s.why, s.swarm.rows.len(), help(&s, "intel")), (Some("few"), 1, None));
     // As many more like them as it took: 24 ships at 79 (0.61 of 130), so 16 more (39 of them reach only 129).
@@ -208,7 +208,7 @@ fn a_losss_reason_is_what_decided_it() {
     let s = sum(&at_rank(&r, &at_ratio(&r, &fight, "1.4"), 0));
     assert_eq!((s.why, s.short, help(&s, "ships").map(|h| h.count)), (Some("chance"), 0, Some(1)));
     // Timeline 1's endless wave: no word on how it looked, and nothing named that would have won it.
-    let mut endless = at_rank(&r, &at_ratio(&r, &fight, "1.4"), 4);
+    let mut endless = at_rank(&r, &at_ratio(&r, &fight, "1.4"), 11);
     endless.start.endless = true;
     endless.came_again = 0;
     let s = sum(&endless);

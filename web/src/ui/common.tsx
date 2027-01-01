@@ -280,7 +280,7 @@ function QuestRun({ run }: { run: QuestRunView }) {
   );
 }
 
-/** After a wave's strength, how intel raised it (599, Matt): "(130 × 1.14 from intel)", kept whole, so
+/** After a wave's strength, how intel raised it (599, Matt): "(130 × 1.05 from intel)", kept whole, so
  * it goes to the line below where there is no room. Nothing at rank 0. */
 export function FromIntel({ base, mult }: { base: Fx | number; mult: Fx }) {
   if (Number(mult) <= 1) return null;

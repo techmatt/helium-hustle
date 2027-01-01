@@ -114,7 +114,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   timeline too. *Why hiding a number is right here:* nobody has met the swarm yet, so not knowing is a perfectly valid reading.
   The intel rank and its multiplier stay shown.
 - **A wave's strength says what intel did (Matt, Dec 30; 599).** Wherever a wave's strength at today's intel shows: "Wave 1 ≈
-  148 (130 × 1.14 from intel)", each wave with its own base, just the number at rank 0; the brackets go on the line below
+  136 (130 × 1.05 from intel)", each wave with its own base, just the number at rank 0; the brackets go on the line below
   where there is no room, never into a hover alone. Every other place that shows intel's effect gives the same one
   multiplier. Pinning wave 1's number was considered and dropped: the fleet's number would fall with no ship lost.
   *(default, 599)* The waves' fixed `swarm_scale` shows nowhere: it is inside each wave's base.

@@ -237,7 +237,7 @@ export function times2(x: Fx | number): string {
   return `×${Number(x).toFixed(2)}`;
 }
 
-/** The swarm's intel multiplier, one way everywhere it shows (599): two places, "1.30". */
+/** The swarm's intel multiplier, one way everywhere it shows (599): two places, "1.10". */
 export function intelMult(x: Fx | number): string {
   return Number(x).toFixed(2);
 }

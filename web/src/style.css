@@ -5339,9 +5339,8 @@ button.big.popup-pause {
   font-style: italic;
   color: var(--muted);
 }
-/* ATLAS's Strength row (a bar) and the swarm's Intel row. */
-.adv-strength,
-.adv-intel {
+/* ATLAS's Strength row (a bar). */
+.adv-strength {
   display: flex;
   align-items: center;
   gap: 8px;

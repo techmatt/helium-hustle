@@ -79,8 +79,9 @@ warship's hull only falls at the arrival.
 Swarm Jammer is complete (248, Fringe's capstone project) it then falls by
 `jammer_intel_per_day`, never below 0. Its rank is
 `floor(intel / intel_per_rank)`; the swarm's strength against human ships is
-`intel_rank_mult ^ rank` (exact in `Fx`). At the arrival it
-multiplies the swarm's hull and every ability's strength; before that it does nothing.
+`intel_rank_mult ^ rank` (exact in `Fx`). Ranks are small and many (654), so a scout killed sooner shows, and can pass 20;
+no condition names a rank number (Busy Skies and the estimates read the strength it gives), and reaching one says nothing. At the arrival the strength
+multiplies the swarm's hull and every ability's strength; before that it touches no fight.
 
 **The arrival** (232): the fleet fights the swarm's three waves, each a tick battle of the
 battle rows, and production and the calendar's repair go on between them
@@ -126,8 +127,8 @@ None: scouts, production and targeting run on their own.
 | `scout_spacing` | 220 | 0 to 100000 | A scout stays at least this many field units from every other scout's point, where the box has room: a drawn point nearer than this is moved, and nothing else of its path. |
 | `scouts_max` | 4 | 1 to 20 | The most scouts here at once: a flight brings only as many as there is room for, and one with no room doesn't come. |
 | `intel_per_scout_day` | 1 | 0 to 1000000 | Intel each scout alive adds a day. |
-| `intel_per_rank` | 5475 | 0.000001 to 1000000000 | Intel per rank: the rank is intel over this, rounded down. |
-| `intel_rank_mult` | 1.14 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |
+| `intel_per_rank` | 2000 | 0.000001 to 1000000000 | Intel per rank: the rank is intel over this, rounded down. |
+| `intel_rank_mult` | 1.05 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |
 | `jammer_intel_per_day` | 6 | 0 to 1000000 | Intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0. |
 | `concern_max` | 10000 | 0.000001 to 1000000000 | The alert level's bar when full: warship output is shipyard output times the alert level over this. |
 | `concern_start` | 0 | 0 to 1 | The fraction of the bar the alert level starts at, on a timeline's first day (timeline 1's: the reveal). |

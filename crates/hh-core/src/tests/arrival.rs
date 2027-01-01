@@ -138,23 +138,27 @@ fn intel_makes_a_wave_stronger_and_no_larger() {
     use crate::battle::{new_battle, shipped, step};
     use crate::modules::scouts;
     let r = rules();
-    let at = |rank: i64| {
+    let at = |intel: Fx| {
         let mut g = later(&r, 3);
         cheat(&r, &mut g, Cheat::Warships { count: STRONG });
         cheat(&r, &mut g, Cheat::ToArrival);
-        g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(rank);
+        g.saga.timeline.as_mut().unwrap().swarm.intel = intel;
         r.advance(&mut g, 1);
         let start = g.saga.timeline.as_ref().unwrap().battle.fights[0].start.clone();
         let mut b = new_battle(shipped(), &start).unwrap();
         while !b.units.iter().any(|u| !u.human) {
             step(shipped(), &mut b);
         }
-        b.units.iter().filter(|u| !u.human).map(|u| (u.def, u.max_hp)).collect::<Vec<_>>()
+        (start.swarm_strength, b.units.iter().filter(|u| !u.human).map(|u| (u.def, u.max_hp)).collect::<Vec<_>>())
     };
-    let base = at(0);
-    for rank in [1, 4, 6] {
-        let mult = scouts::strength(&r, rank as u32);
-        let now = at(rank);
+    let (_, base) = at(Fx::ZERO);
+    // 654 (Matt): a rank every 2,000 intel, rounded down, each ×1.05; 20 and past it count alike.
+    for (intel, rank, shown) in [(1999, 0, "1.00"), (2000, 1, "1.05"), (10_000, 5, "1.28"), (43_999, 21, "2.79")] {
+        let mult = scouts::strength(&r, rank);
+        assert_eq!(scouts::rank(&r, Fx::from_int(intel)), rank, "{intel} intel");
+        assert_eq!(format!("{:.2}", mult.to_f64()), shown, "{intel} intel");
+        let (strength, now) = at(Fx::from_int(intel));
+        assert_eq!(strength, scouts::arrival_strength(&r, rank), "{intel} intel: the wave's strength");
         assert_eq!(now.len(), base.len(), "rank {rank}");
         for (a, b) in now.iter().zip(&base) {
             assert_eq!(a.0, b.0, "rank {rank}: the same units");
@@ -167,10 +171,10 @@ fn intel_makes_a_wave_stronger_and_no_larger() {
         }
     }
     let shown = |rank: u32| scouts::wave_strength_at(&r, 1, rank).round_whole().floor_int();
-    assert_eq!([0, 1, 2, 4].map(shown), [130, 148, 169, 219], "wave 1 as shown (Matt, 625)");
+    assert_eq!([0, 1, 2, 5, 20].map(shown), [130, 136, 143, 166, 345], "wave 1 as shown (130: Matt, 625)");
     for wave in 1..=3 {
         let own = scouts::wave_strength_at(&r, wave, 0);
-        for rank in 1..9 {
+        for rank in 1..25 {
             let want = own * scouts::strength(&r, rank);
             let got = scouts::wave_strength_at(&r, wave, rank);
             assert!(
@@ -310,7 +314,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     assert_eq!(events::holds(&r, &g, &armada.id, &armada.condition), met);
     // 570: its bar reads the target as Space does, to the nearest whole, and never full while unmet.
     let bar = |g: &GameState| events::progress(&r, g, &armada.condition).unwrap();
-    for rank in 0..6 {
+    for rank in [0, 1, 2, 3, 5, 12, 21] {
         g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(rank);
         let (now, target) = bar(&g);
         assert_eq!(target, (scouts::wave_strength(&r, &g, 1) * share).round_whole(), "intel rank {rank}");

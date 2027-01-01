@@ -91,7 +91,7 @@ change to it looks at each: Space's matchup and wave cards (`battle.makeup`, `vi
 `battle::unit_strength`; repair none; colors and reach ignored), times one display
 scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers; set in 355 so that wave 1's
 base strength, at intel rank 0, read 100, and kept when wave 1 alone grew to 1.3 times that, so it reads 130 (Matt, 625); rising intel shows above that, beside how:
-"(130 × 1.14 from intel)", 599; it is refit when `swarm_scale` moves, and moves no ratio or
+"(130 × 1.05 from intel)", 599; it is refit when `swarm_scale` moves, and moves no ratio or
 outcome; estimates are kept unrounded), times its side's strength: Earth's combat strength
 (ship tech included) or the swarm's at its intel rank (`swarm_scale` times intel's,
 `scouts::arrival_strength`). A

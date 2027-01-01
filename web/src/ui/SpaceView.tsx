@@ -18,7 +18,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { FleetMixView, Part, ScoutView, SwarmView, View } from '../engine';
-import { alertPercent, heldSome, intelMult, mult, num, signedSmall, small, span, yearOf } from '../format';
+import { alertPercent, heldSome, intelMult, mult, num, numsApart, signedSmall, small, span, yearOf } from '../format';
 import { battleNow, playerPaused, type Store } from '../store';
 import { Bar, PanelLine, name, navShown, shipPoints, FromIntel } from './common';
 import { FallBattle, WaveBattle } from './WaveBattle';
@@ -416,6 +416,8 @@ function Shipyards({ sw }: { sw: SwarmView }) {
 function Matchup({ sw, mix, jammer }: { sw: SwarmView; mix: FleetMixView | null; jammer: string }) {
   const rankStart = Number(sw.rank_at);
   const intelFrac = Number(sw.next_rank_at) > rankStart ? (Number(sw.intel) - rankStart) / (Number(sw.next_rank_at) - rankStart) : 0;
+  // 654: ranks are 2,000 apart, so past 10,000 both ends can round alike ("12K / 12K"): in full then.
+  const [intelNow, intelNext] = numsApart(Math.floor(Number(sw.intel)), sw.next_rank_at);
   const n = sw.scouts.length;
   // The engine's: the Jammer's take stops at 0 (252: "-6 a day" showed with intel at 0).
   const net = Number(sw.intel_change_per_day);
@@ -480,7 +482,7 @@ function Matchup({ sw, mix, jammer }: { sw: SwarmView; mix: FleetMixView | null;
     >
       <FleetColors m={mix} />
       {sw.battle.makeup.filter((w) => w.wave === sw.next_wave).map((w) => <WaveMix key={w.wave} w={w} head={false} intel={sw.strength} />)}
-      <Bar frac={intelFrac} tone="red" label={panelText('space.intel_bar', { intel: num(sw.intel, 0), next_rank_at: num(sw.next_rank_at, 0), rank: sw.rank + 1 })} />
+      <Bar frac={intelFrac} tone="red" label={panelText('space.intel_bar', { intel: intelNow, next_rank_at: intelNext, rank: sw.rank + 1 })} />
     </Card>
   );
 }

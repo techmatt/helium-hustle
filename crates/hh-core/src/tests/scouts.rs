@@ -224,15 +224,17 @@ fn scouts_never_leave_and_never_pass_the_most() {
 fn intel_leaves_the_calendars_fire_alone() {
     let (r, mut g) = two_on_two();
     calendar_to(&r, &mut g, timeline::day_of_year(&r, r.p.scouts.first_year) + 20);
-    let mut wise = g.clone();
-    wise.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(9);
-    let hit = r.view(&g).swarm.into_inner().unwrap().scouts[0].damage_per_day;
-    assert!(hit > Fx::ZERO && hit == r.view(&wise).swarm.into_inner().unwrap().scouts[0].damage_per_day, "as shown");
-    let before = g.saga.timeline.as_ref().unwrap().swarm.scouts[0].hull;
-    timeline::tick(&r, &mut g);
-    timeline::tick(&r, &mut wise);
     let hull = |g: &GameState| g.saga.timeline.as_ref().unwrap().swarm.scouts[0].hull;
-    assert_eq!((hull(&g), hull(&wise)), (before - hit, before - hit));
+    let hit = |g: &GameState| r.view(g).swarm.into_inner().unwrap().scouts[0].damage_per_day;
+    let (before, plain) = (hull(&g), hit(&g));
+    assert!(plain > Fx::ZERO);
+    for intel in ["0", "1999", "2000", "10000", "50000"] {
+        let mut wise = g.clone();
+        wise.saga.timeline.as_mut().unwrap().swarm.intel = f(intel);
+        assert_eq!(hit(&wise), plain, "{intel} intel: as shown");
+        timeline::tick(&r, &mut wise);
+        assert_eq!(hull(&wise), before - plain, "{intel} intel");
+    }
 }
 
 /// 608 (Matt): timeline 1's first scout, come in a retirement's gap, is at full hull when the next run begins, its
