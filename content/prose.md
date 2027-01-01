@@ -5361,25 +5361,25 @@ ATLAS
 
 The swarm's scouts
 
-### `panels:adversaries.intel_rank.text` 4036d050
+### `panels:adversaries.intel_rank.text` f9fdd873
+
+{intel} rank {rank}: the swarm's ships will arrive {strength} as strong
+
+### `panels:adversaries.intel_rank_arrived.text` 4036d050
 
 {intel} rank {rank}: the arrival's ships are {strength} as strong against human ships
 
-### `panels:adversaries.scout_flights.text` 4fd1be68
+### `panels:adversaries.scout_flights.text` 361e6947
 
-They come in flights from {year} until the arrival.
+New flights come from {year} until the swarm arrives.
 
 ### `panels:adversaries.what_they_do.text` aa988bb7
 
 What they do
 
-### `panels:adversaries.scout_intel.text` d2a09042
+### `panels:adversaries.scout_intel.text` a1f2d54e
 
-Each scout here raises the swarm's intel every day; each intel rank makes the arrival's ships stronger against human ships.
-
-### `panels:adversaries.scout_most.text` de9de5e7
-
-At most {most} can be here at once, and each stays until it is destroyed.
+Each scout raises the swarm's intel every day until it is destroyed. At most {most} can be here at once.
 
 ### `panels:adversaries.scout_hunt.text` 2d979d0e
 
@@ -7429,9 +7429,9 @@ ATLAS is a rival mining AI, driven purely to maximize returns.
 
 He has judged you a rival big enough to get in the way.
 
-### `panels:atlas.noticed.text` 94f714be
+### `panels:atlas.noticed.text` 1494aee0
 
-He noticed you this timeline. You own {land} land.
+You own {land} land.
 
 ### `panels:atlas.notices.text` 3debc784
 
@@ -7441,7 +7441,11 @@ He notices you once you own more than {notice} land in a timeline (now {land}).
 
 Next action in {time}
 
-### `panels:atlas.strength.text` 95ddc6a4
+### `panels:atlas.strength.text` 5520462b
+
+Each land you own from {from} to {to}.
+
+### `panels:atlas.strength_unnoticed.text` 95ddc6a4
 
 Land you own past {from}, once he has noticed you. Land past {to} makes him no stronger.
 
@@ -7453,9 +7457,9 @@ What he does
 
 ATLAS asks nothing for now.
 
-### `panels:atlas.asks_nothing_land.text` 4e569f2f
+### `panels:atlas.asks_nothing_land.text` f139b197
 
-You owned too little land when he chose his next action, so it will do nothing.
+His next action will do nothing: you had too little land when he chose it.
 
 ### `panels:atlas.paid_off.text` e4a4db19
 
@@ -8657,10 +8661,6 @@ Earth's speculators have learned that your money moves markets, and they want a 
 
 Next wave in {time}
 
-### `panels:speculators.from_credits.text` e6f11e89
-
-The credits you earn.
-
 ### `panels:speculators.per_credits.text` 86c3154f
 
 One speculator comes for every {credits} of them{talents}.
@@ -8669,17 +8669,17 @@ One speculator comes for every {credits} of them{talents}.
 
 , before your talents make the wave smaller
 
-### `panels:speculators.more_you_earn.text` e2e903aa
+### `panels:speculators.more_you_earn.text` 8581b352
 
-The more you earn, the bigger the next wave.
+The more credits you earn, the bigger the next wave.
 
 ### `panels:speculators.what_they_do.text` aa988bb7
 
 What they do
 
-### `panels:speculators.wave_every.text` baf0fb1e
+### `panels:speculators.wave_every.text` b29b7522
 
-A wave comes every {time}. Some of it goes to every market, and more goes to the goods whose launches have paid you most since the last wave.
+A wave comes every {time}. It spreads over every market, but most of it goes where your launches paid best since the last wave.
 
 ### `panels:speculators.crowd_effect.text` 93e7abfa
 

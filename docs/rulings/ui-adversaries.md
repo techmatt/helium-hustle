@@ -25,13 +25,15 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   *Near colors (Matt, 2026-11-28):* 10+ adversaries will come, so close to another use
   (speculators' gold, kept research's ∞ gold) is fine, never identical: where two match
   exactly, nudge one slightly (none did at 160).
-- **Adversaries view copy (Matt, Dec 15; 377).** The swarm's scouts card: *Comes* gives the
-  real start date ("They come in flights from <first scout's date> until the
-  arrival.": HELIOS knows every date); *What they do* says the most there can be and that each
-  stays until it is destroyed (Matt, Dec 30; 608), and no longer "A fall resets the intel."; *Counters* reads
+- **Adversaries view copy (Matt, Dec 15; 377; shortened Dec 31; 655: no line repeats another on its card).** The swarm's
+  scouts card: *Comes* gives the real first year, the year alone ("New flights come from 2160 until the swarm
+  arrives.": HELIOS knows every date); *What they do* says that each scout raises the swarm's intel every day until it
+  is destroyed, and the most there can be at once; *Counters* reads
   "Build warships earlier in the timeline. Earth's warships hunt the scouts on their own (see
   Space).", Space a link opening the Space view. ATLAS's card: no *Next action* line while
-  he isn't counting down.
+  he isn't counting down. *(default, 655)* A new line untrue in some state keeps its old words there: *Drawn by* on
+  ATLAS's card before he notices you (his strength is 0 at any land), the intel rank's line once the swarm has arrived. A wave with no launch since the last one splits evenly, which neither
+  the old line nor the new says: the new one shows there too.
 - **The speculators' card and markets (Matt, Dec 23; 483).** The card says when the next wave comes
   ("Next wave in 41 days") and, with Threat Forecasting, its size and why ("215 speculators, from
   the 43,000 credits you earned in the past 2 years") and its split by good. It lists each market's
@@ -50,12 +52,13 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   reads "ATLAS wants 1,290 fresh Insight before his next action. Paid in full, that action is 90%
   less effective.", then "Paid so far: 640 of 1,290 (45% less effective). About 7 a day would
   cover it.", then the slider, labeled as the share of new Insight. Paid off, it says so plainly;
-  with no price, he asks nothing for now. No Match button. Until the Cortex is open the
+  with no price, "His next action will do nothing: you had too little land when he chose it." (655), and while he
+  isn't counting down, "ATLAS asks nothing for now." No Match button. Until the Cortex is open the
   requirement stands in the slider's place (amendment #10402, [adversaries.md](adversaries.md)).
   *What he does* lists his three actions. *Happening now*, right above his next action, with or without Threat
   Forecasting (Matt, Dec 30; 609): a line for each effect under way, with its size today as a percent, what it took over
   the last full day (left out before a run's first day is played), and when it ends; with none, "Nothing right now." The
-  next action's name and the graph still need Threat Forecasting. *Drawn by* names the 90 land where his strength starts.
+  next action's name and the graph still need Threat Forecasting. *Drawn by* names the land his strength grows over: "Each land you own from 90 to 300." (655).
 - **ATLAS's timeline (Matt, Dec 23; 477).** Threat Forecasting adds his next action's name and a
   small graph on his card: now at the left, about two and a half years ahead, one line with three
   colors and a legend. Each action is a spike on its landing day falling straight to 0 over its

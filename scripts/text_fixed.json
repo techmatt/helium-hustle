@@ -103,5 +103,13 @@
   {"id": "panels:mode.relaxed_text.text", "why": "his words (Dec 31; 632)"},
   {"id": "panels:mode.hands_on_text.text", "why": "his words (Dec 31; 632)"},
   {"id": "panels:mode.programmer_text.text", "why": "his words (Dec 31; 632)"},
-  {"id": "panels:mode.ultraviolet_text.text", "why": "his words (Dec 31; 632)"}
+  {"id": "panels:mode.ultraviolet_text.text", "why": "his words (Dec 31; 632)"},
+  {"id": "panels:atlas.asks_nothing_land.text", "why": "he approved it word for word (Dec 31; 655)"},
+  {"id": "panels:atlas.noticed.text", "why": "he approved it word for word (Dec 31; 655)"},
+  {"id": "panels:atlas.strength.text", "why": "he approved it word for word (Dec 31; 655)"},
+  {"id": "panels:adversaries.intel_rank.text", "why": "he approved it word for word (Dec 31; 655)"},
+  {"id": "panels:adversaries.scout_flights.text", "why": "he approved it word for word (Dec 31; 655)"},
+  {"id": "panels:adversaries.scout_intel.text", "why": "he approved it word for word (Dec 31; 655)"},
+  {"id": "panels:speculators.more_you_earn.text", "why": "he approved it word for word (Dec 31; 655)"},
+  {"id": "panels:speculators.wave_every.text", "why": "he approved it word for word (Dec 31; 655)"}
 ]

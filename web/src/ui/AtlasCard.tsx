@@ -99,7 +99,7 @@ export function AtlasBody({ v }: { v: View }) {
       {a.timeline && a.noticed && <AtlasTimeline a={a} daysPerYear={v.saga.days_per_year} />}
       <dl class="adv-facts">
         <dt><PanelLine id="speculators.drawn_by" /></dt>
-        <dd><PanelLine id="atlas.strength" vars={{ from: num(a.stir_land, 0), to: num(a.full_land, 0) }} /></dd>
+        <dd><PanelLine id={a.noticed ? 'atlas.strength' : 'atlas.strength_unnoticed'} vars={{ from: num(a.stir_land, 0), to: num(a.full_land, 0) }} /></dd>
         <dt><PanelLine id="atlas.what_he_does" /></dt>
         <dd data-testid="atlas-effects">
           {a.effects.map((e) => (
@@ -151,8 +151,7 @@ function Appeasement({ a }: { a: AtlasView }) {
   return (
     <div class="atlas-pay" data-testid="atlas-pay">
       {Number(a.price) <= 0 ? (
-        <div data-testid="atlas-price"><PanelLine id="atlas.asks_nothing" />{a.countdown !== null && ` ${panelText('atlas.asks_nothing_land')}`}
-        </div>
+        <div data-testid="atlas-price"><PanelLine id={a.countdown === null ? 'atlas.asks_nothing' : 'atlas.asks_nothing_land'} /></div>
       ) : paidOff ? (
         <div data-testid="atlas-price"><PanelLine id="atlas.paid_off" vars={{ price: <b class="num">{price}</b>, cut: cut(a.full_cut) }} /></div>
       ) : (

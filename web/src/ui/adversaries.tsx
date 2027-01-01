@@ -7,7 +7,7 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { View } from '../engine';
-import { calendarDateText, intelMult } from '../format';
+import { intelMult, yearOf } from '../format';
 import { AtlasBody } from './AtlasCard';
 import { SpeculatorsBody } from './SpeculatorsCard';
 import { AdvStatus, PanelHeader, PanelLine, Section } from './common';
@@ -88,17 +88,14 @@ function SwarmCard({ v }: { v: View }) {
           <PanelLine id="adversaries.swarm" />
         </p>
         <div data-testid="adversary-swarm-intel">
-          <PanelLine id="adversaries.intel_rank" vars={{ intel: <span class="muted">
+          <PanelLine id={sw.battle.begun ? 'adversaries.intel_rank_arrived' : 'adversaries.intel_rank'} vars={{ intel: <span class="muted">
             <Term id="intel" />
           </span>, rank: <b>{sw.rank}</b>, strength: `×${intelMult(sw.strength)}` }} /></div>
         <dl class="adv-facts">
           <dt>Comes</dt>
-          <dd data-testid="adversary-swarm-comes"><PanelLine id="adversaries.scout_flights" vars={{ year: calendarDateText(sw.first_flight_day, v.saga.start_year, v.saga.days_per_year) }} /></dd>
+          <dd data-testid="adversary-swarm-comes"><PanelLine id="adversaries.scout_flights" vars={{ year: yearOf(sw.first_flight_day, v.saga.start_year, v.saga.days_per_year) }} /></dd>
           <dt><PanelLine id="adversaries.what_they_do" /></dt>
-          <dd>
-            <div><PanelLine id="adversaries.scout_intel" /></div>
-            <div><PanelLine id="adversaries.scout_most" vars={{ most: sw.scouts_max }} /></div>
-          </dd>
+          <dd><PanelLine id="adversaries.scout_intel" vars={{ most: sw.scouts_max }} /></dd>
           <dt>Counters</dt>
           <dd><PanelLine id="adversaries.scout_hunt" vars={{ space: <button type="button" class="link" data-testid="adversary-swarm-space" {...tip(panelText('adversaries.open_space'))} onClick={openSpace}>
               Space
