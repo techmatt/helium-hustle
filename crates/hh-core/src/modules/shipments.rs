@@ -502,6 +502,13 @@ pub fn top_demand(g: &GameState) -> Option<Fx> {
     super::events::first_full_launch().filter(|_| g.run.top_price).map(|(_, demand)| demand)
 }
 
+/// The label (`demand::TIERS`) of the demand a launch of `good` sells at now: the market's, or a
+/// full one's [`top_demand`] (`whole`). The color of its pay (644).
+pub fn sale_tier(r: &Rules, g: &GameState, good: &str, whole: bool) -> &'static str {
+    let demand = top_demand(g).filter(|_| whole).unwrap_or_else(|| market_demand(g, good));
+    super::demand::TIERS[super::demand::tier(r, demand)]
+}
+
 fn pay_at(r: &Rules, g: &GameState, good: &str, cargo: Fx, demand: Fx) -> Fx {
     let base = r.p.shipments.base_values.get(good).copied().unwrap_or(Fx::ZERO);
     base * demand * cargo * modifier(r, g, "shipment_credit_mult")
@@ -555,6 +562,7 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     let paid = pay * super::income::credit_factor(r, g);
     let demand = market_demand(g, good);
     let top = top_demand(g).filter(|_| whole);
+    let tier = sale_tier(r, g, good, whole);
     if whole {
         g.run.top_price = false;
         g.run.stats.best_demand = g.run.stats.best_demand.max(top.unwrap_or(demand));
@@ -594,7 +602,7 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     if src == MASS_DRIVER {
         g.run.stats.driver_cargo = g.run.stats.driver_cargo.saturating_add(cargo);
     }
-    g.activity("shipment", good, Some(paid), Some(cargo));
+    g.activity_sold("shipment", good, Some(paid), Some(cargo), Some(tier));
     super::demand::on_launch(r, g, good, paid);
     super::achievements::on_shipment(r, g, good, paid, running);
 }

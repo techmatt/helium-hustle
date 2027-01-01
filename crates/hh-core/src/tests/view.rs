@@ -288,6 +288,7 @@ fn skip_shown(v: &mut crate::view::View) {
     use crate::view::Shown;
     v.land_math = Shown::Skipped("land_math");
     for m in &mut v.markets {
+        m.chart = Shown::Skipped("chart");
         m.pay = Shown::Skipped("pay");
     }
     for c in &mut v.commands {

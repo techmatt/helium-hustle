@@ -453,6 +453,10 @@ pub struct Activity {
     pub amount: Option<Fx>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quantity: Option<Fx>,
+    /// (644) A launch's: the label (`demand::TIERS`) of the demand it sold at, its credits' color.
+    /// Display only, left out of [`GameState::fingerprint`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tier: Option<String>,
 }
 
 /// The current run: replaced at each retirement, but for the program tabs (549) and the variables
@@ -502,6 +506,10 @@ pub struct Run {
     /// The tradeable goods in loading priority.
     pub loading_priority: Vec<String>,
     pub markets: BTreeMap<String, Market>,
+    /// (644) Each good's demand on the days before today, oldest first (`demand::update`): its chart in Launch
+    /// Pads' Markets. Display only, left out of [`GameState::fingerprint`]. Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub demand_history: BTreeMap<String, VecDeque<Fx>>,
     /// The speculators' waves.
     pub waves: Waves,
     pub overclocks: Vec<Overclock>,
@@ -945,13 +953,17 @@ impl GameState {
     /// a config key that changes no play moves no fingerprint. The run's
     /// `ideology_moves` (423: a display tally no rule reads, what its Fund commands
     /// already did to the scores) is left out too, and so are `boredom_recent` and `boredom_line` (643:
-    /// what the Retirement page's forecast reads).
+    /// what the Retirement page's forecast reads) and the activity feed's `tier` (644: a launch's color),
+    /// and `demand_history` (644: the Markets charts).
     pub fn fingerprint(&self) -> String {
         let mut v = serde_json::to_value(self).expect("state serializes");
         v.as_object_mut().expect("state is an object").remove("config");
         if let Some(run) = v.get_mut("run").and_then(|x| x.as_object_mut()) {
-            for display in ["ideology_moves", "boredom_recent", "boredom_line"] {
+            for display in ["ideology_moves", "boredom_recent", "boredom_line", "demand_history"] {
                 run.remove(display);
+            }
+            for line in run.get_mut("activity").and_then(|x| x.as_array_mut()).into_iter().flatten() {
+                line.as_object_mut().expect("an activity line is an object").remove("tier");
             }
         }
         hex(fnv1a64(v.to_string().as_bytes()))
@@ -1143,12 +1155,25 @@ impl GameState {
 
     /// Adds a line to the run's activity feed (the events module trims it).
     pub(crate) fn activity(&mut self, kind: &str, id: &str, amount: Option<Fx>, quantity: Option<Fx>) {
+        self.activity_sold(kind, id, amount, quantity, None);
+    }
+
+    /// [`GameState::activity`] with the label of the demand a launch sold at.
+    pub(crate) fn activity_sold(
+        &mut self,
+        kind: &str,
+        id: &str,
+        amount: Option<Fx>,
+        quantity: Option<Fx>,
+        tier: Option<&str>,
+    ) {
         self.run.activity.push(Activity {
             day: self.run.day,
             kind: kind.to_string(),
             id: id.to_string(),
             amount,
             quantity,
+            tier: tier.map(str::to_string),
         });
     }
 }

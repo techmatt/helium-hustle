@@ -7,6 +7,7 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Activity, SideQuestView, View } from '../engine';
+import { demandClass } from './demandColor';
 import { num, numBelow, runDateText, slotLetter } from '../format';
 import { storageGet, storageSet } from '../save';
 import { ACTIVITY_HIDDEN_KEY as HIDDEN_KEY, COMPACT_PROGRAM_KEY } from '../storageKeys';
@@ -252,10 +253,10 @@ const ACTIVITY_GROUPS: [string, string][] = [
 const OTHER_GROUP = 'other';
 
 /** Each kind of Recent Activity line: its group (an ACTIVITY_GROUPS id) and its tone (good
- * unless given), `good` the start of the ids whose lines are good all the same. A kind not here
+ * unless given; a shipment's is none, its credits alone in their demand's color, 644), `good` the start of the ids whose lines are good all the same. A kind not here
  * files under Other, good; its wording is `describe`'s. */
-const ACTIVITY_KINDS: Record<string, { group: string; tone?: 'bad' | 'info'; good?: RegExp }> = {
-  shipment: { group: 'shipments' },
+const ACTIVITY_KINDS: Record<string, { group: string; tone?: 'bad' | 'info' | 'plain'; good?: RegExp }> = {
+  shipment: { group: 'shipments', tone: 'plain' },
   quest: { group: 'quests' },
   event: { group: 'story', tone: 'info' },
   research: { group: 'research' },
@@ -405,7 +406,7 @@ function Events({ s }: { s: Store }) {
   );
 }
 
-function tone(a: Activity): 'good' | 'bad' | 'info' {
+function tone(a: Activity): 'good' | 'bad' | 'info' | 'plain' {
   const kind = ACTIVITY_KINDS[a.kind];
   return kind?.good?.test(a.id) ? 'good' : (kind?.tone ?? 'good');
 }
@@ -420,7 +421,7 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'shipment':
       return (
         <>
-          <ResChip v={v} id={a.id} /> {name(v, a.id)} × {num(a.quantity ?? '0')} → <ResChip v={v} id="credits" /> {num(a.amount ?? '0')} credits
+          <ResChip v={v} id={a.id} /> {name(v, a.id)} × {num(a.quantity ?? '0')} → <ResChip v={v} id="credits" /> <span class={demandClass(a.tier)} data-tier={a.tier}>{num(a.amount ?? '0')}</span> credits
         </>
       );
     case 'speculator_wave':

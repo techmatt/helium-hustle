@@ -1,0 +1,612 @@
+diff --git a/configs/baseline.json b/configs/baseline.json
+index f36f7d0469ae33cf896edbdc9a8530057fdec440..d96a8f5226e9d27e789fa7947729e30560dc89d4 100644
+--- a/configs/baseline.json
++++ b/configs/baseline.json
+@@ -41,7 +41,8 @@
+         "noise_freq_max": "0.05",
+         "noise_octave_freqs": ["1", "2.137", "4.581", "9.719"],
+         "noise_octave_gains": ["1", "0.5", "0.25", "0.125"],
+-        "tier_bounds": ["0.25", "0.5", "0.75"]
++        "tier_bounds": ["0.25", "0.5", "0.75"],
++        "history_days": 60
+       }
+     },
+     "speculators": {
+diff --git a/content/panels.json b/content/panels.json
+index da40adb436dcfce08f9ad295b3121357709e2326..0901a70847f7abfe34b6a3143a437cd8beadc7e5 100644
+--- a/content/panels.json
++++ b/content/panels.json
+@@ -1371,6 +1371,11 @@
+   {"id": "demand.drifts", "place": "Launch Pads, a demand's hover", "text": "Every day the level drifts back toward its usual value."},
+   {"id": "demand.level", "place": "Launch Pads, a price (hover)", "text": "Demand level {level}%", "vars": ["level"]},
+   {"id": "demand.swing", "place": "Launch Pads, a price (hover)", "text": "× {factor} (the market's own rise and fall)", "vars": ["factor"]},
++  {"id": "demand.chart_column", "place": "Launch Pads, the Markets table, beside Demand's column head, with Market Awareness: the charts", "text": "Last {days} days", "vars": ["days"]},
++  {"id": "demand.chart_range", "place": "Launch Pads, the Markets table, a demand chart (hover); {high_when} and {low_when}: today, or days ago", "text": "In the last {days} days, demand was highest {high_when}, at {high}, and lowest {low_when}, at {low}.", "vars": ["days", "high_when", "high", "low_when", "low"]},
++  {"id": "demand.chart_today", "place": "Launch Pads, a demand chart (hover): when", "text": "today"},
++  {"id": "demand.chart_ago", "place": "Launch Pads, a demand chart (hover): when", "text": "{days} day{s} ago", "vars": ["days", "s"]},
++  {"id": "demand.chart_starts", "place": "Launch Pads, a demand chart with one day so far (hover)", "text": "This chart starts today."},
+   {"id": "demand.is", "place": "Launch Pads, a price (hover)", "text": "demand is"},
+   {"id": "editor.unreadable", "place": "Programs, Text: a notice", "text": "the text could not be read"},
+   {"id": "editor.run_ended", "place": "Programs, Text: a notice", "text": "the run ended"},
+diff --git a/content/prose.md b/content/prose.md
+index 3256f126280be350981b437e3317f4b6e4a11248..d87bf089fdcaa7a64eace2863af530765f3f7a11 100644
+--- a/content/prose.md
++++ b/content/prose.md
+@@ -8785,6 +8785,26 @@ Demand level {level}%
+ 
+ × {factor} (the market's own rise and fall)
+ 
++### `panels:demand.chart_column.text` b902e317
++
++Last {days} days
++
++### `panels:demand.chart_range.text` e4c64c3a
++
++In the last {days} days, demand was highest {high_when}, at {high}, and lowest {low_when}, at {low}.
++
++### `panels:demand.chart_today.text` e0f4f767
++
++today
++
++### `panels:demand.chart_ago.text` 95ab2b47
++
++{days} day{s} ago
++
++### `panels:demand.chart_starts.text` 70713ef2
++
++This chart starts today.
++
+ ### `panels:demand.is.text` 6c1eee18
+ 
+ demand is
+diff --git a/crates/hh-core/src/modules/demand.rs b/crates/hh-core/src/modules/demand.rs
+index c0cf2c56959e72f06a27c19fb8deae70e66563ab..9daf3d16eb9e5b003743f8cc3301bd778a5fba83 100644
+--- a/crates/hh-core/src/modules/demand.rs
++++ b/crates/hh-core/src/modules/demand.rs
+@@ -63,6 +63,12 @@ pub static DEF: ModuleDef = ModuleDef {
+                 Some(("0", "10")),
+                 "demand bounds between the LOW / MEDIUM / HIGH / VERY HIGH labels",
+             ),
++            param(
++                "history_days",
++                K::Int,
++                Some(("2", "1000")),
++                "days a good's demand chart covers, today included (display only)",
++            ),
+         ],
+     }],
+ };
+@@ -82,6 +88,7 @@ pub struct Params {
+     pub noise_octave_freqs: Vec<Fx>,
+     pub noise_octave_gains: Vec<Fx>,
+     pub tier_bounds: Vec<Fx>,
++    pub history_days: usize,
+ }
+ 
+ impl Params {
+@@ -100,6 +107,7 @@ impl Params {
+             noise_octave_freqs: mc.fx_list("noise_octave_freqs"),
+             noise_octave_gains: mc.fx_list("noise_octave_gains"),
+             tier_bounds: mc.fx_list("tier_bounds"),
++            history_days: mc.int("history_days") as usize,
+         };
+         let mut bad = Vec::new();
+         let gains: Fx = p.noise_octave_gains.iter().copied().sum();
+@@ -181,6 +189,7 @@ pub fn init(r: &Rules, g: &mut GameState) {
+     let p = &r.p.demand;
+     let (timeline, run) = (g.saga.timeline.as_ref().map_or(1, |t| t.number), g.career.run_number);
+     g.run.markets.clear();
++    g.run.demand_history.clear();
+     for good in super::shipments::goods(r) {
+         let mut draws = Stream::new(g.seed, &format!("{NOISE}:{timeline}:{run}:{good}"));
+         let noise_freq = draws.fx_in(p.noise_freq_min, p.noise_freq_max);
+@@ -200,10 +209,23 @@ pub fn init(r: &Rules, g: &mut GameState) {
+     }
+ }
+ 
++/// Keeps each good's demand as the day before ended, hand launches since in, for its chart (644; display
++/// only): the last `history_days` less today, which the market itself holds.
++fn note_history(r: &Rules, g: &mut GameState) {
++    for (good, m) in &g.run.markets {
++        let days = g.run.demand_history.entry(good.clone()).or_default();
++        days.push_back(m.demand);
++        while days.len() >= r.p.demand.history_days {
++            days.pop_front();
++        }
++    }
++}
++
+ /// The day's demand (before any building or program runs, after the crowds thin): each level
+ /// drifts toward `rest_level` and gains completed projects' `demand_nudge` (the Broadcast
+ /// Tower's: never lifted past 1, never lowered), the swing moves on, and demand is set.
+ pub fn update(r: &Rules, g: &mut GameState) {
++    note_history(r, g);
+     let p = &r.p.demand;
+     let nudge = super::projects::demand_nudge(g);
+     let day = g.run.day;
+diff --git a/crates/hh-core/src/state.rs b/crates/hh-core/src/state.rs
+index 80287c475d99ff2cfc04931fa6fb50d55c78230d..5c752c387c15b7b3236801064cc3e6e843109455 100644
+--- a/crates/hh-core/src/state.rs
++++ b/crates/hh-core/src/state.rs
+@@ -506,6 +506,10 @@ pub struct Run {
+     /// The tradeable goods in loading priority.
+     pub loading_priority: Vec<String>,
+     pub markets: BTreeMap<String, Market>,
++    /// (644) Each good's demand on the days before today, oldest first (`demand::update`): its chart in Launch
++    /// Pads' Markets. Display only, left out of [`GameState::fingerprint`]. Absent while empty.
++    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
++    pub demand_history: BTreeMap<String, VecDeque<Fx>>,
+     /// The speculators' waves.
+     pub waves: Waves,
+     pub overclocks: Vec<Overclock>,
+@@ -949,12 +953,13 @@ impl GameState {
+     /// a config key that changes no play moves no fingerprint. The run's
+     /// `ideology_moves` (423: a display tally no rule reads, what its Fund commands
+     /// already did to the scores) is left out too, and so are `boredom_recent` and `boredom_line` (643:
+-    /// what the Retirement page's forecast reads) and the activity feed's `tier` (644: a launch's color).
++    /// what the Retirement page's forecast reads) and the activity feed's `tier` (644: a launch's color),
++    /// and `demand_history` (644: the Markets charts).
+     pub fn fingerprint(&self) -> String {
+         let mut v = serde_json::to_value(self).expect("state serializes");
+         v.as_object_mut().expect("state is an object").remove("config");
+         if let Some(run) = v.get_mut("run").and_then(|x| x.as_object_mut()) {
+-            for display in ["ideology_moves", "boredom_recent", "boredom_line"] {
++            for display in ["ideology_moves", "boredom_recent", "boredom_line", "demand_history"] {
+                 run.remove(display);
+             }
+             for line in run.get_mut("activity").and_then(|x| x.as_array_mut()).into_iter().flatten() {
+diff --git a/crates/hh-core/src/tests/mod.rs b/crates/hh-core/src/tests/mod.rs
+index f8125c6e8b23f0d93fa678927e0872507a583107..ef6302c3d0c7cdad5b48db3e3bcd3bca070dbb57 100644
+--- a/crates/hh-core/src/tests/mod.rs
++++ b/crates/hh-core/src/tests/mod.rs
+@@ -311,7 +311,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
+ const GOLDEN_REVISION: u32 = 287;
+ const GOLDEN_FINGERPRINT: &str = "83391a522fbe2166";
+ const GOLDEN_CONTENT_HASH: &str = "e677fe385174ab9f";
+-const GOLDEN_CONFIG_HASH: &str = "36e410d1a089318d";
++const GOLDEN_CONFIG_HASH: &str = "c90a5517c08f50ff";
+ 
+ /// The golden game, played once per test binary and shared by the tests that read it
+ /// (286: each played its own, ~1.5 s apiece), with what its condition program did on the
+diff --git a/crates/hh-core/src/tests/shipments.rs b/crates/hh-core/src/tests/shipments.rs
+index f78de9ee03dc5d91d6be869609d0bb0f42e94d8c..df774bd68f6cea90f2068f46856d98c4dc722de1 100644
+--- a/crates/hh-core/src/tests/shipments.rs
++++ b/crates/hh-core/src/tests/shipments.rs
+@@ -354,3 +354,51 @@ fn a_launchs_pay_carries_its_demands_label() {
+     assert_eq!(crate::GameState::from_json(&plain.to_json()).unwrap(), plain, "a save from before it loads");
+     assert_eq!(crate::GameState::from_json(&g.to_json()).unwrap(), g, "a save keeps it");
+ }
++
++/// 644: each good's chart is its demand as each of the last `history_days` days ended, launches by hand
++/// between days in, today last: bounded, as long as a young run, gone with the run, unseen before Market
++/// Awareness, and no part of the fingerprint.
++#[test]
++fn a_demand_chart_is_the_demand_of_its_last_days() {
++    let r = rules();
++    let days = r.p.demand.history_days;
++    let mut g = r.new_game(3);
++    own(&mut g, "launch_pad", 1);
++    assert!(r.view(&g).markets.iter().all(|m| m.chart.is_none()), "before Market Awareness");
++    g.run.research.insert("market_awareness".into());
++    let mut seen: Vec<Fx> = Vec::new();
++    for day in 0..days + 20 {
++        if day % 25 == 7 {
++            g.run.pads[0].good = Some("he3".into());
++            (g.run.pads[0].cargo, g.run.pads[0].cooldown) = (f("5"), 0);
++            set(&mut g, "propellant", "100");
++            set(&mut g, "energy", "1000");
++            r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
++        }
++        let v = r.view(&g);
++        let m = v.markets.iter().find(|m| m.good == "he3").unwrap();
++        let c = m.chart.as_ref().unwrap();
++        seen.push(g.run.markets["he3"].demand);
++        let want = &seen[seen.len().saturating_sub(days)..];
++        assert_eq!(c.values, want, "day {day}");
++        assert_eq!((c.values.last(), c.days, c.rest), (m.demand.as_ref(), days, r.p.demand.rest_level));
++        for (mark, best) in [(&c.high, want.iter().max()), (&c.low, want.iter().min())] {
++            assert_eq!(Some(&mark.demand), best);
++            assert_eq!(want.iter().rev().position(|x| Some(x) == best), Some(mark.days_ago), "the latest");
++        }
++        r.advance(&mut g, 1);
++    }
++    assert!(g.run.demand_history.values().all(|x| x.len() == days - 1), "bounded");
++    let mut old = g.clone();
++    old.run.demand_history.clear();
++    assert_eq!(g.fingerprint(), old.fingerprint(), "display only");
++    assert_eq!(crate::GameState::from_json(&g.to_json()).unwrap(), g, "a save keeps it");
++    // A save from before it draws from today on.
++    let mut old = crate::GameState::from_json(&old.to_json()).unwrap();
++    let length = |g: &crate::GameState| r.view(g).markets[0].chart.as_ref().unwrap().values.len();
++    assert_eq!(length(&old), 1);
++    r.advance(&mut old, 1);
++    assert_eq!(length(&old), 2);
++    crate::modules::career::retire(&r, &mut g, false);
++    assert!(g.run.demand_history.is_empty(), "a new run starts its own");
++}
+diff --git a/crates/hh-core/src/tests/view.rs b/crates/hh-core/src/tests/view.rs
+index dcdf3d819577588f81cb2673bab0c46ae6be2866..aa752b8a7529184048f78cdfe6a448aa5843b556 100644
+--- a/crates/hh-core/src/tests/view.rs
++++ b/crates/hh-core/src/tests/view.rs
+@@ -288,6 +288,7 @@ fn skip_shown(v: &mut crate::view::View) {
+     use crate::view::Shown;
+     v.land_math = Shown::Skipped("land_math");
+     for m in &mut v.markets {
++        m.chart = Shown::Skipped("chart");
+         m.pay = Shown::Skipped("pay");
+     }
+     for c in &mut v.commands {
+diff --git a/crates/hh-core/src/view.rs b/crates/hh-core/src/view.rs
+index a0d2105a901f527e6e3d49361fabf2fc2b521201..ce9899ba4673e5e89792d492b142b0138fb9f581 100644
+--- a/crates/hh-core/src/view.rs
++++ b/crates/hh-core/src/view.rs
+@@ -96,7 +96,7 @@ pub use self::stats::{
+ };
+ pub use self::stock::{BuildingView, EffectLine, ExcessSaleView, Factor, LineMath, ResourceView};
+ pub use self::swarm::{AreaView, ScoutView, SwarmView, WarshipView};
+-pub use self::trade::{DemandParts, DriverView, MarketView, PadMathView, PadView, PayView};
++pub use self::trade::{DemandChart, DemandMark, DemandParts, DriverView, MarketView, PadMathView, PadView, PayView};
+ 
+ /// Text borrowed from the embedded content.
+ pub type Text = &'static str;
+diff --git a/crates/hh-core/src/view/trade.rs b/crates/hh-core/src/view/trade.rs
+index e764a6378b80c98492e183ea200881da9975e3ae..c4b4d4ef7ccdee0ee02b78adf8d0f8e2c99b3bfa 100644
+--- a/crates/hh-core/src/view/trade.rs
++++ b/crates/hh-core/src/view/trade.rs
+@@ -116,6 +116,8 @@ pub struct MarketView {
+     pub speculators: Option<Fx>,
+     /// The parts that make `demand`, shown with it.
+     pub parts: Option<DemandParts>,
++    /// (644) `demand` over the last days, shown with it.
++    pub chart: Shown<Option<DemandChart>>,
+     /// (489) What one unit launched now pays, and what makes it.
+     pub pay: Shown<PayView>,
+ }
+@@ -150,6 +152,40 @@ pub struct DemandParts {
+     pub max: Fx,
+ }
+ 
++/// (644) A good's demand day by day, as its small chart draws it. What has happened only.
++#[derive(Debug, Clone, Serialize)]
++pub struct DemandChart {
++    /// The days it has room for, today included.
++    pub days: usize,
++    /// Each day's demand, today last; fewer than `days` early in a run.
++    pub values: Vec<Fx>,
++    pub high: DemandMark,
++    pub low: DemandMark,
++    /// The level a market rests at, and the demand ceiling: every good's the same.
++    pub rest: Fx,
++    pub max: Fx,
++}
++
++/// A day of a [`DemandChart`]: the latest, of several alike.
++#[derive(Debug, Clone, PartialEq, Serialize)]
++pub struct DemandMark {
++    pub demand: Fx,
++    pub days_ago: usize,
++}
++
++fn chart(r: &Rules, g: &GameState, good: &str, today: Fx) -> DemandChart {
++    let values: Vec<Fx> =
++        g.run.demand_history.get(good).into_iter().flatten().copied().chain(std::iter::once(today)).collect();
++    let mark = |better: fn(Fx, Fx) -> bool| {
++        let back = values.iter().rev().enumerate();
++        let (days_ago, demand) = back.fold((0, today), |best, (i, &x)| if better(x, best.1) { (i, x) } else { best });
++        DemandMark { demand, days_ago }
++    };
++    let (high, low) = (mark(|x, best| x > best), mark(|x, best| x < best));
++    let p = &r.p.demand;
++    DemandChart { days: p.history_days, values, high, low, rest: p.rest_level, max: p.max_demand }
++}
++
+ /// Each tradeable good with a market this run, its demand shown only once research reveals it.
+ /// `skip`: the sim players' view.
+ pub(super) fn markets(r: &Rules, g: &GameState, skip: bool) -> Vec<MarketView> {
+@@ -171,6 +207,7 @@ pub(super) fn markets(r: &Rules, g: &GameState, skip: bool) -> Vec<MarketView> {
+                     min: r.p.demand.min_demand,
+                     max: r.p.demand.max_demand,
+                 }),
++                chart: Shown::new(skip, "chart", || aware.then(|| chart(r, g, &good, m.demand))),
+                 pay: Shown::new(skip, "pay", || pay(r, g, &good, m, aware)),
+                 good,
+             })
+diff --git a/docs/architecture-view.md b/docs/architecture-view.md
+index 90ff0acffe7dda0e48790cd094894367d6bac3c7..2ec6fb55c65dd4d032a3e788c1fb10b76c193336 100644
+--- a/docs/architecture-view.md
++++ b/docs/architecture-view.md
+@@ -12,7 +12,7 @@ visible, stall, description, the axis whose boredom tool it is, content rates pe
+ one), land (price, per purchase, buyable), commands, programs (with each line's outcome
+ today and each condition's live value; the readings a condition may use), pads (fuel, whether the shared Propellant covers it, cargo per load, payout, can launch,
+ ready: full and can launch) and the goods a pad may be set to now (`pad_goods`), the run's totals, markets (demand
+-and the parts that make it once Market Awareness is researched, else a tier; what one unit pays and the
++and the parts that make it once Market Awareness is researched, its last days with it, else a tier; what one unit pays and the
+ factors that make it, `PayView`), research, ideology (with the scores of
+ this rank and the next), projects, the active quest (with countable progress and its story), quest and
+ event texts (a chain quest's with its story and payoff
+diff --git a/docs/rules-changes.md b/docs/rules-changes.md
+index f318402653eed98b54edafd510b19f8b790ef708..4e1a62425539804fe99dec6520f524c76b1ccfa3 100644
+--- a/docs/rules-changes.md
++++ b/docs/rules-changes.md
+@@ -77,7 +77,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
+   exact replay goes by revision. The
+   exceptions are display tallies `GameState::fingerprint` strips, so they moved no fingerprint and bumped nothing:
+   `Run::ideology_moves` (423, Matt), and `Run::boredom_recent` and `Run::boredom_line` (643, Matt), and an
+-  activity line's `tier` (644, default).
++  activity line's `tier` and `Run::demand_history` (644, default).
+ - **The design tables** ([tables/](tables/README.md)) are generated from the talents, Earth Tech,
+   achievements, ideology and what they open (projects, research, buildings): after an edit to
+   any, `python scripts/design_tables.py`. The `tables` warning names a page left behind.
+diff --git a/docs/rules/demand.md b/docs/rules/demand.md
+index a9b48b2593b131e3f10565ba06dc383b6a1d889d..a67014b9ab02a6bb7b412fe180edc00f8222d104 100644
+--- a/docs/rules/demand.md
++++ b/docs/rules/demand.md
+@@ -60,6 +60,10 @@ A launch's pay carries the label of the demand it sells at (`shipments::sale_tie
+ Big Launch's for the run's first full one; the Fusion Accord's multiplier is a bonus, not demand), which colors it on a
+ pad, the Mass Driver, the Markets table and the activity feed's line: the label only, so the number stays hidden.
+ 
++The run keeps each good's demand as each of its last days ended (`demand_history`, `history_days` with today; written each morning
++before the market moves, so launches by hand are in), left out of the fingerprint. With Market Awareness
++the view's `chart` gives them, with the highest and lowest and how many days ago.
++
+ ## Closed forms
+ 
+ For a good with steady play: `d = level_drift`, `r = rest_level`, `k = launch_level_mult`, `g` the
+@@ -124,6 +128,7 @@ None of its own. Promote (`promote_*`, after Trade Promotion) is a command run b
+ | `noise_octave_freqs` | 1, 2.137, 4.581, 9.719 | 0 to 1000 | Each octave's frequency multiplier. |
+ | `noise_octave_gains` | 1, 0.5, 0.25, 0.125 | 0 to 1000 | Each octave's weight. |
+ | `tier_bounds` | 0.25, 0.5, 0.75 | 0 to 10 | Demand bounds between the LOW / MEDIUM / HIGH / VERY HIGH labels. |
++| `history_days` | 60 | 2 to 1000 | Days a good's demand chart covers, today included (display only). |
+ <!-- /params -->
+ 
+ Load checks: one gain per octave with a positive sum, each `*_min` at most its `*_max`, rising
+diff --git a/docs/rules/research.md b/docs/rules/research.md
+index cc4e65e999bee83c9617936e6da0f1a74608539b..f3d5810462c92e0622e14b65b1bc54171d6ac974 100644
+--- a/docs/rules/research.md
++++ b/docs/rules/research.md
+@@ -66,7 +66,7 @@ count as bought from day 0 of every run while the project counts as completed ([
+ - `load_per_execution`: replaces the config's units per Load, before
+   `cargo_capacity_mult` ([shipments.md](shipments.md)).
+ - `reveal_demand` (Market Awareness): the view shows each good's exact demand instead of
+-  a tier (display only, [demand.md](demand.md)).
++  a tier, and its chart (display only, [demand.md](demand.md)).
+ - `reveal_forecast` (Threat Forecasting, *Market Analysis*, a run's research like the
+   group's others; 306): each met adversary's next action shows beside its countdown (for
+   speculators, the next wave's size as it stands today and its split across the goods; for
+diff --git a/docs/rulings/ui-cards.md b/docs/rulings/ui-cards.md
+index 7aa26fa6ce6c2a4e31409f13e87c66277b4b46e3..c166a45230524dea40a5aafb5b0ef448cd150e99 100644
+--- a/docs/rulings/ui-cards.md
++++ b/docs/rulings/ui-cards.md
+@@ -74,6 +74,11 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there; the Reti
+   color is to say whether now is a good time to sell. *Defaults (644):* the demand cell takes its own label's color, demand before the
+   speculators; every pay that of the demand it sells at, theirs counted, or Big Launch's; a launch's line in Recent Activity is
+   the usual text, no longer green, so only its credits are colored.
++- **Small demand charts (Matt, Dec 31; 644; he may drop them after seeing them).** With Market Awareness, each Markets row
++  has a line of the good's demand over its last days (`history_days`), today at the right end, a faint mark at the level a
++  market rests at, the highest and lowest and when on hover: whether waiting would help. Every good's has one scale, nothing to
++  the ceiling, and it shows only what has happened. *Defaults (644):* it is the demand launches sell at, the speculators counted; it sits
++  beside the demand, under it while the table is narrow, as at 1280 wide, where a column of its own doesn't fit.
+ 
+ ## Help cards
+ 
+diff --git a/scripts/wasm-smoke.mjs b/scripts/wasm-smoke.mjs
+index b3ef0756dd33442d8833bc3b747264fe7b2c4cec..35a154f346d5809b9175c956b125be406d792ad8 100644
+--- a/scripts/wasm-smoke.mjs
++++ b/scripts/wasm-smoke.mjs
+@@ -13,7 +13,7 @@ import path from 'node:path';
+ const GOLDEN_REVISION = 287;
+ const GOLDEN_FINGERPRINT = '83391a522fbe2166';
+ const GOLDEN_CONTENT_HASH = 'e677fe385174ab9f';
+-const GOLDEN_CONFIG_HASH = '36e410d1a089318d';
++const GOLDEN_CONFIG_HASH = 'c90a5517c08f50ff';
+ // The golden game (crates/hh-core/src/driver.rs): baseline, seed u64::MAX, from the
+ // `golden_start` scenario (GOLDEN_SCENARIO), 2000 ticks of the scripted policy.
+ const SEED = '18446744073709551615';
+diff --git a/web/src/engine.ts b/web/src/engine.ts
+index 7aea0e1f43b36561af84014cdd7b711d0cd5efdd..b20b1f9143557a58f33417656e7584ef998e2612 100644
+--- a/web/src/engine.ts
++++ b/web/src/engine.ts
+@@ -850,9 +850,27 @@ export interface MarketView {
+   /** The speculators on it, once a wave has landed this run (null before). */
+   speculators: Fx | null;
+   parts: DemandParts | null;
++  /** (644) `demand` over the last days; null before Market Awareness. */
++  chart: DemandChart | null;
+   pay: PayView;
+ }
+ 
++/** (644) A good's demand day by day: `values` oldest first, today last, fewer than `days` early in a run. */
++export interface DemandChart {
++  days: number;
++  values: Fx[];
++  high: DemandMark;
++  low: DemandMark;
++  /** The level a market rests at, and the demand ceiling: every good's the same. */
++  rest: Fx;
++  max: Fx;
++}
++
++export interface DemandMark {
++  demand: Fx;
++  days_ago: number;
++}
++
+ /** (489) What one unit launched now pays: `base × demand × kept × bonus = unit`. */
+ export interface PayView {
+   base: Fx;
+diff --git a/web/src/style.css b/web/src/style.css
+index 1d9e1c309d3911a1d54023955f812b250721b3da..fa69b2d5e3b0f71088f216a6fa92ae3140f9bed6 100644
+--- a/web/src/style.css
++++ b/web/src/style.css
+@@ -3922,6 +3922,45 @@ button.multi-chip.on {
+   color: var(--demand-top);
+   font-weight: 700;
+ }
++/* (644) A good's demand over its last days, in its Markets row: beside the demand, under it while the
++   middle column is narrow. */
++.pay-wrap {
++  container-type: inline-size;
++}
++.demand-cell {
++  display: grid;
++  grid-template-columns: 150px 100px;
++  align-items: center;
++  white-space: nowrap;
++}
++.demand-cell > * {
++  justify-self: start;
++}
++.demand-days {
++  font-weight: 400;
++}
++@container (max-width: 760px) {
++  .demand-cell {
++    grid-template-columns: auto;
++  }
++}
++.demand-chart svg {
++  display: block;
++}
++.spark-rest {
++  stroke: var(--muted);
++  stroke-dasharray: 2 3;
++  opacity: 0.7;
++}
++.spark-line {
++  fill: none;
++  stroke: var(--text);
++  stroke-width: 1.5;
++  stroke-linejoin: round;
++}
++.spark-today {
++  fill: var(--text);
++}
+ /* What a launch uses: a shortage may wrap the line, between the two resources only. */
+ .pad-uses span {
+   white-space: nowrap;
+diff --git a/web/src/ui/DemandSpark.tsx b/web/src/ui/DemandSpark.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..903bae836ac5e2bbb31b49c1a6508396b477da85
+--- /dev/null
++++ b/web/src/ui/DemandSpark.tsx
+@@ -0,0 +1,28 @@
++// A good's demand over its last days (644), one small line in its Markets row: today at the right end, a faint
++// mark where a market rests, every good's from nothing to the demand ceiling. Early in a run the line is short.
++
++import type { DemandChart } from '../engine';
++import { tip } from './helpText';
++import { chartText } from './speculatorText';
++
++const W = 100;
++const H = 30;
++/** Room for the line's width at the top and bottom, and for today's dot. */
++const PAD = 3;
++
++export function DemandSpark({ good, c }: { good: string; c: DemandChart }) {
++  const step = (W - 2 * PAD) / (c.days - 1);
++  const X = (i: number) => W - PAD - (c.values.length - 1 - i) * step;
++  const Y = (demand: string) => H - PAD - (Number(demand) / Number(c.max)) * (H - 2 * PAD);
++  const points = c.values.map((d, i) => `${X(i).toFixed(1)},${Y(d).toFixed(1)}`);
++  const text = chartText(c);
++  return (
++    <span class="demand-chart" tabIndex={0} role="img" aria-label={text} data-demand-chart={good} {...tip(text)}>
++      <svg width={W} height={H} aria-hidden="true">
++        <line class="spark-rest" x1={PAD} x2={W - PAD} y1={Y(c.rest)} y2={Y(c.rest)} />
++        <polyline class="spark-line" points={points.join(' ')} />
++        <circle class="spark-today" cx={W - PAD} cy={Y(c.values[c.values.length - 1])} r={2.5} />
++      </svg>
++    </span>
++  );
++}
+diff --git a/web/src/ui/LaunchPads.tsx b/web/src/ui/LaunchPads.tsx
+index 9d138aadcff6f1da4d5f225f3d2fd42b5c6c568a..467f013ded676da55d1c47fe7addea1a19ae2e49 100644
+--- a/web/src/ui/LaunchPads.tsx
++++ b/web/src/ui/LaunchPads.tsx
+@@ -8,6 +8,7 @@ import { Bar, PanelHeader, PanelLine, ResChip, Section, mathText, name } from '.
+ import { padState } from './padState';
+ import { Term } from './HelpCard';
+ import { demandClass } from './demandColor';
++import { DemandSpark } from './DemandSpark';
+ import { tip } from './helpText';
+ import { bonusTip, demandCell, demandTip, keptTip } from './speculatorText';
+ import { panelText } from '../panelText';
+@@ -45,6 +46,7 @@ export function LaunchPads({ s }: { s: Store }) {
+   // Nothing upcoming is telegraphed: the column waits for this run's first wave of speculators,
+   // and the demand hover names Promote once it is unlocked.
+   const specs = v.markets.some((m) => m.speculators !== null);
++  const chart = v.markets.find((m) => m.chart)?.chart;
+   const promotes = v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked);
+   const propellant = v.resources.find((r) => r.id === 'propellant')?.amount ?? '0';
+   const swap = (i: number, j: number) => {
+@@ -176,13 +178,17 @@ export function LaunchPads({ s }: { s: Store }) {
+       {v.mass_driver && <MassDriver v={v} />}
+       <Section title="Markets">
+         {/* 489: what one unit pays, multiplied out: each column but the first and last is a factor. */}
++        <div class="pay-wrap">
+         <table class="grid-table pay-table">
+           <thead>
+             <tr>
+               <th>Good</th>
+               <th><PanelLine id="launch_pads.base_price" /></th>
+               <th>
+-                <Term id="demand" />
++                <div class={chart ? 'demand-cell' : undefined}>
++                  <Term id="demand" />
++                  {chart && <span class="muted demand-days"><PanelLine id="demand.chart_column" vars={{ days: `${chart.days}` }} /></span>}
++                </div>
+               </th>
+               {specs && <th>Speculators</th>}
+               <th>Bonuses</th>
+@@ -198,6 +204,7 @@ export function LaunchPads({ s }: { s: Store }) {
+                 <td data-pay="base">{num(m.pay.base, 2)}</td>
+                 {/* 483: with Market Awareness, the parts that make it on hover or focus. */}
+                 <td data-pay="demand" class={demandClass(m.pay.tier)} data-tier={m.pay.tier}>
++                  <div class={m.chart ? 'demand-cell' : undefined}>
+                   {m.pay.demand !== null ? (
+                     <span class="help-term" tabIndex={0} data-demand={m.good} {...tip(demandTip(m, promotes, v.if_open))}>
+                       {demandCell(m.pay.demand)} ({m.pay.tier})
+@@ -205,6 +212,8 @@ export function LaunchPads({ s }: { s: Store }) {
+                   ) : (
+                     m.pay.tier
+                   )}
++                  {m.chart && <DemandSpark good={m.good} c={m.chart} />}
++                  </div>
+                 </td>
+                 {specs && (
+                   <td data-pay="kept">
+@@ -233,6 +242,7 @@ export function LaunchPads({ s }: { s: Store }) {
+             ))}
+           </tbody>
+         </table>
++        </div>
+         {[...v.pads, ...(v.mass_driver ? [v.mass_driver] : [])].some((x) => x.top_price) && (
+           <p class="muted" data-testid="top-price-table">
+             <PanelLine id="launch_pads.top_price_table" />
+diff --git a/web/src/ui/speculatorText.ts b/web/src/ui/speculatorText.ts
+index 8fcbc820b30feb91e09804390e9333db1e20549b..b138fff35996b40f4712ffcabdc7631e78724479 100644
+--- a/web/src/ui/speculatorText.ts
++++ b/web/src/ui/speculatorText.ts
+@@ -2,7 +2,7 @@
+ // demand.md): their card's sentences, a market's demand hover and their Recent Activity line.
+ // Every number is the view's, only formatted here. Pure, for Node.
+ 
+-import type { CrowdView, Fx, MarketView, SpeculatorsView, WaveView } from '../engine';
++import type { CrowdView, DemandChart, DemandMark, Fx, MarketView, SpeculatorsView, WaveView } from '../engine';
+ import { num, small } from '../format.ts';
+ import { panelText } from '../panelText.ts';
+ 
+@@ -105,6 +105,14 @@ export function demandTip(m: MarketView, promotes: boolean, reads: boolean): str
+   ].join('\n');
+ }
+ 
++/** A demand chart's hover (644): the highest and lowest of its days, and when. */
++export function chartText(c: DemandChart): string {
++  const n = c.values.length;
++  if (n === 1) return panelText('demand.chart_starts');
++  const when = (x: DemandMark) => (x.days_ago === 0 ? panelText('demand.chart_today') : panelText('demand.chart_ago', { days: x.days_ago, s: x.days_ago === 1 ? '' : 's' }));
++  return panelText('demand.chart_range', { days: n, high: demandPercent(c.high.demand), high_when: when(c.high), low: demandPercent(c.low.demand), low_when: when(c.low) });
++}
++
+ /** Recent Activity's line for a wave, up to the name of the good hit most. */
+ export function waveLine(size: Fx, most: Fx): string {
+   return panelText('speculators.arrived', { size: num(size, 0), most: num(most, 0) });

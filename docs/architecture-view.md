@@ -12,7 +12,7 @@ visible, stall, description, the axis whose boredom tool it is, content rates pe
 one), land (price, per purchase, buyable), commands, programs (with each line's outcome
 today and each condition's live value; the readings a condition may use), pads (fuel, whether the shared Propellant covers it, cargo per load, payout, can launch,
 ready: full and can launch) and the goods a pad may be set to now (`pad_goods`), the run's totals, markets (demand
-and the parts that make it once Market Awareness is researched, else a tier; what one unit pays and the
+and the parts that make it once Market Awareness is researched, its last days with it, else a tier; what one unit pays and the
 factors that make it, `PayView`), research, ideology (with the scores of
 this rank and the next), projects, the active quest (with countable progress and its story), quest and
 event texts (a chain quest's with its story and payoff

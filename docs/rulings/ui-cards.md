@@ -1,7 +1,7 @@
 # Rulings: cards, effect lines and help cards
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
-Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
+Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there; the Retirement page's are in [retirement.md](retirement.md).
 
 - **Effect lines (Matt, 2026-12-07; 289).** Any card whose effect changes a command, a building
   or a system (a building, research, a project, an Earth Tech row or pick, a Cortex talent)
@@ -68,19 +68,17 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   bonuses, each factor's parts on hover. Few digits (Matt, Dec 24; 495): demand and what one unit pays to
   one decimal, the two factors to two places; the hovers keep theirs. *Default:* what one unit pays shows from the start, as a
   pad's "Would pay" does.
-- **The Retirement panel lists what the next base starts with (Matt, Dec 24; 489),** "Your next base
-  will start with…": every resource, building, research, score and program, each part by its source.
-  Each building, research and the startup program hovers to its own card (Matt, Dec 27; 535).
-- **The Retirement page's layout (Matt, Dec 26; 514).** Everything sits beside what it names, and
-  the cards fill their row (Matt, Dec 27; 535). Top down: a banner (the old base going dark, one muted picture
-  in both themes) holding the header, the Retire button and its two-step confirm; This run as one strip of tiles
-  (icon, big number, label under it); from the Retirement card on, the boredom forecast (Matt, Dec 31; 643: a headline, its chart
-  two thirds, the day's sources and growth's next step one third, under the chart when narrow); "Your next base will start with…" as three cards, Stockpile, Buildings (the
-  game's own pictures) and Mind (scores, startup program, research), two then one as the page narrows, a source in small gray under
-  its name and several on one line, each with its amount; the rest as cards in a row, What carries over in two columns. A card with
-  nothing to list isn't drawn. *Defaults (514):* the three next-base cards fold together, under their heading, every other section alone;
-  what Earth's scientists do in the gap is a card of its own, "Between runs"; each card's faded picture sits in its
-  bottom right corner, behind the text.
+  *A launch's pay takes its demand's color (Matt, Dec 31; 644):* the four labels (`tier_bounds`), LOW red, MEDIUM none, HIGH
+  light green, VERY HIGH strong green, on a pad's card and the Mass Driver's, here (demand, and what one unit pays) and on the launch's
+  Recent Activity line. Demand, never the credits: they would only tell which good is dear, which never changes, and the
+  color is to say whether now is a good time to sell. *Defaults (644):* the demand cell takes its own label's color, demand before the
+  speculators; every pay that of the demand it sells at, theirs counted, or Big Launch's; a launch's line in Recent Activity is
+  the usual text, no longer green, so only its credits are colored.
+- **Small demand charts (Matt, Dec 31; 644; he may drop them after seeing them).** With Market Awareness, each Markets row
+  has a line of the good's demand over its last days (`history_days`), today at the right end, a faint mark at the level a
+  market rests at, the highest and lowest and when on hover: whether waiting would help. Every good's has one scale, nothing to
+  the ceiling, and it shows only what has happened. *Defaults (644):* it is the demand launches sell at, the speculators counted; it sits
+  beside the demand, under it while the table is narrow, as at 1280 wide, where a column of its own doesn't fit.
 
 ## Help cards
 

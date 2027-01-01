@@ -793,6 +793,8 @@ export interface DriverView {
   /** (398) Its cargo is full: it launches at the day's end once `powered`. */
   ready: boolean;
   pays: Fx;
+  /** (644) As a pad's `tier`. */
+  tier: DemandTier | null;
   /** (513) As a pad's `top_price`, of `pays`. */
   top_price: LineMath | null;
 }
@@ -813,8 +815,12 @@ export interface PadView {
   load: Fx;
   /** The credits a launch now pays (252). */
   pays: Fx;
+  /** (644) The label of the demand `pays` is at; null while it pays nothing. */
+  tier: DemandTier | null;
   /** (503) What a full launch of its good would pay at today's price; 0 with no cargo picked. */
   pays_full: Fx;
+  /** As `tier`, of `pays_full`. */
+  tier_full: DemandTier | null;
   /** (513) `pays_full`'s math while the run's first full launch sells at Big Launch's demand; else null. */
   top_price: LineMath | null;
   can_launch: boolean;
@@ -839,11 +845,30 @@ export interface MarketView {
   name: string;
   /** Null before Market Awareness, as `parts` is. */
   demand: Fx | null;
-  tier: string;
+  /** The label of the demand a launch sells at, the speculators counted. */
+  tier: DemandTier;
   /** The speculators on it, once a wave has landed this run (null before). */
   speculators: Fx | null;
   parts: DemandParts | null;
+  /** (644) `demand` over the last days; null before Market Awareness. */
+  chart: DemandChart | null;
   pay: PayView;
+}
+
+/** (644) A good's demand day by day: `values` oldest first, today last, fewer than `days` early in a run. */
+export interface DemandChart {
+  days: number;
+  values: Fx[];
+  high: DemandMark;
+  low: DemandMark;
+  /** The level a market rests at, and the demand ceiling: every good's the same. */
+  rest: Fx;
+  max: Fx;
+}
+
+export interface DemandMark {
+  demand: Fx;
+  days_ago: number;
 }
 
 /** (489) What one unit launched now pays: `base × demand × kept × bonus = unit`. */
@@ -851,7 +876,7 @@ export interface PayView {
   base: Fx;
   /** Demand without the speculators; null before Market Awareness, `tier` its tier. */
   demand: Fx | null;
-  tier: string;
+  tier: DemandTier;
   /** The share of it the speculators leave (1 with none). */
   kept: Fx;
   /** Every bonus together, and each by source. */
@@ -1420,7 +1445,12 @@ export interface Activity {
   id: string;
   amount?: Fx;
   quantity?: Fx;
+  /** (644) A launch's: the label of the demand it sold at; absent in a save from before it. */
+  tier?: DemandTier;
 }
+
+/** The game's four demand labels (the engine's `demand::TIERS`). */
+export type DemandTier = 'LOW' | 'MEDIUM' | 'HIGH' | 'VERY HIGH';
 
 export interface CareerView {
   retirements: number;

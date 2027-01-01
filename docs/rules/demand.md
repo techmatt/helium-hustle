@@ -56,6 +56,14 @@ MEDIUM, HIGH, VERY HIGH at or above each next bound. With it, the view gives the
 `parts`: level, swing, `kept`, the floor and the ceiling. A market's speculators show once a wave
 has landed this run.
 
+A launch's pay carries the label of the demand it sells at (`shipments::sale_tier`, 644: the market's, or
+Big Launch's for the run's first full one; the Fusion Accord's multiplier is a bonus, not demand), which colors it on a
+pad, the Mass Driver, the Markets table and the activity feed's line: the label only, so the number stays hidden.
+
+The run keeps each good's demand as each of its last days ended (`demand_history`, `history_days` with today; written each morning
+before the market moves, so launches by hand are in), left out of the fingerprint. With Market Awareness
+the view's `chart` gives them, with the highest and lowest and how many days ago.
+
 ## Closed forms
 
 For a good with steady play: `d = level_drift`, `r = rest_level`, `k = launch_level_mult`, `g` the
@@ -120,6 +128,7 @@ None of its own. Promote (`promote_*`, after Trade Promotion) is a command run b
 | `noise_octave_freqs` | 1, 2.137, 4.581, 9.719 | 0 to 1000 | Each octave's frequency multiplier. |
 | `noise_octave_gains` | 1, 0.5, 0.25, 0.125 | 0 to 1000 | Each octave's weight. |
 | `tier_bounds` | 0.25, 0.5, 0.75 | 0 to 10 | Demand bounds between the LOW / MEDIUM / HIGH / VERY HIGH labels. |
+| `history_days` | 60 | 2 to 1000 | Days a good's demand chart covers, today included (display only). |
 <!-- /params -->
 
 Load checks: one gain per octave with a positive sum, each `*_min` at most its `*_max`, rising

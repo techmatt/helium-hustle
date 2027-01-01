@@ -63,7 +63,7 @@ objective's path from content to the modal: [architecture-view.md](../architectu
 day: every line the career log takes but a retirement's (`GameState::note`: quests,
 achievements, their rows and the wave achievements, projects, research, Earth Tech rows, scouts,
 warships launched, the arrival's battle, a timeline's start and end), each fired non-silent one-off event, each shipment (good, cargo,
-credits), speculator wave (`speculator_wave`: the good hit most, the wave's size, how many went to
+credits, and the label of the demand it sold at, its credits' color: [demand.md](demand.md), *Display*), speculator wave (`speculator_wave`: the good hit most, the wave's size, how many went to
 that good; [speculators.md](speculators.md)), ATLAS's
 meeting (`atlas_met`) and actions (`atlas_land_tax`, `atlas_grid_disruption`,
 `atlas_lunar_fracking`) ([atlas.md](atlas.md)). At the end of each day

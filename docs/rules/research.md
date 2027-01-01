@@ -66,7 +66,7 @@ count as bought from day 0 of every run while the project counts as completed ([
 - `load_per_execution`: replaces the config's units per Load, before
   `cargo_capacity_mult` ([shipments.md](shipments.md)).
 - `reveal_demand` (Market Awareness): the view shows each good's exact demand instead of
-  a tier (display only, [demand.md](demand.md)).
+  a tier, and its chart (display only, [demand.md](demand.md)).
 - `reveal_forecast` (Threat Forecasting, *Market Analysis*, a run's research like the
   group's others; 306): each met adversary's next action shows beside its countdown (for
   speculators, the next wave's size as it stands today and its split across the goods; for

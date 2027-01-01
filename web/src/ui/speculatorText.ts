@@ -2,7 +2,7 @@
 // demand.md): their card's sentences, a market's demand hover and their Recent Activity line.
 // Every number is the view's, only formatted here. Pure, for Node.
 
-import type { CrowdView, Fx, MarketView, SpeculatorsView, WaveView } from '../engine';
+import type { CrowdView, DemandChart, DemandMark, Fx, MarketView, SpeculatorsView, WaveView } from '../engine';
 import { num, small } from '../format.ts';
 import { panelText } from '../panelText.ts';
 
@@ -103,6 +103,14 @@ export function demandTip(m: MarketView, promotes: boolean, reads: boolean): str
     panelText('demand.launch', { promote: promotes ? panelText('demand.promote') : '' }),
     panelText('demand.drifts'),
   ].join('\n');
+}
+
+/** A demand chart's hover (644): the highest and lowest of its days, and when. */
+export function chartText(c: DemandChart): string {
+  const n = c.values.length;
+  if (n === 1) return panelText('demand.chart_starts');
+  const when = (x: DemandMark) => (x.days_ago === 0 ? panelText('demand.chart_today') : panelText('demand.chart_ago', { days: x.days_ago, s: x.days_ago === 1 ? '' : 's' }));
+  return panelText('demand.chart_range', { days: n, high: demandPercent(c.high.demand), high_when: when(c.high), low: demandPercent(c.low.demand), low_when: when(c.low) });
 }
 
 /** Recent Activity's line for a wave, up to the name of the good hit most. */

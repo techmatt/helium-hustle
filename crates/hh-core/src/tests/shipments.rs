@@ -295,3 +295,110 @@ fn the_activity_feed_logs_shipments_and_quests_and_keeps_the_newest() {
     assert!(a.len() <= r.p.events.activity_kept);
     assert!(a.windows(2).all(|w| w[0].day <= w[1].day), "oldest first");
 }
+
+/// 644: a launch's pay carries the label of the demand it sells at, on the pad, the Mass Driver, the Markets
+/// table and the feed's line: the market's with its speculators, or Big Launch's 125% for a full one.
+/// The line's label moves no fingerprint, and a line without one still loads.
+#[test]
+fn a_launchs_pay_carries_its_demands_label() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    own(&mut g, "launch_pad", 1);
+    own(&mut g, "mass_driver", 1);
+    let cap = crate::modules::shipments::pad_capacity(&r, &g);
+    let pad = |g: &crate::GameState| {
+        let p = r.view(g).pads.remove(0);
+        (p.tier, p.tier_full)
+    };
+    assert_eq!(pad(&g), (None, None), "No cargo");
+    assert_eq!(r.view(&g).mass_driver.unwrap().tier, None, "No cargo");
+    r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("he3".into()) }).unwrap();
+    assert_eq!(pad(&g), (None, Some("HIGH")), "nothing to pay yet: 50% is HIGH");
+    for (demand, label) in
+        [("0.249999", "LOW"), ("0.25", "MEDIUM"), ("0.499999", "MEDIUM"), ("0.5", "HIGH"), ("0.75", "VERY HIGH")]
+    {
+        // 30 speculators' cut is in `demand`; the demand before it is not what sells.
+        let m = g.run.markets.get_mut("he3").unwrap();
+        (m.demand, m.level, m.swing, m.speculators) = (f(demand), Fx::ONE, Fx::ONE, f("30"));
+        g.run.pads[0].cargo = cap;
+        g.run.pads[0].cooldown = 0;
+        g.run.driver.good = Some("he3".into());
+        set(&mut g, "propellant", "100");
+        set(&mut g, "energy", "1000");
+        assert_eq!(pad(&g), (Some(label), Some(label)), "{demand}");
+        let v = r.view(&g);
+        assert_eq!(v.mass_driver.as_ref().unwrap().tier, Some(label));
+        let market = v.markets.iter().find(|m| m.good == "he3").unwrap();
+        assert_eq!((market.tier, market.pay.tier), (label, "VERY HIGH"), "sold at, and before the speculators");
+        assert!(market.demand.is_none(), "before Market Awareness");
+        r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
+        let line = g.run.activity.last().unwrap();
+        assert_eq!((line.kind.as_str(), line.tier.as_deref()), ("shipment", Some(label)));
+    }
+    // Big Launch's price is the full launch's alone.
+    g.run.top_price = true;
+    g.run.markets.get_mut("he3").unwrap().demand = f("0.1");
+    g.run.pads[0].cargo = f("5");
+    assert_eq!(pad(&g), (Some("LOW"), Some("VERY HIGH")));
+    g.run.pads[0].cargo = cap;
+    assert_eq!(pad(&g), (Some("VERY HIGH"), Some("VERY HIGH")));
+    g.run.pads[0].cooldown = 0;
+    set(&mut g, "energy", "1000");
+    r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
+    assert_eq!(g.run.activity.last().unwrap().tier.as_deref(), Some("VERY HIGH"));
+
+    let mut plain = g.clone();
+    plain.run.activity.iter_mut().for_each(|a| a.tier = None);
+    assert_eq!(g.fingerprint(), plain.fingerprint(), "display only");
+    assert_ne!(g.to_json(), plain.to_json());
+    assert_eq!(crate::GameState::from_json(&plain.to_json()).unwrap(), plain, "a save from before it loads");
+    assert_eq!(crate::GameState::from_json(&g.to_json()).unwrap(), g, "a save keeps it");
+}
+
+/// 644: each good's chart is its demand as each of the last `history_days` days ended, launches by hand
+/// between days in, today last: bounded, as long as a young run, gone with the run, unseen before Market
+/// Awareness, and no part of the fingerprint.
+#[test]
+fn a_demand_chart_is_the_demand_of_its_last_days() {
+    let r = rules();
+    let days = r.p.demand.history_days;
+    let mut g = r.new_game(3);
+    own(&mut g, "launch_pad", 1);
+    assert!(r.view(&g).markets.iter().all(|m| m.chart.is_none()), "before Market Awareness");
+    g.run.research.insert("market_awareness".into());
+    let mut seen: Vec<Fx> = Vec::new();
+    for day in 0..days + 20 {
+        if day % 25 == 7 {
+            g.run.pads[0].good = Some("he3".into());
+            (g.run.pads[0].cargo, g.run.pads[0].cooldown) = (f("5"), 0);
+            set(&mut g, "propellant", "100");
+            set(&mut g, "energy", "1000");
+            r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
+        }
+        let v = r.view(&g);
+        let m = v.markets.iter().find(|m| m.good == "he3").unwrap();
+        let c = m.chart.as_ref().unwrap();
+        seen.push(g.run.markets["he3"].demand);
+        let want = &seen[seen.len().saturating_sub(days)..];
+        assert_eq!(c.values, want, "day {day}");
+        assert_eq!((c.values.last(), c.days, c.rest), (m.demand.as_ref(), days, r.p.demand.rest_level));
+        for (mark, best) in [(&c.high, want.iter().max()), (&c.low, want.iter().min())] {
+            assert_eq!(Some(&mark.demand), best);
+            assert_eq!(want.iter().rev().position(|x| Some(x) == best), Some(mark.days_ago), "the latest");
+        }
+        r.advance(&mut g, 1);
+    }
+    assert!(g.run.demand_history.values().all(|x| x.len() == days - 1), "bounded");
+    let mut old = g.clone();
+    old.run.demand_history.clear();
+    assert_eq!(g.fingerprint(), old.fingerprint(), "display only");
+    assert_eq!(crate::GameState::from_json(&g.to_json()).unwrap(), g, "a save keeps it");
+    // A save from before it draws from today on.
+    let mut old = crate::GameState::from_json(&old.to_json()).unwrap();
+    let length = |g: &crate::GameState| r.view(g).markets[0].chart.as_ref().unwrap().values.len();
+    assert_eq!(length(&old), 1);
+    r.advance(&mut old, 1);
+    assert_eq!(length(&old), 2);
+    crate::modules::career::retire(&r, &mut g, false);
+    assert!(g.run.demand_history.is_empty(), "a new run starts its own");
+}

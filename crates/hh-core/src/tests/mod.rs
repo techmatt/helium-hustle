@@ -311,7 +311,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 const GOLDEN_REVISION: u32 = 287;
 const GOLDEN_FINGERPRINT: &str = "83391a522fbe2166";
 const GOLDEN_CONTENT_HASH: &str = "e677fe385174ab9f";
-const GOLDEN_CONFIG_HASH: &str = "36e410d1a089318d";
+const GOLDEN_CONFIG_HASH: &str = "c90a5517c08f50ff";
 
 /// The golden game, played once per test binary and shared by the tests that read it
 /// (286: each played its own, ~1.5 s apiece), with what its condition program did on the

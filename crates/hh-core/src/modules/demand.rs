@@ -63,6 +63,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("0", "10")),
                 "demand bounds between the LOW / MEDIUM / HIGH / VERY HIGH labels",
             ),
+            param(
+                "history_days",
+                K::Int,
+                Some(("2", "1000")),
+                "days a good's demand chart covers, today included (display only)",
+            ),
         ],
     }],
 };
@@ -82,6 +88,7 @@ pub struct Params {
     pub noise_octave_freqs: Vec<Fx>,
     pub noise_octave_gains: Vec<Fx>,
     pub tier_bounds: Vec<Fx>,
+    pub history_days: usize,
 }
 
 impl Params {
@@ -100,6 +107,7 @@ impl Params {
             noise_octave_freqs: mc.fx_list("noise_octave_freqs"),
             noise_octave_gains: mc.fx_list("noise_octave_gains"),
             tier_bounds: mc.fx_list("tier_bounds"),
+            history_days: mc.int("history_days") as usize,
         };
         let mut bad = Vec::new();
         let gains: Fx = p.noise_octave_gains.iter().copied().sum();
@@ -181,6 +189,7 @@ pub fn init(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
     let (timeline, run) = (g.saga.timeline.as_ref().map_or(1, |t| t.number), g.career.run_number);
     g.run.markets.clear();
+    g.run.demand_history.clear();
     for good in super::shipments::goods(r) {
         let mut draws = Stream::new(g.seed, &format!("{NOISE}:{timeline}:{run}:{good}"));
         let noise_freq = draws.fx_in(p.noise_freq_min, p.noise_freq_max);
@@ -200,10 +209,23 @@ pub fn init(r: &Rules, g: &mut GameState) {
     }
 }
 
+/// Keeps each good's demand as the day before ended, hand launches since in, for its chart (644; display
+/// only): the last `history_days` less today, which the market itself holds.
+fn note_history(r: &Rules, g: &mut GameState) {
+    for (good, m) in &g.run.markets {
+        let days = g.run.demand_history.entry(good.clone()).or_default();
+        days.push_back(m.demand);
+        while days.len() >= r.p.demand.history_days {
+            days.pop_front();
+        }
+    }
+}
+
 /// The day's demand (before any building or program runs, after the crowds thin): each level
 /// drifts toward `rest_level` and gains completed projects' `demand_nudge` (the Broadcast
 /// Tower's: never lifted past 1, never lowered), the swing moves on, and demand is set.
 pub fn update(r: &Rules, g: &mut GameState) {
+    note_history(r, g);
     let p = &r.p.demand;
     let nudge = super::projects::demand_nudge(g);
     let day = g.run.day;
@@ -260,11 +282,11 @@ pub fn promoted(r: &Rules, g: &GameState, mut m: Market) -> Market {
     m
 }
 
-/// The demand labels shown before Market Awareness, lowest first; the config's
+/// The demand labels, lowest first, shown before Market Awareness and always a pay's color (644); the config's
 /// `tier_bounds` holds one bound between each two (checked at load).
 pub const TIERS: &[&str] = &["LOW", "MEDIUM", "HIGH", "VERY HIGH"];
 
-/// The label shown before Market Awareness: the index in [`TIERS`] of the first
+/// A demand's label: the index in [`TIERS`] of the first
 /// tier bound above `demand`.
 pub fn tier(r: &Rules, demand: Fx) -> usize {
     r.p.demand.tier_bounds.iter().filter(|&&b| demand >= b).count()

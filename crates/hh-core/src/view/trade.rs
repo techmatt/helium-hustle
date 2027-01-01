@@ -31,8 +31,12 @@ pub struct PadView {
     /// what is paid);
     /// what a best launch counts (297, `run.stats.best_launch`).
     pub pays: Fx,
+    /// (644) The label of the demand `pays` is at, its color; none while it is nothing.
+    pub tier: Option<&'static str>,
     /// (503) The credits it would pay full now; 0 with No cargo.
     pub pays_full: Fx,
+    /// As `tier`, of `pays_full`.
+    pub tier_full: Option<&'static str>,
     /// (513) `pays_full`'s math while the run's first full launch is to come and sells at Big
     /// Launch's demand; none otherwise, or with No cargo.
     pub top_price: Option<LineMath>,
@@ -94,6 +98,8 @@ pub struct DriverView {
     pub ready: bool,
     /// The credits a full launch would pay now (the credit multipliers included).
     pub pays: Fx,
+    /// (644) As a pad's `tier`.
+    pub tier: Option<&'static str>,
     /// (513) As a pad's `top_price`, of `pays`.
     pub top_price: Option<LineMath>,
 }
@@ -104,12 +110,14 @@ pub struct MarketView {
     pub name: String,
     /// Exact demand, once Market Awareness is researched.
     pub demand: Option<Fx>,
-    /// LOW, MEDIUM, HIGH or VERY HIGH.
+    /// LOW, MEDIUM, HIGH or VERY HIGH: what a launch sells at, so the color of one unit's pay (644).
     pub tier: &'static str,
     /// The speculators on it, once a wave has landed this run.
     pub speculators: Option<Fx>,
     /// The parts that make `demand`, shown with it.
     pub parts: Option<DemandParts>,
+    /// (644) `demand` over the last days, shown with it.
+    pub chart: Shown<Option<DemandChart>>,
     /// (489) What one unit launched now pays, and what makes it.
     pub pay: Shown<PayView>,
 }
@@ -144,6 +152,40 @@ pub struct DemandParts {
     pub max: Fx,
 }
 
+/// (644) A good's demand day by day, as its small chart draws it. What has happened only.
+#[derive(Debug, Clone, Serialize)]
+pub struct DemandChart {
+    /// The days it has room for, today included.
+    pub days: usize,
+    /// Each day's demand, today last; fewer than `days` early in a run.
+    pub values: Vec<Fx>,
+    pub high: DemandMark,
+    pub low: DemandMark,
+    /// The level a market rests at, and the demand ceiling: every good's the same.
+    pub rest: Fx,
+    pub max: Fx,
+}
+
+/// A day of a [`DemandChart`]: the latest, of several alike.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DemandMark {
+    pub demand: Fx,
+    pub days_ago: usize,
+}
+
+fn chart(r: &Rules, g: &GameState, good: &str, today: Fx) -> DemandChart {
+    let values: Vec<Fx> =
+        g.run.demand_history.get(good).into_iter().flatten().copied().chain(std::iter::once(today)).collect();
+    let mark = |better: fn(Fx, Fx) -> bool| {
+        let back = values.iter().rev().enumerate();
+        let (days_ago, demand) = back.fold((0, today), |best, (i, &x)| if better(x, best.1) { (i, x) } else { best });
+        DemandMark { demand, days_ago }
+    };
+    let (high, low) = (mark(|x, best| x > best), mark(|x, best| x < best));
+    let p = &r.p.demand;
+    DemandChart { days: p.history_days, values, high, low, rest: p.rest_level, max: p.max_demand }
+}
+
 /// Each tradeable good with a market this run, its demand shown only once research reveals it.
 /// `skip`: the sim players' view.
 pub(super) fn markets(r: &Rules, g: &GameState, skip: bool) -> Vec<MarketView> {
@@ -165,6 +207,7 @@ pub(super) fn markets(r: &Rules, g: &GameState, skip: bool) -> Vec<MarketView> {
                     min: r.p.demand.min_demand,
                     max: r.p.demand.max_demand,
                 }),
+                chart: Shown::new(skip, "chart", || aware.then(|| chart(r, g, &good, m.demand))),
                 pay: Shown::new(skip, "pay", || pay(r, g, &good, m, aware)),
                 good,
             })
@@ -217,6 +260,11 @@ fn pay(r: &Rules, g: &GameState, good: &str, m: &crate::state::Market, aware: bo
     }
 }
 
+/// (644) The label of the demand `pays` credits for `good` are at; none for nothing.
+fn pay_tier(r: &Rules, g: &GameState, good: Option<&str>, pays: Fx, whole: bool) -> Option<&'static str> {
+    good.filter(|_| pays > Fx::ZERO).map(|good| shipments::sale_tier(r, g, good, whole))
+}
+
 /// A pad's capacity and what makes it up (`shipments::pad_capacity`).
 fn capacity_math(r: &Rules, g: &GameState) -> LineMath {
     let factors = super::stock::key_factors(r, g, &["pad_capacity_mult"]);
@@ -256,6 +304,7 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
         .map(|i| {
             let p = &g.run.pads[i];
             let full = p.good.as_deref().map_or(Fx::ZERO, |x| shipments::full_pay(r, g, x, capacity));
+            let pays = shipments::payout(r, g, i);
             PadView {
                 good: p.good.clone(),
                 paused: p.paused,
@@ -267,8 +316,10 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 cooldown: p.cooldown,
                 fuel: shipments::fuel(r, g),
                 load: shipments::load_amount(r, g),
-                pays: shipments::payout(r, g, i) * credit,
+                pays: pays * credit,
+                tier: pay_tier(r, g, p.good.as_deref(), pays, p.cargo >= capacity),
                 pays_full: full * credit,
+                tier_full: pay_tier(r, g, p.good.as_deref(), full, true),
                 top_price: top_price(r, g, p.good.as_deref(), capacity),
                 can_launch: shipments::can_launch(r, g, i),
                 fueled: g.amount(shipments::PROPELLANT) >= shipments::fuel(r, g),
@@ -323,6 +374,7 @@ pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
         idle: working == 0,
         ready: shipments::driver_ready(r, g),
         pays,
+        tier: pay_tier(r, g, shipments::driver_good(g), pays, true),
         top_price: top_price(r, g, shipments::driver_good(g), capacity),
     })
 }

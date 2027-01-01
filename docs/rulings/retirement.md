@@ -1,4 +1,4 @@
-# Rulings: the retirement gap and the swarm's clock
+# Rulings: the retirement gap, the swarm's clock and the Retirement page
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [projects.md](projects.md) (538) when that part reached the docs size margin.
@@ -27,3 +27,21 @@ Split from [projects.md](projects.md) (538) when that part reached the docs size
   cost, no cheaper rebuild); the rebuild gives only its passive (its Alert included, 325). The arrival is a fixed date
   ([act2.md](act2.md), *Calendar*), replacing the countdown and its pushes. No per-timeline
   shortening or arrival floor.
+
+## The Retirement page
+
+Moved from [ui-cards.md](ui-cards.md) (644). The boredom forecast's own rulings: [boredom.md](boredom.md).
+
+- **The Retirement panel lists what the next base starts with (Matt, Dec 24; 489),** "Your next base
+  will start with…": every resource, building, research, score and program, each part by its source.
+  Each building, research and the startup program hovers to its own card (Matt, Dec 27; 535).
+- **The Retirement page's layout (Matt, Dec 26; 514).** Everything sits beside what it names, and
+  the cards fill their row (Matt, Dec 27; 535). Top down: a banner (the old base going dark, one muted picture
+  in both themes) holding the header, the Retire button and its two-step confirm; This run as one strip of tiles
+  (icon, big number, label under it); from the Retirement card on, the boredom forecast (Matt, Dec 31; 643: a headline, its chart
+  two thirds, the day's sources and growth's next step one third, under the chart when narrow); "Your next base will start with…" as three cards, Stockpile, Buildings (the
+  game's own pictures) and Mind (scores, startup program, research), two then one as the page narrows, a source in small gray under
+  its name and several on one line, each with its amount; the rest as cards in a row, What carries over in two columns. A card with
+  nothing to list isn't drawn. *Defaults (514):* the three next-base cards fold together, under their heading, every other section alone;
+  what Earth's scientists do in the gap is a card of its own, "Between runs"; each card's faded picture sits in its
+  bottom right corner, behind the text.

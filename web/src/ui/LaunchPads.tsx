@@ -7,6 +7,8 @@ import { act, store, type Store } from '../store';
 import { Bar, PanelHeader, PanelLine, ResChip, Section, mathText, name } from './common';
 import { padState } from './padState';
 import { Term } from './HelpCard';
+import { demandClass } from './demandColor';
+import { DemandSpark } from './DemandSpark';
 import { tip } from './helpText';
 import { bonusTip, demandCell, demandTip, keptTip } from './speculatorText';
 import { panelText } from '../panelText';
@@ -44,6 +46,7 @@ export function LaunchPads({ s }: { s: Store }) {
   // Nothing upcoming is telegraphed: the column waits for this run's first wave of speculators,
   // and the demand hover names Promote once it is unlocked.
   const specs = v.markets.some((m) => m.speculators !== null);
+  const chart = v.markets.find((m) => m.chart)?.chart;
   const promotes = v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked);
   const propellant = v.resources.find((r) => r.id === 'propellant')?.amount ?? '0';
   const swap = (i: number, j: number) => {
@@ -140,8 +143,13 @@ export function LaunchPads({ s }: { s: Store }) {
                 {Number(p.boredom_cut) > 0 && ` ${panelText('launch_pads.full_launch_boredom', { boredom: num(p.boredom_cut) })}`}
               </div>
               <div data-testid={`pays-${i}`} {...tip(payTip(v, p.good))}>
-                <PanelLine id="launch_pads.would_pay" vars={{ icon: <ResChip v={v} id="credits" />, credits: num(p.pays) }} />
-                {Number(p.cargo) > 0 && !full && ` ${panelText('launch_pads.full_pays', { credits: num(p.pays_full) })}`}
+                <PanelLine id="launch_pads.would_pay" vars={{ icon: <ResChip v={v} id="credits" />, credits: <span class={demandClass(p.tier)} data-tier={p.tier}>{num(p.pays)}</span> }} />
+                {Number(p.cargo) > 0 && !full && (
+                  <>
+                    {' '}
+                    <PanelLine id="launch_pads.full_pays" vars={{ credits: <span class={demandClass(p.tier_full)} data-tier-full={p.tier_full}>{num(p.pays_full)}</span> }} />
+                  </>
+                )}
                 <TopPrice math={p.top_price} />
               </div>
               <div class="card-actions">
@@ -170,13 +178,17 @@ export function LaunchPads({ s }: { s: Store }) {
       {v.mass_driver && <MassDriver v={v} />}
       <Section title="Markets">
         {/* 489: what one unit pays, multiplied out: each column but the first and last is a factor. */}
+        <div class="pay-wrap">
         <table class="grid-table pay-table">
           <thead>
             <tr>
               <th>Good</th>
               <th><PanelLine id="launch_pads.base_price" /></th>
               <th>
-                <Term id="demand" />
+                <div class={chart ? 'demand-cell' : undefined}>
+                  <Term id="demand" />
+                  {chart && <span class="muted demand-days"><PanelLine id="demand.chart_column" vars={{ days: `${chart.days}` }} /></span>}
+                </div>
               </th>
               {specs && <th>Speculators</th>}
               <th>Bonuses</th>
@@ -191,7 +203,8 @@ export function LaunchPads({ s }: { s: Store }) {
                 </td>
                 <td data-pay="base">{num(m.pay.base, 2)}</td>
                 {/* 483: with Market Awareness, the parts that make it on hover or focus. */}
-                <td data-pay="demand">
+                <td data-pay="demand" class={demandClass(m.pay.tier)} data-tier={m.pay.tier}>
+                  <div class={m.chart ? 'demand-cell' : undefined}>
                   {m.pay.demand !== null ? (
                     <span class="help-term" tabIndex={0} data-demand={m.good} {...tip(demandTip(m, promotes, v.if_open))}>
                       {demandCell(m.pay.demand)} ({m.pay.tier})
@@ -199,6 +212,8 @@ export function LaunchPads({ s }: { s: Store }) {
                   ) : (
                     m.pay.tier
                   )}
+                  {m.chart && <DemandSpark good={m.good} c={m.chart} />}
+                  </div>
                 </td>
                 {specs && (
                   <td data-pay="kept">
@@ -221,12 +236,13 @@ export function LaunchPads({ s }: { s: Store }) {
                   )}
                 </td>
                 <td data-pay="unit" data-exact={m.pay.unit}>
-                  <ResChip v={v} id="credits" /> {num(m.pay.unit, 1)}
+                  <ResChip v={v} id="credits" /> <span class={demandClass(m.tier)} data-tier={m.tier}>{num(m.pay.unit, 1)}</span>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
         {[...v.pads, ...(v.mass_driver ? [v.mass_driver] : [])].some((x) => x.top_price) && (
           <p class="muted" data-testid="top-price-table">
             <PanelLine id="launch_pads.top_price_table" />
@@ -306,7 +322,7 @@ function MassDriver({ v }: { v: View }) {
             <div class="muted small" data-testid="driver-loads" {...tip(mathText(d.load_math, (x) => `${num(x)} cargo`))}><PanelLine id="launch_pads.driver_loads" vars={{ per_day: num(d.per_day) }} /></div>
           )}
           {d.good !== null && (
-            <div data-testid="driver-pays" {...tip(payTip(v, d.good))}><PanelLine id="launch_pads.driver_pays" vars={{ icon: <ResChip v={v} id="credits" />, credits: num(d.pays) }} /><TopPrice math={d.top_price} /></div>
+            <div data-testid="driver-pays" {...tip(payTip(v, d.good))}><PanelLine id="launch_pads.driver_pays" vars={{ icon: <ResChip v={v} id="credits" />, credits: <span class={demandClass(d.tier)} data-tier={d.tier}>{num(d.pays)}</span> }} /><TopPrice math={d.top_price} /></div>
           )}
         </div>
       </div>

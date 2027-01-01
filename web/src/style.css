@@ -19,6 +19,8 @@
   --pos: #1f7a42;
   /* Small green figures (the Resources rates): 7:1 on the panel. */
   --pos-text: #166235;
+  --demand-high: #467a2c;
+  --demand-top: #00602c;
   --neg: #b4352c;
   --neg-old: #8f5b55;
   --info: #1f5fa8;
@@ -118,6 +120,8 @@
   --accent-old: #b89a6c;
   --pos: #62d98b;
   --pos-text: #62d98b;
+  --demand-high: #a3db8f;
+  --demand-top: #35e070;
   --neg: #f28b82;
   --neg-old: #bb8984;
   --info: #8ab4f8;
@@ -3766,6 +3770,9 @@ button.multi-chip.on {
 .act-info {
   color: var(--info);
 }
+.act-plain {
+  color: var(--text);
+}
 
 /* ---- readability: quest pin, unread counts, pad readiness, capped rates ---- */
 /* The quest box at the top of the right column: the main quest's block; the open side quests'
@@ -3902,6 +3909,57 @@ button.multi-chip.on {
    scrollbar). */
 [data-panel='launch_pads'] .cards {
   grid-template-columns: repeat(auto-fill, minmax(clamp(275px, 50% - 4px, 290px), 1fr));
+}
+/* (644) A demand's label as a color, MEDIUM the usual text; the bolder the higher, so the two greens
+   part without their hue. */
+.demand-low {
+  color: var(--neg);
+}
+.demand-high {
+  color: var(--demand-high);
+}
+.demand-very-high {
+  color: var(--demand-top);
+  font-weight: 700;
+}
+/* (644) A good's demand over its last days, in its Markets row: beside the demand, under it while the
+   middle column is narrow. */
+.pay-wrap {
+  container-type: inline-size;
+}
+.demand-cell {
+  display: grid;
+  grid-template-columns: 150px 100px;
+  align-items: center;
+  white-space: nowrap;
+}
+.demand-cell > * {
+  justify-self: start;
+}
+.demand-days {
+  font-weight: 400;
+}
+@container (max-width: 760px) {
+  .demand-cell {
+    grid-template-columns: auto;
+  }
+}
+.demand-chart svg {
+  display: block;
+}
+.spark-rest {
+  stroke: var(--muted);
+  stroke-dasharray: 2 3;
+  opacity: 0.7;
+}
+.spark-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.spark-today {
+  fill: var(--text);
 }
 /* What a launch uses: a shortage may wrap the line, between the two resources only. */
 .pad-uses span {

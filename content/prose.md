@@ -8785,6 +8785,26 @@ Demand level {level}%
 
 × {factor} (the market's own rise and fall)
 
+### `panels:demand.chart_column.text` b902e317
+
+Last {days} days
+
+### `panels:demand.chart_range.text` e4c64c3a
+
+In the last {days} days, demand was highest {high_when}, at {high}, and lowest {low_when}, at {low}.
+
+### `panels:demand.chart_today.text` e0f4f767
+
+today
+
+### `panels:demand.chart_ago.text` 95ab2b47
+
+{days} day{s} ago
+
+### `panels:demand.chart_starts.text` 70713ef2
+
+This chart starts today.
+
 ### `panels:demand.is.text` 6c1eee18
 
 demand is
