@@ -218,7 +218,7 @@ fn the_land_price_shows_its_math() {
 
 /// Holds [`crate::view::next_start`] to the run a real retirement starts.
 fn starts_as_shown(r: &Rules, g: &GameState) -> Vec<StartRow> {
-    let rows = crate::view::next_start(r, g);
+    let rows = crate::view::next_start(r, g).rows;
     let mut h = g.clone();
     career::retire(r, &mut h, false);
     let of = |kind: &str| -> BTreeMap<String, Fx> {
@@ -340,6 +340,108 @@ fn the_next_start_is_what_a_retirement_gives() {
     }
 }
 
+/// Retires a copy of `g` and holds what the Retirement page said of it to what came (650): the year, the days, each
+/// track's gain and the upgrades reached, the stipend and boredom resistance; and a bonus rises exactly
+/// when the run has what the page says raises it. Returns the page's two readings.
+fn retires_as_told(r: &Rules, g: &GameState) -> (crate::view::AwayView, crate::view::NextRunView) {
+    let away = crate::view::next_start(r, g).away.unwrap();
+    let was = r.view(g);
+    let told = was.next_run.clone().into_inner();
+    let mut h = g.clone();
+    r.apply(&mut h, &Action::Retire).unwrap();
+    let now = r.view(&h);
+    assert_eq!(Some(away.year), now.saga.year);
+    assert_eq!(Some(away.year), was.saga.back_online_year, "the status bar's");
+    let (t0, t1) = (g.saga.timeline.as_ref().unwrap(), h.saga.timeline.as_ref().unwrap());
+    assert_eq!(away.days, t1.day - t0.day);
+    for t in &content().earth_tech_tracks {
+        let points = |t1: &crate::state::Timeline| t1.earth_tech.tracks.get(&t.id).copied().unwrap_or(Fx::ZERO);
+        let row = away.tracks.iter().find(|x| x.id == t.id);
+        assert_eq!(row.map_or(Fx::ZERO, |x| x.gain), points(t1) - points(t0), "{}", t.id);
+        let reached: Vec<&str> = content()
+            .earth_tech
+            .iter()
+            .filter(|x| x.track == t.id)
+            .filter(|x| t1.earth_tech.reached.contains_key(&x.id) && !t0.earth_tech.reached.contains_key(&x.id))
+            .map(|x| x.name.as_str())
+            .collect();
+        assert_eq!(row.map_or(Vec::new(), |x| x.reached.clone()), reached);
+    }
+    assert_eq!(told.starting_credits, now.career.starting_credits);
+    assert_eq!(
+        (told.best_run_days, told.boredom_resistance),
+        (now.career.best_run_days, now.career.boredom_resistance)
+    );
+    assert_eq!(
+        told.credits_to_raise.is_some_and(|x| g.run.stats.credits_earned >= x),
+        now.career.starting_credits > was.career.starting_credits
+    );
+    assert_eq!(
+        told.days_to_raise.is_some_and(|x| g.run.day >= x),
+        now.career.boredom_resistance < was.career.boredom_resistance
+    );
+    (away, told)
+}
+
+/// Done-when (650): the Retirement page's years away, track gains, stipend and boredom resistance are what the
+/// retirement brings: for a run that raises nothing, one that beats the best and still raises nothing,
+/// one that raises both, one the arrival cuts short, and on the arrival's eve.
+#[test]
+fn the_retirement_page_tells_what_retiring_brings() {
+    let r = rules();
+    let year = r.p.economy.days_per_year as u64;
+    let mut g = revealed(&r, 3);
+    g.run.enabled_panels.insert("retirement".into());
+    let idle = career::idle_run_days(&r);
+
+    // Nothing earned, and then a best run that is still under the stipend's least.
+    let (away, told) = retires_as_told(&r, &g);
+    assert_eq!(away.days, r.p.career.gap_days);
+    assert!(away.tracks.len() >= 3, "{away:?}");
+    assert_eq!((told.credits_to_raise, told.days_to_raise), (Some(f("10010")), Some(idle + 1)));
+    g.run.stats.credits_earned = f("10009.999999");
+    g.run.day = idle;
+    retires_as_told(&r, &g);
+    // By a whole credit more, and by a day more, both rise.
+    g.run.stats.credits_earned = f("10010");
+    g.run.day = idle + 1;
+    let (_, told) = retires_as_told(&r, &g);
+    assert_eq!(told.starting_credits, f("1001"));
+
+    // Over an earlier best: past the best run, but by less than a credit of stipend.
+    g.career.best_run_credits = f("110004");
+    g.career.best_run_days = 3000;
+    g.run.stats.credits_earned = f("110009");
+    g.run.day = 3000;
+    let (_, told) = retires_as_told(&r, &g);
+    assert_eq!((told.credits_to_raise, told.days_to_raise), (Some(f("110010")), Some(3001)));
+    g.run.stats.credits_earned = f("200000");
+    g.run.day = 4000;
+    retires_as_told(&r, &g);
+
+    // An upgrade a little way off is reached in the gap, and named.
+    let first = |track: &str| content().earth_tech.iter().find(|x| x.track == track && x.row == 1).unwrap();
+    let close = r.p.earth_tech.thresholds[0] - f("100");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), close);
+    let (away, _) = retires_as_told(&r, &g);
+    let industry = away.tracks.iter().find(|x| x.id == "industry").unwrap();
+    assert_eq!(industry.reached, [first("industry").name.as_str()]);
+
+    // Two years before the arrival, and on its eve.
+    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+    g.saga.timeline.as_mut().unwrap().day = arrival - 1 - 2 * year;
+    assert_eq!(retires_as_told(&r, &g).0.days, 2 * year);
+    g.saga.timeline.as_mut().unwrap().day = arrival - 1;
+    let (away, _) = retires_as_told(&r, &g);
+    assert_eq!((away.days, away.tracks.len()), (0, 0));
+
+    // At the most boredom resistance gives, no run raises it.
+    g.career.best_run_days = career::full_run_days(&r);
+    assert_eq!(r.view(&g).next_run.days_to_raise, None);
+    // Act 1 has no calendar.
+    assert!(crate::view::next_start(&r, &r.new_game(3)).away.is_none());
+}
+
 /// The hovers on what levels off (rows 15 and 16), and on the credits record, which doesn't (550), state
 /// the rules' own numbers.
 #[test]
@@ -371,7 +473,7 @@ fn the_level_off_hovers_state_the_params() {
 fn a_start_row_is_named() {
     let r = rules();
     let g = revealed(&r, 3);
-    for row in crate::view::next_start(&r, &g) {
+    for row in crate::view::next_start(&r, &g).rows {
         if row.kind == "resource" {
             assert_eq!(row.name, content().resource(&row.id).unwrap().name);
         }

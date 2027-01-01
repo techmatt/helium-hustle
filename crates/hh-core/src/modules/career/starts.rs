@@ -133,9 +133,9 @@ impl Ledger {
     }
 }
 
-/// What the next run would start with if this one retired now: the real retirement
-/// (`career::retire_as`, its gap played), on a copy.
-pub fn next(r: &Rules, g: &GameState) -> Vec<Part> {
+/// What the next run would start with if this one retired now, and the game as it starts: the real
+/// retirement (`career::retire_as`, its gap played), on a copy.
+pub fn next(r: &Rules, g: &GameState) -> (Vec<Part>, GameState) {
     let mut h = g.clone();
     let mut ledger = Ledger::default();
     super::retire_noted(r, &mut h, super::Ending::Chosen, Some(&mut ledger));
@@ -149,5 +149,5 @@ pub fn next(r: &Rules, g: &GameState) -> Vec<Part> {
             origin: Origin::ForGood,
         }),
     );
-    ledger.parts
+    (ledger.parts, h)
 }

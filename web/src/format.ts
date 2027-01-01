@@ -47,6 +47,13 @@ export function numBelow(x: Fx | number, limit: Fx | number): string {
   return h !== shown ? h : `under ${shown}`;
 }
 
+/** Two amounts, `a` under `b`, each as `num` shows it, but in full where that reads the same for both (650): "110,009"
+ * and "110,010", never "110K" twice. `a` is rounded down then. */
+export function numsApart(a: Fx | number, b: Fx | number): [string, string] {
+  const [x, y] = [num(a), num(b)];
+  return x === y ? [WHOLE.format(Math.floor(Number(a))), WHOLE.format(Math.ceil(Number(b)))] : [x, y];
+}
+
 /** `num`, never above `x`: a count toward a threshold ("499K pts", not "500K" a day early). */
 export function numDown(x: number, digits = 1): string {
   const a = Math.abs(x);

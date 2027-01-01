@@ -144,6 +144,14 @@ pub struct NextRunView {
     pub boredom_resistance: Fx,
     /// (489) Where that resistance starts, its most, and what it covers, for its hover.
     pub resistance_hint: String,
+    /// (650) The days a run must last to raise that resistance above today's; none at its most.
+    pub days_to_raise: Option<u64>,
+    /// (650) The Selene stipend's credits after this run, and the credits a run must earn to raise them above
+    /// today's ([`CareerView::starting_credits`]); none when no run can.
+    pub starting_credits: Fx,
+    /// Their rule with this run counted, as [`CareerView::starting_credits_rule`] is without it.
+    pub starting_credits_rule: String,
+    pub credits_to_raise: Option<Fx>,
     /// Each axis's starting score and rank (carried through the gap).
     pub ideology: Vec<AxisView>,
     /// (521) Days would pass before the next run, so the scores fade: false on the arrival's
@@ -163,6 +171,10 @@ pub(super) fn next_run(r: &Rules, g: &GameState) -> NextRunView {
         best_run_days: after.career.best_run_days,
         boredom_resistance: career::boredom_resistance(r, &after),
         resistance_hint: resistance_hint(r),
+        days_to_raise: career::days_to_raise(r, g),
+        starting_credits: career::starting_credits(r, &after),
+        starting_credits_rule: stipend_rule(r, after.career.best_run_credits),
+        credits_to_raise: career::credits_to_raise(r, g),
         ideology: axes(r, &after),
         ideology_fades: career::gap_passes(r, g) > 0,
         ideology_min: r.p.ideology.carry_min,
@@ -211,15 +223,59 @@ pub struct StartRow {
     pub parts: Vec<super::swarm::PartView>,
 }
 
+/// (489, 650) What a retirement now would bring ([`next_start`]).
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct NextStart {
+    pub rows: Vec<StartRow>,
+    /// The years between the runs; none without a calendar (Act 1).
+    pub away: Option<AwayView>,
+}
+
+/// (650) The gap of a retirement now: the days until the next run starts, the calendar year it starts in, and
+/// what Earth's tracks gain by then.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct AwayView {
+    /// 0 when no day passes: on the arrival's eve, and from the arrival on.
+    pub days: u64,
+    pub year: i64,
+    /// Each track that gains something, in content order.
+    pub tracks: Vec<TrackGain>,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct TrackGain {
+    pub id: Text,
+    pub name: Text,
+    pub gain: Fx,
+    /// The names of the upgrades it reaches, lowest row first.
+    pub reached: Vec<Text>,
+}
+
+/// What came of `g`'s calendar and tracks by the time `h`, the run after its retirement, starts.
+fn away(r: &Rules, g: &GameState, h: &GameState) -> Option<AwayView> {
+    let (was, now) = (g.saga.timeline.as_ref()?, h.saga.timeline.as_ref()?);
+    let c = content();
+    let points = |t: &crate::state::Timeline, id: &str| t.earth_tech.tracks.get(id).copied().unwrap_or(Fx::ZERO);
+    let tracks = c.earth_tech_tracks.iter().filter_map(|t| {
+        let new = |id: &String| now.earth_tech.reached.contains_key(id) && !was.earth_tech.reached.contains_key(id);
+        let mut reached: Vec<_> = c.earth_tech.iter().filter(|x| x.track == t.id && new(&x.id)).collect();
+        reached.sort_by_key(|x| x.row);
+        let gain = points(now, &t.id) - points(was, &t.id);
+        let reached = reached.into_iter().map(|x| x.name.as_str()).collect();
+        (gain > Fx::ZERO).then_some(TrackGain { id: &t.id, name: &t.name, gain, reached })
+    });
+    Some(AwayView { days: now.day - was.day, year: timeline::year_of(r, now.day), tracks: tracks.collect() })
+}
+
 /// What the credits and propellant of `career.stipend_*` are called; `retirement.stipend` in
 /// `content/panels.json` names it too (a test holds the two together).
 pub(crate) const STIPEND: &str = "Selene stipend";
 
 /// Everything the next run starts with if this one retired now (489), by kind in the order
-/// `starts::Kind` lists them, each in content order. Plays a retirement on a copy
-/// (`career::starts::next`), so the page asks for it apart from the view, only while the
-/// Retirement panel is open.
-pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
+/// `starts::Kind` lists them, each in content order, and what passes before it starts (650). Plays a
+/// retirement on a copy (`career::starts::next`), so the page asks for it apart from the view, only while
+/// the Retirement panel is open.
+pub fn next_start(r: &Rules, g: &GameState) -> NextStart {
     use career::starts::{Kind, Origin, Part};
     let c = content();
     let best = g.career.best_run_credits.max(g.run.stats.credits_earned);
@@ -260,7 +316,7 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
         }
         .unwrap_or(usize::MAX)
     };
-    let mut parts = career::starts::next(r, g);
+    let (mut parts, after) = career::starts::next(r, g);
     // Stable: a thing's parts stay in the order the run gets them.
     parts.sort_by_key(|p| (p.kind, place(p)));
     let mut rows: Vec<StartRow> = Vec::new();
@@ -288,7 +344,7 @@ pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
         row.amount += p.amount;
         row.parts.push(super::swarm::PartView { label: label(p), amount: p.amount });
     }
-    rows
+    NextStart { rows, away: away(r, g, &after) }
 }
 
 /// A row's reward as the player reads it (534): `{share}` and `{was}` are the share of Insight

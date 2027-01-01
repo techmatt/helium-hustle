@@ -33,11 +33,11 @@ import {
   type LineHover,
   type ParsedText,
   type ProjectDoneView,
+  type NextStart,
   type Scenario,
   type SceneView,
   type SideQuestView,
   type Stamped,
-  type StartRow,
   type StoryView,
   type SwarmView,
   type View,
@@ -1871,19 +1871,19 @@ export function continueAfterRetirement(pause = false): void {
 }
 
 /** `nextStart`'s last answer: the run it was for, the state it read and when. */
-let starts: { run: string; state: string; at: number; rows: StartRow[] } | null = null;
+let starts: { run: string; state: string; at: number; next: NextStart } | null = null;
 
-/** (489) What the next run starts with if the run in `v` (the live view, or the ended run's
+/** (489) What the next run starts with, and (650) the years before it, if the run in `v` (the live view, or the ended run's
  * behind its summary) retired now: the Retirement panel. The engine plays a whole retirement for
  * it, which costs more than a view, so while the clock runs it is asked at most once a second. */
-export function nextStart(v: View): StartRow[] {
+export function nextStart(v: View): NextStart {
   const ended = v === store.backdrop && backdropState !== null;
   const state = ended ? backdropState! : game.state;
   const run = `${ended}:${v.saga.ended}:${v.run}`;
   const now = performance.now();
-  if (starts?.run === run && (starts.state === state || (store.speed > 0 && now - starts.at < 1000))) return starts.rows;
-  starts = { run, state, at: now, rows: engine.nextStart(state) };
-  return starts.rows;
+  if (starts?.run === run && (starts.state === state || (store.speed > 0 && now - starts.at < 1000))) return starts.next;
+  starts = { run, state, at: now, next: engine.nextStart(state) };
+  return starts.next;
 }
 
 /** Jumps ahead: a marked cheat action, then the days played as usual (stopping at a

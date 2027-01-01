@@ -105,8 +105,21 @@ export function demandTip(m: MarketView, promotes: boolean, reads: boolean): str
   ].join('\n');
 }
 
-/** A demand chart's hover (644): the highest and lowest of its days, and when. */
-export function chartText(c: DemandChart): string {
+/** The lowest and highest demand a chart shows (650), beside it: "34–69%", floored as [`demandPercent`] is, so
+ * neither reads as a label's cutoff it never reached. */
+export function chartRange(c: DemandChart): string {
+  const [low, high] = [c.low, c.high].map((x) => Math.floor(Number(x.demand) * 100 + 1e-6));
+  return low === high ? `${low}%` : `${low}–${high}%`;
+}
+
+/** A demand chart's hover (644): the highest and lowest of its days, and when; then (650) what its paler line
+ * is, and what moves it (`promotes`: Promote is unlocked). */
+export function chartText(c: DemandChart, promotes: boolean): string {
+  const level = [panelText('demand.chart_level'), panelText('demand.launch', { promote: promotes ? panelText('demand.promote') : '' })].join(' ');
+  return `${rangeText(c)}\n${level}`;
+}
+
+function rangeText(c: DemandChart): string {
   const n = c.values.length;
   if (n === 1) return panelText('demand.chart_starts');
   const when = (x: DemandMark) => (x.days_ago === 0 ? panelText('demand.chart_today') : panelText('demand.chart_ago', { days: x.days_ago, s: x.days_ago === 1 ? '' : 's' }));

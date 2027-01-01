@@ -355,9 +355,9 @@ fn a_launchs_pay_carries_its_demands_label() {
     assert_eq!(crate::GameState::from_json(&g.to_json()).unwrap(), g, "a save keeps it");
 }
 
-/// 644: each good's chart is its demand as each of the last `history_days` days ended, launches by hand
-/// between days in, today last: bounded, as long as a young run, gone with the run, unseen before Market
-/// Awareness, and no part of the fingerprint.
+/// 644: each good's chart is its demand, and (650) its level, as each of the last `history_days` days ended,
+/// launches by hand between days in, today last: bounded, as long as a young run, gone with the run, unseen
+/// before Market Awareness, and no part of the fingerprint. Its bands start at the labels' own cutoffs.
 #[test]
 fn a_demand_chart_is_the_demand_of_its_last_days() {
     let r = rules();
@@ -366,7 +366,7 @@ fn a_demand_chart_is_the_demand_of_its_last_days() {
     own(&mut g, "launch_pad", 1);
     assert!(r.view(&g).markets.iter().all(|m| m.chart.is_none()), "before Market Awareness");
     g.run.research.insert("market_awareness".into());
-    let mut seen: Vec<Fx> = Vec::new();
+    let (mut seen, mut levels): (Vec<Fx>, Vec<Fx>) = Default::default();
     for day in 0..days + 20 {
         if day % 25 == 7 {
             g.run.pads[0].good = Some("he3".into());
@@ -379,18 +379,28 @@ fn a_demand_chart_is_the_demand_of_its_last_days() {
         let m = v.markets.iter().find(|m| m.good == "he3").unwrap();
         let c = m.chart.as_ref().unwrap();
         seen.push(g.run.markets["he3"].demand);
+        levels.push(g.run.markets["he3"].level);
         let want = &seen[seen.len().saturating_sub(days)..];
         assert_eq!(c.values, want, "day {day}");
-        assert_eq!((c.values.last(), c.days, c.rest), (m.demand.as_ref(), days, r.p.demand.rest_level));
+        assert_eq!(c.levels, levels[levels.len().saturating_sub(days)..], "day {day}");
+        assert_eq!((c.values.last(), c.days), (m.demand.as_ref(), days));
+        for (i, b) in c.bands.iter().enumerate() {
+            let at = |demand| crate::modules::demand::TIERS[crate::modules::demand::tier(&r, demand)];
+            assert_eq!(at(b.from), b.tier);
+            assert!(i == 0 || at(b.from - Fx::EPSILON) == c.bands[i - 1].tier, "{b:?}");
+        }
         for (mark, best) in [(&c.high, want.iter().max()), (&c.low, want.iter().min())] {
             assert_eq!(Some(&mark.demand), best);
             assert_eq!(want.iter().rev().position(|x| Some(x) == best), Some(mark.days_ago), "the latest");
         }
         r.advance(&mut g, 1);
     }
-    assert!(g.run.demand_history.values().all(|x| x.len() == days - 1), "bounded");
+    for history in [&g.run.demand_history, &g.run.level_history] {
+        assert!(history.values().all(|x| x.len() == days - 1), "bounded");
+    }
     let mut old = g.clone();
     old.run.demand_history.clear();
+    old.run.level_history.clear();
     assert_eq!(g.fingerprint(), old.fingerprint(), "display only");
     assert_eq!(crate::GameState::from_json(&g.to_json()).unwrap(), g, "a save keeps it");
     // A save from before it draws from today on.
@@ -400,5 +410,28 @@ fn a_demand_chart_is_the_demand_of_its_last_days() {
     r.advance(&mut old, 1);
     assert_eq!(length(&old), 2);
     crate::modules::career::retire(&r, &mut g, false);
-    assert!(g.run.demand_history.is_empty(), "a new run starts its own");
+    assert!(g.run.demand_history.is_empty() && g.run.level_history.is_empty(), "a new run starts its own");
+}
+
+/// 650: the chart's paler line steps down on a launch's day and up on a Promote's, by the level's own rule.
+#[test]
+fn a_demand_charts_level_steps_with_launches_and_promotes() {
+    let r = rules();
+    let p = &r.p.demand;
+    let mut g = r.new_game(3);
+    g.run.research.insert("market_awareness".into());
+    let steps = |g: &crate::GameState| -> Vec<Fx> {
+        let v = r.view(g);
+        v.markets.iter().find(|m| m.good == "he3").unwrap().chart.as_ref().unwrap().levels.clone()
+    };
+    r.advance(&mut g, 1);
+    crate::modules::demand::promote(&r, &mut g, "he3");
+    r.advance(&mut g, 1);
+    crate::modules::demand::on_launch(&r, &mut g, "he3", Fx::ONE);
+    let x = steps(&g);
+    assert_eq!(x.len(), 3);
+    assert_eq!(x[0], p.rest_level);
+    assert_eq!(x[1], p.rest_level + (p.promote_level_max - p.rest_level) * p.promote_gap_share);
+    let drifted = x[1] + (p.rest_level - x[1]) * p.level_drift;
+    assert_eq!(x[2], drifted * p.launch_level_mult);
 }

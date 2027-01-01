@@ -64,7 +64,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   these numbers (521):* a processor buying energy all day should be worth a few Solar Panels, not double a
   mid Act 2 base's energy the day it opens. **No scaling with earlier runs' peak energy (Matt, Dec 27; 521):** it came
   from the old build, made the price depend on an earlier run, and sold a new run far more energy than
-  it can store. Peak energy stays a figure on the Retirement and Stats pages.
+  it can store. Peak energy stays a figure on the Retirement and Stats pages,
+  as "Peak power plant output" (Matt, Dec 31; 650).
 - **The Deep Space Telescope, Act 1's capstone (Matt, 2026-11-30; 177).** Its costs are
   credits, titanium, circuits and science (structure, detectors, observing programs and
   analysis). **Act 1 is one run (Matt, 2026-12-07; 288, replacing the three-run arc of 180,

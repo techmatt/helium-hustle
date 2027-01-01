@@ -32,6 +32,15 @@ Split from [projects.md](projects.md) (538) when that part reached the docs size
 
 Moved from [ui-cards.md](ui-cards.md) (644). The boredom forecast's own rulings: [boredom.md](boredom.md).
 
+- **The page says what retiring now would bring (Matt, Dec 31; 650),** from the engine's own retirement played on a copy,
+  never a second formula. *Between runs:* the year you come back and how long you are away, what each of Earth's tracks gains
+  by then and the upgrades it reaches. *Next run bonuses:* for the Selene stipend and the longest run, what this run has so far
+  against what would raise the bonus; once past it, the bonus as it is and as it becomes. A run can beat the best and raise nothing (the
+  stipend's least, an idle run's length). Nothing about ATLAS or the scouts there: not retirement-interesting. *Default:* with no gap the
+  card says you are back at once.
+- **What carries over lists only what a player may wonder about (Matt, Dec 31; 650):** program tabs, research kept for good,
+  Earth Tech progress, ideology, ATLAS, and the alert level with the swarm's intel, each once the player has it (Matt, 429, 458). Quests,
+  achievements, global projects, career bests, saved programs, variables and the Cortex carry over too, unlisted.
 - **The Retirement panel lists what the next base starts with (Matt, Dec 24; 489),** "Your next base
   will start with…": every resource, building, research, score and program, each part by its source.
   Each building, research and the startup program hovers to its own card (Matt, Dec 27; 535).
@@ -43,5 +52,5 @@ Moved from [ui-cards.md](ui-cards.md) (644). The boredom forecast's own rulings:
   game's own pictures) and Mind (scores, startup program, research), two then one as the page narrows, a source in small gray under
   its name and several on one line, each with its amount; the rest as cards in a row, What carries over in two columns. A card with
   nothing to list isn't drawn. *Defaults (514):* the three next-base cards fold together, under their heading, every other section alone;
-  what Earth's scientists do in the gap is a card of its own, "Between runs"; each card's faded picture sits in its
+  the years between the runs are a card of their own, "Between runs"; each card's faded picture sits in its
   bottom right corner, behind the text.

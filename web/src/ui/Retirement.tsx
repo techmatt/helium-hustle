@@ -6,12 +6,12 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, StartRow, View } from '../engine';
-import { andList, capitalize, held, num, otherFactions, percentLess, resistanceText, runDateText, sharePercent, signed, times2, uptimeDays } from '../format';
+import { andList, capitalize, held, num, numsApart, otherFactions, percentLess, resistanceText, runDateText, sharePercent, signed, times2, uptimeDays, uptimeText } from '../format';
 import { runKey } from '../freshKeys';
 import { act, nextStart, type Store } from '../store';
 import { RETIRE_BANNER } from './art';
 import { buildingArt, projectArt } from './cardArt';
-import { LastCredits, PanelHeader, PanelLine, ResChip, Section, navShown } from './common';
+import { LastCredits, PanelHeader, PanelLine, ResChip, Section, name, navShown } from './common';
 import { trackNames } from './earthTechData';
 import { Chip, NavIcon, ResearchChip } from './icons';
 import { inPanelOrder } from './resourceOrder';
@@ -32,18 +32,53 @@ function NextRunRows({ v }: { v: View }) {
   const longest = (x: { best_run_days: number; boredom_resistance: Fx }) => (
     <span {...tip(`${uptimeDays(x.best_run_days)}\n${n.resistance_hint}`)}>{resistanceText(x.best_run_days, x.boredom_resistance, v.saga.days_per_year)}</span>
   );
-  const rows: [ComponentChildren, ComponentChildren][] = [
+  const stipend = (credits: string, rule: string) => (
+    <span {...tip(rule)}>
+      <ResChip v={v} id="credits" /> {credits} {name(v, 'credits')}
+    </span>
+  );
+  const raises = Number(n.starting_credits) > Number(c.starting_credits);
+  const [paysNow, paysNext] = raises ? numsApart(c.starting_credits, n.starting_credits) : [num(c.starting_credits), ''];
+  const [earned, needed] = n.credits_to_raise === null ? ['', null] : numsApart(v.run_stats.credits_earned, n.credits_to_raise);
+  /** A bonus from the best run (650): as it is and, once this run is past what raises it, as it becomes; else under it
+   * what this run has of what would raise it (`need`: null when nothing would). */
+  const bonus = (now: ComponentChildren, next: ComponentChildren, raises: boolean, run: string, need: string | null) => (
+    // Two lines: both on one ran past the panel at 1280 (445).
+    <>
+      {now}
+      {raises ? (
+        <>
+          <br />→ {next}
+        </>
+      ) : (
+        need !== null && (
+          <div class="muted small" data-run-so-far>
+            <PanelLine id="retirement.run_so_far" vars={{ run, need }} />
+          </div>
+        )
+      )}
+    </>
+  );
+  const rows: [string, ComponentChildren][] = [
+    [
+      panelText('retirement.stipend'),
+      bonus(
+        stipend(paysNow, c.starting_credits_rule),
+        stipend(paysNext, n.starting_credits_rule),
+        raises,
+        earned,
+        needed,
+      ),
+    ],
     // 371: boredom resistance, from the career's longest run (kept through falls).
     [
       panelText('stats.longest_run'),
-      c.best_run_days === n.best_run_days ? (
-        longest(n)
-      ) : (
-        // Two lines: both on one ran past the panel at 1280 (445).
-        <>
-          {longest(c)}
-          <br />→ {longest(n)}
-        </>
+      bonus(
+        longest(c),
+        longest(n),
+        Number(n.boredom_resistance) < Number(c.boredom_resistance),
+        uptimeText(v.day, v.saga.days_per_year),
+        n.days_to_raise === null ? null : uptimeText(n.days_to_raise, v.saga.days_per_year),
       ),
     ],
   ];
@@ -60,7 +95,7 @@ function NextRunRows({ v }: { v: View }) {
   return (
     <dl class="ret-rows">
       {rows.map(([label, value], i) => (
-        <div key={i}>
+        <div key={i} data-row={label}>
           <dt class="muted">{label}</dt>
           <dd>{value}</dd>
         </div>
@@ -84,7 +119,7 @@ function startAmount(v: View, x: StartRow): string {
  * `next_start`, which plays the retirement on a copy: asked only while this section is open).
  * Research from one source is one row. A card with nothing to list isn't drawn. */
 function NextStart({ v }: { v: View }) {
-  const rows = nextStart(v).filter((x) => {
+  const rows = nextStart(v).rows.filter((x) => {
     // A carried score either way once Ideologies is open: a negative one costs (134).
     if (x.kind === 'ideology') return navShown(v, 'ideologies') && signed(x.amount) !== '0';
     return x.kind === 'research' || x.kind === 'program' || startAmount(v, x) !== '0';
@@ -164,19 +199,16 @@ function NextStart({ v }: { v: View }) {
   );
 }
 
-/** What a retirement keeps (357, Matt): `retirement.carries_over`'s items, one bullet each
- * (split at "; "); 458 (Matt): the research bought for good is one, once any is owned; 429 (Matt): the Cortex's and Earth
- * Tech's bullets, each once its view is open; 493: ATLAS's and the swarm's each once met;
- * 527: the variables that outlast a run, once variables are open. */
+/** What a retirement keeps (357; cut to these by Matt, 650): `retirement.carries_over`'s items, one bullet each
+ * (split at "; "); 458 (Matt): the research bought for good is one, once any is owned; 429 (Matt): Earth
+ * Tech's, once its view is open; 493: ATLAS's and the swarm's each once met. */
 function CarriesOver({ v }: { v: View }) {
   const items = panelText('retirement.carries_over', {
     research: v.kept_research.length > 0 ? panelText('retirement.carries_research') : '',
-    cortex: navShown(v, 'cortex') ? panelText('retirement.carries_cortex') : '',
     earth_tech: navShown(v, 'earth_lab') ? panelText('retirement.carries_earth_tech') : '',
     ideology: panelText(v.next_run.ideology_fades ? 'retirement.carries_ideology' : 'retirement.carries_ideology_whole', { min: num(v.next_run.ideology_min) }),
     atlas: v.atlas ? panelText('retirement.carries_atlas') : '',
     swarm: v.swarm ? panelText('retirement.carries_swarm') : '',
-    variables: v.meta_open ? panelText('retirement.carries_variables') : '',
   })
     .split('; ')
     .map((x) => x.trim())
@@ -190,19 +222,45 @@ function CarriesOver({ v }: { v: View }) {
   );
 }
 
-/** What Earth's scientists do through the gap (444, Matt): the ticked tracks with some Focus
- * held, else an even split; the engine says which. No card when a retirement costs no days. */
-function GapResearch({ v }: { v: View }) {
-  const et = v.earth_tech;
-  if (!et?.gap || et.gap.tracks.length === 0) return null;
-  const tracks = andList(trackNames(et, et.gap.tracks));
-  return (
-    <Section title={panelText('retirement.between_runs')} cls="card ret-card">
-      <Filler src={projectArt('science_institute_grant')} />
-      <p data-testid="gap-research">
-        <PanelLine id={et.gap.focused ? 'retirement.gap_focused' : 'retirement.gap_even'} vars={{ tracks }} />
+/** The years between the runs (650, Matt): when the next one starts, what Earth's scientists do meanwhile
+ * (444, Matt: the ticked tracks with some Focus held, else an even split), and what each track gains
+ * by then, with the upgrades it reaches: the engine's own retirement on a copy (`nextStart`). */
+function BetweenRuns({ v }: { v: View }) {
+  const away = nextStart(v).away;
+  if (!away) return null;
+  if (away.days === 0)
+    return (
+      <p data-testid="away">
+        <PanelLine id="retirement.away_none" />
       </p>
-    </Section>
+    );
+  const et = v.earth_tech;
+  return (
+    <>
+      <p data-testid="away">
+        <PanelLine id="retirement.away" vars={{ year: away.year, time: uptimeText(away.days, v.saga.days_per_year) }} />
+      </p>
+      {et?.gap && et.gap.tracks.length > 0 && (
+        <p data-testid="gap-research">
+          <PanelLine id={et.gap.focused ? 'retirement.gap_focused' : 'retirement.gap_even'} vars={{ tracks: andList(trackNames(et, et.gap.tracks)) }} />
+        </p>
+      )}
+      <dl class="ret-rows" data-testid="track-gains">
+        {away.tracks.map((t) => (
+          <div key={t.id} data-track={t.id} data-gain={t.gain}>
+            <dt class="muted">{t.name}</dt>
+            <dd>
+              +{num(t.gain)}
+              {t.reached.length > 0 && (
+                <>
+                  , <PanelLine id="retirement.track_reaches" vars={{ upgrades: andList(t.reached) }} />
+                </>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </>
   );
 }
 
@@ -258,7 +316,12 @@ export function Retirement({ s }: { s: Store }) {
           <Filler src={projectArt('starting_science')} />
           <NextRunRows v={v} />
         </Section>
-        <GapResearch v={v} />
+        {v.saga.timeline && (
+          <Section title={panelText('retirement.between_runs')} cls="card ret-card ret-between">
+            <Filler src={projectArt('science_institute_grant')} />
+            <BetweenRuns v={v} />
+          </Section>
+        )}
         <Section title={panelText('retirement.what_carries')} cls="card ret-card ret-carries">
           <Filler src={projectArt('blueprint_archive')} />
           <CarriesOver v={v} />

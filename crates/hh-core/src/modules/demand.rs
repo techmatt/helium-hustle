@@ -190,6 +190,7 @@ pub fn init(r: &Rules, g: &mut GameState) {
     let (timeline, run) = (g.saga.timeline.as_ref().map_or(1, |t| t.number), g.career.run_number);
     g.run.markets.clear();
     g.run.demand_history.clear();
+    g.run.level_history.clear();
     for good in super::shipments::goods(r) {
         let mut draws = Stream::new(g.seed, &format!("{NOISE}:{timeline}:{run}:{good}"));
         let noise_freq = draws.fx_in(p.noise_freq_min, p.noise_freq_max);
@@ -209,14 +210,17 @@ pub fn init(r: &Rules, g: &mut GameState) {
     }
 }
 
-/// Keeps each good's demand as the day before ended, hand launches since in, for its chart (644; display
-/// only): the last `history_days` less today, which the market itself holds.
+/// Keeps each good's demand and its level (650) as the day before ended, hand launches since in, for its chart
+/// (644; display only): the last `history_days` less today, which the market itself holds.
 fn note_history(r: &Rules, g: &mut GameState) {
-    for (good, m) in &g.run.markets {
-        let days = g.run.demand_history.entry(good.clone()).or_default();
-        days.push_back(m.demand);
-        while days.len() >= r.p.demand.history_days {
-            days.pop_front();
+    let run = &mut g.run;
+    for (good, m) in &run.markets {
+        for (history, now) in [(&mut run.demand_history, m.demand), (&mut run.level_history, m.level)] {
+            let days = history.entry(good.clone()).or_default();
+            days.push_back(now);
+            while days.len() >= r.p.demand.history_days {
+                days.pop_front();
+            }
         }
     }
 }

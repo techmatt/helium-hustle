@@ -862,10 +862,12 @@ export interface MarketView {
 export interface DemandChart {
   days: number;
   values: Fx[];
+  /** (650) The demand level on the same days: shorter only in a run begun before it was kept. */
+  levels: Fx[];
   high: DemandMark;
   low: DemandMark;
-  /** The level a market rests at, and the demand ceiling: every good's the same. */
-  rest: Fx;
+  /** (650) The demand each label starts at, lowest first, and the demand ceiling: every good's the same. */
+  bands: { tier: DemandTier; from: Fx }[];
   max: Fx;
 }
 
@@ -1485,6 +1487,13 @@ export interface StartRow {
   parts: { label: string; amount: Fx }[];
 }
 
+/** (489, 650) What a retirement now would bring (hh-core `view::NextStart`): what the next run starts with, and
+ * the years before it, null without a calendar (Act 1). `days` is 0 when none pass. */
+export interface NextStart {
+  rows: StartRow[];
+  away: { days: number; year: number; tracks: { id: string; name: string; gain: Fx; reached: string[] }[] } | null;
+}
+
 /** A completed project's rewards in force: its card's lines, all its completions together. */
 export interface LiveReward {
   id: string;
@@ -1497,6 +1506,13 @@ export interface NextRunView {
   boredom_resistance: Fx;
   /** Where that resistance starts, its most, and what it covers. */
   resistance_hint: string;
+  /** (650) The days a run must last to raise that resistance above today's; null at its most. */
+  days_to_raise: number | null;
+  /** (650) The Selene stipend's credits after this run and its rule then, and the credits a run must earn to raise
+   * them above today's; null when no run can. */
+  starting_credits: Fx;
+  starting_credits_rule: string;
+  credits_to_raise: Fx | null;
   ideology: AxisView[];
   /** Days would pass before the next run, so the scores fade. */
   ideology_fades: boolean;
@@ -2281,7 +2297,7 @@ export const engine = {
   view: (state: string): View => JSON.parse(wasm.view(state)),
   /** (489) What the next run starts with if this one retired now: it plays a retirement on a
    * copy, so ask only while the Retirement panel shows. */
-  nextStart: (state: string): StartRow[] => JSON.parse(wasm.next_start(state)),
+  nextStart: (state: string): NextStart => JSON.parse(wasm.next_start(state)),
   /** (432) One step of the Cortex's planner mode: `plan` after `edit` (null: as it stands)
    * and its view. The plan is the page's, no part of any state. Throws a refusal's reason. */
   cortexPlan: (plan: CortexSetup, edit: CortexPlanEdit | null): { setup: CortexSetup; view: CortexPlanView } =>

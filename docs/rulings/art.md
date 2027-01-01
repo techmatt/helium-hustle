@@ -42,6 +42,10 @@ Split from [ui.md](ui.md) (219) at its size margin; the UI's own rulings stay th
   code-drawn silhouettes wear their track's hue (`outline`: Industry orange, Aerospace blue,
   Society green), a light ship a dim hull with a bright outline, a heavy one solid. AEGIS's and the
   swarm's silhouettes, and every painted ship sprite, keep their looks.
+- **ATLAS's portrait (Matt, Dec 31; 650).** `slide` of `atlas_portrait_r2` (649): his machine as story slide
+  `atlas_2` shows it, made square, the lit bowl in the middle and an ore train leaving at the lower right. It is on his
+  card in the Adversaries view, his system card and the left column's row. What it is based on:
+  [ui-adversaries.md](ui-adversaries.md), *Adversaries view and tracker*.
 - **The Deep Space Telescope's look (Matt, 2026-11-30; 177).** `docs/art/deep_space_telescope.png`
   (a vast hexagon mirror in a crater, seen from the rim) is canonical for now: every draw
   that shows the Telescope uses it as its reference image.

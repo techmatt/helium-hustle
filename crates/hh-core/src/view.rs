@@ -91,12 +91,14 @@ pub use self::shown::Shown;
 #[cfg(test)]
 pub(crate) use self::stats::STIPEND;
 pub use self::stats::{
-    next_start, AchievementRowView, AchievementView, AchievementsView, BestRunView, CareerView, HandsFreeView,
-    NextRunView, RunTotalsView, StartRow, TimelineRunsView, WaveAchievementView,
+    next_start, AchievementRowView, AchievementView, AchievementsView, AwayView, BestRunView, CareerView,
+    HandsFreeView, NextRunView, NextStart, RunTotalsView, StartRow, TimelineRunsView, TrackGain, WaveAchievementView,
 };
 pub use self::stock::{BuildingView, EffectLine, ExcessSaleView, Factor, LineMath, ResourceView};
 pub use self::swarm::{AreaView, ScoutView, SwarmView, WarshipView};
-pub use self::trade::{DemandChart, DemandMark, DemandParts, DriverView, MarketView, PadMathView, PadView, PayView};
+pub use self::trade::{
+    DemandBand, DemandChart, DemandMark, DemandParts, DriverView, MarketView, PadMathView, PadView, PayView,
+};
 
 /// Text borrowed from the embedded content.
 pub type Text = &'static str;

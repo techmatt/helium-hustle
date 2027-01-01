@@ -74,11 +74,13 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there; the Reti
   color is to say whether now is a good time to sell. *Defaults (644):* the demand cell takes its own label's color, demand before the
   speculators; every pay that of the demand it sells at, theirs counted, or Big Launch's; a launch's line in Recent Activity is
   the usual text, no longer green, so only its credits are colored.
-- **Small demand charts (Matt, Dec 31; 644; he may drop them after seeing them).** With Market Awareness, each Markets row
-  has a line of the good's demand over its last days (`history_days`), today at the right end, a faint mark at the level a
-  market rests at, the highest and lowest and when on hover: whether waiting would help. Every good's has one scale, nothing to
-  the ceiling, and it shows only what has happened. *Defaults (644):* it is the demand launches sell at, the speculators counted; it sits
-  beside the demand, under it while the table is narrow, as at 1280 wide, where a column of its own doesn't fit.
+- **Demand charts (Matt, Dec 31; 644, 650: they stay).** With Market Awareness, each Markets row has a line of the good's
+  demand over its last days (`history_days`), today at the right end. It shows only what has happened, for whether waiting would help, and is the
+  clearest thing in the chart. Behind it, each label's range is very lightly tinted in the label's color; a second,
+  paler line is the demand level (is my promoting keeping up with my launches?). The lowest and highest stand beside it, and when on hover.
+  Every good's has one scale, 0 to 100%, all to the ceiling when any line passes 100%. *Defaults:* the demand is what
+  launches sell at, speculators counted; the chart is beside the demand, or smaller and under it in a narrow table, as at 1280 (644); the
+  level's line passing 100% stretches them too (650).
 
 ## Help cards
 
@@ -152,6 +154,5 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there; the Reti
   *Since 421 (Matt, Dec 20; 422's survey)* quest `reward` lines are sentences too ("You
   get the Launch Pads command."). Staying terse: the Menu's keyboard-shortcut lines (verb first), the
   effect-line fields (`cortex_effects` texts, a track's lever text, an achievement's
-  `reward_description`, a project reward's `text`) and Retirement's carries-over noun list (it names the Cortex's points and talents
-  and Earth Tech's progress, each once its page is open: Matt, Dec 20; 429; and "Research kept for
-  good", one bullet, once the career owns any: Matt, Dec 22; 458).
+  `reward_description`, a project reward's `text`) and Retirement's carries-over noun list
+  ([retirement.md](retirement.md), *The Retirement page*).

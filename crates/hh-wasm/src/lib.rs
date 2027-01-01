@@ -496,8 +496,8 @@ pub fn cortex_plan(plan_json: &str, edit_json: &str) -> Result<String, JsValue> 
     Ok(to_json(&hh_core::view::cortex_planned(&plan, edit.as_ref()).map_err(err)?))
 }
 
-/// (489) Everything the next run starts with if this one retired now, by source
-/// (`hh_core::view::next_start`): it plays a retirement on a copy, so the page asks only while
+/// (489) Everything the next run starts with if this one retired now, by source, and (650) the years
+/// before it (`hh_core::view::next_start`): it plays a retirement on a copy, so the page asks only while
 /// the Retirement panel is open.
 #[wasm_bindgen]
 pub fn next_start(state_json: &str) -> Result<String, JsValue> {

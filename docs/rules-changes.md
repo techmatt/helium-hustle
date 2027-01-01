@@ -78,7 +78,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   exact replay goes by revision. The
   exceptions are display tallies `GameState::fingerprint` strips, so they moved no fingerprint and bumped nothing:
   `Run::ideology_moves` (423, Matt), and `Run::boredom_recent` and `Run::boredom_line` (643, Matt), and an
-  activity line's `tier` and `Run::demand_history` (644, default).
+  activity line's `tier`, `Run::demand_history` (644, default) and `Run::level_history` (650).
 - **The design tables** ([tables/](tables/README.md)) are generated from the talents, Earth Tech,
   achievements, ideology and what they open (projects, research, buildings): after an edit to
   any, `python scripts/design_tables.py`. The `tables` warning names a page left behind.

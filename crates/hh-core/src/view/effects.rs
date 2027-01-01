@@ -587,7 +587,10 @@ pub fn research(item: &Research) -> Vec<EffectGroup> {
                 upgrade(command_name("load_pads")),
                 vec![EffectItem::new(None, Form::Num, *value, "Cargo each Load", true)],
             )),
-            ResearchEffect::RevealDemand => out.push(group("Markets", vec![EffectItem::name("Exact demand shown")])),
+            ResearchEffect::RevealDemand => out.push(group(
+                "Markets",
+                vec![EffectItem::name("Exact demand shown"), EffectItem::name("Demand charts shown")],
+            )),
             ResearchEffect::RevealForecast => {
                 out.push(group("Adversaries", vec![EffectItem::name("Next actions forecast")]))
             }

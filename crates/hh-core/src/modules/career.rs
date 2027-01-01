@@ -159,8 +159,37 @@ pub fn starting_credits(r: &Rules, g: &GameState) -> Fx {
     if act1(g) {
         return Fx::ZERO;
     }
-    let share = (g.career.best_run_credits * r.p.career.credits_bonus_fraction).floor_whole();
-    share.max(r.p.career.credits_bonus_min)
+    stipend_for(r, g.career.best_run_credits)
+}
+
+/// The stipend a best run of `credits` gives ([`starting_credits`]).
+fn stipend_for(r: &Rules, credits: Fx) -> Fx {
+    (credits * r.p.career.credits_bonus_fraction).floor_whole().max(r.p.career.credits_bonus_min)
+}
+
+/// (650, display) The credits a run must earn to raise the stipend above what it is now: past the least it
+/// gives, and by a whole credit. None when no run can.
+pub fn credits_to_raise(r: &Rules, g: &GameState) -> Option<Fx> {
+    let now = stipend_for(r, g.career.best_run_credits);
+    let fraction = r.p.career.credits_bonus_fraction;
+    let mut need = now.saturating_add(Fx::ONE).checked_div(fraction).filter(|&x| x < Fx::MAX)?;
+    // The quotient is rounded: up to the first that does it.
+    while stipend_for(r, need) <= now {
+        need += Fx::EPSILON;
+    }
+    Some(need)
+}
+
+/// (650, display) The days a run must last to raise boredom resistance above what the longest run gives now: past
+/// an idle run's too. None at its most.
+pub fn days_to_raise(r: &Rules, g: &GameState) -> Option<u64> {
+    let best = g.career.best_run_days;
+    let now = boredom_resistance_cut(r, best);
+    let full = full_run_days(r);
+    if boredom_resistance_cut(r, full) <= now {
+        return None;
+    }
+    (best.max(idle_run_days(r)) + 1..=full).find(|&days| boredom_resistance_cut(r, days) > now)
 }
 
 /// (541, Matt) The propellant the Selene stipend gives beside its credits: enough for a first launch,

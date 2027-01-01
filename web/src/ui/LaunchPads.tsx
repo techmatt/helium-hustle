@@ -8,7 +8,7 @@ import { Bar, PanelHeader, PanelLine, ResChip, Section, mathText, name } from '.
 import { padState } from './padState';
 import { Term } from './HelpCard';
 import { demandClass } from './demandColor';
-import { DemandSpark } from './DemandSpark';
+import { DemandSpark, chartTop } from './DemandSpark';
 import { tip } from './helpText';
 import { bonusTip, demandCell, demandTip, keptTip } from './speculatorText';
 import { panelText } from '../panelText';
@@ -47,6 +47,7 @@ export function LaunchPads({ s }: { s: Store }) {
   // and the demand hover names Promote once it is unlocked.
   const specs = v.markets.some((m) => m.speculators !== null);
   const chart = v.markets.find((m) => m.chart)?.chart;
+  const top = chartTop(v.markets);
   const promotes = v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked);
   const propellant = v.resources.find((r) => r.id === 'propellant')?.amount ?? '0';
   const swap = (i: number, j: number) => {
@@ -212,7 +213,7 @@ export function LaunchPads({ s }: { s: Store }) {
                   ) : (
                     m.pay.tier
                   )}
-                  {m.chart && <DemandSpark good={m.good} c={m.chart} />}
+                  {m.chart && <DemandSpark good={m.good} c={m.chart} top={top} promotes={promotes} />}
                   </div>
                 </td>
                 {specs && (

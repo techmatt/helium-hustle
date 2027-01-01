@@ -515,6 +515,10 @@ pub struct Run {
     /// Pads' Markets. Display only, left out of [`GameState::fingerprint`]. Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub demand_history: BTreeMap<String, VecDeque<Fx>>,
+    /// (650) Each good's demand level on the same days, the chart's paler line: kept, and left out of the
+    /// fingerprint, as `demand_history` is.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub level_history: BTreeMap<String, VecDeque<Fx>>,
     /// The speculators' waves.
     pub waves: Waves,
     pub overclocks: Vec<Overclock>,
@@ -951,12 +955,12 @@ impl GameState {
     /// `ideology_moves` (423: a display tally no rule reads, what its Fund commands
     /// already did to the scores) is left out too, and so are `boredom_recent` and `boredom_line` (643:
     /// what the Retirement page's forecast reads) and the activity feed's `tier` (644: a launch's color),
-    /// and `demand_history` (644: the Markets charts).
+    /// and `demand_history` and `level_history` (644, 650: the Markets charts).
     pub fn fingerprint(&self) -> String {
         let mut v = serde_json::to_value(self).expect("state serializes");
         v.as_object_mut().expect("state is an object").remove("config");
         if let Some(run) = v.get_mut("run").and_then(|x| x.as_object_mut()) {
-            for display in ["ideology_moves", "boredom_recent", "boredom_line", "demand_history"] {
+            for display in ["ideology_moves", "boredom_recent", "boredom_line", "demand_history", "level_history"] {
                 run.remove(display);
             }
             for line in run.get_mut("activity").and_then(|x| x.as_array_mut()).into_iter().flatten() {

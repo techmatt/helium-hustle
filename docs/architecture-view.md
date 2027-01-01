@@ -20,8 +20,8 @@ for the UI's story modals), achievements, the speculators once a wave has landed
 phase, and its forecast: [rules/boredom.md](rules/boredom.md), *The forecast*), the nav tiles (`content/nav.json`), the career's bests, the timeline's best run and
 totals (`timeline_runs`), the next run's bonuses if
 the run retired now (`career::next_run_preview`: the run closed on a copy, without the new run's setup;
-what the next run starts with, by source, is asked apart, `view::next_start`, only while the
-Retirement panel shows it: it plays the whole retirement on a copy), the last finished run's summary, the
+what the next run starts with, by source, and the years before it are asked apart, `view::next_start`, only while the
+Retirement panel shows them: it plays the whole retirement on a copy), the last finished run's summary, the
 run's activity feed, each resource's flow breakdown, display names by id and the cheat
 mark. Clients
 compute no rule. Sim players read `Rules::agent_view`: the same builder with a skip flag,

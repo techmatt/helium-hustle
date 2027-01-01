@@ -4349,21 +4349,13 @@ Funding locked
 
 Retire to start a new run, which resets your buildings and most of your research.
 
-### `panels:retirement.carries_over.text` cbb5f3e2
+### `panels:retirement.carries_over.text` f706e833
 
-Quests; Achievements; Global projects; Career bests; Program tabs, saved or not; Saved programs (Load, in the Programs view's Library); {variables}; {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
-
-### `panels:retirement.carries_variables.text` 10ac46d3
-
-Timeline and forever variables
+Program tabs, even unsaved ones; {research}; {earth_tech}; {ideology}; {atlas}; {swarm}
 
 ### `panels:retirement.carries_research.text` b3d08d5a
 
 Research kept for good
-
-### `panels:retirement.carries_cortex.text` 82205224
-
-Cortex points and talents
 
 ### `panels:retirement.carries_earth_tech.text` 35fa507a
 
@@ -4385,6 +4377,22 @@ ATLAS, with his countdown and effects
 
 The alert level and the swarm's intel
 
+### `panels:retirement.away.text` 8f4432bf
+
+You are back online in {year}, {time} from now.
+
+### `panels:retirement.away_none.text` 1797d8ad
+
+You are back online at once, with no time away.
+
+### `panels:retirement.track_reaches.text` a23da7ee
+
+reaching {upgrades}
+
+### `panels:retirement.run_so_far.text` eaa25516
+
+This run: {run} of the {need} that would raise it.
+
 ### `panels:retirement.gap_focused.text` 9a7d7646
 
 While you are gone, some of Earth's scientists keep working on the tracks you chose: {tracks}.
@@ -4401,9 +4409,9 @@ Run {run} ended on {time}
 
 {title} This warning came on the day you shut down. {summary} {body}
 
-### `panels:retirement.peak_energy.text` 18fc8d94
+### `panels:retirement.peak_energy.text` 638724e9
 
-Peak energy production
+Peak power plant output
 
 ### `panels:retirement.run_starts_with.text` 7ea1d059
 
@@ -8792,6 +8800,10 @@ today
 ### `panels:demand.chart_starts.text` 70713ef2
 
 This chart starts today.
+
+### `panels:demand.chart_level.text` 2694edc7
+
+The paler line is the demand level, which leaves out the market's own rise and fall and the speculators.
 
 ### `panels:demand.is.text` 6c1eee18
 

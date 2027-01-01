@@ -61,8 +61,9 @@ Big Launch's for the run's first full one; the Fusion Accord's multiplier is a b
 pad, the Mass Driver, the Markets table and the activity feed's line: the label only, so the number stays hidden.
 
 The run keeps each good's demand as each of its last days ended (`demand_history`, `history_days` with today; written each morning
-before the market moves, so launches by hand are in), left out of the fingerprint. With Market Awareness
-the view's `chart` gives them, with the highest and lowest and how many days ago.
+before the market moves, so launches by hand are in) and its level on the same days (`level_history`, 650), both left out of
+the fingerprint. With Market Awareness the view's `chart` gives them, with the highest and lowest demand and how many
+days ago, and the demand each label starts at.
 
 ## Closed forms
 

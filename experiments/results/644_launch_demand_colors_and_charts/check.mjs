@@ -5,6 +5,7 @@
 //   looks   a good at each of the four labels: its color on a pad, the Mass Driver, in Markets and on its launch's line,
 //           without and with Market Awareness, with speculators, at 1280 and 2560, both themes
 //   charts  each chart against the demand read day by day, its hover, a young run's, a game from before the charts
+//           (650 redrew the charts, its dotted line gone: this part no longer runs, 650's `check.mjs charts` does)
 //   speed   200x with the page open, three times (HH_BASE=1 on a build from before the charts, to compare)
 // Screenshots go to out/.
 import { mkdirSync } from 'node:fs';

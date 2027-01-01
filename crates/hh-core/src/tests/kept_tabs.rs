@@ -136,7 +136,7 @@ fn marked(r: &Rules) -> GameState {
 }
 
 fn shown_start(r: &Rules, g: &GameState) -> usize {
-    crate::view::next_start(r, g).iter().filter(|x| x.kind == "program").count()
+    crate::view::next_start(r, g).rows.iter().filter(|x| x.kind == "program").count()
 }
 
 #[test]

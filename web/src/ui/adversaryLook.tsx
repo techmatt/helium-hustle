@@ -9,8 +9,8 @@ import { panelText } from '../panelText';
 export const PORTRAITS = stems(import.meta.glob<string>('../assets/adversaries/*.webp', { eager: true, query: '?url', import: 'default' }));
 
 /** The adversary's portrait (`src/assets/adversaries/<id>.webp`; speculators: Matt's pick 4,
- * huddle, adversary_art_r2); until an adversary's art ships (ATLAS's, the swarm's), the
- * Adversaries nav painting stands in (a placeholder). */
+ * huddle, adversary_art_r2; ATLAS: his pick `slide`, atlas_portrait_r2); until an adversary's art
+ * ships (the swarm's), the Adversaries nav painting stands in (a placeholder). */
 export function Portrait({ id }: { id: string }) {
   const src = PORTRAITS[id];
   return (

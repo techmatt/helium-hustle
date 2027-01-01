@@ -1,5 +1,7 @@
 //! The Shipments panel: launch pads, the loading order and the markets.
 
+use std::collections::{BTreeMap, VecDeque};
+
 use serde::Serialize;
 
 use super::{Factor, LineMath, Shown, Text};
@@ -159,11 +161,21 @@ pub struct DemandChart {
     pub days: usize,
     /// Each day's demand, today last; fewer than `days` early in a run.
     pub values: Vec<Fx>,
+    /// (650) Each day's demand level, today last: what launches lower and Promote raises, without the
+    /// market's swing or the speculators. As long as `values`, but for a run begun before it was kept.
+    pub levels: Vec<Fx>,
     pub high: DemandMark,
     pub low: DemandMark,
-    /// The level a market rests at, and the demand ceiling: every good's the same.
-    pub rest: Fx,
+    /// (650) The demand each label starts at, lowest first, and the demand ceiling: every good's the same.
+    pub bands: Vec<DemandBand>,
     pub max: Fx,
+}
+
+/// (650) A demand label ([`demand::TIERS`]) and the least demand it names.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DemandBand {
+    pub tier: Text,
+    pub from: Fx,
 }
 
 /// A day of a [`DemandChart`]: the latest, of several alike.
@@ -173,9 +185,12 @@ pub struct DemandMark {
     pub days_ago: usize,
 }
 
-fn chart(r: &Rules, g: &GameState, good: &str, today: Fx) -> DemandChart {
-    let values: Vec<Fx> =
-        g.run.demand_history.get(good).into_iter().flatten().copied().chain(std::iter::once(today)).collect();
+fn chart(r: &Rules, g: &GameState, good: &str, m: &crate::state::Market) -> DemandChart {
+    let days = |history: &BTreeMap<String, VecDeque<Fx>>, today: Fx| -> Vec<Fx> {
+        history.get(good).into_iter().flatten().copied().chain(std::iter::once(today)).collect()
+    };
+    let today = m.demand;
+    let values = days(&g.run.demand_history, today);
     let mark = |better: fn(Fx, Fx) -> bool| {
         let back = values.iter().rev().enumerate();
         let (days_ago, demand) = back.fold((0, today), |best, (i, &x)| if better(x, best.1) { (i, x) } else { best });
@@ -183,7 +198,10 @@ fn chart(r: &Rules, g: &GameState, good: &str, today: Fx) -> DemandChart {
     };
     let (high, low) = (mark(|x, best| x > best), mark(|x, best| x < best));
     let p = &r.p.demand;
-    DemandChart { days: p.history_days, values, high, low, rest: p.rest_level, max: p.max_demand }
+    let starts = std::iter::once(Fx::ZERO).chain(p.tier_bounds.iter().copied());
+    let bands = demand::TIERS.iter().zip(starts).map(|(&tier, from)| DemandBand { tier, from }).collect();
+    let levels = days(&g.run.level_history, m.level);
+    DemandChart { days: p.history_days, values, levels, high, low, bands, max: p.max_demand }
 }
 
 /// Each tradeable good with a market this run, its demand shown only once research reveals it.
@@ -207,7 +225,7 @@ pub(super) fn markets(r: &Rules, g: &GameState, skip: bool) -> Vec<MarketView> {
                     min: r.p.demand.min_demand,
                     max: r.p.demand.max_demand,
                 }),
-                chart: Shown::new(skip, "chart", || aware.then(|| chart(r, g, &good, m.demand))),
+                chart: Shown::new(skip, "chart", || aware.then(|| chart(r, g, &good, m))),
                 pay: Shown::new(skip, "pay", || pay(r, g, &good, m, aware)),
                 good,
             })

@@ -16,7 +16,7 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   the huddle (`adversary_art_r2`; 160); an adversary without art shows the Adversaries nav
   painting. *ATLAS's portrait (Matt, Dec 31; 649):* based on his machine in story slide `atlas_2`, in its
   style and colors (white-blue light, iron, rust, a little orange), his violet only in the UI; he picked none
-  of `atlas_portrait_r1` (647). `atlas_portrait_r2` awaits his pick, so no portrait ships yet. *Speculators'
+  of `atlas_portrait_r1` (647), then `slide` of `atlas_portrait_r2` (650: [art.md](art.md)). *Speculators'
   mood (Matt, 2026-11-28; 159):* not evil, day traders on Earth messing with your work (a busy,
   energetic trading floor, never sinister), leaning yellow/gold. *Adversary colors (Matt,
   2026-11-28):* never an ideology's (red, green, cobalt blue); 159's palette (160):
