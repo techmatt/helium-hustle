@@ -128,6 +128,8 @@ game, the sim players' pins), what moves which constant, renamed ids and params:
   loses a level of backslash escaping, and conductor's hooks refuse `sed -i` and a heredoc that
   writes a file outside `out/`. Never rewrite a shell script while `sh` runs it (it reads the file as it
   goes): write a new file name (327).
+- `python - </dev/null` hangs in an agent's Git Bash instead of ending (658, 660), and holds up all
+  that is chained after it: give Python a script file or `-c`.
 - Never give a cargo build or test a short `timeout`, a `run_in_background` call's included (it
   is the job's life, not the wait): killed mid-compile it exits 143 and the next run starts
   over; run a cold build detached (*Build and test*).
