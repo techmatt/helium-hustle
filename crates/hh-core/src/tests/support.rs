@@ -294,6 +294,7 @@ pub(crate) fn act_this(verb: Verb, target: Option<&str>, amount: Option<Amount>)
 }
 
 /// Retires the run the way play does: the Retirement panel open, then `Retire`.
+/// Act 1 refuses it: start from `revealed` or later.
 pub(crate) fn retire(r: &Rules, g: &mut GameState) {
     g.run.enabled_panels.insert("retirement".into());
     r.apply(g, &Action::Retire).unwrap();

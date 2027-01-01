@@ -413,6 +413,22 @@ fn launches_before_a_retirement_count_toward_the_first_wave() {
     }
 }
 
+/// (627) A fall starts the count over for a career that hasn't met them.
+#[test]
+fn a_fall_starts_the_count_toward_the_first_wave_over() {
+    let r = rules();
+    let mut g = super::revealed(&r, 7);
+    g.run.stats.shipments = r.p.speculators.first_wave_launches;
+    super::fall(&r, &mut g);
+    assert!(!speculators::met(&g), "no wave came before the fall");
+    for (launches, landed) in [(0, 0), (r.p.speculators.first_wave_launches, 1)] {
+        g.run.stats.shipments = launches;
+        income::produce(&r, &mut g, "test", CREDITS, f("50000"));
+        to_the_wave(&r, &mut g, "0");
+        assert_eq!(g.run.waves.landed, landed, "{launches} launches since the fall");
+    }
+}
+
 /// Done-when (627, Matt): a career that has met them gets its waves with no launch at all, in a later
 /// run and in a later timeline.
 #[test]

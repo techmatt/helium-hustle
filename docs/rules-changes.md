@@ -57,7 +57,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   with its first candidate, before tuning on it: the tier, autopilot, live and hands-off tests
   play Act 1's one long run and show tutorial fallout first (310 gated its levers to Act 2).
   A change to a launch pad's size, return or fuel, or to anything else the first run is played
-  by, also runs `npm run e2e`: it plays that opening (501's 80-cargo pad stalled it).
+  by, also runs `npm run e2e`: it plays that opening (501's 80-cargo pad stalled it). e2e needs
+  a served build and no cargo beside it (web/TESTING.md).
   A change to how programs run reworks the generalist before any hands-free read: it plays
   every career up to the hand-over, so a set read behind a stalled generalist says nothing
   about the set (430). It also runs `npm run e2e` (~2.5-3.5 min; its program sections
@@ -91,6 +92,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   scripts/set_pins.py` copies them in, whatever the build plays, so first say why each game
   moved: one that shouldn't have is a bug (457; a change to what the state holds moves them all, and
   *Golden plays the same* in [experiments-baseline.md](experiments-baseline.md) shows play didn't).
+  For a rule behind a new param, set the param to its off value and run the pin tests before `set_pins.py`
+  (`cargo test-fast -p hh-sim --test cli pinned -- --include-ignored`, then the same with `the_handsoff_loadout`;
+  ~10 s and a rebuild): every old pin green means the rule alone moved them (627). Then set it back.
   A change to what a new run starts with (549: the program tabs kept) moves them with no player's code
   touched: `scripts/farm_diff.py`, then `scripts/farm_pair.py`, on a few paired seeds tells changed play from
   changed state. (`set_pins.py` prints each games file's time and warns on one older
