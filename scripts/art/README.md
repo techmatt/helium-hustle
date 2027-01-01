@@ -58,6 +58,8 @@ wrinkled" (212), and never with a cane (Matt).
   keeps it sharp. That round's `compose.mjs` also writes a full-window page beside the manifest,
   for a switch or a live view the picker page can't show. Both serve a later round too: `--round=<name>`
   for the first, the round's recipe folder for the second (636).
+- To change only part of a picture (a new sky, the rest the same to the pixel), paint it by script under a
+  mask rather than redraw: `experiments/results/639_splash_sky_art_r1/art/sky.py`.
 - It ignores a size asked for by words or percent when a ref shows the thing bigger. Something
   hanging whole on plain black (Earth) is easily scaled after:
   `experiments/results/636_splash_background_art_r2/art/earth.py`.

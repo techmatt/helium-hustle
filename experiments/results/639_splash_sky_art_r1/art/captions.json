@@ -1,0 +1,20 @@
+{
+ "round": "splash_sky_r1",
+ "title": "Splash screen skies, round 1",
+ "intro": "Item 639. The splash's painting with four new skies; only the sky differs, and the painting in the game now is first, for comparison. Each picture fills a 2560 x 1330 window under the splash's own dark layer, title and menu; open one full size with its magnifier, since the faint stars vanish in a small copy. To hide the title and menu, open art/pickers/splash_sky_r1/index.html in a browser: it shows the same five, any window size, with a switch (or the H key) and the arrow keys to step.",
+ "from": {
+  "original": "splash_background_r2/final/behind.png"
+ },
+ "row": {
+  "id": "sky",
+  "label": "Splash sky",
+  "note": "Keep as many as you like.",
+  "options": {
+   "original": "the original: the painting in the game now",
+   "stars": "stars only: many faint ones, a few bright",
+   "faintband": "the stars, and a faint Milky Way from the upper right to behind Earth",
+   "band": "a stronger Milky Way, clear at a glance, with dark lanes in it",
+   "orion": "the real Orion, standing over the hills between the menu and Earth, among faint stars"
+  }
+ }
+}

@@ -1,6 +1,7 @@
 // 631: the picker for a splash background round. Writes art/pickers/<round>/ (the round is captions.json's):
 //   index.html      splash.html made self-contained: every candidate filling the window under the mock
-//                   title and menu, with the switch that hides them (opens straight from disk)
+//                   title and menu, through the real splash's dark layer, with the switch that hides
+//                   them (opens straight from disk)
 //   <key>.jpg       each painting bare, 2560 x 1440
 //   <key>-menu.jpg  as the splash would show it in a 2560 x 1330 window (the conductor picker's image)
 //   manifest.json   one keep-or-drop row, options in captions.json's order
@@ -66,7 +67,7 @@ async function shoot(width, height, file) {
       for (let i = 0; i < 50 && !ready; i++) {
         await sleep(100);
         ready = await b.evaluate(
-          `document.fonts.ready.then(() => { const i = document.querySelector('.bg'); return !!i && i.src.endsWith(${JSON.stringify(`/${o.image}`)}) && i.complete && i.naturalWidth === 2560 && document.fonts.check('700 40px Rajdhani') && ((s) => s.fontFamily.includes('Rajdhani') && parseFloat(s.fontSize) >= 40)(getComputedStyle(document.querySelector('.title'))); })`,
+          `document.fonts.ready.then(() => { const i = document.querySelector('.bg'); return !!i && i.src.endsWith(${JSON.stringify(`/${o.image}`)}) && i.complete && i.naturalWidth === 2560 && document.fonts.check('700 40px Rajdhani') && ((s) => s.fontFamily.includes('Rajdhani') && parseFloat(s.fontSize) >= 40)(getComputedStyle(document.querySelector('.splash-title'))); })`,
         );
       }
       if (!ready) throw new Error(`compose: ${o.key} did not render at ${width}`);

@@ -4,35 +4,36 @@
 <title><!--TITLE--></title>
 <!--STYLES-->
 <style>
-  /* A mock of the splash screen for choosing its painting (631). The title is the game's own
-     (Left.tsx's split-glow, its styles and font inlined above); the rest only stands in for the real one. */
-  body { background: #000; color: var(--text); }
-  .bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .mock-menu { position: fixed; left: 5vw; top: 9vh; width: min(30vw, 560px); min-width: 380px; }
-  .mock-menu .title { font-size: clamp(40px, 3.3vw, 72px); white-space: nowrap; border: 0; margin: 0 0 5vh; padding: 0; text-align: left; width: max-content; }
-  .mock-menu .title.split-glow::after { width: 100%; margin-top: 10px; }
-  .mock-menu .go { display: block; width: 100%; padding: 16px 20px; font-size: 20px; font-weight: 600; text-align: left; border-color: var(--accent); background: var(--sel-bg); color: var(--sel-text); }
-  .mock-menu .go small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
-  .mock-menu .slot { margin-top: 14px; padding: 14px 20px; border: 1px solid var(--line); border-radius: 4px; background: color-mix(in srgb, var(--card) 88%, transparent); font-size: 16px; }
-  .mock-menu .slot b { display: block; }
-  .mock-menu .slot span { color: var(--muted); font-size: 14px; }
+  /* A mock of the splash screen for choosing its painting (631). Its looks are the game's own
+     (style.css, inlined above): the dark layer over the painting, the title, the menu (Splash.tsx). */
+  body { background: #000; }
+  .splash-home button, .splash-home label { pointer-events: none; }
   .switch-bar { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 6px; background: rgb(0 0 0 / 70%); font-size: 14px; }
-  .plain .mock-menu, .shot .switch-bar { display: none; }
+  .plain .splash-scroll, .shot .switch-bar { display: none; }
+  .bare .splash-bg::after { display: none; }
 </style>
 <body>
-<img class="bg" alt="">
-<div class="mock-menu">
-  <h1 class="title split-glow"><span class="lt-a">Helium</span> <span class="lt-b">Hustle</span></h1>
-  <button type="button" class="go">Continue<small>Slot 1</small></button>
-  <div class="slot"><b>Slot 1</b><span>Act 2, 2134</span></div>
-  <div class="slot"><b>Slot 2</b><span>Act 1, Year 1</span></div>
-  <div class="slot"><b>Slot 3</b><span>Empty</span></div>
+<div class="splash">
+  <div class="splash-bg"><div class="splash-stage"><img class="splash-painting bg" alt=""></div></div>
+  <div class="splash-scroll">
+    <h1 class="splash-title">Helium <span>Hustle</span></h1>
+    <div class="splash-home">
+      <button type="button" class="splash-continue" tabindex="-1"><b>Continue</b><span>Programmer · Timeline 2, 2164 · Run 5</span></button>
+      <ul class="splash-slots">
+        <li class="splash-slot"><div class="splash-slot-row"><span class="splash-slot-name">Slot 1</span><span class="splash-slot-text"><span>Programmer · Timeline 2, 2164 · Run 5</span><small>Last played Dec 31, 2026, 5:20 PM</small></span><button type="button" tabindex="-1">Play</button><button type="button" tabindex="-1">Delete</button></div></li>
+        <li class="splash-slot"><div class="splash-slot-row"><span class="splash-slot-name">Slot 2</span><span class="splash-slot-text"><span>Programmer · Act 1, Year 3</span><small>Last played Dec 30, 2026, 9:05 PM</small></span><button type="button" tabindex="-1">Play</button><button type="button" tabindex="-1">Delete</button></div></li>
+        <li class="splash-slot is-empty"><div class="splash-slot-row"><span class="splash-slot-name">Slot 3</span><span class="splash-slot-text">Empty</span><button type="button" tabindex="-1">New game</button></div></li>
+      </ul>
+      <p class="splash-foot"><button type="button" tabindex="-1">Settings</button><button type="button" tabindex="-1">About</button><label class="skip-splash"><input type="checkbox" tabindex="-1"> Skip splash screen</label></p>
+    </div>
+  </div>
 </div>
 <div class="switch-bar">
   <button type="button" id="prev" title="Left arrow">‹</button>
   <span id="cap"></span>
   <button type="button" id="next" title="Right arrow">›</button>
   <label><input type="checkbox" id="ui" checked> Title and menu (H)</label>
+  <label><input type="checkbox" id="shade" checked> The dark layer behind them (D)</label>
 </div>
 <script>
   // #<key>, with ",plain" to hide the title and menu and ",shot" to hide this bar (compose.mjs's captures).
@@ -50,14 +51,19 @@
   const menu = (on) => { ui.checked = on; document.body.classList.toggle('plain', !on); };
   document.getElementById('prev').onclick = () => step(-1);
   document.getElementById('next').onclick = () => step(1);
+  const shade = document.getElementById('shade');
+  const layer = (on) => { shade.checked = on; document.body.classList.toggle('bare', !on); };
+  shade.onchange = () => { layer(shade.checked); shade.blur(); };
   ui.onchange = () => { menu(ui.checked); ui.blur(); };
   addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
     if (e.key === 'h' || e.key === 'H') menu(!ui.checked);
+    if (e.key === 'd' || e.key === 'D') layer(!shade.checked);
   });
   document.body.classList.toggle('shot', flags.includes('shot'));
   menu(!flags.includes('plain'));
+  layer(true);
   show();
 </script>
 </body>
