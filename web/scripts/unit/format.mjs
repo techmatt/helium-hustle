@@ -56,6 +56,8 @@ const cases = [
   [999_600_000, '1B'],
   [2_500_000_000, '2.5B'],
   [-999_600, '-1M'],
+  // 656: a small negative rounds to no "-0".
+  [-0.04, '0'],
   [9e12, '∞'],
 ];
 for (const [n, want] of cases) assert.equal(num(n), want, `num(${n})`);

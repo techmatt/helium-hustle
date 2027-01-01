@@ -121,7 +121,7 @@ fn pin_info(r: &Rules, g: &GameState, kind: &str, id: &str) -> PinInfo {
                 (part.name.clone(), part.description.clone(), fx_lines::tech(&part.effects, Some(&part.id)))
             }
             // A "Pick one" row's pin: its pick has a pin of its own.
-            Some((t, None)) if t.parts.is_some() => (t.name.clone(), String::new(), Vec::new()),
+            Some((t, None)) if t.parts.is_some() => (t.label.clone(), String::new(), Vec::new()),
             Some((t, None)) => (t.name.clone(), t.description.clone(), fx_lines::tech(&t.effects, Some(&t.id))),
             None => none(),
         },

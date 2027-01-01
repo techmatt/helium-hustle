@@ -2184,8 +2184,7 @@ export function libraryClashes(f: LibrariesFile): { programs: string[]; talents:
 /** Whether the engine takes `action` on the game in hand (tried on a copy, nothing kept). */
 function engineTakes(action: Action): boolean {
   try {
-    engine.apply(game.state, action);
-    return true;
+    return engine.takes(game.state, action);
   } catch {
     return false;
   }

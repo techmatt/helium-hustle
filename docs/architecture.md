@@ -11,7 +11,9 @@ How the engine is put together. The rules are in [rules/](rules/README.md); the 
 - **`hh-wasm`**: wasm-bindgen adapter, JSON strings in and out, no rules. It keeps two
   caches that change no result: the rules of the last config seen, and the last state
   it handed out with its JSON, so a call on that same string skips the parse (a page
-  wake's `view` after its `advance_run`). It also links
+  wake's `view` after its `advance_run`). That state also holds the marks of its day no JSON does
+  (`Today`'s `serde(skip)`, a broken `load` line among them), so a call on any other state must
+  not take its place: the page tries an action with `takes`, never `apply`. It also links
   `hh-sim`'s library for the debug sim players (the autopilot and the live
   autoplayer, one seat: [simulator-measuring.md](simulator-measuring.md#accelerators)) and for the play record
   every career keeps (`playrecord`, `milestones`; `web/src/record.ts`); `hh-sim` code it reaches must not read the

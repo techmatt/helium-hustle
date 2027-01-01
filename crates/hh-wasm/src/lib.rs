@@ -44,7 +44,8 @@ thread_local! {
     /// The rules last built, reused while states carry an equal config.
     static RULES: RefCell<Option<Rules>> = const { RefCell::new(None) };
     /// The last state handed out as JSON, with that JSON: a call on the same string
-    /// takes a copy instead of parsing it.
+    /// takes a copy instead of parsing it, with the day's marks no JSON holds (`Today`'s `serde(skip)`). Only
+    /// the game in play goes here: a probe or another save's state would lose the marks.
     static LAST: RefCell<Option<(String, GameState)>> = const { RefCell::new(None) };
 }
 
@@ -405,6 +406,15 @@ pub fn apply(state_json: &str, action_json: &str) -> Result<String, JsValue> {
     Ok(hand_out(g))
 }
 
+/// Whether the state takes an action, tried on a copy: [`apply`] with nothing kept, so the state last handed
+/// out still has its day's unsaved marks (`Today`'s `serde(skip)`, a broken `load` line among them).
+#[wasm_bindgen]
+pub fn takes(state_json: &str, action_json: &str) -> Result<bool, JsValue> {
+    let (r, mut g) = load(state_json)?;
+    let a: Action = parse(action_json, "action")?;
+    Ok(r.apply(&mut g, &a).is_ok())
+}
+
 /// A program's lines (a JSON entries array) as the text editor's text
 /// (`hh_core::program_text::to_text`).
 #[wasm_bindgen]
@@ -521,7 +531,8 @@ pub fn fingerprint(state_json: &str) -> Result<String, JsValue> {
 
 /// A stored game (a slot's, a checkpoint's) from another rules revision or config, tried on this build's config (290,
 /// Matt's *Saves* ruling): the state as it is, `config_json`'s config in place of its own.
-/// Throws when the engine can't load the result (the caller says so, or sets the save aside).
+/// Throws when the engine can't load the result (the caller says so, or sets the save aside). Not kept as the
+/// state last handed out: the page reads other slots and checkpoints this way with a game in play.
 #[wasm_bindgen]
 pub fn rebase_config(state_json: &str, config_json: &str) -> Result<String, JsValue> {
     let mut g = GameState::from_json(state_json).map_err(err)?;
@@ -531,7 +542,7 @@ pub fn rebase_config(state_json: &str, config_json: &str) -> Result<String, JsVa
     // This build may read a line the older one kept as red text: the tabs' red lines and variables,
     // read again.
     hh_core::modules::programs::variables::refresh(&r, &mut g);
-    Ok(hand_out(g))
+    Ok(g.to_json())
 }
 
 /// The state's config hash (what a save is tagged with).
@@ -791,6 +802,30 @@ mod tests {
         for g in states {
             assert_eq!(GameState::from_json(&g.to_json()).unwrap(), g, "tick {}", g.tick);
         }
+    }
+
+    /// A broken `load` line (`Today.broke`, never saved) outlives what the page asks of other states meanwhile:
+    /// a library's programs tried for an import, a save from an older build read (656).
+    #[test]
+    fn a_broken_line_outlives_probes_and_other_saves() {
+        let other = new_game(BASELINE, "2", "").unwrap();
+        let kept = r#"{"type": "cheat", "cheat": {"kind": "kept_research", "research": "metaprogramming"}}"#;
+        let s = apply(&new_game(BASELINE, "1", "everything").unwrap(), kept).unwrap();
+        let lines: serde_json::Value =
+            serde_json::from_str(&parse_program_text(&s, "load \"Nope\" into C", 0).unwrap()).unwrap();
+        let set = serde_json::json!({ "type": "set_program", "program": 0, "entries": lines["entries"] });
+        let s = apply(&s, &set.to_string()).unwrap();
+        let day: serde_json::Value = serde_json::from_str(&advance_run(&s, 1, "").unwrap()).unwrap();
+        let s = day["state"].as_str().unwrap();
+        let broke = || {
+            let v: serde_json::Value = serde_json::from_str(&view(s).unwrap()).unwrap();
+            v["programs"][0]["broke"].clone()
+        };
+        assert_eq!(broke()["line"], 0);
+        assert!(takes(s, r#"{"type": "import_library", "library": []}"#).unwrap());
+        assert!(!takes(s, r#"{"type": "restart_program", "program": 99}"#).unwrap());
+        rebase_config(&other, BASELINE).unwrap();
+        assert_eq!(broke()["line"], 0);
     }
 
     /// A wake through the caches reads as one through fresh parses.

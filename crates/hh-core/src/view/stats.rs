@@ -261,7 +261,7 @@ fn away(r: &Rules, g: &GameState, h: &GameState) -> Option<AwayView> {
         let mut reached: Vec<_> = c.earth_tech.iter().filter(|x| x.track == t.id && new(&x.id)).collect();
         reached.sort_by_key(|x| x.row);
         let gain = points(now, &t.id) - points(was, &t.id);
-        let reached = reached.into_iter().map(|x| x.name.as_str()).collect();
+        let reached = reached.into_iter().map(|x| x.label.as_str()).collect();
         (gain > Fx::ZERO).then_some(TrackGain { id: &t.id, name: &t.name, gain, reached })
     });
     Some(AwayView { days: now.day - was.day, year: timeline::year_of(r, now.day), tracks: tracks.collect() })

@@ -411,7 +411,7 @@ fn names() -> &'static BTreeMap<Text, Text> {
         c.achievement_rows.iter().for_each(|x| name(&x.id, &x.name));
         c.wave_achievements.iter().for_each(|x| name(&x.id, &x.name));
         // An Earth Tech upgrade's Recent Activity line names it (165: its id showed).
-        c.earth_tech.iter().for_each(|x| name(&x.id, &x.name));
+        c.earth_tech.iter().for_each(|x| name(&x.id, &x.label));
         c.earth_tech.iter().flat_map(|x| x.parts.iter().flatten()).for_each(|x| name(&x.id, &x.name));
         c.events.iter().filter(|e| !e.title.is_empty()).for_each(|x| name(&x.id, &x.title));
         names

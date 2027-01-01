@@ -459,17 +459,22 @@ export function elseLine(line: string): { colon: boolean } | null {
 
 /** (641) The indent of the `if` or `else if` that line `at`, an `else` or `else if`, belongs to: the nearest
  * above it less indented with nothing since that closed it. Null: the line stands at one it can follow
- * already, or there is none. A note closes a block as any line does, as in the engine. */
+ * already, or there is none; (656) an indent between two levels is the deeper's, as the engine reads it
+ * (`program_text::Levels`). A note closes a block as any line does, as in the engine. */
 export function elseIndent(lines: string[], at: number): string | null {
   const now = leadWidth(lines[at]);
   // The least indent between: a block line at it or deeper is closed.
   let least = Infinity;
+  // The line with that indent: with `now` over the next one's out, line `at` is read at its level.
+  let level = '';
+  const opens = (line: string) => /^\s*(else\s+)?if\b/i.test(line);
   for (let k = at - 1; k >= 0 && least > 0; k--) {
     const line = lines[k];
     const width = leadWidth(line);
     if (line.trim() === '' || width >= least) continue;
-    least = width;
-    if (width > now || !/^\s*(else\s+)?if\b/i.test(line)) continue;
+    if (width < now && least > now && opens(level)) return null;
+    [least, level] = [width, line];
+    if (width > now || !opens(line)) continue;
     return width === now ? null : line.slice(0, line.search(/[^ \t]/));
   }
   return null;

@@ -53,6 +53,9 @@ import { tally } from './setup.mjs';
     'if a > 1:\n  idle\nidle\n  else:',
     'if a > 1:\n  idle\n# a note\n  else:',
     'if a > 1:\n  idle\nelse:\n  idle\n  else:',
+    // 656: between two levels, it is the deeper `if`'s already.
+    'if a > 1:\n    if b > 1:\n        idle\n  else:',
+    'if a > 1:\n    if b > 1:\n       if c > 1:\n          idle\n else:',
   ])
     assert.equal(at(stays), null, stays);
   assert.deepEqual(['else', '  ELSE:', 'else if a > 1', 'else if T = "a":', 'else :'].map((l) => elseLine(l)?.colon), [false, true, false, true, true]);

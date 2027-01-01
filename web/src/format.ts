@@ -33,7 +33,8 @@ export function num(x: Fx | number, digits = 1): string {
     }
   }
   if (Number.isInteger(r)) return WHOLE.format(r);
-  return trim(n.toFixed(digits));
+  const shown = trim(n.toFixed(digits));
+  return shown === '-0' ? '0' : shown;
 }
 
 /** `num(x)`, but an `x` under `limit` never reads equal to it ("2,000 / 2,000" for

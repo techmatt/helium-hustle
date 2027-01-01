@@ -363,7 +363,7 @@ fn retires_as_told(r: &Rules, g: &GameState) -> (crate::view::AwayView, crate::v
             .iter()
             .filter(|x| x.track == t.id)
             .filter(|x| t1.earth_tech.reached.contains_key(&x.id) && !t0.earth_tech.reached.contains_key(&x.id))
-            .map(|x| x.name.as_str())
+            .map(|x| x.label.as_str())
             .collect();
         assert_eq!(row.map_or(Vec::new(), |x| x.reached.clone()), reached);
     }
@@ -426,6 +426,13 @@ fn the_retirement_page_tells_what_retiring_brings() {
     let (away, _) = retires_as_told(&r, &g);
     let industry = away.tracks.iter().find(|x| x.id == "industry").unwrap();
     assert_eq!(industry.reached, [first("industry").name.as_str()]);
+
+    // A branch the design leaves unnamed is told by its parts there and in Recent Activity (656).
+    let launch = content().earth_tech("space_launch").unwrap();
+    assert_eq!(launch.label, "Pick one: Heavy Lift or Launch pay +20%");
+    let names = r.view(&g).names.clone().into_inner();
+    assert_eq!(names["space_launch"], launch.label);
+    assert!(names.values().all(|n| *n != "Pick one"));
 
     // Two years before the arrival, and on its eve.
     let arrival = g.saga.timeline.as_ref().unwrap().arrival;

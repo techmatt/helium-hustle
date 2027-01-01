@@ -48,6 +48,10 @@ pub struct EarthTech {
     pub track: String,
     pub row: u32,
     pub name: String,
+    /// What it is called away from the grid (656): its name, or its parts' where the design gives the branch
+    /// none ("Pick one: Heavy Lift or Launch pay +20%"), as a Cortex split's.
+    #[serde(skip)]
+    pub label: String,
     pub description: String,
     pub effects: Vec<TechEffect>,
     pub parts: Option<Vec<TechPart>>,
@@ -56,6 +60,22 @@ pub struct EarthTech {
     /// It shows its name from the start (270), not "??" until it is its track's next row
     /// or seen.
     pub shown: bool,
+}
+
+/// The name of a branch the design leaves unnamed.
+const UNNAMED: &str = "Pick one";
+
+/// Gives each upgrade its `label`.
+pub(super) fn labeled(mut all: Vec<EarthTech>) -> Vec<EarthTech> {
+    for t in &mut all {
+        let parts: Vec<&str> = t.parts.iter().flatten().map(|p| p.name.as_str()).collect();
+        t.label = if t.name == UNNAMED && !parts.is_empty() {
+            format!("{UNNAMED}: {}", parts.join(" or "))
+        } else {
+            t.name.clone()
+        };
+    }
+    all
 }
 
 /// An upgrade's add-on (268): held while its row is, shown as "+ add-on".

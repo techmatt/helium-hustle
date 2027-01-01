@@ -794,6 +794,11 @@ ul.plain {
 .variables-scroll:not(:has(tfoot)) {
   --vt-foot: 0px;
 }
+/* 656: past 10 rows its scrollbar stands from the start: one that comes with the overflow isn't taken off `100cqw`,
+   and a long name then pushes × and Add out of the panel. */
+.variables-scroll:has(tbody tr:nth-child(11)) {
+  overflow-y: scroll;
+}
 /* 653: each column is as wide as what it holds. The name's width is its characters' (`--vt-name`, the
    longest's count, of 0.6em each); Now claims its value's width before Start grows past `--vt-start`, and takes
    what is left. Short of room, Start gives way first, then Now (to `--vt-now`), then the name. `--vt-rest`: room
@@ -3958,7 +3963,7 @@ button.multi-chip.on {
 }
 .demand-very-high {
   color: var(--demand-top);
-  font-weight: 700;
+  font-weight: 600;
 }
 /* (644) A good's demand over its last days, in its Markets row: beside the demand, under it and smaller while
    the middle column is narrow. The lowest and highest it shows follow it. */
@@ -4287,7 +4292,7 @@ button.go:hover:not(:disabled) {
 .library-list button.armed {
   border-color: var(--accent);
   color: var(--accent-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 /* Muted reads under 4.5:1 on either tint. */
 .library-list li:is(.source-clean, .source-unsaved) .loadout-lines {

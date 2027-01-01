@@ -69,8 +69,9 @@ export const AUDIT = `(() => {
     // 399: Text mode's colored copy (aria-hidden) scrolls under the text area by design: a
     // long line runs past its clip as the text area's own does.
     // 617: a system card's picture (603) crops its copy of the nav on purpose, and a Blocks row's
-    // "fired 3/9 · GOAL was ..." ends in an ellipsis, its row's hover saying the whole in a sentence.
-    if (el.closest('[data-testid="text-editor-colors"], .cardpic-nav, .line-status [data-checked]')) continue;
+    // "fired 3/9 · GOAL was ..." ends in an ellipsis, its row's hover saying the whole in a sentence; so
+    // does its "needs 12 · cap 10" (656; docs/ui/programs.md, *Program rows keep their height*).
+    if (el.closest('[data-testid="text-editor-colors"], .cardpic-nav, .line-status [data-checked], .line-status .short-note')) continue;
     if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const r = el.getBoundingClientRect();
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -230,9 +231,9 @@ export const AUDIT = `(() => {
   }
   // A signed number colored against its sign: a "−3" in green, a "+3" in red.
   for (const el of document.querySelectorAll('.pos, .neg')) {
-    // Boredom rising is bad news: its rate reads red by design. An effect line's item is
+    // Boredom rising is bad news: its rate reads red by design, the Retirement page's forecast too (656). An effect line's item is
     // colored by whether it helps the player (289: "−30% Ideology fade" green), not its sign.
-    if (!shown(el) || el.children.length || el.closest('[data-res="boredom"], [data-breakdown="boredom"], .effect-item')) continue;
+    if (!shown(el) || el.children.length || el.closest('[data-res="boredom"], [data-breakdown="boredom"], [data-testid="forecast-table"], .effect-item')) continue;
     const t = el.textContent.trim();
     if ((el.classList.contains('pos') && /^[−-]\\d/.test(t)) || (el.classList.contains('neg') && /^\\+\\d/.test(t)))
       out.push({ kind: 'text', what: 'number colored against its sign: ' + label(el) + ' (' + el.className + ')' });

@@ -33,7 +33,7 @@ import {
 } from '../saves';
 import { activeSlot, storageKeys, storageGet } from '../save';
 import { engine } from '../engine';
-import { exportLibraries, importLibraries, libraryClashes, loadSavedCheckpoint, pilotStatus, setNotice, staleText, type Store } from '../store';
+import { exportLibraries, importLibraries, keepBreakNotice, libraryClashes, loadSavedCheckpoint, pilotStatus, setNotice, staleText, type Store } from '../store';
 import { PanelLine, Section } from './common';
 import { tip } from './helpText';
 import { ListRow, useRowMenus, type RowMenus } from './ListRow';
@@ -337,7 +337,7 @@ function Files() {
       const file = readLibrariesFile(text);
       const c = libraryClashes(file);
       const names = [...c.programs, ...c.talents];
-      if (names.length === 0) importLibraries(file, false);
+      if (names.length === 0) keepBreakNotice(() => importLibraries(file, false));
       else setLibs({ file, names });
     } catch (e) {
       said(e);
@@ -387,7 +387,7 @@ function Files() {
               data-testid={`library-clash-${how.toLowerCase()}`}
               onClick={() => {
                 setLibs(null);
-                importLibraries(libs.file, how === 'Overwrite');
+                keepBreakNotice(() => importLibraries(libs.file, how === 'Overwrite'));
               }}
             >
               {how} them

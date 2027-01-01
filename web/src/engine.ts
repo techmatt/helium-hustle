@@ -2294,6 +2294,9 @@ export const engine = {
   /** A recorder saved with its `to_json`, resumed. */
   restoreRecorder: (json: string): wasm.Recorder => wasm.Recorder.restore(json),
   apply: (state: string, action: Action): string => wasm.apply(state, JSON.stringify(action)),
+  /** Whether `state` takes `action`, tried on a copy. Never `apply` for that: its result would take the place of the
+   * state the engine keeps, and with it the marks of the day just played that no save holds (a broken `load` line). */
+  takes: (state: string, action: Action): boolean => wasm.takes(state, JSON.stringify(action)),
   view: (state: string): View => JSON.parse(wasm.view(state)),
   /** (489) What the next run starts with if this one retired now: it plays a retirement on a
    * copy, so ask only while the Retirement panel shows. */

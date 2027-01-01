@@ -14,7 +14,7 @@
 //  D  programs on several processors (430, 436): the tab row, Blocks, the right column and the
 //     engine agree; a new run's one processor on Program A
 //  E  Earth Tech (444): each source's figures against the day's change of the tracks, Fringe
-//     ticked alone, the Retirement panel's line against what the gap does, Sandbox
+//     ticked alone, the Retirement panel's line against what the gap does
 //  F  the planner (432, 434) through a reload, a retirement and a load; Ideologies' breakdown
 //     (437) summed; Uptime (445) at 0, 1, 364 to 366 and 3,398 days
 //  G  every panel and takeover audited at both widths

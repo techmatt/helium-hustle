@@ -820,7 +820,7 @@ impl Content {
             achievement_rows: parse("achievement_rows.json")?,
             wave_achievements: parse("wave_achievements.json")?,
             nav: parse("nav.json")?,
-            earth_tech: parse("earth_tech.json")?,
+            earth_tech: earth_tech::labeled(parse("earth_tech.json")?),
             earth_tech_tracks: parse("earth_tech_tracks.json")?,
             acts: parse("acts.json")?,
             messages: parse("messages.json")?,
@@ -1043,7 +1043,7 @@ impl Content {
     pub fn earth_tech_name<'a>(&'a self, id: &'a str) -> &'a str {
         match self.earth_tech_any(id) {
             Some((_, Some(p))) => &p.name,
-            Some((t, None)) => &t.name,
+            Some((t, None)) => &t.label,
             None => id,
         }
     }

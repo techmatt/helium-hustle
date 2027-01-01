@@ -11,7 +11,7 @@
 //     locked load, each bought, the startup program, a retirement, a fall, "What carries over"
 //  C  `until done:` (456) on two tabs: goals an `if` skips, edited and loaded over as it runs
 //  D  Earth Tech (447, 448): the grants, Earth's rate and Focus against the day's real change,
-//     Sandbox, a grant's card and a `fund` line
+//     a grant's card and a `fund` line
 //  E  Boomtown (453): the entry's count beside the buildings owned, granted copies among them
 //  F  every panel and takeover audited at both widths; Earth Tech names and the resource names
 //     at 1280 cut without a way to read them (398)

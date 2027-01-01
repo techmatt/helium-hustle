@@ -102,8 +102,8 @@ function VariableRow({ x, types, lives }: { x: VariableView; types: VariableType
   const fixed = x.by === null;
   const where = variablePrograms(x);
   // 653: a name or value the panel cuts short is whole in its hover, on the hover's first line.
-  const startTip = `${number && !fixed ? String(Number(start)) : startText}\n${fixed ? '' : `${panelText('variables.start', { name: x.name })} `}${where}`;
-  const nowTip = `${number ? `${nowText}\n` : ''}${panelText('variables.now', { name: x.name, type: number ? '' : `: ${nowText}` })} ${where}`;
+  const startTip = `${number && start !== null ? String(Number(start)) : startText}\n${fixed ? '' : `${panelText('variables.start', { name: x.name })} `}${where}`;
+  const nowTip = `${number ? `${String(Number(x.current))}\n` : ''}${panelText('variables.now', { name: x.name, type: number ? '' : `: ${nowText}` })} ${where}`;
   return (
     <tr class="variable" data-variable={x.name} data-kind={x.kind} data-life={x.life} data-undeclared={fixed || undefined} {...tip(where)}>
       <td {...tip(`${x.name}\n${where}`)}>

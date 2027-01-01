@@ -38,7 +38,7 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   energy on hand (at most the cap: Batteries hold it) covers its pulse, a full launch for 270's count; the Mining Charter is
   ×1.25 on every land gain (purchases, a run's starting land) and, once a completion, +25% of the land owned that day, free (Matt, 515); the Fusion Accord multiplies
   Helium-3's demand at launch, past the ceiling; Creative Frenzy's science (Fringe R7) is on all science made (`science_output_mult`'s scope since 499); the Fusion Plant's ignition is 200 energy (277; 271's 750,
-  5× a Battery's cap, read −4% credits bought against barred, 200 +6.5%); a "Pick one" the design leaves unnamed reads "Pick one".
+  5× a Battery's cap, read −4% credits bought against barred, 200 +6.5%); a "Pick one" the design leaves unnamed reads "Pick one", and where the grid's two options aren't beside it, its parts follow: "Pick one: Heavy Lift or Launch pay +20%" (656).
 - **The rebalance (Matt, Dec 26; 513, every number his).** Why: credits came too easily, loading was too
   easy, several rows were badly out of balance, and the game is detail-heavy, so where there is a choice,
   fewer buildings. No number here is retuned to make a sim player or a test pass.
