@@ -540,20 +540,15 @@ pub const FULL_LAUNCH_SOURCE: &str = "full_launch";
 
 /// (497) A full pad's launch, a program's or by hand, takes the talents'
 /// `pad_launch_boredom_cut` off boredom: flat, no ideology or Dream multiplier, never below
-/// zero. Nothing in Sandbox, where boredom is frozen (a launch by hand falls between days,
-/// past `cheat::sandbox_hold`).
+/// zero.
 fn ease_boredom(g: &mut GameState) {
-    if g.run.sandbox {
-        return;
-    }
     g.relieve_boredom(FULL_LAUNCH_SOURCE, super::cortex::bonus(g, "pad_launch_boredom_cut"));
 }
 
 /// A launch's pay and its marks, a pad's or the Mass Driver's (`src`, the credits' flow
 /// source; 513, Matt: a Mass Driver launch is a launch wherever a rule says one): pays [`pay`], or
 /// [`full_pay`] when full, which uses `run.top_price` up (into `produce`, which applies the credit factor), counts a shipment for the run and (270) the timeline, weighted by
-/// how full it was against `cap` (at most 1; not in Sandbox, which counts nothing toward the
-/// timeline: cheats.md, *Sandbox*), raises the run's bests, lowers the good's demand level and
+/// how full it was against `cap` (at most 1), raises the run's bests, lowers the good's demand level and
 /// checks the shipment achievements. Every mark reads the credits paid: the pay times the
 /// credit factor (the credit record, Fringe Dividends; 297), taken before they land.
 fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx, cap: Fx, running: bool) {
@@ -573,7 +568,7 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     // 363: a `quest_launches` quest (Feed the Shipyards) counts only the launches made while open.
     let quest = super::events::active_quest(g)
         .is_some_and(|e| matches!(e.condition, crate::content::Condition::QuestLaunches { .. }));
-    if let Some(t) = g.counted_timeline() {
+    if let Some(t) = g.saga.timeline.as_mut() {
         t.launches = t.launches.saturating_add(full);
         if quest {
             t.quest_launches = t.quest_launches.saturating_add(full);

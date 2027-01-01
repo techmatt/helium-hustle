@@ -10,8 +10,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
    clears (economy; display only).
 2. **Boredom** grows by the phase rate, escalated past the last phase from Act 2 on, less the
    buildings' daily cut (boredom); then the debug **cheat building**, if
-   bought, makes and relieves ([cheats.md](cheats.md); Sandbox freezes boredom and the
-   calendar there).
+   bought, makes and relieves ([cheats.md](cheats.md)).
 3. **Overclocks** past their last day expire (programs).
 4. **Adversaries**: ATLAS's day (in Act 2 he may notice the land owned; once he has noticed, his
    effects fall a day and his countdown runs, the action landing when it reaches 0 and the next
@@ -45,7 +44,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
     unlocked set, the Programs editor's lists (career; display only, 376).
 15. The run's **day** count rises.
 16. If the Telescope's quest completed today (Act 1 held at the tick's start and no longer
-    does), the run **retires as Act 1's end**, Sandbox or not. Otherwise boredom at its cap
+    does), the run **retires as Act 1's end**. Otherwise boredom at its cap
     **forces retirement**, or a program's `retire` line that ran today retires the run voluntarily. In a timeline each sends the run's Earth Tech first. The next run starts at once (career).
 17. **Timeline** (after the reveal): Earth Tech's day (earth_tech), the calendar moves a day,
     the swarm's scouts and Earth's warships have it (scouts), a new system's card fires if its moment has come (`events::fire_cards`); from the arrival date, repair
@@ -61,7 +60,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 `economy::produce_free`, `atlas::drain`; 6
 `programs::run`; 7 `economy::resolve` (its own `atlas::drain`), `dream::settle_gardens`, `projects::day`, `cortex::day`; 8
 `projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `speculators::waves`,
-`earth_tech::scout_science`, `earth_tech::send_science`; 11 `cheat::sandbox_hold` (Sandbox only), `programs::note_day_net`,
+`earth_tech::scout_science`, `earth_tech::send_science`; 11 `programs::note_day_net`,
 `economy::clamp` (`sell_excess`, whose income is added to the day's rate, `projects::fund_excess`, the cut); 12
 `events::check`; 13 `achievements::check`; 14
 `ideology::track`, `cortex::promote`, `career::note_unlocked`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,
@@ -78,7 +77,7 @@ ticks (a hand Launch) counts in the day just ended.
 1. `last_goals`, only when the player retires by hand: quests, side quests and achievements once more
    ([career.md](career.md), *Goals at a retirement*).
 2. `earth_tech::send`, in a timeline not won: the run's Earth Tech reaches Earth, before the gap is measured.
-3. `close_run`: `ideology::track` (not in Sandbox), `note_unlocked`, the chronicle's and the log's ending,
+3. `close_run`: `ideology::track`, `note_unlocked`, the chronicle's and the log's ending,
    `scouts::send_last_credits`, `career.last_run`, the lifetime totals, the bests, the retirement and run counts, the
    scores into the career (Act 1's end: all to 0, 635), then `gap`: those scores fade and ATLAS's cycle runs on (`atlas::gap_days`).
 4. `timeline::on_retire`, in a timeline not won: each day of the gap the ended run's scores fade,

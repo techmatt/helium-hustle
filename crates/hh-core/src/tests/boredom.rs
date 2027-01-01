@@ -285,7 +285,7 @@ fn abstract_theorems_tame_the_escalation_tier_by_tier() {
     }
     // The day's escalation (and so the growth rate) uses the tamed per-year factor.
     g.run.day = 2000 + 3 * 365;
-    let day = boredom::clock(&g);
+    let day = g.run.day;
     let tamed = boredom::escalation(&r, boredom::escalation_per_year(&r, &g), day);
     assert_eq!(boredom::escalation_now(&r, &g), tamed);
     assert!(tamed < boredom::escalation(&r, r.p.boredom.escalation_per_year, day));

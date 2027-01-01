@@ -474,16 +474,13 @@ pub fn send(r: &Rules, g: &mut GameState) {
 }
 
 /// The day's last step (before the calendar moves): Earth's own research grows the tracks
-/// ([`passive_split`]), then the stock goes to Earth and upgrades are reached. In Sandbox
-/// (`cheat.rs`) Earth's own growth pauses with the calendar; what is sent still counts.
+/// ([`passive_split`]), then the stock goes to Earth and upgrades are reached.
 pub fn day(r: &Rules, g: &mut GameState) {
     if !active(g) {
         return;
     }
-    if !g.run.sandbox {
-        grow_passive(r, g, focus_now(r, g), research_added(r, g));
-        grow_projects(r, g);
-    }
+    grow_passive(r, g, focus_now(r, g), research_added(r, g));
+    grow_projects(r, g);
     send(r, g);
 }
 

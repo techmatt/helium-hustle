@@ -24,7 +24,7 @@ export function RetireForecast({ v }: { v: View }) {
   return v.boredom.forecast && <Forecast v={v} f={v.boredom.forecast} />;
 }
 
-/** Apart, so its fold goes with the section's own when the forecast does (Sandbox). */
+/** Apart, so its fold goes with the section's own when the forecast does. */
 function Forecast({ v, f }: { v: View; f: BoredomForecast }) {
   const [open, setOpen] = useState(true);
   // The distance and year in words, null when the swarm arrives first.

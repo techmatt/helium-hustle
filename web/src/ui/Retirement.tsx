@@ -267,28 +267,6 @@ export function Retirement({ s }: { s: Store }) {
           )}
         </Section>
       </div>
-      {s.cheatsEnabled && <TestModes v={v} />}
-    </div>
-  );
-}
-
-/** Cheats only (256): Sandbox, the base's economy on its own, off the clock. */
-function TestModes({ v }: { v: View }) {
-  return (
-    <div class="test-modes" data-testid="test-modes">
-      <h3><PanelLine id="retirement.test_modes" /></h3>
-      <label>
-        <input
-          type="checkbox"
-          id="sandbox-toggle"
-          checked={v.sandbox}
-          onChange={(e) => act({ type: 'cheat', cheat: { kind: 'sandbox', on: (e.target as HTMLInputElement).checked } })}
-        />{' '}
-        <PanelLine id="retirement.sandbox_run" />
-      </label>
-      <p class="muted">
-        <PanelLine id="retirement.sandbox" />
-      </p>
     </div>
   );
 }

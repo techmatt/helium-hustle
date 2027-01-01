@@ -68,7 +68,7 @@ the screen: [web/SCREEN.md](../../web/SCREEN.md).
   the full date and the uptime in days (no left-column strip; years until arrival left the bar for
   the Timeline view, Matt, Dec 5, 258; the Space screen's countdown overlay keeps them, 355).
   *Defaults:* before the reveal "Year 2 · Run 1 · Uptime: 1 year, 39 days"; under 1600 px the
-  uptime is short ("9y 113d") in a Sandbox run, gives its place to "retire now: back online" with
+  uptime gives its place to "retire now: back online" with
   the autoplayer's toolbar on.
 - **A run's length is its uptime (Matt, Dec 21; 445):** years and days in one format
   (`uptimeText`), days only in a first year, the days in its hover; the count is the one a
@@ -135,7 +135,7 @@ the screen: [web/SCREEN.md](../../web/SCREEN.md).
   A modifier's line is its effect and its source, never one thing twice. A column with nothing yet
   says so in words, never 0. *Facts:* a fall resets every compared figure and the count of retirements;
   only the longest run outlasts it, so that has its own tile, "kept across timelines". *Defaults (535):* the
-  best is per figure, over the timeline's finished runs, leaving out Act 1's and any with over one Sandbox day, while
+  best is per figure, over the timeline's finished runs, leaving out Act 1's, while
   the total counts Act 1's; no Runs compared before the calendar is revealed; the peak has no total; a
   source whose name is only its effect goes by where it is from ("Industry
   track upgrade"); packed cards stay put until a real hole opens.

@@ -4349,10 +4349,6 @@ Funding locked
 
 Retire to start a new run, which resets your buildings and most of your research.
 
-### `panels:retirement.sandbox.text` 42822c4c
-
-Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
-
 ### `panels:retirement.carries_over.text` cbb5f3e2
 
 Quests; Achievements; Global projects; Career bests; Program tabs, saved or not; Saved programs (Load, in the Programs view's Library); {variables}; {research}; {cortex}; {earth_tech}; {ideology}; {atlas}; {swarm}; Everything you have seen
@@ -4565,10 +4561,6 @@ Earth's shipyards turn this into {points} {ship_points}.
 
 Retire and start run {run}?
 
-### `panels:retirement.sandbox_run.text` fbd3f700
-
-Sandbox run
-
 ### `panels:retirement.time_away_for.text` ad0de211
 
 {years} {unit} (back in {back})
@@ -4600,10 +4592,6 @@ Yes, retire
 ### `panels:retirement.this_run.text` 8a5fcf80
 
 This run ({time})
-
-### `panels:retirement.test_modes.text` 01322481
-
-Test modes
 
 ### `panels:retirement.carried.text` 4be3d7b0
 
@@ -6857,9 +6845,9 @@ This browser gives the game no place to keep checkpoints. The ones here are gone
 
 Your libraries already hold these names: {names}. Overwrite them with the file's, or skip them?
 
-### `panels:menu.backup_confirm.text` 722eb828
+### `panels:menu.backup_confirm.text` 762efbfc
 
-Replace every slot, both libraries, and the settings in this browser with the backup from {date}? The page reloads to the backup's game, paused, and the game in play joins its autosaves.
+Replace every slot, both libraries, and the settings in this browser with the backup from {date}? The page reloads to the backup's game, paused, and the game in play is kept in that game's list, under Latest.
 
 ### `panels:menu.backup_confirm_older.text` b86cf878
 
@@ -7392,10 +7380,6 @@ That backup file holds no game.
 ### `panels:notice.load_failed.text` 0628c919
 
 The saved game{older} could not be loaded, so it was {where}.
-
-### `panels:status.sandbox.text` 57e73832
-
-Sandbox run: boredom and the date are frozen (Retirement, Test modes)
 
 ### `panels:status.calendar.text` 08889760
 

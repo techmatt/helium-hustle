@@ -594,14 +594,6 @@ pub struct Run {
     /// absent from the JSON while none.
     #[serde(default, skip_serializing_if = "is_default")]
     pub cheat_buildings: u32,
-    /// Sandbox is on (`Cheat::Sandbox`, `cheat.rs`): boredom and the calendar are
-    /// frozen and nothing counts toward records. Absent while off.
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub sandbox: bool,
-    /// Days this run played in Sandbox: boredom's clock leaves them out
-    /// (`boredom::clock`), and a run with any sets no career best. Absent while 0.
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub sandbox_days: u64,
     /// Start-of-run Cortex talents paid this run: talent -> ranks paid (cortex.md: at
     /// most once a run). Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -994,17 +986,6 @@ impl GameState {
         self.run.buildings.get(building).map_or(0, |h| h.active.saturating_sub(h.unpaid))
     }
 
-    /// The timeline, when today counts toward its records: none before the reveal, and
-    /// none in Sandbox (`cheat.rs`). The one home for what Sandbox keeps off the timeline's
-    /// tallies (credits earned, a Fund's investment, launches).
-    pub fn counted_timeline(&mut self) -> Option<&mut Timeline> {
-        if self.run.sandbox {
-            None
-        } else {
-            self.saga.timeline.as_mut()
-        }
-    }
-
     /// Adds to a resource (`Fx` saturates rather than overflow in a very long game).
     pub(crate) fn add(&mut self, resource: &str, v: Fx) {
         let a = slot(&mut self.run.resources, resource);
@@ -1088,21 +1069,20 @@ impl GameState {
         *s = s.saturating_add(v);
         if resource == crate::modules::economy::CREDITS {
             self.run.stats.credits_earned = self.run.stats.credits_earned.saturating_add(v);
-            // The timeline counts nothing made in Sandbox.
-            if let Some(t) = self.counted_timeline() {
+            if let Some(t) = self.saga.timeline.as_mut() {
                 t.credits_earned = t.credits_earned.saturating_add(v);
             }
         } else if resource == crate::modules::cortex::INSIGHT {
-            if let Some(t) = self.counted_timeline() {
+            if let Some(t) = self.saga.timeline.as_mut() {
                 t.insight_made = t.insight_made.saturating_add(v);
             }
         }
     }
 
     /// (550) Credits made, as they were before the credit record's multiplier: what that record
-    /// counts. Nothing with no timeline or in Sandbox.
+    /// counts. Nothing with no timeline.
     pub(crate) fn count_base_credits(&mut self, v: Fx) {
-        if let Some(t) = self.counted_timeline().filter(|_| v > Fx::ZERO) {
+        if let Some(t) = self.saga.timeline.as_mut().filter(|_| v > Fx::ZERO) {
             t.credits_base = t.credits_base.saturating_add(v);
         }
     }
@@ -1134,9 +1114,9 @@ impl GameState {
     }
 
     /// Counts a source's boredom in the last days the forecast averages (`boredom::Recent`; display only):
-    /// what it offered and what boredom moved by, signed. None in Act 1 or Sandbox.
+    /// what it offered and what boredom moved by, signed. None in Act 1.
     pub(crate) fn note_boredom(&mut self, source: &str, offered: Fx, taken: Fx) {
-        if !self.run.sandbox && !crate::modules::career::act1(self) {
+        if !crate::modules::career::act1(self) {
             self.run.boredom_recent.note(source, offered, taken);
         }
     }

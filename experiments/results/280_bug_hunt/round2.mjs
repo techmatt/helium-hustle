@@ -1,11 +1,8 @@
 // 280's round 2 against a `vite preview` (HH_URL), at HH_WIDTH (default 1280) in HH_THEME
 // (default light). Cheats on, from 2.1's saved checkpoint (2120):
-//   A. Sandbox (256): switched on in Retirement's Test modes; 10x for a few seconds: the date
-//      and boredom stand, the SANDBOX tag shows, Retire is refused; a reload keeps it; off,
-//      the date runs again.
-//   B. Over-cap stock (267): every building bought by its card until refused; any card naming
+//   A. Over-cap stock (267): every building bought by its card until refused; any card naming
 //      "Needs more ... storage" read against its cost line (marked short) and audited.
-//   C. The Cortex (266, scenario cortex): every node hovered, its tip audited.
+//   B. The Cortex (266, scenario cortex): every node hovered, its tip audited.
 // Each step audited (web/scripts/audit.mjs), shots in out/280_bug_hunt/round2-<width>-<theme>/.
 // Run from web/:
 //   HH_URL=http://localhost:60126/ node ../experiments/results/280_bug_hunt/round2.mjs
@@ -19,13 +16,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('round2');
 const WIDTH = Number(process.env.HH_WIDTH ?? 1280);
 const THEME = process.env.HH_THEME ?? 'light';
-const ONLY = process.env.HH_ONLY ?? 'ABC';
+const ONLY = process.env.HH_ONLY ?? 'AB';
 const out = resolve(here, `../../../out/280_bug_hunt/round2-${WIDTH}-${THEME}`);
 mkdirSync(out, { recursive: true });
 const b = await launch({ width: WIDTH, height: 900, emulate: true, profileRoot: resolve(out, 'profile'), portBase: 9800 });
 const { evaluate, send } = b;
 const page = driver(b, { url, settle: 700, readyMs: 30000 });
-const { waitFor, exists, click, load, panel, text } = page;
+const { waitFor, click, load, panel, text } = page;
 const failures = [];
 const check = (ok, what) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
@@ -43,8 +40,6 @@ const shot = async (name, { quiet = false } = {}) => {
     failures.push(`audit ${name}: ${f.kind}`);
   }
 };
-const dayText = () => text('#day');
-const boredom = () => evaluate(`document.querySelector('.status')?.textContent.match(/([\\d.,]+) \\/ [\\d,]+/)?.[1] ?? null`);
 
 try {
   await load();
@@ -55,45 +50,6 @@ try {
   }
   await page.toAct2();
   if (ONLY.includes('A')) {
-    await panel('retirement');
-    await click('#sandbox-toggle', 'Sandbox on');
-    await sleep(400);
-    check(await exists('[data-testid="sandbox-tag"]'), 'the SANDBOX tag shows');
-    await shot('sandbox-on');
-    const d0 = await dayText();
-    const b0 = await boredom();
-    await page.speed(10);
-    await sleep(4000);
-    await page.speed(0);
-    const d1 = await dayText();
-    const b1 = await boredom();
-    console.log(`  sandbox: ${d0} -> ${d1}; boredom ${b0} -> ${b1}`);
-    check(d0 === d1, `Sandbox: the date stands (${d0} -> ${d1})`);
-    check(b0 === b1, `Sandbox: boredom stands (${b0} -> ${b1})`);
-    const retire = await evaluate(`(() => { const r = document.querySelector('[data-testid="retire"]'); return r ? { disabled: r.disabled, title: r.title, near: r.parentElement.textContent.slice(0, 200) } : null; })()`);
-    console.log(`  retire: ${JSON.stringify(retire)}`);
-    check(!retire || retire.disabled, 'Sandbox: Retire refused');
-    await shot('sandbox-retirement');
-    await evaluate('location.reload()');
-    await sleep(1500);
-    await waitFor(READY, 'the page after a reload', 30000);
-    await sleep(800);
-    check(await exists('[data-testid="sandbox-tag"]'), 'Sandbox kept over a reload');
-    await page.speed(0);
-    await panel('retirement');
-    await click('#sandbox-toggle', 'Sandbox off');
-    await sleep(300);
-    check(!(await exists('[data-testid="sandbox-tag"]')), 'the tag goes with Sandbox off');
-    const d2 = await dayText();
-    await page.speed(10);
-    await sleep(3000);
-    await page.speed(0);
-    const d3 = await dayText();
-    console.log(`  off: ${d2} -> ${d3}`);
-    check(d2 !== d3, 'Sandbox off: the date runs again');
-    await shot('sandbox-off');
-  }
-  if (ONLY.includes('B')) {
     // Every resource plenty (a stock may sit over its cap: 267), then buy each card until refused.
     const res = await evaluate(`[...document.querySelectorAll('[data-res]')].map((e) => e.dataset.res)`);
     for (const r of new Set([...res, 'credits', 'regolith', 'ice', 'he3', 'titanium', 'circuits', 'propellant', 'science', 'land'])) {
@@ -130,7 +86,7 @@ try {
     const rover = await evaluate(`[...document.querySelectorAll('.buy-hint')].map((e) => e.textContent).filter((t) => /storage/.test(t))`);
     console.log(`  research storage hints: ${JSON.stringify(rover)}`);
   }
-  if (ONLY.includes('C')) {
+  if (ONLY.includes('B')) {
     await page.debugMenu();
     await page.setValue('#scenario', 'cortex');
     await click('#start-scenario', 'Start scenario');
@@ -138,7 +94,7 @@ try {
     await waitFor(READY, 'the scenario', 30000);
     await page.readStory();
     await page.speed(0);
-    await click('[data-takeover-button="cortex"]', 'open the Cortex');
+    await panel('cortex');
     await waitFor(`!!document.querySelector('[data-testid="cortex"]')`, 'the Cortex', 5000);
     await sleep(500);
     await shot('cortex');

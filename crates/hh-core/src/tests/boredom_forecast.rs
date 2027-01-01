@@ -3,7 +3,6 @@
 
 use super::support::{own, play_ready, write};
 use super::{f, revealed, rules, set};
-use crate::action::Cheat;
 use crate::modules::boredom::{self, Forecast};
 use crate::{Fx, GameState, Rules};
 
@@ -187,7 +186,7 @@ fn the_arrival_first_says_so() {
     assert_eq!(f.next.map(|s| s.day), Some(200));
 }
 
-/// From the card on, in every later run from its first day; never in Act 1, in Sandbox or with the swarm here.
+/// From the card on, in every later run from its first day; never in Act 1 or with the swarm here.
 #[test]
 fn it_shows_from_the_card_on() {
     let r = rules();
@@ -206,9 +205,6 @@ fn it_shows_from_the_card_on() {
     early.career.flags.insert(boredom::BURNOUT_FLAG.into());
     super::support::retire(&r, &mut early);
     assert!(shown(&early));
-    let mut sandbox = g.clone();
-    super::support::cheat(&r, &mut sandbox, Cheat::Sandbox { on: true });
-    assert!(!shown(&sandbox));
     g.saga.timeline.as_mut().unwrap().battle.begun = true;
     assert!(!shown(&g), "the swarm is here");
     let mut act1 = r.new_game(3);

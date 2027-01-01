@@ -597,16 +597,6 @@ ul.plain {
 .status-when:has(.calendar-retire) .uptime-short {
   display: inline;
 }
-/* Sandbox on (256): a tag no one misses, its own slot. */
-.status > .status-sandbox {
-  padding: 1px 8px;
-  border-radius: 4px;
-  background: var(--neg);
-  color: var(--on-neg);
-  font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-}
 .status > .status-label {
   width: 60px;
   text-align: right;
@@ -644,18 +634,6 @@ ul.plain {
   .status:has(> .autoplay) > .status-when:has(.calendar-retire) .status-uptime,
   .status:has(> .autoplay) > .status-when:has(.calendar-retire) .uptime-sep {
     display: none;
-  }
-  /* No retire hover in a Sandbox run (it can't retire): the calendar's slot gives the tag its
-     room with the short uptime, so the bars keep theirs at 1280 (280: the boredom bar's label
-     was cut). After the rules above, which it overrides. */
-  .status:has(> .status-sandbox) > .status-when.revealed {
-    width: 312px;
-  }
-  .status:has(> .status-sandbox) > .status-when.revealed .uptime-full {
-    display: none;
-  }
-  .status:has(> .status-sandbox) > .status-when.revealed .uptime-short {
-    display: inline;
   }
 }
 /* Act 1's plain boredom number (no cap, 288), in the bar: a fixed slot,
@@ -3240,22 +3218,6 @@ div.effect-source {
 .badge-bar-fill {
   height: 100%;
   background: var(--accent-text);
-}
-/* The Retirement page's Test modes box (256, cheats only). */
-.test-modes {
-  margin-top: 16px;
-  padding: 8px 12px;
-  border: 1px dashed var(--btn-line);
-  border-radius: 6px;
-  max-width: 520px;
-}
-.test-modes h3 {
-  margin: 0 0 6px;
-  font-size: 14px;
-}
-.test-modes p {
-  margin: 4px 0 0;
-  font-size: 13px;
 }
 .confirm {
   display: flex;

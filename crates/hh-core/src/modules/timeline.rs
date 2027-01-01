@@ -184,7 +184,7 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32) {
 
 /// The last step of the day: the calendar starts at the discovery (the Telescope),
 /// Earth Tech has its day (`earth_tech::day`), the calendar advances and
-/// meets the swarm on its day (not in Sandbox: the date stands).
+/// meets the swarm on its day.
 pub fn tick(r: &Rules, g: &mut GameState) {
     if g.saga.timeline.is_none() {
         if !super::career::flag_set(g, REVEAL_FLAG) {
@@ -193,11 +193,6 @@ pub fn tick(r: &Rules, g: &mut GameState) {
         start_timeline(r, g, 1);
     }
     super::earth_tech::day(r, g);
-    if g.run.sandbox {
-        // Sandbox (`cheat.rs`): the date stands, so no scouts, waves, arrival, or Earth
-        // production and concern changes.
-        return;
-    }
     g.saga.timeline.as_mut().expect("started above").day += 1;
     crate::chronicle::fresh_run(g);
     crate::chronicle::day(r, g, false);
@@ -267,10 +262,8 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     g.saga.ended += 1;
     g.note("timeline_end", outcome);
     // 371: the run the timeline's end cuts short (one lasting to the arrival) counts toward the
-    // career's longest run as a retirement's does, Sandbox runs excepted (`career::close_run`).
-    if !crate::cheat::sandboxed(g) {
-        g.career.best_run_days = g.career.best_run_days.max(g.run.day);
-    }
+    // career's longest run as a retirement's does (`career::close_run`).
+    g.career.best_run_days = g.career.best_run_days.max(g.run.day);
     let c = std::mem::take(&mut g.career);
     // 527: a `timeline var` lasts as timeline projects do (below).
     super::programs::variables::end(&mut g.run, VarLife::Timeline);
@@ -479,11 +472,10 @@ pub fn cross_factor(r: &Rules, g: &GameState, axis: &str) -> Fx {
 
 /// Positive investment in an axis this timeline (a Fund's push):
 /// the ideology record's measure; what other axes' funding takes is ignored.
-/// Before the reveal (Act 1) there is no timeline and nothing counts (234); nor in
-/// Sandbox (`cheat.rs`).
+/// Before the reveal (Act 1) there is no timeline and nothing counts (234).
 pub fn invest(g: &mut GameState, axis: &str, v: Fx) {
     if v > Fx::ZERO && AXES.contains(&axis) {
-        if let Some(t) = g.counted_timeline() {
+        if let Some(t) = g.saga.timeline.as_mut() {
             *crate::state::slot(&mut t.invested, axis) += v;
         }
     }

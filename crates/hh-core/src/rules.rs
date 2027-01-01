@@ -82,15 +82,8 @@ impl Rules {
         g.run.today = Default::default();
         // The stock as the day begins: the day's rate is the day's change.
         let start = g.run.resources.clone();
-        // Sandbox (`cheat.rs`) freezes boredom: no growth, no phase change, and its stock
-        // put back, whatever moved it so far, before the day's rate is taken (a quest's one-time
-        // relief comes after, with the events, and counts).
-        let sandbox = g.run.sandbox;
-        let sources = sandbox.then(|| (g.run.boredom_sources.clone(), g.run.stats.boredom_relief));
         boredom::open_day(self, g);
-        if !sandbox {
-            boredom::grow(self, g);
-        }
+        boredom::grow(self, g);
         // Debug only: a no-op unless the cheat building was bought.
         crate::cheat::tick(g);
         programs::expire_overclocks(g);
@@ -120,26 +113,19 @@ impl Rules {
         earth_tech::scout_science(self, g);
         // 606: Earth gets its share of the day's new science last, once all else has spent.
         earth_tech::send_science(g);
-        if let Some(sources) = sources {
-            crate::cheat::sandbox_hold(g, &start, sources);
-        }
         programs::note_day_net(g, &start);
         economy::clamp(self, g);
         events::check(self, g);
         achievements::check(self, g);
-        if !sandbox {
-            ideology::track(self, g);
-        }
+        ideology::track(self, g);
         cortex::promote(self, g);
         // 376: the career's unlocked set (the Programs editor's lists), before a retirement.
         career::note_unlocked(self, g);
         g.run.day += 1;
         if act1 && !career::act1(g) {
-            // Act 1's end (288): Selene retires the run at once, no choice, Sandbox or not;
+            // Act 1's end (288): Selene retires the run at once, no choice;
             // timeline 1 starts below, on the new run's first day, the gap not counted.
             career::retire_as(self, g, career::Ending::Act1End);
-        } else if sandbox {
-            g.run.sandbox_days += 1;
         } else if boredom::at_cap(self, g) {
             career::retire(self, g, true);
         } else if g.run.retire_asked {

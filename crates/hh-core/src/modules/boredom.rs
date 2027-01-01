@@ -190,29 +190,21 @@ pub fn escalation(r: &Rules, per_year: Fx, day: u64) -> Fx {
 }
 
 /// Today's escalation factor as the run grows by it: 1 in Act 1 (288) or before the last
-/// phase, else [`escalation`] at boredom's clock.
+/// phase, else [`escalation`] on the run's day.
 pub fn escalation_now(r: &Rules, g: &GameState) -> Fx {
     if super::career::act1(g) {
         Fx::ONE
     } else {
-        escalation(r, escalation_per_year(r, g), clock(g))
+        escalation(r, escalation_per_year(r, g), g.run.day)
     }
 }
 
-/// Boredom's clock: the run's days less those played in Sandbox (`cheat.rs`), so a run
-/// switched out of Sandbox resumes boredom's phase and escalation where they froze. The
-/// phase, escalation and every view of them read this, never `run.day` itself.
-pub fn clock(g: &GameState) -> u64 {
-    g.run.day.saturating_sub(g.run.sandbox_days)
-}
-
-/// Today's growth rate (per day, after modifiers and escalation); zero before Burnout
-/// and in Sandbox.
+/// Today's growth rate (per day, after modifiers and escalation); zero before Burnout.
 pub fn rate(r: &Rules, g: &GameState) -> Fx {
-    if !started(g) || g.run.sandbox {
+    if !started(g) {
         return Fx::ZERO;
     }
-    phase_rate(r, g, phase(r, clock(g)) as usize - 1)
+    phase_rate(r, g, phase(r, g.run.day) as usize - 1)
 }
 
 /// Phase `i`'s (0-based) growth a day under this run's multiplier, the last phase times its
@@ -232,15 +224,14 @@ fn grown(r: &Rules, i: usize, multiplier: Fx, escalation: Fx) -> Fx {
     }
 }
 
-/// The first step of each tick: the phase is set from the day and boredom grows. In
-/// Sandbox neither moves (the tick skips this; `cheat::sandbox_hold`).
+/// The first step of each tick: the phase is set from the day and boredom grows.
 pub fn grow(r: &Rules, g: &mut GameState) {
-    g.run.boredom_phase = phase(r, clock(g));
+    g.run.boredom_phase = phase(r, g.run.day);
     let v = rate(r, g);
     g.add(BOREDOM, v);
     g.track("growth", BOREDOM, v, Fx::ZERO);
     // 361: the domes' daily cut, after the growth, never below zero, tracked per building
-    // (`building:<id>`). Frozen with the rest in Sandbox (the tick skips this step).
+    // (`building:<id>`).
     for (i, b) in content().buildings.iter().enumerate() {
         let cut = building_relief_of(r, g, b);
         if cut > Fx::ZERO {

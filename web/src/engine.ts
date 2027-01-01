@@ -2062,8 +2062,6 @@ export interface View {
   cheated: boolean;
   /** An accelerator (boost or autopilot) was used. */
   accelerated: boolean;
-  /** Sandbox is on (256, a cheat): the bottom bar's SANDBOX tag, with Cheats on or off. */
-  sandbox: boolean;
   /** The timelines: the calendar, the arrival and what a career keeps of them. */
   saga: SagaView;
   /** Earth Tech, from Act 2's start (null before). */
@@ -2190,7 +2188,7 @@ export interface View {
      * tracked; signed, summing to `amount`; largest magnitude first. */
     sources: [string, string, Fx][];
     /** (643) When boredom retires the run at today's pace, for the Retirement page; null while that isn't
-     * shown: before the Retirement card, in Act 1 or Sandbox, and with the swarm here. */
+     * shown: before the Retirement card, in Act 1, and with the swarm here. */
     forecast: BoredomForecast | null;
   };
   nav: { id: string; name: string; visible: boolean }[];

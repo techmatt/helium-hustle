@@ -38,7 +38,7 @@ career…": 399's steps that press them, and 446's A, stop there, and
 | `280_bug_hunt/odd.mjs` | ~1 min; `HH_WIDTH` | Reloads mid-fight and mid-fall, the summary in the fight's takeover |
 | `280_bug_hunt/paths.mjs` | ~1 min a width; no `HH_ONLY` | Earth Tech maxed by a grant |
 | `280_bug_hunt/battle.mjs` | ~2 min; no `HH_ONLY` | A lost wave and a near-even one, the summary read, a reload |
-| `280_bug_hunt/round2.mjs` | ~1 min | Sandbox, over-cap cards, every Cortex tip |
+| `280_bug_hunt/round2.mjs` | ~1 min | Over-cap cards, every Cortex tip |
 
 252's own copies of 280's scripts no longer reach Act 2.
 

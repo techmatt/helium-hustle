@@ -618,13 +618,13 @@ impl Watch for Falls {
         self.last = before;
         let r = &s.rules;
         let g = &s.state;
-        // A timeline's day (timeline 1 from the reveal), not Sandbox's.
+        // A timeline's day (timeline 1 from the reveal).
         if !self.lean {
-            let counted = g.saga.timeline.is_some() && !g.run.sandbox;
+            let counted = g.saga.timeline.is_some();
             self.market.day(g, counted);
             self.science.day(r, g, counted);
         }
-        if g.saga.timeline.is_some() && !g.run.sandbox {
+        if g.saga.timeline.is_some() {
             self.programs.0 += program_entries(g);
             self.programs.1 += 1;
         }

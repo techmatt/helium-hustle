@@ -72,7 +72,7 @@ is checked, so propellant or energy can run out partway through (a pad left keep
    `launch_cargo` and `launch_full` conditions read; the pay, as credits earned, counts toward
    the speculators' next waves, [speculators.md](speculators.md)), empties the pad and sets it returning for `launch_cooldown × pad_return_mult` days (Rapid Cycling
    research, ×0.5; 513), whole days (it keeps its good).
-   While a timeline runs (and Sandbox is off) it also adds the launch to the timeline's launches, weighted by how
+   While a timeline runs it also adds the launch to the timeline's launches, weighted by how
    full the pad was (cargo over a full pad's, at most 1): shipments raise shipyard output
    (270, [production.md](production.md)). While the active quest is a `quest_launches` one
    (Feed the Shipyards), the same weight goes to the timeline's quest launches too (363,
@@ -82,8 +82,7 @@ is checked, so propellant or energy can run out partway through (a pad left keep
    at once, so each launch of a good on one day pays less than the one before.
 5. If the pad was full (cargo at least the pad capacity), by a
    program or by hand, takes the Cortex's `pad_launch_boredom_cut` (497) off boredom: flat, no
-   multiplier, never below zero, tracked as `full_launch`. Not the Mass Driver's launches, and
-   nothing in Sandbox. The pad's card says so while the talent works.
+   multiplier, never below zero, tracked as `full_launch`. Not the Mass Driver's launches. The pad's card says so while the talent works.
 6. Checks the achievements: this launch's pay and good, then every other condition
    (cargo shipped today, shipments this run; [achievements.md](achievements.md)).
 

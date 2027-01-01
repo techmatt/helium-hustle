@@ -629,9 +629,9 @@ fn electric_sheep_opens_at_a_retirement_in_act_2_and_keeps_its_cap() {
     assert_eq!(boredom::cap(&r, &g), raised, "after a fall");
 }
 
-/// The Lunar Frontier's one-time 400 never counts, nor does a day in Sandbox.
+/// The Lunar Frontier's one-time 400 never counts.
 #[test]
-fn electric_sheep_ignores_the_lunar_frontier_and_sandbox() {
+fn electric_sheep_ignores_the_lunar_frontier() {
     let r = rules();
     let mut g = revealed(&r, 3);
     g.career.flags.insert(career::ACT2_RETIRED_FLAG.into());
@@ -643,10 +643,6 @@ fn electric_sheep_ignores_the_lunar_frontier_and_sandbox() {
     own(&mut g, "recreation_dome", 2);
     own(&mut g, "solar_panel", 40);
     set(&mut g, "energy", "100");
-    cheat(&r, &mut g, Cheat::Sandbox { on: true });
-    r.advance(&mut g, 3);
-    assert_eq!(g.run.stats.boredom_relief, Fx::ZERO, "frozen");
-    cheat(&r, &mut g, Cheat::Sandbox { on: false });
     r.advance(&mut g, 1);
     assert!(g.run.stats.boredom_relief > Fx::ZERO, "the domes' cut");
 }

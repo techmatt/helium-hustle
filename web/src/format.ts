@@ -315,17 +315,14 @@ export interface RunDateView {
 }
 
 /** A day of this run dated as the status bar's hover dates it (297): Act 2 on, the calendar's
- * ("2134, day 40"; run day 0 is the run's start on the calendar, and never past the
- * calendar's today: Sandbox days stop the calendar while the run's days go on, so today is
- * always that hover's date and a day to come counts on from it; a day between a Sandbox
- * stretch and today reads up to the stretch's length ahead, a cheat's cost); Act 1, "Year N,
- * day D". */
+ * ("2134, day 40"; run day 0 is the run's start on the calendar, today is always that hover's
+ * date, and a day to come counts on from it); Act 1, "Year N, day D". */
 export function runDateText(v: RunDateView, runDay: number): string {
   const t = v.saga.timeline;
   if (!t) return dateText(runDay, v.days_per_year);
   const mark = t.chronicle.runs[t.chronicle.runs.length - 1];
   const start = mark && mark.end === null && !mark.start.act1 ? mark.start.day : t.day - v.day;
-  const day = runDay >= v.day ? t.day + (runDay - v.day) : Math.min(start + runDay, t.day);
+  const day = runDay >= v.day ? t.day + (runDay - v.day) : start + runDay;
   return calendarDateText(day, v.saga.start_year, v.saga.days_per_year);
 }
 

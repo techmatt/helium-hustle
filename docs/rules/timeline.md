@@ -97,9 +97,6 @@ name and what it opened, and the chart's figures now.
 **Run start** (`timeline::run_start`, a new run's step 13: [career.md](career.md)) loads the
 startup program ([programs-startup.md](programs-startup.md)).
 
-The Sandbox cheat freezes the date while on, Earth Tech's own growth with it, and keeps its
-days out of the timeline's credits, investment and Insight records ([cheats.md](cheats.md)).
-
 ## Actions
 
 None.

@@ -3,8 +3,7 @@
 //! any other, so a cheated game replays exactly; any cheat but the sim players' `SimQuest`
 //! marks the game (`GameState::cheated`) for good. No rule reads the mark. The accelerators
 //! ([`accelerates`]) also mark it `accelerated`; the boost is read through
-//! [`boosted`] and the boredom multiplier, the cheat building through [`tick`]. Sandbox
-//! (256) is a test mode, not an accelerator: [`sandbox_hold`].
+//! [`boosted`] and the boredom multiplier, the cheat building through [`tick`].
 
 use crate::action::{Boost, Cheat};
 use crate::content::content;
@@ -48,7 +47,6 @@ pub fn accelerates(c: &Cheat) -> bool {
         | Cheat::JumpAhead { .. }
         | Cheat::ProjectCosts { .. }
         | Cheat::EarthTechRow { .. }
-        | Cheat::Sandbox { .. }
         | Cheat::KeptResearch { .. }
         | Cheat::SideQuest { .. }
         | Cheat::SimQuest => false,
@@ -170,7 +168,6 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             crate::modules::events::fire_cards(r, g);
         }
         Cheat::EarthTechRow { upgrade } => crate::modules::earth_tech::grant_row(g, upgrade)?,
-        Cheat::Sandbox { on } => g.run.sandbox = *on,
         Cheat::KeptResearch { research } => crate::modules::research::grant_kept(g, research)?,
         Cheat::SideQuest { quest } => crate::modules::events::grant_side_quest(g, quest)?,
         Cheat::SimQuest => crate::modules::events::complete_for_sim(g)?,
@@ -206,36 +203,6 @@ pub fn tick(g: &mut GameState) {
     let off = v.min(g.amount(BOREDOM).max(Fx::ZERO));
     g.consume(CHEAT_SOURCE, BOREDOM, off);
     g.note_boredom(CHEAT_SOURCE, -v, -off);
-}
-
-/// Sandbox (256, `Cheat::Sandbox`), a test mode for the base's economy alone. While
-/// `Run::sandbox` is on: boredom is frozen (the tick skips its growth and phase, and this
-/// puts its stock and its by-source tally back, so commands and their relief don't move it either (a quest's one-time relief does);
-/// no forced retirement) and its clock leaves the days out (`boredom::clock`); Insight is
-/// held too (Introspect, free with boredom held, would earn talent points for nothing);
-/// the calendar is frozen (`timeline::tick`: no scouts, waves, arrival, Earth production or
-/// concern; Earth Tech's own growth pauses, what is sent still counts); retiring is refused
-/// (`career::retire_blocker`, so no autoplayer's stale-run retirement either); the best
-/// ideology ranks and scores don't move; and nothing counts toward the timeline's credits,
-/// investment and Insight records. A run with any Sandbox day sets no best-run record
-/// ([`sandboxed`]); achievements still count (Matt, Dec 7; 282).
-pub fn sandbox_hold(
-    g: &mut GameState,
-    start: &std::collections::BTreeMap<String, Fx>,
-    (boredom_sources, relief): (std::collections::BTreeMap<String, Fx>, Fx),
-) {
-    for id in [BOREDOM, crate::modules::cortex::INSIGHT] {
-        let v = start.get(id).copied().unwrap_or(Fx::ZERO);
-        g.run.resources.insert(id.to_string(), v);
-    }
-    g.run.boredom_sources = boredom_sources;
-    g.run.stats.boredom_relief = relief;
-}
-
-/// This run was in Sandbox at some point (on now, or a day played in it): it sets no
-/// best-run record (`career::close_run`).
-pub fn sandboxed(g: &GameState) -> bool {
-    g.run.sandbox || g.run.sandbox_days > 0
 }
 
 /// `v` of `resource` made, times the debug boost (`research` for science,

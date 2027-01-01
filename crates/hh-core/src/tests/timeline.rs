@@ -658,24 +658,15 @@ fn a_rank_on_one_axis_shows_its_progress() {
 }
 
 /// (371) A run the fall cuts short, one lasting to the arrival, sets the career's longest run
-/// as a retirement would (boredom resistance reads it); a run with Sandbox days sets none.
+/// as a retirement would (boredom resistance reads it).
 #[test]
 fn a_run_lasting_to_the_fall_sets_the_longest_run() {
     let r = rules();
-    for sandboxed in [false, true] {
-        let mut g = revealed(&r, 7);
-        g.career.best_run_days = 900;
-        g.run.day = 5000;
-        if sandboxed {
-            g.run.sandbox_days = 1;
-        }
-        reach_arrival(&r, &mut g);
-        assert_eq!(g.saga.ended, 1, "the fall");
-        let best = g.career.best_run_days;
-        if sandboxed {
-            assert_eq!(best, 900, "a Sandbox run sets no record");
-        } else {
-            assert!((5000..=5001).contains(&best), "the fallen run's length: {best}");
-        }
-    }
+    let mut g = revealed(&r, 7);
+    g.career.best_run_days = 900;
+    g.run.day = 5000;
+    reach_arrival(&r, &mut g);
+    assert_eq!(g.saga.ended, 1, "the fall");
+    let best = g.career.best_run_days;
+    assert!((5000..=5001).contains(&best), "the fallen run's length: {best}");
 }

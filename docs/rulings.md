@@ -40,7 +40,7 @@ decisions and reasons, never a copy of a list (Matt, Dec 22; 451).
 
 | Part | What it holds |
 |---|---|
-| [rulings/game.md](rulings/game.md) | Pillars, speed, tuning and placeholders, short names, the Selene stipend, the prose round-trip, what card text and quest text say, story modals, the day's rate, rules port picks, no benefit from the last timeline alone, research costs and how long research lasts, the Sandbox run, over-cap stock |
+| [rulings/game.md](rulings/game.md) | Pillars, speed, tuning and placeholders, short names, the Selene stipend, the prose round-trip, what card text and quest text say, story modals, the day's rate, rules port picks, no benefit from the last timeline alone, research costs and how long research lasts, over-cap stock |
 | [rulings/launches.md](rulings/launches.md) | Launches and command credits both viable, prices in both acts, titanium, the pads' return and cargo, a launch's energy, one Load at a time, Mass Driver launches |
 | [rulings/achievements.md](rulings/achievements.md) | Real time only to check automation, the grid: its rows, what each pays, its timeline targets, hands-free runs and timelines, Conscience Vote |
 | [rulings/adversaries.md](rulings/adversaries.md) | Speculators and demand as one mechanic, Promote, the Arbitrage Engines and market research, speculators as a scaling problem, how strong adversaries are in each act, fixed countdowns, Threat Forecasting, ATLAS and his cycle of actions |

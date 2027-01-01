@@ -41,7 +41,7 @@ same conditions through `events::holds`.
 | `buildings_total` | (564) at least `count` buildings owned now, every kind, free starting ones included |
 | `full_pads` | (564) at least `count` full pads launched this run, every good's (the Mass Driver's launches aside) |
 | `research_done` | (564) at least `count` research items completed this run (`stats.research_completed`) |
-| `boredom_relieved` | (564) at least `amount` boredom taken off this run (`stats.boredom_relief`): what each source that can do it again really removed (Dream, Theorize, Domes, talents, project effects); a quest's one-time relief (The Lunar Frontier's 400), a cheat's and days in Sandbox don't count (2.i Electric Sheep) |
+| `boredom_relieved` | (564) at least `amount` boredom taken off this run (`stats.boredom_relief`): what each source that can do it again really removed (Dream, Theorize, Domes, talents, project effects); a quest's one-time relief (The Lunar Frontier's 400) and a cheat's don't count (2.i Electric Sheep) |
 | `talents_spent` | (299) at least `count` talent points are spent in the Cortex's active build (2.c Know Thyself; [cortex.md](cortex.md)) |
 | `calendar_year` | a calendar runs and reads `year` or later (`act2_opened`'s 2100; [timeline.md](timeline.md)) |
 | `battle_won` | a timeline ended `won` ([arrival.md](arrival.md)) |

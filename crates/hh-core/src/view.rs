@@ -169,8 +169,6 @@ pub struct View {
     pub cheated: bool,
     /// An accelerator was used (`GameState::accelerated`).
     pub accelerated: bool,
-    /// Sandbox is on (`Cheat::Sandbox`): the bottom bar's SANDBOX tag, with Cheats on or off.
-    pub sandbox: bool,
     /// The timeline: calendar, swarm's arrival, records, past timelines.
     pub saga: SagaView,
     /// Earth Tech (earth_tech.md), from Act 2's start.
@@ -509,7 +507,6 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         run: g.career.run_number,
         cheated: g.cheated,
         accelerated: g.accelerated,
-        sandbox: g.run.sandbox,
         saga: saga::build(r, g, skip),
         earth_tech: self::earth_tech::build(r, g, next.as_ref().filter(|_| same_run), skip),
         swarm: Shown::new(skip, "swarm", || swarm::build(r, g)),
@@ -587,7 +584,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
             amount: g.amount(economy::BOREDOM),
             cap: boredom::cap(r, g),
             rate: boredom::rate(r, g),
-            phase: boredom::phase(r, boredom::clock(g)),
+            phase: boredom::phase(r, g.run.day),
             phases: r.p.boredom.phase_days.len() as u32,
             escalation: boredom::escalation_now(r, g),
             sources: boredom_sources(g),

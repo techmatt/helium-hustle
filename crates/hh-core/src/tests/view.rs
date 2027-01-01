@@ -199,15 +199,11 @@ fn story_lists_events_by_the_day_they_fired() {
     assert_eq!(ids, ["propellant_discovery", "running_on_fumes"]);
 }
 
-/// (535) Stats' Runs compared: a timeline's best and total figures, Sandbox runs in the total
-/// alone, and nothing of an ended timeline's but the career's longest run.
+/// (535) Stats' Runs compared: a timeline's best and total figures, and nothing of an ended timeline's but the career's longest run.
 #[test]
 fn the_timelines_runs_are_compared_and_start_again_after_a_fall() {
-    use crate::action::Cheat;
     let r = rules();
     let mut g = super::revealed(&r, 7);
-    let ended =
-        |g: &GameState| g.saga.timeline.as_ref().unwrap().chronicle.runs.iter().filter(|m| m.end.is_some()).count();
     let before = r.view(&g).timeline_runs.total.clone();
     assert!(r.view(&g).timeline_runs.best.is_none(), "no run of the calendar has ended");
     let play = |g: &mut GameState, days: u64, research: u32, buildings: u32| {
@@ -230,17 +226,6 @@ fn the_timelines_runs_are_compared_and_start_again_after_a_fall() {
     assert_eq!((best.days, best.research_completed, best.buildings_built), (50, 3, 9), "each from its own best run");
     assert_eq!(runs.total.days, before.days + 80);
     assert_eq!(runs.total.research_completed, before.research_completed + 5);
-    // A run with a Sandbox day sets no best.
-    r.apply(&mut g, &Action::Cheat { cheat: Cheat::Sandbox { on: true } }).unwrap();
-    r.advance(&mut g, 200);
-    r.apply(&mut g, &Action::Cheat { cheat: Cheat::Sandbox { on: false } }).unwrap();
-    let n = ended(&g);
-    play(&mut g, 3, 9, 99);
-    assert_eq!(ended(&g), n + 1);
-    let runs = r.view(&g).timeline_runs.clone().into_inner();
-    let best = runs.best.unwrap();
-    assert_eq!((best.days, best.research_completed, best.buildings_built), (50, 3, 9));
-    assert_eq!(runs.total.days, before.days + 283);
     // Runs boredom ends count, one begun inside the day the last ended too.
     for played in [60, 70] {
         let run = g.career.run_number;

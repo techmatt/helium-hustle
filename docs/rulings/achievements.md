@@ -10,7 +10,7 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
 - **The achievements grid (Matt, Dec 7; 282; his Dec 9-10 set, 321; six rows, Dec 27, 532).**
   Rows of 6; a row pays its reward with at most one entry missing, a single entry gives nothing.
   Entries are earned only from Act 2 on (321), then whenever earned, kept across every reset,
-  never gating the main quest; cheats and the Sandbox run count. **No tile in Act 1** (Matt, Dec
+  never gating the main quest; entries count with cheats on. **No tile in Act 1** (Matt, Dec
   11; 337: with no boredom yet too much is trivial): the Achievements tile appears at Act 2's
   start, when entries can first be earned, and stays. A shown row shows every entry.
   Every entry a bit of a challenge: master or overdo one mechanic, never "never do X" (321);

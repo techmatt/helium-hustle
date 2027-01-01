@@ -74,12 +74,6 @@ fn a_full_pads_launch_removes_boredom_with_the_talent_alone() {
     hold(&mut g, "logistics-pads", None);
     by_hand(&mut g);
     assert_eq!(eased(&g), None, "a plain pad's cargo on a bigger pad");
-    // Sandbox freezes boredom, a launch by hand between its days too.
-    let mut g = at_the_pad(&r, "1");
-    hold(&mut g, "serenity-calm", Some(0));
-    g.run.sandbox = true;
-    by_hand(&mut g);
-    assert_eq!((g.amount("boredom"), eased(&g)), (f("100"), None));
 }
 
 #[test]

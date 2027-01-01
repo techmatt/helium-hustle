@@ -309,10 +309,6 @@ pub enum Cheat {
     /// on any other. `hh-sim`'s `Player::new` sends it, never the page for a person. Not an
     /// accelerator.
     SimQuest,
-    /// Switches Sandbox on or off for the current run, at once (256, `cheat::sandbox_hold`):
-    /// while on, boredom and the calendar are frozen, the run can't retire, and nothing
-    /// counts toward career bests or timeline records (achievements still count, 282).
-    Sandbox { on: bool },
 }
 
 /// Why an action was refused, by kind (273): a diagnostic for sim tooling (`hh-sim trace

@@ -44,7 +44,7 @@ count at retirement is its length (a forced retirement counts the tick it happen
 
 **Act 1's end.** At step 16, if Act 1 held at the tick's start and no longer does (the
 Telescope quest completed at step 12), the run retires as `act1_end`
-(`career::Ending::Act1End`), Sandbox or not, before the forced and voluntary checks; the
+(`career::Ending::Act1End`), before the forced and voluntary checks; the
 player has no choice, and Act 2 always starts on a fresh base. It is a normal retirement
 (lifetime totals, retirements and run number count) except: every axis's score, best rank, best score and
 milestone record go to 0 (Matt, 635; [ideology.md](ideology.md), *Carried scores and the gap*); the one-off events whose conditions now hold fire at once
@@ -148,7 +148,7 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
   `retired`. Refused in Act 1 ("not in Act 1"; `career::retire_blocker`, which a program's
   `retire` line and the view's `can_retire` also ask). Illegal until the `retirement` panel
   is enabled this run, which the silent `first_retirement` event does at Act 1's end (Act
-  2's day 0); seen events reapply it at every later run start. Refused while Sandbox is on ([cheats.md](cheats.md)). Refused from the
+  2's day 0); seen events reapply it at every later run start. Refused from the
   swarm's arrival (232: no retirement from then on).
 
 ## Params

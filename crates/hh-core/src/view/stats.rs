@@ -7,7 +7,7 @@ use crate::content::content;
 use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
-use crate::state::{GameState, RunMark, SentCredits, When};
+use crate::state::{GameState, RunMark, SentCredits};
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
@@ -111,7 +111,7 @@ pub struct CareerView {
 #[derive(Debug, Clone, Serialize)]
 pub struct TimelineRunsView {
     /// The best of each figure over the timeline's finished runs (each from whichever run did
-    /// best), Act 1's run and any with more than one Sandbox day left out; none before one ends.
+    /// best), Act 1's run left out; none before one ends.
     pub best: Option<BestRunView>,
     /// Every run of the timeline together, this one so far included.
     pub total: RunTotalsView,
@@ -222,8 +222,7 @@ pub(crate) const STIPEND: &str = "Selene stipend";
 pub fn next_start(r: &Rules, g: &GameState) -> Vec<StartRow> {
     use career::starts::{Kind, Origin, Part};
     let c = content();
-    let best =
-        g.career.best_run_credits.max(if crate::cheat::sandboxed(g) { Fx::ZERO } else { g.run.stats.credits_earned });
+    let best = g.career.best_run_credits.max(g.run.stats.credits_earned);
     let label = |p: &Part| match &p.origin {
         Origin::EveryRun => "Every run".to_string(),
         // 493: with no days to pass before the arrival, or from it on, nothing fades.
@@ -378,16 +377,8 @@ pub(super) fn career(r: &Rules, g: &GameState) -> CareerView {
 /// (535) This timeline's runs so far ([`TimelineRunsView`]).
 pub(super) fn timeline_runs(g: &GameState) -> TimelineRunsView {
     let runs = g.saga.timeline.as_ref().map_or(&g.career.act1.runs, |t| &t.chronicle.runs);
-    // A Sandbox day moves the run's clock and not the calendar, so a run longer than its
-    // stretch of calendar had one (`cheat::sandbox_hold`).
-    // Longer by one alone is a run boredom ended, before its last day's calendar moved: so a
-    // single Sandbox day isn't told, nor any for a run begun before the calendar.
-    let sandboxed = |m: &RunMark, end: &When| !m.start.act1 && m.days > end.day.saturating_sub(m.start.day) + 1;
     let act1_end = Some(career::Ending::Act1End.kind());
-    let counted: Vec<&RunMark> = runs
-        .iter()
-        .filter(|m| m.ended.as_deref() != act1_end && m.end.as_ref().is_some_and(|e| !sandboxed(m, e)))
-        .collect();
+    let counted: Vec<&RunMark> = runs.iter().filter(|m| m.ended.as_deref() != act1_end && m.end.is_some()).collect();
     // The chronicle keeps no research count: the log has each one, by run, since the last fall.
     let researched = |run: u32| {
         let log = g.career.log.iter().rev().take_while(|e| e.kind != "timeline_end");

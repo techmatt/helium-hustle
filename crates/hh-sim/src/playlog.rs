@@ -784,7 +784,6 @@ mod tests {
             serde_json::json!({"kind": "to_arrival"}),
             serde_json::json!({"kind": "earth_tech_row", "upgrade": "x"}),
             serde_json::json!({"kind": "kept_research", "research": "programming"}),
-            serde_json::json!({"kind": "sandbox", "on": true}),
         ];
         let mut found = 0;
         for cheat in kinds {

@@ -361,12 +361,6 @@ function StatusBar({ s }: { s: Store }) {
         </span>
         <CalendarRetire v={v} />
       </span>
-      {/* Sandbox (256): shown whenever on, Cheats on or off. */}
-      {v.sandbox && (
-        <span class="status-sandbox" data-testid="sandbox-tag" {...tip(panelText('status.sandbox'))}>
-          SANDBOX
-        </span>
-      )}
       <span class="status-label">Boredom</span>
       <BoredomBar v={v} full={forcedUp} />
       <span class="status-rate">

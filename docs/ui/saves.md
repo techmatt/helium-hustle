@@ -119,7 +119,7 @@ those left, the write fails and the notice line says so, for the game's own chec
   with its whole action list, every checkpoint, both libraries (435: with the startup mark,
   `libraries.startup`; one with none takes its game's own mark) and the settings. Import is a
   restore: after a confirmation it replaces what the browser holds and reloads to the slot that was in play,
-  paused; the game it replaces joins that slot's autosaves. All of the games and checkpoints
+  paused; the game it replaces is that slot's newest autosave, under Latest. All of the games and checkpoints
   land or none does (429: storage may not take them), and then the game plays on; its autosave is written first. A game this
   build cannot read is left out with its checkpoints (the confirmation says so); with none
   readable nothing is replaced.

@@ -95,6 +95,6 @@ disclosure (`visible` flags, nav tiles); the "new" markers are the UI's own, not
 ## Cheats
 
 Debug actions (`Action::Cheat`, `cheat.rs`), offered only while Cheats are on, among them
-the accelerators and Sandbox (step 2): their own
+the accelerators: their own
 page, [cheats.md](cheats.md). No honest game, the golden or a report uses a cheat (but the sim players' *Sim
 quest*), so none moves `RULES_REVISION`.

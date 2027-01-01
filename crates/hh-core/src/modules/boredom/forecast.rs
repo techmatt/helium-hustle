@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-use super::{clock, escalation, escalation_per_year, grown, multiplier, phase, started};
+use super::{escalation, escalation_per_year, grown, multiplier, phase, started};
 use crate::fx::Fx;
 use crate::modules::economy::BOREDOM;
 use crate::modules::{career, events};
@@ -101,7 +101,7 @@ impl Line {
 }
 
 /// As a day starts, before boredom grows: the line takes the day's point, and the last days make room
-/// for it (not in Sandbox, where boredom stands still). Nothing in Act 1, which has no forecast.
+/// for it. Nothing in Act 1, which has no forecast.
 pub fn open_day(r: &Rules, g: &mut GameState) {
     if career::act1(g) {
         return;
@@ -110,7 +110,7 @@ pub fn open_day(r: &Rules, g: &mut GameState) {
     g.run.boredom_line.note(day, boredom);
     // What was done before the first day counts in it: its day is open already.
     let opened = day == 0 && g.run.boredom_recent.days > 0;
-    if !g.run.sandbox && !opened {
+    if !opened {
         g.run.boredom_recent.open_day(2 * r.p.economy.flow_average_days as u64);
     }
 }
@@ -156,16 +156,15 @@ pub struct Forecast {
 }
 
 /// Whether the forecast is shown: once the Retirement card has come in the career, while boredom can
-/// still retire the run (not in Act 1 or Sandbox, nor once the swarm is here).
+/// still retire the run (not in Act 1, nor once the swarm is here).
 fn open(g: &GameState) -> bool {
     !career::act1(g)
-        && !g.run.sandbox
         && started(g)
         && g.career.seen_events.contains(CARD)
         && g.saga.timeline.as_ref().is_some_and(|t| !t.battle.begun)
 }
 
-/// The first day after `day` (boredom's clock) whose growth can differ: the next phase's, or in the last
+/// The first day after `day` (the run's) whose growth can differ: the next phase's, or in the last
 /// phase its next full year's.
 fn next_change(r: &Rules, day: u64) -> u64 {
     let phases = &r.p.boredom.phase_days;
@@ -213,8 +212,8 @@ pub fn forecast(r: &Rules, g: &GameState) -> Option<Forecast> {
     let cap = super::cap(r, g)?;
     let t = g.saga.timeline.as_ref()?;
     let horizon = t.arrival.saturating_sub(t.day);
-    let (now, mult, per_year) = (clock(g), multiplier(r, g), escalation_per_year(r, g));
-    // The growth on a coming day of boredom's clock.
+    let (now, mult, per_year) = (g.run.day, multiplier(r, g), escalation_per_year(r, g));
+    // The growth on a coming day of the run.
     let growth = |day: u64| grown(r, phase(r, day) as usize - 1, mult, escalation(r, per_year, day));
 
     let today = growth(now);
@@ -233,7 +232,7 @@ pub fn forecast(r: &Rules, g: &GameState) -> Option<Forecast> {
     let net_on = |day: u64| growth(day).saturating_add(others);
 
     let mut b = g.amount(BOREDOM);
-    let mut ahead = vec![(g.run.day, g.amount(BOREDOM))];
+    let mut ahead = vec![(now, g.amount(BOREDOM))];
     let (mut done, mut days, mut net) = (0u64, None, net_on(now));
     while done < horizon && days.is_none() {
         let day = now + done;
@@ -255,13 +254,13 @@ pub fn forecast(r: &Rules, g: &GameState) -> Option<Forecast> {
         };
         b = b.saturating_add(net.mul_int(len as i64)).max(Fx::ZERO).min(cap);
         done += len;
-        ahead.push((g.run.day + done, b));
+        ahead.push((now + done, b));
     }
 
     let change = next_change(r, now);
     let last = r.p.boredom.phase_days.last().copied().unwrap_or(0);
     let next = (growth(change) != today && change - now < horizon).then(|| Step {
-        day: g.run.day + (change - now),
+        day: change,
         rate: growth(change),
         per_year: (change >= last && per_year > Fx::ONE).then_some(per_year),
     });

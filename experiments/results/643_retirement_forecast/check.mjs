@@ -2,7 +2,7 @@
 //
 //   HH_URL=http://localhost:PORT/ node experiments/results/643_retirement_forecast/check.mjs <part>
 //
-//   card    no section before the Retirement card, then there as it comes, in the next run and not in Sandbox
+//   card    no section before the Retirement card, then there as it comes, and in the next run
 //   looks   headline, chart, table and next step agree, at 1280, 2560 and narrow, both themes; folded; the hovers; the swarm first
 //   dream   a player starts dreaming: the date moves out for 20 days, then holds, and the headline never turns back
 //   speed   200x with the page open, the section there against not (the card unseen), CPU a day
@@ -125,9 +125,6 @@ const parts = {
     await d.speed(0);
     await d.panel('retirement');
     check('there on a later run\'s first days', await there(), `day ${await d.day()}`);
-    await evaluate(`document.getElementById('sandbox-toggle').click()`);
-    await sleep(300);
-    check('not in Sandbox', !(await there()));
   },
   async looks() {
     await start({ program: 'sell cloud compute\ndream' });

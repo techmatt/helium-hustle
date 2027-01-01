@@ -4,9 +4,9 @@ The achievements grid (Matt's Dec 7 design, 282; his Dec 9-10 set, 321; six rows
 hands-free, 532): rows of six entries. **A row pays its reward once at most `row_missing_allowed` (1) of its entries are
 missing**; a single entry gives nothing. **Entries are earned only from Act 2 on** (321), in
 any run of any timeline; nothing in the main quest waits on them. Earned entries are kept
-across every retirement and timeline end. Cheats and the Sandbox run count (Matt, Dec 7; 282
-reverses 256's default). Each entry asks the player to master or overdo one mechanic, never
-to avoid one (Matt, Dec 9-10).
+across every retirement and timeline end. Entries count with cheats on (Matt, Dec 7;
+282). Each entry asks the player to master or overdo one mechanic, never to avoid one (Matt,
+Dec 9-10).
 
 ## Rules
 
