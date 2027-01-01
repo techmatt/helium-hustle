@@ -152,8 +152,8 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "6ffc2c474741257b"),
     ("greedy", 1, "1aceded6c23d998b"),
     ("greedy", 2, "83f06e6b27da6e9e"),
-    ("author", 1, "f8ec2c7cf045aee6"),
-    ("author", 2, "d37eb37d7834fd8a"),
+    ("author", 1, "7a92cfd0abac3b36"),
+    ("author", 2, "a62c1d8f78f7edf2"),
     ("casual", 1, "5d2900db3e6dd243"),
     ("casual", 2, "0cb8a9ff862560e1"),
     ("handsoff", 1, "bc6a7dbfa128acb2"),
@@ -511,7 +511,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "2d5a5d0dd4bc46a1";
+const GENERALIST_PIN: &str = "344ad63f26e9db65";
 
 #[test]
 fn the_generalist_is_pinned() {

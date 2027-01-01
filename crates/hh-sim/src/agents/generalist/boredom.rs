@@ -3,15 +3,6 @@
 
 use super::*;
 
-/// Whether a Dream step (command `dream`) is worth more than the earner's (277): its relief
-/// at [`boredom_price`] less its costs ([`step_cost`]).
-pub(super) fn dream_pays(v: &View, dream: &str) -> bool {
-    let price = boredom_price(v);
-    let worth = (-command_boredom(v, dream)) * price - step_cost(v, dream);
-    let earn = earner_cmd(v).map_or(Fx::ZERO, |c| step_worth(v, c, price));
-    worth > earn.max(Fx::ZERO)
-}
-
 /// Dream steps a day the boredom tool program runs (277: the Meditation Garden's worth).
 pub(super) fn dreams_a_day(v: &View) -> Fx {
     programmed(v, roles::dream())

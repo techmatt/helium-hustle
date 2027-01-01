@@ -11,6 +11,7 @@ pub const KNOBS: &[&str] = &[
     "min_gap",
     "max_gap",
     "stale_days",
+    "retire_at",
     "patience",
     "payback",
     "table_hold",
@@ -39,7 +40,6 @@ pub const KNOBS: &[&str] = &[
     "fuel_line",
     "cap_at",
     "dream_tool",
-    "dream_any",
     "ship_reach",
     "ship_goods",
     "grid",
@@ -87,6 +87,9 @@ pub struct Generalist {
     pub(super) min_gap: u64,
     pub(super) max_gap: u64,
     pub(super) stale_days: u64,
+    /// `retire_at=N` (657, a read's arm; percent, 0 off): in Act 2 the run is retired by hand once boredom is at
+    /// this percent of its cap, where no tier does so before boredom ends the run. Strategy, not a rule.
+    pub(super) retire_at: i64,
     pub(super) patience: u64,
     pub(super) payback: u64,
     /// The table's project (AEGIS) holds back the target's credits and the
@@ -99,7 +102,7 @@ pub struct Generalist {
     /// that raises it (the Dome, with its daily cut since 361). Strategy, not a rule; its read:
     /// experiments/results/365_sim_player_pass.
     pub(super) cap_at: i64,
-    /// Boredom, in percent of its cap, from which the axis's tool command runs.
+    /// Boredom, in percent of its cap, from which the boredom tool runs.
     pub(super) tool_at: i64,
     /// The most processors the tool command takes.
     pub(super) tool_procs: u32,
@@ -192,17 +195,11 @@ pub struct Generalist {
     pub(super) ship_day: bool,
     /// This look is late in the run (`ship_day`) with a class open.
     pub(super) late: bool,
-    /// `dream_tool` (366; on for the Humanist since 367, the Rationalist since 498): Dream is the tool command for any
-    /// axis, from `tool_at`% on enough seats to meet the day's growth (at most `tool_procs`),
-    /// and a buyable Meditation Garden is bought instead of the Dome. Off for the Nationalist
-    /// (its base already Dreams, 277). The Rationalist on Theorize held a third less than on Dream
-    /// (498), which still Theorizes for science. Its read: experiments/results/367_dream_and_theorems_boost.
+    /// `dream_tool` (366; on for every axis since 657): Dream is the tool command, from `tool_at`% on enough seats to
+    /// meet the day's growth (at most `tool_procs`), and a buyable Meditation Garden is bought before a Dome.
+    /// Off, the axis's own tool command: Theorize for the Rationalist (a third less fleet, 498), none for the
+    /// Nationalist. Its reads: experiments/results/657_sim_players_dream_and_current_rules.
     pub(super) dream: bool,
-    /// `dream_any` (370, on): Dream as another axis's tool while it pays (277); off, a
-    /// Nationalist or Rationalist without `dream_tool` never Dreams (370's no-tool base). The
-    /// Humanist's own tool is Dream, so it still Dreams on the plain tool seat (245) unless
-    /// `tool_at=100` too.
-    pub(super) dream_any: bool,
     /// `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted (cargo or
     /// none), and its buy line is written whatever the look's credits (they ran short between
     /// looks, and a pad waited for its fuel). Strategy, not a rule; its read:
@@ -251,7 +248,7 @@ pub struct Generalist {
     /// N% of what the timeline's earning pace (credits earned so far over its days, gaps
     /// counted) brings by the arrival, plus the credits on hand. Before it, a class the
     /// pick moved to late (a Dreadnought, the one least built) sat part paid at the arrival:
-    /// 28% of the ship credits in the 378 baseline. Strategy, not a rule.
+    /// 28% of the ship credits in the 378 baseline. A class not yet begun asks the same of its goods (657). Strategy, not a rule.
     pub(super) ship_reach: i64,
     /// `return_at=N` (498; 50): the percent of the price of the science it is short of an item must return to
     /// be bought.
@@ -314,8 +311,8 @@ pub struct Generalist {
     /// seats come on top of main's and Fund's. Strategy, not a rule.
     pub(super) dream_procs: u32,
     /// `boredom_value=N` (378; percent, 300 by default, 100 the plain price): the boredom price ([`boredom_price`]: the run's
-    /// credits a day over the day's boredom) × N / 100, wherever a point is priced (Dream as
-    /// another axis's tool, the credit command's boredom, a Dome's daily cut, a Garden).
+    /// credits a day over the day's boredom) × N / 100, wherever a point is priced (Dream's
+    /// research, the credit command's boredom, a Dome's daily cut, a Garden).
     /// The run average undervalues a day of the run's end, which a point of boredom costs:
     /// at 100 the Nationalist's Dream almost never paid, so its tool never ran. Its read
     /// (with `dream_procs`): experiments/results/378_stronger_parameterized_generalist.
@@ -410,13 +407,14 @@ impl Generalist {
             min_gap,
             max_gap: (k.get("max_gap", 10).max(1) as u64).max(min_gap),
             stale_days: k.get("stale_days", 400).max(1) as u64,
+            retire_at: k.get("retire_at", 0).clamp(0, 100),
             patience: k.get("patience", 40).max(1) as u64,
             payback: k.get("payback", 100).max(1) as u64,
             table_hold: k.get("table_hold", 1) > 0,
             fund_share: k.get("fund_share", 50).clamp(0, 100),
             cap_at: k.get("cap_at", 20).clamp(0, 100),
             tool_at: k.get("tool_at", 33).clamp(0, 100),
-            tool_procs: k.get("tool_procs", 1).clamp(0, 64) as u32,
+            tool_procs: k.get("tool_procs", 2).clamp(0, 64) as u32,
             et: k.get("et", 1) > 0,
             bar: usize::try_from(k.get("bar", 0) - 1)
                 .ok()
@@ -438,11 +436,7 @@ impl Generalist {
             ship_finish: k.get("ship_finish", 1) > 0,
             ship_day: ship_knob("ship_day", 1, 0) > 0,
             late: false,
-            dream: k.get(
-                "dream_tool",
-                i64::from(matches!(axis_knob(k.get("commit", 1)), Some("humanist" | "rationalist"))),
-            ) > 0,
-            dream_any: k.get("dream_any", 1) > 0,
+            dream: k.get("dream_tool", 1) > 0,
             fuel_line: k.get("fuel_line", 1) > 0,
             energy_hold: k.get("energy_hold", 1) > 0,
             appease: k.get("appease", 1).clamp(0, 5) as u32,

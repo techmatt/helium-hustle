@@ -231,18 +231,17 @@ impl Generalist {
         // The tool command, once open:
         // a maker of each input it lacks (245: Dream's He-3), ahead of the cap's building
         // (after it, the Humanist never got its refinery: 0 of 24 seeds reached rank 5).
-        if let Some(tool) = self.boredom_tool(v).filter(|t| command_unlocked(v, t)) {
+        if let Some(tool) = self.tool().filter(|t| command_unlocked(v, t)) {
             let lacks: Vec<&str> = tool_inputs(v, tool).map(|(r, _)| r).filter(|r| !owns_maker(v, r)).collect();
             if let Some(m) = lacks.into_iter().find_map(|r| chain_maker(v, r)) {
                 return Some((m, "the tool's input"));
             }
         }
         // `dream_procs` (378): with the boredom tool running, processors up to that many, so
-        // the tool's seats (Dream's: enough to meet the day's growth, at most `tool_procs` where it
-        // is the axis's own tool) leave main's and Fund's. Ahead of the cap's building: after it, a
+        // the tool's seats (Dream's: enough to meet the day's growth, at most `tool_procs`) leave main's and Fund's. Ahead of the cap's building: after it, a
         // Dome was always there to buy first.
         if self.dream_procs > v.processors && Self::act2(v) && !matches!(aim, Aim::Project(_)) {
-            let running = self.boredom_tool(v).is_some_and(|t| command_unlocked(v, t))
+            let running = self.tool().is_some_and(|t| command_unlocked(v, t))
                 && v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(100) >= c.mul_int(self.tool_at));
             if running {
                 if let Some(x) = self.rank_processors(v, self.dream_procs) {
@@ -254,7 +253,7 @@ impl Generalist {
         if !matches!(aim, Aim::Project(_))
             && cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(100) >= c.mul_int(self.cap_at))
         {
-            // `dream_tool` (366; on since 367): a Dream's relief building (the Meditation Garden) first,
+            // `dream_tool` (366; on for every axis since 657): a Dream's relief building (the Meditation Garden) first,
             // once Dream itself is open (before, a Garden relieves nothing).
             let dreams = self.dream && self.tool().is_some_and(|t| command_unlocked(v, t));
             let garden = v

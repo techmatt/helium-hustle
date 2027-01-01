@@ -33,8 +33,8 @@ priced (one Load fills one pad since 513): skilled gives them seats of their own
   paid for, or nothing pays back soon. Saved for from a run's first days, either held up the first launch.
 - Late in a run, boredom at 85% of its cap (`LATE_AT`), it buys nothing more for itself.
 - A Recreation Dome or a Meditation Garden is bought only while the days it adds to the run,
-  at the run's credits a day, are worth its price. The Humanist's Gardens without this took
-  two credits in five.
+  at the run's credits a day, are worth its price, on every axis (the Garden first, once Dream is open; 657). The
+  Humanist's Gardens without this took two credits in five.
 - While it grows, past the first three processors (`rank_procs`), none is bought that the run
   has no energy for: one run stood at 0 energy for two thousand days with a Data Center to every
   Solar Panel. A grown run buys on, as a rank's Fund research is paid for in processors.

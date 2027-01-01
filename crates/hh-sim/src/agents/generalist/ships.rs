@@ -13,7 +13,11 @@ impl Generalist {
     /// the arrival (its credits earned so far over the days it has run, gaps counted), plus the credits
     /// on hand. Every class passes with the knob at 0, before the timeline has earned anything,
     /// or with no timeline. (A first form read the pace off the credits paid into ships: one
-    /// slow start held every class shut, and the ships' pace stayed at nothing.)
+    /// slow start held every class shut, and the ships' pace stayed at nothing.) A class not
+    /// begun asks the same of each good: that what it costs past what is on hand comes in that share of the days left,
+    /// from what the base makes of it past what it eats and the one a day a processor buys. (The launches' fuel and the
+    /// gaps aren't counted: the percent leaves room for them.) (657: casual paid all of a
+    /// Cutter's credits in most timelines and never its propellant).
     pub(super) fn ship_reachable<'v>(
         &self,
         v: &'v View,
@@ -29,7 +33,21 @@ impl Generalist {
         } else {
             Fx::MAX
         };
-        move |x: &hh_core::view::ProjectView| !on || owed(x, "credits") <= budget
+        let days = Fx::from_int(cal.left as i64).mul_ratio(self.ship_reach, 100);
+        let flows = flows(v);
+        let comes = move |r: &str, owes: Fx| {
+            // (A maker idle on a full store too: the ship makes room.)
+            let made = v.buildings.iter().filter_map(|b| b.produces.get(r).map(|q| q.mul_int(i64::from(b.owned))));
+            let spare = made.fold(Fx::ZERO, |a, q| a + q) - flows.get(r).map_or(Fx::ZERO, |f| f.1);
+            let bought = if buyable(v, r) { Fx::ONE } else { Fx::ZERO };
+            owes <= amount(v, r) + (spare.max(Fx::ZERO) + bought) * days
+        };
+        move |x: &hh_core::view::ProjectView| {
+            // (By credits: excess production flows into every open class on its own.)
+            let begun = x.progress.get("credits").is_some_and(|n| *n > Fx::ZERO);
+            let goods = || x.costs.keys().all(|r| r == "credits" || comes(r, owed(x, r)));
+            !on || (owed(x, "credits") <= budget && (begun || goods()))
+        }
     }
 
     /// The ship classes paid beside the projects, first first: the shortest color's (`lead`), `ship`, and

@@ -58,8 +58,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 - **Ideology parity (Matt, 2026-11-27; 130, targets placeholders).** One committed player per
   axis at each skill (funds its axis, uses its boredom tool, a
   sensible retirement), read by `hh-sim axes`. *Since 221* each is the generalist committed
-  to the axis (medium less what it does not know, 433; *since 245* it runs its axis's tool command,
-  Dream or Theorize, as the Nationalist buys Domes; *since 498* every axis buys Act 2 research, the Abstract Theorems included, by what it returns for its price, and *since 367* the Humanist buys a Meditation Garden instead of a Dome while one is buyable); `axes` reports each axis's
+  to the axis (medium less what it does not know, 433; *since 657* Dream is its boredom tool on every axis, with
+  a Meditation Garden bought ahead of a Dome; *since 498* every axis buys Act 2 research, the Abstract Theorems included, by what it returns for its price); `axes` reports each axis's
   result against the bars below, so a weak or broken axis shows as a number. **Skilled
   bars (Matt, Dec 27; 521, Act 1 being one run since 288):** rank 5 in run 1 on every axis, the axes' mean
   days within 15% of each other (the latest at most 15% after the soonest). A bar today's play misses
@@ -121,8 +121,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   [checkpoints.md](../checkpoints.md)): batch edits to the generalist, and never run two engine items side by side.
 - **`ab`'s content arms run on the main box only.** A question about wins goes to the strong player's timelines 3-4
   from a fork; credits or waves are read instead where they settle sooner.
-- **The sim baseline** is `experiments/results/551_fleet_balance_two_ways/`, or a later item's that replaces it. It predates
-  608, 625 and 635; the newest snapshot, timelines 1 and 2 only, is `experiments/results/625_own_ships_by_earth_tech_and_winnable_wave_one/`.
+- **The sim baseline**, the newest full read of the players, is `experiments/results/657_sim_players_dream_and_current_rules/`
+  (revision 291; the Nationalist's timelines 1 to 4 at every tier), or a later item's that replaces it.
 - **Boredom is calibrated in Matt's own play:** he thinks the sim players are bad at breaking Dream.
 - **Warning checks.** Surfaced, never gating; which are on: `scripts/warning_checks.py`'s docstring.
 - **The effect audit (Matt, 2026-12-20; 428).** `python scripts/effect_audit.py`

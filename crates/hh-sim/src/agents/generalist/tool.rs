@@ -3,34 +3,27 @@
 use super::*;
 
 impl Generalist {
-    /// The committed axis's boredom tool when it is a command (Dream, Theorize; the
-    /// Nationalist's is a building, the Dome).
+    /// Its boredom tool's command: Dream, whatever its axis (657), or with `dream_tool=0` the axis's own (Dream,
+    /// Theorize; none for the Nationalist, whose tool is a building, the Dome). None with `tool_procs=0`.
     pub(super) fn tool(&self) -> Option<&'static str> {
+        if self.tool_procs == 0 {
+            return None;
+        }
         if self.dream {
             return Some(roles::dream()).filter(|d| !d.is_empty());
         }
         roles::tool_command(self.axis)
     }
 
-    /// The boredom tool it runs: the axis's tool command, else (277) Dream in Act 2 while
-    /// a Dream is worth more than an earner's step, boredom priced ([`boredom_price`]).
-    pub(super) fn boredom_tool(&self, v: &View) -> Option<&'static str> {
-        self.tool().or_else(|| {
-            Some(roles::dream())
-                .filter(|d| self.dream_any && !d.is_empty() && v.earth_tech.is_some() && dream_pays(v, d))
-        })
-    }
-
     /// Processors the boredom tool takes now (at most `spare`): none unless it is
-    /// open and boredom is at `tool_at`% of its cap or past;
-    /// one when a step relieves at least a day's growth (or relieves by an effect, as Dream),
-    /// else up to `tool_procs`. Dream as another axis's tool (277): enough to meet the day's
-    /// growth.
+    /// open and boredom is at `tool_at`% of its cap or past; Dream's enough to meet the day's growth, at most
+    /// `tool_procs` (657: two, as a third costs the run more than the days it adds earn); Theorize's one
+    /// while a step relieves at least a day's growth, else up to `tool_procs`.
     pub(super) fn tool_seats(&self, v: &View, spare: u32) -> u32 {
         if self.opening(v) {
             return 0;
         }
-        let Some(tool) = self.boredom_tool(v).filter(|t| command_unlocked(v, t)) else { return 0 };
+        let Some(tool) = self.tool().filter(|t| command_unlocked(v, t)) else { return 0 };
         // Act 1 has no cap (288): no seat on the tool.
         if v.boredom.cap.is_none_or(|c| v.boredom.amount.mul_int(100) < c.mul_int(self.tool_at)) {
             return 0;
@@ -40,11 +33,6 @@ impl Generalist {
             return 0;
         }
         let relief = -command_boredom(v, tool);
-        if self.tool().is_none() && relief > Fx::ZERO {
-            // Checked (345): a saturated rate (escalation at `Fx::MAX`) over a relief under 1.
-            let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
-            return u32::try_from(seats).unwrap_or(u32::MAX).min(spare);
-        }
         // `dream_tool` (367): enough Dreams to meet the day's growth, at most `tool_procs`.
         if self.dream && relief > Fx::ZERO {
             let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);

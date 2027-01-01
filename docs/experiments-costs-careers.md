@@ -6,7 +6,8 @@ What a read of `timelines` or `handsfree` careers costs on this machine and its 
 **A tier's fleet** (433): `timelines --timelines 4 --player TIER --ideology AXIS --json --lean`,
 the fleet that met each arrival in `falls[].end.fleet_strength` (its timeline `end.number`; `fleet.strength` is that morning's, for the split by maker, and can differ),
 paired by `python scripts/farm_pair.py --mean 2-4 --keys strength BASE=F ARM=F ...`: 24 seeds farmed ~45-60 s,
-48 seeds ~90 s (a commit's first farm job ~2 min more; 484's grown careers: 24 seeds 75-210 s).
+48 seeds ~90 s (a commit's first farm job ~2 min more; 484's grown careers: 24 seeds 75-210 s; 657's on the main box alone: 24 seeds × 3 timelines
+75 s casual, 130 s medium and skilled, 48 × 4 210 s and 350 s).
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
 timeline's `fleet` (its strength in three parts, [simulator-measuring.md](simulator-measuring.md)),

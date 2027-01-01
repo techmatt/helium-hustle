@@ -42,6 +42,7 @@ timeline's; `atlas.paid` what he took; `atlas.insight_gained` every rise in the 
 
 **When a thing was done** (613): `end.chronicle.pins[]` is `{at: {day}, kind, id}`, `day` the calendar day counted from 2100's
 first (so no timeline's first day is 0: `timeline::first_day`); a pin with `at.act1` counts Act 1's own days.
+`done` names only some projects (`timelines.rs`, `TRACKED_PROJECTS` and `REPEATED`); the pins hold the rest, the Laser Uplink among them.
 
 **What Focus gave a track** (447, `timelines --json` without `--lean`): each timeline's
 `falls[].earth_tech.focused`, by track, up to the arrival, gaps included; `tracks` beside it has

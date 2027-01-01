@@ -233,8 +233,8 @@ impl Generalist {
                 .map_or(Fx::ZERO, |b| self.copies_worth(v, b, *value - Fx::ONE, days)),
             ResearchEffect::LoadPerExecution { value } => {
                 let load = v.pads.iter().map(|p| p.load).max().filter(|l| *l > Fx::ZERO);
-                // (The pads show the size with its multiplier in, the item's is before it.)
-                let next = *value * self.markets.load_mult;
+                // (The pads show the size with its multiplier in, the item's is before it; whole units, 651.)
+                let next = (*value * self.markets.load_mult).floor_whole();
                 load.filter(|l| *l < next).map_or(Fx::ZERO, |l| {
                     let steps = launches * pace * self.markets.cargo * (Fx::ONE / l - Fx::ONE / next);
                     // (A Load is a step and its energy.)
@@ -298,7 +298,7 @@ impl Generalist {
                 continue;
             }
             if k.id == roles::dream() {
-                // (A seat a day, as many as the day's growth asks.)
+                // (A seat a day, as many as the day's growth asks and the tool takes.)
                 let relief = (-command_boredom(v, &k.id)).max(Fx::ZERO);
                 let cost = step_cost(v, &k.id);
                 if relief > Fx::ZERO {
@@ -306,7 +306,8 @@ impl Generalist {
                         .checked_div(relief)
                         .unwrap_or(Fx::ONE)
                         .ceil_int()
-                        .clamp(1, i64::from(v.processors.max(2) / 2));
+                        .clamp(1, i64::from(v.processors.max(2) / 2))
+                        .min(i64::from(self.tool_procs));
                     out += (relief * price - cost - earn).max(Fx::ZERO).mul_int(seats) * days;
                 }
             } else if k.produces.contains_key("credits") {
@@ -459,7 +460,7 @@ impl Generalist {
     }
 
     /// The research the objective needs: a rank's Fund command's, then (once that is done)
-    /// its axis's tool command's (245).
+    /// its boredom tool's (245).
     pub(super) fn focus(&self, v: &View) -> Option<&'static str> {
         // The quest's building behind research (272: The Lunar Frontier's Proving Grounds behind its
         // Charter): that research.

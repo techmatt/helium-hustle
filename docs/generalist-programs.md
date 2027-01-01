@@ -23,10 +23,12 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   (`rank_line`). Introspect's processors
   ([generalist-insight.md](generalist-insight.md)) and the boredom tool share a tab, a day for each processor of theirs in turn.
   The boredom tool runs from `tool_at`% of boredom's
-  cap on seats past main's, Fund's and Introspect's, whatever the objective: Dream for the Humanist and
-  the Rationalist (`dream_tool`: seats for the day's growth, at most `tool_procs`: one by default; a buyable Meditation Garden instead of
-  a Dome). The Rationalist's own Theorize runs for its science: as the boredom tool it eased too little
-  (runs half as long, a third less fleet, 498).
+  cap on seats past main's, Fund's and Introspect's, whatever the objective. It is Dream for every axis
+  (`dream_tool`; 657): processors for the day's growth, at most two (`tool_procs`), and a buyable Meditation Garden before
+  a Dome. One Dream a day leaves runs short; a third costs the run more energy and work than the days it adds
+  earn, and so does starting at 15% of the cap. Starting at 60%, or retiring by hand at 75%, loses whole days of a
+  grown base ([657's write-up](../experiments/results/657_sim_players_dream_and_current_rules/README.md)). The Rationalist's own Theorize runs for its science: as
+  the boredom tool it eased too little (runs half as long, a third less fleet, 498).
 - **Under `grow` (Act 2, 484):** the loads name their goods while the next building waits on one a
   pad would take; every active pad's fuel is kept (and the Fuel Cells' burn), once the run has
   launched or a pad is half full; once Buy Energy is open it fills the store whenever
@@ -47,8 +49,7 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   today's modifiers, from the config's phases, 430; plus what commands added a day this run),
   since it brings the forced retirement and its years-long gap nearer. The credit command is
   the one whose step is worth most after its boredom at that price (Idle's 1 credit, no
-  boredom, when no sale beats it); `boredom_value` scales that price. With `dream_tool=0` a
-  Nationalist runs Dream while a Dream's relief at that price, less its costs (energy too), beats an
-  earner's step. With `dream_procs`, while the tool runs, it buys processors up to that
+  boredom, when no sale beats it); `boredom_value` scales that price. Dream's seats don't ask it: priced
+  so, a Nationalist ran two to three Dreams a day with no Garden and starved its buildings of energy (657). With `dream_procs`, while the tool runs, it buys processors up to that
   many (ahead of the boredom cap's building), so the tool's seats come on top of main's and
   Fund's. Act 1 is a tutorial and not a balance target: no price there.

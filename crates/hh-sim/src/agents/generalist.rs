@@ -233,7 +233,14 @@ impl Agent for Generalist {
         // Retirement: nothing has moved for `stale_days`.
         let v = p.view();
         let sig = Self::signature(v);
-        if sig != self.moved.1 {
+        // (657: or, for the `retire_at` read, boredom is far enough along.)
+        let bored = self.retire_at > 0
+            && Self::act2(v)
+            && v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(100) >= c.mul_int(self.retire_at));
+        if bored && v.can_retire {
+            let _ = p.apply(&Action::Retire);
+            p.refresh();
+        } else if sig != self.moved.1 {
             self.moved = (v.day, sig);
         } else if v.can_retire && v.day.saturating_sub(self.moved.0) >= self.stale_days {
             let _ = p.apply(&Action::Retire);

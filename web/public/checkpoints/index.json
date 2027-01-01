@@ -15,7 +15,7 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qpower_boot_sequence",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
@@ -41,7 +41,7 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qsmelting",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
@@ -68,7 +68,7 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qfirst_shipment",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
@@ -96,7 +96,7 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qfull_load",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
@@ -107,7 +107,7 @@
   {
     "config_hash": "bacd270c90d13e52",
     "content_code": "b18f4f4e12a874be",
-    "day": 451,
+    "day": 496,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -125,18 +125,18 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qdouble_duty",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
     "run": 1,
     "seed": "193147",
-    "tick": 451
+    "tick": 496
   },
   {
     "config_hash": "bacd270c90d13e52",
     "content_code": "b18f4f4e12a874be",
-    "day": 465,
+    "day": 510,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -155,18 +155,18 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qtrade",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
     "run": 1,
     "seed": "193147",
-    "tick": 465
+    "tick": 510
   },
   {
     "config_hash": "bacd270c90d13e52",
     "content_code": "b18f4f4e12a874be",
-    "day": 821,
+    "day": 904,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -186,18 +186,18 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qa_voice",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
     "run": 1,
     "seed": "193147",
-    "tick": 821
+    "tick": 904
   },
   {
     "config_hash": "bacd270c90d13e52",
     "content_code": "b18f4f4e12a874be",
-    "day": 1526,
+    "day": 1694,
     "format": "hh-checkpoint/1",
     "holds": {
       "achievements": [],
@@ -218,13 +218,13 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qdeep_space_telescope",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
     "run": 1,
     "seed": "193147",
-    "tick": 1526
+    "tick": 1694
   },
   {
     "config_hash": "bacd270c90d13e52",
@@ -277,13 +277,13 @@
       }
     ],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qexperiments_service",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
     "run": 2,
     "seed": "193147",
-    "tick": 3064
+    "tick": 3642
   },
   {
     "config_hash": "bacd270c90d13e52",
@@ -336,18 +336,18 @@
       }
     ],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qexperiments_service",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
     "run": 2,
     "seed": "193147",
-    "tick": 3064
+    "tick": 3642
   },
   {
     "config_hash": "bacd270c90d13e52",
     "content_code": "b18f4f4e12a874be",
-    "day": 1526,
+    "day": 1694,
     "dev": true,
     "format": "hh-checkpoint/1",
     "holds": {
@@ -380,13 +380,13 @@
       }
     ],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qdeep_space_telescope",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
     "run": 1,
     "seed": "193147",
-    "tick": 1526
+    "tick": 1694
   },
   {
     "config_hash": "bacd270c90d13e52",
@@ -403,7 +403,6 @@
         "Long Haul",
         "Freight Line",
         "Deep Thought",
-        "Arbitrageur",
         "Full Roster",
         "Big Earner",
         "Timeline Tycoon",
@@ -448,7 +447,8 @@
         {
           "timeline": 3,
           "waves": [
-            1
+            1,
+            2
           ]
         },
         {
@@ -499,12 +499,12 @@
       }
     ],
     "player": "generalist:commit=1,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
-    "player_code": "fe1d703c1727136b",
+    "player_code": "bc329b00390d91e4",
     "quest": "qsilenced",
     "rules_code": "54c27f33568cb940",
     "rules_revision": 291,
     "run": 1,
     "seed": "193147",
-    "tick": 62194
+    "tick": 62521
   }
 ]

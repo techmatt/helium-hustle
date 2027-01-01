@@ -30,7 +30,7 @@ careers (`vs-human --skilled` sets one beside it).
 **Gaps to skilled** (326's proposal, read on fresh seeds 4843-4866, 8 timelines; the gap is
 the paired mean first mothership fall behind skilled's, never counted as timeline 9;
 [326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md). The mothership's fall is now sized to timeline 2 for skilled, 4 for medium and 8 for casual ([rulings/battle.md](rulings/battle.md)); at
-551 skilled took 2, medium 4 and casual none in 12: [551's write-up](../experiments/results/551_fleet_balance_two_ways/README.md)):
+657 half of skilled took 2 and all by 4, 2 of 48 medium by 4, casual none: [657's write-up](../experiments/results/657_sim_players_dream_and_current_rules/README.md)):
 
 | Player | Gap it should keep | Revision 121 |
 |---|---|---|
@@ -64,7 +64,7 @@ the generalist tiers play none. What a plan is and how the author follows it:
   `loadout=<path>`, docs/experiments.md, the author's `plan=` and `strat=`, and the generalist's `talents=`); a name
   labels a player (`slow=generalist:min_gap=200`); an unknown knob is an error.
 - **Program slots:** the author's five (main, Dream, Fund, market, construction; main and
-  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 Introspect and its axis's tool command, 3 Buy Energy, 4 Promote in Act 2; the side
+  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 Introspect and Dream, 3 Buy Energy, 4 Promote in Act 2; the side
   driver's the last; the hands-off player's its loadout's.
 - **Who seats processors, and when** (a run starts with one on A, 436): the generalist and
   the author (`set_seats`) at every look, the run's day 0 included; hands-off by its loadout's

@@ -111,6 +111,12 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   return over the career, used wherever Insight is weighed. Artificial Cognition is built again after timeline 1 only when it
   pays by that estimate. ATLAS is paid only for an action that would cost more than its Insight price, decided action by action (this
   replaces 477's 100%); paying is something medium and skilled know, not casual. Early runs use Dream.
+- **How they play boredom (*default, 657*, under 652's weaker Dream; [read](../../experiments/results/657_sim_players_dream_and_current_rules/README.md)).** Every tier on every axis runs Dream from a third of
+  the boredom cap, on at most two processors, and buys a Meditation Garden ahead of a Dome while the days it adds are worth its price.
+  This is a plain correction, so casual plays it too, and so is the other: no tier begins a ship whose goods can't come in time
+  (`ship_reach`: [../generalist-ships.md](../generalist-ships.md)). Longer runs still pay: retiring by hand at 75% of the cap read worse on the Nationalist
+  and the Humanist. Re-read on the same rules and kept: both talent orders after 635, the 6% a talent point returns, the ranks an Act 2 run
+  plays to, what Earth Tech is steered to, and the Laser Uplink funded when it pays.
 - **Programs in the current language (Matt, 2026-12-21; 433).** The players write programs
   with what the language now has where a line earns its place (processors repeat, `until
   done:`, `fund <x> up to rank K`, `buy land up to N`; `if` and `while` for medium and skilled

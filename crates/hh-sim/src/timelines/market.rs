@@ -75,6 +75,10 @@ pub struct RunRead {
     /// Earth Tech points sent.
     pub earth_tech: Fx,
     pub dreams: u32,
+    /// (657) Theorizes, the other boredom tool that is a command.
+    pub theorizes: u32,
+    /// (657) The most Meditation Gardens owned at once.
+    pub gardens: u32,
     pub introspects: u32,
     pub promotes: u32,
     /// The most Arbitrage Engines working at once.
@@ -163,6 +167,8 @@ impl Tracker {
             x.credits += rise(now.0, c, new_run);
             x.earth_tech += rise(sent, was_sent, false);
             x.dreams += ran("dream");
+            x.theorizes += ran("theorize");
+            x.gardens = x.gardens.max(g.run.buildings.get("meditation_garden").map_or(0, |b| b.owned));
             x.introspects += ran("introspect");
             x.promotes += rise(now.3, p, new_run);
             x.engines = x.engines.max(g.working("arbitrage_engine"));

@@ -86,7 +86,7 @@ impl Generalist {
         } else {
             0
         };
-        // Introspect's processors (601), then the axis's tool command (245), on seats past one for main and Fund's.
+        // Introspect's processors (601), then the boredom tool (245), on seats past one for main and Fund's.
         // Both run on the tool's tab, a day for each processor of theirs in turn.
         let on_insight = if hold { 0 } else { self.introspect_seats(v, total.saturating_sub(on_fund + 1)) };
         let on_dream = self.tool_seats(v, total.saturating_sub(on_fund + on_insight + 1));
@@ -155,7 +155,7 @@ impl Generalist {
             p.put_program(FUND, fund_lines, None);
         }
         let v = p.view();
-        let both = [(cases::introspect(), on_insight), (self.boredom_tool(v), on_dream)];
+        let both = [(cases::introspect(), on_insight), (self.tool(), on_dream)];
         let alone = on_insight == 0 || on_dream == 0;
         let line = |(cmd, n): (Option<&'static str>, u32)| {
             cmd.filter(|_| n > 0).map(|c| Entry::command(c, if alone { 1 } else { n }))
@@ -199,7 +199,8 @@ impl Generalist {
             *rooms.entry(g).or_default() += (x.capacity - x.cargo).max(Fx::ZERO);
         }
         let per_load = v.pads.iter().map(|x| x.load).max().filter(|l| *l > Fx::ZERO).unwrap_or(Fx::ONE);
-        let loads_of = |g: &str, room: Fx| (room.min(amount(v, g)) / per_load).ceil_int();
+        // (657: whole units only, as a Load takes them since 651: part of one on hand fills nothing.)
+        let loads_of = |g: &str, room: Fx| (room.min(amount(v, g).floor_whole()) / per_load).ceil_int();
         let loads: i64 = rooms.iter().map(|(g, room)| loads_of(g, *room)).sum();
         // `energy_hold` (335): in Act 2, while the target costs more energy than is on hand,
         // the main program's and Fund's energy-eating lines pause but the fuel's and the

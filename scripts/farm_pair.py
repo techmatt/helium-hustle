@@ -81,6 +81,28 @@ def introspecting(f):
     return f["market"]["command_runs"].get("introspect", 0) / days if days else None
 
 
+def played(f):
+    """The timeline's runs (601; the last record is the next timeline's first day)."""
+    return [r for r in f["market"]["runs"] if r["days"] > 2]
+
+
+def days_a_run(f):
+    """Over the runs boredom or the player ended: the last is cut by the arrival."""
+    runs = played(f)
+    return mean(r["days"] for r in runs[:-1] or runs) if runs else None
+
+
+def a_day(*keys):
+    """Runs of commands a day played: as a processor runs one a day, the processors on them."""
+    return lambda f: sum(r.get(k, 0) for r in played(f) for k in keys) / sum(r["days"] for r in played(f)) if played(f) else None
+
+
+def gardens(f):
+    """The most Gardens owned at once, a mean over the runs; None for a read farmed before 657."""
+    runs = [r["gardens"] for r in played(f) if "gardens" in r]
+    return mean(runs) if runs else None
+
+
 def pinned(kind):
     """How many of a kind (`research`, `project`) the timeline finished, each run's and each copy counted."""
     return lambda f: sum(p["kind"] == kind for p in f["end"]["chronicle"]["pins"])
@@ -105,6 +127,11 @@ MEASURES = {
     "launches": lambda f: float(f["end"]["launches"]),
     "first launch day": lambda f: f["market"]["first_launch"][0] if f["market"]["first_launch"] else None,
     "runs": lambda f: f["runs"],
+    # (657: the boredom tools, over the days played.)
+    "days a run": days_a_run,
+    "Dreams a day": a_day("dreams"),
+    "Dream and Theorize processors": a_day("dreams", "theorizes"),
+    "Gardens a run": gardens,
     "strength": lambda f: f["end"]["fleet_strength"],
     # (601: the three parts `strength` splits into; a read farmed before it has none, and shows blanks.)
     "strength: own ships": lambda f: f["fleet"]["own_strength"],

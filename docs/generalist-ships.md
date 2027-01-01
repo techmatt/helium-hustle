@@ -23,6 +23,12 @@ rules (docs/rulings/sim.md); each knob in one line:
   at the arrival: 28% of the ship credits in 378's baseline. With every open class out of
   reach, no ship is funded, but `idle_ships` and `ship_day` still hold credits
   as for one; those credits count toward the reach, so the cheapest class comes back in.
+  A class not yet begun asks the same of its goods (657): what the base makes of each past its use, and one a day bought, brings what it
+  costs in that percent of the days left. Before, casual ended 19 to 21 timelines in 24 with a Cutter fully paid in credits and its
+  propellant owed, a third of its ship money: a processor buys one propellant a day, and a Cutter asks thousands. Casual's fleet gained 4 and 6
+  in timelines 2 and 3 (SE 1.5); medium's and skilled's read level.
+  Read and left out (657): more makers of the good a paid ship waits on, and a higher daily rate for it. Both strand fewer ships, but the fleet
+  read level and skilled earned less.
 - **`ship_day`** (340; on, 0 off): in Act 2, once boredom is at 85% of its cap (`LATE_AT`, 484)
   with a class open, the building pick skips a bottleneck's maker and stops after the boredom cap's
   building, `pg_run`'s Proving Grounds excepted (they are Earth Tech's, not the run's), and

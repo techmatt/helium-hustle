@@ -55,7 +55,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   launch energy spread over a load counts as use.
 - **Research:** in Act 2 what returns most for its science
   ([generalist-research.md](generalist-research.md)). In Act 1 cheap research first, then the objective's (a rank's Fund research, then
-  its axis's tool's; the quest building's), then the table's, then the cheapest. Only research whose
+  its boredom tool's; the quest building's), then the table's, then the cheapest. Only research whose
   prerequisite is done this run counts. Never one that only sets a career flag (the program
   language, the fast speeds) nor Grid Recalibration (it buys power plants by price and would pay the surcharge on
   each): `agents::buys_research`. While a rank is funded, no science is
@@ -117,7 +117,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   an A/B names its own, no table row needed: `--knobs "talents=logic-root+logistics-head+..."`,
   `<id>#1` a split's part 1), then whatever opens in the tree's order; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth
-  Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs.
+  Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs
+  (`retire_at` retires sooner, for a read: it lost fleet, 657).
 
 **Special cases** (`generalist/cases.rs`; it names no building, command or research
 elsewhere, the Mass Driver's id aside (hh-core's `shipments::MASS_DRIVER`), held so by

@@ -101,5 +101,7 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 8783-8830 | 619 | 277-278 | fresh | the same | the hands-free set, main 09986b0b against the retuned set |
 | 8783-8794 | 622 | 279 | check | the same, native | main 09986b0b's hands-free set on the later rules: the same careers |
 | 8879-8974 | 625 | 280 | fresh | `timelines --timelines 2 --player casual\|medium\|skilled --ideology nationalist --json` | a snapshot of each tier's first two timelines: ships by Earth Tech's classes, wave 1 at 1.3 times |
+| 7815-7838 | 657 | 291 | tuning | T3, every ideology | about 60 arms: Dream's processors and start, Gardens, retiring sooner, talent orders, ranks, Earth Tech, the Uplink, a ship's goods; T4 medium and T3 skilled at two ship prices by `--config` |
+| 8975-9022 | 657 | 291 | fresh | T4 | all tiers as the Nationalist, 23532220 (main's players) against 18dded45; 8975-8998 T3 every tier as the Humanist and the Rationalist, and the skilled Humanist at one and three Dreams |
 
-Next free: 8975
+Next free: 9023
