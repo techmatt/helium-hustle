@@ -55,7 +55,7 @@ too costly to represent is never reached.
   Science as it is made, so what is sent to Earth moves with it. The resource's
   breakdown names the rank. Never what a Buy command buys, a starting stock, a one-time reward or the
   Cortex's flat Insight a day ([cortex.md](cortex.md)).
-- **Boredom tool:** × `1 + tool_gain_per_rank × r`, or `1 − tool_loss_per_rank × |r|` below zero,
+- **Boredom tool:** × `1 + gain × r`, `gain` the axis's own in `tool_gain_per_rank` (652), or `1 − gain × tool_loss_share × |r|` below zero,
   never under `tool_floor` (`ideology::tool_factor`): the Recreation Dome's cap and daily cut
   ([boredom.md](boredom.md)), Dream's relief ([dream.md](dream.md)), Theorize's Science, before the
   output factor above (522; its relief takes no rank: [commands.md](commands.md)). A building's or command's content `ideology` field names the axis whose tool it is. Exact, rounded only
@@ -152,8 +152,8 @@ Ideologies panel is open ([programs-readings.md](programs-readings.md)).
 | `fund_cross_penalty` | 0.5 | 0 to 10 | Fraction of the push taken from each other axis. |
 | `output_gain_per_rank` | 0.03 | 0 to 10 | An axis's outputs (the resources its content rows name) are made this share more per rank above 0. |
 | `output_loss_per_rank` | 0.015 | 0 to 1 | An axis's outputs are made this share less per rank below 0, never below nothing. |
-| `tool_gain_per_rank` | 0.1 | 0 to 10 | An axis's boredom tool works this share better per rank above 0. |
-| `tool_loss_per_rank` | 0.05 | 0 to 1 | An axis's boredom tool works this share worse per rank below 0. |
+| `tool_gain_per_rank` | humanist 0.05, nationalist 0.1, rationalist 0.1 | 0 to 10 | Each axis's boredom tool works its own share better per rank above 0. |
+| `tool_loss_share` | 0.5 | 0 to 1 | A boredom tool works this much of its axis's gain worse per rank below 0. |
 | `tool_floor` | 0.2 | 0 to 1 | The least share of its base an axis's boredom tool ever works at. |
 | `land_cut_per_rank` | 0.04 | 0 to 1 | The next land purchase costs this share less per Humanist rank above 0. |
 | `land_cut_max` | 0.8 | 0 to 1 | The most Humanist ranks ever cut the land price by. |

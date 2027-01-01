@@ -20,7 +20,7 @@ Every per-rank effect is linear in the rank; a passive line does nothing at a ne
 ## Humanist
 
 - **Outputs:** Helium-3 and Insight, +3% a rank above 0, −1.5% a rank below.
-- **Boredom tool:** Dream: relieves 1 boredom each time it runs; costs 5 Energy, 0.25 Helium-3. +10% a rank above 0, −5% a rank below, never under 20% of that.
+- **Boredom tool:** Dream: relieves 1 boredom each time it runs; costs 5 Energy, 0.25 Helium-3. +5% a rank above 0, −2.5% a rank below, never under 20% of that.
 - **Passive:** the next land purchase costs 4% less per positive rank (at most 80% less).
 
 | Rank | Kind | Milestone |

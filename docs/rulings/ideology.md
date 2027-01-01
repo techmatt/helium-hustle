@@ -15,7 +15,10 @@ least score carried: [retirement.md](retirement.md), *A softer fade*.
   - *Theorize's Science, not its relief* (Matt, Dec 27; 522): the tool
     line scales it, with the output line on top; the relief is flat. Dream is the main direct cut; the
     Rationalist fights boredom by making science for the Theorems.
-  - *Losses at half rate:* funding one axis lowers two, and rank 10 puts the others near −8. A tool
+  - *Each tool its own gain a rank* (Matt, Dec 31; 652; one number served all three): Dream gains 5%, the
+    Recreation Dome and Theorize 10%. Why: Dream's rank multiplies what the Gardens add, and together they let one
+    Dream a day last a 14-year run ([boredom.md](boredom.md), *Dream*).
+  - *Losses at half rate*, a tool's at half its own gain: funding one axis lowers two, and rank 10 puts the others near −8. A tool
     never works under a fifth of its base.
   - *Land for Humanist:* everything needs it, and it works only while the rank holds (read at each
     purchase, at most −80%; land owned never changes). Rationalist adds to Earth's own research, the

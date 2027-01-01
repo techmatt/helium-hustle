@@ -111,7 +111,7 @@ pub struct AxisView {
     /// Scores (in size) where this rank and the next start, for a progress bar.
     pub rank_score: Fx,
     pub next_rank_score: Fx,
-    /// What its boredom tool works at now (`ideology::tool_factor`: 1.5 at rank 5).
+    /// What its boredom tool works at now (`ideology::tool_factor`: a Dome's 1.5 at rank 5).
     pub tool: Fx,
     /// Its milestone slots (283), in rank order.
     pub milestones: Vec<ideology_effects::MilestoneView>,
@@ -448,7 +448,7 @@ fn axes(r: &Rules, g: &GameState) -> Vec<AxisView> {
                 rank,
                 rank_score: ideology::score_for_rank(r, rank.abs()),
                 next_rank_score: ideology::score_for_rank(r, rank.abs() + 1),
-                tool: ideology::tool_factor_at(r, rank),
+                tool: ideology::tool_factor_at(r, a, rank),
                 milestones: ideology_effects::milestones(r, g, a),
             }
         })

@@ -15,6 +15,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 290 | 652_weaker_gardens_and_dream_rank | Each Meditation Garden adds 0.25 to every Dream (was 0.5). Dream gains 5% a Humanist rank (was 10%) and loses 2.5% below 0 (was 5%); the Dome and Theorize keep theirs. 289 → 290. | Matt (Dec 31): one Dream a day lasted a 14-year run; the Gardens and the rank multiplied each other. |
 | 289 | 651_whole_unit_loads_and_small_fixes | Load Pads and the Mass Driver take whole units only, a Load's size rounded down too (was: fractions; 8.8 is now 8). `speculators countdown` has no value until the career has met them (was: the number). 288 → 289. | Matt (Dec 31): cargo is counted in whole units; a typed line read a countdown that could run out with no wave. |
 | 288 | 645_retry_a_fixed_load_after_a_break | New action `retry_line`: as play goes on from a break on a `load` line, that line runs again on its program's next step if it was changed or would work now. The pointer stays. 287 → 288. | Matt (Dec 31): fixing a failed load changed nothing until the program came round again, which in a startup program may be never. |
 | 287 | 641_breakdown_hovers_and_counts | The Foundation Grant costs 6,000 energy (was 8,000). 286 → 287. | Matt (Dec 31): 8,000 is sometimes hard for a novice, and the Grant is the project that makes early runs easier. |

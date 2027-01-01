@@ -90,7 +90,7 @@ fn the_cards_matt_named_read_as_ruled() {
     let mut g = super::revealed(&r, 3);
     let v = r.view(&g);
     let card = |v: &crate::view::View, id: &str| all(&v.building(id).unwrap().effects);
-    assert_eq!(card(&v, "meditation_garden"), ["Dream upgrade (per garden): -0.5 Boredom"]);
+    assert_eq!(card(&v, "meditation_garden"), ["Dream upgrade (per garden): -0.25 Boredom"]);
     // 361: the Dome's daily cut, its own line beside the cap.
     assert_eq!(card(&v, "recreation_dome"), ["Boredom (per dome): -0.2 a day"]);
     assert_eq!(card(&v, "arbitrage_engine")[0], "Speculators (per engine): -0.15 From every market a day");
@@ -123,9 +123,9 @@ fn the_cards_matt_named_read_as_ruled() {
     let m = crate::modules::ideology::tool_factor(&r, &g, "humanist");
     assert!(m > crate::fx::Fx::ONE, "a Humanist rank");
     let item = &v.building("meditation_garden").unwrap().effects[0].items[0];
-    assert_eq!(item.value, -(f("0.5") * m));
+    assert_eq!(item.value, -(f("0.25") * m));
     let math = item.math.as_ref().unwrap();
-    assert_eq!((math.base, math.factors.len()), (f("-0.5"), 1));
+    assert_eq!((math.base, math.factors.len()), (f("-0.25"), 1));
 }
 
 /// 482: every "Opens building / command / research / project / warship" item says which row it
@@ -191,6 +191,6 @@ fn dreams_card_counts_the_gardens() {
     let math = dream.boredom_math.as_ref().unwrap();
     assert_eq!(math.value, dream.boredom);
     assert_eq!(dream.boredom, -crate::modules::dream::relief(&r, &g));
-    assert!(math.factors.iter().any(|x| x.add && x.label == "2 Meditation Gardens" && x.value == f("-1")));
+    assert!(math.factors.iter().any(|x| x.add && x.label == "2 Meditation Gardens" && x.value == f("-0.5")));
     assert!(v.commands.iter().filter(|c| c.ideology.is_none()).all(|c| c.boredom_math.is_none()));
 }

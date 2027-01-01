@@ -25,8 +25,8 @@ pub static DEF: ModuleDef = ModuleDef {
             param("fund_cross_penalty", K::Fx, Some(("0", "10")), "fraction of the push taken from each other axis"),
             param("output_gain_per_rank", K::Fx, Some(("0", "10")), "an axis's outputs (the resources its content rows name) are made this share more per rank above 0"),
             param("output_loss_per_rank", K::Fx, Some(("0", "1")), "an axis's outputs are made this share less per rank below 0, never below nothing"),
-            param("tool_gain_per_rank", K::Fx, Some(("0", "10")), "an axis's boredom tool works this share better per rank above 0"),
-            param("tool_loss_per_rank", K::Fx, Some(("0", "1")), "an axis's boredom tool works this share worse per rank below 0"),
+            param("tool_gain_per_rank", K::FxMap, Some(("0", "10")), "each axis's boredom tool works its own share better per rank above 0"),
+            param("tool_loss_share", K::Fx, Some(("0", "1")), "a boredom tool works this much of its axis's gain worse per rank below 0"),
             param("tool_floor", K::Fx, Some(("0", "1")), "the least share of its base an axis's boredom tool ever works at"),
             param("land_cut_per_rank", K::Fx, Some(("0", "1")), "the next land purchase costs this share less per Humanist rank above 0"),
             param("land_cut_max", K::Fx, Some(("0", "1")), "the most Humanist ranks ever cut the land price by"),
@@ -52,8 +52,9 @@ pub struct Params {
     pub fund_cross_penalty: Fx,
     pub output_gain_per_rank: Fx,
     pub output_loss_per_rank: Fx,
-    pub tool_gain_per_rank: Fx,
-    pub tool_loss_per_rank: Fx,
+    /// By axis id, every axis named.
+    pub tool_gain_per_rank: BTreeMap<String, Fx>,
+    pub tool_loss_share: Fx,
     pub tool_floor: Fx,
     pub land_cut_per_rank: Fx,
     pub land_cut_max: Fx,
@@ -75,6 +76,10 @@ pub struct Params {
 
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
+        let tool_gain_per_rank = mc.fx_map("tool_gain_per_rank");
+        if tool_gain_per_rank.len() != AXES.len() || !AXES.iter().all(|&a| tool_gain_per_rank.contains_key(a)) {
+            return Err("tool_gain_per_rank must name each ideology axis once, and nothing else".into());
+        }
         Ok(Params {
             rank_base_score: mc.fx("rank_base_score"),
             rank_growth: mc.fx("rank_growth"),
@@ -84,8 +89,8 @@ impl Params {
             fund_cross_penalty: mc.fx("fund_cross_penalty"),
             output_gain_per_rank: mc.fx("output_gain_per_rank"),
             output_loss_per_rank: mc.fx("output_loss_per_rank"),
-            tool_gain_per_rank: mc.fx("tool_gain_per_rank"),
-            tool_loss_per_rank: mc.fx("tool_loss_per_rank"),
+            tool_gain_per_rank,
+            tool_loss_share: mc.fx("tool_loss_share"),
             tool_floor: mc.fx("tool_floor"),
             land_cut_per_rank: mc.fx("land_cut_per_rank"),
             land_cut_max: mc.fx("land_cut_max"),
@@ -298,16 +303,28 @@ pub fn output_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
     output_axis(resource).map_or(Fx::ONE, |a| output_factor_at(r, rank(r, g, a)))
 }
 
-/// The multiplier an axis at `rank` puts on its boredom tool (515), never below `tool_floor`.
-pub fn tool_factor_at(r: &Rules, rank: i64) -> Fx {
+/// The share `axis`'s boredom tool gains a rank above 0, or loses a rank below (652): each tool has
+/// its own gain, and a loss is `tool_loss_share` of it.
+pub fn tool_step(r: &Rules, axis: &str, rank: i64) -> Fx {
     let p = &r.p.ideology;
-    swing(rank, p.tool_gain_per_rank, p.tool_loss_per_rank).max(p.tool_floor)
+    let gain = p.tool_gain_per_rank[axis];
+    if rank < 0 {
+        gain * p.tool_loss_share
+    } else {
+        gain
+    }
+}
+
+/// The multiplier `axis` at `rank` puts on its boredom tool (515), never below `tool_floor`.
+pub fn tool_factor_at(r: &Rules, axis: &str, rank: i64) -> Fx {
+    let step = tool_step(r, axis, rank);
+    swing(rank, step, step).max(r.p.ideology.tool_floor)
 }
 
 /// The multiplier on the axis's boredom tool now: the Recreation Dome's cap and daily cut,
 /// Dream's relief, Theorize's science (522).
 pub fn tool_factor(r: &Rules, g: &GameState, axis: &str) -> Fx {
-    tool_factor_at(r, rank(r, g, axis))
+    tool_factor_at(r, axis, rank(r, g, axis))
 }
 
 /// The axis whose positive ranks cut the land price (fixed in code, as the axes are).

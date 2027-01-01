@@ -102,8 +102,8 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
     // Rank −1: the Dome 5% weaker, on its cap and its daily cut, and Titanium down 1.5%
     // (Propellant isn't shown yet).
     has("nationalist", "dome", Some("Recreation Dome"), f("0.95"));
-    // Rank 5: Dream 50% stronger, land 20% cheaper, and no passive below rank 10 (283).
-    has("humanist", "relief", Some("Dream"), f("1.5"));
+    // Rank 5: Dream 25% stronger, land 20% cheaper, and no passive below rank 10 (283).
+    has("humanist", "relief", Some("Dream"), f("1.25"));
     has("humanist", "land", None, f("0.8"));
     assert!(!rows.iter().any(|r| r.1 == "passive"));
     // Not seen yet: Theorize, Insight (the Cortex) and Earth Tech.
@@ -194,21 +194,21 @@ fn dream_relieves_by_its_axis_and_theorize_the_same_at_any_rank() {
     set(&mut g, "science", "0");
     g.run.ideology.insert("humanist".into(), f("50"));
     execute(&r, &mut g, "dream");
-    assert_eq!(g.amount("boredom"), f("98.9"), "1 × 1.1 (371)");
+    assert_eq!(g.amount("boredom"), f("98.95"), "1 × 1.05 (652)");
     assert_eq!(g.amount("energy"), f("95"), "5 energy a Dream (367)");
     assert_eq!(g.amount("he3"), f("9.75"), "0.25 Helium-3 a Dream (367)");
     assert_eq!(ideology::score(&g, "humanist"), f("50"));
     g.run.ideology.insert("rationalist".into(), f("120"));
     execute(&r, &mut g, "theorize");
-    assert_eq!(g.amount("boredom"), f("98.7"), "a flat 0.2 (522)");
+    assert_eq!(g.amount("boredom"), f("98.75"), "a flat 0.2 (522)");
     assert_eq!(g.amount("science"), f("0.636"), "0.5 × 1.2 as a boredom tool (522) × 1.06, the output line (515)");
     assert_eq!(ideology::score(&g, "rationalist"), f("120"));
-    assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-1.1")));
+    assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-1.05")));
     assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.2")));
     // The cards' signed figures.
     let v = r.view(&g);
     let cmd = |id: &str| v.commands.iter().find(|c| c.id == id).unwrap().boredom;
-    assert_eq!(cmd("dream"), f("-1.1"));
+    assert_eq!(cmd("dream"), f("-1.05"));
     assert_eq!(cmd("theorize"), f("-0.2"));
     // Sell Cloud Compute's card shows its +0.5 (Matt, 191).
     assert_eq!(cmd("cloud_compute"), f("0.5"));

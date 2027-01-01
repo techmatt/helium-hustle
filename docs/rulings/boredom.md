@@ -55,9 +55,12 @@ rules themselves in [rules/boredom.md](../rules/boredom.md) and [rules/dream.md]
     (Self-Maintenance, shown and revealed with Daydreaming and listed right after it).
 - **Dream (Matt, 361; cheap since 367, backed off in 371, Dec 15).** Cheap (5 energy, 0.25 Helium-3), because at a high
   price with a modest relief it was a trap (366). Its base relief is 1, because with a strong one
-  Dream broke boredom, runs lasting a whole timeline (370). Each Meditation Garden adds half the base
-  relief to every Dream (0.5; amendment #14102), its price rising per copy, so Dream is strong only
-  with a reasonable number of Gardens. **A Garden costs 400 credits and 60 regolith, ×1.5 a copy, and uses 2
+  Dream broke boredom, runs lasting a whole timeline (370). Each Meditation Garden adds a quarter of the base
+  relief to every Dream (0.25; Matt, Dec 31; 652; was half), its price rising per copy, so Dream is strong only
+  with a reasonable number of Gardens. Why a quarter: in his own play one Dream a day, with 4 Gardens, the Dream
+  talent and Humanist rank 9, lasted a 14-year run, and one of seven processors shouldn't be enough for that. Most of
+  the strength was the Gardens' and the rank's, each multiplying the other, not Dream's own, so both were cut (the
+  rank: [ideology.md](ideology.md), *What a rank does*) and the base relief stayed. **A Garden costs 400 credits and 60 regolith, ×1.5 a copy, and uses 2
   energy a day (Matt, Dec 29; 577; was 200 and 30, ×1.3, no upkeep).** Why: it was too cheap for a lasting
   boost to every Dream, nothing slowed the early copies, and ×1.5 is the usual growth. The upkeep has no
   special case: it switches off like any building with one, and energy discounts reach it. The Recreation Dome keeps no upkeep. Efficient Dreaming (behind Daydreaming) cuts Dream's energy;

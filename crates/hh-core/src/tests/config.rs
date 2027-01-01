@@ -90,6 +90,23 @@ fn a_missing_module_is_refused_by_the_rules() {
     assert!(e.contains("missing module(s) dream"), "{e}");
 }
 
+/// 652: each boredom tool has its own gain a rank, none of them assumed.
+#[test]
+fn an_axis_without_its_tools_gain_is_refused_by_the_rules() {
+    for (axis, gain) in [("humanist", None), ("martian", Some("0.1"))] {
+        let c = edited(|v| {
+            let gains = v["modules"]["ideology"]["params"]["tool_gain_per_rank"].as_object_mut().unwrap();
+            match gain {
+                Some(x) => gains.insert(axis.into(), json!(x)),
+                None => gains.remove(axis),
+            };
+        })
+        .unwrap();
+        let e = Rules::new(&c).err().unwrap();
+        assert!(e.contains("tool_gain_per_rank must name each ideology axis"), "{e}");
+    }
+}
+
 #[test]
 fn wrong_kinds_and_ranges_are_named() {
     let e = edited(|v| {

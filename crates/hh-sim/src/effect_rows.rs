@@ -544,7 +544,7 @@ fn rank_rows(r: &Rules, config: &Value, axis: &str) -> Vec<Row> {
     for x in c.resources.iter().filter(|x| x.ideology.as_deref() == Some(axis)) {
         v.push(row(format!("{} made", x.name), "mult").value(ideology::output_factor_at(r, 1)).unit("yield"));
     }
-    let m = ideology::tool_factor_at(r, 1);
+    let m = ideology::tool_factor_at(r, axis, 1);
     for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(axis)) {
         for e in &b.effects {
             match e {

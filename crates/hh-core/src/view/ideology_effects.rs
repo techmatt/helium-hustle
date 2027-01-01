@@ -95,8 +95,8 @@ pub(super) fn effects(r: &Rules, g: &GameState, next: Option<&GameState>) -> Vec
             v.push(IdeologyEffect { factor: gain, ..row(Some(a), "research", None, value, rank, p.research_per_rank) });
         }
         // Its boredom tool, once the career has unlocked it (522), at any rank.
-        let m = ideology::tool_factor_at(r, rank);
-        let step = if rank < 0 { p.tool_loss_per_rank } else { p.tool_gain_per_rank };
+        let m = ideology::tool_factor_at(r, a, rank);
+        let step = ideology::tool_step(r, a, rank);
         let tool = |kind: Text, name: &str, math: Vec<LineMath>| IdeologyEffect {
             limit: (rank < 0 && m == p.tool_floor).then_some(m),
             math,

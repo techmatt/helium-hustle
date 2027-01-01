@@ -51,7 +51,7 @@ fn the_page_reads_every_effect_with_its_own_number() {
             ("nationalist", "output", "Titanium and Propellant", "0.955000"),
             ("nationalist", "dome", "Recreation Dome", "0.850000"),
             ("humanist", "output", "Helium-3 and Insight", "0.955000"),
-            ("humanist", "relief", "Dream", "0.850000"),
+            ("humanist", "relief", "Dream", "0.925000"),
             ("rationalist", "output", "Circuit Boards and Science", "1.150000"),
             ("rationalist", "research", "", "2.500000"),
             ("rationalist", "science", "Theorize", "1.500000"),
@@ -78,9 +78,11 @@ fn each_boredom_tools_line_gives_its_amount_now_once_the_career_has_unlocked_it(
     assert!(!economy::unlocked(&g, dome) && !programs::unlocked(&g, content().command("theorize").unwrap()));
     for (rank, cap, cut, relief, science) in [
         (0, "100", "0.2", "1", "0.5"),
-        (5, "150", "0.3", "1.5", "0.8625"),
-        (-4, "80", "0.16", "0.8", "0.376"),
-        (-20, "20", "0.04", "0.2", "0.07"),
+        (5, "150", "0.3", "1.25", "0.8625"),
+        (9, "190", "0.38", "1.45", "1.2065"),
+        (-4, "80", "0.16", "0.9", "0.376"),
+        (-8, "60", "0.12", "0.8", "0.264"),
+        (-20, "20", "0.04", "0.5", "0.07"),
     ] {
         for a in AXES {
             set_rank(&r, &mut g, a, rank);
@@ -193,13 +195,18 @@ fn outputs_move_with_the_rank_where_they_are_made_and_no_price_does() {
 #[test]
 fn a_rank_is_linear_a_loss_is_half_a_gain_and_a_tool_keeps_a_fifth() {
     let r = rules();
-    let at = |rank: i64| (ideology::output_factor_at(&r, rank), ideology::tool_factor_at(&r, rank));
-    assert_eq!(at(0), (Fx::ONE, Fx::ONE));
-    assert_eq!(at(10), (f("1.3"), f("2")));
-    assert_eq!(at(-10), (f("0.85"), f("0.5")));
-    assert_eq!(at(-16).1, f("0.2"));
-    assert_eq!(at(-30), (f("0.55"), f("0.2")), "never under a fifth");
-    assert_eq!(at(-1000).0, Fx::ZERO, "never below nothing");
+    let output = |rank: i64| ideology::output_factor_at(&r, rank);
+    assert_eq!([0, 10, -10, -30].map(output), ["1", "1.3", "0.85", "0.55"].map(f));
+    assert_eq!(output(-1000), Fx::ZERO, "never below nothing");
+    // 652 (Matt): each tool has its own gain a rank, Dream's half the others'.
+    let ranks = [0, 9, 10, -8, -10, -16, -30, -32, -40];
+    for (axis, factors) in [
+        ("nationalist", ["1", "1.9", "2", "0.6", "0.5", "0.2", "0.2", "0.2", "0.2"]),
+        ("humanist", ["1", "1.45", "1.5", "0.8", "0.75", "0.6", "0.25", "0.2", "0.2"]),
+        ("rationalist", ["1", "1.9", "2", "0.6", "0.5", "0.2", "0.2", "0.2", "0.2"]),
+    ] {
+        assert_eq!(ranks.map(|n| ideology::tool_factor_at(&r, axis, n)), factors.map(f), "{axis}");
+    }
     // Every axis has outputs and a tool.
     let c = content();
     for a in AXES {

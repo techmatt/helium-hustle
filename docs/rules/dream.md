@@ -15,7 +15,7 @@ touches them. Dream's price is its energy, a little Helium-3 and a processor's d
 ## Rules
 
 - Each Dream execution lowers boredom by `(relief + gardens) × t × dream_relief_mult`, not
-  below zero, `gardens` = `dream_relief` (half of `relief`) × the Meditation Gardens owned × their
+  below zero, `gardens` = `dream_relief` × the Meditation Gardens owned × their
   effectiveness (587: how much of their energy they have been paid lately;
   [buildings.md](buildings.md), *The Gardens' effectiveness*). `t` is the Humanist boredom-tool factor ([ideology.md](ideology.md), *What a rank does*). A negative Humanist rank makes
   the relief smaller than `relief`. Dreaming moves no Humanist score (only Fund does, 242).

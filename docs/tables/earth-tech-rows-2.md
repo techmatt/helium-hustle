@@ -10,7 +10,7 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 |---|---|---|---|---|
 | 1 | Artificial Cognition (name shown from the start) | project | Scientists around the world start to investigate the connection between AI and consciousness. The Artificial Cognition project unlocks the Cortex. Project Artificial Cognition (25,000 Credits, 1,000 Titanium, 1,000 Circuit Boards, 2,000 Science): Introspect makes 25% more Insight. Earth's scientists make 3 more Earth Tech a day. |  |
 | 2 | Meditation Garden | Pick one: building or passive | Pick one of the parts below |  |
-| 2a | Meditation Garden | building | You set aside a quiet place to let your mind wander. Building Meditation Garden: uses 2 Energy a day; every Dream's relief +0.5. |  |
+| 2a | Meditation Garden | building | You set aside a quiet place to let your mind wander. Building Meditation Garden: uses 2 Energy a day; every Dream's relief +0.25. |  |
 | 2b | Ideology gain +15% | passive | Fund commands: +15% Gain to its own ideology. |  |
 | 3 | Cutter-class | ship | Earth's yards build Cutters (light). |  |
 | 4 | — | empty |  |  |

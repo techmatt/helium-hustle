@@ -415,6 +415,10 @@ def ideology(d):
     def either(gain, loss):
         return f"+{share(gain)} a rank above 0, \u2212{share(loss)} a rank below"
 
+    def tool(axis):
+        gain = Decimal(p["tool_gain_per_rank"][axis]) * 100
+        return f"+{num(gain)}% a rank above 0, \u2212{num(gain * Decimal(p['tool_loss_share']))}% a rank below"
+
     axes = [c["effect"]["axis"] for c in d.commands if (c["effect"] or {}).get("type") == "fund"]
     divisor = d.params["projects"]["rank_fund_divisor"]
     # The dump's per-rank rows that are neither an output's nor a boredom tool's, in words.
@@ -473,7 +477,7 @@ def ideology(d):
         blocks.append("\n\n".join([
             f"## {axis.capitalize()}",
             f"- **Outputs:** {' and '.join(made)}, {either('output_gain_per_rank', 'output_loss_per_rank')}.\n"
-            f"- **Boredom tool:** {'; '.join(tools)}. {either('tool_gain_per_rank', 'tool_loss_per_rank')}, never under "
+            f"- **Boredom tool:** {'; '.join(tools)}. {tool(axis)}, never under "
             f"{share('tool_floor')} of that.{fixed}\n"
             f"- **Passive:** {'; '.join(ranked)}.",
             table(["Rank", "Kind", "Milestone"], body)]))

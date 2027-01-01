@@ -123,7 +123,7 @@ The config only makes `phase_days` rise. **While `phase_rates` rise too** (as th
 is convex (each phase's rate is higher, then it compounds) and `f` concave: every lever below
 buys less the longer the run already is, except a stretch. The rest of this page assumes it.
 
-**More cap** (additive; a working Recreation Dome's `store` on boredom × t(Nationalist), `t` an axis's boredom-tool factor, linear in its rank,
+**More cap** (additive; a working Recreation Dome's `store` on boredom × t(Nationalist), `t` an axis's boredom-tool factor, linear in its rank at that axis's own gain,
 `content/buildings.json`; achievement row 1's `boredom_cap` and 2.i Electric Sheep's, 100 each, flat, every run; the Cortex's `boredom_cap_add`): `L = f((cap + x) / μ)` for `x` added. Near the end a unit of cap
 buys `1 / rate(L)` days, so in the escalation the same cap buys `e` times fewer days each
 year, and the cap for a run of `k × L0` is `Bor(k × L0)`: geometric in `k`.

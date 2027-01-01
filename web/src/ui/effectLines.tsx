@@ -143,7 +143,8 @@ export function EffectGroups({
             </div>
           )}
           {g.items.map((i, k) => {
-            const how = i.math ? mathText(i.math, (x: Fx) => itemNumber({ ...i, value: x })) : undefined;
+            // At least two places: `digits` suits the result, and a −0.2 from a 0.25 base read "−0.3 base" (652).
+            const how = i.math ? mathText(i.math, (x: Fx) => itemNumber({ ...i, digits: Math.max(i.digits, 2), value: x })) : undefined;
             const tone = i.form === 'name' ? 'name' : i.good ? 'pos' : 'neg';
             // One source sits on the item's own line; several, each with its share, come once,
             // under the last item sharing them (Matt, Dec 14; 535).
