@@ -51,6 +51,10 @@ and [rules/cortex-setups.md](../rules/cortex-setups.md), *Talents library*; the 
   Axioms; the start-of-run talent is Head Start. A Theorem learned while paused comes back by a
   right-click, as a drafted talent does (Matt, Dec 23; 461). Head Start's grant is given as starting
   credits are, not counted as credits earned (Matt, Dec 3; 234).
+- **Nobody gains by switching talents just before retiring (Matt, Dec 31; 635): a standing rule for every later
+  talent.** Matt does not want a game where that pays. Knowledge Exchange keeps working through the retirement gap, and that
+  is safe: a removed talent works until the retirement and the new setup starts after the gap, so the setup that played
+  the run is the one that works in its gap. A talent whose effect falls in or around the gap must keep to this.
 - **Changes while paused are a draft (Matt, Dec 15; 376).** Goal: try out and undo Cortex
   choices freely while paused; nothing locks in until play resumes. A draft pays no grant and uses
   up no once-a-run limit (Head Start's), and undoing a pick made in the same pause refunds its point at

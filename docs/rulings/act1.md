@@ -14,13 +14,16 @@ beats, quest line, side quests and unlocks, and its pads.
   doesn't fire in Act 1, and Burnout keeps its first paragraph and loses the second. **The Telescope ends the run at once:** when its
   quest first completes the run retires with no player choice, and Act 2 always starts on a
   fresh base; the calendar starts at 2120 on that new run's first day (this retirement's gap
-  doesn't push it). Otherwise it is a normal retirement (gap decay,
-  `first_retirement` and what it opens); its scene replaces the forced-retirement modal, so
+  doesn't push it). Otherwise it is a normal retirement
+  (`first_retirement` and what it opens); its scene replaces the forced-retirement modal, so
   the player isn't told twice. **Records:** the Act 1 run sets no personal best (longest
   run, credits, shipments, peak power); lifetime totals count it, achievements don't (321:
   earned from Act 2 on, [achievements.md](achievements.md)). The runs after it start with the
   Selene stipend ([game.md](game.md); 536, in place of a made-up record set at Act 1's end); Act 1's
-  own gets none. **Moved to Act 2** (from its first run, and later timelines as before): side quests
+  own gets none. **Ideology starts Act 2 at 0 (Matt, Dec 31; 635):** Act 1's end clears every axis's score, best rank and best score, and the
+  career's best rank, so a rank-5 project needs rank 5 reached in Act 2. *Why:* Act 1 has no limit on its length, so a long one
+  carried scores forward, and a rank 5 reached there opened its project in Act 2 at rank 2; it matches Act 1 setting no
+  records. Friends in High Places still completes in Act 1, and later retirements are unchanged. **Moved to Act 2** (from its first run, and later timelines as before): side quests
   Full Cluster and Friends Everywhere (Act 2 side quests 2.a and 2.b; 2.b
   from timeline 2 since 489), projects Blueprint Archive and Foundation Grant, and the three rank-5
   ideology projects, held together so no axis looks better in Act 1; Big Launch too since 513

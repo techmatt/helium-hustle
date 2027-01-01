@@ -472,6 +472,100 @@ fn cold_fabrication_cuts_a_fabricators_energy_and_raises_its_output() {
     assert_eq!(l.math.factors.iter().map(|x| (x.value, x.add)).collect::<Vec<_>>(), [(f("-1"), true)]);
 }
 
+/// 635 (Matt): Lean Grid, on both kinds of Data Center: the price 40% less, a flat 1 off each copy's
+/// Energy before any percentage cut and never below 0, Land and the Cryo one's Ice as they were.
+#[test]
+fn lean_grid_cuts_both_data_centers_price_and_energy() {
+    let r = rules();
+    let both = ["data_center", "superconductive_data_center"];
+    let mut g = open(&r, "0");
+    g.run.buildings.clear();
+    for b in both {
+        own(&mut g, b, 2);
+    }
+    let day = |g: &mut GameState| {
+        set(g, "energy", "30");
+        set(g, "ice", "20");
+        r.advance(g, 1);
+        both.map(|b| {
+            let id = format!("building:{b}");
+            let used = |res: &str| g.run.today.flows[res].get(&id).map_or(Fx::ZERO, |x| x.consumed);
+            (used("energy"), used("ice"))
+        })
+    };
+    let price = |g: &GameState| both.map(|b| economy::price(&r, g, content().building(b).unwrap()));
+    let land = |g: &GameState| {
+        let v = r.view(g);
+        both.map(|b| v.buildings.iter().find(|x| x.id == b).unwrap().land)
+    };
+    let (full, land_was) = (price(&g), land(&g));
+    assert_eq!(day(&mut g), [(f("8"), Fx::ZERO), (f("4"), f("6"))]);
+    hold(&mut g, "bridge-logistics-logic", None);
+    assert_eq!(day(&mut g), [(f("6"), Fx::ZERO), (f("2"), f("6"))]);
+    for (was, now) in full.iter().zip(price(&g)) {
+        for (res, &p) in was {
+            assert!((now[res] - p * f("0.6")).max(p * f("0.6") - now[res]) <= Fx::ONE, "{res}: {p} -> {}", now[res]);
+        }
+    }
+    assert_eq!(land(&g), land_was);
+    // Calm Industry's 15% comes off what is left: 3 x 2 x 0.85 and 1 x 2 x 0.85.
+    hold(&mut g, "bridge-serenity-logistics", None);
+    assert_eq!(day(&mut g).map(|x| x.0), [f("5.1"), f("1.7")]);
+    // Each card's own energy line says it.
+    let v = r.view(&g);
+    for (b, base) in both.into_iter().zip(["4", "2"]) {
+        let card = v.buildings.iter().find(|x| x.id == b).unwrap();
+        let l = card.lines.iter().find(|l| l.kind == "upkeep" && l.resource == "energy").unwrap();
+        assert_eq!((l.math.base, l.math.factors[0].value, l.math.factors[0].add), (f(base), f("-1"), true), "{b}");
+    }
+}
+
+/// 635 (Matt): the weak talents' new strength, read from the rule each one moves.
+#[test]
+fn the_raised_talents_work_at_their_new_strength() {
+    let r = rules();
+    let flows = |g: &GameState, c: &str| crate::modules::programs::flows(&r, g, content().command(c).unwrap());
+    // A Fund: its price, its gain and the Earth Tech it gives (a timeline runs, so the tracks do).
+    let mut g = super::revealed(&r, 7);
+    g.career.flags.insert(cortex::UNLOCK_FLAG.into());
+    let cost = |g: &GameState| flows(g, "fund_humanist").0["credits"];
+    let was = cost(&g);
+    hold(&mut g, "bridge-logic-rhetoric", None);
+    assert_eq!(cost(&g), was * f("0.6"), "Peer Review");
+    for (talent, axis) in
+        [("serenity-humanist", "humanist"), ("logic-rational", "rationalist"), ("vigilance-nationalist", "nationalist")]
+    {
+        let was = crate::modules::ideology::fund_push(&r, &g, axis);
+        hold(&mut g, talent, None);
+        assert_eq!(crate::modules::ideology::fund_push(&r, &g, axis), was * f("1.3"), "{talent}");
+    }
+    let society = |g: &GameState| crate::modules::earth_tech::points(g, "society");
+    hold(&mut g, "rhetoric-fund", None);
+    let (was, gain) = (society(&g), crate::modules::earth_tech::gain_mult(&r, &g, "society"));
+    crate::modules::ideology::fund(&r, &mut g, "humanist");
+    assert_eq!(society(&g) - was, gain, "Civic Investment: 1 each");
+    // Dream and Introspect.
+    let mut g = open(&r, "0");
+    let was = flows(&g, "dream").0["energy"];
+    hold(&mut g, "serenity-dream", None);
+    assert_eq!(flows(&g, "dream").0["energy"], was * f("0.5"), "Light Sleeper");
+    assert!(!flows(&g, "dream").1.contains_key(cortex::INSIGHT));
+    hold(&mut g, "serenity-sleep", Some(1));
+    assert_eq!(flows(&g, "dream").1[cortex::INSIGHT], f("0.25"), "Deep Sleep");
+    hold(&mut g, "logic-introspect", Some(1));
+    assert_eq!(flows(&g, "introspect").1["science"], f("0.25"), "Inner Laboratory");
+    // The swarm's intel and the storage caps.
+    let intel = |g: &GameState| crate::modules::scouts::intel_after_day(&r, g, f("10"), 3) - f("10");
+    let was = intel(&g);
+    assert!(was > Fx::ZERO);
+    hold(&mut g, "vigilance-intel", None);
+    assert_eq!(intel(&g), was * f("0.8"), "Radio Silence");
+    let cap = |g: &GameState| economy::cap(&r, g, "titanium").unwrap();
+    let was = cap(&g);
+    hold(&mut g, "logistics-stock", Some(0));
+    assert_eq!(cap(&g), was * f("1.3"), "Room to Spare");
+}
+
 /// Steady Supply: Titanium, Circuit Boards and Propellant +10%, and none of the three raw
 /// goods `logistics-gather` raises.
 #[test]

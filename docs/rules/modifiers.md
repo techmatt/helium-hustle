@@ -82,9 +82,9 @@ modifier key among them also takes the sources in the table above.
 | `ice_extractor_output_mult` (455) | the Ice Extractor's output (its `output_modifiers` in `buildings.json`) |
 | `raw_gathering_mult`, `processed_output_mult` (449: Titanium, Circuit Boards and Propellant), `titanium_output_mult`, `propellant_output_mult` (455), `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`); for science, all that is made (499) |
 | `building_energy_upkeep_mult` | buildings' Energy upkeep |
-| `battery_energy_add`, `fabricator_energy_cut` (449), `proving_grounds_earth_tech_add` (481) | a copy's own rate (`talent_rates` in `buildings.json`; [buildings.md](buildings.md), *Rates a talent changes*) |
+| `battery_energy_add`, `fabricator_energy_cut` (449), `proving_grounds_earth_tech_add` (481), `data_center_energy_cut` (635) | a copy's own rate (`talent_rates` in `buildings.json`; [buildings.md](buildings.md), *Rates a talent changes*) |
 | `project_rate_mult` (449) | the most a project takes of every resource a day ([projects.md](projects.md), *Cost and the most a day*) |
-| `data_center_cost_mult` | the Data Center's price (its `cost_modifiers`; land untouched) |
+| `data_center_cost_mult` | the Data Center's and the Cryo Data Center's price (their `cost_modifiers`; land untouched) |
 | `building_cost_growth_mult`, `land_cost_growth_mult` | a growth cut on each building's `cost_scaling` (after research's flat cuts, [buildings.md](buildings.md)); on `land_cost_scaling` |
 | `storage_cap_mult` | every cap but Energy's and boredom's ([economy.md](economy.md)) |
 | `pad_capacity_mult` | a pad's cargo when full (`shipments::pad_capacity`) |

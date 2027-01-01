@@ -358,11 +358,11 @@ fn proving_grounds_after_their_research_add_earth_tech_and_credits() {
     assert!(g.amount("science") <= science, "it makes no science");
 }
 
-/// 481: a Proving Grounds makes 2 Earth Tech a day, 2.5 with the Vigilance talent, for the same
+/// 481, 635: a Proving Grounds makes 2 Earth Tech a day, 3 with the Vigilance talent, for the same
 /// energy: on its card, in the breakdown and in Earth Tech made, which the Theorem's part per
 /// rank raises.
 #[test]
-fn a_vigilance_talent_adds_half_an_earth_tech_to_each_proving_grounds() {
+fn a_vigilance_talent_adds_earth_tech_to_each_proving_grounds() {
     let r = rules();
     let mut g = act2(&r);
     super::set_rank(&r, &mut g, "rationalist", 4);
@@ -386,7 +386,7 @@ fn a_vigilance_talent_adds_half_an_earth_tech_to_each_proving_grounds() {
     };
     assert_eq!(day(&mut g), ((f("2"), f("4")), f("4"), f("6")));
     hold(&mut g, "vigilance-profile", None);
-    assert_eq!(day(&mut g), ((f("2.5"), f("5")), f("5"), f("6")));
+    assert_eq!(day(&mut g), ((f("3"), f("6")), f("6"), f("6")));
 }
 
 /// 516: what the Rhetoric talent adds to Society with each Fund is in the track's rate a day.

@@ -80,7 +80,7 @@ ticks (a hand Launch) counts in the day just ended.
 2. `earth_tech::send`, in a timeline not won: the run's Earth Tech reaches Earth, before the gap is measured.
 3. `close_run`: `ideology::track` (not in Sandbox), `note_unlocked`, the chronicle's and the log's ending,
    `scouts::send_last_credits`, `career.last_run`, the lifetime totals, the bests, the retirement and run counts, the
-   scores into the career, then `gap`: those scores fade and ATLAS's cycle runs on (`atlas::gap_days`).
+   scores into the career (Act 1's end: all to 0, 635), then `gap`: those scores fade and ATLAS's cycle runs on (`atlas::gap_days`).
 4. `timeline::on_retire`, in a timeline not won: each day of the gap the ended run's scores fade,
    `earth_tech::gap_day`, the calendar moves, `scouts::day`.
 5. `new_run_noted`: the new run ([career.md](career.md), *A new run*).

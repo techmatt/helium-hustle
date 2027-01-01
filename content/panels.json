@@ -208,6 +208,7 @@
   {"id": "projects.excess_hint", "place": "Projects panel, the excess checkbox's hover text", "text": "Production that your full storage has no room for goes to the projects you are funding, and then to your other open projects. When there isn't enough for all of them, each gets the same share of what it can take in a day."},
   {"id": "projects.excess_sold", "place": "Projects panel, the excess checkbox's hover text, once a project that sells a full store's surplus is completed ({project}: Power Export Treaty; {resource}: Energy)", "text": "The {project} sells {resource} past its cap first, so no project gets any of it. A project still gets {resource} at the rate you set.", "vars": ["project", "resource"]},
   {"id": "projects.group_global", "place": "Projects, a group's name", "text": "Global (this timeline)"},
+  {"id": "projects.group_ships", "place": "Projects, a group's name; the picture on the card Your Own Warships", "text": "Ships"},
   {"id": "projects.max_rate", "place": "Projects, a card", "text": "Maximum project funding: {max}/day", "vars": ["max"]},
   {"id": "projects.kept", "place": "Projects, a Forever project's ∞ mark (hover)", "text": "Once you finish this project, it stays finished in every later timeline."},
   {"id": "projects.one_timeline", "place": "Projects, a Forever project's card until it is finished", "text": "Finish it in one timeline: if the timeline ends first, everything paid in is lost."},

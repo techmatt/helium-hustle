@@ -13,8 +13,8 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   line led by its label inline, on a faint warm tan tint with no border. **"Goal:" is bold in the quest
   amber and "Reward:" bold in the green of gains** (Matt, Dec 29; 578), so both are found at a glance; the text after them is plain, each
   starts its own line, a small gap between. So everywhere the two show (popups and Story cards; a side quest's hover and the
-  achievement rows, on their own ground); "Effect:" stays small and muted. No label says that a reward lasts (578; it was "Reward
-  (permanent):", 357): where its words leave that unclear, they say it ("in every run", "From now on, …"), never "for good". No monospace and no blue strip, anywhere. "Goal: …" reads the
+  achievement rows, on their own ground); "Effect:" stays small and muted. No label says that a reward lasts (578):
+  where its words leave that unclear, they say it ("in every run", "From now on, …"), never "for good". No monospace and no blue strip, anywhere. "Goal: …" reads the
   same done or not (no "Done" label: a ✓ on the card's title says it). A reward is a
   headline, not an inventory: only what the player actually gets (a granted command,
   building, resource or lasting bonus; Full Load: "You get the Launch Pads command.", a sentence since 421), never research
@@ -63,9 +63,8 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   title only where it differs. A slide with no painting is a
   plain dark slide. The panels shipped are Matt's picks from `scene_panels_r1` (173) and,
   for the end of Act 1 (`a1_end1`-`a1_end4`), from `scene_panels_r2` (176). The Act 2 card
-  (`a2_card`) is from `act2_card_r1` (176: the briefing room or the far-side Deep Space
-  Telescope at night, never like Act 1's base under Earth, no Swarm): Matt's pick, candidate
-  2, the briefing room from overhead (177).
+  (`a2_card`) is from `act2_card_r1` (never like Act 1's base under Earth, no Swarm): Matt's pick, the briefing
+  room from overhead (177).
 - **Big beats: Dr. Quinn's scenes (Matt, 2026-12-02; 215).** One-off full-screen scenes
   inside an act, not act boundaries, with the act scenes' slide format and controls, no card
   and no objective modal; text word for word from the prompt. Rows in `scenes.json` with a
@@ -86,12 +85,13 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   the Fringe track differs from the other three. It never says "fund": Fringe takes no credits, and Fund is
   a command.
 - **A card for each new system (Matt, Dec 30; 594).** When a scene or quest introduces a new system,
-  one ordinary card (a one-off popup) follows it, the first time in a career only. In
-  three to five plain sentences it says how the system works; its picture (below) says where it is. Story text stays free
-  of mechanics. For these cards only, this overrides *no how-to hints* and *an Effect states only the
-  actual change* (*Quest mechanics text* above). The cards: Fringe Research (after The Forum), Earth
+  one card (a one-off popup) follows it, once a career. In
+  three to five plain sentences it says how the system works; its picture (below) says where it is. Story text
+  stays free of mechanics. For these cards only, this overrides *no how-to hints* and *an Effect states only the
+  actual change* (above). The cards: Fringe Research (after The Forum), Earth
   Tech (Act 2's start, after The Countdown), The Cortex (after Artificial Cognition's completion
-  popup), The Space Page (after First Contact), ATLAS (after his scene); Speculators and Political Currents, which
+  popup), The Space Page (after First Contact), ATLAS (after his scene); Your Own Warships (the first
+  class opened, 625); Retirement (635: boredom first at half its cap from Act 2 on; a player who retires sooner gets no popup); Speculators and Political Currents, which
   open their own panels, say it in a second paragraph. A card never shows before or over its scene or
   popup, never with a replay, and never keeps a page from opening that the scene ends on (First
   Contact ends on the Space page). Each is listed in Events. A career already past the moment gets no popup: the card is
@@ -103,8 +103,10 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   filler, so nothing in it ticks; nothing in it can be clicked; the neighboring buttons are ones the
   player already has, in their real order. Sharp beside the button: an adversary's portrait and name in its color
   (from those alone, for any adversary); the factions' names; the names of the Earth Tech tracks
-  open at the card; Fringe's track alone; the middle of the talent tree; for the Space page nothing, as
-  the page itself opens when its card closes and the picture says how to get back to it.
+  open at the card; Fringe's track alone; the middle of the talent tree; the Ships heading and the first ship
+  opened; the What carries over heading, its list blurred (635); for the Space page nothing, as
+  the page itself opens when its card closes. Propellant Production Feasibility, Burnout, and Running on Fumes stay
+  without pictures (Matt, Dec 31; 635).
   *Default (603):* the factions' and the three tracks' icons are blurred, only their names sharp. How a card
   names its picture: [../rules/events-display.md](../rules/events-display.md), *Cards*.
 - **Act 1's faint transits (Matt, 2026-11-30; 175; replaces 173's subtle void).** The

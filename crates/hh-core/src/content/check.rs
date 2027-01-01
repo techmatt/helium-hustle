@@ -30,6 +30,7 @@ impl Content {
             | Condition::BattleWon
             | Condition::FleetShare { .. }
             | Condition::BoredomNearCap => true,
+            Condition::RetirementNear { boredom_share } => *boredom_share > Fx::ZERO && *boredom_share <= Fx::ONE,
             Condition::EarthTech { tech } => self.earth_tech_any(tech).is_some(),
             Condition::ResourceHeld { resource, .. }
             | Condition::LaunchCargo { resource, .. }
@@ -378,7 +379,7 @@ impl Content {
             );
             need(
                 !e.is_card() || (e.is_one_off() && e.once && !e.silent),
-                format!("{w}: a card (after a scene or a quest) is a shown one-off, once a career"),
+                format!("{w}: a new system's card is a shown one-off, once a career"),
             );
             need(!e.is_card() || e.shows.is_some(), format!("{w}: a card has a picture (shows)"));
             if let Some(s) = &e.shows {
@@ -397,6 +398,7 @@ impl Content {
                         && s.tracks.iter().all(|t| self.earth_tech_tracks.iter().any(|x| x.id == *t)),
                     format!("{w}: shows Earth Tech tracks on the earth_lab panel only"),
                 );
+                need(!s.ships || s.panel == "projects", format!("{w}: shows ships on the projects panel only"));
             }
             need(!e.skips_earlier || e.is_chain(), format!("{w}: skips_earlier is a chain quest's"));
             if let Some(p) = &e.picture {

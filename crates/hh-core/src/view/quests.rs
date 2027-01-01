@@ -164,6 +164,9 @@ pub struct StoryView {
     pub after_quest: Option<Text>,
     /// (603) What its popup's picture shows, on a card that introduces a page.
     pub shows: Option<ShowsView>,
+    /// (635) Listed in Events with no popup of its own: the Retirement card, once the player has retired
+    /// (`events::told_late`).
+    pub quiet: bool,
     /// The day a one-off event fired this run (the Events list's order beside the
     /// project completions); `None` on a quest.
     pub day: Option<u64>,
@@ -175,6 +178,15 @@ pub struct ShowsView {
     pub panel: Text,
     pub adversary: Option<Text>,
     pub tracks: Vec<ShownTrack>,
+    /// On the Projects page, the ship beside the Ships heading: the first class opened this timeline.
+    pub ship: Option<ShownShip>,
+}
+
+/// A ship in the picture, by its project.
+#[derive(Debug, Clone, Serialize)]
+pub struct ShownShip {
+    pub id: Text,
+    pub name: Text,
 }
 
 /// A track in the picture: the ones the card names (`sharp`), and around them those no scene opens,
@@ -186,7 +198,7 @@ pub struct ShownTrack {
     pub sharp: bool,
 }
 
-fn shows(s: &'static Shows) -> ShowsView {
+fn shows(r: &Rules, g: &GameState, s: &'static Shows) -> ShowsView {
     let tracks = content().earth_tech_tracks.iter().filter(|_| !s.tracks.is_empty());
     ShowsView {
         panel: &s.panel,
@@ -196,6 +208,7 @@ fn shows(s: &'static Shows) -> ShowsView {
             .filter(|(t, sharp)| *sharp || t.opens_with.is_none())
             .map(|(t, sharp)| ShownTrack { id: &t.id, name: &t.name, sharp })
             .collect(),
+        ship: if s.ships { projects::first_ship(r, g) } else { None }.map(|p| ShownShip { id: &p.id, name: &p.name }),
     }
 }
 
@@ -331,7 +344,8 @@ fn story(e: &'static Event) -> StoryView {
             _ => None,
         },
         after_quest: e.after_quest.as_deref(),
-        shows: e.shows.as_ref().map(shows),
+        shows: None,
+        quiet: false,
         day: None,
     }
 }
@@ -345,7 +359,7 @@ pub(super) fn last_run_unseen(g: &GameState) -> Vec<StoryView> {
 
 /// The one-off events (not quests or side quests) fired this run, oldest first by the day
 /// each fired (content order within a day).
-pub(super) fn event_texts(g: &GameState) -> Vec<StoryView> {
+pub(super) fn event_texts(r: &Rules, g: &GameState) -> Vec<StoryView> {
     let mut fired: Vec<(u64, &'static Event)> = content()
         .events
         .iter()
@@ -354,5 +368,13 @@ pub(super) fn event_texts(g: &GameState) -> Vec<StoryView> {
         .collect();
     // Stable: same-day events keep content order.
     fired.sort_by_key(|&(day, _)| day);
-    fired.into_iter().map(|(day, e)| StoryView { day: Some(day), ..story(e) }).collect()
+    fired
+        .into_iter()
+        .map(|(day, e)| StoryView {
+            day: Some(day),
+            shows: e.shows.as_ref().map(|s| shows(r, g, s)),
+            quiet: events::told_late(g, e),
+            ..story(e)
+        })
+        .collect()
 }

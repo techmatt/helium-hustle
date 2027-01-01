@@ -135,9 +135,8 @@ struct Base {
     unit: &'static str,
 }
 
-/// The content numbers `key` multiplies (or, for a talent sum on a command or a building's
-/// rate, adds to or takes off), and
-/// each row that reads it.
+/// The content numbers `key` multiplies (or, for a talent sum on a command, a building's rate or an
+/// overclock's bonus, adds to or takes off), and each row that names it.
 fn bases(key: &str) -> (Vec<Base>, Vec<String>) {
     let c = content();
     let mut v = Vec::new();
@@ -187,6 +186,11 @@ fn bases(key: &str) -> (Vec<Base>, Vec<String>) {
         }
     }
     for x in &c.commands {
+        // 635: what each run of it is worth, which the talent adds to (`programs::overclock_bonus`, where the
+        // rule names the key: no content row does).
+        if let (Some(CommandEffect::Overclock { bonus, .. }), "overclock_bonus_add") = (&x.effect, key) {
+            v.push(Base { what: format!("{} bonus each run", x.name), value: *bonus, unit: "yield" });
+        }
         // 499: science a command makes (never a Buy's) takes the keys a lab's does (`as_produced`).
         let made = !x.buys() && hh_core::modules::economy::output_keys("science").contains(&key);
         if let Some(a) = x.produces.get("science").filter(|_| made) {

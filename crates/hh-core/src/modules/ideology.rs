@@ -408,7 +408,7 @@ pub fn track(r: &Rules, g: &mut GameState) {
         *best = (*best).max(n);
         let best = crate::state::slot(&mut g.career.max_ideology_scores, a);
         *best = (*best).max(s);
-        // The career-wide record (283): never cleared, so a milestone reached stays shown.
+        // The career-wide record (283): cleared only as Act 1 ends (635), so a milestone reached stays shown.
         if n > record(g, a) {
             g.saga.ideology_record.insert(a.to_string(), n);
         }

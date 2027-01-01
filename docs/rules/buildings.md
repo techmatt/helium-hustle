@@ -46,8 +46,9 @@ its part, that sets the flag).
 **Rates a talent changes** (449). A building's `talent_rates` name a talent key, a resource and
 `output` or `upkeep`: the key's sum is added to what each copy makes a day, or taken off its
 upkeep (never below 0), before every factor (`economy::base_changes`). Passive Thermal
-Regeneration: a Battery makes 2 energy a day. Cold Fabrication: a Fabricator uses 1 less. A
-Vigilance talent: a Proving Grounds makes 0.5 more Earth Tech, for the same energy (481).
+Regeneration: a Battery makes 2 energy a day. Cold Fabrication: a Fabricator uses 1 less. Lean Grid:
+a Data Center and a Cryo Data Center each use 1 less (635). Live-Fire Testing: a Proving Grounds makes 1 more Earth
+Tech, for the same energy (481).
 
 **Sell.** A copy that took land (a bought one) goes first and refunds its `land` plus, per
 resource in the type's `paid` book, `sell_refund_share` (0.5) × the average price paid

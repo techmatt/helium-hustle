@@ -4924,6 +4924,18 @@ button.big.popup-pause {
   gap: 8px;
   overflow: hidden;
 }
+/* A heading or a name it points at: a page's own, without its button. */
+.cardpic .cardpic-name {
+  cursor: default;
+}
+.cardpic .fold {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+.cardpic .carries-over {
+  columns: 1;
+}
 .cardpic .cx-root {
   border-radius: 6px;
   overflow: hidden;

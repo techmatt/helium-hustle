@@ -564,7 +564,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         story: Shown::new(skip, "story", || quests::story_list(g)),
         side_quests,
         acts,
-        event_texts: Shown::new(skip, "event_texts", || quests::event_texts(g)),
+        event_texts: Shown::new(skip, "event_texts", || quests::event_texts(r, g)),
         project_done: Shown::new(skip, "project_done", || self::projects::project_done(r, g)),
         achievements: Shown::new(skip, "achievements", || stats::achievements(r, g)),
         speculators: Shown::new(skip, "speculators", || adversaries::speculators(r, g)),

@@ -281,13 +281,15 @@ fn talents_and_the_dossier_make_waves_smaller_and_rarer() {
     hold(&mut g, "bridge-rhetoric-vigilance", None);
     assert_eq!(speculators::wave_mult(&r, &g), f("0.7"));
     super::set_rank(&r, &mut g, "nationalist", 5);
-    assert_eq!(speculators::wave_mult(&r, &g), f("0.7") * f("0.85"));
+    assert_eq!(speculators::wave_mult(&r, &g), f("0.7") * f("0.75"));
     // 516: Stats' wave size is that, each talent's share under it.
     let shown = |g: &GameState| {
         let group = r.view(g).active_modifiers.iter().find(|x| x.target == "Speculators").cloned().unwrap();
         (group.items[0].value, group.items[0].sources.iter().map(|s| s.value).collect::<Vec<_>>())
     };
-    assert_eq!(shown(&g), (f("0.7") * f("0.85") - Fx::ONE, vec![f("-0.3"), f("-0.15")]));
+    assert_eq!(shown(&g), (f("0.7") * f("0.75") - Fx::ONE, vec![f("-0.3"), f("-0.25")]));
+    super::set_rank(&r, &mut g, "nationalist", 21);
+    assert_eq!(speculators::wave_mult(&r, &g), Fx::ZERO, "never below nothing");
     super::set_rank(&r, &mut g, "nationalist", -3);
     assert_eq!(speculators::wave_mult(&r, &g), f("0.7"));
     let left = g.run.waves.left;

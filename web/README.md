@@ -170,8 +170,9 @@ which subscribes in an effect and compares `store.version`, so a change made bef
   (`v.side_quests`, open ones): a text change reaches both.
 - **A system card's picture** (603, `ui/CardPicture.tsx`): drawn from the event's `shows`
   (docs/rules/events-display.md, *Cards*) with the game's own classes and pieces, `inert`. A new
-  adversary's needs no code; a page of another kind adds its piece to `pagePiece`. The blur and the fade are
-  `.cardpic`'s two variables in `style.css`. Check: `experiments/results/603_system_cards_show_where/check.mjs`.
+  adversary's needs no code; a page of another kind adds its piece to `pagePiece` (635: `ShipsPiece`, `CarriesPiece`). The blur and the fade are
+  `.cardpic`'s two variables in `style.css`. Checks:
+  `experiments/results/603_system_cards_show_where/check.mjs`, and 635's beside it for the Ships and Retirement cards.
 - **Events' data path:** the view's `event_texts` (every one fired this
   run), with `project_done`, → `events.ts` `eventLines` (one keyed line each) →
   `eventItems` (the keys, for unread counts) → `ui/Right.tsx`.

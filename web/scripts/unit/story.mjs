@@ -277,6 +277,8 @@ tally.n += act1.length;
   assert.equal(tellPages(view(1, [ev('a')]), 'play', quiet, opts({ pilot: true })).length, 0);
   assert.equal(tellPages(view(1, [ev('b')]), 'load', quiet, opts()).length, 0);
   assert.deepEqual([...quiet.seenPopups], [], 'the autopilot and a load mark nothing seen');
+  assert.equal(tellPages(view(1, [{ ...ev('c'), quiet: true }]), 'play', quiet, opts({ hideSeen: false })).length, 0, 'a quiet one is only listed (635)');
+  assert.deepEqual([...quiet.seenPopups], [], 'nor marked seen');
   const q = { id: 'q1', title: 'Q1', summary: '', goal: 'Do it.', reward: '', effect: '', body: '', story: ['Begin.'], picture: null };
   const opened = tellPages(view(1, [], q), 'play', newTold(), opts());
   assert.deepEqual(opened.map((p) => [p.text, p.task]), [['Begin.', 'Do it.']], 'a new quest opens with its task last');

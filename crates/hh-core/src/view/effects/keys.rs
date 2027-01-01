@@ -19,6 +19,9 @@ pub(super) enum Target {
     Factor,
     /// A building's upgrade.
     Building(&'static str),
+    /// The upgrade of every building whose row names the key in `cost_modifiers` or `talent_rates`
+    /// (635, Lean Grid's two Data Centers).
+    Named,
     /// A plain target.
     Plain(&'static str),
 }
@@ -43,7 +46,7 @@ impl Target {
     /// Which of [`AREAS`] it is in; none for a plain target not placed yet ([`unknown`]).
     pub(super) fn area(self) -> Option<&'static str> {
         Some(match self {
-            Output | Production | Building(_) => "base",
+            Output | Production | Building(_) | Named => "base",
             Command(_) | Factor => "commands",
             Plain(t) => match t {
                 "Every building" | "Land" | "Storage" => "base",
@@ -156,7 +159,7 @@ pub(super) const KEYS: &[KeyLine] = &[
     k("gap_concern_growth_mult", Plain("Retirement"), None, "Alert level growth", true),
     k("intel_growth_mult", Plain("Swarm"), None, "Intel growth", false),
     k("building_energy_upkeep_mult", Plain("Every building"), Some("energy"), "Energy upkeep", false),
-    k("data_center_cost_mult", Building("data_center"), None, "Price", false),
+    k("data_center_cost_mult", Named, None, "Price", false),
     k("building_cost_growth_mult", Plain("Every building"), None, "Price growth", false),
     k("land_cost_growth_mult", Plain("Land"), Some("land"), "Price growth", false),
     f("run_simulations_credit_mult", "Credits", true),
@@ -217,6 +220,7 @@ pub(super) const TALENT_KEYS: &[KeyLine] = &[
     k("earth_research_add", Plain("Earth's own research"), Some("earth_tech_points"), "Earth Tech a day", true),
     k("battery_energy_add", Building("battery"), Some("energy"), "Energy a day", true),
     k("fabricator_energy_cut", Building("fabricator"), Some("energy"), "Energy upkeep a day", false),
+    k("data_center_energy_cut", Named, Some("energy"), "Energy upkeep a day", false),
     k(
         "proving_grounds_earth_tech_add",
         Building("proving_grounds"),

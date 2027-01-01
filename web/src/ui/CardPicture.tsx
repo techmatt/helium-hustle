@@ -11,6 +11,7 @@ import type { ShowsView, View } from '../engine';
 import { panelText } from '../panelText';
 import { Portrait, adversaryName, toneOf } from './adversaryLook';
 import { AdvStatus } from './common';
+import { projectArt } from './cardArt';
 import { CortexMiddle } from './CortexMiddle';
 import { EmblemDisc, color as trackColor } from './EarthTechNode';
 import { Chip, NavIcon } from './icons';
@@ -66,6 +67,8 @@ function pagePiece(v: View, shows: ShowsView): ComponentChildren {
   if (shows.tracks.length > 0) return <TracksPiece tracks={shows.tracks} />;
   if (shows.panel === 'ideologies') return <FactionsPiece />;
   if (shows.panel === 'cortex' && v.cortex) return <CortexMiddle nodes={v.cortex.nodes} />;
+  if (shows.ship) return <ShipsPiece ship={shows.ship} />;
+  if (shows.panel === 'retirement') return <CarriesPiece />;
   return null;
 }
 
@@ -88,6 +91,47 @@ function AdversaryPiece({ id }: { id: string }) {
         </Soft>
       </div>
     </div>
+  );
+}
+
+/** The Projects page's Ships heading and a class's card under it. */
+function ShipsPiece({ ship }: { ship: NonNullable<ShowsView['ship']> }) {
+  return (
+    <section class="fold fold-dark">
+      <div class="fold-head cardpic-name">{panelText('projects.group_ships')}</div>
+      <div class="fold-body">
+        <div class="card project">
+          <h3 class="cardpic-name">{ship.name}</h3>
+          <div class="card-body">
+            <img class="card-art" src={projectArt(ship.id)} alt="" width={96} height={96} draggable={false} />
+            <div class="card-text">
+              <Soft block>
+                <p>{filler(0, 8)}</p>
+                <p>{filler(8, 10)}</p>
+              </Soft>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The Retirement page's What carries over. */
+function CarriesPiece() {
+  return (
+    <section class="fold card ret-card">
+      <div class="fold-head cardpic-name">{panelText('retirement.what_carries')}</div>
+      <div class="fold-body">
+        <Soft block>
+          <ul class="carries-over">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <li key={i}>{filler(i * 5, 2 + (i % 3))}</li>
+            ))}
+          </ul>
+        </Soft>
+      </div>
+    </section>
   );
 }
 

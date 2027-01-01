@@ -20,6 +20,7 @@ same conditions through `events::holds`.
 | `retirements` | the career's retirements, forced or chosen, reach `count` |
 | `adversary_present` | the adversary has shown itself (`adversaries::present`): a speculator wave has landed this run ([speculators.md](speculators.md)); ATLAS has been met in the career ([atlas.md](atlas.md)) |
 | `boredom_near_cap` | boredom is at least the boredom module's `fumes_share` of its cap; never in Act 1, which has no cap ([boredom.md](boredom.md); Running on Fumes) |
+| `retirement_near` | (635) boredom is at least `boredom_share` of its cap (never in Act 1), or the player has retired since Act 2 began (flag `retired_in_act2`): then it fires with no popup, in Events only (`events::told_late`; the card Retirement) |
 | `trade_credits` | this run's launches paid at least `amount` credits in all (`stats.trade_credits`, [shipments.md](shipments.md)), from before the quest's start too |
 | `launch_demand` | one full launch this run, a pad's or the Mass Driver's, sold at a demand of at least `at_least`: the good's market demand then, speculators counted, a completed project's multiplier (the Fusion Accord's) not; for a run's first full launch under `first_full_launch`, that row's `demand` ([shipments.md](shipments.md); 513) |
 | `launch_cargo` | one launch this run carried at least `amount` of `resource` |
@@ -32,7 +33,7 @@ same conditions through `events::holds`.
 | `resource_held` | (501) at least `amount` of `resource` in stock now (2.g Charged Start) |
 | `project_completed` | the project is completed ([projects.md](projects.md)) |
 | `ship_built` | (299) a Ships-group project has completed this timeline (2.d A Ship of Your Own) |
-| `ships_open` | (625) the Ships group is open: Earth Tech has opened a warship class this timeline (`projects::ships_open`; The Ships Group's card) |
+| `ships_open` | (625) the Ships group is open: Earth Tech has opened a warship class this timeline (`projects::ships_open`; the card Your Own Warships) |
 | `earth_builds` | (299) Earth's yards build the warship class `ship` this timeline: each a held Earth Tech `ship` effect opens, or the battle config's starting one while none is (`earth_tech::open_ships`) |
 | `programs_same_day` | (564) today, at least `count` programs each ran a line that takes its program's day, a line that failed included; a note or another free line doesn't count, nor a program with no processor; and (630) at least `data_centers` Data Centers are owned that day, Cryo ones too (0: none asked). Nothing latches; the bar shows the programs, never full before the condition holds (Double Duty, Parallel Processing) |
 | `hands_free_run` | (564) every condition in `parts` holds now and the run counts, having begun after the quest opened (595; *A run that counts*, below); nothing latched (Letting Go, The Base Runs Itself) |

@@ -112,6 +112,9 @@ fn the_cards_matt_named_read_as_ruled() {
     assert_eq!(parts, [vec!["Opens building: Meditation Garden"], vec!["Fund commands: 15% Gain to its own ideology"]]);
     let talent = all(&crate::view::effects::talent(content().cortex.effect("serenity-sleep#0").unwrap()));
     assert_eq!(talent, ["Dream upgrade: 20% Boredom relief"]);
+    // 635: Lean Grid names both buildings its keys are on.
+    let grid = all(&crate::view::effects::talent(content().cortex.effect("bridge-logistics-logic").unwrap()));
+    assert_eq!(grid, ["Data Center and Cryo Data Center upgrade: -40% Price, -1 Energy upkeep a day"]);
     // A Garden's per-copy number is the current one, the player's bonuses in (the math on
     // hover): the Humanist rank scales it.
     g.run.resources.insert("boredom".into(), crate::fx::Fx::ZERO);

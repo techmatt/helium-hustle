@@ -84,8 +84,8 @@ try {
   await d.clearModals({ on });
   const cards = await group();
   check('the Tender alone is offered', JSON.stringify(cards) === '["Tender"]', JSON.stringify(cards));
-  check('the card came, once', seen.slice(from).filter((s) => /The Ships Group/i.test(s.text)).length === 1, told(from));
-  console.log(`     card: ${seen.slice(from).find((s) => /The Ships Group/i.test(s.text))?.text}`);
+  check('the card came, once', seen.slice(from).filter((s) => /Your Own Warships/i.test(s.text)).length === 1, told(from));
+  console.log(`     card: ${seen.slice(from).find((s) => /Your Own Warships/i.test(s.text))?.text}`);
   check('A Ship of Your Own is open', (await sides()).includes('qship_of_your_own'));
   await shot('t1_projects_open');
   const rate = (id) => evaluate(`window.hhDebug.act({ type: 'set_project_rate', project: '${id}', resource: 'credits', rate: '1' })`);
@@ -166,7 +166,7 @@ try {
   await d.clearModals({ on });
   const back = await group();
   check('the group is back with the Hornet alone', JSON.stringify(back) === '["Hornet"]', JSON.stringify(back));
-  check('no second card', !seen.slice(from).some((s) => /The Ships Group/i.test(s.text)), told(from));
+  check('no second card', !seen.slice(from).some((s) => /Your Own Warships/i.test(s.text)), told(from));
   await shot('t2_projects_back');
   check('no page errors', b.errors.length === 0, b.errors.join(' | ').slice(0, 400));
 } catch (e) {

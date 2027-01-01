@@ -60,7 +60,9 @@ least score carried: [retirement.md](retirement.md), *A softer fade*.
     again, and research known only from past timelines gets nothing. The discount shows where research
     prices do.
 - **Milestones on screen.** The Ideologies card shows each axis's milestones, 5 and 10 "??" until reached;
-  once reached a milestone stays revealed in every later timeline (its own career-wide record; 283).
+  once reached a milestone stays revealed in every later timeline (its own career-wide record; 283). That holds from Act 2 on:
+  Act 1 sets no records (288), so its end clears this one too, since a best rank on the page that opens nothing would mislead
+  (Matt, Dec 31; 635, message #22834).
   - *The milestone track (Matt, Dec 13; 349):* a track in Earth
     Tech's row look, under the score bar (kept: it shows within-rank and negative progress):
     circles at 5 / 10 / 15 / 20 on a row from 0 that fills by rank (empty at 0 or below, every

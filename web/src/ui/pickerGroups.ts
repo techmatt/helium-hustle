@@ -30,7 +30,7 @@ export function projectGroups(v: View): [string, (p: ProjectView) => boolean, st
   const revealed = v.saga.timeline !== null;
   return [
     ['timeline', (p) => p.scope === 'timeline' && !p.group, revealed ? panelText('projects.group_global') : 'Global'],
-    ['ships', (p) => p.group === 'ships', 'Ships'],
+    ['ships', (p) => p.group === 'ships', panelText('projects.group_ships')],
     ['forever', (p) => p.scope === 'forever' && !p.group, 'Forever'],
   ];
 }

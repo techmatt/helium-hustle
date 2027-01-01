@@ -342,8 +342,8 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  * intro: two modals a boundary, never a quest's reward in another's (Matt, 2026-11-28,
  * 139). On load nothing is given; a brand-new game (run 1, day 0, nothing completed) gives
  * only its first quest's intro (`intro`). A completed side quest gives its completion.
- * Every one-off event fired gives its popup, unless `hideSeen` is on and this career has
- * shown it before; every project completion its own. Under the autopilot (`pilot`)
+ * Every one-off event fired gives its popup, unless the engine marks it `quiet` (635) or `hideSeen` is on and
+ * this career has shown it before; every project completion its own. Under the autopilot (`pilot`)
  * nothing is given and no popup counts as seen; the told record still moves on.
  *
  * An act scene (`scenes`) plays once a career, when a brand-new game opens Act 1 or play
@@ -421,7 +421,7 @@ export function tellPages(
     t.stories.add(key);
     // Seen: popped up now. Not what the autopilot played past, a scenario started with or
     // a load found: the player saw no popup.
-    if (mode !== 'play' || opts.pilot) continue;
+    if (mode !== 'play' || opts.pilot || e.quiet) continue;
     const seenBefore = t.seenPopups.has(e.id);
     t.seenPopups.add(e.id);
     if (seenBefore && opts.hideSeen) continue;

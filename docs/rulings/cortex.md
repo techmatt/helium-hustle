@@ -60,8 +60,15 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   got cheaper (both tested). The long curved line in Vigilance, to the Fund
   Nationalists talent, is gone from the rule and the view.
 - **The Proving Grounds talent replaces an older one (Matt, Dec 23; 481).** In place (the same
-  node, place, cost and lines): each Proving Grounds makes 0.5 more Earth Tech a day,
+  node, place, cost and lines): each Proving Grounds makes 1 more Earth Tech a day (0.5 until 635),
   energy unchanged.
+- **Weak talents raised, no strong one cut (Matt, Dec 31; 635).** Lean Grid was worth about 0.7 of a Data Center at any
+  size, far under Calm Industry; the bridges should be a bit more powerful, and the other weak talents rise with them. Raised:
+  Lean Grid, Peer Review, Patriotic Cover, Radio Silence, Inner Laboratory, Live-Fire Testing, Civic Investment, Human Touch,
+  Cool Reason, Flag Bearer, Light Sleeper, Deep Sleep, Room to Spare ([tables/talents.md](../tables/talents.md)). Every
+  other talent, and every line, cost and capstone, stays. **Lean Grid** covers both kinds of Data Center: their price, and a
+  flat 1 off each copy's Energy, as Cold Fabrication's, before any percentage cut and never below 0; land untouched. It
+  replaces 266's default that its cut is the Data Center's price only.
 - **Every talent has a name (Matt, Dec 31; 626),** in `content/cortex.json`, and one without is a load error. A name
   shows in the talent's hover and in Stats, never on the tree; a Grand Theorem's plaque, beside the tree, keeps its name. A line
   that sends the player to a talent (Insight's bar, the Cortex bar's "next") gives the name, then the effect, since the
@@ -113,8 +120,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
     Introspect's Science) is added after it. Ideology decaying slower across a retirement cuts
     the daily loss. Epiphany boosts production (every resource but Energy and
     Credits) in each run once the career has retired, decaying smoothly by the run's days
-    (×0.75 a year). Head Start is a start-of-run grant. Lean Grid's cut is the Data
-    Center's price only.
+    (×0.75 a year). Head Start is a start-of-run grant.
 - **The view (Matt).** The takeover view, its header lines, the Available Axioms box and the
   Axiom marks (434: full color always, glowing when active): [cortex-view.md](cortex-view.md),
   *The view*.

@@ -80,18 +80,18 @@ fn science_gain_reaches_all_the_science_made() {
         ["building:research_lab", "project:research_archive", "cortex"].map(|s| by[s].produced)
     };
     let (was, had) = (day(&g), makes(&r, &g, "introspect", "science"));
-    assert_eq!((had, was[2]), (f("0.1"), f("2")));
+    assert_eq!((had, was[2]), (f("0.25"), f("2")));
     hold(&mut g, "logic-science", Some(0));
     let now = day(&g);
     for (a, b) in was.into_iter().zip(now) {
         assert!(a > Fx::ZERO);
         assert_eq!(b, a * f("1.2"));
     }
-    assert_eq!(makes(&r, &g, "introspect", "science"), f("0.12"));
+    assert_eq!(makes(&r, &g, "introspect", "science"), f("0.3"));
     let v = r.view(&g);
     let math = |id: &str| v.commands.iter().find(|c| c.id == id).unwrap().science_math.clone().into_inner();
     let m = math("introspect").unwrap();
-    assert!(adds_up(&m) && m.base == f("0.1"), "{m:?}");
+    assert!(adds_up(&m) && m.base == f("0.25"), "{m:?}");
     assert!(math("buy_science").is_none(), "nothing changes what is bought");
 }
 

@@ -306,6 +306,12 @@ fn output_of(key: &str) -> (Vec<&'static Building>, Vec<&'static str>) {
     (bs, res)
 }
 
+/// The buildings whose row names `key`, in its price or a copy's own rates ([`Named`]).
+fn named_by(key: &str) -> Vec<&'static str> {
+    let names = |b: &Building| b.cost_modifiers.iter().any(|x| x == key) || b.talent_rates.iter().any(|t| t.key == key);
+    content().buildings.iter().filter(|b| names(b)).map(|b| b.id.as_str()).collect()
+}
+
 /// A modifier key at factor `f` (the change `f − 1`), as its group; `None` for a key the
 /// renderer doesn't know.
 pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {
@@ -340,6 +346,10 @@ pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {
         Building(id) => {
             group(upgrade(building_name(id)), vec![EffectItem::new(kl.icon, Form::Pct, change, kl.label, good)])
         }
+        Named => group(
+            upgrade(&buildings_words(&named_by(key), false)),
+            vec![EffectItem::new(kl.icon, Form::Pct, change, kl.label, good)],
+        ),
         Plain(t) => group(t, vec![EffectItem::new(kl.icon, Form::Pct, change, kl.label, good)]),
     })
 }
@@ -362,6 +372,7 @@ fn talent_sum(key: &str, x: Fx) -> Option<EffectGroup> {
             (upgrade(command_name(id)), Some(res))
         }
         Building(id) => (upgrade(building_name(id)), kl.icon),
+        Named => (upgrade(&buildings_words(&named_by(key), false)), kl.icon),
         Plain(t) => (t.to_string(), kl.icon),
         Output | Production => return None,
     };

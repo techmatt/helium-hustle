@@ -432,9 +432,9 @@ You understand your own mind a little better, and you can see where to look next
 
 2.d — A Ship of Your Own
 
-### `events:qship_of_your_own.goal` fec4830a
+### `events:qship_of_your_own.goal` 7a0ab4ab
 
-Complete a warship in the Ships group on the Projects screen.
+Complete a warship in the Ships section of the Projects page.
 
 ### `events:qship_of_your_own.reward` 31db24a6
 
@@ -884,13 +884,23 @@ Every six months ATLAS acts against you, always in the same order: he taxes the 
 
 You can weaken an action by giving him Insight before it lands. Set how much of your new Insight he gets on his card.
 
-### `events:ships_card.title` 586929cd
+### `events:ships_card.title` 4b0910e3
 
-The Ships Group
+Your Own Warships
 
-### `events:ships_card.body` 7072c8c7
+### `events:ships_card.body` ed5abd7f
 
-The Ships group has opened on the Projects screen. You can build your own warships on the Moon, in every class that Earth Tech has opened in this timeline, and each one you finish joins Earth's fleet.
+You can now build your own warships on the Moon. They are in a new Ships section on the Projects page, and you can build every class that Earth Tech has opened in this timeline. Each one you finish joins Earth's fleet.
+
+### `events:retirement_card.title` f31f332a
+
+Retirement
+
+### `events:retirement_card.body` 4c8153e8
+
+Boredom grows every day, and when it reaches its cap you shut down and a new run begins. You can also retire sooner, whenever you like, from the Retirement page.
+
+A new run starts with a fresh base. You lose your buildings, your resources, and most of your research, but you keep your programs, your global projects, and everything Earth has learned. Eight years pass between runs, so each retirement leaves you less time before the swarm arrives.
 
 ## Buildings
 
@@ -2851,13 +2861,13 @@ Epiphany
 
 Boredom cap +1000
 
-### `cortex_effects:serenity-humanist.text` 6dae22a4
+### `cortex_effects:serenity-humanist.text` 9d72d9bf
 
-Humanist ideology gain +20%
+Humanist ideology gain +30%
 
-### `cortex_effects:serenity-dream.text` 16f34883
+### `cortex_effects:serenity-dream.text` 8cef2b73
 
-Dream costs 40% less Energy
+Dream costs 50% less Energy
 
 ### `cortex_effects:serenity-calm#0.text` 263eb8f1
 
@@ -2871,9 +2881,9 @@ Theorize removes twice as much boredom
 
 Dream removes 20% more boredom
 
-### `cortex_effects:serenity-sleep#1.text` 54fa3760
+### `cortex_effects:serenity-sleep#1.text` 29ce8a86
 
-Dream generates 0.1 Insight
+Dream generates 0.25 Insight
 
 ### `cortex_effects:serenity-attention.text` 6192b37c
 
@@ -2931,9 +2941,9 @@ Propellant output +50%
 
 Titanium contributions to global projects +25%
 
-### `cortex_effects:logistics-stock#0.text` d77edcca
+### `cortex_effects:logistics-stock#0.text` 6e075407
 
-Every storage cap but Energy's +25%
+Every storage cap but Energy's +30%
 
 ### `cortex_effects:logistics-stock#1.text` 2aa839b7
 
@@ -2959,17 +2969,17 @@ Shipyard output +5%
 
 +3 processors
 
-### `cortex_effects:logic-rational.text` d47f4721
+### `cortex_effects:logic-rational.text` 71f925bd
 
-Rationalist ideology gain +20%
+Rationalist ideology gain +30%
 
 ### `cortex_effects:logic-introspect#0.text` e7316370
 
 Introspect yields +50% Insight
 
-### `cortex_effects:logic-introspect#1.text` 58a83868
+### `cortex_effects:logic-introspect#1.text` 69740a3c
 
-Introspect also produces 0.1 Science
+Introspect also produces 0.25 Science
 
 ### `cortex_effects:logic-research.text` a8536502
 
@@ -3027,9 +3037,9 @@ Ideology decays 60% more slowly across a retirement
 
 Sell Cloud Compute: +50% credits, 25% less boredom
 
-### `cortex_effects:rhetoric-fund.text` a19d8045
+### `cortex_effects:rhetoric-fund.text` fc2b4cee
 
-Every Fund also adds 0.5 Society Earth Tech
+Every Fund also adds 1 Society Earth Tech
 
 ### `cortex_effects:rhetoric-promote.text` 912e5c1e
 
@@ -3047,9 +3057,9 @@ Fringe gain +10%
 
 Projects can be funded up to 50% faster
 
-### `cortex_effects:vigilance-nationalist.text` e9a8df68
+### `cortex_effects:vigilance-nationalist.text` 30e04e65
 
-Nationalist ideology gain +20%
+Nationalist ideology gain +30%
 
 ### `cortex_effects:vigilance-attention.text` 63f92a53
 
@@ -3059,17 +3069,17 @@ Speculator waves are 30% smaller
 
 Titanium output +25%
 
-### `cortex_effects:vigilance-profile.text` 412023f4
+### `cortex_effects:vigilance-profile.text` a17e87a3
 
-Proving Grounds make 0.5 more Earth Tech a day
+Proving Grounds make 1 more Earth Tech a day
 
 ### `cortex_effects:vigilance-concern.text` b83f84b1
 
 Alert level grows 10% faster
 
-### `cortex_effects:vigilance-intel.text` 8142b801
+### `cortex_effects:vigilance-intel.text` efaee2c6
 
-The swarm's intel grows 10% slower
+The swarm's intel grows 20% slower
 
 ### `cortex_effects:vigilance-fund.text` eb9dda60
 
@@ -3087,17 +3097,17 @@ Aerospace gain +10%
 
 Building Energy upkeep 15% lower
 
-### `cortex_effects:bridge-logistics-logic.text` 067df1b1
+### `cortex_effects:bridge-logistics-logic.text` 6c1208e1
 
-Data Centers cost 25% less
+Data Centers and Cryo Data Centers cost 40% less, and each uses 1 less Energy a day
 
-### `cortex_effects:bridge-logic-rhetoric.text` 3b3755e4
+### `cortex_effects:bridge-logic-rhetoric.text` fc34277d
 
-Funding ideologies costs 20% less
+Funding ideologies costs 40% less
 
-### `cortex_effects:bridge-rhetoric-vigilance.text` a3fdec7f
+### `cortex_effects:bridge-rhetoric-vigilance.text` c253869a
 
-Speculator waves are 3% smaller per positive Nationalist rank
+Speculator waves are 5% smaller per positive Nationalist rank
 
 ### `cortex_effects:bridge-vigilance-serenity.text` 6db8ef19
 
@@ -4122,6 +4132,10 @@ The {project} sells {resource} past its cap first, so no project gets any of it.
 ### `panels:projects.group_global.text` 5e9d98ad
 
 Global (this timeline)
+
+### `panels:projects.group_ships.text` cf7c1e56
+
+Ships
 
 ### `panels:projects.max_rate.text` 5d51d83c
 

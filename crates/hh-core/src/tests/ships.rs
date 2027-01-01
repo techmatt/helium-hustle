@@ -97,6 +97,13 @@ fn a_ship_can_be_built_once_earth_tech_opens_its_class_in_any_timeline() {
     assert_eq!(g.saga.timeline.as_ref().unwrap().number, 1);
     assert_eq!(open(&g), ["ship_cutter"], "that class alone");
     assert!(card(&g) && quest(&g), "with its card and side quest, at once");
+    // 635: its picture shows the class opened first, whatever opens later.
+    let pictured = |g: &GameState| {
+        let e = r.view(g).event_texts.into_iter().find(|e| e.id == "ships_card").unwrap();
+        let s = e.shows.expect("a picture");
+        (s.panel, s.ship.expect("a ship").id)
+    };
+    assert_eq!(pictured(&g), ("projects", "ship_cutter"));
     nearly_paid(&r, &mut g, "ship_cutter");
     r.advance(&mut g, 1);
     assert_eq!(cutters(&g), 1, "it joins the fleet in timeline 1");
@@ -108,6 +115,7 @@ fn a_ship_can_be_built_once_earth_tech_opens_its_class_in_any_timeline() {
         super::support::cheat(&r, &mut g, crate::action::Cheat::EarthTechRow { upgrade: row.into() });
         assert!(projects::unlocked(&r, &g, p), "{id}");
     }
+    assert_eq!(pictured(&g).1, "ship_cutter", "though the Tender comes first on the page");
     // A fall closes the group; the first class of timeline 2 opens it again, with no second card.
     g.saga.timeline.as_mut().unwrap().swarm.ships.truncate(1);
     super::reach_arrival(&r, &mut g);

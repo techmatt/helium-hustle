@@ -126,9 +126,22 @@ pub fn unlocked(r: &Rules, g: &GameState, p: &Project) -> bool {
     (p.repeat.is_some() || completions(g, p) == 0) && super::events::holds(r, g, &p.id, &p.unlock)
 }
 
+/// The warship classes fundable now (AEGIS, built once a timeline, aside), in content order.
+fn open_classes<'a>(r: &'a Rules, g: &'a GameState) -> impl Iterator<Item = &'static Project> + 'a {
+    content().projects.iter().filter(move |p| p.is_ship() && p.repeat.is_some() && unlocked(r, g, p))
+}
+
 /// The Ships group is open (625: Earth Tech has opened a class this timeline): some class is fundable now.
 pub fn ships_open(r: &Rules, g: &GameState) -> bool {
-    content().projects.iter().any(|p| p.is_ship() && p.repeat.is_some() && unlocked(r, g, p))
+    open_classes(r, g).next().is_some()
+}
+
+/// (635) The class of the Ships group opened first this timeline, in content order within a day (display only).
+pub fn first_ship(r: &Rules, g: &GameState) -> Option<&'static Project> {
+    open_classes(r, g).min_by_key(|p| match &p.unlock {
+        crate::content::Condition::EarthBuilds { ship } => super::earth_tech::ship_opened(g, ship),
+        _ => None,
+    })
 }
 
 /// The next completion's cost of one resource: the row's cost times

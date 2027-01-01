@@ -1169,6 +1169,8 @@ export interface StoryView {
   after_quest?: string | null;
   /** What the popup's picture shows, on a card that introduces a page (603); null for the rest. */
   shows?: ShowsView | null;
+  /** (635) No popup: Events alone lists it. */
+  quiet?: boolean;
   /** The day a one-off event fired this run; null on a quest. */
   day?: number | null;
 }
@@ -1179,6 +1181,8 @@ export interface ShowsView {
   panel: string;
   adversary: string | null;
   tracks: { id: string; name: string; sharp: boolean }[];
+  /** On the Projects page, the ship beside the Ships heading, by its project. */
+  ship: { id: string; name: string } | null;
 }
 
 /** One project completion this run: its popup and its Events line. */

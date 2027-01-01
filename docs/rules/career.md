@@ -46,8 +46,8 @@ count at retirement is its length (a forced retirement counts the tick it happen
 Telescope quest completed at step 12), the run retires as `act1_end`
 (`career::Ending::Act1End`), Sandbox or not, before the forced and voluntary checks; the
 player has no choice, and Act 2 always starts on a fresh base. It is a normal retirement
-(lifetime totals, retirements and run number count; the gap's ideology decay
-runs) except: the one-off events whose conditions now hold fire at once
+(lifetime totals, retirements and run number count) except: every axis's score, best rank, best score and
+milestone record go to 0 (Matt, 635; [ideology.md](ideology.md), *Carried scores and the gap*); the one-off events whose conditions now hold fire at once
 (`events::fire_one_offs`, 297), so `first_retirement`'s Retirement and Projects are there on
 Act 2's day 0; `LastRun.act1_end` (and `forced`)
 is true, the message row is `act1_end` (`content/messages.json`), and it sets no best-run
@@ -72,7 +72,7 @@ it; only the slow systems run, a day at a time:
   (no land owned: [atlas.md](atlas.md)).
 
 The career counts the gap's days. It is the one gap of every act: at Act 1's end, with no calendar yet, it is
-unseen and only the scores fade; from Act 2 on the same days move the calendar. From the swarm's arrival (232,
+unseen and nothing is left to fade; from Act 2 on the same days move the calendar. From the swarm's arrival (232,
 [arrival.md](arrival.md)) the gap is 0 days: a forced retirement brings the AI back online at once, nothing decays
 and the calendar holds.
 

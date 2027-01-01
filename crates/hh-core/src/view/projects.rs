@@ -248,6 +248,9 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::BoredomNearCap => {
             format!("Bring boredom to {}% of its cap", n(r.p.boredom.fumes_share * Fx::from_int(100)))
         }
+        Condition::RetirementNear { boredom_share } => {
+            format!("Bring boredom to {}% of its cap", n(*boredom_share * Fx::from_int(100)))
+        }
         Condition::LaunchDemand { at_least } => {
             format!("Make a full launch at {}% demand or more, after the speculators' cut", n(at_least.mul_int(100)))
         }
@@ -273,7 +276,7 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::EarthBuilds { ship } => format!("Earth's yards build the {}", ship_name(ship)),
         Condition::QuestLaunches { count } => format!("Launch {} full pads", n(*count)),
         Condition::TalentsSpent { count } => format!("Spend {count} talent points in the Cortex"),
-        Condition::ShipBuilt => "Build a ship in the Ships group".to_string(),
+        Condition::ShipBuilt => "Build a ship in the Ships section".to_string(),
         Condition::ShipsOpen => "Open a warship class in Earth Tech".to_string(),
         Condition::ProgramsSameDay { count, data_centers: 0 } => format!("Run {count} programs on one day"),
         Condition::ProgramsSameDay { count, data_centers } => {

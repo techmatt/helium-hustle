@@ -68,10 +68,11 @@ pub const TALENT_KEYS: &[&str] = &[
     // Earth's own research added a day, in all (448; earth_tech.rs, `research_added`).
     "earth_research_add",
     // One copy's own rates, named by the building's `talent_rates` (449; economy.rs,
-    // `base_changes`): Energy a Battery makes, Energy off a Fabricator's upkeep, Earth Tech
-    // added to what a Proving Grounds makes (481).
+    // `base_changes`): Energy a Battery makes, Energy off a Fabricator's and off either
+    // Data Center's upkeep (635), Earth Tech added to what a Proving Grounds makes (481).
     "battery_energy_add",
     "fabricator_energy_cut",
+    "data_center_energy_cut",
     "proving_grounds_earth_tech_add",
 ];
 

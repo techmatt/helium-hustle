@@ -37,7 +37,7 @@ pub fn visible(g: &GameState, b: &Building) -> bool {
 /// never affordable.
 pub fn price(r: &Rules, g: &GameState, b: &Building) -> BTreeMap<String, Fx> {
     let mut factor = cost_step(r, g, b).pow_int(copies_counted(g, b));
-    // Its cost modifiers (Lean Grid's on Data Centers), before the rounding.
+    // Its cost modifiers (Lean Grid's on both kinds of Data Center), before the rounding.
     for k in &b.cost_modifiers {
         factor = factor.and_then(|f| f.checked_mul(modifier(r, g, k)));
     }

@@ -34,7 +34,9 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   (it then stays over when the cap falls: over-cap stock, docs/rules/economy.md).
   A popup holds the clock, so a check reads it away (`autoStory`) before timing days.
 - **A system card** (603): any one-off is listed in Events, its popup a click away, once `editSave` puts its id in
-  `g.run.events` (603's `check.mjs`); each one firing for real, after its scene or quest: 594's `check.mjs cards`.
+  `g.run.events` (603's `check.mjs`); each one firing for real, after its scene or quest: 594's `check.mjs cards`;
+  Your Own Warships and Retirement, on the game's state: 635's `check.mjs`. `heldJump` sets boredom to 0 first, so a
+  check about boredom uses `setBoredom`, then `jump(1)`.
 - **An arrival wave:** `toArrival({ warships })` from Act 2 with Cheats on opens the battle, unclicked;
   `clearModals()` plays it out by Skip. A chosen fleet, hull or intel rank: `eve` in `scripts/engine.mjs`, opened by
   `serveState(state, { id })` (`id` the checkpoint it was built from), then `jump(1)`.

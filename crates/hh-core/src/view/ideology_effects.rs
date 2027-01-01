@@ -233,8 +233,8 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
             });
             let designed = project.is_some() || m == p.passive_rank;
             let (text, label) = if let Some(x) = project {
-                // 288: the rank-5 projects open from Act 2 on (`events::holds`).
-                let later = if crate::modules::career::act1(g) { " in Act 2" } else { "" };
+                // 288, 635: the rank-5 projects open on a rank reached in Act 2, never on one from Act 1.
+                let later = if crate::modules::career::act1(g) { " once you reach this rank in Act 2" } else { "" };
                 (format!("Opens the {} project{later}", x.name), x.name.to_string())
             } else if m == p.passive_rank {
                 let parts: Vec<String> = p

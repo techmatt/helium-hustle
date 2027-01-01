@@ -87,7 +87,7 @@ Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requ
 "Requires Act 4" (609), reached or not (display only). A rank-5
 project opens and funds as every `ideology_rank` project ([projects.md](projects.md)): never
 in Act 1, so the three open together from Act 2's first run (288), and meanwhile the card's
-rank-5 milestone reads "Opens the X project in Act 2". A
+rank-5 milestone reads "Opens the X project once you reach this rank in Act 2" (635). A
 passive is the `passive_<axis>` param, modifier keys and factors, a source of the shared
 modifier framework ([modifiers.md](modifiers.md)) while on.
 
@@ -95,7 +95,7 @@ modifier framework ([modifiers.md](modifiers.md)) while on.
 a circle at each slot's rank on a row from 0 filling to the current rank, a short label under
 each (the project's name, the passive's effect, "Act 3", "Act 4"); one not yet reached reads "??" (but
 15 and 20 as above, dimmed). At the end of each tick each axis's rank raises its career-wide record
-(`Saga::ideology_record`, never cleared, unlike the career's bests): a milestone at or under
+(`Saga::ideology_record`, cleared only at Act 1's end, unlike the career's bests): a milestone at or under
 the record stays revealed in every later timeline. A project's circle shows filled once
 reached this timeline (the current rank or the career's best rank, which a timeline's end
 clears, at least its rank); the passive's only while the current rank holds it (display only:
@@ -111,7 +111,7 @@ end clears the best rank, so the circle is unfilled and reads as not yet opened.
 
 **Career bests.** At the end of each tick, and as a run closes (134: a score moved between days, then
 Retire), each axis's best rank and best score in the career are raised to the current ones (they start at 0, so a negative axis leaves them at 0).
-Despite the name they are a timeline's: a timeline's end clears them (`timeline::end_timeline`).
+Despite the name they are a timeline's: a timeline's end clears them (`timeline::end_timeline`), as Act 1's does (635).
 Three `timeline` (global) projects open on the best rank (rank 5 on an axis opens its
 project for the timeline, funded at rank 2 or more: [projects.md](projects.md)), and Act 2's side quest 2.b Friends Everywhere, from timeline 2 on, needs a best rank of 5
 on each axis, so separate runs of one timeline can reach it ([events.md](events.md)). The quest Friends in High Places reads
@@ -128,7 +128,8 @@ each axis at its carried score, or at 0 if that is under `carry_min` (548; `ideo
 run start, one with no gap before it too; ranks held during the gap are unaffected).
 After a whole gap a run keeps `0.5^(gap_days / half-life)` of the last run's scores above 0 (more with Friends
 Everywhere or the Cortex's decay talent), set so rank 5 carries about half of rank 1's score (548, Matt).
-Run 1, and the first run after a timeline's end (the career resets), start every axis at 0.
+Run 1, Act 2's first run and the first run after a timeline's end (the career resets) start every axis at 0: Act 1's end
+clears the scores, the bests and the milestone record (Matt, 635; `career::close_run`).
 
 ## Actions
 

@@ -4,7 +4,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 Split from [projects.md](projects.md) (538) when that part reached the docs size margin.
 
 - **Retirement gap (2026-11-21).** Retirement opens a gap (placeholder length) simulated
-  day by day, unseen at Act 1's end (no calendar yet), in which only slow systems run: ideology decays
+  day by day, unseen at Act 1's end (no calendar yet, and ideology back at 0: [act1.md](act1.md), 635), in which only slow systems run: ideology decays
   proportionally toward zero (one half-life for all three axes, placeholder
   `ideology.half_life_days`) and ATLAS's cycle goes on. Retirement wipes buildings, resources, research
   and the markets with their speculators (Matt, Dec 23; 483); it keeps the program tabs as they are (Matt, Dec 28; 549,

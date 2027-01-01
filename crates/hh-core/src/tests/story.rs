@@ -827,7 +827,7 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     // The next day: the first retirement's unlocks, the Act 2 flag and what it opens (the
     // rank-5 projects by their own conditions: rank 5 reached, rank 2 now).
     for a in crate::content::AXES {
-        g.run.ideology.insert(a.to_string(), f("500"));
+        g.run.ideology.insert(a.to_string(), f("510"));
     }
     r.advance(&mut g, 1);
     assert!(!told(&g), "told on day 0 only");
@@ -1064,6 +1064,8 @@ fn each_system_card_says_what_its_picture_shows() {
         ("fringe_research", "earth_lab"),
         ("cortex_card", "cortex"),
         ("space_card", "space"),
+        ("ships_card", "projects"),
+        ("retirement_card", "retirement"),
     ];
     for (id, _) in ids {
         g.run.events.insert(id.into(), g.run.day);
@@ -1081,6 +1083,100 @@ fn each_system_card_says_what_its_picture_shows() {
         tracks("fringe_research"),
         [("industry", false), ("space", false), ("society", false), ("fringe", true)]
     );
+}
+
+/// 635 (Matt): the Retirement card pops up the first time boredom reaches half its cap in Act 2, once a
+/// career; a player who retires before that has it in Events alone.
+#[test]
+fn the_retirement_card_comes_at_half_the_boredom_cap() {
+    const CARD: &str = "retirement_card";
+    let r = rules();
+    let card = |g: &GameState| r.view(g).event_texts.into_iter().find(|e| e.id == CARD).map(|e| e.quiet);
+    let bored = |g: &mut GameState, share: &str| {
+        let cap = crate::modules::boredom::cap(&r, g).unwrap();
+        g.run.resources.insert("boredom".into(), cap * f(share));
+    };
+    // Never in Act 1, however bored.
+    let mut g = r.new_game(3);
+    g.run.resources.insert("boredom".into(), f("5000"));
+    r.advance(&mut g, 2);
+    assert_eq!(card(&g), None, "Act 1");
+    let start = super::revealed(&r, 3);
+    let mut g = start.clone();
+    bored(&mut g, "0.45");
+    r.advance(&mut g, 1);
+    assert_eq!(card(&g), None, "under half");
+    bored(&mut g, "0.5");
+    r.advance(&mut g, 1);
+    assert_eq!(card(&g), Some(false), "a popup at half");
+    assert!(!g.run.events.contains_key("running_on_fumes"), "which waits for the cap to near");
+    // Once a career: played on and retired, it isn't in the next run.
+    bored(&mut g, "0.1");
+    r.advance(&mut g, 2);
+    super::support::retire(&r, &mut g);
+    bored(&mut g, "0.6");
+    r.advance(&mut g, 2);
+    assert_eq!(card(&g), None, "once a career");
+    // Retired first: listed from the new run's first day, no popup, then or at half.
+    let mut g = start.clone();
+    super::support::retire(&r, &mut g);
+    assert_eq!((g.run.day, card(&g)), (0, Some(true)));
+    bored(&mut g, "0.6");
+    r.advance(&mut g, 2);
+    assert_eq!(card(&g), Some(true));
+}
+
+/// 635 (Matt): Act 1's end leaves no ideology: no score, best or record, every rank-5 project closed until
+/// rank 5 is reached in Act 2, which opens that axis's alone. A later retirement carries scores as before.
+#[test]
+fn act_1s_end_clears_ideology() {
+    let r = rules();
+    let mut g = r.new_game(3);
+    super::complete_chain_before(&mut g, "qdeep_space_telescope");
+    for a in crate::content::AXES {
+        super::set_rank(&r, &mut g, a, 9);
+    }
+    r.advance(&mut g, 1);
+    assert!(g.career.max_ideology_ranks.values().all(|&n| n == 9));
+    let preview = r.view(&g).next_run.ideology.iter().map(|a| a.score).collect::<Vec<_>>();
+    assert!(preview.iter().all(|&s| s == Fx::ZERO), "what the next run would start with: {preview:?}");
+    let run = g.career.run_number;
+    g.run.enabled_projects.insert("deep_space_telescope".into());
+    super::support::nearly_paid(&r, &mut g, "deep_space_telescope");
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.run_number, run + 1, "the Telescope ends the run");
+    let projects = ["power_exchange", "ai_consciousness", "research_archive"];
+    let open = |g: &GameState| {
+        let v = r.view(g);
+        projects.map(|id| v.projects.iter().find(|p| p.id == id).unwrap().unlocked)
+    };
+    for day in 0..2 {
+        for &a in crate::content::AXES {
+            assert_eq!(crate::modules::ideology::score(&g, a), Fx::ZERO, "{a}, day {day}");
+            assert_eq!(g.career.max_ideology_ranks.get(a).copied().unwrap_or(0), 0);
+            assert_eq!(g.career.max_ideology_scores.get(a).copied().unwrap_or(Fx::ZERO), Fx::ZERO);
+            assert_eq!(crate::modules::ideology::record(&g, a), 0);
+        }
+        assert_eq!(open(&g), [false; 3]);
+        r.advance(&mut g, 1);
+    }
+    // Rank 2 funds an opened project, but opens none.
+    for &a in crate::content::AXES {
+        super::set_rank(&r, &mut g, a, 2);
+    }
+    r.advance(&mut g, 1);
+    assert_eq!(open(&g), [false; 3]);
+    for (i, a) in ["nationalist", "humanist", "rationalist"].into_iter().enumerate() {
+        let mut g = g.clone();
+        super::set_rank(&r, &mut g, a, 5);
+        r.advance(&mut g, 1);
+        assert_eq!(open(&g), [0, 1, 2].map(|k| k == i), "{a}'s alone");
+    }
+    super::set_rank(&r, &mut g, "humanist", 5);
+    r.advance(&mut g, 1);
+    super::support::retire(&r, &mut g);
+    assert!(crate::modules::ideology::score(&g, "humanist") > Fx::ZERO, "Act 2's retirements carry it, faded");
+    assert_eq!(g.career.max_ideology_ranks["humanist"], 5);
 }
 
 #[test]

@@ -23,8 +23,8 @@ pub struct Saga {
     /// The arrival waves beaten in any timeline (290: the wave achievements), never cleared.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub waves_beaten: BTreeSet<u32>,
-    /// Each axis's highest rank in any timeline (283): never cleared, so an Ideologies
-    /// milestone once reached stays revealed (the career's bests clear at a timeline's end).
+    /// Each axis's highest rank in any timeline (283): cleared only at Act 1's end (635), so an Ideologies
+    /// milestone once reached in Act 2 stays revealed (the career's bests clear at a timeline's end).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ideology_record: BTreeMap<String, i64>,
 }

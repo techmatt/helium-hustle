@@ -244,7 +244,12 @@ pub fn grow(r: &Rules, g: &mut GameState) {
 /// Boredom reached `fumes_share` of its cap (Running on Fumes' cue, 309). Never in Act 1,
 /// which has no cap.
 pub fn near_cap(r: &Rules, g: &GameState) -> bool {
-    cap(r, g).is_some_and(|c| g.amount(BOREDOM) >= c * r.p.boredom.fumes_share)
+    reached(r, g, r.p.boredom.fumes_share)
+}
+
+/// Boredom is at least `share` of its cap. Never in Act 1, which has no cap.
+pub fn reached(r: &Rules, g: &GameState, share: Fx) -> bool {
+    cap(r, g).is_some_and(|c| g.amount(BOREDOM) >= c * share)
 }
 
 /// Boredom reached its cap: the run must end (checked after the tick's clamp). Never in

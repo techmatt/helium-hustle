@@ -91,6 +91,12 @@ pub enum Condition {
     /// Boredom is at least the config's `fumes_share` of its cap (Running on Fumes, 309).
     /// Never in Act 1, which has no cap.
     BoredomNearCap,
+    /// (635) Boredom is at least `boredom_share` of its cap (never in Act 1, which has none), or the player has
+    /// retired in Act 2 already: the Retirement card's, told in a popup only in the first case
+    /// (`events::told_late`).
+    RetirementNear {
+        boredom_share: Fx,
+    },
     /// Launches paid at least `amount` credits in all this run.
     TradeCredits {
         amount: Fx,
@@ -400,6 +406,9 @@ pub struct Shows {
     /// the run names none that has opened since.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tracks: Vec<String>,
+    /// On the Projects page: the Ships section, and the first class opened this timeline.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ships: bool,
 }
 
 impl Event {
@@ -414,15 +423,15 @@ impl Event {
     }
 
     /// (594, Matt) A new system's card: a one-off that follows the scene or the quest that
-    /// introduces the system, and says how it works; its picture (`shows`) says where it is.
+    /// introduces the system, or comes as the player's own ships open (625) or a first retirement nears
+    /// (635), and says how it works; its picture (`shows`) says where it is. It fires as the calendar
+    /// moves, not at the next day's check (`events::fire_cards`).
     pub fn is_card(&self) -> bool {
-        self.after_quest.is_some() || matches!(self.condition, Condition::SceneCome { .. })
-    }
-
-    /// It fires as the calendar moves, not at the next day's check: a card, and the Ships group's
-    /// popup (625), whose group shows from that moment.
-    pub fn fires_at_once(&self) -> bool {
-        self.is_card() || matches!(self.condition, Condition::ShipsOpen)
+        self.after_quest.is_some()
+            || matches!(
+                self.condition,
+                Condition::SceneCome { .. } | Condition::ShipsOpen | Condition::RetirementNear { .. }
+            )
     }
 
     /// A one-off event: neither a chain quest nor a side quest.

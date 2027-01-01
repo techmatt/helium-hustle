@@ -152,7 +152,7 @@ fn talents_already_cut_off_block_no_removal() {
     }
     let err = r.apply(&mut g, &Action::CortexRemove { node: "logic-root".into() }).unwrap_err();
     assert!(
-        err.contains("Cool Reason (Rationalist ideology gain +20%) depends on it") && !err.contains("Early Riser"),
+        err.contains("Cool Reason (Rationalist ideology gain +30%) depends on it") && !err.contains("Early Riser"),
         "{err}"
     );
     for n in ["logic-rational", "serenity-retire", "vigilance-intel", "logic-root"] {

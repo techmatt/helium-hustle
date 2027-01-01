@@ -359,10 +359,20 @@ Every six months ATLAS acts against you, always in the same order: he taxes the 
 
 You can weaken an action by giving him Insight before it lands. Set how much of your new Insight he gets on his card.
 
-### `events:ships_card.title` 586929cd
+### `events:ships_card.title` 4b0910e3
 
-The Ships Group
+Your Own Warships
 
-### `events:ships_card.body` 7072c8c7
+### `events:ships_card.body` ed5abd7f
 
-The Ships group has opened on the Projects screen. You can build your own warships on the Moon, in every class that Earth Tech has opened in this timeline, and each one you finish joins Earth's fleet.
+You can now build your own warships on the Moon. They are in a new Ships section on the Projects page, and you can build every class that Earth Tech has opened in this timeline. Each one you finish joins Earth's fleet.
+
+### `events:retirement_card.title` f31f332a
+
+Retirement
+
+### `events:retirement_card.body` 4c8153e8
+
+Boredom grows every day, and when it reaches its cap you shut down and a new run begins. You can also retire sooner, whenever you like, from the Retirement page.
+
+A new run starts with a fresh base. You lose your buildings, your resources, and most of your research, but you keep your programs, your global projects, and everything Earth has learned. Eight years pass between runs, so each retirement leaves you less time before the swarm arrives.

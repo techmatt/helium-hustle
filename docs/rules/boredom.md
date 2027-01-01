@@ -130,6 +130,7 @@ boredom brings either sooner.
 `content/buildings.json` `store` effects on boredom and `boredom_relief` effects (Recreation Dome);
 `content/research.json` `escalation_excess_mult` and `boredom_growth_mult` modifiers (the Abstract Theorems); `content/projects.json`
 `boredom_modifiers` rewards; `content/commands.json` per-command `boredom`;
-`content/events.json`: Burnout (`boredom_phase` 2) and Running on Fumes (`boredom_near_cap`).
+`content/events.json`: Burnout (`boredom_phase` 2), Running on Fumes (`boredom_near_cap`) and the card Retirement
+(`retirement_near`, half the cap, once a career: 635).
 
 Port notes: [port-notes.md](port-notes.md#boredom).

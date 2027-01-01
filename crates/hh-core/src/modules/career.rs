@@ -488,7 +488,7 @@ pub fn next_run_preview(r: &Rules, g: &GameState) -> GameState {
     if retire_blocker(g).is_none() {
         last_goals(r, &mut h);
     }
-    close_run(r, &mut h, Ending::Chosen);
+    close_run(r, &mut h, if act1(g) { Ending::Act1End } else { Ending::Chosen });
     super::ideology::carry_in(r, &mut h);
     h
 }
@@ -554,6 +554,14 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     // 532: a score below 0 ends with the run; the gap fades the others.
     for v in g.run.ideology.values_mut() {
         *v = (*v).max(Fx::ZERO);
+    }
+    // 635 (Matt): Act 1, of any length, leaves no ideology behind: no score, no best (a rank-5 project needs
+    // rank 5 reached in Act 2) and no record of a rank.
+    if act1_end {
+        g.run.ideology.values_mut().for_each(|v| *v = Fx::ZERO);
+        c.max_ideology_ranks.clear();
+        c.max_ideology_scores.clear();
+        g.saga.ideology_record.clear();
     }
     c.ideology = g.run.ideology.clone();
     gap(r, g);

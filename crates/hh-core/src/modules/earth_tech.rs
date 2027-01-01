@@ -424,6 +424,12 @@ pub fn open_ships(g: &GameState) -> Vec<String> {
     }
 }
 
+/// The calendar day an upgrade held now opened the warship type `ship`; none while none has.
+pub fn ship_opened(g: &GameState, ship: &str) -> Option<u64> {
+    let t = g.saga.timeline.as_ref()?;
+    effects().ships.get(ship)?.iter().filter_map(|id| t.earth_tech.reached.get(*id).copied()).min()
+}
+
 /// Whether an Earth Tech row not reached yet opens a warship type `open` ([`open_ships`]) lacks.
 pub fn more_ships(open: &[String]) -> bool {
     effects().ships.keys().any(|s| !open.iter().any(|o| o == s))

@@ -111,6 +111,17 @@ pub fn quest_open_or_done(g: &GameState, quest: &str) -> bool {
     g.career.completed_quests.contains(quest) || active_quest(g).is_some_and(|e| e.id == quest)
 }
 
+/// The player has retired since Act 2 began, in any timeline.
+fn retired_in_act2(g: &GameState) -> bool {
+    super::career::flag_set(g, super::career::ACT2_RETIRED_FLAG)
+}
+
+/// (635, Matt) The Retirement card comes too late to tell: the player has retired already, so it is listed in
+/// Events with no popup.
+pub fn told_late(g: &GameState, e: &Event) -> bool {
+    matches!(e.condition, Condition::RetirementNear { .. }) && retired_in_act2(g)
+}
+
 /// Whether a condition holds now. `all_of` reads the latched sub-objectives
 /// (see [`latch`]).
 pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
@@ -138,6 +149,9 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::Retirements { count } => g.career.retirements >= *count,
         Condition::AdversaryPresent { adversary } => super::adversaries::present(g, adversary),
         Condition::BoredomNearCap => super::boredom::near_cap(r, g),
+        Condition::RetirementNear { boredom_share } => {
+            super::boredom::reached(r, g, *boredom_share) || retired_in_act2(g)
+        }
         Condition::LaunchDemand { at_least } => g.run.stats.best_demand >= *at_least,
         Condition::TradeCredits { amount } => g.run.stats.trade_credits >= *amount,
         Condition::LaunchCargo { resource, amount } => best_cargo(g, resource) >= *amount,
@@ -344,6 +358,7 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::Retirements { .. } => "retirements",
         Condition::AdversaryPresent { .. } => "adversary_present",
         Condition::BoredomNearCap => "boredom_near_cap",
+        Condition::RetirementNear { .. } => "retirement_near",
         Condition::LaunchDemand { .. } => "launch_demand",
         Condition::TradeCredits { .. } => "trade_credits",
         Condition::LaunchCargo { .. } => "launch_cargo",
@@ -717,11 +732,11 @@ pub fn fire_one_offs(r: &Rules, g: &mut GameState) {
     fire_where(r, g, |_| true);
 }
 
-/// (582, 594) The new systems' cards and the Ships group's (625), right as the calendar and the scouts move (a day's last step;
+/// (582, 594) The new systems' cards, right as the calendar and the scouts move (a day's last step;
 /// a retirement's gap, on the new run): the day's [`check`] has passed by then, and the popup belongs
 /// right after its scene, not a day later.
 pub(crate) fn fire_cards(r: &Rules, g: &mut GameState) {
-    fire_where(r, g, Event::fires_at_once);
+    fire_where(r, g, Event::is_card);
 }
 
 /// (594) A card fired on the very day that ends its run, so not seen yet, goes with the new run, where
@@ -729,7 +744,7 @@ pub(crate) fn fire_cards(r: &Rules, g: &mut GameState) {
 /// 1's last day). One fired as the day before closed (the scouts' first wave) was seen, but reads the same
 /// here: the new run's Events lists it again, with no second popup.
 pub(super) fn recall_cards(g: &mut GameState) {
-    for e in content().events.iter().filter(|e| e.fires_at_once()) {
+    for e in content().events.iter().filter(|e| e.is_card()) {
         if g.run.events.get(&e.id).is_some_and(|&d| d + 1 >= g.run.day) {
             g.career.seen_events.remove(&e.id);
         }

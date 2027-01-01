@@ -63,14 +63,15 @@ pub fn unknown() -> Vec<String> {
             }
         }
     }
-    for (b, kl) in KEYS.iter().filter_map(|kl| match kl.target {
+    for (b, kl) in KEYS.iter().chain(TALENT_KEYS).filter_map(|kl| match kl.target {
         Output => Some((c.buildings.iter().any(|b| b.output_modifiers.iter().any(|x| x == kl.key)), kl)),
         Production => Some((c.resources.iter().any(|r| r.output_modifiers.iter().any(|x| x == kl.key)), kl)),
+        Named => Some((!named_by(kl.key).is_empty(), kl)),
         _ => None,
     }) {
         // A derived target needs a building or resource listing the key, or it renders empty.
         if !b {
-            out.push(format!("modifier key {:?}: no building or resource lists it", kl.key));
+            out.push(format!("key {:?}: no building or resource lists it", kl.key));
         }
     }
     // A command factor's line takes its command and resource from the `factors` row

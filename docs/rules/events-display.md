@@ -34,7 +34,7 @@ the arrival (The Base Runs Itself done, timeline 1 not yet fallen), how long unt
 Earth, in whole years rounded down, in days in the last year, and what helps. The lines: `quests.*` in
 `content/panels.json`. Any other gap shows nothing.
 
-**Cards** (582, 594). A new system's card is a one-off, `once` a career, that unlocks nothing and
+**Cards** (582, 594). A new system's card is a one-off, `once` a career, that
 waits on a scene (`scene_come`, in the view as `after_scene`) or names a chain quest (`after_quest`):
 Fringe Research (`quinn_forum`), Earth Tech (`act2`), The Cortex (Artificial Cognition), The Space
 Page (`scouts_first`), ATLAS (`atlas_first`). The page shows its popup right after that scene (an
@@ -42,10 +42,15 @@ act's: after its objective) or that quest's completion popup (a quest a win skip
 Schedule), and only when both are due together. One fired on a run's last day fires again on the new run (`events::recall_cards`), as its scene shows there.
 A career already past the moment gets the event the next day, listed in Events with no popup.
 After First Contact's card the Space screen still opens, as after the scene.
+Two cards wait on the game's state instead, and pop up the day it comes: Your Own Warships (`ships_open`, 625; it
+sets `ships_opened`) and Retirement (`retirement_near`, 635). Retirement's `quiet`, in the view, says the
+player had retired before it fired: no popup, a line in Events. So too when a program retires on the very day
+boredom reaches half. A save already past half, never retired in Act 2, still gets its popup the next day.
 
 A card that introduces a page has `shows` (603; Speculators' and Political Currents' too; the check
 requires it of every card), what its popup's picture points at: `panel`, a nav tile; on `adversaries` an
-`adversary`, by its id; on `earth_lab` the `tracks` named. The tracks are a fixed list, so the card
+`adversary`, by its id; on `earth_lab` the `tracks` named; on `projects`, `ships` (635): the Ships heading and the first
+class opened this timeline, which the view names as `ship`; on `retirement`, What carries over. The tracks are a fixed list, so the card
 opened again names none that opened later in the run; the view adds around them the tracks no scene
 opens, blurred. The page draws it (`web/src/ui/CardPicture.tsx`), at the first showing and from Events alike.
 

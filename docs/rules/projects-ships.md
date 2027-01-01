@@ -18,7 +18,7 @@ fleet has the least of its color, how many built this timeline, the funding rows
   "-class" row is held this timeline (`earth_builds`, [events-conditions.md](events-conditions.md)), AEGIS while AEGIS Program is
   (`earth_tech`). So the player builds the classes Earth's yards do. A class not open isn't offered, and `fund cutter` is locked:
   "requires Cutter-class". The group shows while a class is open (`projects::ships_open`): a fall closes it until one opens again.
-  With the first class of the career, that same day, comes the card The Ships Group (`ships_card`, condition `ships_open`, once a career; it sets the flag
+  With the first class of the career, that same day, comes the card Your Own Warships (`ships_card`, condition `ships_open`, once a career; it sets the flag
   `ships_opened`).
 - **Repeatable at a flat price** (`repeat: {cost_growth: 1}`): every completion adds one
   ship of the class to the timeline's fleet at Earth, at full hull (`projects::grant_ships`),

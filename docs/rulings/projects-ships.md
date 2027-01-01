@@ -12,8 +12,8 @@ Split from [projects.md](projects.md) (618). The rules as built:
   timeline, 1 included, with no other condition. It replaces two rules, 602's wait for timeline 2 and 542's "any light, whether
   or not Earth builds it"; that a player can no longer fill a color Earth lacks is accepted. *Why:* late in timeline 1 a player has
   every light class open for Earth and expects to build those ships too. A class not open this timeline isn't offered, so after a fall the group is
-  gone until one opens again. One card tells it, once a career, with the first class. *(default, 625)* The card says that Earth
-  Tech opens the classes. Progress, counts and ships are the timeline's. AEGIS moves into it, still once a timeline and the
+  gone until one opens again. One card tells it, once a career, with the first class. The card is Your Own Warships (its words Matt's, Dec 31; 635): it says
+  that Earth Tech opens the classes. Progress, counts and ships are the timeline's. AEGIS moves into it, still once a timeline and the
   dearest project. **Prices (Matt, Dec 28; 542, message #19889):** a light is 40,500 credits plus one
   good worth today's Tender's titanium: 4,500 titanium, 1,800 circuits or 6,750 propellant for Industry,
   Aerospace and Society, before `ship_price_mult` (Matt, Dec 30; 608, [battle.md](battle.md)); a heavy three times that. *(defaults, 299)*
