@@ -107,6 +107,21 @@ try {
     send(['2'], [{ delete: 'A', was: '1' }]);
     assert.deepEqual([two.files(), Object.values(two.old())], [{ 'A (%2).txt': '2' }, ['1']]);
   });
+  // 638: names one within another: `foo.` is not `foo`, nor is `a (%)` a later `a`.
+  check(() => {
+    const f = folder();
+    const send = (o, changes = []) => writeLibrary(f.dir, 'programs', Object.entries(o).map(([name, text]) => ({ name, text })), changes);
+    send({ foo: '1', 'foo.': '2', 'a (%)': '3', a: '4' });
+    send({ foo: '1b', 'foo.': '2b', 'a (%)': '3b', a: '4b' });
+    assert.deepEqual(f.files(), { 'foo.txt': '1b', 'foo..txt': '2b', 'a (%25).txt': '3b', 'a.txt': '4b' });
+  });
+  // ...and many of one name, past the numbers a character's code could be.
+  check(() => {
+    const f = folder();
+    const texts = Array.from({ length: 12 }, (_, i) => ({ name: 'a', text: `${i}` }));
+    for (let twice = 0; twice < 2; twice++) writeLibrary(f.dir, 'programs', texts, []);
+    assert.deepEqual([Object.keys(f.files()).length, 'a (%100).txt' in f.files(), 'a (%10).txt' in f.files(), f.old()], [12, true, false, {}]);
+  });
   // A file that can't be replaced (nothing can go to old/) is left whole, and stops no other.
   check(() => {
     const f = folder();

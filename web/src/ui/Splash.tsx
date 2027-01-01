@@ -5,8 +5,8 @@
 // less what needs a game. No rules here: the slots are store.ts's (`slotsView`).
 
 import { useRef, useState } from 'preact/hooks';
-import { MODES, activeSlot, type Mode } from '../save';
-import { deleteSlot, enterGame, playSlot, setNotice, slotsView, startNewGame, type SlotView, type Store } from '../store';
+import { MODES, activeSlot, lastSlot, type Mode } from '../save';
+import { deleteSlot, playSlot, setNotice, slotsView, startNewGame, type SlotView, type Store } from '../store';
 import type { Slot } from '../storageKeys';
 import { panelText } from '../panelText';
 import { PanelLine } from './common';
@@ -70,11 +70,13 @@ function Back({ go }: { go: () => void }) {
 function Home({ s, open }: { s: Store; open: (p: Page) => void }) {
   const [deleting, setDeleting] = useState<Slot | null>(null);
   const slots = slotsView();
-  const last = slots.find((x) => x.slot === activeSlot() && !x.empty);
+  const held = (slot: Slot) => slots.find((x) => x.slot === slot && !x.empty);
+  // 638: this page's slot may have been emptied as it loaded (a game this build can't read).
+  const last = held(activeSlot()) ?? held(lastSlot());
   return (
     <div class="splash-home">
       {last && (
-        <button type="button" class="splash-continue" data-testid="splash-continue" disabled={!s.started} onClick={() => (s.loaded ? enterGame() : playSlot(last.slot))}>
+        <button type="button" class="splash-continue" data-testid="splash-continue" disabled={!s.started} onClick={() => playSlot(last.slot)}>
           <b>
             <PanelLine id="splash.continue" />
           </b>

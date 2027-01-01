@@ -83,6 +83,8 @@ export const HIDE_COMPLETED_RESEARCH_KEY = 'hh.hideCompleted.research';
 /** (632) What the page opens on after a reload it asks for itself, read and removed as it starts
  * (store.ts `Opening`): the splash screen (the Menu's Title screen), or a new game in a slot. */
 export const OPENING_KEY = 'hh.opening';
+/** (638) The slot this tab plays: a refresh stays in it, though another tab moved `hh.slot` since. */
+export const TAB_SLOT_KEY = 'hh.tab_slot';
 /** (465) The dev server only: why this tab's last page left (reloadLog.ts). */
 export const LEAVING_KEY = 'hh.leaving';
 

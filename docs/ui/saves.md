@@ -26,6 +26,7 @@ them.
 | Each slot's game (`hh.save`, `hh.save.2`, `hh.save.3`) | localStorage | It is written as the page closes, which only a synchronous store can do. |
 | Its action list (398, `gameActions.ts`) | IndexedDB, store `actions`, in chunks; the game's key keeps the actions not yet stored there | The list only grows (~1.5 M characters at a sim player's Timeline 4); with no IndexedDB it stays in the game's key. |
 | The slot last played (`hh.slot`) | localStorage | Read at boot. |
+| The slot this tab plays (`hh.tab_slot`, 638) | sessionStorage | A refresh stays in it, though another tab has played another slot since. |
 | The page that last opened a game (`hh.claim`, 399), any slot's | localStorage, written once the page's IndexedDB opens, before it reads the game | The tab playing stands down at once, so its last save is the one read; the newer of two claims wins. |
 | Settings (theme, cheats, folds, …) | localStorage, keys starting `hh` | Small, read at boot. |
 | The two libraries (`hh.library`, `hh.talents`) and the startup mark (`hh.library.startup`, 435) | localStorage | As since 344 and 360. |
@@ -34,7 +35,8 @@ them.
 
 A browser that gives no IndexedDB still plays: the checkpoints then live in memory until the
 page reloads, which a load does itself, and the Saves tab says so. A slot deleted on such a visit loses its stored
-checkpoints on the next one that opens the database (`hh.uncleared`).
+checkpoints on the next one that opens the database (`hh.uncleared`). Import everything replaces nothing on
+such a visit, and says so (638).
 
 The ways IndexedDB fails that the page must survive, each found in a review and handled in
 `savedb.ts` `openIndexedDb` and `save.ts` (a change there keeps every one):
@@ -99,7 +101,7 @@ Measured in [632's write-up](../../experiments/results/632_splash_slots_modes_ch
 Saves tab shows what the site uses. When the browser refuses a write for want of room, the
 oldest runs of any slot go, one at a time, then the first runs of timelines no longer their slot's latest
 (`firstToGo`): never a quest, a kept one, an autosave or the current timeline's own start. With none of
-those left, the write fails and the notice line says so.
+those left, the write fails and the notice line says so, for the game's own checkpoints too (638).
 
 ## Files
 

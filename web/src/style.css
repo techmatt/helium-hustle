@@ -4374,6 +4374,12 @@ button.go:hover:not(:disabled) {
   grid-template-columns: repeat(4, minmax(0, 17em));
   gap: 0.9em;
 }
+/* 638: a phone's width: the longest mode name ran into the next card. */
+@media (max-width: 640px) {
+  .splash-mode-cards {
+    grid-template-columns: repeat(2, minmax(0, 17em));
+  }
+}
 .splash-modes button.splash-mode {
   display: flex;
   flex-direction: column;

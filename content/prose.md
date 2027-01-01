@@ -5605,9 +5605,9 @@ The swarm is here.
 
 The swarm arrives in {year} in {waves} waves; the Resonator comes in the last. Earth falls if Earth's fleet is wiped out.
 
-### `panels:space.scouts_so_far.text` 2d45ac40
+### `panels:space.scouts_so_far.text` 609dfc0b
 
-This timeline: {arrived} scouts came in {waves} {flights}, {destroyed} destroyed.
+This timeline: {arrived} {scouts} came in {waves} {flights}, {destroyed} destroyed.
 
 ### `panels:space.swarm_here_now.text` 68554118
 
@@ -7080,6 +7080,10 @@ it is no longer in the list
 ### `panels:saves.backup_too_old.text` 7b6eaf77
 
 This version cannot read any game in that backup, so nothing was replaced.
+
+### `panels:saves.import_no_store.text` 08bc875f
+
+This browser gives the game no place to keep a backup's checkpoints now, so nothing was replaced. Reload the page and try again.
 
 ### `panels:saves.what_keep.text` 10ea5bc3
 

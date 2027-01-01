@@ -44,20 +44,21 @@ export function stemOf(name: string): string {
 const fold = (file: string) => file.toUpperCase().toLowerCase();
 
 /** The files in `dir` that are `name`'s: its own, or ` (%2)`, ` (%3)`... where another name, the same but
- * for capitals, or an entry of the same name had it first (no name's own file ends so: `%` is `%25`). */
+ * for capitals, or an entry of the same name had it first (no name's own file ends so: a character's code has two digits, and these never do). */
 function filesOf(dir: string, kind: Kind, name: string): string[] {
   const stem = stemOf(name);
   return readdirSync(dir, { withFileTypes: true })
     .filter((f) => f.isFile())
     .map((f) => f.name)
-    .filter((f) => f.startsWith(stem) && f.endsWith(EXT[kind]) && /^( \(%\d+\))?$/.test(f.slice(stem.length, -EXT[kind].length)))
+    // 638: the stem and the extension apart: `foo.txt` is not the file of a name `foo.`, `foo..txt`.
+    .filter((f) => f.length >= stem.length + EXT[kind].length && f.startsWith(stem) && f.endsWith(EXT[kind]) && /^( \(%(\d|\d{3,})\))?$/.test(f.slice(stem.length, -EXT[kind].length)))
     .sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
 }
 
 /** A file name for `name` that no file in `dir` has, `but` aside (the file about to take it). */
 function freeFile(dir: string, kind: Kind, name: string, but?: string): string {
   const taken = new Set(readdirSync(dir).filter((f) => f !== but).map(fold));
-  for (let n = 1; ; n++) {
+  for (let n = 1; ; n = n === 9 ? 100 : n + 1) {
     const file = `${stemOf(name)}${n === 1 ? '' : ` (%${n})`}${EXT[kind]}`;
     if (!taken.has(fold(file))) return file;
   }

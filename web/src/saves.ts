@@ -552,7 +552,7 @@ export function remove(id: string): Promise<void> {
 export function autosave(): Promise<void> {
   const save = host.snapshot(false);
   const made = rowNow(save, { kind: 'auto', name: '' });
-  return queued(() => autosaveOf(made)).catch((e) => console.warn('autosave not kept', e));
+  return queued(() => autosaveOf(made)).catch((e) => failed(panelText('saves.what_keep'), e));
 }
 
 async function autosaveOf({ meta, text }: { meta: SaveMeta; text: string }): Promise<void> {
@@ -575,7 +575,7 @@ export function capture(row: StartRow, timeline: number): void {
       if (drop.length > 0) await db.remove(drop);
     }
     await relist();
-  }).catch((e) => console.warn('checkpoint not kept', e));
+  }).catch((e) => failed(panelText('saves.what_keep'), e));
 }
 
 /** A slot's checkpoints gone; `keepKept`: but for the kept ones (a new game in a slot whose game
@@ -714,10 +714,15 @@ export function backupReads(f: BackupFile): BackupFile['games'] {
  * and the page reloads to the file's slot in play, paused; the game in play joins that slot's
  * autosaves first. A game this build can't read is left out, its checkpoints with it. All of the
  * games and checkpoints land or none does (429: storage may not take them): the browser then
- * holds what it did, and the game plays on. The caller has confirmed. */
+ * holds what it did, and the game plays on. Not on a visit without the store (638): the checkpoints
+ * and the game in play would go with the page as it reloads. The caller has confirmed. */
 export function importEverything(f: BackupFile): Promise<void> {
   if (leaving) return Promise.resolve();
   if (refused()) return Promise.resolve();
+  if (!db.durable) {
+    host.notice(panelText('saves.import_no_store'));
+    return Promise.resolve();
+  }
   const games = backupReads(f);
   if (games.length === 0) {
     host.notice(panelText('saves.backup_too_old'));

@@ -3,7 +3,7 @@
 // block lines' colons, and its lines sent as the program.
 
 import { engine, type Action, type Entry, type ParsedText } from '../engine';
-import { act, parseProgramText, renamedDraft, settleClock, store } from '../store';
+import { act, carryBreaks, parseProgramText, renamedDraft, settleClock, store } from '../store';
 import { panelText } from '../panelText';
 import { blockHalfTyped, blockWord, insertedAt, isVarLine, matchOrigins, originsOf, withColons } from './programEdit';
 
@@ -29,7 +29,9 @@ export function renameSaved(action: Action): boolean {
   const to = (text: string) => renamedDraft(action, text);
   const kept = [...unsaved.values()].map((d) => ({ d, text: to(d.text) }));
   const open = [...drafts.values()].map((d) => d.rename(to));
+  const carry = carryBreaks();
   if (!act(action)) return false;
+  carry();
   for (const { d, text } of kept) if (text !== null) d.text = text;
   for (const then of open) then();
   return true;

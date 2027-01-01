@@ -761,6 +761,10 @@ async function pass(seed, width, theme, others = []) {
     }
     await capture('program-1-no-processor');
     await click('.prog-tabs button[data-program="1"]', 'program 2 tab');
+    // 638: emptied first: Double Duty (630) has run 1 leave lines and a processor here.
+    for (let i = 0; i < 30 && (await exists('.lines li')); i++) await click('.lines li[data-line="0"] button[data-tip="Remove"]', 'a line of run 1 ×');
+    const assigned = async () => Number(/(\d+) assigned/.exec(await evaluate(`document.querySelector('.prog-procs span').textContent`))?.[1]);
+    const held = await assigned();
     await click('[data-testid="proc-plus"]', 'processor onto program 2');
     await panel('commands');
     await click('[data-testid="add-cloud_compute"]', 'add cloud compute');
@@ -771,7 +775,7 @@ async function pass(seed, width, theme, others = []) {
     await click('.lines li[data-line="1"] button[data-tip="Remove"]', 'line ×');
     const prog = await evaluate(`[...document.querySelectorAll('.lines li')].map((li) => li.dataset.command + ' ' + li.querySelector('.line-name').textContent.trim())`);
     const procs = await evaluate(`document.querySelector('.prog-procs span').textContent`);
-    if (prog.length !== 1 || !/\(x2\)$/.test(prog[0]) || !/1 assigned/.test(procs)) note('input', `program 2 edits: ${JSON.stringify(prog)}, ${procs}`);
+    if (prog.length !== 1 || !/\(x2\)$/.test(prog[0]) || (await assigned()) !== held + 1) note('input', `program 2 edits: ${JSON.stringify(prog)}, ${procs}`);
     // Drag to reorder (HTML drag and drop, dispatched in the page): the last line dropped
     // on the first moves it to the top.
     await click('[data-testid="add-idle"]', 'add idle');
@@ -2061,9 +2065,19 @@ async function pass(seed, width, theme, others = []) {
       await speed(0);
       // A popup that came meanwhile (late_unlocks' Burnout at day 300) refuses every action
       // until read (112): read it before the probes.
+      // 638: each of them, and one a day settled by the closing brings: left up, it covers every panel below.
+      const read = async () => {
+        for (let i = 0; i < 8 && (await exists('[data-testid="story-modal"]')); i++) {
+          await moments(await look());
+          // Its close plays on at the speed before it, and the day that settles may bring another.
+          await speed(0);
+          await sleep(200);
+        }
+      };
       await moments(await look());
       for (const id of (await look()).nav) {
         await panel(id);
+        await read();
         await capture(`scenario-${sc}-${id}`);
       }
       // Every scenario's breakdowns (at_cap's lost-to-cap rows, rich's spending); the late

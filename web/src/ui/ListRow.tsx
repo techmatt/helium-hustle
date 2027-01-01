@@ -66,9 +66,28 @@ function RenameBox({ name, max, any, onRename, onDone }: { name: string; max: nu
   const box = useRef<HTMLInputElement>(null);
   // Closed: a box going away while it is typed in may still blur.
   const left = useRef(false);
+  // 638: a press elsewhere keeps the name on its click, as it closes a menu (useRowMenus): kept as the
+  // button goes down, the list sorts again under it, and the press on another row's button is lost.
+  const pressing = useRef(false);
+  const pressedOut = useRef<(() => void) | null>(null);
   useEffect(() => {
     box.current?.focus();
     box.current?.select();
+    const settle = () => pressedOut.current?.();
+    const down = () => (pressing.current = true);
+    const up = () => {
+      pressing.current = false;
+      // A press that gives no click (let go elsewhere) keeps it too.
+      setTimeout(settle);
+    };
+    document.addEventListener('mousedown', down, true);
+    document.addEventListener('mouseup', up, true);
+    document.addEventListener('click', settle, true);
+    return () => {
+      document.removeEventListener('mousedown', down, true);
+      document.removeEventListener('mouseup', up, true);
+      document.removeEventListener('click', settle, true);
+    };
   }, []);
   const leave = (to: string | null) => {
     if (left.current) return;
@@ -94,7 +113,12 @@ function RenameBox({ name, max, any, onRename, onDone }: { name: string; max: nu
         }
       }}
       // The window losing the focus is no press elsewhere: the box stays.
-      onBlur={(e) => document.activeElement !== e.currentTarget && leave(e.currentTarget.value)}
+      onBlur={(e) => {
+        if (document.activeElement === e.currentTarget) return;
+        const to = e.currentTarget.value;
+        if (pressing.current) pressedOut.current = () => leave(to);
+        else leave(to);
+      }}
     />
   );
 }

@@ -173,7 +173,7 @@ function CountdownMore({ sw, v }: { sw: SwarmView; v: View }) {
         </div>
       )}
       <div><PanelLine id="space.arrives" vars={{ year: v.saga.arrival_year, waves: b.waves }} /></div>
-      <div class="muted"><PanelLine id="space.scouts_so_far" vars={{ arrived: sw.arrived, waves: sw.waves, flights: sw.waves === 1 ? 'flight' : 'flights', destroyed: sw.destroyed }} /></div>
+      <div class="muted"><PanelLine id="space.scouts_so_far" vars={{ arrived: sw.arrived, scouts: sw.arrived === 1 ? 'scout' : 'scouts', waves: sw.waves, flights: sw.waves === 1 ? 'flight' : 'flights', destroyed: sw.destroyed }} /></div>
       {b.begun && (
         <div class="muted">
           <PanelLine

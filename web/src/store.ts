@@ -77,6 +77,7 @@ import {
   peekSlot,
   replaceSlots,
   setActiveSlot,
+  tabSlot,
   setAside,
   slotEmpty,
   spareKeys,
@@ -1276,6 +1277,25 @@ function stillBroken<T>(lines: Map<string, T>, wasOf: (x: T) => string): [number
     else lines.delete(k);
   }
   return still;
+}
+
+/** (638) A rename (620) is no edit to the lines that load what was renamed, but it does rewrite them: call
+ * this just before one, and what it returns once it is taken. The lines broken on stay so, and a
+ * standing break keeps its row framed. */
+export function carryBreaks(): () => void {
+  // Only those that stand now: one whose tab was edited since is forgotten, as at a wake's start.
+  stillBroken(broken, (was) => was);
+  stillBroken(heldBroken, (x) => x.was);
+  const b = store.programBreak;
+  const stands = b !== null && breakLine(store, b.program) !== null;
+  return () => {
+    const v = store.view;
+    const now = (k: string) => brokenKey(v.run, v.saga.ended, v.programs[Number(k.split(':')[0])]?.entries);
+    for (const k of [...broken.keys()]) broken.set(k, now(k));
+    for (const [k, x] of heldBroken) x.was = now(k);
+    if (b !== null && stands && store.programBreak === b) b.entries = linesKey(v.programs[b.program]?.entries ?? []);
+    emit();
+  };
 }
 
 /** Breaks on line `line` of tab `program`: a `breakpoint` passed (`reason` null), or a `load`
@@ -2522,7 +2542,8 @@ export async function start(): Promise<void> {
   // 632: the slot, and whether the player waits on the splash screen while it loads.
   const opening = takeOpening();
   const fresh = opening && 'newGame' in opening && slotEmpty(opening.newGame) ? opening : null;
-  setActiveSlot(fresh ? fresh.newGame : lastSlot());
+  // 638: a refresh stays in this tab's own slot, whichever another tab has played since.
+  setActiveSlot(fresh ? fresh.newGame : ((reloaded() ? tabSlot() : null) ?? lastSlot()));
   const straight = fresh !== null || scripted() || (!opening && (store.skipSplash || reloaded()) && !slotEmpty(activeSlot()));
   if (!straight) {
     store.screen = 'splash';

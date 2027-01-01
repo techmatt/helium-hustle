@@ -83,6 +83,17 @@ tally.n += act1.length;
   tally.n += 1;
 }
 
+// 638: a new system's card pops up once, also where the run ended the day after it (the engine fires it
+// again in the new run, for Events) with "Hide popups for events you've already seen" off.
+{
+  const e = (id, shows) => ({ id, title: id, summary: '', goal: '', reward: '', effect: '', body: 'B.', day: 3, shows });
+  const v = (run) => ({ run, day: 5, story: [], event_texts: [e('card', { panel: 'projects' }), e('burnout', null)], project_done: [], quest: null, completed_quests: [], saga: { ended: 0 } });
+  const opts = { pilot: false, hideSeen: false, scenes: [] };
+  const t = newTold();
+  assert.deepEqual([1, 2].map((run) => tellPages(v(run), 'play', t, opts).map((p) => p.quest)), [['card', 'burnout'], ['burnout']]);
+  tally.n += 1;
+}
+
 // Ahead of Schedule (564): the main quests a win skipped are told by one popup, after the win's
 // own popup and scene, and by none of their own; nothing at a load or under the autopilot.
 {

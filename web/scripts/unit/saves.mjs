@@ -219,7 +219,7 @@ import { tally } from './setup.mjs';
     emit: () => {},
     download: (text) => left.push(text),
   };
-  const db = memoryDb();
+  const db = memoryDb(true);
   const again = () => initSaves(host, async () => db);
   const count = (kind, s = 1) => inSlot(savesView.list, s, kind).length;
   const row = (id) => savesView.list.find((x) => x.id === id);
@@ -283,6 +283,15 @@ import { tally } from './setup.mjs';
     assert.equal(await keepNow('no room'), null);
     assert.match(notices.at(-1), /Keeping a checkpoint failed/);
     assert.equal(count('quest'), 1);
+    // 638: the game's own checkpoints say so too: an autosave, and a quest's or a run's.
+    for (const make of [autosave, () => capture(quest('q2'), 0)]) {
+      // A moment no kept one holds.
+      tick = 18;
+      notices.length = 0;
+      await make();
+      await storeIdle();
+      assert.match(notices.at(-1) ?? '', /Keeping a checkpoint failed/);
+    }
     db.put = put;
     db.remove = remove0;
     await remove(id);
@@ -358,6 +367,14 @@ import { tally } from './setup.mjs';
   await importEverything(part);
   await again();
   assert.deepEqual([left.at(-1).slot, savesView.list.map((x) => [x.slot, x.kind])], [3, [[3, 'auto']]]);
+
+  // 638: on a visit without the store, nothing is replaced: the backup's checkpoints would go with the page.
+  const n638 = left.length;
+  await initSaves(host, async () => memoryDb());
+  await importEverything(backup);
+  assert.deepEqual([left.length, restores], [n638, r0 + 1]);
+  assert.match(notices.at(-1), /nothing was replaced/);
+  await again();
 
   // 399: an imported save's time from a clock ahead is brought to now.
   const future = Date.now() + 1e9;

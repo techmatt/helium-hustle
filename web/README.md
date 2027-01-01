@@ -115,7 +115,7 @@ keep its box.
   timeline's `day` starts at `act2_year`'s first calendar day (0 in one begun before 598).
 - **Storage keys:** every localStorage key is declared in `src/storageKeys.ts`, with the
   list of those that are no setting (`NOT_SETTINGS`: a backup's settings are every other
-  `hh*` key), and the two sessionStorage keys (`hh.opening`, 632; `hh.leaving`, 465). index.html and the browser scripts name theirs as plain strings.
+  `hh*` key), and the three sessionStorage keys (`hh.opening`, 632; `hh.tab_slot`, 638; `hh.leaving`, 465). index.html and the browser scripts name theirs as plain strings.
 - **One tab at a time:** a page claims the save when it loads; a tab already playing it
   sees the change (`storage` event), stops and says to reload.
 - **The Menu's Settings tab** (372, Matt: only what he asked for or needs for play): the

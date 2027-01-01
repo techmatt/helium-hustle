@@ -424,7 +424,8 @@ export function tellPages(
     if (mode !== 'play' || opts.pilot || e.quiet) continue;
     const seenBefore = t.seenPopups.has(e.id);
     t.seenPopups.add(e.id);
-    if (seenBefore && opts.hideSeen) continue;
+    // 638: a new system's card (`shows`) comes again when the run ends the day after it, for Events alone.
+    if (seenBefore && (opts.hideSeen || e.shows)) continue;
     pages.push(...eventPages(e));
   }
   // A project completion pops up as a quest completion does: told once, never on a load,

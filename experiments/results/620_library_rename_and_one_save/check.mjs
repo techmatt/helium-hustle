@@ -231,17 +231,17 @@ await shot('talents');
 await d.closeTakeover('cortex');
 await d.menuTab('saves');
 for (const name of ['One', 'Two']) {
-  await d.setValue('[data-testid="save-name"]', name);
+  await d.setValue('[data-testid="keep-name"]', name);
   await sleep(150);
-  await d.click('[data-testid="save-new"]', `save ${name}`);
+  await d.click('[data-testid="keep-now"]', `keep ${name}`);
   await sleep(600);
 }
 const ROW = '[data-save-name="One"]';
 await openRename(ROW, `${ROW} [data-testid="save-rename"]`);
 await d.type('Three');
-await real('[data-testid="saves"] h3');
+await real('[data-testid="menu-saves"] label');
 await sleep(500);
-const saves = () => evaluate(`[...document.querySelectorAll('[data-testid="saves"] [data-save-name]')].map((x) => x.dataset.saveName).sort().join()`);
+const saves = () => evaluate(`[...document.querySelectorAll('[data-testid="menu-saves"] [data-save-kind="kept"]')].map((x) => x.dataset.saveName).sort().join()`);
 check("1. a save is renamed by a press elsewhere", (await saves()) === 'Three,Two', await saves());
 await shot('saves');
 

@@ -13,7 +13,7 @@ import type { Speed } from './clock';
 import type { StoryPage } from './story';
 import type { SummaryBase } from './store';
 import { gather, isPaged, type GameActions, type PackedActions, type PagedActions } from './gameActions';
-import { ASIDE_KEY, CHECKPOINTS_KEY, SLOT_KEY, SLOTS, STORAGE_PREFIX, slotKey, type Slot } from './storageKeys';
+import { ASIDE_KEY, CHECKPOINTS_KEY, SLOT_KEY, SLOTS, STORAGE_PREFIX, TAB_SLOT_KEY, slotKey, type Slot } from './storageKeys';
 import { panelText } from './panelText.ts';
 
 /** (632) How a career is played, chosen with each new game: only `programmer` is built. */
@@ -164,6 +164,19 @@ export function activeSlot(): Slot {
 export function setActiveSlot(s: Slot): void {
   slot = s;
   storageSet(SLOT_KEY, String(s));
+  try {
+    sessionStorage.setItem(TAB_SLOT_KEY, String(s));
+  } catch {}
+}
+
+/** (638) The slot this tab last played, for a refresh: null with none, or with no game in it now. */
+export function tabSlot(): Slot | null {
+  try {
+    const stored = sessionStorage.getItem(TAB_SLOT_KEY);
+    return SLOTS.find((s) => String(s) === stored && !slotEmpty(s)) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function slotEmpty(s: Slot): boolean {

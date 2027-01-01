@@ -35,7 +35,7 @@ later prune folds it here.
 Guards that cover them: hh-core's tests, `npm run unit`, e2e, contrast.mjs, 398's `storage_check.mjs`, qa's checks (its header
 lists them; `HH_NEW` adds *battle* and *rows*) and the hunts' `hunt.mjs` scripts ([web/QA-HUNTS.md](../web/QA-HUNTS.md)).
 
-New fixed rows go in a table here (the next is 553): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 570): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -81,6 +81,16 @@ New fixed rows go in a table here (the next is 553): `| # | Finding | Fix | Guar
 | 557 | `if foo demand > 60%` said "foo demand is not a percent" (617) | No reading or resource "foo" | `an_unknown_reading_is_named_with_or_without_a_percent` |
 | 558 | qa stopped at 603's pictures of the nav and called four by-design cuts and lines faults (617) | They are left out | `npm run qa` |
 | 559 | A note under an `if` on a variable not declared yet lost its indent, so once the variable was declared the lines under it stayed red (617's deferred row; 619) | The note keeps it, as red lines do | `a_note_keeps_its_indent_until_its_block_reads` |
+| 560 | With a game open in each of two tabs, a refresh of the first opened the other's slot (638) | A refresh stays in the tab's own slot | `pageLoads.mjs`; 638's hunt.mjs C |
+| 561 | A quest's, a run's or an autosave checkpoint the browser had no room for was dropped with no word (638) | The notice line says so | `saves.mjs`; hunt.mjs D |
+| 562 | Import everything in a browser without the checkpoint store dropped the backup's checkpoints and the game in play, saying nothing (638) | It replaces nothing and says so | `saves.mjs` |
+| 563 | No Continue on the splash screen when the slot last played held a game this build can't read, though another slot held one (638) | Continue offers that one | none |
+| 564 | A saved program renamed while the game stood at a broken line: the line lost its frame, and stopped the game again on resume (638) | A rename is no edit there either | hunt.mjs F |
+| 565 | With a rename box open, a press on another row's button only kept the name (638) | The name is kept on the press's click | hunt.mjs F |
+
+Also fixed, rows 566-569 (638), wording and rare cases: the mode cards' names over each other in a phone-width window;
+"1 scouts came in 1 flight"; a saved program `foo.` sharing `foo`'s file on disk; Your Own Warships popping up twice
+when the run ends the day after it, with seen popups not hidden.
 
 Also fixed, rows 536-539 (552), wording and rare cases: an endless wave "until your fleet was gone" with ships left;
 Aerospace's description naming ship tech; "0 ship points" for a retirement's last 1 or 2 credits, and "1 credits";
