@@ -1,4 +1,5 @@
 {
+ "round": "splash_background_r1",
  "title": "Splash screen backgrounds, round 1",
  "intro": "Item 631. Each picture fills a 2560 x 1330 window with the game's title and a stand-in menu over it; open one full size with its magnifier. To hide the title and menu, open art/pickers/splash_background_r1/index.html in a browser: it shows the same eight, any window size, with a switch (or the H key) and the arrow keys to step.",
  "row": {

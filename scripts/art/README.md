@@ -56,7 +56,11 @@ wrinkled" (212), and never with a cane (Matt).
 - The tool draws at most 1672 x 941 in 16:9, even when asked for more. For a picture shown larger,
   `experiments/results/631_splash_background_art_r1/art/finish.py` enlarges it to 2560 x 1440 and
   keeps it sharp. That round's `compose.mjs` also writes a full-window page beside the manifest,
-  for a switch or a live view the picker page can't show.
+  for a switch or a live view the picker page can't show. Both serve a later round too: `--round=<name>`
+  for the first, the round's recipe folder for the second (636).
+- It ignores a size asked for by words or percent when a ref shows the thing bigger. Something
+  hanging whole on plain black (Earth) is easily scaled after:
+  `experiments/results/636_splash_background_art_r2/art/earth.py`.
 
 ## The example's refs
 

@@ -1,27 +1,27 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <meta charset="utf-8">
-<title>Splash backgrounds, round 1</title>
+<title><!--TITLE--></title>
 <!--STYLES-->
 <style>
   /* A mock of the splash screen for choosing its painting (631). The title is the game's own
      (Left.tsx's split-glow, its styles and font inlined above); the rest only stands in for the real one. */
   body { background: #000; color: var(--text); }
   .bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .splash { position: fixed; left: 5vw; top: 9vh; width: min(30vw, 560px); min-width: 380px; }
-  .splash .title { font-size: clamp(40px, 3.3vw, 72px); white-space: nowrap; border: 0; margin: 0 0 5vh; padding: 0; text-align: left; width: max-content; }
-  .splash .title.split-glow::after { width: 100%; margin-top: 10px; }
-  .splash .go { display: block; width: 100%; padding: 16px 20px; font-size: 20px; font-weight: 600; text-align: left; border-color: var(--accent); background: var(--sel-bg); color: var(--sel-text); }
-  .splash .go small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
-  .splash .slot { margin-top: 14px; padding: 14px 20px; border: 1px solid var(--line); border-radius: 4px; background: color-mix(in srgb, var(--card) 88%, transparent); font-size: 16px; }
-  .splash .slot b { display: block; }
-  .splash .slot span { color: var(--muted); font-size: 14px; }
+  .mock-menu { position: fixed; left: 5vw; top: 9vh; width: min(30vw, 560px); min-width: 380px; }
+  .mock-menu .title { font-size: clamp(40px, 3.3vw, 72px); white-space: nowrap; border: 0; margin: 0 0 5vh; padding: 0; text-align: left; width: max-content; }
+  .mock-menu .title.split-glow::after { width: 100%; margin-top: 10px; }
+  .mock-menu .go { display: block; width: 100%; padding: 16px 20px; font-size: 20px; font-weight: 600; text-align: left; border-color: var(--accent); background: var(--sel-bg); color: var(--sel-text); }
+  .mock-menu .go small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+  .mock-menu .slot { margin-top: 14px; padding: 14px 20px; border: 1px solid var(--line); border-radius: 4px; background: color-mix(in srgb, var(--card) 88%, transparent); font-size: 16px; }
+  .mock-menu .slot b { display: block; }
+  .mock-menu .slot span { color: var(--muted); font-size: 14px; }
   .switch-bar { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 6px; background: rgb(0 0 0 / 70%); font-size: 14px; }
-  .plain .splash, .shot .switch-bar { display: none; }
+  .plain .mock-menu, .shot .switch-bar { display: none; }
 </style>
 <body>
 <img class="bg" alt="">
-<div class="splash">
+<div class="mock-menu">
   <h1 class="title split-glow"><span class="lt-a">Helium</span> <span class="lt-b">Hustle</span></h1>
   <button type="button" class="go">Continue<small>Slot 1</small></button>
   <div class="slot"><b>Slot 1</b><span>Act 2, 2134</span></div>

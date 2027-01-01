@@ -1,0 +1,20 @@
+{
+ "round": "splash_background_r2",
+ "title": "Splash screen backgrounds, round 2",
+ "intro": "Item 636. Round 1's bigearth redrawn with a launch pad and a smaller Earth; the original is first, for comparison. Each picture fills a 2560 x 1330 window with the game's title and a stand-in menu over it; open one full size with its magnifier. To hide the title and menu, open art/pickers/splash_background_r2/index.html in a browser: it shows the same five, any window size, with a switch (or the H key) and the arrow keys to step.",
+ "from": {
+  "original": "splash_background_r1/final/bigearth.png"
+ },
+ "row": {
+  "id": "splash",
+  "label": "Splash background",
+  "note": "Keep as many as you like.",
+  "options": {
+   "original": "the original: round 1's bigearth",
+   "left": "pad at the left end of the base, Earth a little larger than plain's, over the habitat",
+   "right": "pad at the right end, past the tanks, Earth the smallest, over the refinery",
+   "behind": "pad in the middle of the base, between the habitat and the refinery, Earth above it",
+   "front": "pad in front of the tanks, Earth a little larger than plain's, at the upper right"
+  }
+ }
+}
