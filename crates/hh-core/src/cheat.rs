@@ -205,6 +205,7 @@ pub fn tick(g: &mut GameState) {
     }
     let off = v.min(g.amount(BOREDOM).max(Fx::ZERO));
     g.consume(CHEAT_SOURCE, BOREDOM, off);
+    g.note_boredom(CHEAT_SOURCE, -v, -off);
 }
 
 /// Sandbox (256, `Cheat::Sandbox`), a test mode for the base's economy alone. While

@@ -102,6 +102,29 @@ only Burnout reads a phase.
 The phase and escalation read boredom's clock (`boredom::clock`), the run's day less its
 days in the Sandbox cheat, which freezes boredom while on ([cheats.md](cheats.md)).
 
+## The forecast
+
+The Retirement page says when boredom will retire the run (643; `boredom::forecast`, the view's
+`boredom.forecast`). Display only: no rule reads it.
+
+- **Method.** From today, each coming day adds the growth the rules will give it (the same formula, `grown`: the
+  phase, the yearly escalation, today's multiplier and Theorems) and every other source's mean over the last
+  `flow_average_days` (20; in a run's first days, those there are), never going below 0, until today's cap. It plays no
+  program and guesses no purchase. The net is the same every day between two steps of growth, so it goes a stretch at
+  a time.
+- **The mean.** By source, out of `Run::boredom_recent`, not the breakdowns' slower "Avg 20d". A source that repeats a
+  cycle of at most 20 days, seen twice, as a program's lines do, is averaged over whole cycles: 18 days for one of 3.
+  Part of a cycle would move the day back and forth at a steady pace. Quests' one-time relief, the cap's cut and
+  Sandbox days are left out.
+- **Relief counts in full** where boredom was too low to take it all off, so the forecast sees growth overtake it. (Boredom
+  held near 0 by a dome while a command adds to it can end up to a few days early: the forecast stops the day's net at 0, the
+  rules each relief.)
+- **Shown** from the Retirement card on (`retirement_card` in the career's seen events), in every later run from its first day;
+  never in Act 1 or Sandbox, before Burnout, or once the swarm has arrived. With the arrival before the cap, it says so.
+- **The chart's past** is `Run::boredom_line`: fewer than 128 points however long the run, every other one dropped and the
+  step doubled as it fills. Both tallies are out of the state's fingerprint. A game saved without them draws
+  and averages from its next day.
+
 ## Actions
 
 None. Boredom moves only through the day (growth, then the daily cut) and commands.

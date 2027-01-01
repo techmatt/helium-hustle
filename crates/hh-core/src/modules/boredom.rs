@@ -5,6 +5,9 @@
 //! reaching the cap forces retirement (`career`). Act 1 has no cap and no escalation (288)
 //! (docs/rules/boredom.md).
 
+mod forecast;
+pub use forecast::{forecast, open_day, Forecast, Line, Moved, Recent, Source, Step};
+
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
 use crate::content::{content, Building, BuildingEffect};
@@ -215,10 +218,15 @@ pub fn rate(r: &Rules, g: &GameState) -> Fx {
 /// Phase `i`'s (0-based) growth a day under this run's multiplier, the last phase times its
 /// escalation today (before the last phase the escalation is 1; none in Act 1, 288).
 pub fn phase_rate(r: &Rules, g: &GameState, i: usize) -> Fx {
+    grown(r, i, multiplier(r, g), escalation_now(r, g))
+}
+
+/// The growth formula: phase `i`'s (0-based) base rate × the multiplier, × the escalation in the last phase.
+fn grown(r: &Rules, i: usize, multiplier: Fx, escalation: Fx) -> Fx {
     let rates = &r.p.boredom.phase_rates;
-    let base = rates[i] * multiplier(r, g);
+    let base = rates[i] * multiplier;
     if i + 1 == rates.len() {
-        base.checked_mul(escalation_now(r, g)).unwrap_or(Fx::MAX)
+        base.checked_mul(escalation).unwrap_or(Fx::MAX)
     } else {
         base
     }

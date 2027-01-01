@@ -1,5 +1,5 @@
 // The Retirement panel (laid out in 514, Matt): the banner with the Retire button, this run's
-// totals as tiles, the next base's three cards, then the rest as cards filling the row (535). Every
+// totals as tiles, when boredom retires it (643), the next base's three cards, then the rest as cards filling the row (535). Every
 // figure sits beside its name, and what the next base starts with hovers to its own card. Shows
 // what the view has.
 
@@ -16,6 +16,7 @@ import { trackNames } from './earthTechData';
 import { Chip, NavIcon, ResearchChip } from './icons';
 import { inPanelOrder } from './resourceOrder';
 import { loadoutHelp, thingHelp, tip } from './helpText';
+import { RetireForecast } from './RetireForecast';
 import { RunTiles } from './RunTiles';
 import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';
 import { panelText } from '../panelText';
@@ -248,6 +249,7 @@ export function Retirement({ s }: { s: Store }) {
       <Section title={panelText('retirement.this_run', { time: runDateText(v, v.day) })}>
         <RunTiles v={v} />
       </Section>
+      <RetireForecast v={v} />
       <Section title={panelText('retirement.next_base')} testid="next-start-section">
         <NextStart v={v} />
       </Section>

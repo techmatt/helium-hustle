@@ -359,6 +359,7 @@ fn skip_shown(v: &mut crate::view::View) {
     for x in &mut v.research {
         x.effects = Shown::Skipped("effects");
     }
+    v.boredom.forecast = Shown::Skipped("boredom.forecast");
     for c in &mut v.commands {
         c.boredom_math = Shown::Skipped("boredom_math");
         c.flow_math = Shown::Skipped("flow_math");

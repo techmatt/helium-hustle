@@ -32,7 +32,7 @@ breakdown or its hover. An exception needs Matt's explicit reason, recorded besi
 that thinks a balance goal needs a hidden factor asks instead of adding it. What prompted it was
 310's fade of a command's credits over a run: "a very bad, hidden mechanic that we don't want
 without explicit reasoning behind it." *Exceptions:* boredom's growth steps (Matt, Dec 24; 489): each
-step shows itself when it happens; the game just doesn't warn ahead of it, and today's rate is shown.
+step shows itself when it happens; the game just doesn't warn ahead of it, and today's rate is shown (the Retirement page's forecast gives the steps: 643).
 
 **The four design lists as built** (Cortex talents, the Earth Tech grid, achievements, ideology
 milestones) are pages generated from content, [tables/](tables/README.md): the parts below hold the

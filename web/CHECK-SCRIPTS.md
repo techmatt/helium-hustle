@@ -18,6 +18,8 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
 - **The driver's `speed()` repeats its click** (up to a second) until that speed shows
   pressed: a popup opening as a pause lands refuses it, and `autoStory` reading it resumes
   the speed before it.
+- **Timing the page at 200x** (643's `check.mjs speed`): an unread popup holds the clock, so jump past the first days,
+  `clearModals()`, `autoStory()`, and check that the days counted are ~200 a second.
 - **The late UI for screenshots:** `experiments/results/027_art_in_game/shots.mjs`
   (`pad_loading`, cheats, ~20 s).
 - **The first speculator wave:** scenario `speculators_due` (no other scenario has pads that

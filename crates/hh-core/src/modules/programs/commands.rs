@@ -257,6 +257,7 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     if b > Fx::ZERO {
         g.add(BOREDOM, b);
         g.track(&bsrc, BOREDOM, b, Fx::ZERO);
+        g.note_boredom(&bsrc, b, b);
     } else if b < Fx::ZERO {
         // A negative flat boredom relieves it (Theorize), never below zero.
         g.relieve_boredom(&bsrc, -b);

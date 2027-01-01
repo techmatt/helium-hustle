@@ -87,6 +87,7 @@ impl Rules {
         // relief comes after, with the events, and counts).
         let sandbox = g.run.sandbox;
         let sources = sandbox.then(|| (g.run.boredom_sources.clone(), g.run.stats.boredom_relief));
+        boredom::open_day(self, g);
         if !sandbox {
             boredom::grow(self, g);
         }

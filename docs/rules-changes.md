@@ -74,9 +74,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   edit that plays the same (a description) runs `set_golden.py` alone: no bump, no row. But
   a change to what the state holds (display-only fields included: `today.flows`, 392) moves
   the fingerprint of games that reach it, golden or not, so it bumps, with a row: a log's
-  exact replay goes by revision. The one
-  exception is `Run::ideology_moves` (423, Matt): a display tally `GameState::fingerprint`
-  strips, so it moved no fingerprint and bumped nothing.
+  exact replay goes by revision. The
+  exceptions are display tallies `GameState::fingerprint` strips, so they moved no fingerprint and bumped nothing:
+  `Run::ideology_moves` (423, Matt), and `Run::boredom_recent` and `Run::boredom_line` (643, Matt).
 - **The design tables** ([tables/](tables/README.md)) are generated from the talents, Earth Tech,
   achievements, ideology and what they open (projects, research, buildings): after an edit to
   any, `python scripts/design_tables.py`. The `tables` warning names a page left behind.

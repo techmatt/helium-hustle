@@ -33,6 +33,7 @@ mod cortex;
 mod earth_tech;
 pub mod effects;
 mod fleet_mix;
+mod forecast;
 mod help;
 mod ideology_effects;
 mod keep;
@@ -68,6 +69,7 @@ pub use self::cortex::{
 };
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::fleet_mix::{ColorStrength, ColorView, FleetMixView, MixPartView, ShipCardView};
+pub use self::forecast::{ForecastRow, ForecastStep, ForecastView};
 pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::{AxisFunding, IdeologyEffect};
 pub use self::lab::{ResearchDiscountView, ResearchView};
@@ -130,6 +132,9 @@ pub struct BoredomView {
     /// for what no source tracked (a cheat's set); signed, summing to `amount`;
     /// largest first.
     pub sources: Vec<(String, String, Fx)>,
+    /// (643) When it retires the run at today's pace, for the Retirement page; `None` while that isn't
+    /// shown (`boredom::forecast`).
+    pub forecast: Shown<Option<ForecastView>>,
 }
 
 /// Readers the play policies share (`driver.rs`, `hh-sim`'s agents).
@@ -586,6 +591,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
             phases: r.p.boredom.phase_days.len() as u32,
             escalation: boredom::escalation_now(r, g),
             sources: boredom_sources(g),
+            forecast: Shown::new(skip, "boredom.forecast", || forecast::forecast(r, g)),
         },
         days_per_year: r.p.economy.days_per_year,
         nav,

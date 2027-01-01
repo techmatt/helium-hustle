@@ -24,13 +24,22 @@ rules themselves in [rules/boredom.md](../rules/boredom.md) and [rules/dream.md]
   it (off in Act 1, 288's default). Boredom phases are stated in years where that reads better (dates: [ui.md](ui.md)).
 - **No phase popups; Running on Fumes (Matt, 2026-12-09; 309).** The boredom phases raise
   no popup: the growth steps are not announced ahead
-  on purpose, each showing itself when it happens (Matt, Dec 24; 489).
+  on purpose, each showing itself when it happens (Matt, Dec 24; 489). He meant not to crowd players with
+  details: a place that is about this may give the specifics (Matt, Dec 31; 643), as the forecast below does.
   One event instead, Running on Fumes: in Act 2, once a run, when boredom
   passes a share of its cap (`fumes_share`, a placeholder 0.8). Its text, Burnout's and the
   forced-retirement line say what retirement is: Selene hands the base to another AI, resets
   you and moves you to a new facility.
 - **Sell Cloud Compute's boredom (Matt, 2026-12-01; 191).** +0.5 an
   execution: its deterrent is boredom, pushing the player toward boredom-free income.
+
+- **The forecast (Matt, 2026-12-31; 643).** The Retirement page says when boredom will retire the run at today's
+  pace, and why, so a player can judge whether more relief is worth it: a day's rate alone misleads, as growth's
+  coming steps shorten the run. Shown from the Retirement card on, with the growth step to come in the player's own numbers.
+  It counts relief in full where boredom was too low for it, and that row's hover says so; its column reads "Last 20
+  days", as its mean is not the breakdowns' "Avg 20d". *Defaults:* before the last phase the line names the next
+  step alone; a repeating program is averaged over its whole cycles. How: [rules/boredom.md](../rules/boredom.md),
+  *The forecast*.
 
 ## Boredom tools
 

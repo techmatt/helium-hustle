@@ -22,7 +22,8 @@ Three columns, a status bar:
   Research cards work the same way (no outline). Commands: a card per verb, a target
   dropdown. Pad cards tint their head: green Ready, yellow Paused or No cargo, red full but
   short of fuel. Stats: this run's tiles (`RunTiles.tsx`, Retirement's too) beside Boredom by source, every other
-  resource's breakdown (`Breakdown.tsx`: a row opens the card of what it names, a building's gives its count) in packed columns (`Packed.tsx`, `columnPack.ts`), Runs compared, Active modifiers. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
+  resource's breakdown (`Breakdown.tsx`: a row opens the card of what it names, a building's gives its count) in packed columns (`Packed.tsx`, `columnPack.ts`), Runs compared, Active modifiers. Retirement: [ui-cards.md](../docs/rulings/ui-cards.md), *The Retirement page's layout*; its boredom forecast
+  is `RetireForecast.tsx` (`forecastText.ts` rounds the distance and holds it from flickering). Story (`Story.tsx`): the quest archive, a spine of main-story beats under
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
   Achievements: the grid (282), rows of six with each entry's progress and each row's reward.
 - **Right** (`Right.tsx`): the quest box, the main quest's block over the open side quests' (small progress

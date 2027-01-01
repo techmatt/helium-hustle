@@ -440,6 +440,21 @@ export function Section({
   );
 }
 
+/** Measures an element's width. */
+export function useWidth<T extends HTMLElement>(): [preact.RefObject<T | null>, number] {
+  const ref = useRef<T>(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    setW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
+}
+
 /** Whether the nav tile (and so the panel) `id` shows. */
 export function navShown(v: View, id: string): boolean {
   return v.nav.some((t) => t.id === id && t.visible);

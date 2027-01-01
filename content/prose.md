@@ -4437,6 +4437,86 @@ Earth Tech record
 
 Focus starts at {share}
 
+### `panels:retirement.forecast_title.text` f92b4910
+
+Boredom forecast
+
+### `panels:retirement.forecast_folded.text` b3ccc4bb
+
+Boredom retires you in about {time} ({year})
+
+### `panels:retirement.forecast.text` 74f33f51
+
+At this pace, boredom retires you in about {time} ({year}).
+
+### `panels:retirement.forecast_never.text` 00da4ab8
+
+Boredom won't retire you before the swarm arrives.
+
+### `panels:retirement.forecast_left.text` 8a46a40b
+
+You are {left} boredom away from the cap.
+
+### `panels:retirement.forecast_rises.text` d8f4ee29
+
+Boredom rises by {rate} a day now.
+
+### `panels:retirement.forecast_falls.text` cce32123
+
+Boredom falls by {rate} a day now.
+
+### `panels:retirement.forecast_still.text` 84d4b96a
+
+Boredom holds steady now.
+
+### `panels:retirement.forecast_becomes.text` 54fd38b8
+
+As its growth steps up, boredom will rise by {rate} a day by the end.
+
+### `panels:retirement.forecast_column.text` b902e317
+
+Last {days} days
+
+### `panels:retirement.forecast_net.text` 660fb2c4
+
+Net
+
+### `panels:retirement.forecast_growth.text` 18282ea3
+
+This is today's growth, not an average.
+
+### `panels:retirement.forecast_unused.text` 5c5afd70
+
+Boredom was too low for all of this relief, which really took off {taken} a day.
+
+### `panels:retirement.forecast_next.text` 455d44ae
+
+Growth rises to {rate} a day on day {day}.
+
+### `panels:retirement.forecast_next_yearly.text` bea38001
+
+Growth rises to {rate} a day on day {day}, then by {percent} each year.
+
+### `panels:retirement.forecast_chart.text` d611cd5f
+
+Your boredom over this run, so far and ahead, against its cap
+
+### `panels:retirement.forecast_axis_days.text` 91e2f82c
+
+Day of this run
+
+### `panels:retirement.forecast_axis_boredom.text` 71f84270
+
+Boredom
+
+### `panels:retirement.forecast_today.text` 2b065c7c
+
+Today
+
+### `panels:retirement.forecast_cap.text` 77c0cda1
+
+Cap {cap}
+
 ### `panels:retirement.next_base.text` bc3042bd
 
 Your next base will start with…

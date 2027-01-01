@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { capitalize, num, uptimeDays, uptimeText } from '../format';
 import { runKey } from '../freshKeys';
 import { act, type Store } from '../store';
-import { navShown, PanelLine } from './common';
+import { navShown, PanelLine, useWidth } from './common';
 import { groupText } from './effectLines';
 import { KIND_NAMES, KindGlyph, KindIcon } from './kindIcons';
 import { retireHoverProps, setRetireHover, useRetireHover, useRetireHoverCleared } from './retireHover';
@@ -180,21 +180,6 @@ function Header({ d, preview, canRetire, run }: { d: TimelineData; preview: bool
       )}
     </div>
   );
-}
-
-/** Measures an element's width. */
-function useWidth<T extends HTMLElement>(): [preact.RefObject<T | null>, number] {
-  const ref = useRef<T>(null);
-  const [w, setW] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
-    ro.observe(el);
-    setW(el.clientWidth);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w];
 }
 
 /** The pointer's place in the chart card, for a hover card. */

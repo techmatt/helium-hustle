@@ -38,6 +38,30 @@ export interface HelpItem {
   name: string;
 }
 
+/** When boredom retires this run at today's pace (643; hh-core view/forecast.rs). */
+export interface BoredomForecast {
+  /** The days until it does and the calendar year then; null when the swarm arrives first. */
+  days: number | null;
+  year: number | null;
+  cap: Fx;
+  /** What is left to the cap. */
+  left: Fx;
+  /** What adds to and removes boredom a day, signed: growth as of the next day, the rest their mean over
+   * the last `flow_average_days`. `taken`: what a relief really took off a day, when boredom was too low
+   * for all of it; null otherwise. */
+  rows: { source: string; label: string; per_day: Fx; taken: Fx | null }[];
+  net: Fx;
+  /** The net a day as the run (or, when the swarm comes first, the timeline) ends. */
+  net_at_end: Fx;
+  /** [run day, boredom] of the run so far, to now. */
+  past: [number, Fx][];
+  /** [run day, boredom] where the line ahead bends, from now to its last day. */
+  ahead: [number, Fx][];
+  /** Growth's next step: its run day, the growth a day from then, and each later year's factor once that
+   * is what follows. */
+  next: { day: number; rate: Fx; per_year: Fx | null } | null;
+}
+
 /** A resource's help card rows: "Made by", "Used for", "Stored in"; Boredom's "Raised by",
  * "Eased by", "Cap from". Never an empty row. */
 export interface ResourceHelp {
@@ -2132,6 +2156,9 @@ export interface View {
      * `command:<id>`, `building:<id>`, `cap`, the cheat's, and `other` for what no source
      * tracked; signed, summing to `amount`; largest magnitude first. */
     sources: [string, string, Fx][];
+    /** (643) When boredom retires the run at today's pace, for the Retirement page; null while that isn't
+     * shown: before the Retirement card, in Act 1 or Sandbox, and with the swarm here. */
+    forecast: BoredomForecast | null;
   };
   nav: { id: string; name: string; visible: boolean }[];
   /** Each shown resource's help card rows (302), naming only what the player has met. */

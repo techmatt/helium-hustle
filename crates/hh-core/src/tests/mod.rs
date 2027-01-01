@@ -42,6 +42,7 @@ mod battle;
 mod battle_summary;
 mod blank_lines;
 mod boredom;
+mod boredom_forecast;
 mod buildings;
 mod buy_at_cap;
 mod career_unlocks;

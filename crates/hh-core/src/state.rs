@@ -547,6 +547,13 @@ pub struct Run {
     /// Stats view's Boredom section).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub boredom_sources: BTreeMap<String, Fx>,
+    /// (643) The last days' boredom by source, and the run's boredom line: what the Retirement page's
+    /// forecast and its chart read (`boredom::forecast`). Display only, left out of
+    /// [`GameState::fingerprint`]. Absent while empty, as in Act 1.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub boredom_recent: crate::modules::boredom::Recent,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub boredom_line: crate::modules::boredom::Line,
     pub stats: RunStats,
     pub today: Today,
     /// Each day's `today.flows` folded into a rolling average over the
@@ -937,12 +944,15 @@ impl GameState {
     /// config is pinned apart (`Config::hash`, the golden's config hash), so
     /// a config key that changes no play moves no fingerprint. The run's
     /// `ideology_moves` (423: a display tally no rule reads, what its Fund commands
-    /// already did to the scores) is left out too.
+    /// already did to the scores) is left out too, and so are `boredom_recent` and `boredom_line` (643:
+    /// what the Retirement page's forecast reads).
     pub fn fingerprint(&self) -> String {
         let mut v = serde_json::to_value(self).expect("state serializes");
         v.as_object_mut().expect("state is an object").remove("config");
         if let Some(run) = v.get_mut("run").and_then(|x| x.as_object_mut()) {
-            run.remove("ideology_moves");
+            for display in ["ideology_moves", "boredom_recent", "boredom_line"] {
+                run.remove(display);
+            }
         }
         hex(fnv1a64(v.to_string().as_bytes()))
     }
@@ -1102,7 +1112,16 @@ impl GameState {
         let off = v.min(self.amount(BOREDOM)).max(Fx::ZERO);
         self.add(BOREDOM, -off);
         self.track(source, BOREDOM, Fx::ZERO, off);
+        self.note_boredom(source, -v, -off);
         off
+    }
+
+    /// Counts a source's boredom in the last days the forecast averages (`boredom::Recent`; display only):
+    /// what it offered and what boredom moved by, signed. None in Act 1 or Sandbox.
+    pub(crate) fn note_boredom(&mut self, source: &str, offered: Fx, taken: Fx) {
+        if !self.run.sandbox && !crate::modules::career::act1(self) {
+            self.run.boredom_recent.note(source, offered, taken);
+        }
     }
 
     /// Adds a milestone to the career log (and, but for retirements, which
