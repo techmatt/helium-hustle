@@ -28,8 +28,8 @@ pub struct ProgramView {
     pub processors: u32,
     /// Of those, the ones running: fewer while Data Centers go unpaid.
     pub running: u32,
-    /// The pointer's line (the program's next day starts there), and days done of it (a
-    /// repeated command line).
+    /// The line the program's next day starts at, the pointer's or (645) one run again before it, and
+    /// days done of it (a repeated command line).
     pub entry: u32,
     pub step: u32,
     /// What each line did the last time it ran today (`None`: not run today).
@@ -87,6 +87,16 @@ pub struct ProgramView {
     pub inline: bool,
     /// (443) While the tab is empty, its latest clear that can be undone (`UndoClear::at`).
     pub undo_clear: Option<u32>,
+    /// (645) The `load` line that failed or was held back on the day just played, where it stands now.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub broke: Option<BrokeView>,
+}
+
+/// (645) A `load` line that broke, and whether it is run again when play goes on (`programs::broken_line`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct BrokeView {
+    pub line: u32,
+    pub again: bool,
 }
 
 /// (413) A line's last result this pass (`state::LineResults`), display only.
@@ -153,7 +163,8 @@ fn result_view(r: &Rules, g: &GameState, (i, l): (usize, usize), p: &Program, re
     // repeated line's pass goes on, of those it is due at its last day's processors.
     let runs = res.runs;
     if runs.runs > 0 && res.locked.is_none() {
-        let left = if p.entry as usize == l && p.step > 0 { days.saturating_sub(p.step) } else { 0 };
+        let (entry, step) = p.next();
+        let left = if entry as usize == l && step > 0 { days.saturating_sub(step) } else { 0 };
         if runs.runs > 1 || left > 0 {
             v.at_cap = runs.idle_for(Idle::Full) > 0;
             v.ran = Some(runs.did);
@@ -696,8 +707,8 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32], skip: bool) ->
                 entries: p.entries.clone(),
                 processors: p.processors,
                 running: running[i],
-                entry: p.entry,
-                step: p.step,
+                entry: p.next().0,
+                step: p.next().1,
                 outcomes,
                 shorts,
                 conditions: p
@@ -739,6 +750,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32], skip: bool) ->
                 unsaved: p.unsaved(),
                 undo_clear: p.cleared.len().checked_sub(1).filter(|_| p.entries.is_empty()).map(|at| at as u32),
                 inline: p.inline && p.source.is_none() && !p.entries.is_empty(),
+                broke: programs::broken_line(r, g, i as u32).map(|(line, again)| BrokeView { line, again }),
             }
         })
         .collect()

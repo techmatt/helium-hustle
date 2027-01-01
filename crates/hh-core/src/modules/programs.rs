@@ -32,6 +32,7 @@ mod edit;
 mod interpreter;
 pub mod lists;
 mod loadouts;
+mod retry;
 pub mod variables;
 /// The research verb's target that buys the cheapest research on sale (290, `research
 /// cheapest`; opened by Conditional Logic). (523) With an amount N, `research cheapest below N`: only
@@ -195,6 +196,7 @@ pub use commands::*;
 pub use edit::*;
 pub use interpreter::*;
 pub use loadouts::*;
+pub use retry::{broken_line, retry_line};
 
 pub static DEF: ModuleDef = ModuleDef {
     id: "programs",
@@ -353,6 +355,7 @@ fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(),
     p.rewind();
     // Today's line outcomes named the old lines.
     g.run.today.lines.remove(&program);
+    retry::forget_broken(g, program);
     // (446) So did the lines the page stops on: it still stops, on no line.
     let today = &mut g.run.today;
     if today.breakpoints.0.iter().any(|x| x.0 == program)

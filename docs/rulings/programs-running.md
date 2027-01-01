@@ -55,6 +55,9 @@ pointer goes and locked lines. The rules as built: [rules/programs.md](../rules/
   same instruction. *Default (140):* the current row's instruction changed in place keeps the
   pointer there with no runs done. *Default (458):* a loop body's last line deleted or done
   under the pointer goes round, where the loop does, not out. Engine: `edit_program` (docs/rules/programs-actions.md).
+  **One exception (Matt, Dec 31; 645): a `load` line that broke runs again once it is fixed**, as the game
+  resumes from the break ([programs-status.md](programs-status.md), *Breaks*). That line alone runs, for its day, and the
+  pointer goes on from where it stood. Not at a `breakpoint`, where nothing failed, nor for edits while the game runs.
 - **Restart (Matt, Dec 15; 377).** A Restart button in the program's top row, beside the
   Program A-E tabs, moves the shown program's pointer back to line 1 and clears its run
   state (the `until done` position and every repeat block's progress), so every line runs

@@ -618,6 +618,7 @@ fn note_for_page(g: &mut GameState, (program, line): (u32, u32), shown: LineOutc
         }
         (LineOutcome::Failed, _) if super::is_load_line(&g.run.programs[program as usize].entries[line as usize]) => {
             g.run.today.failed_loads.0.push((program, line, why.clone()));
+            super::retry::note_broken(g, program, line);
         }
         _ => {}
     }
@@ -1149,7 +1150,10 @@ fn note_runs(
 /// command line after `count` days) and every `while` around the line is checked again,
 /// once ([`land`]). A whole loop of free lines idles the day. (524) The `var` lines at the top are no
 /// part of that loop: the pointer never stands on one.
-fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
+/// (645) `alone`: the line is run again out of turn ([`super::retry::step_again`], which puts the
+/// pointer back), so nothing moves after it. Returns whether the line's days are done; `None` when it
+/// loaded over its own tab.
+pub(super) fn step_line(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32, alone: bool) -> Option<bool> {
     let (n, top) = (g.run.programs[i].entries.len(), g.run.programs[i].top());
     // (413) The pointer wrapped since the last step: this one starts a new pass.
     let results = &mut g.run.programs[i].results;
@@ -1250,6 +1254,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // may leave that tab saved).
         if let Some(tab) = held_by {
             g.run.today.held_loads.0.push((i as u32, line as u32, tab));
+            super::retry::note_broken(g, i as u32, line as u32);
         }
         if let Some((outcome, to, send)) = check_block(r, g, i, (line, depth), &op) {
             mark(g, outcome);
@@ -1264,7 +1269,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             // `while` around the chain turning false takes it elsewhere).
             p.else_if = send.filter(|&l| l == to as u32);
             p.results.stale |= to == top;
-            return;
+            return Some(true);
         }
         let mut day = Runs::default();
         let (mut any_ran, mut any_failed, mut any_skipped) = (false, false, false);
@@ -1290,7 +1295,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
                 let tally = g.run.today.steps.entry(i as u32).or_default();
                 tally.taken += 1;
                 tally.full += 1;
-                return;
+                return None;
             };
             // Nothing left to do: the day's runs end here, a later one unmarked (the line
             // did what there was). 417: a `buy` found full is counted, each run.
@@ -1363,6 +1368,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // A repeated command line stays lit for `count` days. 311: a `while` around it is
         // checked after each day; false, the pass ends there and the pointer leaves the body.
         let through = p.step >= count || moves_on || at_rank;
+        if alone {
+            return Some(through);
+        }
         // 524: read now: a `load` that just ran may have made a red `var` line of this program read.
         let (top, next) = (p.top(), p.wrap(line + 1));
         let to = land(r, g, i, line, if through { next } else { line }, true);
@@ -1374,8 +1382,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             // there): the pass is over.
             p.results.stale |= to == top;
         }
-        return;
+        return Some(through);
     }
+    Some(true)
 }
 
 /// (328, 466, 487) The line's instruction with its variables' values now in it: its target's, (616) a
@@ -1467,7 +1476,7 @@ fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue, why: &mut
     LineOutcome::Ran
 }
 
-/// Each program in order takes one step of its day ([`step`]): its pointer moves at most
+/// Each program in order takes one step of its day ([`step_line`]): its pointer moves at most
 /// one costed line, which runs once per processor running on the program (430). The first
 /// day `logic_unlock_processors` processors work latches the career's [`LOGIC_FLAG`].
 pub fn run(r: &Rules, g: &mut GameState) {
@@ -1486,8 +1495,10 @@ pub fn run(r: &Rules, g: &mut GameState) {
         let k = running[i].min(g.run.programs[i].processors);
         let p = &g.run.programs[i];
         // 524: nothing but `var` lines: nothing to run.
-        if k > 0 && p.top() < p.entries.len() {
-            step(r, g, i, &src, k);
+        let runs = k > 0 && p.top() < p.entries.len();
+        // 645: a line to be run again takes the day; the pointer waits.
+        if runs && !super::retry::step_again(r, g, i, &src, k) {
+            step_line(r, g, i, &src, k, false);
         }
     }
 }

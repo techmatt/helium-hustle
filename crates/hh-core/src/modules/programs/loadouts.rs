@@ -243,6 +243,10 @@ impl Rename {
                 base(&mut c.saved);
             }
         }
+        // (645) A line that broke is no changed line for it.
+        for x in &mut g.run.today.broke.0 {
+            crate::program_text::rename_lines(std::slice::from_mut(&mut x.2), &to);
+        }
     }
 
     /// A draft's text, likewise.

@@ -69,7 +69,7 @@ result this pass, the breaks, the tabs' lights and processor counts.
   page pauses at the end of the day the line failed or was passed (the engine plays whole
   days); a jump or the autopilot never breaks; the once-per-line memory is the page's, so a
   reload, a loaded save or a new career breaks afresh; the highlight lasts while paused on
-  it and the tab's lines are unchanged; a break opens Programs in the mode last used (Text
+  it and, at a `breakpoint`, the tab's lines are unchanged; a break opens Programs in the mode last used (Text
   frames the line too); the pause is no player speed change, so a Text draft is not applied
   (391). A `breakpoint` firing never breaks a hands-free run; adding or
   removing one after day 0 is still a program edit that ends it, no exemption (Matt, Dec 20).
@@ -77,6 +77,20 @@ result this pass, the breaks, the tabs' lights and processor counts.
   light does, without its Library program; a line's failures and its held-back skips are
   remembered apart, so it may break once for each; on one day a failure breaks before a
   held-back load, and either before a `breakpoint`.
+- **A load that broke runs again once it is fixed (Matt, Dec 31; 645).** As the game resumes from a break on a load, the
+  program runs that line again on its next step if the line was changed while paused, or is unchanged and would work now (its program
+  saved or renamed, the edits that held it back saved or discarded, its variable set right). Else play goes on: resuming
+  with nothing fixed is how a player skips the line. A changed line that still fails breaks again, with its new reason; an
+  unchanged one that wouldn't work is never retried, so a break can't repeat by itself. The retry costs its
+  day and undoes nothing of the failed one; that line alone runs, wherever it stands, and the lines after it follow as they would
+  have. Programs that broke on one day each go back to their own line. None if the line was deleted, its program replaced, cleared or
+  loaded over, or restarted, or a new run began. Once the line will run again the notice reads "Fixed: this line runs again when
+  you resume.", and goes back if the fix is undone; no new button. It is an action in the game's record, and no program
+  edit, so it leaves a run hands-free. *Defaults (645, staging questions unanswered):* a reload forgets it with the break;
+  a load made another line runs if that takes a day (no block line, note, other free line, locked line or one that doesn't
+  read); typing over the line or its name changes it, but emptying the line in Text deletes it once that applies; a debug jump
+  retries nothing and ends the break; a held-back load's notice changes likewise; both stay up through other actions until play goes on,
+  unless closed; the line stays framed through edits.
 - **Program tabs at a glance (Matt, 2026-11-26; from programs-editor.md, 402).** Each of the right column's program tabs
   shows its processor count beside its letter (`A ⚙2`); a tab with none shows just its
   letter, dimmed. A tab with processors has a status light left of the letter, judged on

@@ -83,6 +83,7 @@ pub fn hand_act(g: &GameState, a: &Action) -> Option<HandAct> {
         Action::Sell { .. }
         | Action::SetPadPaused { .. }
         | Action::RestartProgram { .. }
+        | Action::RetryLine { .. }
         | Action::SetProgramDraft { .. }
         | Action::SaveLoadout { .. }
         | Action::RenameLoadout { .. }

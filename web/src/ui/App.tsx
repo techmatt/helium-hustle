@@ -7,10 +7,10 @@ import {
   allScenes,
   BATTLE_SPEEDS,
   battleNow,
+  closeNotice,
   justMoved,
   noteOpened,
   setAfterStory,
-  setNotice,
   keepBreakNotice,
   playerSetSpeed,
   playerTogglePause,
@@ -214,7 +214,7 @@ export function App() {
       {s.notice && (
         <p id="notice" class="notice">
           {s.notice}{' '}
-          <button type="button" class="tiny" onClick={() => setNotice(null)}>
+          <button type="button" class="tiny" onClick={closeNotice}>
             ×
           </button>
         </p>

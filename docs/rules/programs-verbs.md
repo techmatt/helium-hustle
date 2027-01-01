@@ -73,7 +73,8 @@ skipped free like any locked line, never a failure (452), a `load talents` befor
 by unsaved edits is done, never failed; it is listed apart for its day with the tab that holds
 them (441: `Today.held_loads`, never saved; `loads_held_today`, `load_held_why`). Display only:
 the page's break on load failure reads both lists (wasm `advance_run`'s `load_failed` and
-`load_held`; [docs/rulings/programs-status.md](../rulings/programs-status.md), *Breaks*).
+`load_held`; [docs/rulings/programs-status.md](../rulings/programs-status.md), *Breaks*), and runs a fixed one again (645:
+[programs-actions.md](programs-actions.md), *A broken load run again*).
 
 **Metaprogramming's lines** (452): the loads, `assign processors`, `set speed`, `retire`,
 `focus`, `pick` and `send science` are locked until that research, their reason "requires

@@ -6957,9 +6957,9 @@ an unknown day
 
 Using a cheat marks the game as cheated for good. While this is on, Earth Tech and Ideologies also show what is hidden, which marks nothing.
 
-### `panels:menu.break_help.text` 075899c1
+### `panels:menu.break_help.text` 2b13651c
 
-When a program's load line fails, or a tab's unsaved edits hold it back, pause the game and open Programs on that line.
+When a program's load line fails, or a tab's unsaved edits hold it back, pause the game and open Programs on that line. Once fixed, the line runs again when you resume.
 
 ### `panels:menu.speed_help.text` 30a559b0
 
@@ -7360,6 +7360,10 @@ Paused: load failed — {reason}.
 ### `panels:notice.paused_load_skipped.text` 3e0d5dd3
 
 Paused: load skipped — {reason}.
+
+### `panels:notice.fixed_load.text` 2e0a0ecc
+
+Fixed: this line runs again when you resume.
 
 ### `panels:notice.not_json.text` be35216a
 

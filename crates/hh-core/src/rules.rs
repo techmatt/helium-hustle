@@ -165,6 +165,7 @@ impl Rules {
                 programs::edit_program(self, &mut h, *program, entries, from)
             }
             Action::RestartProgram { program } => programs::restart(&mut h, *program),
+            Action::RetryLine { program, line } => programs::retry_line(self, &mut h, *program, *line),
             Action::UndoClear { program, at } => programs::undo_clear(self, &mut h, *program, *at),
             Action::SetProgramDraft { program, draft } => programs::set_draft(&mut h, *program, *draft),
             Action::SetProcessors { program, processors } => programs::set_processors(&mut h, *program, *processors),

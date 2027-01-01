@@ -43,7 +43,7 @@ import {
   type View,
   type WaveFight,
 } from './engine';
-import { breakAt, breakWatch, forgetBroken, forgetHeld, initBreaks, noteBroken } from './breaks';
+import { breakAt, breakWatch, forgetBroken, forgetHeld, initBreaks, breakPaused, breakResumed, noteBroken, retryBroken, settleBreakNotice } from './breaks';
 import { baselineRead, readNow } from './events';
 import { clearIfHistory, noteIfTrue } from './ifHistory';
 import { calendarDateText, dateText } from './format';
@@ -189,8 +189,12 @@ export interface ProgramBreak {
   reason: string | null;
   held: boolean;
   entries: string;
-  /** Its "Paused: …" notice, taken down when play resumes. */
+  /** Its "Paused: …" notice. */
+  paused: string;
+  /** What it says now, (645) "Fixed: …" once its `load` line will run again; taken down when play resumes. */
   notice: string;
+  /** (645) The notice the player closed: not put up again. */
+  closed: string | null;
   /** App has opened Programs on it. */
   opened: boolean;
 }
@@ -319,7 +323,7 @@ initAutoplay({
   clock,
 });
 
-export { breakLine, carryBreaks, keepBreakNotice } from './breaks';
+export { breakLine, carryBreaks, closeNotice, keepBreakNotice } from './breaks';
 initBreaks({
   store: () => store,
   emit,
@@ -333,6 +337,7 @@ initBreaks({
     // dropped at Continue (`dropBreak`), and "Keep previous" is the speed played before.
     if (!store.summary && !store.fall) speedBeforeHold = 0;
   },
+  apply: (action) => applyNow(action, store.view.run, null),
 });
 
 export { deleteSlot, playSlot, setSkipSplash, slotsView, startNewGame, toTitle, type SlotView } from './slots';
@@ -1167,6 +1172,8 @@ function playSafely(run: () => void): boolean {
  * came; the wake's other days are not played. */
 function runTicks(ticks: number, toQuest = true): void {
   if (held()) return;
+  // 645: nothing runs again in a jump or under the autopilot, which never break.
+  retryBroken(toQuest && !pilotRunning());
   const run = store.view.run;
   // A fall (216) starts a new timeline at run 1: it stops a jump as a retirement does.
   const ended = store.view.saga.ended;
@@ -1560,6 +1567,7 @@ export function act(action: Action): boolean {
   if (ok) store.notice = store.programBreak && store.programBreak !== breakBefore ? store.programBreak.notice : null;
   save();
   refresh();
+  if (ok) settleBreakNotice();
   return ok;
 }
 
@@ -1629,7 +1637,11 @@ function playAt(s: Speed): void {
   if (s !== 0) resumeSpeed = s;
   // 416: playing on ends a break. 425: its "Paused: …" notice goes with it, and one still
   // waiting on a space battle is dropped (Programs never opens on it mid-play, days on).
-  if (s !== 0) dropBreak();
+  // 645: a fixed `load` line runs again with the next day (`runTicks`).
+  if (s !== 0) {
+    breakResumed();
+    dropBreak();
+  } else breakPaused();
   speedBeforeHold = s;
   save();
   emit();
@@ -1889,6 +1901,8 @@ export function jumpAhead(days: number): void {
   clock.wake();
   if (refused()) return;
   if (!act({ type: 'cheat', cheat: { kind: 'jump_ahead', days } })) return;
+  // 645: its days pass a standing break, which runs nothing again after them.
+  dropBreak();
   if (!playSafely(() => runTicks(days, false))) return;
   // The wall time the jump took to compute is no play time.
   clock.forgetTimeAway();

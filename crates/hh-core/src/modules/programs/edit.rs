@@ -135,6 +135,7 @@ pub fn set_draft(g: &mut GameState, program: u32, draft: bool) -> Result<(), Str
 /// (paused: the next tick). Its lines and today's outcomes stay; today's loop mark goes.
 pub fn restart(g: &mut GameState, program: u32) -> Result<(), String> {
     program_mut(g, program)?.rewind();
+    retry::forget_broken(g, program);
     if let Some(t) = g.run.today.steps.get_mut(&program) {
         t.looped = None;
     }
@@ -209,6 +210,13 @@ pub fn edit_program(
     let (len, top) = (entries.len() as u32, crate::state::top_of(entries) as u32);
     let days: Vec<u32> = entries.iter().map(|e| line_days(g, e)).collect();
     let p = program_mut(g, program)?;
+    // (645) A line that broke today, and one to be run again, go where their line does, typed over too.
+    let broke = |line: u32, p: &Program| retry::carried(&p.entries, entries, from, line);
+    let again = retry::carried_retry(&p.entries, entries, from, &days, p.retry);
+    let p = &g.run.programs[program as usize];
+    g.run.today.broke.0.retain_mut(|x| x.0 != program || broke(x.1, p).map(|j| x.1 = j).is_some());
+    let p = program_mut(g, program)?;
+    p.retry = again;
     let (entry, step) = (p.entry, p.step);
     let old_entry = entry;
     let wrap = |j: u32| if j >= len { top } else { j };
@@ -448,7 +456,7 @@ fn block_line(entries: &[Entry], line: usize) -> Option<usize> {
 }
 
 /// [`same_instruction`], and (616) a `load` line's still loads by the same variable.
-fn same_line(a: &Entry, b: &Entry) -> bool {
+pub(super) fn same_line(a: &Entry, b: &Entry) -> bool {
     same_instruction(&a.op, &b.op) && variables::loads_by(a) == variables::loads_by(b)
 }
 

@@ -11,6 +11,7 @@ Part of the `programs` module ([programs.md](programs.md): lines, processors,
 | `set_program {program, entries}` | more than `max_entries` lines; an unknown command, building or resource; a `count` or `up_to` of 0; a line deeper than *Blocks* allows ([programs-blocks.md](programs-blocks.md)); an `else` not at the depth of an `if` it follows (directly or after its body), a second one, or after a `while` or `until done`; a `break` with no loop; a reading of the wrong kind for its resource ([programs-readings.md](programs-readings.md)); a verb with an unknown or missing target (but `set_pads`: none is `all`, every good; `load`: a blank name; one no loadout has fails when run), a tab or amount it doesn't take or lacks, an amount of 0 (but `assign_processors`, `fund`, `run`, `send_science`, `pay_atlas`, `set_game_speed` and `set_pads`), `set_pads` with the amount `all`, `run` with no amount, `send_science` off `funnel_step`'s steps, `send_science` or `pay_atlas` past 100 or `all`, `set_game_speed` at no speed the game has; a `%` of 0 or on a reading other than run day, run number and timeline; a note over `line_text_max` characters; a note or unparsed text with a line break; or no such program. Never on what this run has unlocked ([programs-locked.md](programs-locked.md), *Locked lines*) |
 | `edit_program {program, entries, from}` | what `set_program` refuses; `from` not one per line, or naming an old line out of range or twice |
 | `restart_program {program}` (377, the Programs view's Restart) | no such program |
+| `retry_line {program, line}` (645, *A broken load run again*) | no such program or line; a block line, a free one or one locked now |
 | `undo_clear {program, at}` (443: an emptied tab's lines back, from the top, with the source or inline mark they had: clear `at` of its list, null its latest; that clear and any after it leave the list) | no such program; a tab with lines; no clear to undo ([programs-library.md](programs-library.md)) |
 | `set_processors {program, processors}` | no such program, or the other programs' processors plus this number exceed what the active Data Centers grant |
 | `save_loadout {program, slot, name}` (`slot` null: a new slot, or the first of that name) | no such program or slot; an empty program; a blank or overlong name |
@@ -35,6 +36,20 @@ for the edit (458: [programs-blocks.md](programs-blocks.md), *Until done*). A re
 unless its count (446: a variable's value then) is now at or under them: the pointer moves on. Repeat records,
 today's outcomes and this pass's results move with their lines (a line edited into another
 has none). A body line carries `"depth": N` (left out at 0).
+
+## A broken load run again
+
+(645, Matt) `retry_line` runs that line on the program's next step, once per processor, for its day (a line of several days,
+all of them), with nothing else moved: the pointer waits where it stands (`Program.retry`), its days done there and an `else if`
+waiting with it, and the next step is its own. No loop around the line is checked or gone round for it; failing again inside an
+`until done:` the pointer is still in, it holds the block. Standing on the line already, the pointer just runs it. An
+edit takes the waiting line along as it does the pointer's, typed over too; deleted, replaced or restarted, it is
+dropped. Like `restart_program` it is no program edit.
+
+The page sends it just before the first day played after a break on a load ([rulings](../rulings/programs-status.md), *Breaks*), for each program whose
+view has `broke.again` (`programs::broken_line`): the `load` line that failed or was held back on the day just played
+(`Today.broke`, never saved), followed through edits and renames, if it was changed (indent and blank lines aside) and takes a
+day, or is as it was and would work now.
 
 ## The variables' actions
 

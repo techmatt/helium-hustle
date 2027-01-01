@@ -3,22 +3,24 @@
 // pause itself and its notice, and the row Programs frames. The days are `store.ts`'s (`runTicks`
 // passes `breakWatch` to the engine and calls `breakAt` after); what this needs of it is `initBreaks`'s.
 
-import type { Entry, View } from './engine';
+import type { Action, Entry, View } from './engine';
 import * as playlog from './playlog';
 import { panelText } from './panelText.ts';
-import type { Store } from './store';
+import type { ProgramBreak, Store } from './store';
 import { linesKey } from './ui/programEdit';
 
 /** What of the store a break uses. */
 export interface BreakHooks {
   store(): Store;
   emit(): void;
-  setNotice(text: string): void;
+  setNotice(text: string | null): void;
   setSpeed(speed: 0): void;
   /** The wake in progress owes no more days. */
   forgetTimeAway(): void;
   /** What holds the clock now (a modal, a summary) hands it back paused. */
   holdPaused(): void;
+  /** The player's action, as the page takes every one, with no redraw: whether it was taken. */
+  apply(action: Action): boolean;
 }
 
 let h: BreakHooks;
@@ -39,6 +41,7 @@ let breaks = 0;
 export function forgetBroken(): void {
   broken.clear();
   heldBroken.clear();
+  resumed = null;
 }
 
 /** A run and its tab `program`'s lines, as `broken` keeps them: the run number and falls,
@@ -120,20 +123,84 @@ export function breakAt([program, line]: [number, number], reason: string | null
   const p = h.store().view.programs[program];
   const why = { reason: (reason ?? '').replace(/\.$/, '') };
   const notice = reason === null ? panelText('notice.paused_breakpoint') : heldBack ? panelText('notice.paused_load_skipped', why) : panelText('notice.paused_load_failed', why);
-  h.store().programBreak = { id: ++breaks, program, line, reason, held: heldBack, entries: gone ? '' : linesKey(p?.entries ?? []), notice, opened: false };
+  h.store().programBreak = { id: ++breaks, program, line, reason, held: heldBack, entries: gone ? '' : linesKey(p?.entries ?? []), paused: notice, notice, closed: null, opened: false };
   playlog.log('program_break', { program, line, reason, ...(heldBack ? { held: true } : {}) });
   h.setNotice(notice);
   h.emit();
+  // Later lines of its own day may have mended it.
+  settleBreakNotice();
+}
+
+/** What a standing break's notice says now: "Fixed: …" (645) once the engine says its `load` line will run
+ * again, else "Paused: …". */
+function noticeNow(b: ProgramBreak): string {
+  return b.reason !== null && h.store().view.programs[b.program]?.broke?.again ? panelText('notice.fixed_load') : b.paused;
+}
+
+/** (645) Puts up the notice of a standing break on a `load` line, after an action, over whatever that
+ * left there. One the player closed stays closed until it would say the other. A line gone has none. */
+export function settleBreakNotice(): void {
+  const b = h.store().programBreak;
+  if (!b || b.reason === null || !h.store().view.programs[b.program]?.broke) return;
+  b.notice = noticeNow(b);
+  if (b.notice === b.closed) return;
+  b.closed = null;
+  h.setNotice(b.notice);
+}
+
+/** The notice line's ×. */
+export function closeNotice(): void {
+  const b = h.store().programBreak;
+  if (b && h.store().notice === b.notice) b.closed = noticeNow(b);
+  h.setNotice(null);
+}
+
+/** (645) The break play went on from, until the next day is played: nothing is run again before it, so
+ * a pause in between finds the break standing, its line still to fix or to unfix. `fixed`: the programs
+ * whose line was fixed as it went on; one fixed after, with the game running, isn't run again. */
+let resumed: { from: ProgramBreak; fixed: Set<number> } | null = null;
+
+/** Play goes on from a standing break on a `load` line. Not from a `breakpoint`, where nothing failed. */
+export function breakResumed(): void {
+  const b = h.store().programBreak;
+  if (!b || b.reason === null) return;
+  const fixed = new Set<number>();
+  h.store().view.programs.forEach((p, i) => p.broke?.again && fixed.add(i));
+  resumed = { from: b, fixed };
+}
+
+/** Paused again with no day played since. */
+export function breakPaused(): void {
+  if (!resumed) return;
+  h.store().programBreak ??= resumed.from;
+  resumed = null;
+  settleBreakNotice();
+}
+
+/** (645) A day is about to be played. `again` (the clock's days, not a jump's or the autopilot's): from a
+ * break, each program whose `load` line broke that day and would run now runs it again on its next step
+ * (`retry_line`; the engine's view says which). */
+export function retryBroken(again: boolean): void {
+  const fixed = resumed?.fixed;
+  resumed = null;
+  if (!fixed || !again) return;
+  h.store().view.programs.forEach(({ broke }, program) => {
+    if (broke?.again && fixed.has(program)) h.apply({ type: 'retry_line', program, line: broke.line });
+  });
 }
 
 /** (416) The break's line in tab `program` as the view now holds it: the row Programs frames,
- * or null (no break, another tab, playing on, or its lines changed since). */
+ * or null (no break, another tab, playing on, or, at a `breakpoint`, its lines changed since). (645) A
+ * `load` line is followed through edits until it is gone, its reason shown while the tab's lines
+ * are as they were and it isn't fixed. */
 export function breakLine(s: Store, program: number): { line: number; reason: string | null; held: boolean } | null {
   const b = s.programBreak;
   if (!b || b.program !== program || s.speed !== 0) return null;
   const p = s.view.programs[program];
-  if (!p || linesKey(p.entries) !== b.entries) return null;
-  return { line: b.line, reason: b.reason, held: b.held };
+  if (!p) return null;
+  const same = linesKey(p.entries) === b.entries;
+  if (b.reason === null) return same ? { line: b.line, reason: null, held: false } : null;
+  return p.broke ? { line: p.broke.line, reason: same && !p.broke.again ? b.reason : null, held: b.held } : null;
 }
 
 /** (441) Runs `f`, keeping a standing break's "Paused: …" notice over it: a break may move
@@ -146,6 +213,7 @@ export function keepBreakNotice(f: () => void): void {
   h.store().notice = null;
   f();
   if (h.store().programBreak !== b) return;
-  if (h.store().notice !== null) b.notice += ` ${h.store().notice}`;
+  // 645: an action `f` took has put the break's own back.
+  if (h.store().notice !== null && h.store().notice !== b.notice) b.notice += ` ${h.store().notice}`;
   h.setNotice(b.notice);
 }

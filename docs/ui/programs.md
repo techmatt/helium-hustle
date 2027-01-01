@@ -144,6 +144,10 @@ applied. Blocks' only undo is Ctrl+Z (Cmd+Z), outside a typing field, on an empt
 also works in Text on a tab emptied in Blocks or before the view opened. A line added from All
 instructions in Text goes in as typing too, so undo takes it back.
 
+**A break on a load** (416, 645; [rulings](../rulings/programs-status.md), *Breaks*): its row stays framed through edits
+while the game is paused (`breaks.ts`), and its notice turns from "Paused: …" to "Fixed: this line runs again when you resume."
+once the engine's view says so (`broke.again`).
+
 **The library is the player's, not a save's** (Matt, Dec 18;
 396): it is career state in the engine, and the web client keeps the player's copy
 in browser storage (`hh.library`, `store.ts`). Each change to the game's library is copied

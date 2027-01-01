@@ -31,6 +31,9 @@ pub struct Program {
     /// move that set it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub else_if: Option<u32>,
+    /// (645) The line to run on the next step, before the pointer's own (`RetryLine`); the pointer waits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retry: Option<Retry>,
     /// (395) How the lines stand against the Library: a program's `load ... into` this tab
     /// never replaces unsaved lines ([`Program::unsaved`]).
     #[serde(default, skip_serializing_if = "is_default")]
@@ -61,6 +64,15 @@ pub struct Program {
     /// pass ([`LineResults`]).
     #[serde(skip)]
     pub results: LineResults,
+}
+
+/// (645) A line run again out of turn ([`Program::retry`]), and the days done of it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Retry {
+    pub line: u32,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub step: u32,
 }
 
 /// (443) What an edit that emptied a tab took from it, for `UndoClear` to put back.
@@ -342,8 +354,14 @@ impl LineResults {
 /// passed again, again): `Today.breakpoints`, `held_loads` and (446) `failed_loads`,
 /// `speeds` and `replaced`, which the page stops on (wasm `advance_run`). Display only, as [`LineResults`]: never saved (`Today`'s
 /// `serde(skip)`) and equal to any other.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct LinesPassed<T = (u32, u32)>(pub Vec<T>);
+
+impl<T> Default for LinesPassed<T> {
+    fn default() -> Self {
+        LinesPassed(Vec::new())
+    }
+}
 
 impl<T> PartialEq for LinesPassed<T> {
     fn eq(&self, _: &Self) -> bool {
@@ -403,6 +421,12 @@ impl Program {
                 }
     }
 
+    /// The line the program's next step runs, and the days done of it: the pointer's, or (645) one run
+    /// again before it.
+    pub fn next(&self) -> (u32, u32) {
+        self.retry.map_or((self.entry, self.step), |x| (x.line, x.step))
+    }
+
     /// (395) The lines are about to be edited (not loaded): keeps the ones last loaded or
     /// saved to compare with. (443) An empty tab (an empty program loaded) has nothing loaded.
     pub fn editing(&mut self) {
@@ -455,6 +479,7 @@ impl Program {
         self.repeats.clear();
         self.unfinished.clear();
         self.else_if = None;
+        self.retry = None;
         // (413) A fresh pass: no line has a result.
         self.results = LineResults::default();
     }

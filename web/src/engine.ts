@@ -632,6 +632,9 @@ export interface ProgramView {
   /** (443) While the tab is empty, its latest clear that `undo_clear` can put back (its `at`);
    * null: none. */
   undo_clear: number | null;
+  /** (645) The `load` line that failed or was held back on the day just played, where edits have left it,
+   * and whether it runs again when play goes on. Absent: none. */
+  broke?: { line: number; again: boolean };
 }
 
 /** (581) What a program line says (hh-core `view::LineSays`): its hover's sentences, their full

@@ -23,9 +23,9 @@ only some of the sites: start from `git grep "Op::Else"` (blocks) or the kind ne
   names things or variables; `Program::top` (`state/tab.rs`) if it stands only at the top (`var`).
 - `modules/programs/`: `checks.rs` (`check_line`, `names_exist`, `feature_locked`, `locked`; `Block`, its
   `place_error` and `settle` if it opens or joins a block or has a fixed place), `interpreter.rs` (`pass_free` for a
-  free line, `run_line` for one that costs a day, `step`), `blocks.rs` (`jump_loop`, `check_block`, `pass_done`; a
+  free line, `run_line` for one that costs a day, `step_line`), `blocks.rs` (`jump_loop`, `check_block`, `pass_done`; a
   block line also `body_end`, `loops_around`, `land`, `jump_body`; the pointer keeps no record of how it
-  reached a line, so one that must know saves it, as `Program.else_if` does), `edit.rs` (`edit_program`),
+  reached a line, so one that must know saves it, as `Program.else_if` does), `retry.rs` (645: a broken load run again), `edit.rs` (`edit_program`),
   `variables.rs` and `lists.rs` if it names or sets a variable or a list.
 - `program_text.rs` (`read_line`, `parse_plain`, `inline_lines`) and `program_text/`: `names.rs` (`unmark`; a
   `NAME = ...` or `var` form's parser), `write.rs` (`op_text`), `complete.rs`, `instructions.rs`.

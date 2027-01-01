@@ -43,6 +43,13 @@ pub enum Action {
     RestartProgram {
         program: u32,
     },
+    /// (645) Run a program's line again on its next step, alone: the pointer waits where it stands. The
+    /// page sends it as play goes on from a `load` line that broke and is fixed
+    /// (`programs::retry_line`). Not a program edit, as `RestartProgram`.
+    RetryLine {
+        program: u32,
+        line: u32,
+    },
     /// (443) Undo an emptied tab: into a tab with no lines, the lines of one of its clears
     /// come back with the source (or inline mark) they had ([`crate::state::Cleared`]): clear
     /// `at` (its place in `Program::cleared`), the latest with none named.

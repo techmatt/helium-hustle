@@ -326,6 +326,11 @@ pub struct Today {
     /// they fail, since a later line may load over their tab the same day.
     #[serde(skip)]
     pub failed_loads: LinesPassed<(u32, u32, Option<Said>)>,
+    /// (645) The `load` lines that failed or were held back today, each where the edits since have
+    /// left it and as it was then (`programs::broken_line`), as `breakpoints`: gone once deleted, replaced
+    /// or restarted.
+    #[serde(skip)]
+    pub broke: LinesPassed<(u32, u32, Entry)>,
     /// (576) The commands that ran today, by id, once a run: as `breakpoints`, a read only (hh-sim's
     /// market read counts them), never saved.
     #[serde(skip)]
