@@ -4175,21 +4175,60 @@ button.go:hover:not(:disabled) {
 }
 .splash-stage img {
   display: block;
-  width: 100%;
-  height: 100%;
   user-select: none;
 }
-.splash-overlay {
+.splash-painting {
+  width: 100%;
+  height: 100%;
+}
+/* The pieces laid over it (637; SplashBackground.tsx moves them). */
+.splash-light,
+.splash-excavator,
+.splash-excavator img {
   position: absolute;
-  transform: translate(-50%, -50%);
   pointer-events: none;
 }
-/* Dark where the text sits: the left, fading out toward the painting's middle. */
+.splash-light {
+  opacity: 0;
+  will-change: opacity;
+}
+.splash-excavator {
+  will-change: transform;
+}
+.splash-excavator img {
+  transition: opacity 0.6s;
+}
+.splash-excavator.is-covered img {
+  opacity: 0;
+}
+/* As large as the painting, its point at the top left corner, so a move is a percent of it. */
+.splash-shuttle {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.splash-shuttle i {
+  position: absolute;
+  width: 0.5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #fff6e6 0 14%, rgb(255 214 150 / 45%) 24%, transparent 70%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-excavator img {
+    transition: none;
+  }
+}
+/* Dark where the text sits: the left, fading out toward the painting's middle; lighter below the
+   menu, where the excavator works (637). */
 .splash-bg::after {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, rgb(7 6 10 / 88%) 0%, rgb(7 6 10 / 78%) 32%, rgb(7 6 10 / 30%) 58%, transparent 75%);
+  mask-image: linear-gradient(180deg, #000 69%, rgb(0 0 0 / 25%) 77%);
 }
 .splash-scroll {
   position: absolute;

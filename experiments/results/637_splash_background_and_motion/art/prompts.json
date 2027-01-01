@@ -1,0 +1,25 @@
+{
+ "_note": "637: round splash_motion_r1, the small excavator that works on the splash screen's painting, as two pieces (body, arm) on flat green, cut out by pieces.py. refs/behind.png is art/splash_background_r2/final/behind.png; refs/excavator.png is web/src/assets/buildings/excavator.webp on gray.",
+ "refs": {
+  "behind": ["behind.png", "the painting the machine will stand in. Match its paint handling, its hard low sunlight from the left, its deep brown-black shadows and its colors: off-white hulls, orange safety trim, warm gray ground. Do not copy its buildings"],
+  "excavator": ["excavator.png", "this game's mining machine on its card, for the look of its hull, tracks and trim only, not for its digging wheel or its camera"]
+ },
+ "preamble": "Art for a sci-fi idle game about HELIOS, an artificial intelligence that runs helium-3 mining on the Moon. Near-future, clean and plausible engineering: white and light gray hulls with orange safety trim.",
+ "painterly": "Style: painterly space concept art for a game: hard, crisp light, deep black-brown shadows, painted surfaces with visible brush strokes, large readable masses of light and shadow. A hand-painted illustration, never a photograph, never a photoreal 3D render, never a clean vector or cel-shaded sprite, never pixel art. The machine will be shown very small, about ninety pixels long, so its shapes are few, big and simple, with a clear silhouette.",
+ "shape": "Image shape: very wide landscape, 16:9, at the largest size the tool offers.",
+ "sheet": "This is a sheet of two separate pieces of one machine, at the same scale, seen exactly from the side at the machine's own height, with no perspective. The whole background is one flat, even, pure green, #00FF00, edge to edge: no ground, no shadow on the background, no gradient, no green on the machine. The two pieces do not touch each other, and wide green lies round each.",
+ "no_text": "No text, letters, numbers, labels, arrows, signs or logos anywhere. No people.",
+ "body": ["preamble", "<refs>", "painterly", "sheet", "<subject>", "no_text"],
+ "draws": {
+  "exc-1": {
+   "refs": ["behind", "excavator"],
+   "parts": [],
+   "subject": "Piece one, in the right half: the body of a small unmanned tracked excavator facing left, its arm taken off. A long low pair of dark rubber tracks, above them a compact off-white angular hull with one bold orange stripe, a small sensor cab at the front (left) with one small amber lamp, a boxy counterweight at the back (right), and a stubby orange shoulder joint at the front where the arm will attach. Piece two, in the left half: that machine's digging arm alone, complete: a thick off-white boom that starts at its shoulder joint at the lower right, rises up to the left to an elbow, then an orange-trimmed stick that comes down to the left and ends in a dark toothed bucket, its teeth pointing down and to the right. The arm is as long as the body. The sun is low at the left: the left and upper faces are bright, warm off-white, the right and lower faces deep brown-black."
+  },
+  "exc-2": {
+   "refs": ["behind", "excavator"],
+   "parts": [],
+   "subject": "Piece one, in the right half: the body of a heavy, squat, unmanned tracked lunar digger facing left, its arm taken off. Thick dark tracks with big road wheels, a low wedge-shaped off-white hull with orange edges like the habitat's in the painting, a short mast with one small amber lamp at the back, and a round orange shoulder joint on top of the hull's front (left) where the arm will attach. Piece two, in the left half: that machine's digging arm alone, complete and sturdy: a bent off-white boom from its shoulder joint at the right end, arching up and over to the left, then a short orange stick hanging down to a wide dark bucket with teeth. The arm is a little shorter than the body. The sun is low at the left: the left and upper faces are bright, warm off-white, the right and lower faces deep brown-black."
+  }
+ }
+}

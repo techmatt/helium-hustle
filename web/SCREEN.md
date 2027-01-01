@@ -4,7 +4,7 @@ What the client shows and where each part lives in `web/src/ui/`. Split from
 [README.md](README.md) (build, theme, using it, source); the views' own pages are under
 `docs/ui/` (as [programs.md](../docs/ui/programs.md), [space.md](../docs/ui/space.md)).
 
-`Root.tsx` draws the splash screen (`Splash.tsx`, the mode view in it, over `SplashBackground.tsx`;
+`Root.tsx` draws the splash screen (`Splash.tsx`, the mode view in it, over `SplashBackground.tsx`, the painting and its motion;
 [docs/ui/menu.md](../docs/ui/menu.md)) or the game (`App.tsx`), below.
 
 Three columns, a status bar:

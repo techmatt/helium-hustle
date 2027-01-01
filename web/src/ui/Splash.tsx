@@ -4,7 +4,7 @@
 // screen". New game, in an empty slot, opens the mode view. Settings and About are the Menu's own,
 // less what needs a game. No rules here: the slots are store.ts's (`slotsView`).
 
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { MODES, activeSlot, type Mode } from '../save';
 import { deleteSlot, enterGame, playSlot, setNotice, slotsView, startNewGame, type SlotView, type Store } from '../store';
 import type { Slot } from '../storageKeys';
@@ -22,10 +22,11 @@ const modeName = (m: Mode) => panelText(`mode.${m}`);
 export function Splash({ s }: { s: Store }) {
   const [page, setPage] = useState<Page>('home');
   const home = () => setPage('home');
+  const menu = useRef<HTMLDivElement>(null);
   return (
     <div class="splash" data-testid="splash" data-started={s.started ? '1' : '0'}>
-      <SplashBackground />
-      <div class="splash-scroll">
+      <SplashBackground menu={menu} />
+      <div class="splash-scroll" ref={menu}>
         <h1 class="splash-title">
           Helium <span>Hustle</span>
         </h1>

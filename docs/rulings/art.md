@@ -11,6 +11,22 @@ Split from [ui.md](ui.md) (219) at its size margin; the UI's own rulings stay th
   view of the base growing) comes later; plan a home for it, build later. Act 1's sky
   shows no void or dark patch: at most a small, understated transit motif (story-ui.md,
   *Act 1's faint transits*).
+- **The splash screen's picture and motion (Matt, Dec 31; 637).** The painting is `behind` of
+  `splash_background_r2` (636): the base small at the right, its landing pad between habitat and refinery,
+  Earth over it. Quiet motion lies over the still, to be alive at a glance and calm after a minute:
+  interesting, never distracting from the title and the menu. As built: [ui/menu.md](../ui/menu.md).
+  - *What moves:* the amber windows, the pad's lamps and the refinery's beacon brighten and dim, each on its own
+    rhythm, never all together; nothing blinks hard or goes dark. A small excavator creeps over the open ground
+    left of the habitat, stops, digs and moves on. A shuttle, a point of light, crosses the far sky every few
+    minutes, well away from Earth and the title; it never lands, and the pad stays empty.
+  - *Earth stays still:* no drift, no turning, no moving shadow.
+  - *Limits:* the lights aside, at most one thing moves at a time. The excavator is never over the title, the
+    menu or a building. Everything is still, and looks finished, under the system's reduced-motion
+    setting. It pauses in a hidden tab and ends with the splash. The game loads behind the splash, so
+    the motion must not noticeably slow that.
+  - *Defaults (Matt let them stand):* the dark layer behind the text is lighter below the menu, where the
+    excavator works; the excavator is hidden while a page opened in the splash (Settings, About, the mode view) covers its ground.
+    (Executor's own:) it backs up rather than turning round, since the sun is painted on its left side.
 - **Project and research art (2026-11-25, project_art_r1, research_glyphs_r1).** Project cards
   carry a picture in the building cards' style and place (96 px, under the title beside the
   text; the funding rows run full width below). Research cards lead their title with a 22 px

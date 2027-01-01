@@ -9,8 +9,8 @@ as built: [rules/cheats.md](../rules/cheats.md); the rest as built: [ui/menu.md]
   loads behind it and no day passes. A refresh, and every reload the page does itself, goes straight back
   into the game; "Skip splash screen" (off by default) has a visit do so too. One slot is one career: its
   game, its checkpoints, its mode; a new game starts only in an empty one. The libraries, the startup mark
-  and the settings are shared by every slot. The background is one still image for now
-  (`splash_background_r1` is being painted), kept easy to swap, with room for small overlays later.
+  and the settings are shared by every slot. The background is one
+  painting with quiet motion over it, kept easy to swap ([art.md](art.md), 637).
 - **The mode view (Matt, Dec 31; 632).** New game shows the four modes in his words, Programmer alone to be
   chosen, the others faded with no "coming soon". The slot records its mode; nothing else about the
   others is built.

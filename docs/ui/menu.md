@@ -19,9 +19,20 @@ one, New game. In Act 1 its line gives the year and the run, never a timeline.
   Settings; `hh-skip-splash`). With no game to go into, or one that can't be read, the splash shows and says why.
 - **The browser scripts skip it:** `cdp.mjs` `launch` sets `window.hhStraight`, and a page with no
   game then starts one in slot 1. `launch({ splash: true })` opens as a player's visit does.
-- **The background** is one component with one image to swap (`ui/SplashBackground.tsx`, now Act 1's last
-  scene), darkened at the left in CSS. Its `overlays` place small things at points of the painting, in
-  percent, which hold at every window size; none is drawn yet.
+- **The background** (637; `ui/SplashBackground.tsx`) is one painting, darkened in CSS where the text sits,
+  with small pieces over it. `ui/splashScene.ts` holds the painting, the pieces' places (in percent of it,
+  which hold at every window size) and `MOTION`, every speed, brightness range and interval. Another
+  painting is another `SplashScene`.
+  - **Lights:** a patch over each window group and lamp, the painting there with its glow turned down, fades in and
+    out. So a light is at its brightest as painted, and all start there.
+  - **The excavator** travels, digs, then stands still, over and over; a shuttle due crosses only while
+    it stands (`ui/splashMotion.ts`, arithmetic alone, which `web/scripts/unit/splashMotion.mjs` runs for an hour of its
+    clock). It fades out while the title's or the page's box covers its ground (About in most windows;
+    any page in a very wide, low one). A tall window crops the painting's left, and the excavator's ground with it.
+  - **One timer** moves them, by opacity and transform. It stops in a hidden tab, with the splash, and under the
+    reduced-motion setting, where the lights are as painted, the excavator parked and the sky empty.
+  - **Checks:** `experiments/results/637_splash_background_and_motion/check.mjs`; `window.hhSplashSpeed`, set before
+    the page loads, runs the splash's clock faster.
 - **Settings and About** are the Menu's own, less what needs a game (Cheats, the Developer section).
 
 **The mode view** opens from New game: four cards, Relaxed, Hands-On, Programmer and Ultraviolet
