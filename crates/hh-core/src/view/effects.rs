@@ -987,7 +987,7 @@ pub fn building(r: &Rules, g: &GameState, next: Option<&GameState>, b: &Building
                 let factors = b.ideology.as_deref().and_then(|a| super::stock::tool_factor(r, g, a));
                 let factors = Vec::from_iter(factors);
                 let value = *amount * crate::modules::boredom::tool_factor(r, g, b);
-                let mut item = EffectItem::new(Some("boredom"), Form::Add, -value, "A day", true);
+                let mut item = EffectItem::new(Some("boredom"), Form::Add, -value, "a day", true);
                 item.digits = digits(value).min(2);
                 item.math = Some(LineMath { base: -*amount, factors, value: -value });
                 out.push(group(format!("{} (per {})", res_name("boredom"), short_name(b)), vec![item]));

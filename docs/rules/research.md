@@ -117,7 +117,7 @@ count as bought from day 0 of every run while the project counts as completed ([
   speed` (display only; no rule of play reads it). So all five are on sale in Act 1 from
   Friends in High Places' start, for science alone, and stay on sale until bought. Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech_rows.md](earth_tech_rows.md)). The UI marks every
-  career-flag item with the gold ∞ Kept chip.
+  career-flag item with the gold ∞ Kept chip, and one a side quest keeps (`keep_research`) once that quest is done.
 
 Items with no effect unlock things: a command or building whose `requires` is
 `{"type": "research", ...}` is available only while that item is bought this run, and a

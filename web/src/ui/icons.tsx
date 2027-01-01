@@ -141,12 +141,15 @@ export function ScopeIcon({ keep, line }: { keep: Keep; line?: string }) {
  * forever, never a timeline). */
 const KEPT_LINE = () => panelText('keep.forever');
 
-/** Kept research's gold ∞ chip: alone on a card not bought yet, `✓ ∞ Kept` once bought. */
+/** Kept research's gold ∞ chip: alone on a card not bought yet, `✓ ∞ Kept` once kept. Only the
+ * first has the line: a kept item's card shows only inside a hover card, and a side quest keeps
+ * some never bought (642). */
 export function KeptChip({ done = false }: { done?: boolean }) {
+  if (done) return <span class="kept-chip done" data-testid="kept-chip">✓ ∞ Kept</span>;
   const line = KEPT_LINE();
   return (
-    <span class={`kept-chip${done ? ' done' : ''}`} data-testid="kept-chip" {...tip(line)} aria-label={done ? `Done. ${line}` : line}>
-      {done ? '✓ ∞ Kept' : '∞'}
+    <span class="kept-chip" data-testid="kept-chip" {...tip(line)} aria-label={line}>
+      ∞
     </span>
   );
 }

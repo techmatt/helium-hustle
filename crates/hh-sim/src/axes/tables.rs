@@ -19,8 +19,8 @@ pub(super) fn tenths(x: i64) -> String {
 /// `--reference`'s tables (189): each case's run-1 and last-run credits a day beside the
 /// reference opening's from the same start, then 189's three bars for each skill and axis:
 /// the median credits a day strictly above the reference's in both runs, launches paying
-/// more than half the last run's credits, and the arc held (rank 5 by the end of run 2,
-/// the capstone done in the last run) on all seeds but one.
+/// more than half the last run's credits, and the arc held (rank 5 and the capstone done,
+/// in whichever run: Matt, 642) on all seeds but one.
 pub(super) fn reference_bars(cases: &[Case], last_run: Option<u32>) -> String {
     let n = last_run.unwrap_or(1);
     let mut out = format!(
@@ -83,11 +83,12 @@ pub(super) fn reference_bars(cases: &[Case], last_run: Option<u32>) -> String {
             cell(&ref_shares, &pct),
             yes(shares.len() == seeds && median(shares.clone()).is_some_and(|x| x > 50))
         );
-        let arc = of
-            .iter()
-            .filter(|c| c.reached.as_ref().is_some_and(|r| r.0 <= 2) && c.capstone_at.is_some_and(|a| a.0 == n))
-            .count();
-        let _ = writeln!(out, "| {skill} | {axis} | the arc: rank 5 by the end of run 2, the capstone in run {n} | {arc} of {seeds} seeds | - | {} |", yes(arc + 1 >= seeds && seeds > 0));
+        let arc = of.iter().filter(|c| c.reached.is_some() && c.capstone_at.is_some()).count();
+        let _ = writeln!(
+            out,
+            "| {skill} | {axis} | the arc: rank 5 and the capstone done | {arc} of {seeds} seeds | - | {} |",
+            yes(arc + 1 >= seeds && seeds > 0)
+        );
     }
     out
 }

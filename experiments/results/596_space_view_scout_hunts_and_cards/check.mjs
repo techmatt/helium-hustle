@@ -7,7 +7,7 @@
 // cards: one Cutter on short output has the slowed line, and not once output covers it; the scouts
 //        card first while any is here; the strength in one place; no number said twice.
 // earth: Earth's map moves while its lit edge doesn't, at one pace at 1x and 200x, and stands while
-//        paused (skipped when the Earth commit is reverted: `hhDebug.earth` is gone).
+//        paused.
 import { open, sleep } from './page.mjs';
 import { space } from './states.mjs';
 
@@ -134,7 +134,8 @@ try {
     const none = await yards({ scouts: 0 }, 'none-building');
     check('nothing being built: the fleet alone', /^Our fleet \d+$/.test(none.strength), none.strength);
   }
-  if (wants('earth') && (await (async () => (await page.serve(space()), evaluate('!!window.hhDebug.earth')))())) {
+  if (wants('earth')) {
+    await page.serve(space());
     const { earth } = await import('./earth/check.mjs');
     await earth(page, check);
   }

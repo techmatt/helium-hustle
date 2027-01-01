@@ -29,8 +29,7 @@ pub struct Plan {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub note: String,
     /// An ideology axis played whole career (148): funded, its boredom tool used,
-    /// as the `commit` knob does; the plan's own
-    /// phases replace 131's hard-wired run-1 rule (labs, bank, side-by-side funding).
+    /// as the `commit` knob does.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub axis: Option<String>,
     pub phases: Vec<Phase>,

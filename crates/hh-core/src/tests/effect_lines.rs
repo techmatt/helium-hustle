@@ -92,7 +92,7 @@ fn the_cards_matt_named_read_as_ruled() {
     let card = |v: &crate::view::View, id: &str| all(&v.building(id).unwrap().effects);
     assert_eq!(card(&v, "meditation_garden"), ["Dream upgrade (per garden): -0.5 Boredom"]);
     // 361: the Dome's daily cut, its own line beside the cap.
-    assert_eq!(card(&v, "recreation_dome"), ["Boredom (per dome): -0.2 A day"]);
+    assert_eq!(card(&v, "recreation_dome"), ["Boredom (per dome): -0.2 a day"]);
     assert_eq!(card(&v, "arbitrage_engine")[0], "Speculators (per engine): -0.15 From every market a day");
     let research = |id: &str| all(&crate::view::effects::research(content().research_item(id).unwrap()));
     assert_eq!(research("precision_lithography"), ["Fabricator upgrade: 50% Circuit Boards"]);

@@ -38,8 +38,8 @@ tiers are there. What each knob named here is: [sim-knobs-act2.md](sim-knobs-act
   logs: a fixed, obvious build script played by the engine from the state the compared run
   starts from. The bars it sets (8 fresh seeds): median credits a day strictly above it in
   run 1 and run 3; launches pay more than half of run 3's credits, any export good; the arc
-  holds on at least 7 of 8 seeds (set on the three-run arc; since 288 Act 1 is one run, and
-  these run-3 bars are not restated). If a measure conflicts with the goal, the goal wins and
+  holds on at least 7 of 8 seeds: rank 5 and the capstone done, in whichever run (Matt, Dec 31; 642).
+  The run-3 bars were set on the three-run arc; since 288 Act 1 is one run, and they are not restated. If a measure conflicts with the goal, the goal wins and
   both are reported. *Default (189):* the script is two Solar Panels, Excavators, a Smelter,
   a Launch Pad and two Refineries, fuel bought (`configs/sim/reference_opening.json`).
 - **Players run plans (Matt, 2026-11-28; 147; the expert's since 221).** *What to do* is a

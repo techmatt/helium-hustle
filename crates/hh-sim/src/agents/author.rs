@@ -54,7 +54,6 @@ use super::{
     Knobs, Player,
 };
 pub use directives::Directives;
-use directives::BANK_LABS;
 use templates::*;
 
 pub const KNOBS: &[&str] = &[
@@ -551,11 +550,10 @@ impl Author {
             let found = self.reachable_target(v);
             target = found.clone();
             let Some(t) = found else { break };
-            // Committed or planned: nothing bought into the projects' bank, but
-            // labs and a plan's build order (131, 147).
+            // Nothing bought into a plan's bank but its labs and build order (147).
             let may_buy = |v: &View, id: &str| {
                 v.building(id).is_some_and(|b| {
-                    (b.id == roles::maker("science") && b.owned < BANK_LABS.max(self.dir.labs))
+                    (b.id == roles::maker("science") && b.owned < self.dir.labs)
                         || self.dir.builds_first(b.id, b.owned)
                         || self.dir.keeps_bank(v, &b.cost)
                 })
@@ -685,8 +683,7 @@ impl Author {
             // act's capstone. Another's credits and science are the goal's.
             .filter(|p| self.dir.side(p.id) || is_capstone(v, p.id))
             .collect();
-        // Committed: Blueprint Archive and Lunar Cartography side by side, at
-        // the cap, while either is open (131: about 70 days from the bank).
+        // A plan's side-by-side projects, at the cap while any is open.
         let parallel: Vec<&hh_core::view::ProjectView> = open.iter().filter(|p| self.dir.side(p.id)).copied().collect();
         // An act's capstone (177: the Telescope, the quest's own goal).
         let capstone = open.iter().find(|p| is_capstone(v, p.id)).copied();

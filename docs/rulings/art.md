@@ -15,7 +15,8 @@ Split from [ui.md](ui.md) (219) at its size margin; the UI's own rulings stay th
   `splash_background_r2` (636) under the sky `faintband` of `splash_sky_r1` (Matt's pick, Dec 31; 639, 641: faint stars and a
   soft Milky Way from the upper right to behind Earth, gone before the menu): the base small at the right, its landing pad between habitat and refinery,
   Earth over it. Quiet motion lies over the still, to be alive at a glance and calm after a minute:
-  interesting, never distracting from the title and the menu. As built: [ui/menu.md](../ui/menu.md).
+  interesting, never distracting from the title and the menu. **Its current pace is approved** (Matt, Dec 31,
+  after watching it; 642). As built: [ui/menu.md](../ui/menu.md).
   - *What moves:* the amber windows, the pad's lamps and the refinery's beacon brighten and dim, each on its own
     rhythm, never all together; nothing blinks hard or goes dark. A small excavator creeps over the open ground
     left of the habitat, stops, digs and moves on. A shuttle, a point of light, crosses the far sky every few

@@ -7,7 +7,7 @@
 //! `forever` one is tagged, `eternal`, and only from the reveal.
 
 use crate::content::{Event, Project, Research, ResearchEffect, Scope};
-use crate::modules::{career, projects, timeline};
+use crate::modules::{career, projects, research, timeline};
 use crate::state::GameState;
 
 pub const LEGACY: &str = "legacy";
@@ -23,12 +23,11 @@ fn eternal(g: &GameState) -> &'static str {
 }
 
 /// A research item: bought research resets at retirement; a career flag
-/// (Programming) is kept by retirements and a timeline's end (research.md).
+/// (Programming) is kept by retirements and a timeline's end (research.md), so it is marked
+/// before it is bought too; one a side quest keeps (`keep_research`), only once it does (642).
 pub fn research(g: &GameState, item: &Research) -> Option<&'static str> {
-    match item.effect {
-        Some(ResearchEffect::CareerFlag { .. }) => Some(eternal(g)),
-        _ => None,
-    }
+    let for_good = matches!(item.effect, Some(ResearchEffect::CareerFlag { .. })) || research::kept(g, item);
+    for_good.then(|| eternal(g))
 }
 
 /// A project, by its scope (projects.md): `timeline` lasts until a timeline's end,

@@ -109,7 +109,7 @@ export function ResearchCard({ v, r, fresh, readOnly = false }: { v: View; r: Re
       <div class="card-head">
         <ResearchChip id={r.id} category={r.category} title={r.category} />
         <h3>{r.name}</h3>
-        {/* Kept research: the gold ∞ chip where ✓ Done sits, `✓ ∞ Kept` once bought (140). */}
+        {/* Kept research: the gold ∞ chip where ✓ Done sits, `✓ ∞ Kept` once kept (140). */}
         {r.keep ? <KeptChip done={r.done} /> : r.done && <span class="ok">✓ Done</span>}
       </div>
       {r.description && <p class="desc">{r.description}</p>}

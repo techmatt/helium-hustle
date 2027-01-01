@@ -46,10 +46,3 @@ differences in the arrival's battles.
   the Space screen on a state made by `states.mjs`.
 - `earth/`: the turning Earth's map: `make_refs.py` (a layout from Natural Earth's public-domain coastlines),
   `prompts.json` (round `earth_map_r1`, draws `map-1` and `map-2`; `map-2` ships), `build_map.py`, `check.mjs`.
-- `undo_turning_earth.patch`: takes the turning Earth back out, code and docs. From the repo root:
-
-      git apply experiments/results/596_space_view_scout_hunts_and_cards/undo_turning_earth.patch
-      git rm web/src/assets/globe/earth_map.webp
-
-  Tested here: with both done, `npm test` and the build pass and the still painting is back; `check.mjs`
-  skips its Earth part.

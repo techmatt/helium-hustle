@@ -883,7 +883,7 @@
   {"id": "menu.key_save", "place": "Menu, About tab, keyboard shortcuts: Ctrl+S", "text": "In the Programs view, saves the open program over the Library program it came from, or picks a name for a new one."},
   {"id": "menu.key_undo", "place": "Menu, About tab, keyboard shortcuts: Ctrl+Z", "text": "In the Programs view, brings back the lines of a program you just cleared."},
   {"id": "menu.key_talent", "place": "Menu, About tab, keyboard shortcuts on a Cortex talent", "text": "On a Cortex talent, Enter adds a point, Delete takes one back, and the arrows pick between its options."},
-  {"id": "menu.load", "place": "Menu, Saves (button hovers)", "text": "Load this checkpoint, paused. The game in play is kept as an autosave first."},
+  {"id": "menu.load", "place": "Menu, Saves (button hovers)", "text": "Load this checkpoint, paused. The game in play is kept under Latest first."},
   {"id": "menu.download", "place": "Menu, Saves (button hovers)", "text": "Download this checkpoint as a file"},
   {"id": "menu.cannot_load", "place": "Menu, Saves (button hovers)", "text": "This build cannot read it ({why}), so it cannot be loaded.", "vars": ["why"]},
   {"id": "menu.new_from", "place": "Menu, Saves tab, a heading (Cheats on)", "text": "New game from…"},

@@ -3,9 +3,7 @@
 // sphere and lit by a sun that stays put, so the continents move under the lit side, the night
 // and the rim. Drawn by WebGL into a canvas of its own, which the Space field (spaceDraw.ts) and
 // the arrival's battle (flock/world.ts) draw as they drew the still painting; null while it loads
-// or without WebGL, and they draw that painting. Display only. Matt may drop it: this file, its
-// map, those two calls and debugHook.ts's `earth` are all of its code (its undo patch, which leaves
-// the map to delete: that same experiments folder).
+// or without WebGL, and they draw that painting. Display only.
 
 import mapUrl from '../assets/globe/earth_map.webp';
 

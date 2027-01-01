@@ -100,7 +100,8 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375); new s
   an unfinished one also its progress. A click expands it to its story, one panel at a time
   (a pager under it; Matt, 2026-11-27, 135), and its Goal
   and Reward lines; a finished main beat's expanded card
-  offers *Replay its story* (its modals). A quest whose turn never came (Matt, Dec 31; 629, 633: [story-popups.md](story-popups.md)) shows no story there or in a
+  offers *Replay its story* (its modals). The one exception: a side quest still open has no picture on its card; it
+  comes with the ✓ (Matt, Dec 31; 642). A quest whose turn never came (Matt, Dec 31; 629, 633: [story-popups.md](story-popups.md)) shows no story there or in a
   replay: its title, goal and reward, and its closing text only if it completed. One skipped while open keeps its
   story (*default:* and its closing text); a skipped one's card has the same ✓, and no replay when it has no text. The spine is one unbroken line behind every dot,
   the active beat's included, with side quests branching off it.

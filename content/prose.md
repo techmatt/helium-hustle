@@ -6833,9 +6833,9 @@ In the Programs view, brings back the lines of a program you just cleared.
 
 On a Cortex talent, Enter adds a point, Delete takes one back, and the arrows pick between its options.
 
-### `panels:menu.load.text` a3b5dca8
+### `panels:menu.load.text` 49dd296b
 
-Load this checkpoint, paused. The game in play is kept as an autosave first.
+Load this checkpoint, paused. The game in play is kept under Latest first.
 
 ### `panels:menu.download.text` 4d95696e
 

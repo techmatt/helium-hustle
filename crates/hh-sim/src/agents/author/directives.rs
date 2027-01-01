@@ -3,9 +3,8 @@
 //! `author.rs` (the author's play) and set by the plan's phase (`plan.rs`), the
 //! planner under the author and the `commit` knob. With none set each answers as the
 //! author's defaults play.
-//! A committed-player fix may also touch the author's `projects()` (the
-//! side-by-side [`PARALLEL`] funding), `programs()` (the tool's and Fund's
-//! seats) and `build()` (the bank's purchase gate).
+//! A committed-player fix may also touch the author's `programs()` (the tool's and Fund's
+//! seats).
 
 use std::collections::BTreeMap;
 
@@ -54,8 +53,7 @@ pub struct Directives {
     /// A plan's bank: these projects' unpaid credits and regolith are kept
     /// on hand (no purchase below them) until one of them opens.
     pub bank_for: Vec<String>,
-    /// A plan's side-by-side projects: funded together at the caps while open,
-    /// as a committed player funds [`PARALLEL`].
+    /// A plan's side-by-side projects: funded together at the caps while open.
     pub side_by_side: Vec<String>,
     /// A plan's pause switch, in place of the author's `pause` knob.
     pub pause: Option<bool>,
@@ -65,8 +63,7 @@ pub struct Directives {
     /// A plan's science switch (148): Buy Science for the next wanted research from
     /// every credit on hand.
     pub buy_science: bool,
-    /// Played from a plan, any plan (148): a committed player's 131 run-1 rule (two
-    /// labs, the bank during Supply Line, [`PARALLEL`] side by side) gives way to the plan's phases.
+    /// Played from a plan, any plan (148): its `sustain` holds boredom with Dream on any axis.
     pub planned: bool,
     /// A plan's `share` (183): an open capstone takes this percent of each resource's
     /// surplus (what is on hand, spread over the capstone days) from the first day; unset, the
@@ -88,15 +85,6 @@ pub(crate) const TRADE_QUEST: &str = "qtrade";
 /// The quest Friends in High Places (rank 5 on any axis): a committed player's run isn't retired as
 /// stale while it is under way.
 pub(crate) const VOICE_QUEST: &str = "qa_voice";
-/// The quest Full Load: its completion starts Double Duty, which a sim player passes at its next look, so
-/// Supply Line.
-const FULL_LOAD_QUEST: &str = "qfull_load";
-/// The projects a committed player with no plan banks for and funds side by side at the
-/// cap once open (131: those Friends in High Places' start opened; since 288 the Archive
-/// is Act 2's, opened by the first retirement, so in Act 1 only Lunar Cartography is).
-pub(crate) const PARALLEL: [&str; 2] = ["blueprint_archive", "lunar_cartography"];
-/// Research Labs a committed player owns before the projects open (strategy).
-pub(super) const BANK_LABS: u32 = 2;
 
 /// Each decision the directives change, one method each: the author asks
 /// these, and with none set each answers with the author's defaults.
@@ -140,8 +128,7 @@ impl Directives {
     }
 
     /// The planner's pick with what the directives put ahead of it: for a committed player a
-    /// Recreation Dome from half the boredom cap (Nationalist), then a lab while it banks for
-    /// the projects, then a plan's labs and build order.
+    /// Recreation Dome from half the boredom cap (Nationalist), then a plan's labs and build order.
     pub(super) fn rank_target(&self, v: &View, ranked: &mut Vec<(String, i64)>) {
         if let Some(axis) = self.commit.as_deref() {
             // The axis's boredom tool when it is a building (content: the Nationalist's
@@ -157,15 +144,8 @@ impl Directives {
                 }
             }
         }
-        // Banking for the projects (committed): science made before they open
-        // (Fund's research and their science; a 131 trace had no lab until
-        // run-1 day 1,162).
         let lab = roles::maker("science");
         let labs = v.building(lab).filter(|b| b.unlocked).map(|b| b.owned);
-        if self.commit.is_some() && !self.planned && self.banking(v) && labs.is_some_and(|n| n < BANK_LABS) {
-            ranked.retain(|(id, _)| id != lab);
-            ranked.insert(0, (lab.to_string(), i64::MAX));
-        }
         // A plan's phase comes first: its lab count, then its build order's first
         // building short of its count.
         let first = if labs.is_some_and(|n| n < self.labs) {
@@ -182,10 +162,9 @@ impl Directives {
         }
     }
 
-    /// Whether project `id` is funded side by side at the caps: a committed
-    /// player's [`PARALLEL`], or a plan's `side_by_side`.
+    /// Whether project `id` is funded side by side at the caps (a plan's `side_by_side`).
     pub(super) fn side(&self, id: &str) -> bool {
-        (self.commit.is_some() && !self.planned && PARALLEL.contains(&id)) || self.side_by_side.iter().any(|p| p == id)
+        self.side_by_side.iter().any(|p| p == id)
     }
 
     /// Whether a plan's build order still wants building `id` (owning `owned`): it is
@@ -227,31 +206,15 @@ impl Directives {
         (own && left > 2) || (self.market && left > 1)
     }
 
-    /// Committed with no plan, what it banks while Supply Line is under way: [`PARALLEL`]'s credits and
-    /// regolith not yet paid, so a project funds at the cap from the day it opens (131). From the
-    /// view's project costs (listed before they open).
-    pub(super) fn banking(&self, v: &View) -> bool {
-        let done = |q: &str| v.completed_quests.contains(&q);
-        if !self.bank_for.is_empty() {
-            // A plan's bank: until one of its projects opens.
-            let open = |id: &str| v.projects.iter().any(|p| p.id == id && (p.unlocked || p.completed));
-            return !self.bank_for.iter().any(|id| open(id));
-        }
-        self.commit.is_some() && !self.planned && done(FULL_LOAD_QUEST) && !done(TRADE_QUEST)
-    }
-
+    /// A plan's bank: the credits and regolith its `bank_for` projects still owe, until one of
+    /// them opens, so a project funds at the cap from that day. From the view's project costs
+    /// (listed before they open).
     pub(super) fn bank(&self, v: &View) -> Vec<(String, Fx)> {
-        if !self.banking(v) {
+        let banked = |id: &str| self.bank_for.iter().any(|b| b == id);
+        if v.projects.iter().any(|p| banked(p.id) && (p.unlocked || p.completed)) {
             return Vec::new();
         }
         let mut bank: BTreeMap<String, Fx> = BTreeMap::new();
-        let banked = |id: &str| {
-            if self.bank_for.is_empty() {
-                PARALLEL.contains(&id)
-            } else {
-                self.bank_for.iter().any(|b| b == id)
-            }
-        };
         for p in v.projects.iter().filter(|p| banked(p.id) && !p.completed) {
             for (res, &c) in p.costs.iter().filter(|(r, _)| *r == "credits" || *r == "regolith") {
                 let paid = p.progress.get(res).copied().unwrap_or(Fx::ZERO);

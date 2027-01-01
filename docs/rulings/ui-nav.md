@@ -43,7 +43,11 @@ Split from [ui.md](ui.md) in 440. The rest of the UI rulings are there.
   or forever; Dec 11, 336: the "∞ Kept research lasts forever" half cut, the chip's own hover
   explains it). It replaces the ◆
   scope icon on research cards (projects and Story keep theirs: default, 140). No kept
-  item's description repeats it ("Bought once for the whole career" dropped).
+  item's description repeats it ("Bought once for the whole career" dropped). **Research a side quest
+  keeps (Matt, Dec 31; 642)**, Geopolitical Intelligence and Threat Forecasting, is marked the same once it
+  is kept. *Default (642):* before that its card has no mark, since buying it lasts one run and no card
+  says how a research comes to be kept. Only the ∞ of a card not bought yet has the hover line: a kept item's
+  card shows only inside a program line's hover card, and "bought once" isn't true of these two.
 - **Chip colors (028, default).** Chip colors stay TS maps in `icons.tsx` (the chip needs
   the hex for its ink choice; one per both themes); only axis and adversary text colors are
   CSS tokens.

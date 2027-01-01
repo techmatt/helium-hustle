@@ -151,7 +151,7 @@ Excavators, a Smelter, a Launch Pad, two Refineries, Basic Blueprints; nothing b
 it, no project, Fund, market or construction program. `hh-sim axes --reference` plays it on
 a fork from the start of run 1 and of `--last-run`'s run, and prints both beside each other
 with 189's bars (the launch share and the arc need `--window DAYS --follow --last-run N`;
-the bars' run 3 is from the three-run arc, and since 288 runs 2 on are Act 2's; the capstone closes run 1, so the arc bar prints **no** for every player):
+the bars' run 3 is from the three-run arc, and since 288 runs 2 on are Act 2's; the arc bar is rank 5 and the capstone done, in whichever run: Matt, Dec 31; 642):
 
 ```sh
 hh-sim axes --skills skilled --axes nationalist --seeds 8 --first-seed S --window 100000 --follow --last-run 3 --reference

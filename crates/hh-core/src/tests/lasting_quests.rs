@@ -252,6 +252,7 @@ fn known_on_earth_asks_for_todays_ranks_and_keeps_geopolitical_intelligence() {
         super::set_rank(&r, &mut g, a, 6);
     }
     assert!(!g.run.research.contains(item));
+    unmarked(&r, &g, item);
     r.advance(&mut g, 1);
     assert!(done(&g, quest));
     kept(&r, &mut g, item);
@@ -275,10 +276,16 @@ fn early_warning_counts_all_land_and_keeps_threat_forecasting() {
     assert!(started(&r, &g, quest) && !done(&g, quest));
     let p = r.view(&g).side_quests.into_iter().find(|q| q.id == quest).unwrap().progress.unwrap();
     assert_eq!((p.now, p.target), (f("249"), f("250")));
+    unmarked(&r, &g, item);
     g.add("land", Fx::ONE);
     r.advance(&mut g, 1);
     assert!(done(&g, quest));
     kept(&r, &mut g, item);
+}
+
+/// (642) Before its quest is done the research's card has no kept mark: buying it lasts a run.
+fn unmarked(r: &Rules, g: &GameState, item: &str) {
+    assert_eq!(r.view(g).research.iter().find(|x| x.id == item).unwrap().keep, None);
 }
 
 /// The research is owned now and on day 0 of every later run, and gone from the Research panel.
@@ -304,7 +311,8 @@ fn kept(r: &Rules, g: &mut GameState, item: &str) {
     assert!(r.view(&played).programs[0].locked.iter().all(Option::is_none));
     r.advance(&mut played, 1);
     assert_eq!(super::outcomes(&played)[0], Some(crate::state::LineOutcome::Done));
-    assert!(!r.view(g).kept_research.is_empty());
+    let card = r.view(g).kept_research.into_iter().find(|x| x.id == item).unwrap();
+    assert!(card.done && card.keep == Some("eternal"), "marked kept (642)");
     through_resets(r, g, holds);
 }
 

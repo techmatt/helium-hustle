@@ -28,7 +28,8 @@ beats, quest line, side quests and unlocks, and its pads.
   from timeline 2 since 489), projects Blueprint Archive and Foundation Grant, and the three rank-5
   ideology projects, held together so no axis looks better in Act 1; Big Launch too since 513
   (2.h). Act 1 keeps Lunar Cartography, Conditional Logic (a research since 452) and the Telescope; nothing replaces
-  what moved. The Telescope's cost is Matt's; he adjusts it from play ([projects.md](projects.md)).
+  what moved. **Market Cornering Analysis and Speculator Dossier may open and be built in Act 1 too (Matt, Dec 31; 642):**
+  they teach Promote, and what they carry into Act 2 doesn't help much. The Telescope's cost is Matt's; he adjusts it from play ([projects.md](projects.md)).
 - **Act 1 follows the design doc's beats (2026-11-21).** Quests carry beat ids;
   [arc.md](../arc.md) is the beat → quest → status map, current state only. Performance
   tests belong in achievements, not the quest line (Signal Detected is built as the hands-free
