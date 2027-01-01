@@ -777,62 +777,146 @@ ul.plain {
 .pv-panel .hint {
   margin: 2px 0;
 }
-/* 328: the Variables panel, a compact table scrolling alone past about 6 rows. */
+/* 328, 653: the Variables panel, a compact table, the add row in its columns. Past 10 rows they scroll
+   between the headings and the add row, always stopping between two (the snap). */
 .variables-scroll {
-  max-height: 11.5em;
-  overflow-y: auto;
+  --vt-row: 22px;
+  --vt-heads: 18px;
+  --vt-foot: 27px;
+  container-type: inline-size;
+  box-sizing: border-box;
+  max-height: calc(var(--vt-heads) + 10 * var(--vt-row) + var(--vt-foot));
+  overflow: hidden auto;
+  scroll-snap-type: y mandatory;
+  scroll-padding-block: var(--vt-heads) var(--vt-foot);
   margin-top: 2px;
 }
+.variables-scroll:not(:has(tfoot)) {
+  --vt-foot: 0px;
+}
+/* 653: each column is as wide as what it holds. The name's width is its characters' (`--vt-name`, the
+   longest's count, of 0.6em each); Now claims its value's width before Start grows past `--vt-start`, and takes
+   what is left. Short of room, Start gives way first, then Now (to `--vt-now`), then the name. `--vt-rest`: room
+   for Type, Lasts, × and the gaps. */
 .variables-table {
-  width: 100%;
-  border-collapse: collapse;
+  --vt-rest: 184px;
+  --vt-start: 37px;
+  --vt-now: 32px;
+  --vt-name-w: min(calc(var(--vt-name) * 0.6em + 6px), calc(100cqw - var(--vt-rest) - var(--vt-start) - var(--vt-now)));
+  display: grid;
+  grid-template-columns: var(--vt-name-w) max-content max-content minmax(var(--vt-start), max-content) minmax(min-content, 1fr) max-content;
+  column-gap: 3px;
+  font-size: 12px;
+}
+.variables-table :is(thead, tbody, tfoot, tr) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.variables-table :is(th, td) {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+}
+.variables-table :is(thead, tfoot) {
+  position: sticky;
+  z-index: 1;
+  background: var(--panel);
+}
+.variables-table thead {
+  top: 0;
+  grid-auto-rows: var(--vt-heads);
+}
+.variables-table tbody {
+  grid-auto-rows: var(--vt-row);
+}
+.variables-table tfoot {
+  bottom: 0;
+  grid-auto-rows: var(--vt-foot);
+}
+.variables-table .variable {
+  scroll-snap-align: start;
 }
 .variables-table th {
   font-size: 11px;
   font-weight: 400;
   color: var(--muted);
   text-align: left;
-  position: sticky;
-  top: 0;
-  background: var(--panel);
+  padding-left: 3px;
 }
-.variables-table td {
-  padding: 1px 4px 1px 0;
+.variables-table :is(select, input) {
+  justify-self: stretch;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  font-size: inherit;
+  padding-inline: 1px;
+  text-overflow: ellipsis;
 }
-.variables-table td:last-child {
-  width: 1px;
+.variables-table :is(.variable-start, .variable-new-value) {
+  field-sizing: content;
 }
-/* 487: a long name (a project's) is cut, whole in its hover, so × stays in view at 1280. */
-.variable-current {
-  font-variant-numeric: tabular-nums;
-  max-width: 6.5em;
+/* The add row's boxes fill their columns and widen none as they are typed in. */
+.variables-table .variable-add input {
+  width: 0;
+  min-width: 100%;
+}
+/* A row's text stands where its fields' does. */
+.variables-table :is(.variable-name, .variable-text) {
+  padding-left: 3px;
+  font-size: inherit;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: pre;
 }
-.variable-start,
-.variable-new-value,
-.variable-type,
-.variable-new-type,
-.variable-life,
-.variable-new-life {
+/* A dropdown's text stands a little further in than a box's. */
+.variables-table td:is(:nth-child(2), :nth-child(3)) .variable-text {
+  padding-left: 5px;
+}
+/* Now's claim is a copy of its value, unseen; the value itself asks for nothing, and fills the column. A long
+   text claims no more than a project's name. */
+.variable-current {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.variables-table .variable-current::before {
+  content: attr(data-shown);
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  height: 0;
+  padding-left: 3px;
+  visibility: hidden;
+  white-space: pre;
+  max-width: min(13em, calc(100cqw - var(--vt-rest) - var(--vt-start) - var(--vt-name-w)));
+}
+.variables-table .variable-current .variable-text {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 0;
+  min-width: 100%;
+}
+@media (min-width: 1600px) {
+  .variables-scroll {
+    --vt-row: 24px;
+  }
+  .variables-table {
+    --vt-rest: 200px;
+    font-size: 13px;
+  }
+}
+.variable-current.changed {
+  font-weight: 600;
+}
+.variable-current.same {
+  color: var(--muted);
+}
+.variables-table .variable-add td:last-child {
+  grid-column: span 2;
+  justify-self: end;
+}
+.line-declare input.variable-start {
   width: 5.5em;
-}
-/* 527: with the Lasts column too, the fields are smaller and a long name wraps, so × stays in view
- * at 1280. */
-.variables-table select,
-.variables-table input {
-  font-size: 12px;
-  padding-inline: 1px;
-}
-.variables-table .variable-name {
-  display: inline-block;
-  max-width: 10ch;
-  overflow-wrap: anywhere;
-  vertical-align: middle;
-}
-.variables-table .variable-current {
-  max-width: 5em;
 }
 .line-declare select {
   width: auto;
@@ -847,19 +931,8 @@ ul.plain {
 .line-declare .variable-line-now {
   white-space: nowrap;
 }
-.variable-add {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-}
 .variable-new-name {
-  flex: 1;
-  min-width: 0;
   text-transform: uppercase;
-}
-.variable-current.changed {
-  font-weight: 600;
 }
 .line-variable code {
   white-space: pre;

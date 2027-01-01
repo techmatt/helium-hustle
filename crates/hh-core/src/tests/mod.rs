@@ -311,7 +311,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
 const GOLDEN_REVISION: u32 = 290;
 const GOLDEN_FINGERPRINT: &str = "83391a522fbe2166";
-const GOLDEN_CONTENT_HASH: &str = "24f4231c00542a1f";
+const GOLDEN_CONTENT_HASH: &str = "27707eab6988c18e";
 const GOLDEN_CONFIG_HASH: &str = "2594a2d2368e7a0d";
 
 /// The golden game, played once per test binary and shared by the tests that read it

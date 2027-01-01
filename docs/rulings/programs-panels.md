@@ -73,7 +73,11 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
 - **The right column (Matt, Dec 13; 352).** The Programs view's right column is, top to
   bottom, **Variables**, **Library**, **All instructions**; the main area holds only the
   program. Variables is a compact table (name, type, lasts, start, current value
-  as plain text, ×; an add row at the bottom) scrolling on its own past about 6 rows. The
+  as plain text, gray while it equals the start, bold while it differs; ×; an add row at the bottom, under the same columns).
+  **Its layout (Matt, Dec 31; 653):** names stay on one line; each column is as wide as what it holds, Now taking what is left;
+  in a narrow panel Start gives way first, then Now, names last, and what is cut is whole in its hover; about 10 rows (was 6) before it
+  scrolls, always ending between two, the headings in place; All instructions gives up the space, the Library keeps its own.
+  *Default (653):* Now's claim over Start stops at about a project's name. The
   Library is a list: the "Save Program X as [name] Save" box on top, then each saved
   program as a row with its line count, Rename (624), Load and a "…" menu (Startup, Delete); the startup program's row shows it. Variables and Library fold, their headers
   showing a count ("Variables 7", "Library 3"; 360: no cap); All instructions fills the rest.

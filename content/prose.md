@@ -472,9 +472,9 @@ You've spent lifetimes befriending so many different people, across conflicting 
 
 2.f — Early Warning
 
-### `events:qearly_warning.goal` efa748b4
+### `events:qearly_warning.goal` 29fa587e
 
-Own 250 land, counting the land under your buildings.
+Own 250 land.
 
 ### `events:qearly_warning.reward` b39b8b2c
 

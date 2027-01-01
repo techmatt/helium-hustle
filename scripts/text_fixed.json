@@ -34,6 +34,7 @@
   {"id": "events:qfirst_encounter.story", "why": "his words, exactly (Dec 30; 609)"},
   {"id": "events:qfeed_the_yards.story", "why": "he approved it word for word (Dec 29; 582)"},
   {"id": "events:qknown_on_earth.payoff", "why": "his payoff for 2.e (Dec 26; 502)"},
+  {"id": "events:qearly_warning.goal", "why": "his words, exactly (Dec 31; 653)"},
   {"id": "events:qearly_warning.payoff", "why": "his payoff for 2.f (Dec 26; 502)"},
   {"id": "events:qcharged_start.payoff", "why": "his payoff for 2.g (Dec 26; 502)"},
   {"id": "projects:swarm_jammer.description", "why": "he worded it (Dec 26; 510)"},

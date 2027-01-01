@@ -288,7 +288,7 @@
   "events:qdouble_duty.payoff": ["f5bbb78d", 3],
   "events:qdouble_duty.story": ["aac70804", 3],
   "events:qdouble_duty.title": ["58139da2", 3],
-  "events:qearly_warning.goal": ["efa748b4", 2],
+  "events:qearly_warning.goal": ["29fa587e", 3],
   "events:qearly_warning.payoff": ["cdd107c0", 1],
   "events:qearly_warning.reward": ["b39b8b2c", 2],
   "events:qearly_warning.story": ["84d7fe16", 2],
