@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { rowsFor } from '../../src/ui/instructionRows.ts';
 import { multiValues, toggleMulti, toggleOrdered } from '../../src/ui/multiTarget.ts';
-import { backspaceKey, enterKey, indentText, insertLine, linesPutIn, numberHalfTyped, withColons } from '../../src/ui/programEdit.ts';
+import { backspaceKey, elseIndent, elseLine, enterKey, indentText, insertLine, linesPutIn, numberHalfTyped, withColons } from '../../src/ui/programEdit.ts';
 import { tally } from './setup.mjs';
 
 // 492: colons on block lines, and what Enter and Backspace do; `|` is the caret, `[..]` a selection.
@@ -34,6 +34,29 @@ import { tally } from './setup.mjs';
   assert.equal(back('\t|x'), '|x');
   for (const m of ['|x', 'a|', '  a|', ' | x', 'a\n|x']) assert.equal(back(m), null, m);
   assert.equal(withColons('if a > 1\nif\n  else  \nuntil done:\nidle', (k) => k !== 1), 'if a > 1:\nif\n  else:\nuntil done:\nidle');
+}
+// 641: where an `else` lines up; the last line is the one typed.
+{
+  const at = (text) => elseIndent(text.split('\n'), text.split('\n').length - 1);
+  assert.equal(at('if a > 1:\n  idle\n  else:'), '', 'out of its body');
+  assert.equal(at('if a > 1:\n  idle\nelse if b > 1:\n  idle\n  else:'), '', "after an else if's body");
+  assert.equal(at('if a > 1:\n  if b > 1:\n    idle\n    else:'), '  ', 'the innermost');
+  assert.equal(at('if a > 1:\n  if b > 1:\n    idle\n  else:\n    idle\n    else:'), '', 'an inner if that has its else is passed over');
+  assert.equal(at('if a > 1:\n  while b > 1:\n    idle\n    else:'), '', 'out of a while');
+  assert.equal(at('if a > 1:\n\tidle\n\n\telse:'), '', 'tabs, a blank line between');
+  assert.equal(at('while a > 1:\n\tif b > 1:\n\t\tidle\n\t\telse:'), '\t', "the if's own indent");
+  for (const stays of [
+    'if a > 1:\n  idle\nelse:',
+    'if a > 1:\n  if b > 1:\n    idle\n  else:',
+    '  else:',
+    'while a > 1:\n  idle\n  else:',
+    'if a > 1:\n  idle\nidle\n  else:',
+    'if a > 1:\n  idle\n# a note\n  else:',
+    'if a > 1:\n  idle\nelse:\n  idle\n  else:',
+  ])
+    assert.equal(at(stays), null, stays);
+  assert.deepEqual(['else', '  ELSE:', 'else if a > 1', 'else if T = "a":', 'else :'].map((l) => elseLine(l)?.colon), [false, true, false, true, true]);
+  for (const no of ['if a > 1:', '# else:', 'else if T = "a:', 'else if', 'else if:', 'elsewhere', 'idle']) assert.equal(elseLine(no), null, no);
 }
 // 492: the lines a paste put in, over as many or fewer too; typing puts in none.
 {

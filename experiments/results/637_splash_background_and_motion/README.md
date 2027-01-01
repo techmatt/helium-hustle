@@ -1,7 +1,7 @@
 # 637: the splash screen's picture, and quiet motion over it
 
 Matt's pick, `behind` of `splash_background_r2` (636), is the splash's painting, with lights, a small
-excavator and a shuttle moving over it. The ruling: `docs/rulings/art.md`; as built: `docs/ui/menu.md`.
+excavator and a shuttle moving over it. Since 641 its sky is `faintband` of `splash_sky_r1` (639). The ruling: `docs/rulings/art.md`; as built: `docs/ui/menu.md`.
 
 ## The art
 

@@ -4,7 +4,7 @@ import type { FlowRow, ShortView, View } from '../engine';
 import { percentChange, signedAt, signedCell } from '../format';
 import { panelText } from '../panelText';
 import { PanelLine, ShortNote, ranPercent, risingIsBad, shortText } from './common';
-import { tip } from './helpText';
+import { commandHelp, thingHelp, tip } from './helpText';
 
 /** A resource's breakdown: each source (+) and sink (−) per day, net per source, the last
  * day's and (with `avg`) the rolling average's; then who went short of it. With `net`
@@ -12,7 +12,8 @@ import { tip } from './helpText';
  * Matt) What a full store threw away is no source: a gray row of its own, unsigned, above them.
  * (604, Matt) Energy's programs and buildings come last, in the order they are paid, under a line that
  * says so, each one that ran short with its shortfall in its row. (606, Matt) No cell is blank: one with
- * nothing reads a muted 0. */
+ * nothing reads a muted 0. (641, Matt) A row opens the card of what it names (`sourceHelp`), its shortfall
+ * line its own hover; a building's gives its count (`SourceName`). */
 export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: string; avg?: boolean; net?: boolean }) {
   const b = v.breakdown.find((x) => x.resource === id);
   // Boredom at its rate's two places (format.ts, boredomRate): +0.01/day is growth, not nothing.
@@ -55,12 +56,12 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
             return [
               r === firstPaid && (
                 <tr key="pay-order" class="pay-order" data-testid="pay-order">
-                  <td class="muted" colSpan={avg ? 3 : 2}><PanelLine id="resources.breakdown_pay_order" /></td>
+                  <td class="muted" colSpan={avg ? 3 : 2}><div><PanelLine id="resources.breakdown_pay_order" /></div></td>
                 </tr>
               ),
-              <tr key={r.source} data-source={r.source}>
+              <tr key={r.source} data-source={r.source} {...sourceHelp(v, r.source)}>
                 <td>
-                  {r.label}
+                  <SourceName v={v} source={r.source} label={r.label} />
                   {shorts.map((s) => (
                     <div key={s.source} class="row-short" {...tip(shortText(v, s))} data-short={s.source}>
                       <ShortLine v={v} s={s} named={s.source !== r.source} />
@@ -80,7 +81,41 @@ export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: st
   );
 }
 
-const unsigned = (x: number, digits: number) => signedCell(x, digits).replace(/^\+/, '');
+/** (641) The building a flow source is, by its key: the Mass Driver's cargo comes under its bare id. */
+function sourceBuilding(v: View, source: string): View['buildings'][number] | undefined {
+  const id = source.startsWith('building:') ? source.slice('building:'.length) : source;
+  return v.buildings.find((b) => b.id === id);
+}
+
+/** (641, Matt) The card of what a breakdown's row names: a building's, command's or project's. None for
+ * any other source (launches, pad loading, a program): nothing in the game has a card for it. */
+export function sourceHelp(v: View, source: string) {
+  const building = sourceBuilding(v, source);
+  if (building) return thingHelp('building', building.id);
+  const [kind, id] = source.split(':');
+  if (kind === 'command' && v.commands.some((c) => c.id === id)) return commandHelp(id);
+  if (kind === 'project' && v.projects.some((p) => p.id === id)) return thingHelp('project', id);
+  return {};
+}
+
+/** (641, Matt) A breakdown row's name, a building's with how many the player owns now and how many of
+ * those are switched off: "Fabricator ×2 (1 off)". */
+export function SourceName({ v, source, label }: { v: View; source: string; label: string }) {
+  const b = sourceBuilding(v, source);
+  if (!b) return <>{label}</>;
+  const off = b.owned - b.active;
+  return (
+    <>
+      {label}{' '}
+      <span class="muted source-count" data-testid="source-count">
+        ×{b.owned}
+        {off > 0 && ` ${panelText('resources.breakdown_off', { off })}`}
+      </span>
+    </>
+  );
+}
+
+const unsigned =(x: number, digits: number) => signedCell(x, digits).replace(/^\+/, '');
 
 /** A table's signed cell, each its own color (a source's average can run the other way; `bad`: a rise
  * is bad news, as boredom's): none is a muted 0, never blank (606, Matt). */

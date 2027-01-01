@@ -42,9 +42,10 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   something to projects. A project may take up to 50 energy a day (`energy_per_day`; AEGIS more, in step with its credits, 550; the credit and other limits unchanged), and energy works like any other
   project resource: set rates, `fund <project> max`, and excess sending (the limit covers
   set rates and excess together). **A completed Power Export Treaty sells over-cap energy before projects get
-  any** (Matt, Dec 30; 613, reversing 299's default); before it, overflow may pay for the Treaty itself. **The Laser Uplink and the
-  Foundation Grant cost 8,000 energy (Matt, Dec 30; 613).** *Why both:* overflow paid the Uplink's price unasked; an energy
-  cost should be something the player sets out to pay. He gave the Treaty an energy
+  any** (Matt, Dec 30; 613, reversing 299's default); before it, overflow may pay for the Treaty itself. **The Laser Uplink
+  costs 8,000 energy (Matt, Dec 30; 613) and the Foundation Grant 6,000 (Dec 31; 641, down from 613's 8,000).** *Why:* overflow paid the
+  Uplink's price unasked; an energy cost should be something the player sets out to pay. But 8,000 is sometimes hard for a novice, and
+  the Grant is the project that makes early runs easier. He gave the Treaty an energy
   cost for half its titanium, and the Laser Uplink and the Broadcast Tower one for all of theirs,
   the Swarm Jammer one for its Helium-3; AEGIS's was added.
 - **Funding a project is never easy or automatic (Matt, Dec 27; 537).** Each is a clear, interesting
@@ -105,7 +106,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Foundation Grant starts the base (Matt, Dec 18; 401; Dec 28; 538).** A "get the base started" purchase
   worth the investment: its starting buildings are 2 Solar Panels (3 before 538), 2 Excavators, a Smelter
   and a Launch Pad. It is a starter (next line). Beside its credits it takes
-  3,000 Regolith, 8,000 energy (above) and 500 titanium, not 1,000, which stopped a casual player. **Its free panels keep a run's first day energy
+  3,000 Regolith, 6,000 energy (above) and 500 titanium, not 1,000, which stopped a casual player. **Its free panels keep a run's first day energy
   positive with everything it gives running:** 2 leave +8 a day, 1 would leave +1 (+5 and -1 before a panel made 7; Matt keeps 2, 544). A change to those buildings' upkeep
   or output rechecks this (the test `foundation_grant_starts_the_base`). Its text (Matt, Dec 23; 474): the trust is for newcomers to the Moon in
   general, not a gift to the player's next self.

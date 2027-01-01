@@ -443,6 +443,38 @@ export function enterKey(text: string, start: number, end: number, opens: (line:
   return { from: start, to, insert: `\n${lead}${last && opens(left) ? '  ' : ''}` };
 }
 
+/** A text line's indent: a tab counts two spaces, as the engine reads it. */
+function leadWidth(line: string): number {
+  return [...(/^[ \t]*/.exec(line)?.[0] ?? '')].reduce((n, c) => n + (c === '\t' ? 2 : 1), 0);
+}
+
+/** (641) Whether a text line is a whole `else` or `else if <condition>`, and whether its closing colon is
+ * typed; null for any other, a colon inside a quoted text closing none. */
+export function elseLine(line: string): { colon: boolean } | null {
+  const m = /^\s*else(\s+if\b\s*[^\s:].*?)?\s*(:?)\s*$/i.exec(line);
+  if (!m) return null;
+  const quotes = m[1]?.match(/["\u201c\u201d]/g)?.length ?? 0;
+  return quotes % 2 === 0 ? { colon: m[2] === ':' } : null;
+}
+
+/** (641) The indent of the `if` or `else if` that line `at`, an `else` or `else if`, belongs to: the nearest
+ * above it less indented with nothing since that closed it. Null: the line stands at one it can follow
+ * already, or there is none. A note closes a block as any line does, as in the engine. */
+export function elseIndent(lines: string[], at: number): string | null {
+  const now = leadWidth(lines[at]);
+  // The least indent between: a block line at it or deeper is closed.
+  let least = Infinity;
+  for (let k = at - 1; k >= 0 && least > 0; k--) {
+    const line = lines[k];
+    const width = leadWidth(line);
+    if (line.trim() === '' || width >= least) continue;
+    least = width;
+    if (width > now || !/^\s*(else\s+)?if\b/i.test(line)) continue;
+    return width === now ? null : line.slice(0, line.search(/[^ \t]/));
+  }
+  return null;
+}
+
 /** The Text mode's Backspace at `at`, the start of an indented line's text: that indent, and the
  * one a level back to put in its place (the block's around it: the nearest line above less
  * indented); null anywhere else. */
@@ -451,8 +483,7 @@ export function backspaceKey(text: string, at: number): { from: number; to: numb
   const lead = text.slice(from, at);
   const next = text[at];
   if (lead === '' || /[^ \t]/.test(lead) || next === ' ' || next === '\t') return null;
-  // A tab counts two spaces, as the engine reads an indent.
-  const width = (l: string) => [...(/^[ \t]*/.exec(l)?.[0] ?? '')].reduce((n, c) => n + (c === '\t' ? 2 : 1), 0);
+  const width = leadWidth;
   const now = width(lead);
   const above = text.slice(0, Math.max(0, from - 1)).split('\n').reverse();
   const outer = from === 0 ? undefined : above.find((l) => l.trim() !== '' && width(l) < now);

@@ -121,6 +121,8 @@ the screen: [web/SCREEN.md](../../web/SCREEN.md).
   row (its sources summed, last day and average; Matt, Dec 24, 496: before the cap cuts it, as the
   Resources list's rate; what the cap threw away is a gray, unsigned "At cap, lost" row under it).
   Energy's lists its users as they are paid, programs first, under a line that says so (Matt, Dec 30, 604).
+  *Rows (Matt, Dec 31; 641), in the Resources list too:* each opens the card of what it names, none where there is none; a "Short"
+  line keeps its own. A building's gives its count: "Fabricator ×2 (1 off)", ×1 and ×0 too. No row wraps for its count.
   Active modifiers list each source and its own share under the total (one
   source on the same line), percents to at most one place.
 - **The Stats page's layout (Matt, Dec 27; 535).** Laid out as Retirement is, with no art, each figure

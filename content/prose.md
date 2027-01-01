@@ -6269,6 +6269,10 @@ Programs are paid first, then buildings from the top of this list down.
 
 {rank}: output {change}, counted above
 
+### `panels:resources.breakdown_off.text` f7c69e25
+
+({off} off)
+
 ### `panels:resources.breakdown_overclock_made.text` 81270248
 
 {command}: output {change}, counted above

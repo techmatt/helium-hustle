@@ -14,7 +14,8 @@
 // (615) A red line, or (616) one with a warning, that the engine knows the one fix for (`program_fixes`) shows it in the notes column: a click types it.
 // (492) A line that opens a block gets its colon as the caret leaves it (`leaveLine`), pasted ones
 // on Apply; Enter keeps the indent, a level deeper after such a line, and Backspace at a line's
-// first word goes a level back.
+// first word goes a level back. (641) An `else` or `else if` lines up with its `if` as its colon is
+// typed, or on Enter with none (`lineUp`).
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -23,7 +24,7 @@ import { slotLetter } from '../format';
 import { act, breakLine, gameEpoch, held as clockHeld, keepBreakNotice, onPlayerSpeed, programComplete, programFixes, setNotice, store, type Store } from '../store';
 import { GutterMark } from './Gutter';
 import { InstructionPanel } from './Instructions';
-import { backspaceKey, enterKey, numberHalfTyped, indentText, insertLine, linesPutIn, movedLine } from './programEdit';
+import { backspaceKey, elseIndent, elseLine, enterKey, numberHalfTyped, indentText, insertLine, linesPutIn, movedLine } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
 import { commandHelp, fixTip, tip } from './helpText';
 import { loadBreakTip } from './lineResult';
@@ -35,6 +36,8 @@ import { applyDraft, autoApplyHold, type Base, colons, drafts, type Drop, edited
 import { lineStatuses, lineWarning } from './textStatus';
 import { panelText } from '../panelText';
 
+/** The lined-up `else` lines whose caret an undo or redo puts back (641). */
+const MOST_MOVES = 50;
 /** Wait this long after the last keystroke before re-parsing. */
 const PARSE_DEBOUNCE_MS = 80;
 /** Re-parse an untouched draft at most this often as the game plays (what is unlocked
@@ -121,6 +124,8 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     drops.current = [];
     redrops.current = [];
     drop.current = null;
+    lined.current = [];
+    moves.current = [];
     elsewhere.current = store.view.programs[program]?.undo_clear ?? null;
     setDraft(text);
   };
@@ -229,21 +234,55 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     }
     typing.current = false;
   };
-  // The caret left the line it was typed in: its colon goes in, the caret where the player put it.
-  const leaveLine = (a: HTMLTextAreaElement) => {
+  // The caret left the line it was typed in: its colon goes in, the caret where the player put it. `as`:
+  // the text the line must read in, when it is about to be indented another way (`lineUp`).
+  const leaveLine = (a: HTMLTextAreaElement, as = a.value) => {
     const line = colonDue.current;
     colonDue.current = null;
     if (line === null) return;
-    const was = a.value;
-    const lines = colons(was, program, (k) => k === line).split('\n');
-    if (lines.join('\n') === was) return;
-    const at = lines.slice(0, line + 1).join('\n').length - 1;
-    const old = was.split('\n').slice(0, line + 1).join('\n').length;
+    if (colons(as, program, (k) => k === line) === as) return;
+    const lines = a.value.split('\n');
+    const old = lines.slice(0, line + 1).join('\n').length;
+    const at = old - lines[line].length + lines[line].trimEnd().length;
     const [start, end, dir] = [a.selectionStart, a.selectionEnd, a.selectionDirection];
     // The colon takes the place of the line's last spaces, if it had any.
     const moved = (c: number) => (c >= old ? c + at + 1 - old : Math.min(c, at));
     typeOver(a, at, old, ':');
     a.setSelectionRange(moved(start), moved(end), dir);
+  };
+  // 641: the `else` and `else if` lines lined up with their `if` so far: an Enter never moves one again
+  // (the player may have moved it back), a colon typed does. `moves`: each move's text and caret before
+  // and after, for an undo or redo of it, which leaves the caret elsewhere.
+  const lined = useRef<number[]>([]);
+  const moves = useRef<{ text: string; caret: number }[][]>([]);
+  // Lines up text line `line`, whose end or whose new line below (`body`, just started by Enter) the
+  // caret is at, as an undo step of its own that keeps what was typed. A colon the line is due goes in
+  // first, as its own step.
+  const lineUp = (a: HTMLTextAreaElement, line: number, body: boolean) => {
+    const indent = elseIndent(a.value.split('\n'), line);
+    if (indent === null) return;
+    const own = /^[ \t]*/.exec(a.value.split('\n')[line])?.[0] ?? '';
+    // The new line's indent is the old one and, under a line that opens a block, a level more.
+    const moved = () => a.value.split('\n').map((l, k) => (k === line || (body && k === line + 1) ? indent + l.slice(own.length) : l));
+    if (body && colonDue.current === line) leaveLine(a, moved().join('\n'));
+    const caret = a.selectionStart;
+    const from = a.value.split('\n').slice(0, line).reduce((n, l) => n + l.length + 1, 0);
+    const was = { text: a.value, caret };
+    if (!lined.current.includes(line)) lined.current.push(line);
+    if (body) typeOver(a, from, caret, moved().slice(line, line + 2).join('\n'));
+    else {
+      typeOver(a, from, from + own.length, indent);
+      const now = caret + indent.length - own.length;
+      a.setSelectionRange(now, now);
+    }
+    moves.current = [...moves.current.slice(1 - MOST_MOVES), [was, { text: a.value, caret: a.selectionStart }]];
+  };
+  // The player's own colon, just typed: one that ends an `else` or `else if` line lines it up.
+  const colonTyped = (a: HTMLTextAreaElement) => {
+    const at = a.selectionStart;
+    const line = lineAt(a);
+    const text = a.value.split('\n')[line];
+    if (a.value[at - 1] === ':' && a.value.slice(at).split('\n')[0].trim() === '' && elseLine(text)?.colon) lineUp(a, line, false);
   };
   const leaveRef = useRef(leaveLine);
   leaveRef.current = leaveLine;
@@ -773,8 +812,18 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
                 colonDue.current = now;
               }
             }
+            // 641: the lines lined up, wherever edits above them put them, while they start with `else`.
+            if (lined.current.length > 0) {
+              const [before, lines] = [seen.current.split('\n'), a.value.split('\n')];
+              lined.current = lined.current.map((l) => movedLine(before, lines, l)).filter((l) => /^\s*else\b/i.test(lines[l]));
+            }
+            if (kind === 'historyUndo' || kind === 'historyRedo') {
+              const to = moves.current.map((m) => m[kind === 'historyUndo' ? 0 : 1]).reverse().find((m) => m.text === a.value);
+              if (to) a.setSelectionRange(to.caret, to.caret);
+            }
             setDraft(a.value);
             noteDrop(a.value, kind);
+            if (!typing.current && kind === 'insertText' && (ev as InputEvent).data === ':') colonTyped(a);
             noteCursor();
           }}
           onKeyUp={noteCursor}
@@ -815,9 +864,14 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               ev.preventDefault();
               const line = lineAt(a);
               const due = colonDue.current === line;
+              // 641: an `else` ended with no colon typed lines up too, its new line with it: last, so
+              // one undo takes back that alone.
+              const ends = !back && start === end && a.value.slice(end).split('\n')[0].trim() === '';
+              const up = ends && elseLine(a.value.split('\n')[line])?.colon === false && !lined.current.includes(line);
               typeOver(a, k.from, k.to, k.insert);
               if (back) colonDue.current = line;
-              else if (due) leaveLine(a);
+              if (up) lineUp(a, line, true);
+              if (!back && due) leaveLine(a);
               noteCursor();
               return;
             }

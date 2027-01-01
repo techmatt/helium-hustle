@@ -79,7 +79,9 @@ off in 426). Variables and the right column (Variables, Library, All instruction
 - **Text indents itself (Matt, Dec 24; 492).** Enter at the end of a block line starts the next a level
   deeper, colon typed or not; after any other line it keeps the indent. Backspace at the start
   of an indented line's text goes back a level. *Defaults (492):* a half-typed block line counts as any other; a level back
-  is the indent of the nearest line above that has less.
+  is the indent of the nearest line above that has less. **An `else` or `else if` lines itself up (Matt, Dec 31; 641)** with the
+  nearest `if` it can follow, as its colon is typed, or on Enter without one. One undo takes back that alone, and only
+  a colon typed again moves it again; only typing does it.
 - **One gutter (2026-11-23).** Both modes show run state the same way: green ran, gray
   skipped, red unparsed, amber locked, fired k/10 on `if`s with what the last check read (614), the reasons. A repeated line
   shows one small dot per day of its pass up to 8 (430: a day is a run per processor; green

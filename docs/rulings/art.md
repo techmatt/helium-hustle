@@ -12,7 +12,8 @@ Split from [ui.md](ui.md) (219) at its size margin; the UI's own rulings stay th
   shows no void or dark patch: at most a small, understated transit motif (story-ui.md,
   *Act 1's faint transits*).
 - **The splash screen's picture and motion (Matt, Dec 31; 637).** The painting is `behind` of
-  `splash_background_r2` (636): the base small at the right, its landing pad between habitat and refinery,
+  `splash_background_r2` (636) under the sky `faintband` of `splash_sky_r1` (Matt's pick, Dec 31; 639, 641: faint stars and a
+  soft Milky Way from the upper right to behind Earth, gone before the menu): the base small at the right, its landing pad between habitat and refinery,
   Earth over it. Quiet motion lies over the still, to be alive at a glance and calm after a minute:
   interesting, never distracting from the title and the menu. As built: [ui/menu.md](../ui/menu.md).
   - *What moves:* the amber windows, the pad's lamps and the refinery's beacon brighten and dim, each on its own

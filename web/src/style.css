@@ -1686,6 +1686,14 @@ button.te-note-warns {
 [data-panel='stats'] .breakdown-table .num {
   padding-left: 14px;
 }
+/* (641) The longest building's name with its count, some off, and both figures on one line: a box of
+   340 px holds it (Stats.tsx, `min`). */
+[data-testid='stats-breakdown'] .breakdown-table .num {
+  padding-left: 8px;
+}
+[data-testid='stats-breakdown'] .source-count {
+  font-size: 12px;
+}
 /* An effect and its source run on as one line of text. */
 .pack-body .effect-item {
   display: block;
@@ -2131,6 +2139,24 @@ div.effect-source {
 .breakdown-table tr.pay-order td {
   padding-top: 6px;
   white-space: normal;
+}
+/* It wraps to the table's width, never widening the columns (641). */
+.breakdown-table tr.pay-order td > div {
+  width: 0;
+  min-width: 100%;
+}
+/* (641) A building's count stays whole beside its name; the left column at its narrowest sets it a size
+   down, nearer the edge, so the longest name keeps its line. */
+.breakdown-table .source-count {
+  white-space: nowrap;
+}
+@media (max-width: 1599px) {
+  .res-table tr.res-breakdown > td {
+    padding-left: 4px;
+  }
+  .res-breakdown .source-count {
+    font-size: 11px;
+  }
 }
 .breakdown-table .row-short {
   font-size: 0.9em;

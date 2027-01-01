@@ -1,4 +1,5 @@
-"""The splash screen's painting and its light patches, from art/splash_background_r2/final/behind.png.
+"""The splash screen's painting and its light patches, from art/splash_sky_r1/final/faintband.png
+(641: 637's painting, splash_background_r2's `behind`, with 639's sky).
 
     python experiments/results/637_splash_background_and_motion/art/lights.py
 
@@ -14,7 +15,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, maximum_filter
 
 REPO = Path(__file__).resolve().parents[4]
-SRC = REPO / "art/splash_background_r2/final/behind.png"
+SRC = REPO / "art/splash_sky_r1/final/faintband.png"
 OUT = REPO / "web/src/assets/splash"
 KEEP = (0.5, 0.36, 0.25)  # red, green and blue left in a patch: a light at full fade
 

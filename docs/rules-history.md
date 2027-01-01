@@ -15,6 +15,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 287 | 641_breakdown_hovers_and_counts | The Foundation Grant costs 6,000 energy (was 8,000). 286 → 287. | Matt (Dec 31): 8,000 is sometimes hard for a novice, and the Grant is the project that makes early runs easier. |
 | 286 | 635_talent_balance_act1_ideology_reset_and_two_cards | 13 weak talents are stronger; Lean Grid also covers Cryo Data Centers and cuts 1 Energy a copy. Act 1's end sets every ideology score, best and record to 0 (was: scores faded, bests kept). New card Retirement, at half the boredom cap. 285 → 286. | Matt (Dec 31): raise weak talents rather than cut strong ones; a long Act 1 carried ideology into Act 2. |
 | 285 | 634_fixed_scout_flights_and_seeded_world | Scouts come by one fixed table, the same in every timeline (was: 1 to 4 drawn, every 7 to 9 years). A scout's stops and stays, and each run's price swings, are drawn from the seed and when they happen (was: from shared streams that play moved). 284 → 285. | Matt (Dec 31): playing a stretch again should never win or lose because the dice moved. |
 | 284 | 633_quest_story_kept_when_its_turn_came | Plays the same. A quest counts as never opened only if its trigger never held before it was completed or skipped; one done the day its turn comes keeps its story (was: lost it). 283 → 284. | Matt (Dec 31): Act 1's story text must reach every player, and Supply Line's credits can be earned during Double Duty. |

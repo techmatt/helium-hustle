@@ -742,6 +742,7 @@
   {"id": "resources.breakdown_empty", "place": "A resource's breakdown, when nothing moved it", "text": "Nothing changed this resource on the last day."},
   {"id": "resources.breakdown_pay_order", "place": "Energy's breakdown, above the programs and buildings that use it, which are listed in this order", "text": "Programs are paid first, then buildings from the top of this list down."},
   {"id": "resources.breakdown_rank", "place": "A resource's breakdown, under its sources, while a faction's rank moves what you make of it", "text": "{rank}: output {change}, counted above", "vars": ["rank", "change"]},
+  {"id": "resources.breakdown_off", "place": "A resource's breakdown, after a building's name and count, with some of them switched off", "text": "({off} off)", "vars": ["off"]},
   {"id": "resources.breakdown_overclock_made", "place": "A resource's breakdown, under its sources, after a day an Overclock command raised what your buildings make of it", "text": "{command}: output {change}, counted above", "vars": ["command", "change"]},
   {"id": "resources.breakdown_overclock_used", "place": "A resource's breakdown, under its sources, after a day an Overclock command raised what your buildings use of it", "text": "{command}: material use {change}, counted above", "vars": ["command", "change"]},
   {"id": "resources.to_projects", "place": "A resource's breakdown and chip hovers", "text": "{amount} a day goes to projects", "vars": ["amount"]},

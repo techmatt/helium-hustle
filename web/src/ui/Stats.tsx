@@ -6,14 +6,23 @@ import type { ComponentChildren } from 'preact';
 import type { EffectGroup, FlowRow, View } from '../engine';
 import { mult, num, perDay, runDateText, signedAt, uptimeDays, uptimeText } from '../format';
 import type { Store } from '../store';
-import { Breakdown, BreakdownNotes, FlowCell } from './Breakdown';
+import { Breakdown, BreakdownNotes, FlowCell, sourceHelp, SourceName } from './Breakdown';
 import { PanelHeader, PanelLine, ResChip, Section, name } from './common';
 import { EffectGroups } from './effectLines';
-import { tip } from './helpText';
+import { resHelp, tip } from './helpText';
 import { NavIcon } from './icons';
 import { Packed } from './Packed';
 import { RunTiles, Tile } from './RunTiles';
 import { panelText } from '../panelText';
+
+/** A resource's icon and name over its table: both open its help card (641, Matt). */
+function ResourceTitle({ v, id }: { v: View; id: string }) {
+  return (
+    <span class="stats-res" {...resHelp(id)}>
+      <ResChip v={v} id={id} /> {name(v, id)}
+    </span>
+  );
+}
 
 /** Boredom by source in one table: this run (the view's, signed, totaling the current boredom),
  * the last day and the rolling average, then the net of each and the boredom held now. */
@@ -32,7 +41,7 @@ function BoredomStats({ v }: { v: View }) {
   // Boredom rising is bad news: a source adding it reads red, a reducer green.
   const cells = (xs: number[]) => xs.map((x, k) => <FlowCell key={k} x={x} digits={2} bad />);
   return (
-    <Section title={<><ResChip v={v} id="boredom" /> Boredom</>} testid="stats-boredom" cls="card stats-card stats-boredom">
+    <Section title={<ResourceTitle v={v} id="boredom" />} testid="stats-boredom" cls="card stats-card stats-boredom">
       {/* 337 (Matt): no intro paragraph; the escalation's state stays, once past the last phase. */}
       {Number(b.escalation) !== 1 && (
         <p class="muted hint">{panelText('stats.boredom_escalation', { growth: mult(b.escalation) })}</p>
@@ -53,8 +62,8 @@ function BoredomStats({ v }: { v: View }) {
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.key} data-source={r.key}>
-                <td>{r.label}</td>
+              <tr key={r.key} data-source={r.key} {...sourceHelp(v, r.key)}>
+                <td><SourceName v={v} source={r.key} label={r.label} /></td>
                 {cells(r.cells)}
               </tr>
             ))}
@@ -205,15 +214,16 @@ export function Stats({ s }: { s: Store }) {
         <BoredomStats v={v} />
       </div>
       <Section title={panelText('stats.breakdown')} testid="stats-breakdown">
+        {/* 641: wide enough that no row wraps because of its building's count. */}
         <Packed
-          min={280}
-          max={340}
+          min={340}
+          max={400}
           cards={resources.map((b) => ({
             key: b.resource,
             card: (
               <>
                 <h4>
-                  <ResChip v={v} id={b.resource} /> {name(v, b.resource)}
+                  <ResourceTitle v={v} id={b.resource} />
                 </h4>
                 <Breakdown v={v} id={b.resource} avg net />
               </>

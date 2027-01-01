@@ -10,7 +10,11 @@ takes a completion (below).
 
 **Enter and Backspace in Text** (492; `programEdit.ts`, `enterKey`, `backspaceKey`): Enter keeps the
 line's indent, a level deeper at the end of a line that opens a block; Backspace at the start of an indented
-line's text goes a level back; both undo as typing. **Colons**: the line last typed in gets its
+line's text goes a level back; both undo as typing. **An `else` lines up** (641; `elseLine`, `elseIndent`; `lineUp` here): the
+colon ending an `else` or `else if <condition>` moves the line to the indent of the nearest `if` or `else if` above that is less
+indented and not closed since (by a line no deeper, a note too). Enter on one with no colon does so too: the new line, then the
+colon if the line reads once lined up, then the move of both lines, each an undo step. A line once moved waits for a typed colon
+(`lined`). Only a typed key counts: no paste, no instruction put in, no colon in a note or an open quote. **Colons**: the line last typed in gets its
 missing colon once the caret leaves it (`leaveLine`: a key, a press anywhere), if the engine reads it, as
 an undo step of its own; after an undo no line is due one until typed in. Lines put in
 at once (a paste) get theirs on Apply, in one step, but the caret's line, on leaving it.
