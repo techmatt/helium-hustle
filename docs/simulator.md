@@ -30,8 +30,10 @@ of `TRACKED_PROJECTS` (Artificial Cognition, the rank-5 ideology projects, AEGIS
 completion of a Science Institute Grant or an Orbital Drydock. What it costs: [experiments-costs.md](experiments-costs.md).
 `--earth-tech P,N` sets the funnel and ticks itself, and the generalist then leaves them
 alone (`et=0`, 272). `--knobs k=v,...` (273) adds the player's knobs after the tier's and
-`--earth-tech`'s (a later one wins; the generalist's, `generalist::KNOBS`), so an A/B variant
-needs no env switch; an unknown knob is a usage error. What the player moves at the arrival: Fringe's rows (each
+`--earth-tech`'s (a later one wins, but an objective's row covers both: [generalist-plans.md](generalist-plans.md); the generalist's, `generalist::KNOBS`), so an A/B variant
+needs no env switch; an unknown knob is a usage error. `--plan insight,fleet` (659) gives each timeline its objective in place of the
+tier's own plan, the last one held ([generalist-plans.md](generalist-plans.md)); each end's `plan:` line names the objective and ideology it played (`objective` and `ideology` in
+JSON), the year the alert bar filled (`alert_full`) and the alert Warn Earth added (`warned`). What the player moves at the arrival: Fringe's rows (each
 cuts the swarm's intel), shipyard output's level through the alert level (the Nationalist's rank
 adds to it a day), Aerospace's ship rows, the Orbital Drydock's production bonus and the ships it funds itself
 ([rules/production.md](rules/production.md)).

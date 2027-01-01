@@ -51,9 +51,9 @@ impl Seat {
 /// since 369 (`agents::strong`).
 pub const PLAYERS: &[(&str, &str)] = &[
     ("casual", "the generalist as a casual player: a look every 45 days, plain programs, no speculator counters, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
-    ("medium", "the generalist as a medium player: a look every 15 days, with Promote and Arbitrage Engines, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
-    ("skilled", "the generalist: a plain heuristic player, no search, a look every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
-    ("strong", "the generalist as skilled: the default (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("medium", "the generalist as a medium player: a look every 15 days, with Promote and Arbitrage Engines, the simple ship rule (with an ideology: committed to it; with none: to the one each timeline's objective brings)"),
+    ("skilled", "the generalist: a plain heuristic player, no search, a look every 15 days (with an ideology: committed to it; with none: to the one each timeline's objective brings)"),
+    ("strong", "the generalist as skilled: the default (with an ideology: committed to it; with none: to the one each timeline's objective brings)"),
     ("expert", "the expert: the author with the economy planner under it, on its searched strategies, run on request (with an ideology: committed to it; with none: to the Nationalist)"),
 ];
 
@@ -65,19 +65,23 @@ pub fn ideologies() -> Vec<&'static str> {
 /// An Ideology option's tooltip: what the players play with it ([`spec`]).
 pub fn ideology_says(id: &str) -> String {
     if id == "none" {
-        return "no axis: every player commits to the Nationalist".into();
+        return "no axis of its own: medium and skilled play the ideology of each timeline's objective, the others the Nationalist".into();
     }
     format!("funds {id}: every player commits to {id}")
 }
 
 /// The agent spec for a player and an ideology (player strategy, docs/rulings/sim.md):
 /// the player's tier (`agents::TIERS`) committed to the axis,
-/// as `hh-sim axes`. With none it commits to the default axis: uncommitted it funds no rank
-/// and stalls at Friends in High Places.
+/// as `hh-sim axes`. With none it commits to the default axis in Act 1 (uncommitted it funds no rank
+/// and stalls at Friends in High Places), then to the one each timeline's objective brings (659).
 pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
     let Some(tier) = crate::agents::tier(player) else {
         return Err(format!("autoplayer: unknown player {player:?} ({})", crate::agents::tier_names()));
     };
+    // (659: with none the plan's objectives bring their own; the expert has no plan.)
+    if ideology == "none" && player != "expert" {
+        return Ok(format!("{},acts=9", tier(None)));
+    }
     let k = if ideology == "none" {
         crate::agents::SKILLED_AXIS
     } else {
@@ -220,16 +224,22 @@ mod tests {
 
     #[test]
     fn specs_name_the_plans() {
-        assert_eq!(spec("skilled", "none").unwrap(), "generalist:commit=1,acts=9");
+        assert_eq!(
+            spec("skilled", "none").unwrap(),
+            format!("generalist:commit=1,plan={},acts=9", agents::SKILLED_PLAN)
+        );
         assert_eq!(
             spec("casual", "none").unwrap(),
-            "generalist:commit=1,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0,acts=9"
+            "generalist:commit=1,plan=3,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0,acts=9"
         );
         assert_eq!(
             spec("medium", "humanist").unwrap(),
-            "generalist:commit=2,simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2,acts=9"
+            format!(
+                "generalist:commit=2,one_axis=1,plan={},simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2,acts=9",
+                agents::MEDIUM_PLAN
+            )
         );
-        assert_eq!(spec("strong", "none").unwrap(), "generalist:commit=1,acts=9");
+        assert_eq!(spec("strong", "none").unwrap(), spec("skilled", "none").unwrap());
         assert_eq!(
             spec("expert", "rationalist").unwrap(),
             "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9"

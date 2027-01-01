@@ -221,7 +221,7 @@ fn platform_votes_set_earns_it_in_a_later_timeline() {
     }
     eprintln!("not earned from the checkpoint ({:?}): three medium careers", c.bests);
     let play = |seed: u64| {
-        let knobs = format!("commit=1,{}", agents::MEDIUM_KNOBS);
+        let knobs = format!("commit=1,plan={},{}", agents::CASUAL_PLAN, agents::MEDIUM_KNOBS);
         let first = Opts { reference: true, knobs: knobs.clone(), save: Some(dir.clone()), ..quiet(2) };
         career(&config, seed, &set, &first).unwrap();
         let from = Some(format!("{dir}/{{seed}}.json"));

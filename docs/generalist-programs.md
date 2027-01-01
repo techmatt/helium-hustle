@@ -21,9 +21,9 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   Launch Pads opens while a pad's launch waits on its energy. For a rank, Fund takes `fund_share` percent of the processors, paused while it
   saves for a processor; for Act 2's own rank and `alert`'s its line is `fund <axis> up to rank K`
   (`rank_line`). Introspect's processors
-  ([generalist-insight.md](generalist-insight.md)) and the boredom tool share a tab, a day for each processor of theirs in turn.
+  ([generalist-insight.md](generalist-insight.md)), Warn Earth's ([generalist-plans.md](generalist-plans.md)) and the boredom tool share a tab, a day for each processor of theirs in turn.
   The boredom tool runs from `tool_at`% of boredom's
-  cap on seats past main's, Fund's and Introspect's, whatever the objective. It is Dream for every axis
+  cap on seats past main's, Fund's, Warn Earth's and Introspect's, whatever the objective. It is Dream for every axis
   (`dream_tool`; 657): processors for the day's growth, at most two (`tool_procs`), and a buyable Meditation Garden before
   a Dome. One Dream a day leaves runs short; a third costs the run more energy and work than the days it adds
   earn, and so does starting at 15% of the cap. Starting at 60%, or retiring by hand at 75%, loses whole days of a

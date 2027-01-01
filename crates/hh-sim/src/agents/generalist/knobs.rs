@@ -80,9 +80,31 @@ pub const KNOBS: &[&str] = &[
     "steer",
     "resteer",
     "pads",
+    "plan",
+    "one_axis",
+    "ships",
+    "warn",
+    "warn_least",
+    "warn_at",
 ];
 
 pub struct Generalist {
+    /// The tier's own knobs, `plan` among them, which each timeline's objective leans ([`Self::take_up`]).
+    pub(super) tier: Knobs,
+    /// The objective it plays (659); none before the first timeline.
+    pub(super) objective: Option<&'static Objective>,
+    /// `ships=0` (659, a record objective's): no ship of its own, no AEGIS, and a project's fleet strength counts
+    /// for nothing.
+    pub(super) ships: bool,
+    /// `warn=N` (659; 4, 0 off): at most this many processors on Warn Earth, each while it returns more than the
+    /// credit command; `warn_least=N` (0; a read's arm): at least this many until the bar is full.
+    pub(super) warn: u32,
+    pub(super) warn_least: u32,
+    /// `warn_at=N` (659, 100; percent): what a day on Warn Earth must return of a day on the credit command. (150
+    /// gained a Nationalist about 5 fleet in timeline 2 and cost it 8 to 11 in timeline 3.)
+    pub(super) warn_at: i64,
+    /// Those wanted now, set at every look.
+    pub(super) warning: u32,
     pub(super) axis: &'static str,
     pub(super) min_gap: u64,
     pub(super) max_gap: u64,
@@ -403,6 +425,13 @@ impl Generalist {
         let simple = k.get("simple_ships", 0) > 0;
         let ship_knob = |name: &str, default: i64, off: i64| if simple { off } else { k.get(name, default) };
         Generalist {
+            tier: k.clone(),
+            objective: None,
+            ships: k.get("ships", 1) > 0,
+            warn: k.get("warn", 4).clamp(0, 64) as u32,
+            warn_least: k.get("warn_least", 0).clamp(0, 64) as u32,
+            warn_at: k.get("warn_at", 100).clamp(0, 100_000),
+            warning: 0,
             axis: axis_knob(k.get("commit", 1)).unwrap_or(hh_core::content::AXES[0]),
             min_gap,
             max_gap: (k.get("max_gap", 10).max(1) as u64).max(min_gap),

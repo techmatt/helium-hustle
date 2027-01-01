@@ -43,7 +43,7 @@ indexes, linked here. A new page elsewhere under `docs/` gets its line in this l
 
 **The sim players**
 - [agents.md](agents.md): the roster and how each looks.
-- [generalist.md](generalist.md), the default: [growth](generalist-growth.md), [Insight, ATLAS and calendar](generalist-insight.md), [programs and prices](generalist-programs.md), [projects](generalist-projects.md), [research](generalist-research.md), [ships](generalist-ships.md).
+- [generalist.md](generalist.md), the default: [growth](generalist-growth.md), [Insight, ATLAS and calendar](generalist-insight.md), [objectives a timeline, and Warn Earth](generalist-plans.md), [programs and prices](generalist-programs.md), [projects](generalist-projects.md), [research](generalist-research.md), [ships](generalist-ships.md).
 - The expert: [author.md](author.md) its program, [planner.md](planner.md), [strategies.md](strategies.md), [strategies-search.md](strategies-search.md).
 - [handsfree.md](handsfree.md): the hands-free benchmark; [handsfree-improving.md](handsfree-improving.md).
 

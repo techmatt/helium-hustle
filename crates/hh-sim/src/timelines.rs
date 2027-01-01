@@ -54,6 +54,9 @@ pub const USAGE: &str = "\
                    [--from STATE [--row ROW]] [--save STATE] [--lean] [--stop-won]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;
+                                                   --plan credits,insight,fleet (659): an objective a timeline, the last one held
+                                                   (credits, insight, fleet), in place of the tier's own plan;
+                                                   --ideology AXIS holds for every timeline, none takes each objective's
                                                    --knobs: more of the player's knobs (the generalist's, `generalist::KNOBS`),
                                                    after the tier's and --earth-tech's, a later one winning;
                                                    --earth-tech: in Act 2 the player also sends PERCENT of its science and
@@ -75,6 +78,12 @@ pub const USAGE: &str = "\
 /// One fall, as the command prints it.
 #[derive(Debug, Clone, Serialize)]
 pub struct Fall {
+    /// 659: what the player played the timeline for and its ideology (empty for a player with no plan), the year
+    /// the alert bar filled, if it did, and the alert Warn Earth added.
+    pub objective: String,
+    pub ideology: String,
+    pub alert_full: Option<i64>,
+    pub warned: Fx,
     pub end: TimelineEnd,
     /// The year the timeline's calendar started.
     pub from_year: i64,
@@ -387,6 +396,8 @@ struct Falls {
     achievements: Option<AchievementRead>,
     /// 307's reads ([`player_fleet`]).
     reads: player_fleet::Reads,
+    /// 659's ([`Fall::objective`] to [`Fall::warned`]).
+    plan: (String, String, Option<i64>, Fx),
     /// 310's read ([`market`]).
     market: market::Tracker,
     /// 498's read ([`science`]).
@@ -526,6 +537,9 @@ impl Watch for Falls {
 
     fn acted(&mut self, p: &mut agents::Player, agent: &dyn agents::Agent) {
         self.reads.weighed(&p.session().state, agent.weighed());
+        if let Some((objective, ideology)) = agent.objective() {
+            (self.plan.0, self.plan.1) = (objective.into(), ideology.into());
+        }
         if !self.lean {
             self.ship_funding.looked(&p.session().rules, &p.session().state, &agent.note());
         }
@@ -624,7 +638,13 @@ impl Watch for Falls {
             self.market.day(g, counted);
             self.science.day(r, g, counted);
         }
-        if g.saga.timeline.is_some() {
+        if let Some(t) = g.saga.timeline.as_ref() {
+            if self.plan.2.is_none() && hh_core::modules::scouts::alert_full(r, g) {
+                self.plan.2 = hh_core::modules::timeline::year(r, g);
+            }
+            if let Some(n) = t.swarm.concern_from.get(hh_core::modules::scouts::WARN_KEY) {
+                self.plan.3 = *n;
+            }
             self.programs.0 += program_entries(g);
             self.programs.1 += 1;
         }
@@ -732,7 +752,12 @@ impl Watch for Falls {
             records.extend(rec.invested.iter().map(|(a, x)| read(a, x)));
             records.push(read("insight", &rec.insight));
             records.push(read("earth_tech", &rec.earth_tech));
+            let (objective, ideology, alert_full, warned) = std::mem::take(&mut self.plan);
             self.falls.push(Fall {
+                objective,
+                ideology,
+                alert_full,
+                warned,
                 end,
                 from_year: self.from_year,
                 start_year: v.start_year,
@@ -882,6 +907,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         priced: BTreeMap::new(),
         achievements: Some(AchievementRead::default()),
         reads: Default::default(),
+        plan: Default::default(),
         market: Default::default(),
         science: Default::default(),
         programs: (0, 0),
@@ -1042,7 +1068,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let (mut seed, mut want, mut max_ticks) = (1u64, 3u32, 2_000_000u64);
     let (mut player, mut ideology) = ("skilled".to_string(), "none".to_string());
     let (mut config, mut json) = (BASELINE.to_string(), false);
-    let (mut send, mut knobs) = (None, None);
+    let (mut send, mut knobs, mut plan) = (None, None, None);
     let mut sets: Vec<String> = Vec::new();
     let mut spec_given: Option<String> = None;
     let mut frozen = Frozen::default();
@@ -1067,6 +1093,8 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             "--lean" => frozen.lean = true,
             "--stop-won" => frozen.stop_won = true,
             "--knobs" => knobs = Some(val()?),
+            // 659: an objective a timeline, `credits,insight,fleet`; the last holds.
+            "--plan" => plan = Some(crate::agents::generalist::objective::plan_of(&val()?).map_err(Fail::Usage)?),
             "--set" => sets.push(val()?),
             "--from" => frozen.from = Some(val()?),
             "--save" => frozen.save = Some(val()?),
@@ -1110,6 +1138,9 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
         // The sending player leaves the funnel and ticks to `--earth-tech` (`et=0`, 272: it sets
         // its own otherwise).
         crate::agents::add_knobs(&mut spec, "et=0");
+    }
+    if let Some(n) = plan {
+        crate::agents::add_knobs(&mut spec, &format!("plan={n}"));
     }
     if let Some(k) = knobs {
         crate::agents::add_knobs(&mut spec, &k);

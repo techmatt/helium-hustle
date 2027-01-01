@@ -149,7 +149,7 @@ impl Generalist {
     /// first of the timeline's own judged, while it returns [`LEAD_AT`] of its price or is one always paid for.
     pub(super) fn first_project(&self, v: &View) -> Option<&'static str> {
         let lead = self.judged.first().filter(|j| j.percent() >= LEAD_AT || self.wants(v, j.id));
-        table_project(v).or_else(|| {
+        table_project(v).filter(|_| self.ships).or_else(|| {
             // (Once its credits are paid it waits on goods alone, and the ships' credits flow again; but the Grant
             // stays first until its goods are in too, 540: casual turned to the Archive and left them owed.)
             let owes = |x: &hh_core::view::ProjectView, res: &str| {
@@ -193,7 +193,7 @@ impl Generalist {
         let points = grant_strength(r, g, x.id, wait)
             + flag_strength(r, g, p, wait)
             + yard_strength(r, g, p, wait, v.saga.days_per_year);
-        if let Some(per) = best_strength(v).filter(|_| points > Fx::ZERO) {
+        if let Some(per) = best_strength(v).filter(|_| self.ships && points > Fx::ZERO) {
             worth = worth.saturating_add((points * Fx::from_int(1000)).checked_div(per).unwrap_or(Fx::ZERO));
         }
         let price = x.costs.keys().fold(Fx::ZERO, |a, res| a + self.gives_up(v, res, owed(x, res)));

@@ -46,6 +46,7 @@ mod insight;
 mod knobs;
 mod markets;
 mod numbers;
+pub mod objective;
 mod pick;
 mod programs;
 mod projects;
@@ -54,6 +55,7 @@ mod ships;
 mod steer;
 mod tool;
 mod view;
+mod warn;
 pub(crate) use boredom::daily_relief;
 use boredom::*;
 pub use insight::Weighed;
@@ -61,6 +63,7 @@ use insight::*;
 pub use knobs::{Generalist, KNOBS};
 use markets::*;
 use numbers::*;
+use objective::Objective;
 use projects::Ahead;
 use research::*;
 pub use ships::priced;
@@ -127,6 +130,8 @@ impl Agent for Generalist {
     }
 
     fn act(&mut self, p: &mut Player) {
+        // (659: a timeline's objective, before anything reads a knob.)
+        self.take_up(p.state().saga.timeline.as_ref().map(|t| t.number));
         // (Again here: a loop that never called `seat`.)
         p.set_seat(self.one_view, self.no_peek);
         cases::set_barred(self.bar);
@@ -195,6 +200,7 @@ impl Agent for Generalist {
             let (v, r, g) = p.view_rules_state();
             self.ahead = Ahead::read(v, r, g, self.days_left(v));
             self.insight_worth = self.ahead.as_ref().map_or(Fx::ZERO, |a| insight_worth(r, g, a));
+            self.warning = self.warns(v, r, g);
         }
         self.weigh_research(p.view());
         // The timeline's own projects that pay (537), the best return first.
@@ -208,6 +214,7 @@ impl Agent for Generalist {
             let v = p.view();
             // (484: by the boredom left, not the day.)
             Self::act2(v)
+                && self.ships
                 && ships_open(v)
                 && self.ship_day
                 && v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(100) >= c.mul_int(LATE_AT))
@@ -272,6 +279,10 @@ impl Agent for Generalist {
 
     fn weighed(&self) -> Option<&Weighed> {
         self.weighed.as_ref()
+    }
+
+    fn objective(&self) -> Option<(&'static str, &'static str)> {
+        self.objective.map(|o| (o.id, self.axis))
     }
 }
 

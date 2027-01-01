@@ -47,7 +47,9 @@ impl Generalist {
         // `ship_only` (385): no other class counts as open (with `ship_pref`, once that one
         // is open).
         let only = self.ship_only.filter(|o| !self.ship_pref || v.projects.iter().any(|x| x.id == *o && x.unlocked));
-        let reach = move |x: &hh_core::view::ProjectView| only.is_none_or(|o| o == x.id) && reachable(x);
+        // (`ships=0`, 659: none does.)
+        let flies = self.ships;
+        let reach = move |x: &hh_core::view::ProjectView| flies && only.is_none_or(|o| o == x.id) && reachable(x);
         // What the objective's project still needs: the timeline's own projects and the ships wait for those.
         let objective_needs: Vec<&String> = v
             .projects

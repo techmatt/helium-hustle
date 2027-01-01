@@ -10,8 +10,8 @@ The simulator measures balance and pacing: sim players ([agents.md](agents.md)) 
 careers in game time, against the targets in [principles.md](principles.md).
 
 `$SK` below stands for a player's spec. A bare tier name is one (`skilled`, `strong`, `medium`,
-`casual`, `simple`, `earth-first`, `own-ships`, `expert`: `agents::TIERS`, on the Nationalist): skilled is `generalist:commit=1`,
-strong the same (369), medium plus `agents::MEDIUM_KNOBS`, casual plus `min_gap=45` and `agents::CASUAL_KNOBS`, the expert the author's spec (agents.md,
+`casual`, `simple`, `earth-first`, `own-ships`, `expert`: `agents::TIERS`, each timeline's ideology its objective's): skilled is `generalist:commit=1,plan=23`,
+strong the same (369), medium with `plan=13` and `agents::MEDIUM_KNOBS`, casual plus `min_gap=45` and `agents::CASUAL_KNOBS`, the expert the author's spec (agents.md,
 *Roster*). Generalist beside expert on seed S: `trace --agents skilled --first-seed S
 --retirements 3`, the same with `expert`; then `--economy --every 50` or `--at T` where they part.
 

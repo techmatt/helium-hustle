@@ -17,6 +17,8 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 **Who and how often it looks**
 
 - `commit`: the axis it commits to, 1-based in content's `AXES` (1 Nationalist, 2 Humanist, 3 Rationalist).
+- `plan` (659; skilled 23, medium 13, the others 3): what each timeline is for, a digit a timeline, the last one held: 1 credits, 2 insight, 3 fleet ([../generalist-plans.md](../generalist-plans.md)). In a spec or `--plan`, names do too: `insight+fleet`. An objective's own knob set for a read's arm: `insight.insight_procs=4`.
+- `one_axis` (659, 0; 1 when an ideology is named): `commit` is the ideology of every timeline, whatever the objective's.
 - `min_gap`, `max_gap`: the fewest and most days between looks; `min_gap` is 15 by default (433, `agents::LOOK_GAP`; 1 before), which is skilled's and medium's, and casual's is 45 (`CASUAL_GAP`), so each looks at a fixed pace.
 - `one_view` (394, on; `one_view=0` off; Matt's Dec 17 ruling: a speed-up that changes the generalist's play is kept when it is no weaker on timelines won over 48+ fresh seeds): a speed knob. A look keeps the view built before its actions (later choices read the game as it was before them), building it again only after a purchase (building, land, research), a hand launch, a pad's cargo pick, an Earth Tech pick, a Cortex point or a retirement; program seats are read from the state.
 - `no_peek` (394, off): a speed knob that changes play. Its views play no day on a copy (`Rules::agent_view_no_peek`): the resources' rates and Earth Tech's are the last played day's, a day behind and blind to the look's own actions.
@@ -61,6 +63,9 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 - `fund_share`: the share of processors Fund takes under a rank.
 - `rank_procs` (378): the processors a rank objective buys whatever they cost; past them, only within `patience`.
 - `act2_rank` (326; by axis since 519: Nationalist 0, Humanist 3, Rationalist 5; casual and the simple player 0): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
+- `warn` (659, 4; 0 off): the most processors on Warn Earth, each while it returns more than the credit command until the alert bar is full ([../generalist-plans.md](../generalist-plans.md), *Warn Earth*).
+- `warn_at` (659, 100): the percent of a day on the credit command that a day on Warn Earth must return.
+- `warn_least` (659, 0; a read's arm): at least this many processors on Warn Earth until the bar is full, whatever it returns.
 - `alert` (545, 3; 0 off): from timeline 2, once the run has launched and until the alert bar is full, it funds its way to this rank of an axis whose ranks raise the alert level (the Nationalist), each run again, beside what else it plays for; its Fund research is the focus unless the objective is a building.
 - `insight_procs` (601, 3; medium 2, casual and the simple player 1; 0 none): the most processors on Introspect: one fewer always (at least one), the last while its step returns more than the credit command's.
 

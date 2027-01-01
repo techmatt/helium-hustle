@@ -3,7 +3,7 @@
 //! reaches 5 (the bar of the quest Friends in High Places) or `--runs` runs end.
 //!
 //! - **skilled**: the generalist committed to the axis (`agents::skilled`:
-//!   `generalist:commit=k`; 221), from a new game; `--knobs` are the generalist's.
+//!   `generalist:commit=k,one_axis=1`; 221), from a new game; `--knobs` are the generalist's.
 //! - **medium**: the medium player committed to the axis (`agents::medium`: the skilled
 //!   spec less `agents::MEDIUM_KNOBS`), from a new game with Blueprint Archive, Lunar
 //!   Cartography and Foundation Grant already completed (`--fresh`: from a new game).

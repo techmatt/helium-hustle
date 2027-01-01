@@ -92,7 +92,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   several projects at once; medium and casual play the simple ship rule; medium may fund a second
   project once credits pile up, while it gains and the tiers stay in order (Matt, 2026-12-27; 519): a second ship
   class beside the first, and since 545 casual's does too.
-  *Default (545):* from timeline 2 every tier committed to the Nationalist plays for its rank 3 early in each run until the alert bar is full (`alert`): it is
+  *Default (545; read again with Warn Earth and kept, 659):* from timeline 2 every tier committed to the Nationalist plays for its rank 3 early in each run until the alert bar is full (`alert`): it is
   the plan any player is told, and a casual that knew it over a medium that didn't would cross the tiers. *Default (537):* of the timeline's own projects that pay, skilled funds
   all at once, medium two, casual one, and each the Foundation Grant first, before any of them, until all of its costs are paid (Matt, 538, 540) ([../generalist-projects.md](../generalist-projects.md)). *Defaults (519):* skilled alone gives the pads' loads
   and launches seats of their own (`quay`, only while something is promoted) and puts its best
@@ -106,6 +106,13 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   player for `hh-sim`, not a tier and not in the live autoplayer.
   *Default (575):* a `timelines` read warns of a tool a tier knows and stopped using; weak play is the first suspect
   ([../simulator.md](../simulator.md), *A tool a tier stopped using*).
+- **Each timeline has an objective (Matt, Jan 1; 659; [../generalist-plans.md](../generalist-plans.md)).** "A key design goal of the game is that
+  different timelines have different objectives", so a career no longer plays one ideology and every timeline alike. An objective is a few plain rules on the generalist, its
+  ideology among them, in one short table. *Defaults (659, by reads):* three, Credits (Rationalist), Insight (Humanist) and Fleet (Nationalist). Skilled plays the best
+  order found: Insight in timeline 1, then Fleet. Medium plays one an average player would think of: Credits, then Fleet (a second record timeline read no better). Casual has no
+  plan: Fleet every timeline (Matt). A named ideology holds for every timeline while the objectives follow the plan, and the debug checkpoints play Fleet throughout
+  (Matt, #23457).
+- **Every tier warns Earth (Matt, Jan 1; 659):** while it is worth its processors, until the alert bar is full, by one estimate that asks less of a Nationalist by itself.
 - **How they play Insight (Matt, Dec 30; 601; [../generalist-insight.md](../generalist-insight.md)).** Skilled keeps 2 to 3 processors on
   Introspect, medium 1 to 2, casual no more than medium. An Insight has one plain estimate of its worth, from what its talent points
   return over the career, used wherever Insight is weighed. Artificial Cognition is built again after timeline 1 only when it
@@ -128,7 +135,7 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
 - **Tiers keep their order (Matt, 2026-12-01; 200).** Casual slower than medium, medium
   slower than skilled. Hands-off is the expert at
   medium's looks (Nationalist) until `if` opens, and starts with it open (203: [sim.md](sim.md),
-  *Hands-off*). With no ideology every tier commits to the Nationalist, as skilled does.
+  *Hands-off*). With no ideology every tier commits to the Nationalist in Act 1, then to each objective's (659).
   *The tier tests (Matt, Dec 21, through the planner; 440; they replace 417's and 430's order
   check):* the order's measure is 433's (above; `scripts/farm_pair.py`), a read, not a test. Two
   tests stand beside it: each tier knows what the one below it does, and, on seed 1's first

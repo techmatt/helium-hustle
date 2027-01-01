@@ -86,11 +86,13 @@ impl Generalist {
         } else {
             0
         };
-        // Introspect's processors (601), then the boredom tool (245), on seats past one for main and Fund's.
-        // Both run on the tool's tab, a day for each processor of theirs in turn.
-        let on_insight = if hold { 0 } else { self.introspect_seats(v, total.saturating_sub(on_fund + 1)) };
-        let on_dream = self.tool_seats(v, total.saturating_sub(on_fund + on_insight + 1));
-        let on_tool = on_insight + on_dream;
+        // Warn Earth's processors (659: first, as the alert is worth most early), Introspect's (601), then the
+        // boredom tool (245), on seats past one for main and Fund's.
+        // All run on the tool's tab, a day for each processor of theirs in turn.
+        let on_warn = if hold { 0 } else { self.warning.min(total.saturating_sub(on_fund + 1)) };
+        let on_insight = if hold { 0 } else { self.introspect_seats(v, total.saturating_sub(on_fund + on_warn + 1)) };
+        let on_dream = self.tool_seats(v, total.saturating_sub(on_fund + on_warn + on_insight + 1));
+        let on_tool = on_warn + on_insight + on_dream;
         // `grow` (484): one seat promotes the goods shipped, turn by turn, all day.
         let mut promoted: Vec<Entry> = if Self::act2(v) && self.promote && !hold && total > on_fund + on_tool + 1 {
             Self::shipped(v)
@@ -155,12 +157,13 @@ impl Generalist {
             p.put_program(FUND, fund_lines, None);
         }
         let v = p.view();
-        let both = [(cases::introspect(), on_insight), (self.tool(), on_dream)];
-        let alone = on_insight == 0 || on_dream == 0;
+        let each =
+            [(warn::warn_command().map(|c| c.0), on_warn), (cases::introspect(), on_insight), (self.tool(), on_dream)];
+        let alone = each.iter().filter(|x| x.1 > 0).count() < 2;
         let line = |(cmd, n): (Option<&'static str>, u32)| {
             cmd.filter(|_| n > 0).map(|c| Entry::command(c, if alone { 1 } else { n }))
         };
-        let tool_lines: Vec<Entry> = both.into_iter().filter_map(line).collect();
+        let tool_lines: Vec<Entry> = each.into_iter().filter_map(line).collect();
         if v.programs.get(TOOL as usize).is_some_and(|x| x.entries != tool_lines) {
             p.put_program(TOOL, tool_lines, None);
         }
@@ -369,7 +372,7 @@ impl Generalist {
         // fresh read then played as main to the byte.)
         // (`ship_day`, 340: late in a run the sends resume past the reserve, which holds the
         // ship's cap for the gap and more.)
-        let held_back = self.idle_ships && ships_open(v) && !self.late;
+        let held_back = self.ships && self.idle_ships && ships_open(v) && !self.late;
         let sending = self.et && !held_back && v.earth_tech.as_ref().is_some_and(|e| e.funnel == 100);
         let idle = amount(v, "credits") - held.mul_int(2) - Fx::from_int(self.idle_reserve);
         if sending && idle > Fx::ZERO {

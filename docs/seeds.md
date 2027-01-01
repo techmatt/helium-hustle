@@ -104,5 +104,8 @@ read. When this page nears the docs cap, the item adding a row moves the oldest 
 | 7815-7838 | 657 | 291 | tuning | T3, every ideology | about 60 arms: Dream's processors and start, Gardens, retiring sooner, talent orders, ranks, Earth Tech, the Uplink, a ship's goods; T4 medium and T3 skilled at two ship prices by `--config` |
 | 8975-9022 | 657 | 291 | fresh | T4 | all tiers as the Nationalist, 23532220 (main's players) against 18dded45; 8975-8998 T3 every tier as the Humanist and the Rationalist, and the skilled Humanist at one and three Dreams |
 | 9023-9046 | 658 | 292 | fresh | `timelines --timelines 2 --player casual\|medium\|skilled --ideology nationalist --json` | a snapshot of each tier's first two timelines against d1b73360 (291): slower alert, flatter yards |
+| 7815-7862 | 659 | 292 | tuning | `timelines --timelines 2` to `4 --plan ... --json`, skilled and medium | about 80 arms: each objective's ideology and knobs, 15 orders, Warn Earth's count and margin, early rank 3, evened runs; the record formulas by `--set` |
+| 9047-9094 | 659 | 292 | fresh | the same | the best orders against Fleet throughout; on 9047-9070 the arrival in 2194 and 2206, and Warn Earth on each ideology; three ship prices, medium and skilled, by `--content-set` |
+| 9095-9142 | 659 | 292 | fresh | `timelines --timelines 4 --json`, all tiers | the final read at 2852c248: each tier's plan against Fleet throughout |
 
-Next free: 9047
+Next free: 9143

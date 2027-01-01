@@ -5,11 +5,11 @@ which of ATLAS's actions it pays for (601). The code: `agents/generalist/insight
 strategy, not rules; the knobs `insight_procs` and `appease`: [rulings/sim-knobs.md](rulings/sim-knobs.md),
 [rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md). The reads behind them:
 [601's write-up](../experiments/results/601_sim_players_insight_and_final_rules/README.md); the newest full read of the
-players: [657's](../experiments/results/657_sim_players_dream_and_current_rules/README.md).
+players: [659's](../experiments/results/659_sim_players_plan_timelines/README.md).
 
 **Processors on Introspect** (`introspect_seats`; Matt's counts: skilled 2 to 3, medium 1 to 2, casual
 no more than medium). Once Introspect is open the tier keeps one fewer than its most (`insight_procs`: skilled 3, medium
-2, casual 1; at least one), and the last as well while a step of it, at an Insight's worth below and less its
+2, casual 1; an `insight` timeline 6; at least one), and the last as well while a step of it, at an Insight's worth below and less its
 energy, earns more than a step of the credit command. They come after main's one and Fund's seats and before Dream's, the market's and the
 grid's, and run on the boredom tool's tab: `introspect 3 days, dream 2 days` on five processors is three on Introspect and two on
 Dream a day on average. None while the run is too poor to launch or the target waits on energy.

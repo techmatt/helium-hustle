@@ -397,7 +397,8 @@ struct Played {
 /// career that has beaten a wave and not yet destroyed the mothership (Matt, 372): since wave 1 grew
 /// (625) no casual career beats one by then (0 of 149 seeds).
 fn checkpoint_player() -> String {
-    crate::agents::medium(Some(crate::agents::SKILLED_AXIS))
+    // (659, Matt: Fleet every timeline, so a checkpoint holds a normal fleet whatever medium's plan.)
+    format!("{},plan={}", crate::agents::medium(Some(crate::agents::SKILLED_AXIS)), crate::agents::CASUAL_PLAN)
 }
 
 /// One career of [`checkpoint_player`] on `seed`.
@@ -499,6 +500,7 @@ const PLAYER_SOURCES: &[&str] = &[
     include_str!("agents/generalist/knobs.rs"),
     include_str!("agents/generalist/markets.rs"),
     include_str!("agents/generalist/numbers.rs"),
+    include_str!("agents/generalist/objective.rs"),
     include_str!("agents/generalist/pick.rs"),
     include_str!("agents/generalist/programs.rs"),
     include_str!("agents/generalist/projects.rs"),
@@ -507,6 +509,7 @@ const PLAYER_SOURCES: &[&str] = &[
     include_str!("agents/generalist/steer.rs"),
     include_str!("agents/generalist/tool.rs"),
     include_str!("agents/generalist/view.rs"),
+    include_str!("agents/generalist/warn.rs"),
     include_str!("agents/mod.rs"),
     include_str!("agents/buy.rs"),
     // `buys_research`, re-exported by `agents/mod.rs`.

@@ -237,6 +237,11 @@ pub trait Agent: Send {
     fn weighed(&self) -> Option<&generalist::Weighed> {
         None
     }
+
+    /// What it plays this timeline for and its ideology (659); none for a player with no plan, or before Act 2.
+    fn objective(&self) -> Option<(&'static str, &'static str)> {
+        None
+    }
 }
 
 /// An axis knob's axis (`commit`, `axis`: 1 Nationalist, 2 Humanist, 3
@@ -257,7 +262,8 @@ impl Knobs {
     }
 
     fn check(&self, known: &[&str], kind: &str) -> Result<(), String> {
-        match self.0.keys().find(|k| !known.contains(&k.as_str())) {
+        let row = |k: &str| kind == "generalist" && generalist::objective::row_knob(k);
+        match self.0.keys().find(|k| !known.contains(&k.as_str()) && !row(k)) {
             Some(k) => Err(format!("agent {kind}: unknown knob {k:?} (known: {})", known.join(", "))),
             None => Ok(()),
         }
@@ -294,8 +300,24 @@ pub const RUNGS: &[(&str, &str)] = &[
 /// the axis of `commit` (1 Nationalist, 2 Humanist, 3 Rationalist; none: the first). Every
 /// skilled read, the live autoplayer's skilled player and Set current quest are this spec
 /// (the checkpoints are medium's, 625).
+///
+/// With an axis named it is the ideology of every timeline (`one_axis`); with none each timeline's objective
+/// brings its own (659, Matt). [`SKILLED_PLAN`] says what each timeline is for.
 pub fn skilled(commit: Option<usize>) -> String {
-    format!("generalist:commit={}", commit.unwrap_or(SKILLED_AXIS))
+    planning(commit, SKILLED_PLAN)
+}
+
+/// What each tier plays its timelines for (659; docs/generalist-plans.md): the `plan` knob's digits, an objective a
+/// timeline ([`generalist::objective::OBJECTIVES`]), the last one held.
+pub const SKILLED_PLAN: i64 = 23;
+pub const MEDIUM_PLAN: i64 = 13;
+/// Casual has no plan: Fleet, every timeline.
+pub const CASUAL_PLAN: i64 = generalist::objective::FLEET;
+
+/// The generalist on `plan`, committed to the axis of `commit` throughout, or to each objective's own.
+fn planning(commit: Option<usize>, plan: i64) -> String {
+    let axis = if commit.is_some() { ",one_axis=1" } else { "" };
+    format!("generalist:commit={}{axis},plan={plan}", commit.unwrap_or(SKILLED_AXIS))
 }
 
 /// `--knobs` (273): more of the player's knobs after a spec's own (a later one wins), so an
@@ -359,7 +381,7 @@ pub const SIMPLE_KNOBS: &str =
 /// The medium tier (200, 221; by knowledge since 433): [`skilled`] less [`MEDIUM_KNOBS`], at
 /// skilled's looks.
 pub fn medium(commit: Option<usize>) -> String {
-    format!("{},{MEDIUM_KNOBS}", skilled(commit))
+    format!("{},{MEDIUM_KNOBS}", planning(commit, MEDIUM_PLAN))
 }
 
 /// [`expert`] at medium's looks ([`MEDIUM_GAP`]): the hands-off read's comparison row
@@ -371,13 +393,13 @@ pub fn expert_medium(commit: Option<usize>) -> String {
 /// The casual tier (200, 221; by knowledge since 433): [`skilled`] less [`CASUAL_KNOBS`],
 /// looking at most every [`CASUAL_GAP`] ticks.
 pub fn casual(commit: Option<usize>) -> String {
-    format!("{},min_gap={CASUAL_GAP},{CASUAL_KNOBS}", skilled(commit))
+    format!("{},min_gap={CASUAL_GAP},{CASUAL_KNOBS}", planning(commit, CASUAL_PLAN))
 }
 
 /// The simple player (484; [`SIMPLE_KNOBS`]): a measuring player for `hh-sim`, not a tier and not
 /// among the live autoplayer's (`live::PLAYERS`).
 pub fn simple(commit: Option<usize>) -> String {
-    format!("{},{SIMPLE_KNOBS}", skilled(commit))
+    format!("{},{SIMPLE_KNOBS}", planning(commit, CASUAL_PLAN))
 }
 
 /// The strong tier (354): the live autoplayer's default, [`skilled`] itself since 369 (its one
@@ -394,14 +416,14 @@ pub const EARTH_FIRST_KNOBS: &str = "deep=1,yards=75";
 /// ships. A measuring player, not a tier.
 pub const OWN_SHIPS_KNOBS: &str = "yards=0";
 
-/// The Earth-first specialist ([`EARTH_FIRST_KNOBS`]).
+/// The Earth-first specialist ([`EARTH_FIRST_KNOBS`]): Fleet every timeline, as the next (659: both lean within it).
 pub fn earth_first(commit: Option<usize>) -> String {
-    format!("{},{EARTH_FIRST_KNOBS}", skilled(commit))
+    format!("{},{EARTH_FIRST_KNOBS}", planning(commit, generalist::objective::FLEET))
 }
 
 /// The own-ships specialist ([`OWN_SHIPS_KNOBS`]).
 pub fn own_ships(commit: Option<usize>) -> String {
-    format!("{},{OWN_SHIPS_KNOBS}", skilled(commit))
+    format!("{},{OWN_SHIPS_KNOBS}", planning(commit, generalist::objective::FLEET))
 }
 
 /// The players by name, each a spec for an axis (`None`: the first): what each name means
@@ -461,9 +483,9 @@ pub fn expert_author(commit: Option<usize>, extra: &Knobs) -> Result<author::Aut
     Ok(author::Author::new(&k).with_plan(plan::econ_arc()?))
 }
 
-/// The axis a skilled player with no axis named commits to (vs-human's, Set current
-/// quest's, the live autoplayer's with no ideology): the Nationalist, the first axis (a
-/// default, 191).
+/// The axis a skilled player with no axis named commits to in Act 1, before its plan's objectives bring their own
+/// (659; vs-human's, the live autoplayer's with no ideology), and Set current quest's throughout: the
+/// Nationalist, the first axis (a default, 191).
 pub const SKILLED_AXIS: usize = 1;
 
 /// A player's name and its agent spec: `name=kind[:key=value,...]` names a
@@ -492,9 +514,10 @@ pub fn kind(player: &str) -> &str {
 /// `,`, the knob separator).
 pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
     let spec = named(player).1;
-    // A bare tier name (`expert`, `skilled`, ...) is that tier's spec on the first axis.
+    // A bare tier name (`expert`, `skilled`, ...) is that tier's spec with no axis named.
     if let Some(t) = tier(spec) {
-        return build(&t(Some(SKILLED_AXIS)), seed);
+        // (659: its plan brings each timeline's; the expert has no plan, so the first axis.)
+        return build(&t((spec == "expert").then_some(SKILLED_AXIS)), seed);
     }
     let (kind, rest) = spec.split_once(':').unwrap_or((spec, ""));
     // `side:<author knobs>`: the autopilot's side-content driver over that author (206).
@@ -520,6 +543,11 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
         // `talents=<id>+<id#part>...`: a talent order in place of the table's (450).
         if kind == "generalist" && k == "talents" {
             talents = Some(generalist::cases::read_order(v)?);
+            continue;
+        }
+        // `plan=<objective>+<objective>...`: what each timeline is for (659), or the digits that name them.
+        if kind == "generalist" && k == "plan" && v.parse::<i64>().is_err() {
+            knobs.insert(k.to_string(), generalist::objective::plan_of(v)?);
             continue;
         }
         // `strat=<start>`: the strategies stored for that start (`strategy.rs`). The
@@ -905,7 +933,7 @@ mod tiers {
     fn unknown(spec: &str) -> std::collections::BTreeSet<&str> {
         let knobs = spec.split_once(':').expect("a spec with knobs").1;
         let names = knobs.split(',').map(|k| k.split_once('=').expect("key=value").0);
-        names.filter(|k| !["commit", "min_gap"].contains(k)).collect()
+        names.filter(|k| !["commit", "min_gap", "one_axis", "plan"].contains(k)).collect()
     }
 
     /// The tiers differ by what the player knows to do (433, Matt): skilled knows everything,

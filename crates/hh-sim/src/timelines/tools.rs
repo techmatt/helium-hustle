@@ -35,6 +35,11 @@ fn after_first(f: &Fall, n: Fx) -> Option<Fx> {
     (f.end.number > 1).then_some(n)
 }
 
+/// Whether the timeline's objective builds ships of its own (659; any timeline of a player with no plan).
+fn flies(f: &Fall) -> bool {
+    agents::generalist::objective::objective(&f.objective).is_none_or(|o| o.flies)
+}
+
 fn count(n: u32) -> Fx {
     Fx::from_int(i64::from(n))
 }
@@ -61,7 +66,8 @@ const TOOLS: &[Tool] = &[
         unit: "Insight paid",
         knob: Some("appease"),
         // (Paid only for an action worth its price (601); an ask or two just before the arrival may find little new Insight to pay from.)
-        used: |f| (f.atlas.asked >= Fx::from_int(1_000)).then_some(f.atlas.paid),
+        // (659: an Insight timeline pays nothing.)
+        used: |f| (flies(f) && f.atlas.asked >= Fx::from_int(1_000)).then_some(f.atlas.paid),
         least: 100,
         lean_empty: false,
     },
@@ -77,7 +83,8 @@ const TOOLS: &[Tool] = &[
         name: "ships of its own",
         unit: "built",
         knob: None,
-        used: |f| after_first(f, count(f.ships_built)),
+        // (659: a record timeline's objective builds none.)
+        used: |f| after_first(f, count(f.ships_built)).filter(|_| flies(f)),
         least: 1,
         lean_empty: false,
     },
@@ -87,6 +94,14 @@ const TOOLS: &[Tool] = &[
         knob: None,
         used: |f| after_first(f, f.end.invested.values().fold(Fx::ZERO, |a, v| a.saturating_add(*v))),
         least: 50,
+        lean_empty: false,
+    },
+    Tool {
+        name: "Warn Earth",
+        unit: "alert raised",
+        knob: Some("warn"),
+        used: |f| after_first(f, f.warned).filter(|_| flies(f)),
+        least: 100,
         lean_empty: false,
     },
     Tool {

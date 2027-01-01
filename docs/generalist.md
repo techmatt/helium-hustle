@@ -8,13 +8,14 @@ here is defined in one line in [rulings/sim-knobs.md](rulings/sim-knobs.md) or
 [rulings/sim-knobs-act2.md](rulings/sim-knobs-act2.md)**; this page is
 how the player behaves. Its programs and prices:
 [generalist-programs.md](generalist-programs.md); its ships and pad fuel: [generalist-ships.md](generalist-ships.md);
-how it makes and values Insight: [generalist-insight.md](generalist-insight.md);
+how it makes and values Insight: [generalist-insight.md](generalist-insight.md); what it plays each timeline for, and when it warns
+Earth: [generalist-plans.md](generalist-plans.md);
 how it grows an Act 2 run, which comes ahead of all of *Builds* below but the quest's building
 and a bottleneck's maker it can pay for: [generalist-growth.md](generalist-growth.md).
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
 while the quest asks for nothing it can work on (Busy Skies' fleet share, First Encounter's wave),
-a run is free: it grows, ships and funds, and plays for its axis's rank (`act2_rank`, below). From timeline 2 a Nationalist
+a run is free: it grows, ships and funds, and plays for its axis's rank (`act2_rank`, below). A timeline played for a record has no ships ([generalist-plans.md](generalist-plans.md)). From timeline 2 a Nationalist
 also funds its way to rank 3 early in every run until the alert bar is full, beside whatever else it does (`alert`, 545). A look reads one view
 of the game, built again only after a purchase, launch, pick, Cortex point or retirement
 (`one_view`), so its other choices read the game as the look found it (the check a change

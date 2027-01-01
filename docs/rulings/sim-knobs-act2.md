@@ -29,6 +29,7 @@ default lives and holds the generalist's other groups.
 - `idle_ships` (330; on since 332): idle credits wait for a ship rather than buying science for Earth Tech while a class is open.
 - `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted and its buy line always written.
 - `ship_reach` (378, 50): a ship class is funded (and a part-paid one finished first) only while the credits it still owes are within this percent of what the timeline's earning pace (credits earned over its days so far) brings by the arrival, plus the credits on hand; one not yet begun only while its goods come in that percent of the days left too (657); 0 off.
+- `ships` (659, on; a record objective's 0): off, no ship of its own, no AEGIS, and a project's fleet strength counts for nothing.
 - `ship_only` (385, off): only the Ships group's Nth class (content order, 1-based; 1 the Tender) is funded, AEGIS aside.
 - `ship_pref` (385, off): `ship_only` holds only once its class is open; before, the usual pick.
 - `idle_reserve` (378): credits kept on hand before idle credits buy science for Earth Tech.

@@ -33,6 +33,16 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
             inv.join(", "),
             f.ships_built
         );
+        if !f.objective.is_empty() {
+            let full = f.alert_full.map_or("never full".to_string(), |y| format!("full in {y}"));
+            let _ = writeln!(
+                t,
+                "  plan: {} as {}; alert bar {full}, {} of it from Warn Earth",
+                f.objective,
+                f.ideology,
+                f.warned.floor_int()
+            );
+        }
         for b in &f.battles {
             let _ = writeln!(
                 t,

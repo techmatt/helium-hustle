@@ -144,6 +144,9 @@ MEASURES = {
     "launch bonus": lambda f: f["fleet"]["launch_bonus"],
     "drydocks": drydocks,
     "alert %": alert,
+    # (659: what the alert bar took, and from what.)
+    "year the alert bar filled": lambda f: f.get("alert_full"),
+    "alert from Warn Earth": lambda f: f.get("warned"),
     "intel rank": lambda f: f["end"]["intel_rank"],
     "Earth Tech made": lambda f: f["end"]["earth_tech_made"],
     "Earth Tech rows": rows(),
