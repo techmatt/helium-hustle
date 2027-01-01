@@ -1,0 +1,15 @@
+{
+ "title": "ATLAS's portrait, round 1",
+ "intro": "Item 647. Who ATLAS is on his card in the Adversaries view and on his system card, where the Adversaries button's painting stands in today (shown first). Each picture: the candidate large, the speculators' portrait beneath it for comparison, and at the right the game's own cards at their real size, dark and then light. Open one full size to judge the cards. All of them on one page, unscaled: art/pickers/atlas_portrait_r1/index.html.",
+ "row": {"id": "atlas", "label": "ATLAS's portrait", "note": "Pick one. A later item puts it in the game."},
+ "options": {
+  "current": "today: the Adversaries button's painting stands in",
+  "monolith": "the machine itself: a stepped iron tower split by one seam of violet light, an ore train at its foot",
+  "pit": "the mine as his body: a square pit from straight above, violet light around the shaft at its bottom",
+  "controlroom": "the control room with nobody in it: an empty stool under a wall of switches that runs itself",
+  "emblem": "an iron seal: three ingots in a great forged ring, violet light between them",
+  "press": "the press: a huge forging ram on a violet-hot block, and a row of identical ingots",
+  "holdings": "the landholder's table: an iron map of the Moon lit violet plot by plot, a few amber plots still a neighbor's",
+  "burden": "the burden: an old iron gantry holding up a ball of ore the size of a small moon"
+ }
+}
