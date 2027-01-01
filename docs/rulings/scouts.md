@@ -39,11 +39,11 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   and starts building warships) and opens the battle screen; later flights: 357,
   below. **Production:** K ship points a year from shipyard output (its own
   curve), scaled by the alert level (below, 226, replacing 225's start at the first scout); each type takes its own build time (255), keels laid as production funds them
-  (250, [shipyards.md](shipyards.md)); the fleet is cumulative. **Calibration (Matt, Dec 30; 608):**
-  Earth's default fleet just barely copes. "Default" is timeline 1's Earth with no help: the Telescope standing, no
-  launches counted, no Drydock, no Nationalist rank, no last credits, no ships of the player's. Over 2160 to 2200 its
-  scouts are destroyed about as fast as they come, seldom reaching the most there can be; everything the player adds
-  then cuts intel. Tuned by the calendar fight alone (`fight_seconds_per_day`), never the scouts' battle rows, which the
+  (250, [shipyards.md](shipyards.md)); the fleet is cumulative. **Calibration:** 608 sized the scouts' fight so that
+  timeline 1's Earth with no help just barely copes. That no longer holds (Matt, Jan 1; 658): slower alert and flatter
+  yards leave it weaker, which he accepts, and nothing is resized to make up for it. Why: alert should be something the
+  player plans for, and the years before the scouts should count. Everything the player adds still cuts intel. The fight's
+  knob stays the calendar's alone (`fight_seconds_per_day`), never the scouts' battle rows, which the
   arrival's waves use ([scaffold-battle.md](../scaffold-battle.md)). A retirement touches none of it: it runs on the calendar through the gap.
   *(defaults, 225)* The Space nav tile (from the first scout ever,
   kept) opens the screen.
@@ -56,19 +56,27 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   output with the alert-level-reduced figure beside it. **The Telescope (Matt, Dec 10; 325;
   amendments 11354-11360):** the bar starts at 0 (`concern_start`, no head start) and runs
   from every timeline's start, one rule for all (timeline 1's: the reveal, where the
-  Telescope stands); the bar, timeline 1's warship launch lines and banners and Ideologies'
-  alert line first *show* at the first scout (display only; Dec 11, 330). **Growth:**
+  Telescope stands); in timeline 1 the bar, its program reading, the warship launch lines and banners and Ideologies'
+  alert line first *show* at the first scout (display only; Dec 11, 330). From timeline 2 on they show, and Space opens,
+  from a timeline's first day, with no scout yet (Matt, Jan 1; 658). **Growth:**
   no base rate (removed); the Deep Space Telescope adds a steady rate a day while it counts as
-  completed, sized so one standing from a timeline's first day fills about 50% of the bar by the first
-  scout year (Matt, Dec 30; 598: was 60% over 60 years; room under the bar keeps Nationalist worthwhile); Nationalist rank adds
+  completed, sized so one standing from a timeline's first day fills about 25% of the bar by the first
+  scout year (Matt, Jan 1; 658: was 50%; room under the bar keeps Nationalist and Warn Earth worthwhile); Nationalist rank adds
   rank × a rate a day, only while a run is being played (Matt, Dec 24; 489: nothing on a
-  retirement gap's days; what it added stays); each scout alive adds 10 a day. The
+  retirement gap's days; what it added stays); each scout alive adds 2 a day (Matt, Jan 1; 658: was 10, which filled the bar by itself about two
+  years after the first scouts, so only the years before them depended on the player). The
   Telescope's passive keeps science ×1.1 and lost Nationalist gain ×1.1; its card and the
   Alert help say it raises Earth's alert level. **It never drops for any reason within a timeline (Matt, Dec 24; 489, A18141),** retirement
   included; it starts over at 0 at a fall, which starts a new timeline. *(defaults, 226)* The Nationalist rate is `concern_per_rank` a day per
   positive rank, sized so rank 5 alone fills the bar in 15 years of runs (Matt, Dec 24; 489,
   A18141, replacing 327's 10 years beside the Telescope); the Telescope and the scouts go on
   filling the bar through a retirement's gap, like the rest of the calendar.
+- **Warn Earth (Matt, Jan 1; 658; [rules/commands.md](../rules/commands.md), *Warn Earth*).** A command every ideology can
+  raise the alert level with, not the Nationalist alone: 2 credits and 1 energy a run, no boredom, +0.75, times the growth
+  multipliers every source takes. Open from every later timeline's first day, with no research; not shown in timeline 1.
+  At a full bar it does nothing, costs nothing and isn't a failure; an `until done:` is done with it then. No popup, quest or
+  screen of its own. The numbers are a baseline to test. *(defaults, 658)* An `if` that skips it leaves its goal unmet while
+  the bar isn't full; its description says the gain; "Alert is full" shows where a full `buy`'s words do.
 - **The Space view and random points (Matt, 2026-12-04; 241; design doc, Storyline tab;
   replaces 225's named sites).** One fixed, close framing, but for a scout fight, which the camera follows
   (Matt, Dec 12; 339, [ui-views.md](ui-views.md)); no big empty starfield; Earth fills a large part of the frame, the Moon off to one side, every

@@ -248,6 +248,7 @@ fn the_reading_list_is_grouped_under_its_titles_in_order() {
     let r = rules();
     let mut g = act2(&r);
     super::open_meta(&mut g);
+    g.career.flags.insert("scouts_seen".into());
     g.run.waves.landed = 1;
     own(&mut g, "launch_pad", 1);
     g.run.research.insert("market_awareness".into());

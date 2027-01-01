@@ -125,7 +125,6 @@ waits. `fund <project> <resource> <N | max> [up to N]` (470) sets one cost's ([p
 | `other_divisor` | 3 | 1 to 1000 | The most of each other resource (not credits or energy) a project takes a day is the most credits (War Footing's in it) over this. |
 | `energy_per_day` | 50 | 0.000001 to 1000000 | The most energy a project takes a day. |
 | `rank_fund_divisor` | 2 | 1 to 100 | A project opened at ideology rank N funds at rank N over this, rounded down. |
-| `ship_price_mult` | 1.5 | 0.000001 to 1000 | Every Ships-group project's every cost is its row's times this (327: one price per strength for the player's ships). |
 <!-- /params -->
 
 ## Content

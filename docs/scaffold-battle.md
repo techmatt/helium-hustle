@@ -13,20 +13,21 @@ year of the `S.flights` table, 634).
 
 - **Alert level** (226; 325). The bar's fill `f = min(1, f₀ + ∫g / S.concern_max)` from the
   timeline's first day (timeline 1's: the reveal), `f₀ = S.concern_start` (0), with
-  `g = 365 · (τ · S.telescope_concern_per_day + S.concern_per_rank · rank · ρ + S.concern_per_scout_day · n)`
+  `g = 365 · (τ · S.telescope_concern_per_day + S.concern_per_rank · rank · ρ + S.concern_per_scout_day · n + C.alert · w)`
   a year, `τ` 1 while the Telescope counts as completed, `ρ` the share of the calendar spent in runs
-  (rank adds nothing on a retirement gap's days, 489: with runs of `D` days, `D / (D + gap)`), `n` the scouts here (no base rate since 325), × `earth_concern_growth_mult` (the Cortex's and Society's track
+  (rank adds nothing on a retirement gap's days, 489: with runs of `D` days, `D / (D + gap)`), `n` the scouts here (no base rate since 325), `C.alert` what one Warn Earth run adds and `w` its paid runs a day (from timeline 2, 658), × `earth_concern_growth_mult` (the Cortex's and Society's track
   passive, `1 + lever.per_node ×` its nodes reached, 270; on a retirement's days also ×
   `gap_concern_growth_mult`); each scout's intel a day × `intel_growth_mult` (Fringe's track
   passive, `1 + lever.per_node ×` its nodes, a negative `per_node`, slows it; the levers:
   `content/earth_tech_tracks.json`). At the first wave (`t = 0`) the fill is
   `f(0) = 365 · S.telescope_concern_per_day · Y_tel / S.concern_max` (+ any Nationalist rank's
-  share, rank 5 alone filling the bar in 15 years of runs), `Y_tel` the years the Telescope stood before it: ≈ 0.5 for a
-  Telescope standing from a timeline's first day (`Y_tel = Y_1 − T.act2_year` = 40, the param's sizing, 598;
+  share, rank 5 alone filling the bar in 15 years of runs), `Y_tel` the years the Telescope stood before it: ≈ 0.25 for a
+  Telescope standing from a timeline's first day (`Y_tel = Y_1 − T.act2_year` = 40, the param's sizing, 658;
   timeline 1's always does), 0 with none. From there with one scout, full after
-  `(1 − f(0)) · S.concern_max / g` years (≈ 2.7 at `n = 1`, no Telescope). Once `f` reaches 1 well before the arrival, a faster `g`
-  (`S.concern_per_rank` included) only shortens the ramp below, so it adds few ships: the
-  lever saturates (283's per-rank sweep left the Nationalist's timeline-2 fleet unchanged).
+  `(1 − f(0)) · S.concern_max / g` years (658: ≈ 9.5 at `n = 1` with the Telescope, 13.7 without, sooner as later flights add
+  scouts), so the bar fills by itself only about ten years into the scouts' forty. Warn Earth alone fills it in
+  `S.concern_max / (365 · C.alert · w)` years: 36.5 at one run a day, for about 27,000 credits. Once `f` reaches 1, a faster `g`
+  (`S.concern_per_rank` included) only shortens the ramp below.
   The early Telescope's worth is the ships built before the bar fills: about
   `K · (f(0)·Y_tel/2 + ramp saved) / c` more.
 - **Fleet.** `K(y) = S.production_base + S.production_growth · y` ship points a year of Earth
@@ -46,11 +47,9 @@ year of the `S.flights` table, 634).
   from Earth take the rest: a week or so of a life of a year or more since 596, so `η ≈ 1`). With `h = H / (D · r)` (`H`
   the row's hull, ship-years²), its kill time is `T = √(a² + 2·k·h/η) − a`. Intel is in neither (608), and a scout
   never leaves.
-- **The target** (Matt, 608): Earth's default fleet, timeline 1's with no help, just barely copes: `T` averages less than the
-  gap between waves for every wave, by the least `S.fight_seconds_per_day` that does it, so scouts fall about
-  as fast as they come and the count here seldom reaches `S.scouts_max`. 608 sized it on the drawn flights of its day (one to four
-  scouts, a mean 8 years apart); 634's table (8 years apart; `k` = 1, 2, 3, 3, 3 with room) has not been sized to: Matt judges it
-  from play. `T` falls as `a` grows and rises with `k` and with a Surveyor's `H`, and the last wave may simply lack the time before `A`.
+- **No target holds now** (Matt, 658): 608 took the least `S.fight_seconds_per_day` at which Earth's default fleet, timeline 1's
+  with no help, just barely coped (`T` under the gap between waves). Slower alert and flatter yards leave that fleet
+  weaker, accepted: the years before the scouts should count, and the fight is not resized. `T` falls as `a` grows and rises with `k` and with a Surveyor's `H`, and the last wave may simply lack the time before `A`.
   Whatever the player adds (`K`, `f`, `cs`, ships of their own) cuts `T`, and intel with it.
 - **Intel** after a wave of `k` living `T` years: `k · T · 365 · S.intel_per_scout_day`;
   its rank `⌊intel / S.intel_per_rank⌋`. A rank is `S.intel_per_rank / (365 · S.intel_per_scout_day)` scout-years (654: small enough that
@@ -70,11 +69,12 @@ units at every `n` (599), so `W_i` is its rank 0 value times `S.intel_rank_mult^
 falls in wave 1; a fleet of every type a few times its size wins (in timeline 1, wave 2 respawns in the same battle after every clear, the battle's `gap_ticks` on, until
 the fleet is gone, so `P_2 = 0` there whatever `ρ`; 299, 625). **Player-built ships** (299) add to `E` at their class's strength: a class's
 flat price over its strength is its cost per strength
-([rules/costs.md](rules/costs.md), *Projects*), times `P.ship_price_mult`.
+([rules/costs.md](rules/costs.md), *Projects*).
 **Earth builds most of the fleet** (327, Matt; 550: how many, [rulings/battle.md](rulings/battle.md)),
-and filling Alert is critical. Two closed-form levers: `P.ship_price_mult = m` (the player's price per strength, `P.` the
-`projects` params) and Earth's output `S.production_base`, `S.production_growth` (255's curve
-times 2 since 327, times 2.5 since 600). A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
+and filling Alert is critical. Two closed-form levers: the light's price `m` (its row's credits and good; a heavy three
+times it, AEGIS moved with them: the player's price per strength) and Earth's output `S.production_base`, `S.production_growth`:
+over a timeline from `y₀` to `y₁` years since `T.start_year` a full bar makes `(y₁ − y₀) · (S.production_base + S.production_growth · (y₀ + y₁)/2)`,
+so 658 flattened the curve at the same total by turning it about its midpoint. A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
 takes at its cap.
 
 - **Fleet against wave** (278, 281, 555). A wave is met at the ratio `ρ = E / (T_i · W_i)` (`E` Earth's
@@ -99,4 +99,4 @@ takes at its cap.
   average player's first, and wave 3's own units kept it there when wave 2 grew (559). **The last sizing (Matt, Dec 30; 608)** moved
   `m` alone, to the dearest price at which about half of medium careers have first won by timeline 4 (skilled and casual are readouts), waves, yards
   and intel's rate as they were ([read](../experiments/results/608_scouts_never_escape_and_ship_price/README.md)). `m` is a strong
-  lever: around 1.5, 0.1 of it moves that share by about 15 points.
+  lever: around today's light, 4,000 of its 60,000 credits (its good with them) moved that share by about 15 points. 658's rates and yards have not been read against it.

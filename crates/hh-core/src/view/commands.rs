@@ -18,7 +18,7 @@ pub struct CommandView {
     pub id: Text,
     pub name: Text,
     /// Owned only when a placeholder was filled in: an overclock's `{days}` and `{bonus}`, a Fund command's
-    /// `{gain}` and `{losses}`, a Promote's `{gain}`, Load Pads' `{load}` (the last three left as they stand in the sim
+    /// `{gain}` and `{losses}`, a Promote's and Warn Earth's `{gain}`, Load Pads' `{load}` (the last four left as they stand in the sim
     /// players' view).
     pub description: Cow<'static, str>,
     pub unlocked: bool,
@@ -322,8 +322,9 @@ pub(super) fn relief_math(
 /// A command's description with its numbers filled in: an overclock's `{days}`, its fixed
 /// duration ("4 days", "1 day"), and `{bonus}`, what one run is worth now ("5%"); a Fund's `{gain}` and `{losses}`, what one run adds and
 /// takes now (489, Matt; the Ideologies panel's figures: `ideology::fund_push`, `fund_taken`);
-/// a Promote's `{gain}`, the points of demand one run adds now; Load Pads' `{load}`, the cargo one
-/// Load places. `skip`: the sim players' view keeps those three templates as they are.
+/// a Promote's `{gain}`, the points of demand one run adds now; (658) Warn Earth's `{gain}`, the alert level one
+/// run adds now; Load Pads' `{load}`, the cargo one Load places. `skip`: the sim players' view keeps those four
+/// templates as they are.
 fn command_description(
     r: &Rules,
     g: &GameState,
@@ -357,6 +358,9 @@ fn command_description(
             let days = if *duration == 1 { "1 day".to_string() } else { format!("{duration} days") };
             let bonus = super::numbers::trimmed(program_rules::overclock_bonus(g, *bonus).mul_int(100));
             Cow::Owned(cmd.description.replace("{days}", &days).replace("{bonus}", &format!("{bonus}%")))
+        }
+        Some(CommandEffect::WarnEarth { alert }) if !skip => {
+            Cow::Owned(cmd.description.replace("{gain}", &two(scouts::warn_gain(r, g, *alert))))
         }
         // 513: what one Load places in all.
         Some(CommandEffect::LoadPads) if !skip => {

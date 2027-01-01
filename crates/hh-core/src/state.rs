@@ -359,6 +359,10 @@ pub struct Today {
     /// Duty's and Parallel Processing's goals read.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub steps: BTreeMap<u32, StepTally>,
+    /// (658) The alert level Warn Earth's runs gave today, before the growth multipliers and
+    /// whatever the full bar cut: a part of the day's rise in the view.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub warned: Fx,
     /// Every flow by resource, then by source: the resource breakdown, and
     /// `achievements::program_energy_today`. Sources: `building:<id>`, `program:<n>` (0-based), `command:<id>` (a
     /// command's boredom, Dream's relief included), and one key a system; `source_label`

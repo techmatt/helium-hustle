@@ -47,8 +47,8 @@ pub const JAMMER_FLAG: &str = "swarm_jammer";
 /// project is content).
 pub const TELESCOPE_FLAG: &str = "telescope_alert";
 
-/// The career flag the first scout sets (a fall keeps it): the Space tile and the battle
-/// screen show from then on.
+/// The career flag the first scout sets (a fall keeps it; 658: so does the first timeline's end, whose
+/// scouts a cheat may have skipped): the Space tile and the battle screen show from then on.
 pub const SEEN_FLAG: &str = "scouts_seen";
 
 mod flights;
@@ -77,7 +77,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("jammer_intel_per_day", K::Fx, Some(("0", "1000000")), "intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0"),
             param("concern_max", K::Fx, Some(("0.000001", "1000000000")), "the alert level's bar when full: warship output is shipyard output times the alert level over this"),
             param("concern_start", K::Fx, Some(("0", "1")), "the fraction of the bar the alert level starts at, on a timeline's first day (timeline 1's: the reveal)"),
-            param("telescope_concern_per_day", K::Fx, Some(("0", "1000000")), "alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a timeline's first day fills about 50% of the bar by the first flight's year"),
+            param("telescope_concern_per_day", K::Fx, Some(("0", "1000000")), "alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a timeline's first day fills about 25% of the bar by the first flight's year"),
             param("concern_per_rank", K::FxMap, Some(("0", "1000000")), "alert level added a day per positive rank of each named ideology axis, on the days a run is played (a retirement gap's days add none)"),
             param("concern_per_scout_day", K::Fx, Some(("0", "1000000")), "alert level each scout alive adds a day"),
             param("production_base", K::Fx, Some(("0", "1000000000")), "shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill)"),
@@ -205,9 +205,13 @@ fn start_concern(r: &Rules, sw: &mut Swarm) {
     sw.concern_from = BTreeMap::from([(START_KEY.to_string(), sw.concern)]);
 }
 
-/// `Swarm::concern_from`'s keys for the bar's opening fill and a talent's one-off add.
+/// `Swarm::concern_from`'s keys for the bar's opening fill, a talent's one-off add and (658) Warn Earth's.
 pub const START_KEY: &str = "start";
 pub const TALENTS_KEY: &str = "talents";
+pub const WARN_KEY: &str = "warn_earth";
+
+/// The modifier on everything the alert level gains but a talent's one-off add.
+pub const GROWTH_KEY: &str = "earth_concern_growth_mult";
 
 /// A concern term's key in `Swarm::concern_from`.
 fn term_key(t: &ConcernTerm) -> String {
@@ -245,19 +249,40 @@ pub fn fill(r: &Rules, sw: &Swarm) -> Fx {
 /// [`day`]).
 pub fn concern_per_day(r: &Rules, g: &GameState, sw: &Swarm, in_gap: bool) -> Fx {
     concern_terms(r, g, sw, in_gap).iter().fold(Fx::ZERO, |sum, (_, x)| sum.saturating_add(*x))
-        * crate::modifiers::modifier(r, g, "earth_concern_growth_mult")
+        * crate::modifiers::modifier(r, g, GROWTH_KEY)
 }
 
 /// A talent's Earth concern (Fund Nationalists' `fund_nationalist_concern_add`): never past
 /// full.
 pub fn add_concern(r: &Rules, g: &mut GameState, v: Fx) {
+    add_from(r, g, TALENTS_KEY, v);
+}
+
+/// (658, Matt) One run of Warn Earth: `alert` × [`GROWTH_KEY`]'s multipliers, never past full.
+pub fn warn(r: &Rules, g: &mut GameState, alert: Fx) {
+    add_from(r, g, WARN_KEY, warn_gain(r, g, alert));
+    g.run.today.warned = g.run.today.warned.saturating_add(alert);
+}
+
+/// What one run of Warn Earth adds now, room under the bar aside.
+pub fn warn_gain(r: &Rules, g: &GameState, alert: Fx) -> Fx {
+    alert * crate::modifiers::modifier(r, g, GROWTH_KEY)
+}
+
+/// The alert level is full (no with no timeline, which has no bar).
+pub fn alert_full(r: &Rules, g: &GameState) -> bool {
+    g.saga.timeline.as_ref().is_some_and(|t| t.swarm.concern >= r.p.scouts.concern_max)
+}
+
+/// Adds `v` to the alert level at once, never past full, under `key` in what built it.
+fn add_from(r: &Rules, g: &mut GameState, key: &str, v: Fx) {
     let Some(t) = g.saga.timeline.as_mut() else { return };
     if v <= Fx::ZERO {
         return;
     }
     let before = t.swarm.concern;
     t.swarm.concern = t.swarm.concern.saturating_add(v).min(r.p.scouts.concern_max);
-    let e = t.swarm.concern_from.entry(TALENTS_KEY.to_string()).or_insert(Fx::ZERO);
+    let e = t.swarm.concern_from.entry(key.to_string()).or_insert(Fx::ZERO);
     *e = e.saturating_add(t.swarm.concern - before);
 }
 

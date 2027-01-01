@@ -343,6 +343,11 @@ pub enum CommandEffect {
     Fund {
         axis: String,
     },
+    /// (658, Matt) Raises Earth's alert level by `alert` × its growth multipliers, never past
+    /// full (`scouts::warn`); a run with the bar full is done and costs nothing.
+    WarnEarth {
+        alert: Fx,
+    },
 }
 
 /// (351) A parameterized command (Matt): one command to the player, a resource its line's
@@ -432,6 +437,14 @@ impl Command {
     /// and is done, the step only, with no pad to work on.
     pub fn pads(&self) -> bool {
         matches!(self.effect, Some(CommandEffect::LoadPads | CommandEffect::LaunchFullPads))
+    }
+
+    /// (658) The alert level one run adds before the growth multipliers (Warn Earth).
+    pub fn warns(&self) -> Option<Fx> {
+        match self.effect {
+            Some(CommandEffect::WarnEarth { alert }) => Some(alert),
+            _ => None,
+        }
     }
 
     /// (499) A Buy command: it gives exactly its amount, whatever the production bonuses

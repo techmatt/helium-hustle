@@ -15,7 +15,7 @@ timeline, at the same cost: while it counts as completed, `science_output_mult` 
 Earth Tech a day of Earth's own research (444) and its
 `telescope_alert` flag, which raises Earth's alert level `telescope_concern_per_day` a day
 (325, Matt; [production.md](production.md), *The alert level*: standing from a timeline's first day it
-fills about 50% of the bar by the first scout (598), so an early rebuild means more warships).
+fills about 25% of the bar by the first scout (658), so an early rebuild means more warships).
 In timeline 1 it stands from the reveal. The calendar runs without it, and what its quest
 opened stays: [timeline.md](timeline.md)). A capstone, it may take four or five resources, where
 most projects take at most three, energy not counted

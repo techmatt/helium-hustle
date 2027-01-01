@@ -467,7 +467,8 @@ fn names_nothing(g: &GameState, e: &Entry, texts: &dyn Fn() -> Rc<variables::Tex
 }
 
 /// (456) A line's goal met now, for `until done`: [`held`]'s targets, `research <item>`
-/// once researched, and (592) `pick <part>` once its row is picked, either part; `None` for a line with no
+/// once researched, (592) `pick <part>` once its row is picked, either part, and (658, Matt) `warn earth`
+/// once the alert level is full; `None` for a line with no
 /// goal (a plain command, a plain `build`, a load, a pad line, 592 `set pads` among them: a setting,
 /// the other verbs, a command whose count is a variable at 0). One test for
 /// a line that ran ([`pass_done`]) and one an `if` skipped ([`goals_unmet`]). `op` has its
@@ -483,8 +484,15 @@ pub(super) fn goal_met(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
             Some(crate::modules::earth_tech::picked(g, row).is_some())
         }
         Op::Act { verb: Verb::SetPads, .. } => None,
+        _ if warns(op) => Some(crate::modules::scouts::alert_full(r, g)),
         _ => held(r, g, op),
     }
+}
+
+/// (658) Whether the line runs Warn Earth.
+fn warns(op: &Op) -> bool {
+    matches!(op, Op::Command { command, target, .. }
+        if content().line_command(command, target.as_deref()).is_some_and(|c| c.warns().is_some()))
 }
 
 fn buy_land(r: &Rules, g: &mut GameState, short: &str, why: &mut Option<Said>) -> LineOutcome {
@@ -1001,6 +1009,10 @@ fn run_line(
                 if outcome == LineOutcome::Skipped {
                     *why = no_room(r, g, c);
                 }
+                // 658: done only because the alert level is full.
+                if outcome == LineOutcome::Done && c.warns().is_some() {
+                    *why = Some(say("line.alert_full", []));
+                }
                 outcome
             }
         }
@@ -1221,7 +1233,7 @@ pub(super) fn step_line(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u3
         let at_rank = |g: &GameState| ranked && held(r, g, &op) == Some(true);
         // Why a done run had nothing to do, for a line that counts those apart.
         let idle = |g: &GameState| match &op {
-            // 417: a `buy` at its cap.
+            // 417: a `buy` at its cap; 658: a `warn earth` with the alert level full.
             _ if command && !at_rank(g) => Some(Idle::Full),
             Op::Command { above: Some(_), count: 1.., .. } => Some(Idle::AtReserve),
             _ => None,
@@ -1376,8 +1388,9 @@ pub(super) fn step_line(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u3
             Op::Command { count, .. } => *count,
             _ => 1,
         };
-        // 431: at its rank the line is through, whatever days its count has left.
-        let at_rank = at_rank(g);
+        // 431: at its rank the line is through, whatever days its count has left. 658: so is a
+        // `warn earth` once the alert level is full, which never falls in a timeline.
+        let met = at_rank(g) || (warns(&op) && crate::modules::scouts::alert_full(r, g));
         note_runs(g, (i, line), &short, (shown, why), &day, count);
         let p = &mut g.run.programs[i];
         p.step += 1;
@@ -1387,7 +1400,7 @@ pub(super) fn step_line(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u3
             any_failed && loops_around(&p.entries, line).iter().any(|&u| matches!(p.entries[u].op, Op::UntilDone {}));
         // A repeated command line stays lit for `count` days. 311: a `while` around it is
         // checked after each day; false, the pass ends there and the pointer leaves the body.
-        let through = p.step >= count || moves_on || at_rank;
+        let through = p.step >= count || moves_on || met;
         if alone {
             return Some(through);
         }

@@ -37,9 +37,9 @@ fleet has the least of its color, how many built this timeline, the funding rows
 Costs (Matt, 542): every ship of a size costs the same credits plus its color's own good,
 equal in trade value: titanium for Industry, circuit boards for Aerospace, propellant for Society. A heavy costs
 three lights and is 3.6 as strong. The rows' costs:
-[costs.md](costs.md), *Projects*; every cost the game charges is a row's times `projects.ship_price_mult` (327, Matt:
-one knob for every ship, so Earth's yards build most of the fleet; its value:
-[projects.md](projects.md), *Params*).
+[costs.md](costs.md), *Projects*: what the game charges (658, Matt; no multiplier beside them). Earth's yards build most
+of the fleet at these prices. A sim plays every ship at another price with one arm,
+`--content-set projects.@ships.costs=x1.3` ([../simulator-ab.md](../simulator-ab.md)).
 These prices are independent of Earth's yard `cost` (production points, `configs/battle.json`:
 [arrival-fleets.md](arrival-fleets.md), *Ship costs*): one is the player's price, the other
 Earth's.

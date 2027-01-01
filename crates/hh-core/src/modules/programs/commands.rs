@@ -210,6 +210,10 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     if !unlocked(g, c) {
         return LineOutcome::Failed;
     }
+    // (658, Matt) With the alert level full there is nothing left to warn of: done, at no cost.
+    if c.warns().is_some() && crate::modules::scouts::alert_full(r, g) {
+        return LineOutcome::Done;
+    }
     let (mut costs, mut produces) = flows(r, g, c);
     // A run whose output would pass a cap doesn't happen (held + output > cap); (525, Matt)
     // Buy Energy's shrinks to what fits, and doesn't happen only with no room at all.
@@ -276,6 +280,7 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
         }
         Some(CommandEffect::Promote { good }) => crate::modules::demand::promote(r, g, good),
         Some(CommandEffect::Fund { axis }) => crate::modules::ideology::fund(r, g, axis),
+        Some(CommandEffect::WarnEarth { alert }) => crate::modules::scouts::warn(r, g, *alert),
     }
     LineOutcome::Ran
 }

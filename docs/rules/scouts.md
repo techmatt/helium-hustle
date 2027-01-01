@@ -50,7 +50,7 @@ travel_per_speed` days (its row's battle speed), rounded up, at least one: about
 light ship's from Earth; a scout's is between its drawn points. **A scout never leaves** (608, Matt): it stays until it is destroyed. The screen
 draws a dwelling scout drifting slowly round its point (display only).
 
-**The alert level** (the bar scouts, the Telescope and Nationalist ranks fill): [production.md](production.md).
+**The alert level** (the bar scouts, the Telescope, Nationalist ranks and Warn Earth fill): [production.md](production.md).
 
 **Production, the shipyards and Earth ship tech** (Earth's side of the calendar: what it
 builds, how fast, and how hard its ships hit) are their own page, [production.md](production.md).
@@ -96,8 +96,8 @@ a scout destroyed, an upgrade reached) opens the new run's Recent Activity, date
 intel, fleet, points, alert level; the next timeline has the same flights, and
 its alert level starts at `concern_start` on its first day, the Telescope taken with the
 timeline's other projects. The first
-scout sets the career flag `scouts_seen` (kept): the **Space** tile and the Swarm card show
-from then on.
+scout sets the career flag `scouts_seen` (kept), and so does timeline 1's end: the **Space** tile, the alert bar and the
+Swarm card show from then on, so from every later timeline's first day.
 
 **Story.** A `scouts` scene trigger (`content/scenes.json`, as 215's year and fall beats) fires
 once a flight: timeline 1's first plays the First Contact slides, which end on the Space
@@ -110,7 +110,7 @@ Dec 5; 261). A timeline with no kill in play still reaches the battle unintroduc
 
 ## Actions
 
-None: scouts, production and targeting run on their own.
+One command, Warn Earth ([production.md](production.md), *The alert level*); scouts, production and targeting run on their own.
 
 ## Params
 
@@ -132,11 +132,11 @@ None: scouts, production and targeting run on their own.
 | `jammer_intel_per_day` | 6 | 0 to 1000000 | Intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0. |
 | `concern_max` | 10000 | 0.000001 to 1000000000 | The alert level's bar when full: warship output is shipyard output times the alert level over this. |
 | `concern_start` | 0 | 0 to 1 | The fraction of the bar the alert level starts at, on a timeline's first day (timeline 1's: the reveal). |
-| `telescope_concern_per_day` | 0.3425 | 0 to 1000000 | Alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a timeline's first day fills about 50% of the bar by the first flight's year. |
+| `telescope_concern_per_day` | 0.1712 | 0 to 1000000 | Alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a timeline's first day fills about 25% of the bar by the first flight's year. |
 | `concern_per_rank` | nationalist 0.3653 | 0 to 1000000 | Alert level added a day per positive rank of each named ideology axis, on the days a run is played (a retirement gap's days add none). |
-| `concern_per_scout_day` | 10 | 0 to 1000000 | Alert level each scout alive adds a day. |
-| `production_base` | 750 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |
-| `production_growth` | 30 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline). |
+| `concern_per_scout_day` | 2 | 0 to 1000000 | Alert level each scout alive adds a day. |
+| `production_base` | 1650 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |
+| `production_growth` | 15 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline). |
 | `launches_per_percent` | 8 | 0.0001 to 1000000 | Shipments raise shipyard output (270, 550): 1% for every this many of the timeline's launches (each weighted by how full it was), with no ceiling. |
 | `last_credits_points` | 0.04 | 0 to 1000000 | Ship points each credit left at a retirement gives Earth's shipyards (526; 528: less than a credit's worth buys as the player's own ships, AEGIS aside). |
 | `fight_seconds_per_day` | 0.0016 | 0 to 86400 | A day a warship is on a scout is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |

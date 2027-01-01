@@ -849,7 +849,10 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         if g.saga.timeline.is_some() {
             add_as(Reading::Year, None);
             add_as(Reading::YearsToArrival, None);
-            add_as(Reading::AlertLevel, None);
+            // 658 (Matt): with the bar it reads, so in timeline 1 from the first scout.
+            if g.career.flags.contains(crate::modules::scouts::SEEN_FLAG) {
+                add_as(Reading::AlertLevel, None);
+            }
         }
         if research::reveals_demand(g) {
             for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {

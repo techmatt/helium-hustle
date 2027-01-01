@@ -9,7 +9,7 @@ its integration). Rules: [rules/scouts.md](../rules/scouts.md),
 ## The field
 
 `SpaceView.tsx` (cards), `spaceDraw.ts` (the field) over `spacePlace.ts` (where each unit is drawn), a takeover; the game runs on behind.
-First Contact's slides end on it; the `space` nav tile (from the career's first scout) and the
+First Contact's slides end on it; the `space` nav tile (from the career's first scout, kept: so from every later timeline's first day, 658) and the
 left column's swarm row open it. **The field** (241): one fixed, close framing of the scouts'
 whole area round Earth, the Moon to its upper right, the picked art (`src/assets/space/`,
 cut by `experiments/results/241_space_view_rework/cut_sprites.py`, then 261's `cut.py` for the
@@ -42,7 +42,7 @@ to the next wave and the year now: "1.4 years to wave 2 · 2200"), shifting grad
 decade (full red once begun); the **alert level** as a glowing gradient bar top right (Matt,
 Dec 14; 368: "Alert 60.9% · shipyards at 60.9% output", its fill the alert's), whose hover
 lists each source's rate a day and what each built of the level so far (the engine's
-`concern_built`, from `Swarm::concern_from`). Clicking either opens its breakdown as a small
+`concern_built`, from `Swarm::concern_from`); with nothing raising it, as on a later timeline's first day, it says so (658). Clicking either opens its breakdown as a small
 panel over the view (the arrival's waves and this timeline's scouts; the alert's sources a
 day, what built it and its fill); Esc, a click outside or a second click closes it.
 

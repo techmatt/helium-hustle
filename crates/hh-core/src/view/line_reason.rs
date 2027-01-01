@@ -72,6 +72,7 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("light.running", &["n", "processors"]),
     ("light.runs", &["full", "taken"]),
     ("light.unread", &["n", "why"]),
+    ("line.alert_full", &[]),
     ("line.already_at", &["target"]),
     ("line.and", &["did", "why"]),
     ("line.at_cap", &[]),
@@ -228,9 +229,9 @@ pub(super) fn reason(g: &GameState, e: &Entry, res: &ResultView) -> Option<Said>
         if let Some(wait) = waits(e, res) {
             return Some(wait);
         }
-        // 417: a `buy` that found its resource full.
+        // 417: a `buy` that found its resource full (658: a `warn earth` says what is full itself).
         if res.at_cap && res.ran.unwrap_or(0) == 0 {
-            return Some(so_far(res, say("line.full", [])));
+            return Some(so_far(res, res.why.clone().unwrap_or_else(|| say("line.full", []))));
         }
         // 561, 570: a load at its reserve; a count of 0 asks for no load.
         let reserve = matches!(&e.op, Op::Command { above: Some(_), .. }) && programs::line_days(g, e) > 0;
@@ -259,7 +260,7 @@ pub(super) fn reason(g: &GameState, e: &Entry, res: &ResultView) -> Option<Said>
         // Its shortage says more than a refusal's words, or that an earlier run found no room.
         Some(shortage(s))
     } else if res.at_cap && res.kind == ResultKind::Partial {
-        Some(say("line.at_cap", []))
+        Some(res.why.clone().unwrap_or_else(|| say("line.at_cap", [])))
     } else if res.why.is_some() {
         res.why.clone()
     } else if pads && res.skipped > 0 {

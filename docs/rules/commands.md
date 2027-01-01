@@ -48,7 +48,7 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    run, before Burnout too (boredom.md, *Burnout starts the growth*).
 7. The command is marked used in the career (it stays visible in later runs), and its effect
    applies: Load Pads (shipments.md), Launch Pads (shipments.md), Dream (dream.md), Promote
-   (demand.md; it counts in the run's `promotes`), Fund (ideology.md), Overclock (below).
+   (demand.md; it counts in the run's `promotes`), Warn Earth (below), Fund (ideology.md), Overclock (below).
    A command's `ideology` (its boredom tool's axis) scales Dream's relief and Theorize's Science (522, `programs::tool_scales`; in step 2,
    before the production bonuses), beside the made resource's own axis: running it moves no ideology score (Matt, 242; ideology.md).
 
@@ -94,6 +94,12 @@ it works on that good's pads alone, and runs the same row. A Load Pads line may 
 `above <N | N%>`, a reserve it never loads past (561; Launch Pads takes none). Their lines are done, the day
 only, with no pad to work on, nothing over the reserve, or too little energy (step 3's failure is not theirs:
 Matt, 561) ([programs-pads.md](programs-pads.md)).
+
+**Warn Earth** (Matt, 658): credits and a little energy for a rise in Earth's alert level, times the bar's growth
+multipliers ([production.md](production.md), *The alert level*); no boredom. Its `requires` is the `later_timeline` flag, so it is
+locked and not shown in timeline 1 and open from every later timeline's first day, with no research. With the bar full a run is `done`,
+checked before its costs: nothing paid, nothing made, and the line says "Alert is full". A run that would pass full
+pays its whole cost and stops at full, and a line of `Nx` is through that day, as the bar never falls. In an `until done:` it is a goal, met when the bar is full.
 
 **Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (credits and a
 little energy for 1 science, the only science before a Research Lab) opens with First

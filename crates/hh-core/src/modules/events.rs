@@ -732,6 +732,12 @@ pub(crate) fn fire_cards(r: &Rules, g: &mut GameState) {
     fire_where(r, g, Event::is_card);
 }
 
+/// (658) The one-off events a timeline's end triggers, as the next one starts: what they open (Warn
+/// Earth, by `later_timeline`) is open on its first day, not after it.
+pub(super) fn fire_fell(r: &Rules, g: &mut GameState) {
+    fire_where(r, g, |e| matches!(e.trigger, Trigger::Fell { .. }));
+}
+
 /// (594) A card fired on the very day that ends its run, so not seen yet, goes with the new run, where
 /// [`fire_cards`] fires it again: the page draws the new run alone, its scene with it (Earth Tech's, on Act
 /// 1's last day). One fired as the day before closed (the scouts' first wave) was seen, but reads the same

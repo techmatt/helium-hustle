@@ -2082,9 +2082,9 @@ export interface View {
   saga: SagaView;
   /** Earth Tech, from Act 2's start (null before). */
   earth_tech: EarthTechView | null;
-  /** The swarm's scouts, intel and Earth's warships (225), from the career's first scout. */
+  /** The swarm's scouts, intel and Earth's warships (225), from the career's first scout or timeline 1's end (658). */
   swarm: SwarmView | null;
-  /** (542) Null until the Ships group opens or the first scout comes. */
+  /** (542) Null until the Ships group opens, the first scout comes or timeline 1 ends. */
   fleet_mix: FleetMixView | null;
   /** The Cortex, once the `introspect` flag is set (the first completion of the quest Artificial Cognition, 258). */
   cortex: CortexView | null;

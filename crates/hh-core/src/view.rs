@@ -176,7 +176,7 @@ pub struct View {
     /// Earth Tech (earth_tech.md), from Act 2's start.
     pub earth_tech: Option<EarthTechView>,
     /// The swarm's scouts, intel and Earth's warships (scouts.md), from the career's
-    /// first scout while a timeline runs. No sim player reads it (262: its keels' ETAs
+    /// first scout (or timeline 1's end, 658) while a timeline runs. No sim player reads it (262: its keels' ETAs
     /// were ~40% of a sim player's view).
     pub swarm: Shown<Option<SwarmView>>,
     /// Earth's fleet by color (542), once the Ships group is open or the first scout has come.

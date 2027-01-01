@@ -84,6 +84,7 @@ A line is **not done** when:
   too once that cost is paid; a project not open yet is a skip;
 - it is a `research cheapest [below N]` that ran with an item it could buy still on sale, one the purchase opened
   included (592, Matt);
+- it is a `warn earth` that ran with the alert bar still not full (658, Matt);
 - it is an `Nx` buy that bought some and then ran short of credits (partial, a failure).
 
 Anything else is **done**:
@@ -127,7 +128,7 @@ an unmet goal marks the pass not done, as if it had run and fallen short. So a b
 for good on an `if` that never comes true: the player's to fix, by writing what is optional as a
 line without a goal.
 - **A goal** is a target read without running the line (`goal_met`, the test a line that ran takes
-  too): `build` and `buy land up to N`, `fund <ideology> up to rank K`,
+  too): `warn earth` (*default, 658*: met with the alert bar full), `build` and `buy land up to N`, `fund <ideology> up to rank K`,
   `fund <project> [up to N]` (not `fund P 0`; a repeatable project's, a ship or the Science
   Institute Grant, is met by one completion this timeline, or by N; 470: with a
   resource and no `up to`, by that cost paid too), `research

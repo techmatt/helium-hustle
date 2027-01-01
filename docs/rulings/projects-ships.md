@@ -14,9 +14,10 @@ Split from [projects.md](projects.md) (618). The rules as built:
   every light class open for Earth and expects to build those ships too. A class not open this timeline isn't offered, so after a fall the group is
   gone until one opens again. One card tells it, once a career, with the first class. The card is Your Own Warships (its words Matt's, Dec 31; 635): it says
   that Earth Tech opens the classes. Progress, counts and ships are the timeline's. AEGIS moves into it, still once a timeline and the
-  dearest project. **Prices (Matt, Dec 28; 542, message #19889):** a light is 40,500 credits plus one
-  good worth today's Tender's titanium: 4,500 titanium, 1,800 circuits or 6,750 propellant for Industry,
-  Aerospace and Society, before `ship_price_mult` (Matt, Dec 30; 608, [battle.md](battle.md)); a heavy three times that. *(defaults, 299)*
+  dearest project. **Prices (Matt, Jan 1; 658):** a light is 60,000 credits plus 6,750 titanium (Tender), 2,700 circuits
+  (Hornet) or 10,000 propellant (Cutter), the goods about equal in trade value (Matt, Dec 28; 542); a heavy three times that;
+  AEGIS 1.5 times its old row. The rows hold what the game charges, with no multiplier beside them: a price is discussed
+  against what the player sees, not a hidden baseline. *(defaults, 299)*
   How long a ship takes at its cap (550: the cap rises with the price, so about two years for a light, as before): [rules/projects-ships.md](../rules/projects-ships.md).
 - **Excess production funds projects (Matt, Dec 8; 299).** One global checkbox, "Send excess
   production to projects", on by default and kept through retirements and falls. What the cap

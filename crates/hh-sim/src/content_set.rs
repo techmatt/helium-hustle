@@ -1,7 +1,9 @@
 //! `--content-set FILE.ID.PATH=VALUE` (394): a content number changed for this process (the flag repeats), so
 //! a read arms a content value without a commit or a build (`hh-sim ab`'s content arms).
 //! `buildings.fusion_plant.produces.energy=40` is the `energy` of `produces` in the row of
-//! `content/buildings.json` whose `id` is `fusion_plant`. The embedded file's text is
+//! `content/buildings.json` whose `id` is `fusion_plant`. An id `@GROUP` is every row of that `group`, and a
+//! value `xN` is N times each number at or under the path: `projects.@ships.costs=x1.3` plays every ship, AEGIS
+//! too, at 1.3 times its price (658). The embedded file's text is
 //! spliced at the value's bytes (nothing else in it moves) and handed to
 //! `hh_core::content::set_variant`, which takes it only before content first loads: a
 //! process plays one content. Never the game's: only a sim read's.
@@ -152,6 +154,67 @@ pub fn patch(text: &str, id: &str, path: &[&str], value: &str) -> Result<String,
     Ok(format!("{}{new}{}", &text[..cur.0], &text[cur.1..]))
 }
 
+/// The paths (keys and indices) of the values at or under `v`, each with its number.
+fn numbers(v: &serde_json::Value, at: Vec<String>, out: &mut Vec<(Vec<String>, hh_core::Fx)>) -> Result<(), String> {
+    let with = |k: String| at.iter().cloned().chain([k]).collect::<Vec<_>>();
+    match v {
+        serde_json::Value::Object(m) => m.iter().try_for_each(|(k, x)| numbers(x, with(k.clone()), out)),
+        serde_json::Value::Array(a) => a.iter().enumerate().try_for_each(|(i, x)| numbers(x, with(i.to_string()), out)),
+        x => {
+            let text = x.as_str().map_or_else(|| x.to_string(), str::to_string);
+            let n = hh_core::Fx::parse(&text).map_err(|_| format!("{}: {text:?} is no number", at.join(".")))?;
+            out.push((at, n));
+            Ok(())
+        }
+    }
+}
+
+/// [`patch`] for the rows `id` names (`@GROUP`: every row of that `group`), a value `xN` N times what stands.
+fn patch_rows(text: &str, id: &str, path: &[&str], value: &str) -> Result<String, String> {
+    let times = value.strip_prefix('x').map(|n| hh_core::Fx::parse(n).map_err(|_| format!("{value:?}: xN expected")));
+    let times = times.transpose()?;
+    if times.is_none() && !id.starts_with('@') {
+        return patch(text, id, path, value);
+    }
+    let rows: Vec<serde_json::Value> = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    let named: Vec<&serde_json::Value> = match id.strip_prefix('@') {
+        Some(group) => rows.iter().filter(|r| r["group"] == group).collect(),
+        None => rows.iter().filter(|r| r["id"] == id).collect(),
+    };
+    if named.is_empty() {
+        return Err(format!(
+            "no row with {} {:?}",
+            if id.starts_with('@') { "group" } else { "id" },
+            id.trim_start_matches('@')
+        ));
+    }
+    let mut out = text.to_string();
+    for row in named {
+        let id = row["id"].as_str().ok_or("a row with no id")?;
+        let Some(times) = times else {
+            out = patch(&out, id, path, value)?;
+            continue;
+        };
+        let mut at = row;
+        for key in path {
+            at = key
+                .parse::<usize>()
+                .ok()
+                .and_then(|i| at.get(i))
+                .or_else(|| at.get(key))
+                .ok_or_else(|| format!("{id}: no key {key:?}"))?;
+        }
+        let mut all = Vec::new();
+        numbers(at, path.iter().map(|k| k.to_string()).collect(), &mut all)?;
+        // At x1 a number stays as it is written, so the arm is no variant.
+        for (p, n) in all.into_iter().filter(|(_, n)| *n * times != *n) {
+            let keys: Vec<&str> = p.iter().map(String::as_str).collect();
+            out = patch(&out, id, &keys, &(n * times).to_string())?;
+        }
+    }
+    Ok(out)
+}
+
 /// The content variant `sets` (each `FILE.ID.PATH=VALUE`) make of the embedded content: the
 /// changed files, name and text. A set that leaves its file as shipped changes nothing, so
 /// an arm at the shipped value plays the embedded content.
@@ -173,7 +236,7 @@ pub fn variant(sets: &[String]) -> Result<Vec<(String, String)>, String> {
         })?;
         let at = files.iter().position(|f| f.0 == name);
         let text = at.map_or(base, |i| files[i].1.as_str());
-        let new = patch(text, id, path, value).map_err(|e| bad(format!("content/{name}: {e}")))?;
+        let new = patch_rows(text, id, path, value).map_err(|e| bad(format!("content/{name}: {e}")))?;
         match at {
             Some(i) => files[i].1 = new,
             None => files.push((name, new)),
@@ -240,6 +303,31 @@ mod tests {
             let e = patch(ROWS, id, &path, value).unwrap_err();
             assert!(e.contains(why), "{id} {path:?}: {e}");
         }
+    }
+
+    /// (658) One arm plays every ship at another price: each cost of each Ships-group row, and nothing else.
+    #[test]
+    fn a_group_times_a_factor_prices_every_ship() {
+        let shipped: Vec<serde_json::Value> =
+            serde_json::from_str(hh_core::content::embedded("projects.json").unwrap()).unwrap();
+        let new = variant(&["projects.@ships.costs=x1.5".into()]).unwrap();
+        let armed: Vec<serde_json::Value> = serde_json::from_str(&new[0].1).unwrap();
+        let n = |v: &serde_json::Value| hh_core::Fx::parse(v.as_str().unwrap()).unwrap();
+        let mut ships = 0;
+        for (was, mut now) in shipped.iter().zip(armed) {
+            if was["group"] == "ships" {
+                ships += 1;
+                for (res, x) in was["costs"].as_object().unwrap() {
+                    assert_eq!(n(&now["costs"][res]), n(x).mul_ratio(3, 2), "{} {res}", was["id"]);
+                }
+                now["costs"] = was["costs"].clone();
+            }
+            assert_eq!(*was, now);
+        }
+        assert_eq!(ships, 7);
+        assert!(variant(&["projects.@ships.costs=x1".into()]).unwrap().is_empty());
+        assert!(variant(&["projects.@boats.costs=x2".into()]).is_err());
+        assert!(variant(&["projects.@ships.name=x2".into()]).is_err());
     }
 
     /// Every embedded file scans, and a set at the shipped value is no variant.

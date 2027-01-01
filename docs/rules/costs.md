@@ -63,6 +63,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `fund_nationalist` | credits 5, energy 2 | - | 0 |
 | `fund_humanist` | credits 5, energy 2 | - | 0 |
 | `fund_rationalist` | credits 5, energy 2 | - | 0 |
+| `warn_earth` | credits 2, energy 1 | - | 0 |
 | `buy_energy` | credits 30 | energy 20 | 0 |
 | `introspect` | energy 2 | insight 1 | 0 |
 <!-- /params -->
@@ -112,8 +113,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 ## Projects
 
 The whole cost of a first completion, warships included. A step is what every cost is
-multiplied by after each completion (1: a flat price; `-`: the project doesn't repeat). A
-Ships-group row (`ship_*` and `aegis`) is charged times `ship_price_mult`, and the Cortex cuts
+multiplied by after each completion (1: a flat price; `-`: the project doesn't repeat). The Cortex cuts
 titanium, science and circuit costs ([projects.md](projects.md), *Cost and the most a day* and *Params*).
 
 <!-- params:costs-projects -->
@@ -132,13 +132,13 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `science_institute_grant` | credits 25000, science 1000 | 1.25 |
 | `orbital_drydock` | credits 25000, propellant 2000, titanium 1300 | 1.3 |
 | `fringe_institute` | credits 15000, science 800, titanium 1000 | - |
-| `ship_tender` | credits 40500, titanium 4500 | 1 |
-| `ship_hornet` | circuits 1800, credits 40500 | 1 |
-| `ship_cutter` | credits 40500, propellant 6750 | 1 |
-| `ship_dreadnought` | credits 121500, titanium 13500 | 1 |
-| `ship_ranger` | circuits 5400, credits 121500 | 1 |
-| `ship_carrier` | credits 121500, propellant 20250 | 1 |
-| `aegis` | circuits 4500, credits 225000, energy 30000, he3 3000, titanium 6000 | - |
+| `ship_tender` | credits 60000, titanium 6750 | 1 |
+| `ship_hornet` | circuits 2700, credits 60000 | 1 |
+| `ship_cutter` | credits 60000, propellant 10000 | 1 |
+| `ship_dreadnought` | credits 180000, titanium 20250 | 1 |
+| `ship_ranger` | circuits 8100, credits 180000 | 1 |
+| `ship_carrier` | credits 180000, propellant 30000 | 1 |
+| `aegis` | circuits 6750, credits 337500, energy 45000, he3 4500, titanium 9000 | - |
 | `swarm_jammer` | circuits 1500, credits 30000, energy 8000, science 3000 | - |
 | `microwave_receiver` | circuits 1000, credits 20000, titanium 2000 | - |
 | `lunar_laser_uplink` | circuits 400, credits 6000, energy 8000 | - |

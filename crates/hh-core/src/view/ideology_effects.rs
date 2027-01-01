@@ -131,7 +131,7 @@ pub(super) fn effects(r: &Rules, g: &GameState, next: Option<&GameState>) -> Vec
             }
         }
         // Earth concern a day from the axis's positive ranks (its term of scouts.rs
-        // `concern_terms`), once the first scout has come
+        // `concern_terms`), once the bar shows: the first scout has come, or timeline 1 is over
         // (329: before it Space has no Alert card to name).
         let per = r.p.scouts.concern_per_rank.get(a).copied().unwrap_or(Fx::ZERO);
         let seen = g.career.flags.contains(crate::modules::scouts::SEEN_FLAG);

@@ -13,16 +13,21 @@ placeholder.** The screen: [../ui/space.md](../ui/space.md).
 starts at `concern_start` of the bar (0: no head start). Each day, after intel, it gains
 `telescope_concern_per_day` while the Deep Space Telescope counts as completed (its
 `telescope_alert` flag), plus, on a run's days only, each `concern_per_rank` axis's positive rank (Nationalist) times
-its rate, plus `concern_per_scout_day` for each scout here (there is no base rate), × `earth_concern_growth_mult` (Cortex keys, [cortex.md](cortex.md); Society's track passive, +2% a node reached, [earth_tech_rows.md](earth_tech_rows.md)), up to the full bar. It never falls for any reason within a timeline, a
+its rate, plus `concern_per_scout_day` for each scout here, plus what the day's Warn Earth runs add (below; there is no base rate), × `earth_concern_growth_mult` (Cortex keys, [cortex.md](cortex.md); Society's track passive, +2% a node reached, [earth_tech_rows.md](earth_tech_rows.md)), up to the full bar. It never falls for any reason within a timeline, a
 retirement included; the gap runs it day by day, the Telescope and the scouts adding (×
 `gap_concern_growth_mult`, a Cortex talent's) and rank nothing (489, Matt: rank counts only while a run is played). A fall starts it
 over with the timeline. The state keeps what built it (`concern_from`: the opening fill, each
 day's rise split over that day's terms by share, a talent's one-off add), for the Space view's
 alert hover; no rule reads it. **The Telescope's rate** is sized so a Telescope standing from a
-timeline's first day (timeline 1's always is) fills about 50% of the bar by the first scout (Matt, 598; room left under
-the bar keeps Nationalist ranks worth having):
-`telescope_concern_per_day ≈ 0.5 × concern_max / ((the first flight's year − act2_year) × days_per_year)`.
-Rebuilt late, it gives less. The screen shows the bar from the first scout on (display only).
+timeline's first day (timeline 1's always is) fills about 25% of the bar by the first scout (Matt, 658; room left under
+the bar keeps Nationalist ranks and Warn Earth worth having):
+`telescope_concern_per_day ≈ 0.25 × concern_max / ((the first flight's year − act2_year) × days_per_year)`.
+Rebuilt late, it gives less. The screen shows the bar from timeline 1's first scout on, and in every later
+timeline from its first day (display only; `scouts_seen`).
+**Warn Earth** (Matt, 658; `scouts::warn`): each run of the command adds its row's `alert` × `earth_concern_growth_mult`
+at once, up to the full bar. It is open from every later timeline's first day (the `later_timeline` flag) and needs no
+research. With the bar full a run is done and costs nothing ([commands.md](commands.md), *Warn Earth*). It has its own
+line in what built the bar and in the day's rise (the last day's runs).
 **The Nationalist's rate** (489, Matt) is sized so rank 5 alone, with no Telescope or scouts and
 before growth bonuses, fills the whole bar in 15 years of runs:
 `concern_per_rank = concern_max / (15 × days_per_year × 5)`.
@@ -30,10 +35,8 @@ before growth bonuses, fills the whole bar in 15 years of runs:
 **Production** runs while the bar does: from a timeline's first day (timeline 1's: the reveal). Each day Earth banks `K × fill / days_per_year` ship points, `fill` the alert
 level over `concern_max`.
 **Shipyard output** `K` (Matt, 255; `scouts::points_per_year`) is its own curve by the calendar,
-not Earth Tech's points: `K = (production_base + production_growth × years) × L` (327:
-255's 300 and 12 times 2, then ×1.25 more in item 600, as timelines after the first are twenty years shorter since 598;
-the player's ship price moves apart from it:
-[../scaffold-battle.md](../scaffold-battle.md), *Arrival*), `years`
+not Earth Tech's points: `K = (production_base + production_growth × years) × L` (658, Matt: flatter than
+before, with the same total over a full-bar timeline, so the years before the scouts count for more), `years`
 the calendar years since 2100 (calendar day 0), and `L` the level multiplier
 (`earth_production_mult`: Total Mobilization, the Industry track's lever, the Orbital Drydock's copies
 ([projects-rows.md](projects-rows.md)), **shipments**, below, a Cortex talent, the Nationalist rank-10 passive, [ideology.md](ideology.md), [Achievements](achievements.md) row 4) applied at once. The state keeps the figure set on the timeline's first

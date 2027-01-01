@@ -21,7 +21,7 @@ of every run.
 | `quest_complete` | the quest is completed (in any run) |
 | `boredom_phase` | the run's boredom phase is at least `phase` ([boredom.md](boredom.md)) |
 | `flag` | the career flag `flag` is set and the chain quest `beside` is active or done (a side quest hangs beside it in Story, below, so it never runs unseen) |
-| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; Busy Skies) |
+| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; Busy Skies). A one-off event with it fires as the next timeline opens (658) |
 
 **Conditions** (`condition` on the row, and on each sub-objective): the table is
 [events-conditions.md](events-conditions.md).
@@ -164,8 +164,8 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   `act2` (501), 2.i on `retired_in_act2`, set by any retirement but Act 1's end (564).
 - **`ongoing`:** five silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
-  1's last day, as the calendar starts after the events' check; `later_timeline`, setting `later_timeline` once a
-  timeline has fallen; `first_retirement`, which
+  1's last day, as the calendar starts after the events' check; `later_timeline`, setting `later_timeline` and
+  `scouts_seen` as timeline 1 ends, before timeline 2's first day (658); `first_retirement`, which
   Act 1's end fires at once, as it fires every one-off event then holding, 297;
   `a_voice_projects`: Projects with Lunar Cartography); the first meetings with
   the speculators (their first wave of the run) and ATLAS (his, silent, opens the Adversaries panel once

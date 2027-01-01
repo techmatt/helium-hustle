@@ -52,7 +52,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   failure still moves on to the next line at the day's end.
 - **Goals an `if` skips hold the block (Matt, Dec 22; 456).** When an `if` chain skips everything
   under it, each line there with an unmet goal marks the pass not done, as if it had run and
-  fallen short: `up to N`, `up to rank K`, `research X`, `research cheapest`, `pick <part>` or `fund <project>` (a repeatable one's: 466, below). A line without
+  fallen short: `up to N`, `up to rank K`, `research X`, `research cheapest`, `pick <part>`, `warn earth` (658) or `fund <project>` (a repeatable one's: 466, below). A line without
   a goal counts neither way, nor does a locked line, a false `while`'s body, or what an `if` on the
   run or timeline number skips (joined to another reading: only if the other part alone is false).
   A chain that ran a branch, `else` included, counts that branch only. A block may now loop for

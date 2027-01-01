@@ -68,7 +68,7 @@ export function Adversaries({ v }: { v: View }) {
   );
 }
 
-/** The swarm's card (225), from the career's first scout: its scouts here, its intel rank
+/** The swarm's card (225), from the career's first scout or timeline 1's end: its scouts here, its intel rank
  * and what that does. Its scouts come on the calendar (docs/rules/scouts.md). */
 function SwarmCard({ v }: { v: View }) {
   const sw = v.swarm!;

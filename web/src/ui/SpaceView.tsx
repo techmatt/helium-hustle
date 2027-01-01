@@ -34,7 +34,7 @@ import { hullPercent } from './spacePlace';
 import { BattleAheadView } from './BattleAhead';
 import { panelText } from '../panelText';
 
-/** The takeover the `space` nav tile opens (its tile shows from the career's first scout). */
+/** The takeover the `space` nav tile opens (its tile shows from the career's first scout or timeline 1's end). */
 export const spaceTakeover: Takeover = {
   id: 'space',
   label: 'Space',
@@ -186,6 +186,10 @@ function CountdownMore({ sw, v }: { sw: SwarmView; v: View }) {
   );
 }
 
+/** (658) Nothing raises the alert level, and it isn't full: a later timeline's first day, its Telescope
+ * not built, no scout here. */
+const still = (sw: SwarmView) => sw.concern_parts.length === 0 && Number(sw.concern) < Number(sw.concern_max);
+
 /** The alert level's breakdown (355: the panel its overlay bar opens). */
 function ConcernMore({ sw }: { sw: SwarmView }) {
   const full = Number(sw.concern) >= Number(sw.concern_max);
@@ -194,7 +198,11 @@ function ConcernMore({ sw }: { sw: SwarmView }) {
       <div><PanelLine id="space.alert_runs" vars={{ share: <b>{alertPercent(sw.concern_fill)}</b> }} /></div>
       {/* 329: each part and the total at two places (the Telescope's 0.274 read "+0.3"
           and a scout's 10 "+10" over a total "+10"). */}
-      <Parts parts={sw.concern_parts} fmt={(x) => `+${num(x, 2)}`} total={['A day', full ? 'full' : `+${num(sw.concern_per_day, 2)}`]} />
+      {still(sw) ? (
+        <div class="muted"><PanelLine id="space.alert_still" /></div>
+      ) : (
+        <Parts parts={sw.concern_parts} fmt={(x) => `+${num(x, 2)}`} total={['A day', full ? 'full' : `+${num(sw.concern_per_day, 2)}`]} />
+      )}
       {sw.concern_built.length > 0 && (
         <>
           <div class="muted"><PanelLine id="space.alert_built_by" /></div>
@@ -214,11 +222,9 @@ function alertHover(sw: SwarmView): string {
   const day = sw.concern_parts.map((p) => `${p.label}: +${num(p.amount, 2)} a day`);
   const built = sw.concern_built.map((p) => `${p.label}: ${num(p.amount, 0)}`);
   return [
-    full ? panelText('space.alert_full') : panelText('space.alert_rises', { per_day: num(sw.concern_per_day, 2) }),
+    full ? panelText('space.alert_full') : still(sw) ? panelText('space.alert_still') : panelText('space.alert_rises', { per_day: num(sw.concern_per_day, 2) }),
     ...(full ? [] : day),
-    '',
-    panelText('space.alert_built_total', { alert: num(sw.concern, 0) }),
-    ...built,
+    ...(built.length > 0 ? ['', panelText('space.alert_built_total', { alert: num(sw.concern, 0) }), ...built] : []),
   ].join('\n');
 }
 

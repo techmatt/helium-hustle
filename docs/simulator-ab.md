@@ -15,7 +15,8 @@ Each value is an arm, compared with the first on the same seeds. A target is a c
 (`content:FILE.ID.PATH`: the row `ID` of `content/FILE.json`, then the keys to the value), a
 config param (`set:MODULE.KEY`), a player knob (`knob:NAME`) or whole knob lists (`knobs`); no commit and no build: a content
 arm's reads take `--content-set FILE.ID.PATH=VALUE` (any command but `ab` does), which changes that one
-value for the process, and `timelines` takes `--set` as `compare` does.
+value for the process (658: an id `@GROUP` is every row of that `group`, and a value `xN` N times each number there, so
+`projects.@ships.costs=x1.3` plays every ship, AEGIS too, at 1.3 times its price), and `timelines` takes `--set` as `compare` does.
 
 - **The fork** (`--from-timeline K`): each seed's career is played once, at the shipped
   numbers, to timeline K's start and saved; every arm plays on from that state for `--timelines`

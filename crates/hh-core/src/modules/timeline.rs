@@ -320,6 +320,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     start_timeline(r, g, number + 1);
     super::events::recall_cards(g);
     super::career::new_run(r, g);
+    super::events::fire_fell(r, g);
     super::events::fire_cards(r, g);
     super::cortex::timeline_start(r, g);
     // 609: a win completes its quest here, not at the new timeline's first day: the page shows that

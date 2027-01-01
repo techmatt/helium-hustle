@@ -104,7 +104,7 @@ shown at any point this career (376; one not shown now is grayed), idle and retu
 each such resource but land and processors, and the count of each building owned now or
 earlier this career (`Career.owned_buildings`), the ideology ranks once the Ideologies panel
 is open and a Tech level for each track the Earth Tech screen shows once that panel is open;
-Year, Years to the arrival and Alert level once there is a timeline; demand once it is shown; each traded good's speculators once a wave has landed this run; the speculators' countdown once
+Year and Years to the arrival once there is a timeline; Alert level with the alert bar (658: from timeline 1's first scout, then from each timeline's first day; typed earlier, it reads all the same); demand once it is shown; each traded good's speculators once a wave has landed this run; the speculators' countdown once
 one has landed in the career, with Threat Forecasting a wave target per traded good; ATLAS's countdown and ask once
 he is met, with Threat Forecasting his next action per action; with Metaprogramming, from Act 2, Run number, and Timeline with a timeline; (472) each research item and project shown now, done, or shown earlier this career (grayed when neither shown nor done), a repeatable project also by its completions. **A per-thing
 gauge is one entry** (295): each reading carries its group (`view::reading_group`: Daily

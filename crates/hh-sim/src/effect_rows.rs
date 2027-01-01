@@ -526,6 +526,7 @@ fn command_rows(x: &hh_core::content::Command) -> Vec<Row> {
         }
         Some(CommandEffect::Promote { good }) => v.push(row(format!("lifts {} demand", res(good)), "flag")),
         Some(CommandEffect::Fund { axis }) => v.push(row(format!("pushes {axis}"), "flag")),
+        Some(CommandEffect::WarnEarth { alert }) => v.push(row("alert level", "add").value(*alert)),
         Some(CommandEffect::LoadPads) => v.push(row("loads pads", "flag")),
         Some(CommandEffect::LaunchFullPads) => v.push(row("launches full pads", "flag")),
         Some(CommandEffect::Dream) => v.push(row("Dream's relief", "flag")),

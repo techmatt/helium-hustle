@@ -11,7 +11,7 @@ use crate::state::ScoutGone;
 use crate::{Fx, GameState, Rules};
 
 /// Plays the calendar's step until calendar day `day` (or a fall).
-fn calendar_to(r: &Rules, g: &mut GameState, day: u64) {
+pub(super) fn calendar_to(r: &Rules, g: &mut GameState, day: u64) {
     let ended = g.saga.ended;
     while g.saga.ended == ended && g.saga.timeline.as_ref().unwrap().day < day {
         timeline::tick(r, g);
@@ -467,15 +467,24 @@ fn timeline_one_concern_fills_from_the_first_scout() {
     let v = r.view(&g).swarm.into_inner().unwrap();
     assert_eq!(v.output_per_year, v.points_per_year * v.concern_fill, "output is production times the fill");
     assert!(v.output_per_year < v.points_per_year);
-    // Full in (max - start) / a day's growth days: under 3 years with one scout.
-    let full = ((p.concern_max - p.concern_max * p.concern_start) / day).floor_int() as u64 + 1;
-    assert!((800..1100).contains(&full), "about 2.7 years: {full} days");
-    calendar_to(&r, &mut g, first + full - 2);
-    let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-    assert!(sw.concern < p.concern_max && sw.scouts.len() == 1, "{}", sw.concern);
-    calendar_to(&r, &mut g, first + full + 1);
+    // Each living scout adds its own (658: 2 a day, so the later flights fill it, over years).
+    let max = p.concern_max;
+    loop {
+        let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+        let (was, day) = (sw.concern, g.saga.timeline.as_ref().unwrap().day);
+        if was == max {
+            assert!((8 * 365..14 * 365).contains(&(day - first)), "full in 8 to 14 years: {} days", day - first);
+            break;
+        }
+        calendar_to(&r, &mut g, day + 1);
+        let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+        assert!(sw.concern >= was && sw.concern <= max);
+        if !sw.scouts.is_empty() {
+            assert!(sw.concern >= max.min(was + p.concern_per_scout_day), "a scout raises it: {was} {}", sw.concern);
+        }
+    }
     let v = r.view(&g).swarm.into_inner().unwrap();
-    assert_eq!((v.concern, v.output_per_year), (p.concern_max, v.points_per_year), "full: the whole production");
+    assert_eq!((v.concern, v.output_per_year), (max, v.points_per_year), "full: the whole production");
     // Never falls: full through the rest of the timeline (scouts destroyed included).
     let arrival = g.saga.timeline.as_ref().unwrap().arrival;
     calendar_to(&r, &mut g, arrival - 1);
@@ -557,10 +566,10 @@ fn the_telescope_raises_the_alert_level() {
     calendar_to(&r, &mut g, to);
     assert_eq!(concern(&g), held, "no Telescope: no rise, no fall");
     // The relation the param is sized by (docs/rules/production.md): a Telescope standing from a
-    // timeline's first day fills about 50% of the bar by `first_year` (598, Matt).
+    // timeline's first day fills about 25% of the bar by `first_year` (658, Matt).
     let days = (p.first_year - r.p.timeline.act2_year) * r.p.economy.days_per_year;
     let fill = (p.telescope_concern_per_day.mul_int(days) / p.concern_max).to_f64();
-    assert!((0.495..0.505).contains(&fill), "about 50% by the first scout: {fill}");
+    assert!((0.24..0.26).contains(&fill), "about 25% by the first scout: {fill}");
 }
 
 /// 330 (Matt, Dec 11; 329's finding): timeline 1's yards build before the first scout, but

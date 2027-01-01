@@ -131,11 +131,15 @@ function ResourceCard({ v, id, foot, note }: { v: View; id: string; foot: boolea
   );
 }
 
-function TermCard({ id }: { id: string }) {
+function TermCard({ v, id }: { v: View; id: string }) {
   const t = TERMS[id] ?? { name: id, tile: 'story' };
   return (
     <Frame color="var(--info)" icon={<NavIcon id={t.tile} size={20} />} name={t.name} kind="term">
-      <p class="hc-text">{helpText(`term_help.${id}`)}</p>
+      <p class="hc-text">
+        {helpText(`term_help.${id}`)}
+        {/* 658: what raises the alert level, the player's command too once it is open. */}
+        {id === 'alert' && v.commands.some((c) => c.id === 'warn_earth' && c.unlocked) && <> <PanelLine id="term_help.alert_warn" /></>}
+      </p>
     </Frame>
   );
 }
@@ -319,7 +323,7 @@ function Body({ v, t }: { v: View; t: HTMLElement }) {
   if (help) {
     const [kind, id] = [help.slice(0, help.indexOf(':')), help.slice(help.indexOf(':') + 1)];
     if (kind === 'res') return <ResourceCard v={v} id={id} foot={t.matches('tr.res-row:not(.no-breakdown)')} note={d.helpNote} />;
-    if (kind === 'term') return <TermCard id={id} />;
+    if (kind === 'term') return <TermCard v={v} id={id} />;
     if (kind === 'cmd') return <CommandCard v={v} id={id} count={Number(d.helpCount ?? 1)} note={d.helpNote} locked={d.helpLocked} />;
     if (kind === 'building' || kind === 'research' || kind === 'project' || kind === 'track' || kind === 'part') return <ThingCard v={v} kind={kind} id={id} note={d.helpNote} locked={d.helpLocked} />;
     if (kind === 'loadout') return <LoadoutCard v={v} slot={Number(id)} />;

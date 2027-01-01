@@ -130,6 +130,7 @@ mod var_lines;
 mod variables;
 mod verbs;
 mod view;
+mod warn_earth;
 mod whole_units;
 
 // Tests play whole games, and a game's time goes to the view's state copies: the
@@ -309,10 +310,10 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (docs/rules-changes.md).
-const GOLDEN_REVISION: u32 = 291;
+const GOLDEN_REVISION: u32 = 292;
 const GOLDEN_FINGERPRINT: &str = "83391a522fbe2166";
-const GOLDEN_CONTENT_HASH: &str = "27707eab6988c18e";
-const GOLDEN_CONFIG_HASH: &str = "bacd270c90d13e52";
+const GOLDEN_CONTENT_HASH: &str = "936de40ea6a06639";
+const GOLDEN_CONFIG_HASH: &str = "bbe2daade42a0d1a";
 
 /// The golden game, played once per test binary and shared by the tests that read it
 /// (286: each played its own, ~1.5 s apiece), with what its condition program did on the

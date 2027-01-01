@@ -150,7 +150,7 @@ pub struct Runs {
 /// (581) Why a line's run in full had nothing to do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Idle {
-    /// (417) A `buy` found its resource already full.
+    /// (417) A `buy` found its resource already full, or (658) a `warn earth` the alert level.
     Full,
     /// (561) A `load pads ... above` line found every good at its reserve.
     AtReserve,

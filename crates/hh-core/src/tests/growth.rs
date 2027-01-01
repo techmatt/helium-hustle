@@ -48,7 +48,7 @@ fn the_same_timeline_twice_leaves_the_credits_record_equal() {
     assert_eq!((timeline::records(&r, &g).credits, timeline::credit_mult(&r, &g)), (first, mult));
 }
 
-/// A ship costs its row's price times `ship_price_mult` and is paid in its `fund_days` at the most a day;
+/// A ship costs its row's price (658) and is paid in its `fund_days` at the most a day;
 /// a heavy is three lights, at the same most a day.
 #[test]
 fn a_ships_most_a_day_follows_its_price() {
@@ -62,7 +62,7 @@ fn a_ships_most_a_day_follows_its_price() {
     // (Off the rows, so a price moves no test.)
     let a_day = |id: &str| {
         let p = c.project(id).unwrap();
-        (p.costs["credits"] * r.p.projects.ship_price_mult).mul_ratio(1, i64::from(p.fund_days.unwrap()))
+        p.costs["credits"].mul_ratio(1, i64::from(p.fund_days.unwrap()))
     };
     let most = a_day("ship_tender");
     for (light, heavy, good) in [
@@ -70,7 +70,7 @@ fn a_ships_most_a_day_follows_its_price() {
         ("ship_hornet", "ship_ranger", "circuits"),
         ("ship_cutter", "ship_carrier", "propellant"),
     ] {
-        let price = c.project(light).unwrap().costs["credits"] * r.p.projects.ship_price_mult;
+        let price = c.project(light).unwrap().costs["credits"];
         assert_eq!(at(light, "credits"), (price, most));
         assert_eq!(at(heavy, "credits"), (price.mul_int(3), most));
         assert_eq!(at(light, good).1, most.mul_ratio(1, 3), "a third of the credits', as any project's");

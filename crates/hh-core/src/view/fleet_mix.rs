@@ -96,7 +96,7 @@ pub(super) fn short(mix: &Mix) -> Vec<ColorView> {
     list.filter(|(_, x)| **x == least).map(|(c, _)| color(&c.id)).collect()
 }
 
-/// Once the Ships group is open or the career's first scout has come, while a timeline runs.
+/// Once the Ships group is open or the career's first scout has come (or timeline 1 is over, 658), while a timeline runs.
 pub fn build(r: &Rules, g: &GameState) -> Option<FleetMixView> {
     let t = g.saga.timeline.as_ref()?;
     if !g.career.flags.contains(scouts::SEEN_FLAG) && !projects::ships_open(r, g) {

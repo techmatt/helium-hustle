@@ -245,7 +245,7 @@ pub struct WarshipView {
     pub max_hull: Fx,
 }
 
-/// From a scout's first coming in the career (`scouts::SEEN_FLAG`) while a timeline runs.
+/// From a scout's first coming in the career or timeline 1's end (`scouts::SEEN_FLAG`) while a timeline runs.
 pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     let t = g.saga.timeline.as_ref()?;
     if !g.career.flags.contains(scouts::SEEN_FLAG) {
@@ -302,10 +302,17 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         .collect();
     // The growth multiplier's share (the Cortex's, 266; Society's track passive, 270) as its
     // own part, named by its sources, a talent with its effect, so the parts sum to the total.
+    // (658) Warn Earth's runs on the last day, among the day's rise and multiplied as the rest is.
+    let warned = g.run.today.warned;
+    if warned > Fx::ZERO {
+        let label = crate::content::content().commands.iter().find(|c| c.warns().is_some()).map(|c| c.name.as_str());
+        concern_parts.push(PartView { label: format!("{}, the last day", label.unwrap_or_default()), amount: warned });
+    }
+    let concern_per_day = scouts::concern_per_day(r, g, sw, false).saturating_add(scouts::warn_gain(r, g, warned));
     let summed = concern_parts.iter().fold(Fx::ZERO, |s, p| s.saturating_add(p.amount));
-    let talents = scouts::concern_per_day(r, g, sw, false) - summed;
+    let talents = concern_per_day - summed;
     if talents != Fx::ZERO {
-        let names: Vec<String> = crate::modifiers::modifier_sources(r, g, "earth_concern_growth_mult")
+        let names: Vec<String> = crate::modifiers::modifier_sources(r, g, scouts::GROWTH_KEY)
             .into_iter()
             .map(|(s, _)| s.label_and_effect())
             .collect();
@@ -315,6 +322,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     let built_label = |k: &str| match k {
         scouts::START_KEY => "Start of the timeline".to_string(),
         scouts::TALENTS_KEY => "Talents".to_string(),
+        scouts::WARN_KEY => "Warn Earth".to_string(),
         "telescope" => "Deep Space Telescope".to_string(),
         "scouts" => "Scouts".to_string(),
         k => k.strip_prefix("rank:").map_or_else(|| k.to_string(), |a| format!("{} ranks", capitalize(a))),
@@ -378,7 +386,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         concern: sw.concern,
         concern_max: p.concern_max,
         concern_fill: scouts::fill(r, sw),
-        concern_per_day: if sw.concern < p.concern_max { scouts::concern_per_day(r, g, sw, false) } else { Fx::ZERO },
+        concern_per_day: if sw.concern < p.concern_max { concern_per_day } else { Fx::ZERO },
         concern_parts,
         concern_built,
         points_per_year: scouts::points_per_year(r, g),

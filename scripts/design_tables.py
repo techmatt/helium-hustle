@@ -108,13 +108,8 @@ class Data:
         self.buildings = load("buildings")
         self.commands = load("commands")
 
-    def costs(self, costs, mult=1):
-        return ", ".join(f"{num(Decimal(a) * mult)} {self.resources[r]}" for r, a in costs.items())
-
-    def price(self, project):
-        """A project's costs as charged: a Ships-group row's are times `ship_price_mult`."""
-        ship = project.get("group") == "ships"
-        return self.costs(project["costs"], Decimal(self.params["projects"]["ship_price_mult"]) if ship else 1)
+    def costs(self, costs):
+        return ", ".join(f"{num(Decimal(a))} {self.resources[r]}" for r, a in costs.items())
 
     def quest(self, id):
         return self.events[id]["title"]
@@ -242,7 +237,7 @@ def opened(d, tech, effects):
                        if r["type"] == "flag" and r["flag"] in FLAG_AMOUNTS]
             does = join([*shown(card), *amounts, *shown(card, "opens")])
             scope = {"timeline": "", "forever": ", kept forever once finished"}[p["scope"]]
-            out.append(("project", f"Project {p['name']} ({d.price(p)}{scope}): {does}"))
+            out.append(("project", f"Project {p['name']} ({d.costs(p['costs'])}{scope}): {does}"))
     for r in d.research:
         if names_tech(r["visible_when"], tech):
             if r["visible_when"]["type"] != "earth_tech":
@@ -465,7 +460,7 @@ def ideology(d):
         for rank in p["milestone_ranks"]:
             held = [x for x in d.projects if x["unlock"] == {"type": "ideology_rank", "axis": axis, "rank": rank}]
             for x in held:
-                body.append([str(rank), "project", f"{x['name']} ({d.price(x)}; funding it needs rank "
+                body.append([str(rank), "project", f"{x['name']} ({d.costs(x['costs'])}; funding it needs rank "
                              f"{rank // divisor}): {join(shown(d.cards[f'projects:{x['id']}']))}"])
             if rank == p["passive_rank"]:
                 rows = d.cards[f"ideology:{axis}.passive"]["rows"]

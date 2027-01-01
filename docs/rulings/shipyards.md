@@ -21,8 +21,9 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   still sets the warship share. **Upgrades are level multipliers** on the whole figure at once
   (Total Mobilization ×1.5): production = (X + Y × years) × level multipliers, each source a line
   in the Space screen's production dropdown (255's growth rows, which multiplied Y from the day
-  reached, went with 271's grid). X and Y are calibrated (no upgrades) to [battle.md](battle.md), *Timeline 1's first wave can be won*; both
-  +25% for the eighty-year timelines (Matt, Dec 30; 600).
+  reached, went with 271's grid). **X is 1,650 and Y 15 (Matt, Jan 1; 658):** full output goes from 1,950 a year in 2120 to 3,150 in
+  2200 (was 1,350 to 3,750), and a full bar for a whole timeline makes the same total as before. Why: the years before the
+  scouts should count for more. Timeline 1 is weaker for it, accepted ([scouts.md](scouts.md), *Calibration*).
   **The investment lever (Matt, Dec 5; message 8310):** X and Y stay the base (passive never
   wins wave 1); rows that strengthen the fleet sit past passive's third of the track,
   so only what HELIOS sends reaches them (or Focus, itself bought by sends' record

@@ -13,7 +13,7 @@ pub const RATE_KEY: &str = "project_rate_mult";
 fn credits_a_day(r: &Rules, g: &GameState, p: &Project) -> Fx {
     match p.fund_days {
         None => r.p.projects.credits_per_day,
-        Some(days) => grown(p, row_cost(r, p, CREDITS), completions(g, p)).mul_ratio(1, i64::from(days)),
+        Some(days) => grown(p, row_cost(p, CREDITS), completions(g, p)).mul_ratio(1, i64::from(days)),
     }
 }
 

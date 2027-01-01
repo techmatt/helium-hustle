@@ -228,6 +228,9 @@ impl Content {
                     self.buildings.iter().any(|b| b.category == *target),
                     format!("{w}: overclock target {target:?} is no building category"),
                 ),
+                Some(CommandEffect::WarnEarth { alert }) => {
+                    need(*alert > Fx::ZERO, format!("{w}: its alert must be above 0"))
+                }
                 _ => {}
             }
         }

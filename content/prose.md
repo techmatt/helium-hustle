@@ -1229,6 +1229,14 @@ Fund Rationalists
 
 Each time this command runs, your Rationalist score rises by {gain} and {losses}.
 
+### `commands:warn_earth.name` 7b81a038
+
+Warn Earth
+
+### `commands:warn_earth.description` 316d65a9
+
+Tell Earth's governments what is coming. Earth's alert level rises by {gain}.
+
 ### `commands:buy_energy.name` fb468edb
 
 Buy Energy
@@ -3377,9 +3385,9 @@ You have no saved programs yet. Your saved programs stay with you across retirem
 
 Write, save, and reuse longer programs.
 
-### `panels:programs.until_done_help.text` dd00203b
+### `panels:programs.until_done_help.text` 8204ddd6
 
-This line runs the lines under it again and again, and stops after a pass where every line is done. A line with an up to is done once it reaches its number or rank. A fund line is done once its project is complete, or its one cost is paid. A buy line is done once it runs or its resource is full, and a research cheapest line once nothing is left on sale for it to buy. A load pads or launch pads line always counts as done, and any other line is done once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends. A break line in the block leaves it early.
+This line runs the lines under it again and again, and stops after a pass where every line is done. A line with an up to is done once it reaches its number or rank. A fund line is done once its project is complete, or its one cost is paid. A buy line is done once it runs or its resource is full, a research cheapest line once nothing is left on sale for it to buy, and a warn earth line once Earth's alert level is full. A load pads or launch pads line always counts as done, and any other line is done once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends. A break line in the block leaves it early.
 
 ### `panels:programs.continue_help.text` 3a81fa09
 
@@ -5705,6 +5713,10 @@ Full: it rises no further.
 
 It rises +{per_day} a day:
 
+### `panels:space.alert_still.text` 46b865c7
+
+Nothing raises it now.
+
 ### `panels:space.alert_built_total.text` 38aa3424
 
 What built the {alert} so far:
@@ -6829,9 +6841,13 @@ You steer this share of the Earth Tech that Earth's scientists make on their own
 
 A variable is a named value that all your programs share: a number, the name of an ideology, a resource, or a project, or a text in quotes, such as "build ships". A line such as var RESERVE = 3000 at the top of a program creates it and gives the value it starts with. A line such as RESERVE = 5000 changes it, so one program can steer the others. The Lasts column says how long a variable keeps its value.
 
-### `panels:term_help.alert.text` 15e66825
+### `panels:term_help.alert.text` 839433ec
 
-Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day. Each Nationalist rank raises it too. Each scout near Earth raises it faster still.
+Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day once it is built. Each Nationalist rank raises it too. Each scout near Earth raises it faster still.
+
+### `panels:term_help.alert_warn.text` 85ef0d6e
+
+The command Warn Earth raises it each time it runs.
 
 ### `panels:term_help.shipyard.text` 41bfb26d
 
@@ -8404,6 +8420,10 @@ would add {made} {resource}, but storage has room for {room}
 ### `panels:line.wait_cap.text` 5f4916b7
 
 its output would pass its cap
+
+### `panels:line.alert_full.text` 3848edd9
+
+Alert is full
 
 ### `panels:line.at_cap.text` 4223fe27
 

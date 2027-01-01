@@ -100,7 +100,7 @@
     },
     "projects": {
       "variant": "drain",
-      "params": { "credits_per_day": "40", "other_divisor": 3, "energy_per_day": "50", "rank_fund_divisor": 2, "ship_price_mult": "1.5" }
+      "params": { "credits_per_day": "40", "other_divisor": 3, "energy_per_day": "50", "rank_fund_divisor": 2 }
     },
     "shipments": {
       "variant": "arc1",
@@ -212,11 +212,11 @@
         "jammer_intel_per_day": "6",
         "concern_max": "10000",
         "concern_start": "0",
-        "telescope_concern_per_day": "0.3425",
+        "telescope_concern_per_day": "0.1712",
         "concern_per_rank": { "nationalist": "0.3653" },
-        "concern_per_scout_day": "10",
-        "production_base": "750",
-        "production_growth": "30",
+        "concern_per_scout_day": "2",
+        "production_base": "1650",
+        "production_growth": "15",
         "launches_per_percent": "8",
         "last_credits_points": "0.04",
         "fight_seconds_per_day": "0.0016",

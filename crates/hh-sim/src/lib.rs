@@ -64,7 +64,7 @@ static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 pub const USAGE: &str = "usage:
   hh-sim --help                                    this usage (also printed, as an error, with no command)
   any command but `ab` (farm reads too) takes --battle-config F: play battle config F in place of the built-in configs/battle.json (337; `battle` reads its own --config)
-  and --content-set FILE.ID.PATH=VALUE: one content number changed for this process (394: buildings.fusion_plant.produces.energy=40)
+  and --content-set FILE.ID.PATH=VALUE: one content number changed for this process (394: buildings.fusion_plant.produces.energy=40; every ship's price: projects.@ships.costs=x1.3)
   hh-sim run [--config F] [--seed S] [--ticks N] [--policy P] [--scenario NAME | --scenario-file F] [--save F] [--json]
   hh-sim replay [--summary] RECORD.json...   --summary: each end state as `run` prints it
   hh-sim show [--config F]
