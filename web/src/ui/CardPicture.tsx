@@ -1,4 +1,4 @@
-// The picture at the top of a new system's card (603, Matt; docs/rulings/story-ui.md, *A card for
+// The picture at the top of a new system's card (603, Matt; docs/rulings/system-cards.md, *A card for
 // each new system*): the page's nav button and the one thing to look at there, sharp, everything
 // around them blurred (`.cardpic-soft`). What it points at is the event's `shows`
 // (content/events.json); it is drawn from the game's own pieces, so it follows the theme.
@@ -17,9 +17,6 @@ import { EmblemDisc, color as trackColor } from './EarthTechNode';
 import { Chip, NavIcon } from './icons';
 import { pictureTiles, type PictureTiles } from './navSlots';
 import { capitalize } from '../format';
-
-/** The factions, in the Ideologies view's order. */
-const AXES = ['nationalist', 'humanist', 'rationalist'];
 
 /** `count` words of the filler from its word `from` on, wrapping round: it is only ever blurred. */
 function filler(from: number, count: number): string {
@@ -65,7 +62,7 @@ function NavPiece({ nav, whole }: { nav: PictureTiles; whole: boolean }) {
 function pagePiece(v: View, shows: ShowsView): ComponentChildren {
   if (shows.adversary) return <AdversaryPiece id={shows.adversary} />;
   if (shows.tracks.length > 0) return <TracksPiece tracks={shows.tracks} />;
-  if (shows.panel === 'ideologies') return <FactionsPiece />;
+  if (shows.panel === 'ideologies') return <FactionsPiece axes={v.ideology.map((a) => a.axis)} />;
   if (shows.panel === 'cortex' && v.cortex) return <CortexMiddle nodes={v.cortex.nodes} />;
   if (shows.ship) return <ShipsPiece ship={shows.ship} />;
   if (shows.panel === 'retirement') return <CarriesPiece />;
@@ -135,10 +132,10 @@ function CarriesPiece() {
   );
 }
 
-function FactionsPiece() {
+function FactionsPiece({ axes }: { axes: string[] }) {
   return (
     <div class="ideo-cols">
-      {AXES.map((a, i) => (
+      {axes.map((a, i) => (
         <div key={a} class={`ideo-col axis-tone-${a}`}>
           <h3 class={`ideo-col-name axis-${a}`}>
             <Soft>

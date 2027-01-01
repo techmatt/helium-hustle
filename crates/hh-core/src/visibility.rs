@@ -15,7 +15,7 @@ pub fn shows(g: &GameState, v: &Visibility) -> bool {
         Visibility::EventCompleted { event } => g.run.events.contains_key(event),
         Visibility::EventSeen { event } => g.career.seen_events.contains(event),
         Visibility::ResearchPurchased { research } => g.run.research.contains(research),
-        Visibility::ShipmentsCompleted { count } => g.career.lifetime.shipments + g.run.stats.shipments >= *count,
+        Visibility::ShipmentsCompleted { count } => g.career_shipments() >= *count,
         Visibility::QuestCompleted { quest } => g.career.completed_quests.contains(quest),
         Visibility::QuestActive { quest } => events::quest_open_or_done(g, quest),
         Visibility::Flag { flag } => crate::modules::career::flag_set(g, flag),

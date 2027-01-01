@@ -540,7 +540,7 @@ fn many(r: &Reading) -> bool {
     }
 }
 
-/// Why a tab's light names line `l` of `p`, that ran today with `outcome`, in the words of its row:
+/// Why a tab's light names line `e`, that ran today with `outcome`, in the words of its row:
 /// its trouble (a run failed or was skipped), or with none that it fell short of what it asks for.
 /// `res`: its result (none after a reload); `short`: what it was short of today; `unready`: a pad
 /// line that is done and was no goal met.

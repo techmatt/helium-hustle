@@ -52,7 +52,7 @@ from pathlib import Path
 import engine_text
 import text_sheet
 from text_check import sentences
-from text_forms import COMPACT_HEAD, PANEL, PARAGRAPH, parse
+from text_forms import COMPACT_HEAD, PARAGRAPH, one_line, parse
 from text_strings import read_all, rows_of
 
 HOLE = re.compile(r'\{\w*[^{}]*\}')
@@ -60,11 +60,6 @@ HOLE = re.compile(r'\{\w*[^{}]*\}')
 
 class Bad(Exception):
     pass
-
-
-def split_text(text):
-    """A text in the edits' form: one line."""
-    return text.replace('\n\n--\n\n', PANEL).replace('\n\n', PARAGRAPH)
 
 
 def read_batches(paths):
@@ -186,7 +181,7 @@ def edited(e, texts):
             raise Bad(f'{e["at"]}: {i} is in Matt\'s own words ({fixed[i]}): ask him with `?`')
         if e['pairs'] and e['pairs'][0][0] is None and texts[i] != texts[e['ids'][0]]:
             raise Bad(f'{e["at"]}: {i} reads otherwise than {e["ids"][0]}: a whole new text takes its own `@`')
-        old = new = split_text(texts[i])
+        old = new = one_line(texts[i])
         for a, b in e['pairs']:
             if e['kind'] == 'ask':
                 if a not in old:
@@ -279,7 +274,7 @@ def build(entries, texts, refuse):
     for e in entries:
         if e['kind'] == 'ask':
             edited(e, texts)
-            words = ' … '.join(f'"{a}"' for a, _ in e['pairs']) or ' / '.join(f'"{split_text(texts[i])}"' for i in e['ids'])
+            words = ' … '.join(f'"{a}"' for a, _ in e['pairs']) or ' / '.join(f'"{one_line(texts[i])}"' for i in e['ids'])
             asks.append(f'- **{e["name"]}:** {words} {e["why"]}')
     if refuse - set(range(1, n + 1)):
         raise Bad(f'--refuse: there are {n} numbers')

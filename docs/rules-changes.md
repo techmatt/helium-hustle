@@ -15,8 +15,8 @@ a param): no new mechanic, field, row, id or text. The steps, in place of the li
    that states it takes the new one, then `python scripts/prose.py export`.
 3. `python scripts/rules_change.py` (in the background: the full tests are most of it): regenerates the golden
    constants, the cost, param and design tables and `prose.md`, formats the Rust, runs the static warning checks and
-   clippy, then the full tests once, which write the sim players' games and the checkpoints. It stops at the
-   first failure and names it.
+   clippy, makes the debug checkpoints if they are stale, then runs the full tests once, which write the sim
+   players' games. It stops at the first failure and names it.
 4. If only the players' pins are red, `python scripts/rules_change.py --pins` sets them and goes on from there.
    A red tiers' guard or "the career does not fit" isn't a broken rule either: do what its
    bullet below says.
@@ -94,7 +94,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   touched: `scripts/farm_diff.py`, then `scripts/farm_pair.py`, on a few paired seeds tells changed play from
   changed state. (`set_pins.py` prints each games file's time and warns on one older
   than the rest: the ladder's and hands-off files are written only by the slow lane). A removed or new state field
-  also reddens the tests that load a checkpoint ("bad state JSON") on the first full run, which rebuilds them; they pass on the next (634). A red hands-off loadout test needs a new loadout, not a
+  also reddens the tests that load a checkpoint ("bad state JSON") in a bare `cargo test-all`, which rebuilds them for the next run; the script makes them first (634). A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
   The tiers' guard (`agents::tiers::no_tier_passes_the_one_above_it`, slow lane: one seed, three
   retirements, quests done then rank) is a check, not a pin: `set_pins.py` does not move it, and a small economy
@@ -116,7 +116,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   ([docs/strategies.md](strategies.md)).
 - **The checkpoint career may stop fitting** when the sim players' play moves (393): the rebuild then
   sets the next seed that fits in `configs/sim/checkpoints.json` and says so in one line (512); commit it
-  too. It fails only when none of the next 100 does (docs/checkpoints.md, *Regenerating*), after ~14 minutes in three slow tests at once.
+  too. It fails only when none of the next 100 does (docs/checkpoints.md, *Regenerating*), after some minutes of search, which the script does before the full tests.
   A wave made stronger, or a dearer fleet, can do that (625): first try `hh-sim checkpoints make --find A..B --all --threads 6` on ~24 seeds (~1 min).
 - **A param** added, removed or re-ranged: `target/debug/hh-sim.exe params --write` (after a
   `cargo test-fast`) regenerates the `docs/rules/` param tables, before `cargo test-all` (a test

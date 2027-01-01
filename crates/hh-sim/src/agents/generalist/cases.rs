@@ -40,8 +40,8 @@ pub enum Case {
     /// Earth Tech: tick the track of row `upgrade` until it is reached, rows in table order,
     /// ahead of the nearest next row (272).
     TrackFirst { upgrade: &'static str, why: &'static str },
-    /// Own `upto` of `building` once it is open, ahead of the bit of everything (not under a
-    /// project, 297; under the growth rule at most `pg_run`, 484).
+    /// In Act 2, own up to `pg_run` (484; 0 by default) of `building` once it is open, and at most
+    /// `upto`.
     Build { building: &'static str, upto: u32, why: &'static str },
 }
 
@@ -235,7 +235,7 @@ pub fn table() -> String {
             }
             Case::Pick { upgrade, part, why } => format!("pick {part} at {upgrade}: {why}"),
             Case::TrackFirst { upgrade, why } => format!("reach {upgrade} first: {why}"),
-            Case::Build { building, upto, why } => format!("own {upto} {building}: {why}"),
+            Case::Build { building, upto, why } => format!("own up to `pg_run`, at most {upto}, {building}: {why}"),
         })
         .collect::<Vec<_>>()
         .join("\n")

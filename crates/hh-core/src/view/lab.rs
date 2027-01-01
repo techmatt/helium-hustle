@@ -81,6 +81,6 @@ fn card(r: &Rules, g: &GameState, item: &'static Research, skip: bool) -> Resear
         short: research::short_of(g, cost),
         over_cap,
         keep: keep::research(g, item),
-        effects: super::Shown::new(skip, "effects", || effects::research_card(r, g, item)),
+        effects: Shown::new(skip, "effects", || effects::research_card(r, g, item)),
     }
 }

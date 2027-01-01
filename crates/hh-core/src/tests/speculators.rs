@@ -2,7 +2,7 @@
 //! and a day do to a good's demand level, the waves' timing, size and split, how a crowd
 //! leaves, and a run's fresh start.
 
-use super::support::{assign, hold, own, program, retire};
+use super::support::{assign, hold, own, program, retire, talent, talent_mult};
 use super::{f, rules, set};
 use crate::fx::Fx;
 use crate::modules::economy::CREDITS;
@@ -111,8 +111,8 @@ fn only_a_promote_takes_a_level_past_one() {
     assert!(level <= f("1.25") && level > f("1.24"), "{level}");
 }
 
-/// The Rhetoric talent has each Promote remove 0.2 speculators from its good alone, never below
-/// none; it leaves the lift as it was, and what raises the lift leaves the 0.2.
+/// The Rhetoric talent has each Promote remove speculators from its good alone, never below
+/// none; it leaves the lift as it was, and what raises the lift leaves their number.
 #[test]
 fn only_the_talent_has_a_promote_remove_speculators() {
     let r = rules();
@@ -124,13 +124,14 @@ fn only_the_talent_has_a_promote_remove_speculators() {
     hold(&mut g, "rhetoric-promote", None);
     assert_eq!(demand::promote_share(&r, &g), lift);
     demand::promote(&r, &mut g, "he3");
-    assert_eq!(g.run.markets["he3"].speculators, f("9.8"));
+    let each = talent("rhetoric-promote", "promote_speculators_add");
+    assert_eq!(g.run.markets["he3"].speculators, f("10") - each);
     assert_eq!(g.run.markets["titanium"].speculators, f("10"));
     g.career.projects.completions.insert("market_cornering".into(), 1);
     assert!(demand::promote_share(&r, &g) > lift);
     demand::promote(&r, &mut g, "he3");
-    assert_eq!(g.run.markets["he3"].speculators, f("9.6"), "Market Cornering raises the lift alone");
-    g.run.markets.get_mut("he3").unwrap().speculators = f("0.1");
+    assert_eq!(g.run.markets["he3"].speculators, f("10") - each.mul_int(2), "Market Cornering raises the lift alone");
+    g.run.markets.get_mut("he3").unwrap().speculators = each.mul_ratio(1, 2);
     demand::promote(&r, &mut g, "he3");
     assert_eq!(g.run.markets["he3"].speculators, Fx::ZERO);
 }
@@ -279,19 +280,21 @@ fn talents_and_the_dossier_make_waves_smaller_and_rarer() {
     assert_eq!(speculators::wave_mult(&r, &g), Fx::ONE);
     hold(&mut g, "vigilance-attention", None);
     hold(&mut g, "bridge-rhetoric-vigilance", None);
-    assert_eq!(speculators::wave_mult(&r, &g), f("0.7"));
+    let less = talent_mult("vigilance-attention", "speculator_wave_mult");
+    let ranked = Fx::ONE - talent("bridge-rhetoric-vigilance", "speculator_wave_cut_per_nationalist_rank").mul_int(5);
+    assert_eq!(speculators::wave_mult(&r, &g), less);
     super::set_rank(&r, &mut g, "nationalist", 5);
-    assert_eq!(speculators::wave_mult(&r, &g), f("0.7") * f("0.75"));
+    assert_eq!(speculators::wave_mult(&r, &g), less * ranked);
     // 516: Stats' wave size is that, each talent's share under it.
     let shown = |g: &GameState| {
         let group = r.view(g).active_modifiers.iter().find(|x| x.target == "Speculators").cloned().unwrap();
         (group.items[0].value, group.items[0].sources.iter().map(|s| s.value).collect::<Vec<_>>())
     };
-    assert_eq!(shown(&g), (f("0.7") * f("0.75") - Fx::ONE, vec![f("-0.3"), f("-0.25")]));
+    assert_eq!(shown(&g), (less * ranked - Fx::ONE, vec![less - Fx::ONE, ranked - Fx::ONE]));
     super::set_rank(&r, &mut g, "nationalist", 21);
     assert_eq!(speculators::wave_mult(&r, &g), Fx::ZERO, "never below nothing");
     super::set_rank(&r, &mut g, "nationalist", -3);
-    assert_eq!(speculators::wave_mult(&r, &g), f("0.7"));
+    assert_eq!(speculators::wave_mult(&r, &g), less);
     let left = g.run.waves.left;
     g.career.projects.completions.insert("speculator_dossier".into(), 1);
     assert_eq!(g.run.waves.left, left);
@@ -420,7 +423,7 @@ fn a_career_that_has_met_them_needs_no_launch() {
     let wave_with_no_launch = |g: &mut GameState| {
         income::produce(&r, g, "test", CREDITS, f("50000"));
         to_the_wave(&r, g, "0");
-        assert_eq!((g.career.lifetime.shipments + g.run.stats.shipments, g.run.waves.landed), (0, 1));
+        assert_eq!((g.career_shipments(), g.run.waves.landed), (0, 1));
     };
     retire(&r, &mut g);
     wave_with_no_launch(&mut g);

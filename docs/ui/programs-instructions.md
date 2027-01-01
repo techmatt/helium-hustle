@@ -31,8 +31,8 @@ group never split between them.
   choices the speeds the player has), `retire`, `var <NAME> = <value>` (524: inserts `var VARIABLE = 0`, `VARIABLE_2` when that is taken, after the program's last `var` line or as its first, wherever the caret is; forms: `timeline var <NAME> = <value>` and `forever var <NAME> = <value>`, 527, with the same card), `<variable> = <value>` (its card says that `+`, `-`, `*` and `/` change a number by a step: 607) and its forms (496) `<list> = [<entry>, <entry>, ...]` (inserts `LIST = [1, 2, 3]`,
   `LIST_2` when that is taken) and `<variable> = <list>[<number>]` (a choice per variable and list of one type, by `run number`; grayed with none), `if <reading> <comparison> N:`,
   `while <reading> <comparison> N:` (360: no "[and | or …]"; 492: block lines with their colon), `else:` and (438; a form of `if`) `else if <reading> <comparison> N:` (each only where it fits at the caret),
-  `continue`, `break` (463: only where it fits, in a loop), `breakpoint`, `#`. Commands stay concrete, one entry each (a short fixed list), but (393) the pad
-  commands, which are the Pads group's two entries, and a family's: `overclock <mining |
+  `until done:` (374), `continue` (always), `break` (463: only where it fits, in a loop), `breakpoint`, `#`. Commands stay concrete, one entry each (a short fixed list), but (393) the pad
+  commands, which are the Pads group's two entries, the Buy and Promote groups' one entry each (`buy <resource>`, `promote <good>`; `content/command_groups.json`), and a family's: `overclock <mining |
   factories>` in Commands and `fund <ideology>` (form: `fund <ideology> up to rank K`) beside `fund <project>`, each inserting its
   first command's line (`fund nationalists`). In Blocks a pad row has a good dropdown
   (all, or one good, once program logic is open), Load Pads' with an "above" box after it (561: `100`, `25%` or empty), and a Fund or Overclock row a dropdown

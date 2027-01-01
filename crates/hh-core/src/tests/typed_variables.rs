@@ -454,7 +454,7 @@ fn saved_programs_bring_their_types_back() {
     assert_eq!(g.career.library, Vec::from_iter::<Vec<crate::state::Loadout>>(library));
 }
 
-/// A save from before types: its variables are numbers, its `set` line shows in the new form.
+/// A count edited mid-line keeps the days a `fund` line has done, typed as a number or a name.
 #[test]
 fn an_edited_count_keeps_a_fund_line_s_place() {
     let r = rules();
@@ -502,8 +502,9 @@ fn a_full_buy_stays_full_when_its_variable_moves_on() {
     assert!(full(&g));
 }
 
+/// A number variable is saved as its bare number; a `set` line's JSON reads as the line.
 #[test]
-fn an_older_save_reads_its_variables_as_numbers() {
+fn a_number_variable_and_a_set_line_read_from_their_json() {
     let table: std::collections::BTreeMap<String, VarValue> =
         serde_json::from_str(r#"{"RESERVE":"3000.000000"}"#).unwrap();
     assert_eq!(table["RESERVE"], f("3000").into());

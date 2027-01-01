@@ -11,10 +11,6 @@ fn kinds(r: &Rules, g: &GameState) -> Vec<Option<K>> {
     crate::view::build(r, g).programs[0].results.iter().map(|x| x.as_ref().map(|v| v.kind)).collect()
 }
 
-fn one_processor(r: &Rules, g: &mut GameState) {
-    assign(r, g, 0, 1);
-}
-
 /// The brief's case: a Build it can't afford fails (red), a Sell that runs succeeds (green);
 /// the pass shows whole while the pointer waits at the top, and the next pass's first step
 /// clears the rest.
@@ -22,7 +18,7 @@ fn one_processor(r: &Rules, g: &mut GameState) {
 fn a_failing_build_and_a_selling_line_show_until_the_next_pass_starts() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     set(&mut g, "credits", "0");
     let build = Entry::new(Op::Build { building: "solar_panel".into(), up_to: None });
     put(&r, &mut g, vec![build, Entry::command("cloud_compute", 1), Entry::command("idle", 1)]).unwrap();
@@ -48,7 +44,7 @@ fn a_failing_build_and_a_selling_line_show_until_the_next_pass_starts() {
 fn a_wrap_through_a_trailing_note_keeps_the_new_passs_first_result() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     set(&mut g, "credits", "0");
     let build = Entry::new(Op::Build { building: "solar_panel".into(), up_to: None });
     let note = Entry::new(Op::Note { text: "the end".into() });
@@ -73,7 +69,7 @@ fn a_wrap_through_a_trailing_note_keeps_the_new_passs_first_result() {
 fn a_locked_last_line_stays_red_through_the_wrap() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     // Dream is not researched in a new game: its line is locked, passed over free.
     put(&r, &mut g, vec![Entry::command("idle", 1), Entry::command("dream", 1)]).unwrap();
     assert!(crate::view::build(&r, &g).programs[0].locked[1].is_some(), "Dream is locked");
@@ -107,7 +103,7 @@ fn unaffordable_build() -> Entry {
 fn a_failed_lines_note_stays_until_it_runs_again() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     let day = |g: &mut GameState, titanium: &str| {
         set(g, "energy", "100");
         set(g, "credits", "10000");
@@ -143,7 +139,7 @@ fn a_failed_lines_note_stays_until_it_runs_again() {
 fn a_repeats_good_day_clears_its_note() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     put(&r, &mut g, vec![Entry::command("buy_ice", 3), Entry::command("idle", 1)]).unwrap();
     let mut seen = Vec::new();
     for credits in ["0", "1000", "0"] {
@@ -160,7 +156,7 @@ fn a_repeats_good_day_clears_its_note() {
 fn a_note_stays_through_loop_rounds_and_a_jump() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     let until = Entry::new(Op::UntilDone {});
     let body = |e: Entry| Entry { depth: 1, ..e };
     let up_to = Entry::new(Op::Build { building: "solar_panel".into(), up_to: Some(50) });
@@ -196,7 +192,7 @@ fn a_note_stays_through_loop_rounds_and_a_jump() {
 fn an_edit_to_the_line_a_restart_and_a_load_clear_a_note() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     let start = |g: &mut GameState| {
         put(&r, g, vec![Entry::command("buy_ice", 3), Entry::command("idle", 1)]).unwrap();
         set(g, "energy", "100");
@@ -231,7 +227,7 @@ fn an_edit_to_the_line_a_restart_and_a_load_clear_a_note() {
 fn an_edited_line_loses_its_result() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     put(&r, &mut g, vec![Entry::command("idle", 1), Entry::command("idle", 1), Entry::command("idle", 1)]).unwrap();
     r.advance(&mut g, 2);
     assert_eq!(kinds(&r, &g), [Some(K::Success), Some(K::Success), None]);
@@ -246,7 +242,7 @@ fn an_edited_line_loses_its_result() {
 fn a_changed_count_keeps_the_passs_result() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     put(&r, &mut g, vec![Entry::command("buy_ice", 3), Entry::command("idle", 1)]).unwrap();
     set(&mut g, "energy", "100");
     g.run.resources.insert("credits".into(), crate::Fx::ZERO);
@@ -262,7 +258,7 @@ fn a_changed_count_keeps_the_passs_result() {
 fn a_variable_count_is_the_runs_a_partial_counts() {
     let r = rules();
     let mut g = all_lines_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     var(&r, &mut g, "BATCH", crate::Fx::from_int(3));
     let line = Entry { var: Some("BATCH".into()), ..Entry::command("buy_ice", 1) };
     put(&r, &mut g, vec![line, Entry::command("idle", 1)]).unwrap();
@@ -280,7 +276,7 @@ fn a_variable_count_is_the_runs_a_partial_counts() {
 fn results_are_never_saved_and_move_no_fingerprint() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     put(&r, &mut g, vec![Entry::command("idle", 1), Entry::command("idle", 1)]).unwrap();
     r.advance(&mut g, 1);
     assert_eq!(kinds(&r, &g), [Some(K::Success), None]);
@@ -298,7 +294,7 @@ fn results_are_never_saved_and_move_no_fingerprint() {
 fn a_part_done_repeat_is_partial_blocks_have_none_and_restart_clears() {
     let r = rules();
     let mut g = logic_open(&r);
-    one_processor(&r, &mut g);
+    assign(&r, &mut g, 0, 1);
     let rich = Condition {
         first: Clause::new(Reading::Amount { resource: "credits".into() }, Cmp::Ge, crate::Fx::ZERO),
         rest: None,

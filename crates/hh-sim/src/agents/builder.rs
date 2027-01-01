@@ -5,9 +5,10 @@
 //! (`planner/under/`, through `Author::build`); the scores are the `greedy` fixture's.
 //! This file is *how*: the scores ([`Builder::ranked`]), what a
 //! target gives way to ([`Builder::resolve`]); the purchase itself is `buy.rs`'s
-//! ([`try_buy`]). It also holds the fixtures'
-//! research lists ([`buys_research`], [`BLUEPRINTS`], [`science_short`]), kept here so
-//! `agents/mod.rs` names no content id (197).
+//! ([`try_buy`]). It also holds the
+//! research lists that name content for every sim player: [`buys_research`] (what one may
+//! buy), [`BLUEPRINTS`] (the committed author's check, and `greedy`'s [`science_short`]) and
+//! [`learn_if`] (the hands-off player's), kept here so `agents/mod.rs` names no content id (197).
 //!
 //! **Scoring.** Each unlocked building scores its base weight ([`WEIGHTS`])
 //! times its keep percent per copy owned (`decay` sets one for all), with

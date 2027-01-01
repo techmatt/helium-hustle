@@ -1,6 +1,7 @@
-//! `content/panels.json`: every panel's intro and help line (242), one row each, display
-//! only. No rule reads it, so it sits outside [`super::FILES`] and the content hash: a
-//! rewrite of a panel's text plays the same game and moves no golden constant.
+//! `content/panels.json`: every sentence a panel shows (242: intros, help lines, hovers, and the
+//! reasons a program line or a tab's light gives), one row each, display only. No rule reads it, so
+//! it sits outside [`super::FILES`] and the content hash: a rewrite of a panel's text plays the
+//! same game and moves no golden constant.
 //! `scripts/prose.py` exports it with the rest of the player-facing text.
 
 use serde::{Deserialize, Serialize};

@@ -80,10 +80,9 @@ pub fn report(r: &Rules, c: &Played, set: Option<&Set>, quiet: bool, timed: bool
                     let summary = hh_core::view::battle_summary(r, w);
                     let ratio = summary.ratio;
                     // The production-side levers as it began: alert fill, yards, ship tech.
-                    let lv = w.levers.as_ref().map_or(String::new(), |l| {
-                        let p = |x: Fx| x.round_to(Fx::from_f64(0.01));
-                        format!(" (fill {} yards x{} tech x{})", p(l.alert_fill), p(l.shipyard), p(l.ship_tech))
-                    });
+                    let l = &w.levers;
+                    let p = |x: Fx| x.round_to(Fx::from_f64(0.01));
+                    let lv = format!(" (fill {} yards x{} tech x{})", p(l.alert_fill), p(l.shipyard), p(l.ship_tech));
                     // The ships that met it still alive after it (331: Iron Wall's measure).
                     // And Earth's strength as it began (339: what the last wave's damage carried in).
                     let kept = format!(

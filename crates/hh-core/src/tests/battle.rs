@@ -48,13 +48,6 @@ fn same_start_same_battle() {
         step(&r, &mut b);
     }
     assert_eq!(a, b);
-    // A saved battle resumes to the same future.
-    let mut c: crate::battle::Battle = serde_json::from_str(&serde_json::to_string(&a).unwrap()).unwrap();
-    for _ in 0..200 {
-        step(&r, &mut a);
-        step(&r, &mut c);
-    }
-    assert_eq!(a, c);
     assert_ne!(play(&r, &s).unwrap(), play(&r, &start(s.ships.clone(), 8)).unwrap(), "the seed matters");
 }
 

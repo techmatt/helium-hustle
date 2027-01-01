@@ -88,8 +88,8 @@ export function Left({
   if (lastShown.current !== null) for (const id of shown) if (!lastShown.current.has(id)) fading.current.add(id);
   for (const id of fading.current) if (!shown.has(id)) fading.current.delete(id);
   lastShown.current = shown;
-  // The tiles' dots (padState.ts). Full pads short of propellant: yellow (140); a "Pick one"
-  // Earth Tech upgrade waiting for the player (224): green, as a ready pad.
+  // The tiles' dots (padState.ts). Full pads short of propellant or energy: yellow (140, 405); a
+  // "Pick one" Earth Tech upgrade waiting for the player (224): green, as a ready pad.
   const { padReady, padNoCargo, padsNoFuel, etWaiting, cortexPoint } = tileFlags(v);
   // 250: the Space tile pulses while scouts are here.
   const scoutsHere = (v.swarm?.scouts.length ?? 0) > 0;

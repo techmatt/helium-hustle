@@ -164,8 +164,6 @@ pub struct View {
     pub cheated: bool,
     /// An accelerator was used (`GameState::accelerated`).
     pub accelerated: bool,
-    /// The debug boost now, if set.
-    pub boost: Option<crate::action::Boost>,
     /// Sandbox is on (`Cheat::Sandbox`): the bottom bar's SANDBOX tag, with Cheats on or off.
     pub sandbox: bool,
     /// The timeline: calendar, swarm's arrival, records, past timelines.
@@ -506,7 +504,6 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         run: g.career.run_number,
         cheated: g.cheated,
         accelerated: g.accelerated,
-        boost: g.boost,
         sandbox: g.run.sandbox,
         saga: saga::build(r, g, skip),
         earth_tech: self::earth_tech::build(r, g, next.as_ref().filter(|_| same_run), skip),

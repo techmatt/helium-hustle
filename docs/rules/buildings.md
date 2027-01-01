@@ -19,8 +19,7 @@ buildings granted at run start, so they don't raise the price. Whole powers use 
 (see [the rounding rule](numbers.md#rounding)). A price past `Fx`'s range is shown as the maximum and is
 never affordable.
 
-**Buy** checks, in order: unlocked (its `requires` holds and, if an event enables it, that
-event enabled it this run), enough land (its `land`), no price over its
+**Buy** checks, in order: unlocked (its `requires` holds), enough land (its `land`), no price over its
 resource's cap (refused even if the stock covers it, so storage comes first, 267; the view's
 `over_cap`), and every price resource on hand. It then pays the price and the land, and the new building is owned and
 active. The price paid is added to the run's `paid` book for the type (per resource); a

@@ -189,6 +189,11 @@ pub fn scarcest(g: &GameState, needs: &Amounts) -> Option<Short> {
     best.map(|(_, s)| s)
 }
 
+/// (376) The Resources panel shows `res` now, or did at any point this career.
+pub fn known(g: &GameState, res: &crate::content::Resource) -> bool {
+    shown(g, res) || g.career.unlocked.resources.contains(&res.id)
+}
+
 /// The Resources panel shows `res`: from the start, once a building making it is
 /// or was owned, a command making it was ever used, or while some is held.
 pub fn shown(g: &GameState, res: &crate::content::Resource) -> bool {

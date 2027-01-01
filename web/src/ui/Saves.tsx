@@ -394,7 +394,7 @@ function Files() {
             </button>
           ))}
           <button type="button" onClick={() => setLibs(null)}>
-            Cancel
+            <PanelLine id="splash.cancel" />
           </button>
         </div>
       )}
@@ -420,7 +420,7 @@ function Files() {
             }}
           ><PanelLine id="menu.replace_everything" /></button>
           <button type="button" onClick={() => setBackup(null)}>
-            Cancel
+            <PanelLine id="splash.cancel" />
           </button>
         </div>
       )}

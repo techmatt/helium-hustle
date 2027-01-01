@@ -124,7 +124,7 @@ makes science), and a test holds the files to it (`the_sim_players_name_no_conte
 plain author and its research lists are gone (200); the Blueprints list the author's
 Theorize check reads (`BLUEPRINTS`) and the `greedy` fixture's weights live in
 `builder.rs`. Still named, in the hand-written arc
-plan and the author: Act 1's projects and quests (`PROJECTS`, `CAPSTONES`, `econ_arc.json`).
+plan and the author: the projects it funds and their quests, both acts' (`PROJECTS`, `CAPSTONES`), and Act 1's arc (`econ_arc.json`).
 
 **What the reads found.** Rules 62 (191): each Sell Cloud Compute step pays credits and
 adds boredom, so the boredom cap bounds what a run earns that way; a rank-5 run 2 without
@@ -151,7 +151,7 @@ Excavators, a Smelter, a Launch Pad, two Refineries, Basic Blueprints; nothing b
 it, no project, Fund, market or construction program. `hh-sim axes --reference` plays it on
 a fork from the start of run 1 and of `--last-run`'s run, and prints both beside each other
 with 189's bars (the launch share and the arc need `--window DAYS --follow --last-run N`;
-the bars' run 3 is from the three-run arc, and since 288 runs 2 on are Act 2's):
+the bars' run 3 is from the three-run arc, and since 288 runs 2 on are Act 2's; the capstone closes run 1, so the arc bar prints **no** for every player):
 
 ```sh
 hh-sim axes --skills skilled --axes nationalist --seeds 8 --first-seed S --window 100000 --follow --last-run 3 --reference

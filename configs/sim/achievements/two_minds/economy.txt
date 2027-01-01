@@ -1,5 +1,6 @@
 # Economy (Program A, one processor): the benchmark's (configs/sim/handsfree/) without its
-# Proving Grounds and science funnel, and with up to 4 Data Centers for the politics tab.
+# Proving Grounds and science funnel, and with up to 4 Data Centers for the politics tab
+# (and up to 8 Refineries, the benchmark's count before 619).
 # A run opens in four steps, each a `while` so that nothing else takes its energy, titanium or
 # science: three panels; the Cortex's first points (timeline 1 only: the earner's BOOT); the
 # mines (they need no research) and the two Blueprints; then one Depot, one Refinery, one Smelter and one pad. The opening is over

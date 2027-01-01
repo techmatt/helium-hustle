@@ -44,7 +44,7 @@ pub const SPEC: &str = "configs/sim/checkpoints.json";
 /// many fit: docs/checkpoints.md): the first that fits ends the search.
 const SEARCH: u64 = 100;
 /// The checkpoint the slow tests play the expert on from (`live::expert_past_act_1`).
-const EXPERT_FROM: &str = "qdeep_space_telescope";
+pub(crate) const EXPERT_FROM: &str = "qdeep_space_telescope";
 /// Where the web client reads them (served as `checkpoints/`).
 pub const DIR: &str = "web/public/checkpoints";
 
@@ -670,18 +670,35 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
 /// Makes the checkpoints under `root` current: rebuilds them if [`stale`], under a file lock
 /// (`out/hh-sim-tests/checkpoints.lock`) so a test reading them waits for one rebuilding them
 /// instead of loading the old files (the full lane runs every test binary side by side). The
-/// reason it rebuilt, if it did.
+/// reason it rebuilt, if it did. A rebuild that failed in this run of the lanes (`HH_LANE`, xtask's
+/// name for the run) is not tried again: each test that asks gets the first one's error.
 pub fn current(root: &Path) -> Result<Option<String>, String> {
     let dir = root.join("out").join("hh-sim-tests");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let lock = std::fs::File::create(dir.join("checkpoints.lock")).map_err(|e| e.to_string())?;
     lock.lock().map_err(|e| e.to_string())?;
     let why = stale(root)?;
-    if let Some(why) = &why {
-        eprintln!("checkpoints stale ({why}): rebuilding into {DIR}");
-        rebuild(root).map_err(|e| format!("{e:?}"))?;
+    let Some(why) = why else { return Ok(None) };
+    let failed = dir.join("checkpoints.failed");
+    let lane = std::env::var("HH_LANE").ok();
+    if let Some(e) = lane.as_deref().and_then(|l| failed_in(l, &std::fs::read_to_string(&failed).ok()?)) {
+        return Err(format!("the rebuild failed already in this run: {e}"));
     }
-    Ok(why)
+    eprintln!("checkpoints stale ({why}): rebuilding into {DIR}");
+    rebuild(root).map_err(|e| {
+        let e = format!("{e:?}");
+        if let Some(lane) = &lane {
+            let _ = std::fs::write(&failed, format!("{lane}\n{e}"));
+        }
+        e
+    })?;
+    Ok(Some(why))
+}
+
+/// The error a `checkpoints.failed` file holds, if it was written in the run of the lanes `lane`.
+fn failed_in(lane: &str, file: &str) -> Option<String> {
+    let (l, e) = file.split_once('\n')?;
+    (l == lane).then(|| e.to_string())
 }
 
 /// Rebuilds the checkpoints under `root` (`make` there, so on another seed if the spec's no longer
@@ -843,6 +860,19 @@ pub fn load(dir: &str, id: &str) -> Result<Checkpoint, Fail> {
     Ok(c)
 }
 
+/// The game checkpoint `id` holds as it stands in the tree, for a fast test.
+#[cfg(test)]
+pub(crate) fn test_game(id: &str) -> GameState {
+    GameState::from_json(&load(&format!("../../{DIR}"), id).unwrap().state).unwrap()
+}
+
+/// [`test_game`], the checkpoints made [`current`] first, for a slow one.
+#[cfg(test)]
+pub(crate) fn test_current_game(id: &str) -> GameState {
+    current(Path::new("../..")).unwrap();
+    test_game(id)
+}
+
 /// `hh-sim checkpoints stale`: why the checkpoints are stale, or `current`
 /// (`scripts/warning_checks.py`).
 fn stale_line(args: &[String]) -> Result<String, Fail> {
@@ -866,6 +896,13 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_rebuild_counts_only_in_its_own_run() {
+        assert_eq!(failed_in("7-1", "7-1\nno seed\nfits").as_deref(), Some("no seed\nfits"));
+        assert_eq!(failed_in("7-2", "7-1\nno seed\nfits"), None);
+        assert_eq!(failed_in("7-1", ""), None);
+    }
 
     /// (547) Comments, blank lines and the closing test module are no player code; all else is.
     #[test]

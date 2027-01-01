@@ -28,8 +28,6 @@ struct Tool {
     least: i64,
     /// `--lean` leaves the count empty.
     lean_empty: bool,
-    /// Why its disuse is a finding and not a fault: never warned of.
-    finding: Option<&'static str>,
 }
 
 /// Timeline 1 builds the economy: ships and an ideology's ranks come from the second on.
@@ -49,7 +47,6 @@ const TOOLS: &[Tool] = &[
         used: |f| Some(count(f.market.promotes)),
         least: 20,
         lean_empty: true,
-        finding: None,
     },
     Tool {
         name: "Arbitrage Engines",
@@ -58,7 +55,6 @@ const TOOLS: &[Tool] = &[
         used: |f| Some(count(f.spent.get("arbitrage_engine").map_or(0, |s| s.copies))),
         least: 1,
         lean_empty: false,
-        finding: None,
     },
     Tool {
         name: "ATLAS payments",
@@ -68,7 +64,6 @@ const TOOLS: &[Tool] = &[
         used: |f| (f.atlas.asked >= Fx::from_int(1_000)).then_some(f.atlas.paid),
         least: 100,
         lean_empty: false,
-        finding: None,
     },
     Tool {
         name: "Dream or Theorize",
@@ -77,7 +72,6 @@ const TOOLS: &[Tool] = &[
         used: |f| Some(f.science.relieved),
         least: 1_000,
         lean_empty: true,
-        finding: None,
     },
     Tool {
         name: "ships of its own",
@@ -86,7 +80,6 @@ const TOOLS: &[Tool] = &[
         used: |f| after_first(f, count(f.ships_built)),
         least: 1,
         lean_empty: false,
-        finding: None,
     },
     Tool {
         name: "ideology",
@@ -95,7 +88,6 @@ const TOOLS: &[Tool] = &[
         used: |f| after_first(f, f.end.invested.values().fold(Fx::ZERO, |a, v| a.saturating_add(*v))),
         least: 50,
         lean_empty: false,
-        finding: None,
     },
     Tool {
         name: "projects",
@@ -104,7 +96,6 @@ const TOOLS: &[Tool] = &[
         used: |f| Some(Fx::from_int(f.projects_paid.len() as i64)),
         least: 3,
         lean_empty: true,
-        finding: None,
     },
     Tool {
         name: "Cortex talents",
@@ -113,17 +104,8 @@ const TOOLS: &[Tool] = &[
         used: |f| Some(count(f.cortex.peak_spent)),
         least: 2,
         lean_empty: false,
-        finding: None,
     },
-    Tool {
-        name: "launches",
-        unit: "made",
-        knob: None,
-        used: |f| Some(f.end.launches),
-        least: 50,
-        lean_empty: false,
-        finding: None,
-    },
+    Tool { name: "launches", unit: "made", knob: None, used: |f| Some(f.end.launches), least: 50, lean_empty: false },
 ];
 
 /// The least science a timeline sent to Earth Tech.
@@ -132,7 +114,7 @@ const SENT: i64 = 1_000;
 /// The least days a timeline an open Earth Tech track is ticked (a row a track, from content).
 const TICKED_DAYS: i64 = 30;
 
-/// The tracks whose disuse is a finding, and why ([`Tool::finding`]).
+/// The tracks whose disuse is a finding and not a fault, and why: never warned of.
 const TRACK_FINDINGS: [(&str, &str); 2] = [
     (
         "industry",
@@ -178,7 +160,7 @@ pub(super) fn uses(r: &Read, falls: &[Fall]) -> Vec<ToolUse> {
         }
     };
     for t in TOOLS {
-        if t.finding.is_none() && !(t.lean_empty && r.frozen.lean) && knows(&spec, t.knob) {
+        if !(t.lean_empty && r.frozen.lean) && knows(&spec, t.knob) {
             add(t.name, t.unit, t.least, falls.iter().filter_map(t.used).collect());
         }
     }

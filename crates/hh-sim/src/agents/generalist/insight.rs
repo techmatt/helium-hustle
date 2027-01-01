@@ -154,8 +154,7 @@ mod tests {
 
     /// The Mid-Act 2 checkpoint's game, and a player of this tier who has played it on for `days` of its run.
     fn played(tier: &str, days: u64) -> (Session, Generalist) {
-        let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), "mid_act2").unwrap();
-        let mut s = Session::resume(hh_core::GameState::from_json(&cp.state).unwrap()).unwrap();
+        let mut s = Session::resume(crate::checkpoints::test_game("mid_act2")).unwrap();
         let spec = agents::tier(tier).unwrap()(None);
         let knobs = spec.split_once(':').unwrap().1.split(',').filter_map(|kv| kv.split_once('='));
         let mut a = Generalist::new(&Knobs(knobs.map(|(k, v)| (k.to_string(), v.parse().unwrap())).collect()));

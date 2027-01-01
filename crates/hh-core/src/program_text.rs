@@ -946,9 +946,8 @@ fn read_line(line: &str) -> Result<(Op, Option<String>), String> {
         return plain.map(|op| (op, None));
     }
     // 478: a number typed where the marks count from would come back as a variable.
-    let digits = |c: char| !(c.is_ascii_alphanumeric() || c == '_');
     let taken = |w: &&str| w.parse::<u32>().is_ok_and(|n| n.checked_sub(MARK).is_some_and(|k| k < 32));
-    if let Some(n) = line.split(digits).find(taken) {
+    if let Some(n) = line.split(|c: char| !programs::variables::word_char(c)).find(taken) {
         return Err(format!("{n} can't be read on a line with a variable: write {} instead", MARK - 1));
     }
     // Every capital name marked first; failing that, fewer of them, most first, so a word
@@ -1448,7 +1447,9 @@ fn read_text_by(r: &Rules, g: &GameState, text: &str, read_line: ReadLine) -> Pa
             Op::Unparsed { text } => text.chars().count(),
             _ => 0,
         };
-        let written = body.strip_prefix('#').map_or(body.chars().count(), |n| n.trim().chars().count());
+        // A red line's kept indent is part of its text, and cut with it.
+        let lead = if matches!(op, Op::Unparsed { .. }) { 2 * (written - depth as usize) } else { 0 };
+        let written = lead + body.strip_prefix('#').map_or(body.chars().count(), |n| n.trim().chars().count());
         let (status, reason) = if held == max && written > max {
             ("red", Some(reason.map_or(String::new(), |r| format!("{r}; ")) + &format!("cut to {max} characters")))
         } else {

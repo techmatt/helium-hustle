@@ -129,7 +129,7 @@ pub(super) fn play_agent(
     let mut best_score = score_now(&s.state);
     let goals = |g: &GameState| {
         let c = content();
-        c.events.iter().filter(|e| e.is_chain() && g.career.completed_quests.contains(&e.id)).count()
+        c.chain().filter(|e| g.career.completed_quests.contains(&e.id)).count()
             + c.projects.iter().filter(|x| hh_core::modules::projects::completed(g, &x.id)).count()
     };
     let mut done_now = goals(&s.state);

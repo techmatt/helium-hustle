@@ -50,8 +50,8 @@ same conditions through `events::holds`.
 | `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |
 
 **A run that counts** (564; `events::run_standing`): it began with the quest already open (Matt, 595;
-`Run.quest_at_start`, set as every run starts: the run a quest opens in never counts for it, nor does a run
-saved before 595), began on the startup program
+`Run.quest_at_start`, set as every run starts: the run a quest opens in never counts for
+it), began on the startup program
 ([programs-startup.md](programs-startup.md)) and is still hands-free, as the achievements mean it
 ([achievements.md](achievements.md)). When it doesn't, the quest gives the reason, the first that
 fits: it began before the quest opened (595; no `needs` then); Metaprogramming isn't owned; it is the run's first day, so it still can (573: `needs` is then the step that does it from where the player stands,

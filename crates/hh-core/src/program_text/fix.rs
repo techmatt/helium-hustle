@@ -23,7 +23,7 @@ use crate::state::{Slot, VarLife, VarType};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FixKind {
-    /// `text` goes in place of the red line.
+    /// `text` goes in place of the line (a red one, or one warned of).
     Line,
     /// `text`, a `var` line, goes in above text line `at`.
     Var,

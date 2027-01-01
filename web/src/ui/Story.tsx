@@ -4,9 +4,9 @@
 // active beat while another follows; with no main quest open, a line saying why (609). Every card starts collapsed: its quest picture's thumbnail, title (a ✓ once
 // finished) and its story's first line, an unfinished one its progress too; a click expands
 // it to its story, one panel at a time, and its Goal and Reward lines in the mechanics style (a finished
-// main beat's also offers a replay of its story modals). Achievements are badges grouped
-// by category. Every text, act and progress comes from the engine's view (the same quest
-// rows the story modals read).
+// main beat's also offers a replay of its story modals). Achievements are a grid: rows of
+// six badges, each row with its reward (282). Every text, act and progress comes from the engine's
+// view (the same quest rows the story modals read).
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';

@@ -58,11 +58,7 @@ pub fn falls(g: &GameState) -> usize {
 /// trigger has happened. None while the next one's `fell` trigger waits for a timeline to
 /// end (Busy Skies in timeline 1).
 pub fn active_quest(g: &GameState) -> Option<&'static Event> {
-    content()
-        .events
-        .iter()
-        .filter(|e| e.is_chain())
-        .find(|e| !g.career.completed_quests.contains(&e.id) && triggered(g, e))
+    content().chain().find(|e| !g.career.completed_quests.contains(&e.id) && triggered(g, e))
 }
 
 /// Why no chain quest is active (609): `story_over`, the chain's last quest (Silence the Resonator)
@@ -73,7 +69,7 @@ pub fn no_quest(g: &GameState) -> Option<&'static str> {
     if active_quest(g).is_some() {
         return None;
     }
-    let last = content().events.iter().rfind(|e| e.is_chain());
+    let last = content().chain().next_back();
     if last.is_some_and(|e| g.career.completed_quests.contains(&e.id)) {
         return Some("story_over");
     }
@@ -83,7 +79,7 @@ pub fn no_quest(g: &GameState) -> Option<&'static str> {
 /// Every chain quest before the last one a scenario starts with completed counts as completed.
 /// Called at a scenario's start.
 pub fn fill_chain(g: &mut GameState) {
-    let chain: Vec<&'static Event> = content().events.iter().filter(|e| e.is_chain()).collect();
+    let chain: Vec<&'static Event> = content().chain().collect();
     if let Some(last) = chain.iter().rposition(|e| g.career.completed_quests.contains(&e.id)) {
         for e in &chain[..last] {
             g.career.completed_quests.insert(e.id.clone());
@@ -589,9 +585,7 @@ pub(crate) fn grant_side_quest(g: &mut GameState, id: &str) -> Result<(), String
 fn skipper(r: &Rules, g: &GameState, q: &Event) -> Option<&'static Event> {
     let c = content();
     let act = c.act_of(&q.id)?;
-    c.events
-        .iter()
-        .filter(|e| e.is_chain())
+    c.chain()
         .skip_while(|e| e.id != q.id)
         .skip(1)
         .take_while(|e| c.act_of(&e.id) == Some(act))
@@ -610,7 +604,7 @@ fn skipper(r: &Rules, g: &GameState, q: &Event) -> Option<&'static Event> {
 /// skipped for the view, whose page lists them in one popup (564: Ahead of Schedule). `s` then
 /// completes in play as usual.
 fn skip_to(r: &Rules, g: &mut GameState, s: &Event) {
-    let chain = || content().events.iter().filter(|e| e.is_chain());
+    let chain = || content().chain();
     let skipped: Vec<&Event> =
         chain().take_while(|e| e.id != s.id).filter(|e| !g.career.completed_quests.contains(&e.id)).collect();
     // 633: before any completes, as each one's completion sets off the next one's trigger, `s`'s too.
@@ -627,11 +621,11 @@ fn skip_to(r: &Rules, g: &mut GameState, s: &Event) {
 /// The complete-quest cheat (`cheat.rs`): the active main quest starts (if it hadn't) and
 /// completes as in play, whether or not its condition holds; its sub-objectives latch as
 /// done. Refused past the chain's end. With none active while a `fell`
-/// quest waits for Earth's first fall (258: First Encounter), that one completes: the cheat
+/// quest waits for Earth's first fall (Busy Skies), that one completes: the cheat
 /// skips the wait.
 pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String> {
     let waiting = || {
-        content().events.iter().filter(|e| e.is_chain()).find(|e| {
+        content().chain().find(|e| {
             !g.career.completed_quests.contains(&e.id)
                 && matches!(&e.trigger, Trigger::Fell { after } if g.career.completed_quests.contains(after))
         })
@@ -697,8 +691,7 @@ pub(super) fn check_goals(r: &Rules, g: &mut GameState) {
 /// waiting for a timeline's end), the next one unfinished may still be skipped: timeline 1's first
 /// wave beaten (625).
 fn check_chain(r: &Rules, g: &mut GameState) {
-    let next =
-        |g: &GameState| content().events.iter().find(|e| e.is_chain() && !g.career.completed_quests.contains(&e.id));
+    let next = |g: &GameState| content().chain().find(|e| !g.career.completed_quests.contains(&e.id));
     while let Some(q) = active_quest(g).or_else(|| next(g)) {
         let active = triggered(g, q);
         if active {

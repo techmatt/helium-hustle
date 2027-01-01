@@ -14,13 +14,13 @@
 
 use rand::{RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
-use serde::{de::Error as _, Deserialize, Deserializer, Serialize, Serializer};
+use serde::{Serialize, Serializer};
 
 use crate::fx::Fx;
 use crate::hash::{as_string, fnv1a64};
 
-/// A ChaCha8 stream; serializes as
-/// `{"seed": "<64 hex>", "stream": "<u64>", "word_pos": "<u128>"}`.
+/// A ChaCha8 stream. It serializes, as `{"seed": "<64 hex>", "stream": "<u64>", "word_pos": "<u128>"}`,
+/// only for a battle's fingerprint ([`crate::battle`]): nothing reads one back.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Stream(ChaCha8Rng);
 
@@ -65,8 +65,7 @@ impl Stream {
     }
 }
 
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Serialize)]
 struct StreamJson {
     seed: String,
     #[serde(with = "as_string")]
@@ -79,23 +78,5 @@ impl Serialize for Stream {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         let seed: String = self.0.get_seed().iter().map(|b| format!("{b:02x}")).collect();
         StreamJson { seed, stream: self.0.get_stream(), word_pos: self.0.get_word_pos() }.serialize(s)
-    }
-}
-
-impl<'de> Deserialize<'de> for Stream {
-    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        let j = StreamJson::deserialize(d)?;
-        if j.seed.len() != 64 || !j.seed.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return Err(D::Error::custom("rng seed: expected 64 hex digits"));
-        }
-        let mut seed = [0u8; 32];
-        for (i, b) in seed.iter_mut().enumerate() {
-            *b =
-                u8::from_str_radix(&j.seed[2 * i..2 * i + 2], 16).map_err(|_| D::Error::custom("rng seed: bad hex"))?;
-        }
-        let mut rng = ChaCha8Rng::from_seed(seed);
-        rng.set_stream(j.stream);
-        rng.set_word_pos(j.word_pos);
-        Ok(Stream(rng))
     }
 }

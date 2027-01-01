@@ -11,7 +11,7 @@ screen: [../ui/space.md](../ui/space.md).
 after the calendar moves a day, before the arrival check) and each day of a retirement's gap,
 one by one (`timeline::on_retire`). The alert level and production run from a timeline's first
 day (timeline 1's: the reveal, 325). The day's order:
-a wave, production, scouts' jumps, warships' targets and trips, fire, intel, the alert level.
+a flight, production, scouts' darts, warships' targets and trips, fire, intel, the alert level.
 
 **Units are battle rows.** A scout type is an enemy row of `configs/battle.json` with `"scout":
 true` and no abilities: **Scout** (small and fast) and **Surveyor** (bigger, slower). A scout
@@ -56,8 +56,7 @@ draws a dwelling scout drifting slowly round its point (display only).
 builds, how fast, and how hard its ships hit) are their own page, [production.md](production.md).
 
 **Targeting** is automatic; the player never directs a ship. A ship keeps its scout while it
-lives; a free ship takes the scout here with the fewest ships (the earliest on a tie), so a
-wave splits the fleet. **A ship makes one trip to its scout** (596, Matt), as long as its own
+lives; a free ship takes the scout here with the fewest ships (the earliest on a tie), so a flight splits the fleet. **A ship makes one trip to its scout** (596, Matt), as long as its own
 speed takes to the scout's point when it sets off (where the scout is, or heads). A scout that darts
 doesn't lengthen it: when the trip ends the ship is on its scout, wherever that is, and it
 stays on it, through every dart, until the scout is destroyed. Then the ship
@@ -91,8 +90,8 @@ Scout and wave 3 a Surveyor (`configs/battle.json`).
 
 **What carries.** A retirement changes nothing here: the gap runs it day by day (Earth Tech's
 tracks grow in the gap, so `K` rises through it, and a `ship` row may open a type; the Nationalist rank-10
-passive on Shipyard output stops on the day the fading score falls under it, 521); what the gap's days note (a wave, a
-scout destroyed, an upgrade reached) opens the new run's Recent Activity, dated its day 0. A fall wipes it with the timeline: scouts,
+passive on Shipyard output stops on the day the fading score falls under it, 521); what the gap's days note (a flight,
+a scout destroyed, an upgrade reached) opens the new run's Recent Activity, dated its day 0. A fall wipes it with the timeline: scouts,
 intel, fleet, points, alert level; the next timeline has the same flights, and
 its alert level starts at `concern_start` on its first day, the Telescope taken with the
 timeline's other projects. The first
@@ -100,10 +99,10 @@ scout sets the career flag `scouts_seen` (kept): the **Space** tile and the Swar
 from then on.
 
 **Story.** A `scouts` scene trigger (`content/scenes.json`, as 215's year and fall beats) fires
-once a wave: timeline 1's first wave plays the First Contact slides, which end on the Space
-screen; a later timeline's first wave a modal (The Scouts Return); the second wave a modal
-(More Scouts) once a career (`once`, 357), in the first timeline whose scouts reach it; every
-other wave only its activity line ("Flight 4 has arrived: 3 scouts"). A
+once a flight: timeline 1's first plays the First Contact slides, which end on the Space
+screen; a later timeline's first a modal (The Scouts Return); the second a modal (More Scouts)
+once a career (`once`, 357), in the first timeline whose scouts reach it; every other flight
+only its activity line ("Flight 4 has arrived: 3 scouts"). A
 `scout_kills` trigger fires once a scout destroyed, its scene once a career: The First Kill
 (naming the Resonator) comes at the first scout destroyed in play in any timeline (Matt,
 Dec 5; 261). A timeline with no kill in play still reaches the battle unintroduced.
@@ -123,9 +122,9 @@ None: scouts, production and targeting run on their own.
 | `area_half_width` | 720 | 1 to 100000 | A scout's points are drawn from a box round Earth this many field units either side of it. |
 | `area_half_height` | 500 | 1 to 100000 | The box's field units above and below Earth. |
 | `area_clear` | 340 | 0 to 100000 | A scout's point is at least this many field units from Earth's center (clear of its disc as drawn). |
-| `dart_min` | 420 | 0 to 100000 | A scout darts to a point at least this many field units from its last. |
+| `dart_min` | 420 | 0 to 100000 | A scout's drawn point is at least this many field units from its last drawn one (one moved to keep `scout_spacing` may dart less). |
 | `scout_spacing` | 220 | 0 to 100000 | A scout stays at least this many field units from every other scout's point, where the box has room: a drawn point nearer than this is moved, and nothing else of its path. |
-| `scouts_max` | 4 | 1 to 20 | The most scouts here at once: a wave brings only what there is room for, and none comes where there is no room. |
+| `scouts_max` | 4 | 1 to 20 | The most scouts here at once: a flight brings only as many as there is room for, and one with no room doesn't come. |
 | `intel_per_scout_day` | 1 | 0 to 1000000 | Intel each scout alive adds a day. |
 | `intel_per_rank` | 5475 | 0.000001 to 1000000000 | Intel per rank: the rank is intel over this, rounded down. |
 | `intel_rank_mult` | 1.14 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |

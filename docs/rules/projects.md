@@ -139,7 +139,7 @@ the rest) does, [projects-rows.md](projects-rows.md); what every row costs, [cos
 
 **Where they open.** The Projects panel, where a player sees them, opens
 at Friends in High Places' start (the silent `a_voice_projects` event, a `quest_active`
-condition) with Lunar Cartography (`project_enabled`). Act 1 has that and the Telescope only (288). The first retirement, Act 1's end (the silent
+condition) with Lunar Cartography (`project_enabled`). Act 1 has that, the Telescope and, once their research is bought, Market Cornering Analysis and Speculator Dossier. The first retirement, Act 1's end (the silent
 `first_retirement` event, fired at Act 1's end, [events.md](events.md)), opens the panel with
 Blueprint Archive and Foundation Grant; the rank-5 projects open from Act 2.
 

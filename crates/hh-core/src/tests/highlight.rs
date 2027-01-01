@@ -111,7 +111,14 @@ fn a_resource_carries_its_id() {
 #[test]
 fn offsets_are_utf16_units() {
     // `≥` is one UTF-16 unit, an emoji two.
-    // 478: a name holding "+25%" is one name, not the resource it starts with.
+    let t = tokens("# 🚀\nif credits ≥ 5");
+    assert_eq!((t[0][0].from, t[0][0].to), (0, 4));
+    assert_eq!(t[1].iter().map(|x| (x.from, x.to)).collect::<Vec<_>>(), vec![(0, 2), (3, 10), (13, 14)]);
+}
+
+#[test]
+fn a_name_with_a_percent_is_one_name() {
+    // 478: a name holding "+50%" is one name, not the resource it starts with.
     for (line, name) in
         [("research dream relief +50%", "dream relief +50%"), ("if dream relief +50% researched", "dream relief +50%")]
     {
@@ -122,9 +129,6 @@ fn offsets_are_utf16_units() {
             "{line}: {t:?}"
         );
     }
-    let t = tokens("# 🚀\nif credits ≥ 5");
-    assert_eq!((t[0][0].from, t[0][0].to), (0, 4));
-    assert_eq!(t[1].iter().map(|x| (x.from, x.to)).collect::<Vec<_>>(), vec![(0, 2), (3, 10), (13, 14)]);
 }
 
 #[test]

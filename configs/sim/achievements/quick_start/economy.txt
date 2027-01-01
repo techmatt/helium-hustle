@@ -1,6 +1,6 @@
 # Economy (Program A, one processor). Every run opens on Boomtown (15 buildings by day 100;
-# this opening is sized for 22, the goal before 453) and four research by day 200, then plays the
-# shipped economy (Quick Study's five: the `quick_study` set).
+# this opening is sized for 22, the goal before 453) and four research by day 200, then plays
+# 328's economy (Quick Study's five: the `quick_study` set).
 #
 # A run starts with a Data Center and a Solar Panel; the 20 others cost ~1,500 credits: the
 # Selene stipend's 1,000 or more (536; and a launch's propellant, 541), the Cortex's Head Start's 500, and the rest from the
@@ -59,8 +59,8 @@ if OPENED = 0
   assign processors 3 1
   assign processors 2 all
   OPENED = 1
-# The shipped economy from here (configs/sim/handsfree/economy.txt), less what the opening
-# already owns, with research at once rather than from day 250.
+# 328's one-pad economy from here (not today's configs/sim/handsfree/economy.txt), less what the
+# opening already owns, with research at once.
 if energy per day < 6
   build solar_panel
 build launch_pad up to 1

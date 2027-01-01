@@ -240,7 +240,7 @@ export function Retirement({ s }: { s: Store }) {
               }}
             ><PanelLine id="retirement.yes" /></button>
             <button type="button" onClick={() => setConfirming(false)}>
-              Cancel
+              <PanelLine id="splash.cancel" />
             </button>
           </div>
         )}

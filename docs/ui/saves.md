@@ -30,6 +30,8 @@ them.
 | The page that last opened a game (`hh.claim`, 399), any slot's | localStorage, written once the page's IndexedDB opens, before it reads the game | The tab playing stands down at once, so its last save is the one read; the newer of two claims wins. |
 | Settings (theme, cheats, folds, …) | localStorage, keys starting `hh` | Small, read at boot. |
 | The two libraries (`hh.library`, `hh.talents`) and the startup mark (`hh.library.startup`, 435) | localStorage | As since 344 and 360. |
+| Saves set aside (`hh.save.aside`, the newest 3; exported from Settings) and, behind `?dev`, the autoplayer's saves (`hh.checkpoints`, the newest 10) | localStorage | Each of the autoplayer's holds a whole save, the oldest going first when storage is full; a set-aside one's stored actions stay in IndexedDB, read back on export. |
+| Slots deleted while IndexedDB was closed (`hh.uncleared`) | localStorage | Their checkpoints go on the next visit that opens it. |
 | The checkpoints, every slot's | IndexedDB, database `helium-hustle` (`savedb.ts`) | One late in a career is ~250 KB; localStorage holds about 5 MB in all. |
 | What the page opens on after a reload of its own (`hh.opening`) | sessionStorage | The splash screen, or a new game in a slot; read once. |
 

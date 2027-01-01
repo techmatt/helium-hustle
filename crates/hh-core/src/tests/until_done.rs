@@ -457,10 +457,10 @@ fn buy_land_up_to_reads_and_writes_as_text() {
     assert_eq!(p.entries[1].op, Op::BuyLand { up_to: None });
     assert_eq!(crate::program_text::op_text(&p.entries[0].op), "buy land up to 60");
     assert_eq!(crate::program_text::parse(&r, &g, "buy land up to 0").lines[0].status, "red");
-    // Old JSON (no `up_to`) still loads; a plain line writes none.
-    let old: Entry = serde_json::from_str(r#"{"op":"buy_land"}"#).unwrap();
-    assert_eq!(old.op, Op::BuyLand { up_to: None });
-    assert_eq!(serde_json::to_string(&old).unwrap(), r#"{"op":"buy_land"}"#);
+    // A plain line's JSON has no `up_to`.
+    let plain: Entry = serde_json::from_str(r#"{"op":"buy_land"}"#).unwrap();
+    assert_eq!(plain.op, Op::BuyLand { up_to: None });
+    assert_eq!(serde_json::to_string(&plain).unwrap(), r#"{"op":"buy_land"}"#);
     // The All instructions entry shows the optional part and inserts plain `buy land`.
     let groups = crate::program_text::instructions(&r, &g, "", 0);
     let b = groups.iter().find(|g| g.name == "Build").expect("a Build group");

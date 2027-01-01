@@ -24,7 +24,7 @@ knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md) (`launch_first`:
   ([generalist-insight.md](generalist-insight.md)) and the boredom tool share a tab, a day for each processor of theirs in turn.
   The boredom tool runs from `tool_at`% of boredom's
   cap on seats past main's, Fund's and Introspect's, whatever the objective: Dream for the Humanist and
-  the Rationalist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of
+  the Rationalist (`dream_tool`: seats for the day's growth, at most `tool_procs`: one by default; a buyable Meditation Garden instead of
   a Dome). The Rationalist's own Theorize runs for its science: as the boredom tool it eased too little
   (runs half as long, a third less fleet, 498).
 - **Under `grow` (Act 2, 484):** the loads name their goods while the next building waits on one a

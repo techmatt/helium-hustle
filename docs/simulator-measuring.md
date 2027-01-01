@@ -10,7 +10,7 @@ The simulator measures balance and pacing: sim players ([agents.md](agents.md)) 
 careers in game time, against the targets in [principles.md](principles.md).
 
 `$SK` below stands for a player's spec. A bare tier name is one (`skilled`, `strong`, `medium`,
-`casual`, `simple`, `expert`: `agents::TIERS`, on the Nationalist): skilled is `generalist:commit=1`,
+`casual`, `simple`, `earth-first`, `own-ships`, `expert`: `agents::TIERS`, on the Nationalist): skilled is `generalist:commit=1`,
 strong the same (369), medium plus `agents::MEDIUM_KNOBS`, casual plus `min_gap=45` and `agents::CASUAL_KNOBS`, the expert the author's spec (agents.md,
 *Roster*). Generalist beside expert on seed S: `trace --agents skilled --first-seed S
 --retirements 3`, the same with `expert`; then `--economy --every 50` or `--at T` where they part.
@@ -107,10 +107,10 @@ main-quest step**, **everything** or a main quest made **current** (steps: `conf
 events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. The first is
 the **side driver** (`side:<author knobs>`, `agents/side.rs`, 206): the expert with a
 layer that, each look, pursues the first open side quest (the view's) or milestone it knows
-(a building owned, research, commands used, a research count, a rank on every axis, one
-launch's credits), following each row's requirements; it pauses the pads that ship a wanted
-command's missing input, and fills the last pad with the good worth most a unit until its
-payout reaches a wanted launch (207; never the only pad, 501). After a timeline's end it funds again the global
+(a building owned, research, commands used, a research count, a rank on every axis),
+following each row's requirements; it pauses the pads that ship a wanted
+command's missing input.
+After a timeline's end it funds again the global
 projects no main quest asks for; the autopilot's alone, never a tier or a read
 (`SIDE_DEBUG=1` prints its note). `accelerate` prints each step with its driver (`d2`) and
 `side` for a side step, to stdout either way, exiting 1 when a step is missed. A boost or

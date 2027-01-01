@@ -85,8 +85,6 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
   share scales with `storage_cap_mult` as a Depot's does; the growth cut reaches it.
 - **The Fuel Cell Array and Rich Fuel Mix (Matt, Dec 16; 386, from 385's viability read).** The
   Fuel Cell Array costs 100 credits and 10 circuits, its price step ×1.3. Rich Fuel Mix, a new
-  research (name and price placeholders), needs Electrochemistry (shown while its Fuel Cell
+  research (its name a placeholder), needs Electrochemistry (shown while its Fuel Cell
   Array pick is held) and makes each Fuel Cell burn 50% more propellant and make 50% more
-  energy, before every other modifier. *Default (386):* its price "1.5× Electrochemistry's" is
-  read as 1.5× Electrochemistry's last science price as research (before 248, 1,000), as
-  Electrochemistry is an Earth Tech row now (question 386_1 to Matt).
+  energy, before every other modifier. Its price is one of 497's ([game.md](game.md), *Research is potent but costly*).

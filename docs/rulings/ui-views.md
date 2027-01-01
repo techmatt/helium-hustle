@@ -1,8 +1,8 @@
-# Rulings: mock views (UI built ahead of its system)
+# Rulings: the Cortex, Timeline, Earth Tech, Space and battle views
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
-Views built as UI only, on placeholder data behind cheats, before the engine system they show
-exists. Split from [ui.md](ui.md) when that part filled (179).
+Most began as UI built ahead of their engine systems; all are real now. Split
+from [ui.md](ui.md) when that part filled (179).
 
 - **Cortex mock (2026-11-22).** Real since 223 ([cortex.md](cortex.md)): its look stands for
   the real view, its mock data and debug toggles are gone. Contrast first: inside the wheel's rim a plain solid ground per

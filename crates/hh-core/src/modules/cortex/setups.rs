@@ -174,11 +174,9 @@ fn way_to(setup: &CortexSetup, to: &'static CortexNode) -> Option<&'static Corte
     None
 }
 
-/// The loaded plan's name (598): the one it was loaded by, or for a list loaded before 598, that of
-/// the saved setup with the same order.
+/// The loaded plan's name (598): the saved setup it was loaded from.
 pub fn plan_name(g: &GameState) -> Option<&str> {
-    let at = |i: usize| following(g, i as u32).then(|| g.career.talents[i].name.as_str());
-    g.career.cortex_auto_name.as_deref().or_else(|| (0..g.career.talents.len()).find_map(at))
+    g.career.cortex_auto_name.as_deref()
 }
 
 /// The entries a saved setup lists (290): its talent ranks and Theorems, in its order.

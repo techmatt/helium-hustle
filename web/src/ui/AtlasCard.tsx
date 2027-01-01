@@ -78,7 +78,7 @@ export function AtlasBody({ v }: { v: View }) {
         <span class="muted">
           <Term id="strength_atlas" />
         </span>{' '}
-        <Bar frac={Number(a.strength) / 100} tone="adv" label={`${num(a.strength, 0)}%`} />
+        <Bar frac={Number(a.strength) / 100} label={`${num(a.strength, 0)}%`} />
       </div>
       <div class="muted" data-testid="atlas-notice">
         {a.noticed

@@ -2,7 +2,7 @@
 //! removing and switching talents, Theorems, the Talents library (360), and what a retirement keeps
 //! and a fall wipes and passes down.
 
-use super::support::hold;
+use super::support::{head_start, hold, talent_mult};
 use super::{f, set};
 use crate::action::Action;
 use crate::fx::Fx;
@@ -82,14 +82,15 @@ fn introspect_yields_insight_scaled_by_talents_not_its_cost() {
     add(&r, &mut g, "logic-introspect", Some(0)).unwrap();
     let c = crate::content().command("introspect").unwrap();
     let (costs, made) = crate::modules::programs::flows(&r, &g, c);
-    assert_eq!(made["insight"], f("1.5"), "Introspect yields +50% Insight");
+    assert_eq!(made["insight"], talent_mult("logic-introspect#0", "insight_yield_mult"), "Introspect yields more");
     assert_eq!(costs["energy"], f("2"), "the yield, not the cost");
     add(&r, &mut g, "serenity-cap", None).unwrap();
     add(&r, &mut g, "serenity-humanist", None).unwrap();
     // Serenity's Introspect talent, checked through flows.
     hold(&mut g, "serenity-introspect", None);
     let (costs, _) = crate::modules::programs::flows(&r, &g, c);
-    assert_eq!(costs["energy"], f("1"), "Introspect costs 50% less Energy");
+    let less = talent_mult("serenity-introspect", "introspect_energy_mult");
+    assert_eq!(costs["energy"], f("2") * less, "Introspect costs less Energy");
 }
 
 #[test]
@@ -151,10 +152,10 @@ fn talents_already_cut_off_block_no_removal() {
         g.career.cortex.order.push(n.into());
     }
     let err = r.apply(&mut g, &Action::CortexRemove { node: "logic-root".into() }).unwrap_err();
-    assert!(
-        err.contains("Cool Reason (Rationalist ideology gain +30%) depends on it") && !err.contains("Early Riser"),
-        "{err}"
-    );
+    let (near, far) = ("logic-rational", "serenity-retire");
+    let text = &crate::content().cortex.effect(near).unwrap().text;
+    let cut_off = format!("{} ({text}) depends on it", cortex::talent_name(near));
+    assert!(err.contains(&cut_off) && !err.contains(&cortex::talent_name(far)), "{err}");
     for n in ["logic-rational", "serenity-retire", "vigilance-intel", "logic-root"] {
         r.apply(&mut g, &Action::CortexRemove { node: n.into() }).unwrap_or_else(|e| panic!("{n}: {e}"));
     }
@@ -332,7 +333,7 @@ fn removals_wait_for_the_retirement_and_a_queued_build_applies_there() {
     set(&mut g, cortex::INSIGHT, "10");
     add(&r, &mut g, "logistics-steady", None).unwrap();
     let calm = crate::modifiers::modifier(&r, &g, "processed_output_mult");
-    assert_eq!(calm, f("1.1"), "works at once");
+    assert_eq!(calm, talent_mult("logistics-steady", "processed_output_mult"), "works at once");
     r.apply(&mut g, &Action::CortexRemove { node: "logistics-steady".into() }).unwrap();
     assert_eq!(crate::modifiers::modifier(&r, &g, "processed_output_mult"), calm, "a removal still works");
     let v = r.view(&g).cortex.unwrap();
@@ -444,14 +445,14 @@ fn start_of_run_talents_pay_once_a_run_and_a_readd_cancels_a_removal() {
     let credits = g.amount("credits");
     let earned = g.run.stats.credits_earned;
     add(&r, &mut g, "logistics-head", None).unwrap();
-    assert_eq!(g.amount("credits") - credits, f("500"), "Head Start pays at once");
+    assert_eq!(g.amount("credits") - credits, head_start(), "Head Start pays at once");
     // Granted as starting credits are (234): no credits earned, no production counted.
     assert_eq!(g.run.stats.credits_earned, earned, "the grant is not credits earned");
     assert!(!g.run.stats.produced.contains_key("regolith"), "nor production");
     r.apply(&mut g, &Action::CortexRemove { node: "logistics-head".into() }).unwrap();
     add(&r, &mut g, "logistics-head", None).unwrap();
     assert_eq!(g.career.cortex_plan, None, "the re-add cancels the removal");
-    assert_eq!(g.amount("credits") - credits, f("500"), "no new payout");
+    assert_eq!(g.amount("credits") - credits, head_start(), "no new payout");
     retire(&r, &mut g);
     assert_eq!(g.run.cortex_paid.get("logistics-head"), Some(&1), "paid at the new run's start");
     let v = r.view(&g).cortex.unwrap();
@@ -734,7 +735,7 @@ fn a_paused_draft_grants_nothing_until_resume_which_pays_once() {
     // Resume: the draft commits before the day plays, and Head Start pays once.
     let mut c = g.clone();
     cortex::commit_draft(&r, &mut c);
-    assert_eq!(c.amount("credits") - credits, f("500"), "pays once at Resume");
+    assert_eq!(c.amount("credits") - credits, head_start(), "pays once at Resume");
     assert_eq!(c.run.cortex_paid.get("logistics-head"), Some(&1));
     r.advance(&mut g, 1);
     assert_eq!(g.career.cortex_draft, None);
@@ -745,7 +746,7 @@ fn a_paused_draft_grants_nothing_until_resume_which_pays_once() {
     set(&mut u, cortex::INSIGHT, "10");
     let before = u.amount("credits");
     add(&r, &mut u, "logistics-head", None).unwrap();
-    assert_eq!(u.amount("credits") - before, f("500"));
+    assert_eq!(u.amount("credits") - before, head_start());
 }
 
 /// (461) A Theorem learned while paused is taken back in the same pause, its Axioms free again

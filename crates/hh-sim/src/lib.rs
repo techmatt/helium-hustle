@@ -108,7 +108,7 @@ pub const USAGE: &str = "usage:
                                                    the sim players on the log's game, beside the human
   hh-sim checkpoints make [--seed S | --find FIRST..LAST [--all] [--threads T]] [--dir D] [--root R]
   hh-sim checkpoints stale
-                                                   debug checkpoints (docs/checkpoints.md): the casual player's career on one seed, a save as each Act 1 quest starts
+                                                   debug checkpoints (docs/checkpoints.md): the medium player's career on one seed, a save as each Act 1 quest starts
                                                    and each named one (act2_start, mid_act2, telescope_run), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due and whose expert, played on from the Telescope quest, does an Act 2 quest, a line a seed on stderr (--all: every seed of the range on T threads, the lines on stdout too)
   hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC] [--dump FILE]
                                                    the skilled player from checkpoint ID, beside a play log started from it: what each paid of the project's costs, and credits earned, by day

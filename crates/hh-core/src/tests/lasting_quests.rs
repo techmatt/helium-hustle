@@ -24,8 +24,8 @@ fn through_resets(r: &Rules, g: &mut GameState, holds: impl Fn(&GameState, &str)
     holds(g, "a day later");
 }
 
-/// 513 (Matt): a pad holds 100 from the start, 125 with the talent, and returns in 20 days; a
-/// save that finished the old Big Launch (+20 then) holds 100 too.
+/// 513 (Matt): a pad holds 100 from the start, 125 with the talent, and returns in 20 days;
+/// finishing Big Launch changes neither.
 #[test]
 fn a_pad_holds_100_then_125_and_returns_in_20_days() {
     let r = rules();
@@ -108,9 +108,7 @@ const BIG: &str = "qbig_launch";
 fn big_launch_asks_for_a_full_launch_at_110_percent_demand() {
     let r = rules();
     let mut g = r.new_game(1);
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qdouble_duty", "qtrade"] {
-        g.career.completed_quests.insert(q.into());
-    }
+    complete_chain_before(&mut g, "qa_voice");
     assert!(r.view(&g).side_quests.is_empty(), "Act 1 has no side quest");
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, "qexperiments_service");

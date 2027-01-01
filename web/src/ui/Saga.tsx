@@ -55,10 +55,10 @@ export function CalendarRetire({ v }: { v: View }) {
 // ---- The timeline summary (216) -------------------------------------------------
 
 /** The timeline summary's body (216; 357, Matt: much terser): this timeline's figures against
- * the one before (an ideology's and Insight's rows only when this timeline's is not zero, the "Before" column
- * only when there was one), the next timeline's bonuses that changed, each "(was …)", and one
+ * the one before (an ideology's and Insight's rows only when this timeline's is not zero, the earlier timeline's
+ * column only when there was one), the next timeline's bonuses that changed, each "(was …)", and one
  * closing line on the wave bonus. The records' formulas and what passes back are on the
- * Timeline page. The modal (App) shows it. */
+ * Timeline page. `TimelineSummary` (RunSummary.tsx) shows it. */
 export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
   const e = sum.end;
   const prior = sum.prior;

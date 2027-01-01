@@ -90,8 +90,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
 - **Commands run only as program lines (2026-11-25).** No command is runnable by clicking:
   there is no Run button and no by-hand action. From day 1 the right column's program, every
   "Add to Program" button and the loadout Save/Load buttons are there, as are processors
-  (the Processors row). First Light's hint (mechanics text, never its story: story-ui.md,
-  *Quest mechanics text*) names Add to Program on Sell Cloud Compute as the way to earn credits. A player can play Act 1 up to the first Research Lab with the right
+  (the Processors row). A player can play Act 1 up to the first Research Lab with the right
   column's program alone (add, drag to reorder, remove, −/+ counts; Build from its Commands
   card and other logic lines from the Programs view once they open, 348).
 - **No partial purchases (Matt, 2026-11-25; 119).** Every command needs its full cost for

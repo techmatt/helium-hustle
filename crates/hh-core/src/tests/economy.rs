@@ -51,7 +51,7 @@ fn locked_and_unknown_buildings_are_refused() {
     let r = rules();
     let mut g = r.new_game(1);
     set(&mut g, "credits", "1000");
-    // The excavator waits for the first quest; the smelter for an excavator.
+    // The Excavator waits for the first quest, the Smelter for Basic Blueprints.
     assert!(r.apply(&mut g, &buy("excavator")).unwrap_err().contains("locked"));
     assert!(r.apply(&mut g, &buy("smelter")).unwrap_err().contains("locked"));
     assert!(r.apply(&mut g, &buy("fusion")).unwrap_err().contains("unknown building \"fusion\""));

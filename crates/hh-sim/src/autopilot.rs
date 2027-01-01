@@ -80,7 +80,7 @@ pub fn steps(ms: &Milestones) -> Vec<Step> {
 pub fn is_main(step: &str) -> bool {
     let Some(q) = step.strip_prefix("quest:") else { return false };
     let id = q.split(':').next().unwrap_or(q);
-    content().events.iter().any(|e| e.is_chain() && e.id == id)
+    content().is_chain_quest(id)
 }
 
 /// What to play toward.
@@ -105,7 +105,7 @@ impl Target {
             "quest" => Ok(Target::Quest),
             "end" => Ok(Target::End),
             _ => match s.strip_prefix("current:") {
-                Some(q) => match content().events.iter().find(|e| e.is_chain() && e.id == q) {
+                Some(q) => match content().chain().find(|e| e.id == q) {
                     Some(e) => Ok(Target::Current(e.id.as_str())),
                     None => Err(format!("autopilot: {q:?} is no main quest")),
                 },
@@ -231,15 +231,9 @@ impl Autopilot {
             Target::Milestone => open.iter().find(|x| x.id.starts_with("milestone:")).map(|x| vec![x.id.clone()]),
             Target::Quest => open.iter().find(|x| x.id.starts_with("quest:")).map(|x| vec![x.id.clone()]),
             Target::End => Some(open.iter().map(|x| x.id.clone()).collect()),
-            Target::Current(q) => Some(
-                content()
-                    .events
-                    .iter()
-                    .filter(|e| e.is_chain())
-                    .take_while(|e| e.id != q)
-                    .map(|e| format!("quest:{}", e.id))
-                    .collect(),
-            ),
+            Target::Current(q) => {
+                Some(content().chain().take_while(|e| e.id != q).map(|e| format!("quest:{}", e.id)).collect())
+            }
         }
         .unwrap_or_default();
         if let Some(b) = boost {

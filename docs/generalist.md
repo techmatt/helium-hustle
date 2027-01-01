@@ -39,7 +39,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   asks for one), a project too (0 by default since 484: at 2 Earth Tech
   a day each they cost the fleet more than they gave it); pads and makers that keep goods
   moving (another pad for a good at its cap with no pad loading it, not while a full pad on
-  it waits on a launch's energy or fuel, 406); the table's `Build` counts (none under a project); then *a bit of everything* (a
+  it waits on a launch's energy or fuel, 406); then *a bit of everything* (a
   Meditation Garden is useful while it dreams, its day its relief (at the Gardens' effectiveness) on each Dream a day at the
   boredom price), the useful building of fastest payback (under a rank, only within `payback`
   days; none under a project, nor the boredom-cap building). Each target is resolved to what

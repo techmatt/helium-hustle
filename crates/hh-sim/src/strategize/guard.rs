@@ -160,18 +160,12 @@ pub(super) fn guard_seeds() -> Vec<u64> {
     (GUARD_FIRST..GUARD_FIRST + GUARD_SEEDS).collect()
 }
 
-/// The arc a read reached (206), outcomes only: per run of the read, the seeds that did
-/// the run's goal (a main quest or kept project done in it), a seed counting for a run
-/// only when it counted for every run before; and the median day of the last run on which
-/// its goal was done, over the seeds that counted (a new career's: run 1's goals, run 2's
-/// rank, run 3's Telescope).
-///
-/// 207: counted on the career's goals, not on a goal in each run, so a run that only pays
-/// into a project the next run finishes (a longer career) breaks no seed's arc: a run's
-/// **level** is the goals done in the career by its end on the read's median seed (the
-/// guard: the higher of the two reads'), a seed counts for the run when it has done at
+/// The arc a read reached (206, 207), outcomes only, counted on the career's goals (main quests and
+/// kept projects): a run's **level** is the goals done in the career by its end on the read's median
+/// seed (the guard: the higher of the two reads'), a seed counts for the run when it has done at
 /// least that many, and the day is the median career day (from the read's start) the last
-/// run's level was reached, over the seeds that reached it.
+/// run's level was reached, over the seeds that reached it. So a run that only pays into a
+/// project the next run finishes breaks no seed's arc.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Arc {
     /// Per run of the read, each seed's goals done in the career by the run's end and the

@@ -95,6 +95,6 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   every timeline, row 1 boredom cap +100 (Matt, Dec 29; 564: +200 until Electric Sheep gave the other 100), row 2 retirement gaps −10%, row 3 ideology gains +10%,
   Hands-free timelines the share of Insight carried into the next timeline ×1.25 (a placeholder size; the
   text names both shares, Matt's wording, 534), row 4 shipyard
-  output +10%. Auto-research is gone (no rewards that need more UI). *Defaults (282):* the talent
-  point is flat; "fleet cost" in ship points.
+  output +10%. Auto-research is gone (no rewards that need more UI). *Default (282):* the talent
+  point is flat.
 - **Earned in a mode,** judged by their bonus alone (Dec 14; 366): [sim.md](sim.md).

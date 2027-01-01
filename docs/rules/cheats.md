@@ -29,7 +29,7 @@ one bought in an earlier run (its career flag, and `researched`; refused on any 
 or before the one it builds on): how the saved Act 2 starts own the five of [research.md](research.md)
 (*Effects*, `career_flag`), no accelerator.
 **Side quest** (501, `side_quest {quest}`) counts one side quest as completed in an earlier run:
-its lasting reward holds from now, as on a run's day 0; what a completion gives once (2.d's ship)
+its lasting reward holds from now, as on a run's day 0; what a completion gives once (2.d's Science)
 is not given; nothing for one already completed, refused on any other event. The "Mid-Act 2"
 start's override, no accelerator.
 **Sim quest** (564, `sim_quest`) completes the main quest if its goal is `programs_same_day` or

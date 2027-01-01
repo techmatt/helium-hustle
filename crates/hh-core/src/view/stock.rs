@@ -176,8 +176,8 @@ pub(super) fn excess_sales(g: &GameState) -> Vec<ExcessSaleView> {
 }
 
 /// What of `resource`'s excess the completed `sell_excess` projects sold in the run's last day.
-fn sold(g: &GameState, run: &Run, resource: &str) -> Fx {
-    let flows = run.today.flows.get(resource);
+fn sold(g: &GameState, resource: &str) -> Fx {
+    let flows = g.run.today.flows.get(resource);
     projects::sell_excess(g)
         .into_iter()
         .filter(|(_, res, _)| *res == resource)
@@ -205,9 +205,9 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
             },
             unmet: if same_run { next.run.today.unmet.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
             to_projects: if same_run { to_projects(&next.run, &res.id) } else { Fx::ZERO },
-            sold: if same_run { sold(next, &next.run, &res.id) } else { Fx::ZERO },
+            sold: if same_run { sold(next, &res.id) } else { Fx::ZERO },
             visible: economy::shown(g, res),
-            known: economy::shown(g, res) || g.career.unlocked.resources.contains(&res.id),
+            known: economy::known(g, res),
         })
         .collect()
 }
@@ -229,7 +229,7 @@ pub(super) fn resources_played(r: &Rules, g: &GameState) -> Vec<ResourceView> {
             let overflow = of(&g.run.today.overflow, &res.id);
             let unmet = of(&g.run.today.unmet, &res.id);
             let to_projects = to_projects(&g.run, &res.id);
-            let sold = sold(g, &g.run, &res.id);
+            let sold = sold(g, &res.id);
             ResourceView {
                 id: &res.id,
                 name: &res.name,
@@ -247,7 +247,7 @@ pub(super) fn resources_played(r: &Rules, g: &GameState) -> Vec<ResourceView> {
                 to_projects,
                 sold,
                 visible: economy::shown(g, res),
-                known: economy::shown(g, res) || g.career.unlocked.resources.contains(&res.id),
+                known: economy::known(g, res),
             }
         })
         .collect()

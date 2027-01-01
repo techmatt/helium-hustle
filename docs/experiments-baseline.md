@@ -23,7 +23,7 @@ a career in release.
 rerun one tuning arm on the new code before the fresh read (330, 337).
 
 - **Main, or any commit:** `python scripts/baseline.py <rev>` extracts it (`git archive`, no
-  worktree registered) to `out/baseline/<sha>/` (the 7-character short sha), builds its release `hh-sim` in its own
+  worktree registered) to `out/baseline/<sha>/` (git's short sha, `git rev-parse --short <rev>`), builds its release `hh-sim` in its own
   target dir and prints the copy's root and binary: run the binary from that root. It sees
   committed files only.
 - **Farmed, both sides:** no copy needed, the two sides in any order: [farming.md](farming.md),

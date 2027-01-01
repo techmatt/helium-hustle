@@ -336,7 +336,7 @@ fn head_start(worth: Fx, ahead: &Ahead) -> Fx {
 
 /// The most battle strength 1,000 credits of an open ship class buys, if one is open.
 fn best_strength(v: &View) -> Option<Fx> {
-    let open = v.projects.iter().filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked);
+    let open = v.projects.iter().filter(|x| super::ships::open_class(x));
     open.filter_map(strength_per_1000).max().filter(|s| *s > Fx::ZERO)
 }
 
@@ -366,7 +366,7 @@ fn points_ahead(r: &Rules, g: &hh_core::GameState, wait: Fx, year: i64) -> Fx {
     let to_come = Calendar::read(r, g).map_or(0, |c| c.left as i64);
     let left = (to_come - wait.floor_int()).max(0);
     let now = hh_core::modules::scouts::points_per_year(r, g);
-    let day = |h: &hh_core::state::TimelineEnd| Some(h.battles.first()?.levers.as_ref()?.day.made);
+    let day = |h: &hh_core::state::TimelineEnd| Some(h.battles.first()?.levers.day.made);
     let last = g.saga.history.last().and_then(day).unwrap_or(Fx::ZERO);
     let waited = now.mul_ratio(to_come - left, year);
     now.mul_ratio(left, year).max((last - t.swarm.made - waited).max(Fx::ZERO))
@@ -441,8 +441,7 @@ mod tests {
     /// (602) What strengthens the fleet is priced by the ships on sale, so by none before Earth Tech opens a class.
     #[test]
     fn strength_has_no_price_while_no_ship_is_open() {
-        let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), "act2_start").unwrap();
-        let mut s = hh_core::Session::resume(hh_core::GameState::from_json(&cp.state).unwrap()).unwrap();
+        let mut s = hh_core::Session::resume(crate::checkpoints::test_game("act2_start")).unwrap();
         assert_eq!(best_strength(&s.rules.view(&s.state)), None, "no class open yet");
         let cheat = hh_core::action::Cheat::EarthTechRow { upgrade: "cutter_yards".into() };
         s.rules.apply(&mut s.state, &hh_core::Action::Cheat { cheat }).unwrap();

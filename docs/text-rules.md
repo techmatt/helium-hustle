@@ -116,7 +116,7 @@ does, then why you want it when that isn't obvious (rule 18). A button's or navi
 
 **17. No game mechanics in story text** (story). No game terms, instructions or numbers: goals,
 rewards and effects have their own fields. A new system's card is the one exception: it says how
-the system works, and its picture where it is ([rulings/story-ui.md](rulings/story-ui.md), *A card for each new system*).
+the system works, and its picture where it is ([rulings/system-cards.md](rulings/system-cards.md), *A card for each new system*).
 - Bad: The institute offers "work your science pays for"*.
 - Good: The institute offers to run your experiments.
 

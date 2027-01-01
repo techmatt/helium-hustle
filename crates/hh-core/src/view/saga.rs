@@ -263,7 +263,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         back_online_year: s
             .timeline
             .as_ref()
-            .filter(|_| crate::modules::career::retire_blocker(g).is_none())
+            .filter(|_| career::retire_blocker(g).is_none())
             .map(|t| timeline::year_of(r, t.day + career::gap_passes(r, g))),
         pins: Shown::new(skip, "saga.pins", || {
             s.timeline

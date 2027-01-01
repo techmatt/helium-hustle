@@ -42,7 +42,7 @@ impl Content {
             Condition::AdversaryPresent { adversary } => {
                 crate::modules::adversaries::ADVERSARIES.contains(&adversary.as_str())
             }
-            Condition::QuestActive { quest } => self.event(quest).is_some_and(|e| e.is_chain()),
+            Condition::QuestActive { quest } => self.is_chain_quest(quest),
             Condition::WaveWon { wave } => {
                 (1..=crate::battle::shipped().cfg.waves.list.len()).contains(&(*wave as usize))
             }
@@ -297,7 +297,7 @@ impl Content {
     /// Quests and events.
     fn check_events(&self, need: &mut impl FnMut(bool, String)) {
         let res = |r: &str| self.resource(r).is_some();
-        let quest = |q: &str| self.event(q).is_some_and(|e| e.is_chain());
+        let quest = |q: &str| self.is_chain_quest(q);
         for e in &self.events {
             let w = format!("event {:?}", e.id);
             match &e.trigger {
@@ -602,7 +602,7 @@ impl Content {
     }
 
     /// Every flag a row waits on is set by something: a building's or command's `requires`, a
-    /// project's unlock, a quest's trigger, a nav tile, a research item's or achievement row's showing.
+    /// project's unlock, an event's trigger or condition, a nav tile, a research item's or achievement row's showing.
     fn check_flags(&self, need: &mut impl FnMut(bool, String)) {
         let mut set: BTreeSet<&str> = BTreeSet::new();
         for p in &self.projects {
@@ -719,7 +719,7 @@ impl Content {
     /// `MESSAGES`' ids, once each. Side quests: each started by a chain quest's completion, or by a
     /// flag beside one.
     fn check_acts(&self, need: &mut impl FnMut(bool, String)) {
-        let chain: Vec<&str> = self.events.iter().filter(|e| e.is_chain()).map(|e| e.id.as_str()).collect();
+        let chain: Vec<&str> = self.chain().map(|e| e.id.as_str()).collect();
         let mut last: Option<usize> = None;
         for (i, a) in self.acts.iter().enumerate() {
             let w = format!("act {}", a.act);

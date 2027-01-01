@@ -288,22 +288,6 @@ fn a_run_begun_after_letting_go_opens_counts_however_the_last_one_ended() {
     }
 }
 
-/// 595: a save from before the rule, the quest already open, says nothing of when its run began:
-/// that run doesn't count, the next does.
-#[test]
-fn a_run_saved_before_the_rule_does_not_count() {
-    let r = rules();
-    for id in [LETTING_GO, BASE_RUNS] {
-        let mut g = started(&r, id);
-        let mut json = serde_json::to_value(&g).unwrap();
-        assert_eq!(json["run"].as_object_mut().unwrap().remove("quest_at_start"), Some(id.into()));
-        g = serde_json::from_value(json).unwrap();
-        assert_eq!(told(&r, &g), ("before_quest", None), "{id}");
-        retire(&r, &mut g);
-        assert_eq!(told(&r, &g), ("counts", None), "{id}");
-    }
-}
-
 /// Each reason a run can't count, and what lifts it.
 #[test]
 fn a_run_says_why_it_cannot_count() {
@@ -571,8 +555,8 @@ fn the_base_runs_itself_opens_in_timeline_1_and_busy_skies_follows() {
     assert_eq!(active(&g), "qfirst_encounter");
 }
 
-/// Beating wave 1 with Letting Go to The Base Runs Itself unfinished completes them, marked as
-/// skipped with no note. A fall alone skips nothing and opens no ship (625); Busy Skies comes as The Base Runs Itself ends. (The page's one popup: web/scripts/unit/story.mjs.)
+/// Beating wave 1 with Letting Go to The Base Runs Itself unfinished completes them with their rewards,
+/// marked as skipped with no note (299). A fall alone skips nothing and opens no ship (625); Busy Skies comes as The Base Runs Itself ends. (The page's one popup: web/scripts/unit/story.mjs.)
 #[test]
 fn a_fall_skips_nothing_and_a_won_wave_1_skips_the_teaching_quests() {
     let r = rules();
@@ -594,11 +578,17 @@ fn a_fall_skips_nothing_and_a_won_wave_1_skips_the_teaching_quests() {
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 2);
     assert_eq!(active(&g), "qsilenced");
+    let passed = [LETTING_GO, FEED, BASE_RUNS, "qearths_armada"];
+    for q in passed {
+        assert!(done(&g, q) && g.career.skipped_quests.contains(q), "{q} completed");
+    }
+    assert!(done(&g, "qfirst_encounter") && !g.career.skipped_quests.contains("qfirst_encounter"), "done in play");
+    assert!(g.career.flags.contains(crate::modules::scouts::LAUNCH_BONUS_FLAG), "Feed the Shipyards' reward given");
     let log = g.career.log[notes..].iter().filter(|e| e.kind == "quest");
     assert_eq!(log.map(|e| e.id.as_str()).collect::<Vec<_>>(), ["qfirst_encounter"]);
     let story = r.view(&g).story.into_inner();
     let skipped: Vec<&str> = story.iter().filter(|s| s.skipped).map(|s| s.id).collect();
-    assert_eq!(skipped, [LETTING_GO, FEED, BASE_RUNS, "qearths_armada"]);
+    assert_eq!(skipped, passed);
 }
 
 /// 2.i opens at the first retirement within Act 2 (not Act 1's end: story.rs), counts what a

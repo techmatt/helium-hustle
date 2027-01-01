@@ -47,6 +47,11 @@ def export(texts, act=None, only=None, nonempty=False, picked=None):
     return '\n'.join(lines) + '\n'
 
 
+def one_line(text):
+    """A text in the compact form and the drafts': one line."""
+    return text.replace('\n\n--\n\n', PANEL).replace('\n\n', PARAGRAPH)
+
+
 def compact(rows, context=None, marks=None):
     """The compact form (the module docstring) of (key, value, row)s, with `context`'s lines
     (`text_context.contexts`) over the strings and `marks`' (`text_context.marks`) under them when given."""
@@ -68,7 +73,7 @@ def compact(rows, context=None, marks=None):
             if where != over:
                 lines.append(f'# {where or "-"}')
                 over = where
-            text = v.replace('\n\n--\n\n', PANEL).replace('\n\n', PARAGRAPH)
+            text = one_line(v)
             assert '\n' not in text, f'{stem}:{k}: a line break the compact form has no mark for'
             lines.append(f'{k.rsplit(".", 1)[0] if shared else k}: {text}')
             lines += [f'  # {m}' for m in marks(f'{stem}:{k}')] if marks else []

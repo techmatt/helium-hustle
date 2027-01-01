@@ -96,10 +96,9 @@ in `crates/hh-wasm`, so a relative one lands there. To build beside you it also 
 `HH_BUILD_CACHE=off`: the cache lets one build through at a time. `git apply --3way` wants index = work tree (`git add -A`).
 
 **A private copy of a revision:** `python scripts/baseline.py <rev>` ([docs/experiments-baseline.md](docs/experiments-baseline.md)). A hand-made copy (`git archive`) needs `content/`,
-`configs/` and `scenarios/` to build, and for tests also `docs/rules/README.md`,
-`scripts/wasm-smoke.mjs` and `experiments/results/063_program_text_editor/`: the build
-embeds them (`include_str!`); hh-sim's tests also read `060_loadout_exploration/loadouts/`, and
-a farm read the `experiments/results/*/farm/` folders. A parallel helper works in such a copy (316: conductor
+`configs/` and `scenarios/` to build, and for tests also `docs/rules/README.md` and
+`scripts/wasm-smoke.mjs` (the build embeds them, `include_str!`) and, read by tests, `experiments/*.json`,
+`docs/rulings/sim-knobs*.md`, `web/src/assets/` and `scripts/image_exceptions.json`; a farm read needs the `experiments/results/*/farm/` folders. A parallel helper works in such a copy (316: conductor
 refuses a helper worktree) with its own target dir and hands back a `git diff`.
 
 **Rules changes:** the steps for an intended play change (`RULES_REVISION`, the golden

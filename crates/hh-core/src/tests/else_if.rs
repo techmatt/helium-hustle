@@ -261,7 +261,7 @@ fn else_if_reads_and_writes_as_typed_and_saves() {
     assert_eq!(parse(&r, &g, &written).entries, p.entries);
     let nested = "if credits > 100\n  idle\nelse\n  if credits > 50\n    idle\n";
     assert_eq!(to_text(&parse(&r, &g, nested).entries), coloned(nested));
-    // Saved as its own op; an old program (no such line) is untouched by the new field.
+    // Saved as its own op; a program with none waiting writes no `else_if` key.
     let json = serde_json::to_string(&p.entries[4]).unwrap();
     assert!(json.starts_with(r#"{"op":"else_if","when":{"#), "{json}");
     assert_eq!(serde_json::from_str::<Entry>(&json).unwrap(), p.entries[4]);

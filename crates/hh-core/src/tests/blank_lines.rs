@@ -62,7 +62,7 @@ fn saves_and_the_library_keep_them() {
     assert_eq!(back, g);
     r.apply(&mut back, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
     assert_eq!(to_text(&back.run.programs[1].entries), TEXT);
-    // A line with none writes no key, so a state from before 492 reads as it is.
+    // A line with none writes no key.
     write(&r, &mut g, 0, "idle\n");
     assert!(!serde_json::to_string(&g.run.programs[0].entries).unwrap().contains("gap"));
     // A saved line this build can't read keeps its own.

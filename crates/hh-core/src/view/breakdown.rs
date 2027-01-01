@@ -196,8 +196,8 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             crate::modules::earth_tech::SCIENCE_SOURCE => "Science sent",
             // The Cortex talents' science, credits and Insight a day (`cortex::day`; read raw before 392).
             "cortex" => "Cortex talents",
-            // (397) These three read raw until now: ATLAS's
-            // Grid disruption, the science from studying scouts, the Mass Driver's cargo and pulse.
+            // (397) ATLAS's Grid disruption, the science from studying scouts, the Mass Driver's
+            // cargo and pulse.
             crate::modules::adversaries::ATLAS => "ATLAS",
             crate::modules::earth_tech::SCOUT_STUDY => "Scout study",
             crate::modules::shipments::MASS_DRIVER => "Mass Driver",

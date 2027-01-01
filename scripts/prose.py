@@ -128,6 +128,7 @@ import textwrap
 from pathlib import Path
 
 import engine_text
+import text_batches
 import text_context
 import text_sheet
 from simbuild import build_sim
@@ -356,6 +357,10 @@ def check(texts):
     missing = uncovered()
     if missing:
         print(f'content files with player-facing text not in SCREENS (add each): {missing}')
+        return 1
+    loose = text_batches.unbatched(texts)
+    if loose:
+        print(f'text in no batch of scripts/text_batches.py (add each to BATCHES): {loose}')
         return 1
     keys = [key for stem in FILES for key, *_ in scan(stem, texts[stem])]
     lost = [k for k in text_sheet.read_fixed() if k not in keys]

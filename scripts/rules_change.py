@@ -1,7 +1,8 @@
 """The commands of a rules change (docs/rules-changes.md) in order, stopping at the first failure:
 the quick ones, about a minute once hh-sim is built, before the full tests.
 
-    python scripts/rules_change.py             regenerate, `cargo fmt`, static checks, clippy, `cargo test-all`
+    python scripts/rules_change.py             regenerate, `cargo fmt`, static checks, clippy,
+                                               the debug checkpoints if stale, `cargo test-all`
     python scripts/rules_change.py --pins      from red pins on: set_pins.py, clippy, hh-sim's tests
     [-j N]                                     cargo's jobs (default 6; 3 beside another item)
     [--dry-run]                                print the commands, run nothing
@@ -63,21 +64,30 @@ def main():
         if any(line.startswith("warning") for line in step("cargo", "clippy", "--workspace", "--all-targets", *jobs)):
             sys.exit("rules_change: stopped at clippy's warnings")
 
+    def built():
+        exe, why = ("hh-sim", "") if args.dry_run else build_sim()
+        if exe is None:
+            sys.exit(f"rules_change: the hh-sim build failed: {why}")
+        return exe
+
     if args.pins:
         step(*PY, "scripts/set_pins.py")
         clippy()
         step("cargo", "test-all", *jobs, "-p", "hh-sim")
     else:
         step(*PY, "scripts/set_golden.py")
-        exe, why = ("hh-sim", "") if args.dry_run else build_sim()
-        if exe is None:
-            sys.exit(f"rules_change: the hh-sim build failed: {why}")
+        exe = built()
         step(exe, "params", "--write")
         step(*PY, "scripts/design_tables.py")
         step(*PY, "scripts/prose.py", "export")
         step("cargo", "fmt", "--all")
         step(*PY, "scripts/warning_checks.py", "--no-parity", "--no-balance", "--no-effects")
         clippy()
+        # Before the full tests: those that load a checkpoint are red on one whose state changed, and a
+        # career that fits no more shows here in minutes (634, 625). Built again: fmt may have moved the code.
+        exe = built()
+        if step(exe, "checkpoints", "stale") != ["current"]:
+            step(exe, "checkpoints", "make")
         step("cargo", "test-all", *jobs)
     step("git", "status", "--short")
 

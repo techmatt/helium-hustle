@@ -268,7 +268,7 @@ fn a_division_by_zero_is_red_or_fails() {
 }
 
 #[test]
-fn a_variable_sets_a_count_up_to_and_amount() {
+fn a_count_of_zero_is_done_and_a_reading_with_no_value_leaves_the_variable() {
     let r = rules();
     let mut g = all_lines_open(&r);
     var(&r, &mut g, "BATCH", f("3"));

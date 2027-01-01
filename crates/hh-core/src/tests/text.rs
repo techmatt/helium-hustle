@@ -194,7 +194,7 @@ fn a_form_the_game_no_longer_writes_does_not_read() {
     }
 }
 
-/// 351: Promote's good follows its name, by name or id; an old id reads too; bare
+/// 351: Promote's good follows its name, by name or by its command's id; bare
 /// `promote` and a good it doesn't take are red with the form.
 #[test]
 fn promote_names_its_good_after_it() {
@@ -287,6 +287,10 @@ fn over_long_text_and_too_many_lines_are_red() {
     let long = format!("# {}", "x".repeat(r.p.programs.line_text_max + 5));
     let p = parse(&r, &g, &long);
     assert_eq!(p.lines[0].status, "red");
+    // A red line's kept indent takes room too: what it pushes out is said.
+    let deep = format!("    {}", "x".repeat(r.p.programs.line_text_max));
+    let why = parse(&r, &g, &deep).lines[0].reason.clone().unwrap();
+    assert!(why.contains("cut to"), "{why}");
     let many = "idle\n".repeat(r.p.programs.max_entries + 2);
     let p = parse(&r, &g, &many);
     assert_eq!(p.lines.iter().filter(|l| l.status == "red").count(), 2);

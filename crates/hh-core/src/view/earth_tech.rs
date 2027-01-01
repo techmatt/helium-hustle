@@ -37,8 +37,8 @@ pub struct EarthTechView {
     /// each project's (444), the Cortex's (448) and the Rationalist rank's (515). They add up to the tracks' `from_passive`
     /// and `from_focus`.
     pub own_sources: Vec<OwnSource>,
-    /// (548) The Earth Tech each of Earth's own tracks started with; none in a timeline begun before
-    /// 598, from 2100, which started with none.
+    /// (548) The Earth Tech each of Earth's own tracks started with; none where
+    /// `track_start` is 0.
     pub start: Option<StartView>,
     pub from_funnel: Fx,
     pub from_proving_grounds: Fx,
@@ -242,13 +242,6 @@ fn gap_research(r: &Rules, g: &GameState, checked: &[Text]) -> Option<GapResearc
     Some(GapResearch { focused, tracks })
 }
 
-/// Whether `t` began with `track_start`: every timeline but one begun before 598 from 2100, told by
-/// its chart's first sample (timeline 1's is on 2120's eve).
-fn began_with_start(r: &Rules, t: &crate::state::Timeline) -> bool {
-    let first = crate::modules::timeline::first_day(r);
-    t.chronicle.samples.first().is_none_or(|s| s.day + 1 >= first)
-}
-
 /// The view from Act 2's start (a timeline running); none before. `next`: the next day
 /// as it would play (the view's peek), when it is this run's: the rates are its,
 /// projected as the stock's are (234: the last played day's read 0 on a run's first day,
@@ -384,7 +377,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
         funnel_step: r.p.earth_tech.funnel_step,
         passive: base,
         own_sources: own_sources(r, h, &tracks, base),
-        start: (r.p.earth_tech.track_start > Fx::ZERO && began_with_start(r, t)).then(|| StartView {
+        start: (r.p.earth_tech.track_start > Fx::ZERO).then(|| StartView {
             points: r.p.earth_tech.track_start,
             year: r.p.timeline.act2_year,
             tracks: c.earth_tech_tracks.iter().filter(|x| x.passive).map(|x| x.name.as_str()).collect(),

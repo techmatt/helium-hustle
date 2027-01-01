@@ -415,7 +415,7 @@ impl Entry {
                 ListKey::Number(n) => format!("{var} = {list}[{n}]"),
                 ListKey::Reading(r) => format!("{var} = {list}[{}]", r.describe()),
             },
-            Op::Note { text } => format!("# {}", text.trim_start()),
+            Op::Note { text } => format!("# {}", crate::program_text::note_parts(text).1),
             Op::Unparsed { text } => format!("unparsed: {text}"),
         };
         let text = match &self.var {

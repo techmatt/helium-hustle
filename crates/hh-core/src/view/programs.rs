@@ -746,8 +746,8 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32], skip: bool) ->
 
 /// The readings on offer, one per thing, only what the player has unlocked:
 /// the fill percent of each capped resource shown this career (376), then boredom's; the
-/// amount of each such uncapped one (credits, science); free processors
-/// and free land; idle and returning pads once there is a pad; with `if` (Conditional Logic)
+/// amount of each such uncapped one (credits, science); free and total
+/// processors and free land; idle and returning pads once there is a pad; with `if` (Conditional Logic)
 /// every other but the run and timeline numbers, which are Metaprogramming's (452).
 /// A capped resource's entry is its percent; a clause may read its amount
 /// instead (the editor's unit toggle). A per-thing gauge carries its group
@@ -817,7 +817,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             add_as(reading, Some(res.name));
         }
         let met = |b: &&crate::content::Building| g.owned(&b.id) > 0 || g.career.owned_buildings.contains(&b.id);
-        for b in crate::content::content().buildings.iter().filter(met) {
+        for b in content().buildings.iter().filter(met) {
             add_as(Reading::Owned { building: b.id.clone() }, Some(&b.name));
         }
         // 431 (Matt): an ideology rank and a Tech level open with their panels.
@@ -829,7 +829,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         }
         if g.run.enabled_panels.contains(crate::modules::earth_tech::PANEL) {
             // Only the tracks the Earth Tech screen shows.
-            let tracks = &crate::content::content().earth_tech_tracks;
+            let tracks = &content().earth_tech_tracks;
             for t in tracks.iter().filter(|t| crate::modules::earth_tech::track_open(r, g, t)) {
                 add_as(Reading::TechLevel { track: t.id.clone() }, Some(&t.name));
             }
@@ -1021,7 +1021,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     let research: Vec<Choice> = cheapest
         .into_iter()
         .chain(
-            crate::content::content()
+            content()
                 .research
                 .iter()
                 .filter(|it| research::shown(g, it) || research::kept(g, it) || known.research.contains(&it.id))
@@ -1044,7 +1044,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     }
     // Projects open to funding now (unlocked, not completed); 376: and those open earlier
     // this career, and (495) those a revealed milestone names, grayed.
-    let open: Vec<Choice> = crate::content::content()
+    let open: Vec<Choice> = content()
         .projects
         .iter()
         .filter(|p| career::project_known(r, g, p))
@@ -1100,7 +1100,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     }
     // 293: the Mass Driver's good, once it is unlocked (376: at any point this career);
     // Metaprogramming's `focus`, `pick` and `send science` while a timeline runs.
-    let c = crate::content::content();
+    let c = content();
     if c.building(shipments::MASS_DRIVER).is_some_and(|b| economy::unlocked(g, b) || known.buildings.contains(&b.id)) {
         // 513: and No cargo, which stops it.
         let mut goods = goods;

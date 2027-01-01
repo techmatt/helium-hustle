@@ -11,7 +11,7 @@ Run one from the repo root against a `vite preview` of a static build:
 otherwise it takes `HH_WIDTH`, `HH_THEME` and `HH_ONLY` (the steps' letters; without it 399's runs
 A-E and 381's A-D, so give `HH_ONLY=ABCDEFG` for all of either; 341's A-D, its E and F by name). A script's header says what its
 steps check; 399's leaves out F and G. 632 replaced the Menu's named saves, restart points and "Start a new
-career…": the steps of 399's, 425's and 446's that press them stop there, and
+career…": 399's steps that press them, and 446's A, stop there, and
 `632_splash_slots_modes_checkpoints/check.mjs` (its parts in its header) drives what took their place.
 
 | Script (under `experiments/results/`) | Steps, time | What it drives |

@@ -597,8 +597,7 @@ mod tests {
     #[test]
     fn a_run_a_fall_ends_is_recorded_as_itself() {
         let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
-        let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), "act2_start").unwrap();
-        let mut s = Session::resume(GameState::from_json(&cp.state).unwrap()).unwrap();
+        let mut s = Session::resume(crate::checkpoints::test_game("act2_start")).unwrap();
         s.apply(&hh_core::Action::Cheat { cheat: hh_core::Cheat::ToArrival }).unwrap();
         let (mut rec, _) = Recorder::new(&ms, &s.rules, &s.state, true);
         let ended = s.state.saga.ended;

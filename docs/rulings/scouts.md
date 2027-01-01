@@ -26,15 +26,14 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   typical distance), and ends wherever the scout is; it then fires every day until the scout is
   destroyed, going with it when it darts; then another scout or home, by one
   trip. **They never escape, and at most 4 are here at once (Matt, Dec 30; 608; replaces 225's escape after 7 years):**
-  a new flight only brings the number up to that; one with no room doesn't come and says nothing, and later flights
-  count as before. The swarm's intel is something the player beats by building ships early.
+  a new flight only brings the number up to that; one with no room doesn't come and says nothing, and the later ones still come in their years. The swarm's intel is something the player beats by building ships early.
   *(default, 608)* A flight that doesn't come takes no number. **Timeline 1's first scout waits for the player
   (Matt, Dec 30; 608):** if it comes in a retirement's gap, Earth's ships don't hunt it until the next run begins, its
   intel and alert level counting as usual. That one scout only, on purpose. Why: he retired in 2157 and First Contact and
   The First Kill played back to back. **First contact:** timeline 1's first scout gets story slides (story only: it
   fires nothing, and every ship that comes near goes dark; humanity calls it hostile
-  and starts building warships) and opens the battle screen; every later scout, any
-  timeline, a modal. **Production:** K ship points a year from shipyard output (its own
+  and starts building warships) and opens the battle screen; later flights: 357,
+  below. **Production:** K ship points a year from shipyard output (its own
   curve), scaled by the alert level (below, 226, replacing 225's start at the first scout); each type takes its own build time (255), keels laid as production funds them
   (250, [shipyards.md](shipyards.md)); the fleet is cumulative. **Calibration (Matt, Dec 30; 608):**
   Earth's default fleet just barely copes. "Default" is timeline 1's Earth with no help: the Telescope standing, no
@@ -43,7 +42,7 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   then cuts intel. Tuned by the calendar fight alone (`fight_seconds_per_day`), never the scouts' battle rows, which the
   arrival's waves use ([scaffold-battle.md](../scaffold-battle.md)). A retirement touches none of it: it runs on the calendar through the gap.
   *(defaults, 225)* The Space nav tile (from the first scout ever,
-  kept) opens the screen; one modal a wave, not a scout.
+  kept) opens the screen.
   **357 (Matt):** "More Scouts" pops up once a career, at the second flight; later flights get
   only an activity line ("Flight 4 has arrived: 3 scouts"); "Scouts Return" at a new
   timeline's first flight stays.
@@ -81,7 +80,7 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   round it (drawn); new ships are built at Earth; the drift is drawn, not a rule.
 - **Flights, and 1x at the big moments (Matt, Dec 13; 355).** Player-facing text calls a
   group of scouts a **flight** ("Flight 3's last scout is destroyed"); "wave" is kept only for the
-  2200 arrival's waves. Text only: params, ids and code names keep `wave`. Game speed drops to
+  2200 arrival's waves. The table is `flights` (634); the state, the activity ids and the scene triggers keep `wave`. Game speed drops to
   1x at the career's first scouts (after First Contact's slides); later
   flights don't change it, and the player can speed up again at once. Under each timeline's first arrival wave the
   calendar goes at 1x at most, until the battle is left and the speed before it returns (612:

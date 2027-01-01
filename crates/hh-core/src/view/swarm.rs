@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use super::numbers::capitalize;
 use crate::battle;
 use crate::fx::Fx;
-use crate::modules::{arrival, earth_tech, scouts};
+use crate::modules::{arrival, career, earth_tech, scouts, timeline};
 use crate::rules::Rules;
 use crate::state::{GameState, Point, ScoutGone, SentPoints, WaveFight};
 
@@ -371,10 +371,10 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         rank_mult: p.intel_rank_mult,
         rank_at: p.intel_per_rank.mul_int(i64::from(rank)),
         next_rank_at: p.intel_per_rank.mul_int(i64::from(rank) + 1),
-        intel_per_day: crate::modules::scouts::intel_per_scout(r, g).mul_int(sw.scouts.len() as i64),
-        intel_per_scout: crate::modules::scouts::intel_per_scout(r, g),
+        intel_per_day: scouts::intel_per_scout(r, g).mul_int(sw.scouts.len() as i64),
+        intel_per_scout: scouts::intel_per_scout(r, g),
         scouts_max: p.scouts_max,
-        first_flight_day: crate::modules::timeline::day_of_year(r, p.first_year),
+        first_flight_day: timeline::day_of_year(r, p.first_year),
         concern: sw.concern,
         concern_max: p.concern_max,
         concern_fill: scouts::fill(r, sw),
@@ -400,11 +400,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         combat_strength: ours,
         fleet_strength: scouts::fleet_strength(r, g),
         next_wave,
-        jammer_per_day: if crate::modules::career::flag_set(g, scouts::JAMMER_FLAG) {
-            p.jammer_intel_per_day
-        } else {
-            Fx::ZERO
-        },
+        jammer_per_day: if career::flag_set(g, scouts::JAMMER_FLAG) { p.jammer_intel_per_day } else { Fx::ZERO },
         intel_change_per_day: scouts::intel_after_day(r, g, sw.intel, sw.scouts.len()) - sw.intel,
         fleet,
         more_to_open: earth_tech::more_ships(&open),

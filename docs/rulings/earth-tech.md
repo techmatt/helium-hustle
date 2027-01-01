@@ -26,7 +26,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   (funnel, Proving Grounds) and its own branch project grow it. Dr. Quinn opens it: in timeline
   1 when her forum scene (Scene 1, 2140, her age: message 8070) fires, whose third slide says why her
   group needs HELIOS (Matt's text; 582); a card right after it, *Fringe Research*, says how the track
-  works ([story-ui.md](story-ui.md), *A card for each new system*). In every later timeline it is open from day 0.
+  works ([system-cards.md](system-cards.md), *A card for each new system*). In every later timeline it is open from day 0.
 
 ## Scale and pacing
 
@@ -91,7 +91,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   conditions, unlocked by a research of about 250 science; Earth Tech at an amplified rate
   against the funnel, a little rent in credits, no science, several times an ordinary
   building's land. Its land is at land's own price, no discount; its own price grows ×1.1 a copy (269,
-  [buildings.md](buildings.md)). It makes 2 a day (Matt, Dec 23; 481), 2.5 with the Vigilance talent
+  [buildings.md](buildings.md)). It makes 2 a day (Matt, Dec 23; 481), 3 with the Vigilance talent Live-Fire Testing (635)
   ([cortex.md](cortex.md)). *(defaults, 224)* It replaces the Experiment Lab, and is The Lunar Frontier's goal (258).
 
 ## Rows

@@ -229,7 +229,7 @@ impl Requirement {
         match self {
             Requirement::None | Requirement::Flag { .. } => true,
             Requirement::Building { building, .. } => c.building(building).is_some(),
-            Requirement::QuestCompleted { quest: q } => c.event(q).is_some_and(|e| e.is_chain()),
+            Requirement::QuestCompleted { quest: q } => c.is_chain_quest(q),
             Requirement::Research { research: x } => c.research_item(x).is_some(),
             // Two or more, none of them an `all_of` itself.
             Requirement::AllOf { all } => {
@@ -602,9 +602,7 @@ impl Visibility {
             Visibility::EventCompleted { event } | Visibility::EventSeen { event } => c.event(event).is_some(),
             Visibility::EarthTech { tech } => c.earth_tech_any(tech).is_some(),
             Visibility::ResearchPurchased { research: x } => c.research_item(x).is_some(),
-            Visibility::QuestCompleted { quest: q } | Visibility::QuestActive { quest: q } => {
-                c.event(q).is_some_and(|e| e.is_chain())
-            }
+            Visibility::QuestCompleted { quest: q } | Visibility::QuestActive { quest: q } => c.is_chain_quest(q),
             Visibility::AllOf { all: xs } | Visibility::AnyOf { any: xs } => {
                 !xs.is_empty() && xs.iter().all(|x| x.ids_ok(c))
             }
@@ -924,7 +922,7 @@ impl Content {
     /// file order (display only). `None` for a quest not in the chain.
     pub fn act_of(&self, quest: &str) -> Option<u32> {
         let mut act = None;
-        for e in self.events.iter().filter(|e| e.is_chain()) {
+        for e in self.chain() {
             if let Some(a) = self.acts.iter().find(|a| a.opens_with == e.id) {
                 act = Some(a.act);
             }
@@ -987,6 +985,16 @@ impl Content {
 
     pub fn event(&self, id: &str) -> Option<&Event> {
         by_id(&self.events, &self.ids.events, id, |x| &x.id)
+    }
+
+    /// The main story's quests, in chain order.
+    pub fn chain(&self) -> impl DoubleEndedIterator<Item = &Event> + Clone {
+        self.events.iter().filter(|e| e.is_chain())
+    }
+
+    /// Whether `id` names a chain quest.
+    pub fn is_chain_quest(&self, id: &str) -> bool {
+        self.event(id).is_some_and(|e| e.is_chain())
     }
 
     /// The project's place in `projects` (content order).

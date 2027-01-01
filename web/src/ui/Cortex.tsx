@@ -20,7 +20,7 @@ import { act, store, type Store } from '../store';
 import { PanelLine } from './common';
 import type { Takeover } from './Takeover';
 import { CORE_R, RIM_R, SPAN, at, center } from './cortexLayout';
-import { BY_ID, EDGES, GLOW, NODES, SECTORS, axGlow, color, countSteps, drafting, edgeLit, fullIn, joins, layout, live, num, owned, plural, rank, refresh, sectorOf, stateOf, type Node, type Theorem } from './cortexTree';
+import { BY_ID, EDGES, GLOW, NODES, SECTORS, axGlow, color, countSteps, drafting, edgeLit, fullIn, joins, layout, live, owned, plural, rank, refresh, sectorOf, stateOf, type Node, type Theorem } from './cortexTree';
 import { Tip } from './CortexTip';
 import { Theorems } from './CortexTheorems';
 import { CoreGradients, Socket, type Need } from './CortexSocket';
@@ -112,7 +112,7 @@ function Cortex({ s }: { s: Store }) {
   const redraw = () => setTick((x) => x + 1);
   // A plan has no point limit: every open talent takes a click.
   const tpFree = plan ? Infinity : cx.free;
-  const nextCost = num(cx.next_cost);
+  const nextCost = Number(cx.next_cost);
   const axFree = cx.axioms_free;
   const say = (text: string, draft = false) => {
     live.flash = text;
@@ -389,7 +389,7 @@ function Cortex({ s }: { s: Store }) {
         <span {...tip(panelText('cortex.next_point'))}>
           Next <b id="cortex-next">{held(cx.to_next)}</b>{' '}
           <span class="cx-track">
-            <span class="cx-fill" style={{ width: `${nextCost > 0 ? (100 * num(cx.next_progress)) / nextCost : 0}%` }} />
+            <span class="cx-fill" style={{ width: `${nextCost > 0 ? (100 * Number(cx.next_progress)) / nextCost : 0}%` }} />
           </span>
         </span>
         <span class="cx-actions">

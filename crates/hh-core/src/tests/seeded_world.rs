@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::support::retire;
+use super::support::{idle_yards, retire};
 use super::{baseline_with, revealed, rules};
 use crate::modules::{scouts, timeline};
 use crate::state::{Point, Swarm};
@@ -11,13 +11,6 @@ use crate::{Config, Fx, GameState, Rules};
 
 fn swarm(g: &GameState) -> &Swarm {
     &g.saga.timeline.as_ref().unwrap().swarm
-}
-
-/// The rules with nothing built by Earth's yards.
-fn idle_yards() -> Rules {
-    let none = || serde_json::json!("0");
-    let config = baseline_with(&[("scouts", "production_base", none()), ("scouts", "production_growth", none())]);
-    Rules::new(&config).unwrap()
 }
 
 /// A scout's moves in order: its days (set off, landed, leaves), its drawn point and where it went.

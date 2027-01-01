@@ -1,7 +1,7 @@
 // The built engine in Node, for an item's own scripts: no browser, no server. HH_WASM names a folder
 // holding a copy of web/src/wasm (default: that folder itself), so a script keeps its engine
 // while the page's is rebuilt.
-//   import { m, start, scenario, view, act, can, day, days, edit, setRank, program, grant, eve } from '../../../web/scripts/engine.mjs'
+//   import { m, start, scenario, view, act, can, day, days, edit, program, grant, eve } from '../../../web/scripts/engine.mjs'
 // Every state is the engine's own JSON string; `act` and `days` return the next one. cdp.mjs's
 // `serveState` opens one in the page.
 import { readFileSync } from 'node:fs';
@@ -42,21 +42,6 @@ export const edit = (s, f) => {
   return JSON.stringify(g);
 };
 
-/** The score rank `n` starts at (docs/rules/ideology.md: 38.5 × (1.5^n − 1) / 0.5 at two figures). */
-export const scoreFor = (n) => {
-  if (n === 0) return 0;
-  const v = (38.5 * (1.5 ** Math.abs(n) - 1)) / 0.5;
-  const p = 10 ** (Math.floor(Math.log10(v)) - 1);
-  return Math.sign(n) * Math.floor(v / p + 0.5) * p;
-};
-/** Ranks set by hand, halfway through each: setRank(s, { nationalist: 3, humanist: -2 }). */
-export const setRank = (s, ranks) =>
-  edit(s, (g) => {
-    for (const [axis, n] of Object.entries(ranks)) {
-      const mid = n === 0 ? 0 : (scoreFor(n) + scoreFor(n + Math.sign(n))) / 2;
-      g.run.ideology[axis] = mid.toFixed(6);
-    }
-  });
 export const grant = (s, resource, amount) => act(s, { type: 'cheat', cheat: { kind: 'grant', resource, amount: String(amount) } });
 
 const battle = JSON.parse(readFileSync(join(root, 'configs', 'battle.json'), 'utf8'));

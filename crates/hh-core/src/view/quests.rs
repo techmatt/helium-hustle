@@ -251,7 +251,7 @@ pub(super) fn quest(r: &Rules, g: &GameState) -> Option<QuestView> {
         intel: quest_intel(r, g, &q.condition),
         beat: q.beat.as_deref(),
         act: c.act_of(&q.id),
-        more: c.events.iter().filter(|e| e.is_chain()).skip_while(|e| e.id != q.id).nth(1).is_some(),
+        more: c.chain().skip_while(|e| e.id != q.id).nth(1).is_some(),
         picture: q.picture.as_deref(),
     })
 }
@@ -340,7 +340,7 @@ fn story(e: &'static Event) -> StoryView {
         picture: e.picture.as_deref(),
         skipped: false,
         after_scene: match &e.condition {
-            crate::content::Condition::SceneCome { scene } => Some(scene),
+            Condition::SceneCome { scene } => Some(scene),
             _ => None,
         },
         after_quest: e.after_quest.as_deref(),

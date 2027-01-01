@@ -49,7 +49,7 @@ beats, quest line, side quests and unlocks, and its pads.
   while power is taught), the Refinery with First Shipment (before it, one starves the Smelter of Regolith for Helium-3 no
   pad takes yet). *Default (544):* until then Basic Blueprints' card lists "Refinery (after First Shipment)". A new game builds only Solar Panels and Data Centers; First Light opens Buy Science
   (credits and energy into science), the Excavator and the research view. First Light's completion
-  grants a pad launch's propellant once a career (Matt, 2026-11-27); pads carry Titanium only
+  grants 20 propellant once a career (Matt, 2026-11-27), a little over one pad launch's since 541; pads carry Titanium only
   while Smelting or First Shipment is active; a partial pad launches by
   hand from its card. Load Pads opens with the first pad. Supply Line never mentions
   speculators, who arrive on their own (playtest batch 1, 2026-11-25). *Default (095):* Friends in High
@@ -79,8 +79,8 @@ beats, quest line, side quests and unlocks, and its pads.
   129); its Blueprint Archive stays a global project (placeholder costs, Act 2 since 288):
   while it counts as completed both Blueprints (and Propellant Synthesis, Matt, Dec 20; 417)
   are bought at every run's start (lost at a
-  timeline's end, back when re-funded), and every blueprint research ever bought in the
-  career is cheaper (its `research_discount`). *Defaults (095, 288):* 2.a counts every item
+  timeline's end, back when re-funded), and every blueprint research bought in an earlier
+  run of the timeline is cheaper (its `research_discount`). *Defaults (095, 288):* 2.a counts every item
   bought this run, the Archive's Blueprints too; it hangs beside
   The Lunar Frontier once Act 2 has begun (flag `act2`).
 - **Staggered unlocks (2026-11-26).** Research groups reveal by this run's triggers, so every

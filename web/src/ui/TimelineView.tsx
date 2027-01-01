@@ -6,6 +6,7 @@ import type { ComponentChildren } from 'preact';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { capitalize, num, uptimeDays, uptimeText } from '../format';
+import { runKey } from '../freshKeys';
 import { act, type Store } from '../store';
 import { navShown, PanelLine } from './common';
 import { groupText } from './effectLines';
@@ -90,7 +91,7 @@ export function TimelineView({ s }: { s: Store }) {
   const showCompare = compare && d.best !== null;
   return (
     <div class="xv tl-view" data-view="timeline">
-      <Header d={d} preview={preview} canRetire={s.view.can_retire} run={s.view.run} />
+      <Header d={d} preview={preview} canRetire={s.view.can_retire} run={runKey(s.view)} />
       <div class="card tl-chart" data-testid="tl-chart">
         <div class="tl-controls">
           <div class="xv-seg" role="group" aria-label="Chart">
@@ -132,10 +133,10 @@ export function TimelineView({ s }: { s: Store }) {
   );
 }
 
-function Header({ d, preview, canRetire, run }: { d: TimelineData; preview: boolean; canRetire: boolean; run: number }) {
+function Header({ d, preview, canRetire, run }: { d: TimelineData; preview: boolean; canRetire: boolean; run: string }) {
   // The run the confirm was opened in (as Retirement.tsx): a run that ended meanwhile drops
   // it, so a stale "Yes, retire" can't end the next run with one click.
-  const [confirmRun, setConfirmRun] = useState<number | null>(null);
+  const [confirmRun, setConfirmRun] = useState<string | null>(null);
   const confirming = confirmRun === run;
   useRetireHoverCleared();
   // The button under the pointer is replaced, and no mouseleave fires: clear the preview.
@@ -173,7 +174,7 @@ function Header({ d, preview, canRetire, run }: { d: TimelineData; preview: bool
             }}
           ><PanelLine id="retirement.yes" /></button>
           <button type="button" onClick={() => confirm(false)}>
-            Cancel
+            <PanelLine id="splash.cancel" />
           </button>
         </span>
       )}

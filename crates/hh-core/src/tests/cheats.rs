@@ -128,7 +128,7 @@ fn complete_quest_moves_the_chain_on_and_replays() {
     assert!(warnings.is_empty(), "{warnings:?}");
     assert_eq!(g.fingerprint(), s.state.fingerprint());
     // The last quest completes like any other; then the main quest's place holds the closing line.
-    let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
+    let chain: Vec<_> = crate::content().chain().collect();
     for _ in 0..chain.len() {
         if s.apply(&Action::Cheat { cheat: crate::Cheat::CompleteQuest }).is_err() {
             break;

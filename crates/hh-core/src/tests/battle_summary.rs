@@ -81,7 +81,7 @@ fn timeline_1s_reinforcements_are_counted_as_they_came() {
     assert_eq!(s.why, Some("reinforcements"));
     // 625: credits that could have paid for a ship are not named where no ship was enough.
     let mut rich = f.clone();
-    let d = &mut rich.levers.as_mut().expect("recorded").day;
+    let d = &mut rich.levers.day;
     (d.credits, d.cheapest_ship) = (f_("36000"), Some(f_("36000")));
     assert_eq!(crate::view::battle_summary(&r, &rich).unspent, None);
     assert!(s.swarm.total > s.earth.total, "{} against {}", s.swarm.total, s.earth.total);
@@ -351,7 +351,7 @@ fn the_battle_ahead_shows_the_waves_met_and_no_other() {
 fn a_loss_says_what_would_have_helped_in_points() {
     let r = rules();
     let mut f = lost_fight(&r, 4);
-    let l = f.levers.as_mut().expect("the fight keeps its levers");
+    let l = &mut f.levers;
     l.ship_tech_most = l.ship_tech.mul_ratio(12, 10);
     l.shipyard_most = l.shipyard.mul_ratio(15, 10);
     let d = &mut l.day;
@@ -367,7 +367,7 @@ fn a_loss_says_what_would_have_helped_in_points() {
     assert_eq!(points(&s, "alert_level"), Some(whole(f_("20000") * per_point * s.earth.mix * combat)));
     assert!(s.helps.windows(2).all(|w| w[0].points >= w[1].points), "most first: {:?}", s.helps);
     // Nothing left to raise: no line.
-    let l = f.levers.as_mut().unwrap();
+    let l = &mut f.levers;
     (l.ship_tech_most, l.shipyard_most) = (l.ship_tech, l.shipyard);
     let d = &mut l.day;
     d.made_full = d.made;
@@ -377,6 +377,6 @@ fn a_loss_says_what_would_have_helped_in_points() {
     assert_eq!(s.helps.iter().filter(|h| !["ships", "mix", "intel"].contains(&h.key)).count(), 0, "{:?}", s.helps);
     assert_eq!(s.swarm.intel_ways, ["swarm_jammer"], "only the way already met");
     assert_eq!(s.unspent, Some(f_("36000")));
-    f.levers.as_mut().unwrap().day.credits = f_("35999");
+    f.levers.day.credits = f_("35999");
     assert_eq!(crate::view::battle_summary(&r, &f).unspent, None, "short of the cheapest ship");
 }

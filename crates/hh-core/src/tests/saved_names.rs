@@ -3,21 +3,15 @@
 //! (docs/rules/programs-library.md).
 
 use super::rules;
-use super::support::{everything_open, write};
+use super::support::{with_saved, write};
 use crate::modules::programs::{self, renamed_draft, variables};
 use crate::program_text::{fixes, parse_draft, to_text};
 use crate::rules::Rules;
-use crate::state::{CortexSetup, GameState, Loadout, Program, TalentSetup, VarValue};
+use crate::state::{CortexSetup, GameState, Program, TalentSetup, VarValue};
 use crate::Action;
 
 fn with(r: &Rules, saved: &[(&str, &str)]) -> GameState {
-    let mut g = everything_open(r, &[]);
-    for (name, text) in saved {
-        let entries = parse_draft(r, &g, text, 0).entries;
-        g.career.library.push(Loadout::new(*name, entries));
-    }
-    g.run.programs[0].processors = 1;
-    g
+    with_saved(r, &[], saved)
 }
 
 fn rename(r: &Rules, g: &mut GameState, loadout: u32, name: &str) -> Result<(), String> {

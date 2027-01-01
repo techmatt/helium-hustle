@@ -30,14 +30,14 @@ pub struct BattleSummary {
     /// Earth's strength over the swarm's (0 when the swarm's is 0).
     pub ratio: Fx,
     /// The strength the fleet was expected to have left (555, `arrival::strength_left`), and how the
-    /// wave looked; `None` for timeline 1's second wave, which no fleet beats (299, 625).
+    /// wave looked; `None` for an endless wave, which no fleet beats (`BattleStart::endless`).
     pub left: Fx,
     pub looks: Option<crate::modules::arrival::Looks>,
     /// Why a loss was lost (528), by what decided it: `chance` (ahead, and lost), `intel` (even or
     /// ahead without it), `hull` (even or ahead at full hull), `mix` (even or ahead with an even
     /// mix of colors), or `few`. With several deciding, the one worth the most points.
-    /// `reinforcements` when the wave came again before the fleet was gone (605; timeline 1's
-    /// second wave only). `None` for a wave won.
+    /// `reinforcements` when the wave came again before the fleet was gone (605; an
+    /// endless wave only). `None` for a wave won.
     pub why: Option<&'static str>,
     /// `intel`'s sentence: without it the wave would have been about even (within 5%), not weaker.
     pub even_without_intel: bool,
@@ -90,8 +90,8 @@ pub struct EarthSide {
     pub colors: Vec<super::ColorStrength>,
     pub short: Vec<super::ColorView>,
     pub ship_tech: Fx,
-    /// Where ship tech came from, and what built the fleet; `None` for a fight that kept none.
-    pub built: Option<Built>,
+    /// Where ship tech came from, and what built the fleet.
+    pub built: Built,
 }
 
 /// What built the fleet, as the wave began (528: the fight's own record).
@@ -211,7 +211,7 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         colors: super::fleet_mix::color_strengths(&mix, s.combat_strength),
         short: super::fleet_mix::short(&mix),
         ship_tech: ratio(s.combat_strength, config),
-        built: f.levers.as_ref().map(|l| built(r, l)),
+        built: built(r, &f.levers),
     };
     // The swarm: the wave's units.
     let mut units: BTreeMap<String, u32> = BTreeMap::new();
@@ -249,9 +249,9 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     if reinforcements > 0 {
         swarm_rows.push(Row { key: "reinforcements", points: reinforcements });
     }
-    let day = f.levers.as_ref().map(|l| &l.day);
     let mut intel_ways = Vec::new();
-    if let Some(d) = day.filter(|_| lost && intel_points > 0) {
+    let d = &f.levers.day;
+    if lost && intel_points > 0 {
         intel_ways.extend(d.jammer.then_some("swarm_jammer"));
         intel_ways.extend(d.vigilance.then_some("vigilance"));
     }
@@ -295,7 +295,7 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let beatable = lost && !s.endless;
     let short = if s.endless { 0 } else { (swarm.total - earth.total).max(0) };
     let helps = if beatable {
-        helps(&earth, short, intel_points, mix_points, f.levers.as_ref(), s.combat_strength)
+        helps(&earth, short, intel_points, mix_points, &f.levers, s.combat_strength)
     } else {
         Vec::new()
     };
@@ -310,10 +310,8 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         even_without_intel: without_intel <= Fx::ONE + five_percent(),
         short,
         helps,
-        // Not on timeline 1's second wave: no ship it could have paid for would have been enough (625).
-        unspent: day
-            .filter(|d| lost && !s.endless && d.cheapest_ship.is_some_and(|c| d.credits >= c))
-            .map(|d| d.credits),
+        // Not on an endless wave: no ship it could have paid for would have been enough (625).
+        unspent: (lost && !s.endless && d.cheapest_ship.is_some_and(|c| d.credits >= c)).then_some(d.credits),
         earth,
         swarm,
     }
@@ -336,7 +334,7 @@ fn built(r: &Rules, l: &FightLevers) -> Built {
 }
 
 /// What would have helped, most points first (528, [`BattleSummary::helps`]).
-fn helps(earth: &EarthSide, short: i64, intel: i64, mix: i64, levers: Option<&FightLevers>, combat: Fx) -> Vec<Help> {
+fn helps(earth: &EarthSide, short: i64, intel: i64, mix: i64, levers: &FightLevers, combat: Fx) -> Vec<Help> {
     let mut out = Vec::new();
     // Ships like the fleet's average: as many as would have made it even.
     if earth.ships > 0 && earth.strength > Fx::ZERO {
@@ -358,14 +356,12 @@ fn helps(earth: &EarthSide, short: i64, intel: i64, mix: i64, levers: Option<&Fi
         }
     };
     lever("mix", Fx::from_int(mix));
-    if let Some(l) = levers {
-        lever("ship_tech", earth.strength * (ratio(l.ship_tech_most, l.ship_tech) - Fx::ONE).max(Fx::ZERO));
-        // Ship points more, as the ships they would have built.
-        let d = &l.day;
-        let ships = |points: Fx| points.max(Fx::ZERO) * d.per_point * earth.mix * combat;
-        lever("shipyard_output", ships(d.made * (ratio(l.shipyard_most, l.shipyard) - Fx::ONE)));
-        lever("alert_level", ships(d.made_full - d.made));
-    }
+    let (l, d) = (levers, &levers.day);
+    lever("ship_tech", earth.strength * (ratio(l.ship_tech_most, l.ship_tech) - Fx::ONE).max(Fx::ZERO));
+    // Ship points more, as the ships they would have built.
+    let ships = |points: Fx| points.max(Fx::ZERO) * d.per_point * earth.mix * combat;
+    lever("shipyard_output", ships(d.made * (ratio(l.shipyard_most, l.shipyard) - Fx::ONE)));
+    lever("alert_level", ships(d.made_full - d.made));
     out.sort_by_key(|h| std::cmp::Reverse(h.points));
     out
 }

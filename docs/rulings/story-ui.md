@@ -2,11 +2,11 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [ui.md](ui.md) (views, panels, bars) at 124; the nav: [ui-nav.md](ui-nav.md). The
-right panel and popups: [story-popups.md](story-popups.md) (split in 375).
+right panel and popups: [story-popups.md](story-popups.md) (split in 375); new systems' cards: [system-cards.md](system-cards.md).
 
 - **Quest mechanics text (Matt, 2026-11-25; locked).** Mechanics never live in narrative
   text (text-rules.md, rule 17). A quest's `story` and `payoff` (and a one-off event's `summary`, `body` and
-  `story`, amendment #3171; but a new system's card's, *A card for each new system* below) are narrative only: no instructions, no numbers. Goals, rewards
+  `story`, amendment #3171; but a new system's card's, [system-cards.md](system-cards.md)) are narrative only: no instructions, no numbers. Goals, rewards
   and unlocks are their own content fields (a quest's `goal` and `reward`; a one-off's
   `effect`) and always show apart, in the
   mechanics style (`Mechanics` in common.tsx; 108): the normal UI font one size smaller, each
@@ -84,31 +84,6 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   nobody on Earth will pay for her group's work, so HELIOS backs it. The card, *Fringe Research*, tells how
   the Fringe track differs from the other three. It never says "fund": Fringe takes no credits, and Fund is
   a command.
-- **A card for each new system (Matt, Dec 30; 594).** When a scene or quest introduces a new system,
-  one card (a one-off popup) follows it, once a career. In
-  three to five plain sentences it says how the system works; its picture (below) says where it is. Story text
-  stays free of mechanics. For these cards only, this overrides *no how-to hints* and *an Effect states only the
-  actual change* (above). The cards: Fringe Research (after The Forum), Earth
-  Tech (Act 2's start, after The Countdown), The Cortex (after Artificial Cognition's completion
-  popup), The Space Page (after First Contact), ATLAS (after his scene); Your Own Warships (the first
-  class opened, 625); Retirement (635: boredom first at half its cap from Act 2 on; a player who retires sooner gets no popup); Speculators and Political Currents, which
-  open their own panels, say it in a second paragraph. A card never shows before or over its scene or
-  popup, never with a replay, and never keeps a page from opening that the scene ends on (First
-  Contact ends on the Space page). Each is listed in Events. A career already past the moment gets no popup: the card is
-  just in its Events list.
-- **A system card's picture (Matt, Dec 30; 603; replaces 594's "no picture").** Every card that
-  introduces a page, a future one too, opens with a picture of the game itself: the page's nav button and
-  the one thing to look at there sharp, everything around them blurred and slightly faded, so the
-  player sees at a glance where to go. Drawn from the game's real pieces, never a screenshot; fixed
-  filler, so nothing in it ticks; nothing in it can be clicked; the neighboring buttons are ones the
-  player already has, in their real order. Sharp beside the button: an adversary's portrait and name in its color
-  (from those alone, for any adversary); the factions' names; the names of the Earth Tech tracks
-  open at the card; Fringe's track alone; the middle of the talent tree; the Ships heading and the first ship
-  opened; the What carries over heading, its list blurred (635); for the Space page nothing, as
-  the page itself opens when its card closes. Propellant Production Feasibility, Burnout, and Running on Fumes stay
-  without pictures (Matt, Dec 31; 635).
-  *Default (603):* the factions' and the three tracks' icons are blurred, only their names sharp. How a card
-  names its picture: [../rules/events-display.md](../rules/events-display.md), *Cards*.
 - **Act 1's faint transits (Matt, 2026-11-30; 175; replaces 173's subtle void).** The
   telescope doesn't see a void. It sees a scatter of faint transits: tiny dips in starlight,
   the way exoplanets are found, across a handful of distant stars in one region of the sky.
@@ -124,7 +99,7 @@ right panel and popups: [story-popups.md](story-popups.md) (split in 375).
   collapsed: its picture, title (a ✓ once finished) and its story's first line with "…";
   an unfinished one also its progress. A click expands it to its story, one panel at a time
   (a pager under it; Matt, 2026-11-27, 135), and its Goal
-  and Reward lines (the active beat's How lines too); a finished main beat's expanded card
+  and Reward lines; a finished main beat's expanded card
   offers *Replay its story* (its modals). A quest whose turn never came (Matt, Dec 31; 629, 633: [story-popups.md](story-popups.md)) shows no story there or in a
   replay: its title, goal and reward, and its closing text only if it completed. One skipped while open keeps its
   story (*default:* and its closing text); a skipped one's card has the same ✓, and no replay when it has no text. The spine is one unbroken line behind every dot,

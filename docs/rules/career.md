@@ -102,7 +102,7 @@ first day. A forced retirement and a program's `retire` follow the day's own che
 5. Bonus buildings from completed projects (`starting_buildings` rewards): owned and active, outside the cost curve
    ([buildings.md](buildings.md)), taking no land.
 6. Every building now held is recorded as owned in the career.
-7. Each seen event's unlocks are reapplied (panels, buildings, projects, side quest 2.a's 50
+7. Each seen event's unlocks are reapplied (panels, projects, side quest 2.a's 50
    science, 2.e's and 2.f's kept research, 2.g's Energy; [events.md](events.md)).
 8. Live `starting_research` project rewards' items counted as bought
    (`projects::starting_research`; [research.md](research.md)).

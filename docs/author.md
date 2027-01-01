@@ -80,7 +80,7 @@ phase's `reserve`), else the act's capstone (below), all under the funding caps
 (`configs/baseline.json` `projects`). The day runs programs before projects
 drain (docs/rules/README.md, steps 6 and 8), so a credits rate gets nothing on a day a
 program line spent the credits first. An act's capstone (`CAPSTONES`, 177:
-the Deep Space Telescope, until its quest completes) takes each cost at a tenth of what is on hand a day (credits at their most a day, so each day's
+the Deep Space Telescope and Artificial Cognition, each until its quest completes) takes each cost at a tenth of what is on hand a day (credits at their most a day, so each day's
 income goes to it before the next look's purchases; no Fund line meanwhile); while the
 planner's purchase is pending it takes nothing that purchase costs, and of the credits only
 the tenth; a building eating a cost it is taking pauses once the capstone needs none of what it makes

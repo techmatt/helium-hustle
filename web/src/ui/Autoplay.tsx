@@ -1,14 +1,14 @@
 // The live autoplayer's toolbar (debug, cheats on; Matt, 2026-11-28): in the bottom bar,
 // On/Off and Click through (219, off by default: presses on through the screens that hold the
 // clock). In the Menu's Settings (249), its settings: one select per parameter the engine lists
-// (`autoplayer_info`), so a new parameter needs no code here; and the named checkpoints Off
+// (`autoplayer_info`), so a new parameter needs no code here; and the saves Off
 // saves (listed only in the Developer section, behind `?dev`: 372).
 
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
 import { capitalize } from '../format';
-import { listCheckpoints, removeCheckpoint } from '../save';
-import { autoplay, checkpointLoads, loadCheckpoint, setAutoplay, setAutoplayClickThrough, setAutoplayParam, type Store } from '../store';
+import { listPilotSaves, removePilotSave } from '../save';
+import { autoplay, loadPilotSave, pilotSaveLoads, setAutoplay, setAutoplayClickThrough, setAutoplayParam, type Store } from '../store';
 import { tip } from './helpText';
 
 const CLICK_TIP =
@@ -74,17 +74,17 @@ export function AutoplaySettings({ s }: { s: Store }) {
   );
 }
 
-/** Settings' checkpoints (newest first): Load reloads the page to one, under a new play log. */
-export function Checkpoints() {
+/** The autoplayer's saves in Settings (newest first): Load reloads the page to one, under a new play log. */
+export function PilotSaves() {
   const [, redraw] = useState(0);
-  const list = listCheckpoints();
+  const list = listPilotSaves();
   return (
     <div class="checkpoints" data-testid="checkpoints">
       <p>Checkpoints {list.length === 0 && <span class="muted small">(none yet: switching the autoplayer off saves one)</span>}</p>
       {list.map((c) => {
         // One from another rules revision or config is listed with its Load off (165: it
         // was refused only after the click).
-        const loads = checkpointLoads(c);
+        const loads = pilotSaveLoads(c);
         const why = c.save.revision !== engine.rulesRevision() ? `rules ${c.save.revision}, this build plays ${engine.rulesRevision()}` : 'another config';
         return (
           <p key={c.at} class="checkpoint">
@@ -95,7 +95,7 @@ export function Checkpoints() {
               class="checkpoint-load"
               disabled={!loads}
               {...tip(loads ? undefined : `Saved on ${why}`)}
-              onClick={() => loadCheckpoint(c)}
+              onClick={() => loadPilotSave(c)}
             >
               Load
             </button>{' '}
@@ -103,7 +103,7 @@ export function Checkpoints() {
               type="button"
               class="checkpoint-delete"
               onClick={() => {
-                removeCheckpoint(c.at);
+                removePilotSave(c.at);
                 redraw((n) => n + 1);
               }}
             >

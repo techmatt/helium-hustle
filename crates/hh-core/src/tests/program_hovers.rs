@@ -305,7 +305,7 @@ fn what_the_game_hasnt_shown_has_no_number() {
         ("if speculators countdown < 5:", "speculators"),
         ("if atlas countdown < 5:", "atlas"),
         ("if atlas ask > 5:", "atlas"),
-        ("if atlas next trade > 0:", "atlas"),
+        ("if atlas next land tax > 0:", "atlas"),
         ("if wave target titanium = 1:", "wave"),
         ("if industry tech level < 1:", "industry"),
         ("if humanist rank < 1:", "humanist"),
@@ -315,9 +315,7 @@ fn what_the_game_hasnt_shown_has_no_number() {
         ("if circuit boards < 5:", "circuit"),
         ("if circuit boards per day < 5:", "circuit"),
     ] {
-        if parse_line(line).is_err() {
-            continue;
-        }
+        assert!(parse_line(line).is_ok(), "{line} doesn't read");
         let (card, said) = on(&r, &g, line, word).unwrap_or_else(|| panic!("{line}: nothing"));
         assert!(
             card.is_empty() && !said.is_empty() && !digits(&said.replace("-3", "").replace("Act 2", "")),
@@ -342,10 +340,9 @@ fn what_the_game_hasnt_shown_has_no_number() {
     }
     // A project not met: neither what it costs nor how fast, nor how many.
     for (line, word) in [("fund orbital drydock max", "max"), ("fund orbital drydock up to 3", "up to 3")] {
-        if parse_line(line).is_ok() {
-            let now = said(&r, &g, line, word);
-            assert!(!digits(&now) && now.contains("Orbital Drydock has no value yet"), "{line}: {now}");
-        }
+        assert!(parse_line(line).is_ok(), "{line} doesn't read");
+        let now = said(&r, &g, line, word);
+        assert!(!digits(&now) && now.contains("Orbital Drydock has no value yet"), "{line}: {now}");
     }
 }
 

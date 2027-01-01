@@ -201,9 +201,7 @@ fn unlocks_are_staggered() {
     g.run.events.insert("speculators_arrive".into(), g.run.day);
     assert!(shown(&r, &g).contains(&"market_awareness"));
     // Friends in High Places: Geopolitical Intelligence and Programming as it starts.
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qdouble_duty"] {
-        g.career.completed_quests.insert(q.into());
-    }
+    complete_chain_before(&mut g, "qtrade");
     assert!(!shown(&r, &g).contains(&"geopolitical_intelligence") && !shown(&r, &g).contains(&"programming"));
     g.career.completed_quests.insert("qtrade".into());
     assert_eq!(r.view(&g).quest.unwrap().id, "qa_voice");
@@ -263,11 +261,7 @@ fn overclocking_node_and_modular_construction() {
     // Act 1: the panel open, every quest to the Telescope done, no Modular Construction.
     let mut g = r.new_game(1);
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
-    for q in
-        ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qdouble_duty", "qtrade", "qa_voice"]
-    {
-        g.career.completed_quests.insert(q.into());
-    }
+    complete_chain_before(&mut g, "qdeep_space_telescope");
     assert!(!shown(&g).contains(&"modular_construction"));
     // Act 2, a new run with Boost bought in an earlier one: hidden until the node is reached.
     let mut g = super::with_tech(&r, &[]);
@@ -294,15 +288,14 @@ fn overclocking_node_and_modular_construction() {
 }
 
 /// Research groups reveal by this run's triggers, items bought before included: run 2's
-/// day 0 shows Blueprints and (Friends in High Places active) Political Influence and Programming only;
+/// day 0 shows Blueprints and (Friends in High Places active) Political Influence, Programs and
+/// Self-Maintenance only;
 /// the Lab's groups follow its Research Lab, Market Analysis its speculators.
 #[test]
 fn research_groups_reveal_by_this_runs_triggers() {
     let r = rules();
     let mut g = r.new_game(1);
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qdouble_duty", "qtrade"] {
-        g.career.completed_quests.insert(q.into());
-    }
+    complete_chain_before(&mut g, "qa_voice");
     for id in ["regolith_processing", "liquid_cooling", "market_awareness", "propellant_synthesis", "basic_blueprints"]
     {
         g.career.researched.insert(id.into());
@@ -413,13 +406,14 @@ fn act_1_buys_the_language_and_the_speeds_from_friends_in_high_places() {
         let v = r.view(g);
         all.into_iter().filter(|id| v.research.iter().any(|x| x.id == *id && x.visible && !x.done)).collect()
     };
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
-        g.career.completed_quests.insert(q.into());
-    }
+    // Supply Line, the last quest before it, whatever science there is.
+    complete_chain_before(&mut g, "qtrade");
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
+    set(&mut g, "science", "5000");
     assert!(on_sale(&g).is_empty(), "not while learning pads and launches");
+    assert!(r.apply(&mut g, &Action::Research { research: "accelerated_scheduling".into() }).is_err());
     assert_eq!(r.view(&g).speed_max, 10);
-    super::complete_chain_before(&mut g, "qa_voice");
+    complete_chain_before(&mut g, "qa_voice");
     assert_eq!(on_sale(&g), ["programming", "accelerated_scheduling"], "no Research Lab needed");
     let mut spent = Fx::ZERO;
     for (id, price, speed, open) in [
@@ -450,22 +444,6 @@ fn act_1_buys_the_language_and_the_speeds_from_friends_in_high_places() {
     super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1);
     assert!(owned(&g), "through a fall");
-}
-
-/// The scheduling researches wait for Friends in High Places, whatever science there is.
-#[test]
-fn accelerated_scheduling_waits_for_friends_in_high_places() {
-    let r = rules();
-    let mut g = r.new_game(1);
-    let listed = |g: &GameState| r.view(g).research.iter().any(|x| x.id == "accelerated_scheduling" && x.visible);
-    assert!(!listed(&g));
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
-        g.career.completed_quests.insert(q.into());
-    }
-    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
-    set(&mut g, "science", "5000");
-    assert!(!listed(&g));
-    assert!(r.apply(&mut g, &Action::Research { research: "accelerated_scheduling".into() }).is_err());
 }
 
 /// Liquid Cooling opens Run Simulations: 3 energy and 1 ice into 6 credits, no
@@ -510,9 +488,7 @@ fn run_simulations_turns_ice_and_energy_into_credits() {
 fn the_lab_opens_with_advanced_blueprints() {
     let r = rules();
     let mut g = r.new_game(1);
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment"] {
-        g.career.completed_quests.insert(q.into());
-    }
+    complete_chain_before(&mut g, "qfull_load");
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
     r.advance(&mut g, 1);
     assert_eq!(g.owned("data_center"), 1);
@@ -529,13 +505,11 @@ fn the_lab_opens_with_advanced_blueprints() {
 
 /// Full Load's completion opens Launch Pads.
 #[test]
-fn full_load_opens_launch_full_pads() {
+fn full_load_opens_launch_pads() {
     let r = rules();
     let mut g = r.new_game(1);
     let open = |g: &GameState| r.view(g).commands.iter().any(|c| c.id == "launch_pads" && c.unlocked);
-    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment"] {
-        g.career.completed_quests.insert(q.into());
-    }
+    complete_chain_before(&mut g, "qfull_load");
     assert!(!open(&g));
     g.career.completed_quests.insert("qfull_load".into());
     assert!(open(&g));
@@ -825,7 +799,7 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     assert_eq!(g.amount("boredom"), Fx::ZERO);
     assert_eq!(r.view(&g).boredom.cap, Some(r.p.boredom.base_cap));
     // The next day: the first retirement's unlocks, the Act 2 flag and what it opens (the
-    // rank-5 projects by their own conditions: rank 5 reached, rank 2 now).
+    // rank-5 projects once rank 5 is reached in Act 2: Act 1's end cleared ideology, 635).
     for a in crate::content::AXES {
         g.run.ideology.insert(a.to_string(), f("510"));
     }

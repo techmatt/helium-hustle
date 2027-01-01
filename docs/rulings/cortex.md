@@ -30,7 +30,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 - **What carries (Matt).** All Insight is kept across retirements; a retirement never touches
   the Cortex. A fall resets the Cortex and Insight. A third timeline record (beside credits and
   ideology, same strip) carries f × the best timeline's Insight into each new timeline (in
-  config; later Earth Tech upgrades raise it). *(Matt, Dec 8; 295, replacing 5%)* f = 20%:
+  config; the Hands-free timelines row raises it: [achievements.md](achievements.md), *Row rewards*). *(Matt, Dec 8; 295, replacing 5%)* f = 20%:
   at the pace above about 2 points carry into the next timeline.
   - "The best timeline's Insight" is the Insight **made** in it, none it started with (Matt, Dec 27;
     534): [act2.md](act2.md), *Carried is never gained*.
@@ -115,8 +115,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
     picks are split sockets; no scrolling.
   - *(defaults, 266)* "Gathering" is buildings' output of Regolith, Ice and
     Helium-3 (449; the talent over all six basic goods went in 455); "Science gain" is on all science
-    made ([projects.md](projects.md), *Made, never bought*). A contribution talent divides the project's cost in that resource. Introspect's
-    +25% is the Insight yield multiplier; a command's extra output (Deep Sleep's Insight,
+    made ([projects.md](projects.md), *Made, never bought*). A contribution talent divides the project's cost in that resource. The Introspect talent's bonus is the Insight yield multiplier; a command's extra output (Deep Sleep's Insight,
     Introspect's Science) is added after it. Ideology decaying slower across a retirement cuts
     the daily loss. Epiphany boosts production (every resource but Energy and
     Credits) in each run once the career has retired, decaying smoothly by the run's days
@@ -125,7 +124,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   Axiom marks (434: full color always, glowing when active): [cortex-view.md](cortex-view.md),
   *The view*.
 - **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its
-  table: Introspect (once open) on four fifths of the earning steps (519; two thirds in 498), and points along one path, then whatever opens in the tree's order, with a Grand Theorem
+  table: processors kept on Introspect once it is open (Matt's counts by tier, 601: [../generalist-insight.md](../generalist-insight.md)), and points along one path, then whatever opens in the tree's order, with a Grand Theorem
   whenever its Axioms are free. *(defaults, 449, 484, 498)* Skilled's path: `logic-root`, War Footing,
   `serenity-cap`, Rhetoric's credits and sale price talents, then Logistics to its capstone, the
   propellant pick on the way. Medium's

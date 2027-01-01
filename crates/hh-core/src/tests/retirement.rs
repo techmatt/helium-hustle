@@ -111,8 +111,7 @@ fn a_goal_met_while_paused_counts_when_the_player_retires() {
     let r = rules();
     let mut g = revealed(&r, 7);
     let quest = "qexperiments_service";
-    let before = crate::content::content().events.iter().take_while(|e| e.id != quest).filter(|e| e.is_chain());
-    g.career.completed_quests.extend(before.map(|e| e.id.clone()));
+    super::complete_chain_before(&mut g, quest);
     r.advance(&mut g, 2);
     assert!(!g.career.completed_quests.contains(quest));
     assert!(!g.career.achievements.contains("boomtown"), "own 15 buildings by day 100");

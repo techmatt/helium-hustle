@@ -7,7 +7,7 @@ import type { AtlasAction, Clause, Cmp, Condition, Entry, Reading, Share, Verb, 
 import { ATLAS_ACTIONS } from './AtlasCard';
 import { capitalize, num, tabText } from '../format';
 import { commandName, name } from './common';
-import { aboveText, isVariable, isYesNo, namesVariable, noteLead, readingVariable, sameEntry, yesNoText } from './programEdit';
+import { aboveText, isVariable, isYesNo, namesVariable, noteParts, readingVariable, sameEntry, yesNoText } from './programEdit';
 import { multiValues } from './multiTarget';
 import { panelText } from '../panelText';
 
@@ -48,7 +48,7 @@ export function loadVerb(verb: Verb): boolean {
 export const CODE = ' code';
 
 /** A verb whose amount is a percent (`send science 40%`, `pay atlas 100%`). */
-export function percentVerb(verb: Verb): boolean {
+function percentVerb(verb: Verb): boolean {
   return verb === 'send_science' || verb === 'pay_atlas';
 }
 
@@ -254,8 +254,10 @@ export function lineText(v: View, e: Entry): string {
       return actText(v, e);
     case 'assign':
       return `${VERB_LABELS.assign_processors} ${sharesText(e)}`;
-    case 'note':
-      return `${noteLead(e)}# ${e.text.trimStart()}`;
+    case 'note': {
+      const { lead, words } = noteParts(e.text);
+      return `${lead}#${words && ` ${words}`}`;
+    }
     case 'unparsed':
       return e.text;
     case 'set':

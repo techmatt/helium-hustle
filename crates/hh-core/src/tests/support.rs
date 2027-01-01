@@ -16,7 +16,7 @@
 use crate::action::Cheat;
 use crate::content::{content, Scope};
 use crate::modules::{economy, projects};
-use crate::state::{Amount, Condition, Entry, Holding, LineOutcome, Op, Tab, VarValue, Verb};
+use crate::state::{Amount, Condition, Entry, Holding, LineOutcome, Loadout, Op, Tab, VarValue, Verb};
 use crate::{Action, Fx, GameState, Rules};
 
 /// A read's seeds: `SEEDS` (`1,2` or `1-200`), or `default`.
@@ -94,6 +94,47 @@ pub(crate) fn assign(r: &Rules, g: &mut GameState, program: u32, n: u32) {
 pub(crate) fn execute(r: &Rules, g: &mut GameState, id: &str) -> LineOutcome {
     let c = content().command(id).unwrap();
     crate::modules::programs::execute(r, g, c, "program:0", "program:0:0", Default::default())
+}
+
+/// The number content gives talent `id` (`node#0` for a split's first part) under modifier or talent
+/// key `key`: a test that reads it here stands through a numbers-only edit to content/cortex_effects.json.
+pub(crate) fn talent(id: &str, key: &str) -> Fx {
+    let t = content().cortex.effect(id).unwrap_or_else(|| panic!("no talent {id}"));
+    t.effects.iter().find(|x| x.key == key).unwrap_or_else(|| panic!("{id} has no {key}")).per_rank
+}
+
+/// The factor talent `id` puts on modifier key `key`.
+pub(crate) fn talent_mult(id: &str, key: &str) -> Fx {
+    Fx::ONE + talent(id, key)
+}
+
+/// The credits Head Start gives a run.
+pub(crate) fn head_start() -> Fx {
+    content().cortex.effect("logistics-head").unwrap().grant[economy::CREDITS]
+}
+
+/// The rules with nothing built by Earth's yards.
+pub(crate) fn idle_yards() -> Rules {
+    let none = || serde_json::json!("0");
+    let config =
+        super::baseline_with(&[("scouts", "production_base", none()), ("scouts", "production_growth", none())]);
+    Rules::new(&config).unwrap()
+}
+
+/// Saves `text` in the Library, a line that only reads beside another program's kept as its words.
+pub(crate) fn save(r: &Rules, g: &mut GameState, name: &str, text: &str) {
+    let entries = crate::program_text::parse_draft(r, g, text, 0).entries;
+    g.career.library.push(Loadout::new(name, entries));
+}
+
+/// Everything open and `research` done, one processor on Program A, and these saved programs.
+pub(crate) fn with_saved(r: &Rules, research: &[&str], saved: &[(&str, &str)]) -> GameState {
+    let mut g = everything_open(r, research);
+    for (name, text) in saved {
+        save(r, &mut g, name, text);
+    }
+    g.run.programs[0].processors = 1;
+    g
 }
 
 pub(crate) fn program(r: &Rules, g: &mut GameState, cmds: &[(&str, u32)]) {

@@ -85,7 +85,6 @@ pub struct Timeline {
     pub insight_start: Fx,
     /// (532) Its first run (`Career::run_number`; timeline 1's is Act 2's first): that run's first
     /// day is the one a hands-free timeline is set up on.
-    #[serde(default)]
     pub first_run: u32,
     /// (532) What the player first did by hand after that day that a program line can do: the
     /// timeline is no longer hands-free (`achievements::timeline_hands_free`). Absent while it is.
@@ -124,7 +123,7 @@ pub struct WaveFight {
     /// `won` (wiped out, or the mothership destroyed) or `lost` (Earth's fleet wiped out).
     pub outcome: String,
     pub ships_left: u32,
-    /// How many times the wave came again before the fight ended (605: timeline 1's second wave,
+    /// How many times the wave came again before the fight ended (605: an endless wave only,
     /// `BattleStart::endless`), for the battle summary.
     #[serde(default, skip_serializing_if = "is_default")]
     pub came_again: u32,
@@ -132,8 +131,8 @@ pub struct WaveFight {
     pub ticks: u64,
     pub fingerprint: String,
     /// What built the fleet, as the fight began (278: the battle summary's production-side
-    /// levers); none in a fight played outside a timeline (`hh-sim odds`).
-    pub levers: Option<FightLevers>,
+    /// levers).
+    pub levers: FightLevers,
 }
 
 impl WaveFight {
@@ -274,7 +273,7 @@ pub struct Scout {
     pub kind: String,
     pub wave: u32,
     /// Its place in the flights table, both from 0: the flight's row, and which of its scouts it
-    /// is. With `darts`, the darts it has made, they name its draws (`scouts::next_move`).
+    /// is. With `darts`, the darts it has made, they name its draws (`scouts::flights::next_move`).
     pub row: u32,
     pub place: u32,
     pub darts: u32,
@@ -447,8 +446,8 @@ pub struct RunMark {
 }
 
 /// One point of the Timeline view's chart (243): calendar day, Earth Tech (every track's
-/// points summed), Earth's fleet strength estimate (281: `scouts::fleet_strength`, before
-/// it the ships' costs summed), credits earned this
+/// points summed), Earth's fleet strength estimate (281:
+/// `scouts::fleet_strength`), credits earned this
 /// timeline, and each ideology axis's score (empty inside a gap: no run).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

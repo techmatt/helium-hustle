@@ -158,13 +158,9 @@ fn clearing(r: &Rules, line: &str) -> GameState {
     r.apply(&mut g, &Action::SetProgram { program: 1, entries: two_lines() }).unwrap();
     r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "Mine".into() }).unwrap();
     write(r, &mut g, line);
-    set_processors(r, &mut g, 0, 1);
-    set_processors(r, &mut g, 1, 2);
+    assign(r, &mut g, 0, 1);
+    assign(r, &mut g, 1, 2);
     g
-}
-
-fn set_processors(r: &Rules, g: &mut GameState, program: u32, processors: u32) {
-    assign(r, g, program, processors);
 }
 
 /// (491) `load {}` clears a tab as an emptied one (443) and frees its processors; on the empty
@@ -240,8 +236,8 @@ fn an_empty_load_into_its_own_tab_ends_its_runs() {
     let r = rules();
     for line in ["idle\nload {} into this", "idle\nload {} into A"] {
         let mut g = clearing(&r, line);
-        set_processors(&r, &mut g, 1, 0);
-        set_processors(&r, &mut g, 0, 3);
+        assign(&r, &mut g, 1, 0);
+        assign(&r, &mut g, 0, 3);
         r.advance(&mut g, 2);
         assert_eq!((g.run.programs[0].entries.len(), g.run.programs[0].processors), (2, 3), "unsaved");
         r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Once".into() }).unwrap();

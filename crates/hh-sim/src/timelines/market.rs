@@ -38,14 +38,10 @@ pub struct MarketRead {
     pub by_command: BTreeMap<String, Fx>,
     pub by_source: BTreeMap<String, Fx>,
     /// (576) Times each command ran, by id.
-    #[serde(default)]
     pub command_runs: BTreeMap<String, u32>,
     /// (576) Launches, and the sums of their goods' levels and demand as they launched.
-    #[serde(default)]
     pub sales: u32,
-    #[serde(default)]
     pub sold_level: Fx,
-    #[serde(default)]
     pub sold_demand: Fx,
     /// Credits speculators took from launches.
     pub take: Fx,
@@ -68,7 +64,6 @@ pub struct MarketRead {
     pub first_launch: Vec<Option<u64>>,
     /// (601) Each run of the timeline, in order; a run's last day is left out, as above. A timeline that fell ends
     /// with the next one's first day, a run of 1 day here.
-    #[serde(default)]
     pub runs: Vec<RunRead>,
 }
 

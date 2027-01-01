@@ -46,7 +46,7 @@ pub struct Phase {
     /// `building:<id>:<n>` (n owned this run) or `run:<n>` (run n or later, 180).
     pub from: String,
     /// Research Labs owned before anything else is bought (when to start science).
-    #[serde(default, skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "hh_core::state::is_default")]
     pub labs: u32,
     /// The opening build order: buildings owned before anything else is bought,
     /// `[id, count]` in order (the first short one is the target), after the labs.
@@ -105,10 +105,6 @@ pub struct Phase {
     /// list are bought, nothing after them; no project is funded and no run retires stale.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub only: bool,
-}
-
-fn is_zero(x: &u32) -> bool {
-    *x == 0
 }
 
 /// Whether a landmark is met in the view.

@@ -1,10 +1,10 @@
 //! `hh-sim gates`: what each quest opens, read from the content in one place.
 //! A quest gates content four ways (docs/rules/economy.md, events.md): its own
-//! unlocks (on start and on completion: buildings, nav panels, projects, flags,
-//! grants, research), a building's or command's `requires` (`quest_completed`),
+//! unlocks (on completion: nav panels, projects, flags, grants, modifiers, talent points
+//! and what a later run starts with or keeps), a building's or command's `requires` (`quest_completed`),
 //! research `visible_when` (`quest_completed`) and a project's `quest_active` unlock. One-off
 //! events follow, with the research their firing reveals this run (`reveal_when`)
-//! and what the career flags they set open. docs/arc.md
+//! and, as under a quest, what the career flags they set open. docs/arc.md
 //! keeps the design's hand-written "Opens" column; this is what is built.
 
 use std::fmt::Write as _;
@@ -56,7 +56,7 @@ fn visible_with(v: &Visibility, f: &str) -> bool {
     }
 }
 
-/// What a career flag opens: research shown, buildings, commands, side quests.
+/// What a career flag opens: research shown, buildings, commands, projects, side quests.
 fn flag(c: &Content, f: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut row = |what: &str, items: Vec<String>| {
@@ -71,6 +71,8 @@ fn flag(c: &Content, f: &str) -> Vec<String> {
     );
     row("buildings", c.buildings.iter().filter(|b| needs(&b.requires)).map(|b| b.id.clone()).collect());
     row("commands", c.commands.iter().filter(|x| needs(&x.requires)).map(|x| x.id.clone()).collect());
+    let opens = |p: &&hh_core::content::Project| matches!(&p.unlock, Condition::FlagSet { flag } if flag == f);
+    row("projects", c.projects.iter().filter(opens).map(|p| p.id.clone()).collect());
     row(
         "side quests started",
         c.events
@@ -116,6 +118,20 @@ fn quest(c: &Content, q: &str) -> Vec<String> {
     out
 }
 
+/// What each flag `unlocks` sets opens, under it.
+fn flags<'a>(c: &Content, unlocks: impl IntoIterator<Item = &'a Unlock>, t: &mut String) {
+    for u in unlocks {
+        let Unlock::SetFlag { flag: f } = u else { continue };
+        let lines = flag(c, f);
+        if !lines.is_empty() {
+            let _ = writeln!(t, "  flag {f}:");
+            for l in lines {
+                let _ = writeln!(t, "{l}");
+            }
+        }
+    }
+}
+
 /// Every chain and side quest in file order, each with what it opens; then
 /// each one-off event that unlocks something or reveals research, with what its flags open.
 pub fn run() -> String {
@@ -127,6 +143,7 @@ pub fn run() -> String {
         for l in quest(c, &e.id) {
             let _ = writeln!(t, "{l}");
         }
+        flags(c, e.unlocks.iter().chain(&e.on_complete), &mut t);
     }
     for e in c.events.iter().filter(|e| e.is_one_off()) {
         let revealed: Vec<&str> =
@@ -141,17 +158,7 @@ pub fn run() -> String {
         if !revealed.is_empty() {
             let _ = writeln!(t, "  research revealed this run: {}", revealed.join(", "));
         }
-        for u in &e.unlocks {
-            if let Unlock::SetFlag { flag: f } = u {
-                let lines = flag(c, f);
-                if !lines.is_empty() {
-                    let _ = writeln!(t, "  flag {f}:");
-                    for l in lines {
-                        let _ = writeln!(t, "{l}");
-                    }
-                }
-            }
-        }
+        flags(c, &e.unlocks, &mut t);
     }
     t
 }

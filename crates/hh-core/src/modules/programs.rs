@@ -59,7 +59,7 @@ pub const GAME_SPEEDS: [u32; 6] = [0, 1, 3, 10, 50, 200];
 pub const SPEED_FLAGS: &[(u32, &str)] = &[(50, "fast_speeds"), (200, "fastest_speed")];
 
 /// (563) The fastest speed open now (the view's `speed_max`): the buttons, the keys and `set speed`
-/// go no faster. Display only: no rule of play reads it.
+/// go no faster. Of play, only a `set speed` line's lock reads it ([`speed_locked`]).
 pub fn speed_max(g: &GameState) -> u32 {
     let closed = SPEED_FLAGS.iter().find(|(_, flag)| !g.career.flags.contains(*flag)).map(|(speed, _)| *speed);
     GAME_SPEEDS.into_iter().filter(|s| closed.is_none_or(|c| *s < c)).max().unwrap_or(0)

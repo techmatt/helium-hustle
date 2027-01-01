@@ -5053,10 +5053,6 @@ Reached: waits for a pick.
 
 Not reached yet: the line does nothing until it is.
 
-### `panels:earth_tech.eta_never.text` 294da3e5
-
-never at this rate
-
 ### `panels:earth_tech.eta_not_growing.text` bc840bb2
 
 not growing now

@@ -199,7 +199,7 @@ pub(super) fn named(e: &str, names: &[String]) -> String {
 /// The capital names in `line` that could be variables, each once, in order.
 pub(super) fn caps_names(line: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for w in line.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
+    for w in line.split(|c: char| !programs::variables::word_char(c)) {
         let stem = programs::variables::count_stem(w);
         if crate::modules::programs::variables::well_formed(stem)
             && crate::modules::programs::variables::not_a_game_word(stem)
@@ -214,7 +214,7 @@ pub(super) fn caps_names(line: &str) -> Vec<String> {
 /// The first ALL-CAPS word in `line` that is a game name (a content row's id or name).
 pub(super) fn game_name_in_caps(line: &str) -> Option<String> {
     use crate::modules::programs::variables::{names_content, well_formed};
-    line.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+    line.split(|c: char| !programs::variables::word_char(c))
         .find(|w| well_formed(w) && names_content(w))
         .map(str::to_string)
 }
@@ -252,7 +252,7 @@ pub(super) fn mark_names(line: &str, only: &[&str]) -> (String, Vec<String>) {
         word.clear();
     };
     for ch in line.chars() {
-        if ch.is_ascii_alphanumeric() || ch == '_' {
+        if programs::variables::word_char(ch) {
             word.push(ch);
         } else {
             flush(&mut word, &mut out, &mut names);
@@ -477,7 +477,7 @@ fn lookup_line(var: &str, right: &str) -> Result<Op, String> {
     let (list, rest) = right.split_once('[').ok_or(LIST_LINES)?;
     let list = list.trim();
     if !programs::variables::well_formed(list) {
-        let word = !list.is_empty() && list.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        let word = !list.is_empty() && list.chars().all(programs::variables::word_char);
         let upper = list.to_uppercase();
         return Err(if word && programs::variables::well_formed(&upper) {
             format!("{list:?}: a list's name is in capitals ({upper})")
@@ -544,7 +544,7 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
     }
     if !well_formed(var) {
         // A lowercase name is a mistake.
-        let word = var.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        let word = var.chars().all(programs::variables::word_char);
         if !word || !var.chars().any(|c| c.is_ascii_lowercase()) || KEYWORDS.contains(&var.to_lowercase().as_str()) {
             return Ok(None);
         }

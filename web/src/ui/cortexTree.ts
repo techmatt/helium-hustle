@@ -156,8 +156,6 @@ export const drawRank = (id: string) => Math.max(rank(id), live.activeRanks[id] 
 /** The part drawn lit: the build's pick, or the active one while a removal is pending. */
 export const drawPick = (id: string): number | undefined => live.picks[id] ?? live.activePicks[id];
 export const stateOf = (n: Node): State => live.states[n.id] ?? 'locked';
-export const fmt = (x: number) => Math.round(x).toLocaleString('en-US');
-export const num = (x: string) => Number(x);
 export const plural = (n: number, word: string) => (n === 1 ? word : `${word}s`);
 
 // ---- geometry ----

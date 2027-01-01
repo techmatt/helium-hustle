@@ -38,9 +38,26 @@ BATCHES = [
     ('cortex', ['cortex', 'cortex_effects', 'panels:cortex', 'panels:cortex_tip', 'panels:talents']),
     ('career', ['achievements', 'achievement_rows', 'wave_achievements', 'messages', 'acts', 'nav',
                 'panels:timeline', 'panels:retirement', 'panels:achievements', 'panels:story', 'panels:stats',
-                'panels:activity', 'panels:events', 'panels:menu', 'panels:saves', 'panels:notice',
+                'panels:activity', 'panels:events', 'panels:menu', 'panels:saves', 'panels:splash',
+                'panels:mode', 'panels:notice',
                 'panels:speed', 'panels:nav']),
 ]
+
+
+def owners():
+    """{a source, as `source` names it: its batch's name}"""
+    return {src: name for name, srcs in BATCHES for src in srcs}
+
+
+def source(key):
+    """Where a string's batch is looked up: its content file, or `panels:` and its id's first word."""
+    stem, rest = key.split(':', 1)
+    return f'panels:{rest.split(".")[0]}' if stem == 'panels' else stem
+
+
+def unbatched(texts):
+    """The sources of player-facing text in no batch (`prose.py check`, so a pass can always start)."""
+    return sorted({source(key) for key, _, _ in rows_of(texts, picker(texts, names=False))} - set(owners()))
 
 
 def main(argv):
@@ -51,11 +68,10 @@ def main(argv):
         return 0 if dirs == ['--help'] else 2
     out = Path(dirs[0])
     texts = read_all()
-    owner = {src: name for name, srcs in BATCHES for src in srcs}
+    owner = owners()
     held = {name: [] for name, _ in BATCHES}
     for row in rows_of(texts, picker(texts, unreviewed=True, names=False)):
-        stem, rest = row[0].split(':', 1)
-        src = f'panels:{rest.split(".")[0]}' if stem == 'panels' else stem
+        src = source(row[0])
         if src not in owner:
             print(f'{row[0]}: {src} is in no batch (add it to BATCHES); nothing written')
             return 1

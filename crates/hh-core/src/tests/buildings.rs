@@ -232,10 +232,10 @@ fn a_locked_building_names_its_requirement() {
     assert_eq!(reason(&g2, "lava_tube_vault"), None);
 }
 
-/// 513: the Microwave Receiver is a project now and some rows left: a save that holds the building,
-/// a Mass Driver with cargo and what the removed rows gave loads and plays on.
+/// A save that holds a building, a completed project and Earth Tech rows the content no longer has
+/// loads and plays on (docs/rulings/engine.md, *Saves*).
 #[test]
-fn a_save_holding_what_513_removed_loads_and_plays_on() {
+fn a_save_holding_ids_the_content_lacks_loads_and_plays_on() {
     let r = rules();
     let mut g = with_tech(&r, &["mass_driver_tech"]);
     own(&mut g, "mass_driver", 3);

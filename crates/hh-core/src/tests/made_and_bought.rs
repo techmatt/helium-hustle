@@ -2,10 +2,10 @@
 //! buys; Theorize's science takes the Rationalist rank twice, as a boredom tool and as science, and
 //! its relief never (522); the cards show it.
 
-use super::support::{execute, hold, near};
+use super::support::{execute, hold, near, talent, talent_mult};
 use super::{f, rules, set, set_rank};
 use crate::content::content;
-use crate::modules::{cortex, economy, programs, projects};
+use crate::modules::{cortex, economy, programs};
 use crate::view::LineMath;
 use crate::{Fx, GameState, Rules};
 
@@ -28,6 +28,7 @@ fn theorizes_science_follows_the_rationalist_rank_and_its_relief_does_not() {
     let mut g = super::revealed(&r, 3);
     g.run.research.insert("thought_experiments".into());
     set(&mut g, "science", "1");
+    let gain = talent_mult("logic-science#0", "science_output_mult");
     for (rank, science) in [(0, "0.5"), (5, "0.8625"), (8, "1.116"), (-2, "0.4365"), (-4, "0.376")] {
         set_rank(&r, &mut g, "rationalist", rank);
         let is = |x: Fx, want: &str| near(x, f(want), Fx::EPSILON.mul_int(5));
@@ -37,7 +38,7 @@ fn theorizes_science_follows_the_rationalist_rank_and_its_relief_does_not() {
         let mut with = g.clone();
         hold(&mut with, "logic-science", Some(0));
         let more = makes(&r, &with, "theorize", "science");
-        assert!(near(more, made * f("1.2"), Fx::EPSILON), "rank {rank}: 20% more, {more}");
+        assert!(near(more, made * gain, Fx::EPSILON), "rank {rank}: {gain} times, {more}");
         // The Serenity pick still doubles the relief alone.
         hold(&mut with, "serenity-calm", Some(1));
         assert_eq!(-programs::flat_boredom(&r, &with, theorize), eased.mul_int(2));
@@ -80,18 +81,20 @@ fn science_gain_reaches_all_the_science_made() {
         ["building:research_lab", "project:research_archive", "cortex"].map(|s| by[s].produced)
     };
     let (was, had) = (day(&g), makes(&r, &g, "introspect", "science"));
-    assert_eq!((had, was[2]), (f("0.25"), f("2")));
+    let per_run = talent("logic-introspect#1", "introspect_science_add");
+    assert_eq!((had, was[2]), (per_run, talent("logic-research", "science_per_day")));
     hold(&mut g, "logic-science", Some(0));
+    let gain = talent_mult("logic-science#0", "science_output_mult");
     let now = day(&g);
     for (a, b) in was.into_iter().zip(now) {
         assert!(a > Fx::ZERO);
-        assert_eq!(b, a * f("1.2"));
+        assert_eq!(b, a * gain);
     }
-    assert_eq!(makes(&r, &g, "introspect", "science"), f("0.3"));
+    assert_eq!(makes(&r, &g, "introspect", "science"), per_run * gain);
     let v = r.view(&g);
     let math = |id: &str| v.commands.iter().find(|c| c.id == id).unwrap().science_math.clone().into_inner();
     let m = math("introspect").unwrap();
-    assert!(adds_up(&m) && m.base == f("0.25"), "{m:?}");
+    assert!(adds_up(&m) && m.base == per_run, "{m:?}");
     assert!(math("buy_science").is_none(), "nothing changes what is bought");
 }
 
@@ -152,28 +155,4 @@ fn only_science_is_made_by_commands_under_a_production_bonus() {
             }
         }
     }
-}
-
-/// Done-when: the most a day of credits, another good and energy; War Footing's half as much
-/// again, on the Projects panel with what raised it, and by its wording on the Cortex and in Stats.
-#[test]
-fn war_footing_funds_half_again_as_much() {
-    let r = rules();
-    let mut g = super::revealed(&r, 7);
-    let p = content().project("science_institute_grant").unwrap();
-    let most = |g: &GameState| ["credits", "science", "energy"].map(|res| projects::max_rate(&r, g, p, res));
-    let caps = |times: Fx| {
-        let p = &r.p.projects;
-        let credits = p.credits_per_day * times;
-        [credits, credits.mul_ratio(1, p.other_divisor), p.energy_per_day * times]
-    };
-    assert_eq!(most(&g), caps(Fx::ONE));
-    hold(&mut g, "vigilance-footing", None);
-    assert_eq!(most(&g), caps(f("1.5")));
-    let v = r.view(&g);
-    let card = v.projects.iter().find(|x| x.id == p.id).unwrap();
-    let from: Vec<_> = card.max_factors.iter().map(|x| (x.label.as_str(), x.value)).collect();
-    assert_eq!(from, [("War Footing (Cortex)", f("1.5"))]);
-    let live = v.active_modifiers.iter().flat_map(|x| &x.items).find(|x| x.label == "Maximum funding");
-    assert_eq!(live.map(|x| x.value), Some(f("0.5")));
 }

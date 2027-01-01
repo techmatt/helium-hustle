@@ -112,7 +112,7 @@ keep its box.
   to the loaded game, paused, after autosaving the game in play. The Programs and Talents libraries are the player's,
   laid over every game as it loads. Files: the libraries, one save, everything. In the
   view, a run's first day is `day === 0`; `saga.timeline` is null through Act 1, and every
-  timeline's `day` starts at `act2_year`'s first calendar day (0 in one begun before 598).
+  timeline's `day` starts at `act2_year`'s first calendar day.
 - **Storage keys:** every localStorage key is declared in `src/storageKeys.ts`, with the
   list of those that are no setting (`NOT_SETTINGS`: a backup's settings are every other
   `hh*` key), and the three sessionStorage keys (`hh.opening`, 632; `hh.tab_slot`, 638; `hh.leaving`, 465). index.html and the browser scripts name theirs as plain strings.
@@ -123,11 +123,10 @@ keep its box.
   (435: docs/ui/menu.md), the saves set aside (when there are
   any, 401), Wipe everything; then **Cheats** (on
   by default for now, 289; `hh.cheats` '0' switches them off): with it on, the Saves tab's
-  **New game from…** starts (Act 2 start, Mid-Act 2 (Timeline 4): docs/checkpoints.md), **Set current quest** (docs/rulings/sim-debug.md), All
-  speeds, Play scene and the autoplayer's Player and Ideology, plus the Earth Tech and
+  **New game from…** starts (Act 2 start, Mid-Act 2 (Timeline 4): docs/checkpoints.md), **Set current quest** (docs/rulings/sim-debug.md), Play scene and the autoplayer's Player and Ideology, plus the Earth Tech and
   Ideologies views' reveal of what's hidden (display only).
 - **Developer section** (behind the developer switch: `?dev` in the URL, `src/dev.ts`; the
-  browser scripts' `pageUrl` adds it): a scenario (`scenarios/`) or a new game from a seed (a first visit's own: `?seed=N`);
+  browser scripts' `pageUrl` adds it): a scenario (`scenarios/`) or a new game from a seed (a slot's new game takes `?seed=N` from the address);
   *Check replay* replays the record in wasm and compares fingerprints; the debug info line
   (`#debug-info`); the play log's line; and with Cheats on the debug
   timeline (+40 warships, To the arrival), Insight grants, the autoplayer's saved checkpoints
@@ -143,7 +142,7 @@ keep its box.
 - **The autoplayer** (docs/rulings/sim-debug.md; `hh_sim::live`, wasm `Autoplayer`): Settings'
   Cheats has a select per `autoplayer_info` parameter. `runTicks` stops at its
   looks, applying its actions by `applyNow` (`act`'s path); a modal holding the clock holds
-  it too, unless Click through. **Off saves a named checkpoint** behind `?dev` only (the 10 newest in
+  it too, unless Click through. **Off keeps a save** behind `?dev` only (the 10 newest in
   `hh.checkpoints`, in the Developer section with Load and Delete): Load closes the career's log and
   reloads the page to it under a new log, header `human_from_tick`. It and the autopilot
   never play at once.
@@ -156,7 +155,8 @@ Every career recorded as played, where the logs land and what reads them: [PLAYL
 
 `src/store.ts` holds the game in play (actions, ticking, saves, "new" markers, the run
 summary; its header indexes its sections), `src/autoplay.ts` the autopilot and the live
-autoplayer (handed the store's internals by `initAutoplay`), `src/story.ts` what the story modal tells
+autoplayer, `src/slots.ts` the save slots and what a page opens on, `src/breaks.ts` the pause at a
+program's line (each handed the store's internals by its `init...`), `src/story.ts` what the story modal tells
 (pure), `src/libraryFolder.ts` the saved programs' and talents' files on disk (621: sends to `/__libraries`, `libraryFolder.ts`), `src/playlog.ts` the play log's client half (the queue, sends to `/__playlog`,
 career ids), `src/ui/` the panels; each file's header says the rest. The config is
 `configs/baseline.json`, imported at build time. The page redraws when the store emits: a component calls `useStore()`,

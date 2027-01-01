@@ -59,6 +59,11 @@ pub fn well_formed(name: &str) -> bool {
         && chars.all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
 }
 
+/// A character a word of a line can hold (a name, a number, an id).
+pub(crate) fn word_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || c == '_'
+}
+
 /// The name a repeat count's `x` follows (`BATCHx`), else the word whole.
 pub fn count_stem(word: &str) -> &str {
     word.strip_suffix('x').filter(|s| well_formed(s)).unwrap_or(word)
@@ -552,7 +557,7 @@ pub(crate) fn name_among<'a>(names: impl Iterator<Item = &'a str> + Clone, name:
 }
 
 /// (616) Whether two texts are the same: capitals don't count.
-pub(crate) fn same_text(a: &str, b: &str) -> bool {
+fn same_text(a: &str, b: &str) -> bool {
     a.to_lowercase() == b.to_lowercase()
 }
 
@@ -839,7 +844,7 @@ pub fn fitted<'a>(r: &Rules, g: &GameState, entries: &'a [Entry]) -> Cow<'a, [En
     // 619: a note's kept indent is read again too.
     let kept = |e: &Entry| match &e.op {
         Op::Unparsed { .. } => true,
-        Op::Note { text } => text.starts_with(' '),
+        Op::Note { text } => !crate::program_text::note_parts(text).0.is_empty(),
         _ => false,
     };
     let read = entries.iter().any(kept).then(|| {

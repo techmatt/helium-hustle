@@ -116,7 +116,7 @@ pub enum Action {
     },
     /// (344) Replace the whole loadout library with these saved programs: the web client's
     /// copy kept outside the game save (browser storage), so a library carries across new
-    /// games and loaded saves (Matt, Dec 12: a debugging special case for now).
+    /// games and loaded saves (Matt, 396: the library is the player's, not a save's).
     ImportLibrary {
         library: Vec<crate::state::Loadout>,
     },
@@ -129,11 +129,12 @@ pub enum Action {
         pad: u32,
         paused: bool,
     },
-    /// The good the Mass Driver carries (271); `good` null: none.
+    /// The good the Mass Driver carries (271); `good` null: No cargo, which stops it and keeps what
+    /// is aboard (513).
     SetMassDriverGood {
         good: Option<String>,
     },
-    /// Launch a pad now (works on a paused pad; needs cargo and fuel).
+    /// Launch a pad now (works on a paused pad; needs cargo, fuel and the launch's energy).
     Launch {
         pad: u32,
     },

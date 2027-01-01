@@ -24,7 +24,7 @@ pub const BAR_RUN: u32 = 5;
 /// The main quests of Act 1, in chain order.
 fn act1() -> Vec<&'static str> {
     let c = content();
-    c.events.iter().filter(|e| e.is_chain() && c.act_of(&e.id) == Some(1)).map(|e| e.id.as_str()).collect()
+    c.chain().filter(|e| c.act_of(&e.id) == Some(1)).map(|e| e.id.as_str()).collect()
 }
 
 /// One career's readout: each Act 1 quest's (run, run day, career tick) when done.

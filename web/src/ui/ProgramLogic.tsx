@@ -1,8 +1,8 @@
 // A program's lines: a command line's row (ProgramLine), the editors of the lines that
-// aren't commands (if, build, buy land, verbs; the text editor's notes and unparsed
-// lines, shown but not edited here; the parts typed as text are ProgramText.tsx's); they are
-// added in the Programs view's instruction list (Build also from the Commands panel, 348).
-// Every option, value and true/false mark is the view's.
+// aren't commands (if, build, buy land, verbs; notes, edited in place; the text
+// editor's unparsed lines, shown but not edited here; the parts typed as text are
+// ProgramText.tsx's); they are added in the Programs view's instruction list (Build also from the
+// Commands panel, 348). Every option, value and true/false mark is the view's.
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
@@ -10,7 +10,7 @@ import type { Above, Amount, Clause, ClauseView, Cmp, Condition, ConditionView, 
 import { num, slotLetter } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, commandName, lineCommand, name, PanelLine } from './common';
-import { aboveText, clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, noteLead, otherUnit, readAbove, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, textClause, withReading, yesNo } from './programEdit';
+import { aboveText, clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, noteParts, otherUnit, readAbove, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, textClause, withReading, yesNo } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip, SlotReason } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
@@ -19,7 +19,7 @@ import { multiValues, toggleMulti, toggleOrdered } from './multiTarget';
 import { panelText } from '../panelText';
 import { nowTip, type LineAt } from './programHovers';
 import { CodeField, DeclareLine, NoteField, ReadField, VariableLine, fieldSelect, readAlone, textField } from './ProgramText';
-import { CMPS, VERB_LABELS, loadVerb, CODE, percentVerb, readingLabel, toggles, unit, verbLabel, targetWords, ALL_WORDS, allWord, targetLabel, sharesText, actText, thingLabel, lineText } from './programWords';
+import { CMPS, VERB_LABELS, loadVerb, CODE, readingLabel, toggles, unit, verbLabel, targetWords, ALL_WORDS, allWord, targetLabel, sharesText, actText, thingLabel, lineText } from './programWords';
 
 /** A number field that keeps what is being typed through redraws (the game redraws
  * every day) and sends it when the field is left or Enter is pressed. `commit` checks the text and refuses what it can't use, which then reverts.
@@ -677,11 +677,11 @@ export function LogicBody({ v, e, now, set, at }: { v: View; e: Entry; now: Cond
     case 'note': {
       // A `#` comment: shown, never run; its text edited in place. (619) Spaces before its words are
       // an indent the lines above can't hold yet: kept, and shown before the `#`.
-      const lead = noteLead(e);
+      const { lead, words } = noteParts(e.text);
       return (
         <span class="line-logic line-note" data-note>
           <span class="note-lead">{lead}#</span>
-          <NoteField text={e.text.trimStart()} commit={(text) => set({ ...e, text: lead + text.trim() })} />
+          <NoteField text={words} commit={(text) => set({ ...e, text: lead + text.trim() })} />
         </span>
       );
     }
@@ -926,10 +926,9 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
             value={amountText}
             commit={(raw) => {
               const text = raw.toLowerCase().replace(/%$/, '');
-              const least = e.verb === 'assign_processors' || e.verb === 'fund' || e.verb === 'run' || e.verb === 'set_pads' || percentVerb(e.verb) ? 0 : 1;
               if (text === '' && e.verb === 'pay_atlas') set({ ...e, amount: null });
               else if (ALL_WORDS.includes(text) && spec.amount !== 'count' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
-              else if (/^\d{1,9}$/.test(text) && Number(text) >= least) {
+              else if (/^\d{1,9}$/.test(text)) {
                 // 466: a Fund rate of 0 stops the funding: no `up to` on it.
                 const { up_to: upTo, ...line } = e;
                 set({ ...line, ...(upTo != null && Number(text) > 0 ? { up_to: upTo } : {}), amount: { n: Number(text) } });

@@ -166,14 +166,20 @@ function atDepth(e: Entry, depth: number): Entry {
   return depth > 0 ? ({ ...rest, depth } as Entry) : (rest as Entry);
 }
 
-/** (619) The spaces a note's text keeps before its words: an indent the lines above can't hold yet. */
+/** (619) A note's text as the indent the lines above can't hold yet (`lead`, spaces) and its words. */
+export function noteParts(text: string): { lead: string; words: string } {
+  const words = text.trimStart();
+  return { lead: text.slice(0, text.length - words.length), words };
+}
+
+/** A note's kept indent; '' on any other line. */
 export function noteLead(e: Entry | undefined): string {
-  return e?.op === 'note' ? e.text.slice(0, e.text.length - e.text.trimStart().length) : '';
+  return e?.op === 'note' ? noteParts(e.text).lead : '';
 }
 
 /** A line the player moves or indents: a note then takes its new place's depth, its kept indent dropped. */
 function unled(e: Entry): Entry {
-  return e.op === 'note' && noteLead(e) ? { ...e, text: e.text.trimStart() } : e;
+  return e.op === 'note' && noteLead(e) ? { ...e, text: noteParts(e.text).words } : e;
 }
 
 /** An `if`, `else if`, `else`, `while` or `until done`: the lines below it one deeper are its body. */

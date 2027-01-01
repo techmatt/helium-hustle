@@ -4,8 +4,8 @@
 # Hypervisor: reloaded into Program A at every run's start. It loads the Cortex setup, sets
 # Focus and chains the earner (B), the shipper (C) and the economy (A); A and C keep one
 # processor each, B (Introspect) takes the rest.
-# The setup is the shipped one with Introspect's +50% Insight (logic-introspect#0, behind
-# logic-rational) moved up to fifth. Not earlier: without serenity-cap's boredom cap the
+# The setup is 328's with Introspect's +50% Insight (logic-introspect#0, behind
+# logic-rational) added fifth, and the Vigilance talents moved late or left out. Not earlier: without serenity-cap's boredom cap the
 # early runs end near day 780, before the earner reaches its 3000 credits, so they make no
 # Insight and never earn the next point.
 @cortex logic-root, serenity-cap, logistics-head, logic-rational, logic-introspect#0, logistics-steady, rhetoric-income, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science#0, vigilance-nationalist, vigilance-titanium, serenity-humanist

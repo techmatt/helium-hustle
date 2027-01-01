@@ -31,7 +31,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   *Why:* a strong timeline 1 fleet could last to the limit, and "still undecided" is no ending. A very high cap stays so a
   sim can't hang; reaching it is a bug and an error, never a result a player sees (the engine stops).
 - **Earth's ship production (Matt, 2026-12-04; 236;
-  [rules/scouts.md](../rules/scouts.md)).** The player doesn't choose what Earth builds; the
+  [rules/production.md](../rules/production.md)).** The player doesn't choose what Earth builds; the
   goals: unlocking a ship type is rewarded, and battles look diverse on both sides. **What it
   builds (Matt, Dec 28; 542):** every type its tracks have opened, in equal amounts by ship
   points, always the one it has spent least on; a new type joins level, with no catching up; no
@@ -91,8 +91,8 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   fire, with the same ships; timeline 1's wave 2 only (625). *Why:* at one strength a strong fleet could hold them off for good; growing,
   they always end the fight. The Reinforcements row adds up the groups' real strengths. The swarm's strength beside the
   fight is the group's now there (replaces 605's first wave and its intel only), so the growth is seen; it never shows
-  a total still to come, nor says that more will. *(default, 612)* A later group reads "(130 × 1.25 stronger)",
-  then "(130 × 1.56 stronger)", against the first group's strength; the fleet's number stays as the battle began.
+  a total still to come, nor says that more will. *(default, 612)* A later group reads "(155 × 1.25 stronger)",
+  then "(155 × 1.56 stronger)", against the first group's strength; the fleet's number stays as the battle began.
 - **Strength left, not odds (Matt, Dec 29; 555; replaces 278's and 281's shown odds;
   [rules/arrival-fleets.md](../rules/arrival-fleets.md), *Strength left after a wave*).** No screen shows a
   percent chance: 552 found it badly wrong for uneven fleets. In its place the strength the fleet would have left

@@ -109,9 +109,10 @@ impl Block {
 /// (431) Lines that lost their block when a line above them stopped reading (a saved `if`
 /// or `while` this build can't read, kept as text: `state::stored`): each line
 /// indented deeper than its place now allows, an `else` or `else if` with no `if` left, (463)
-/// a `break` with no loop left, and (524) a `var` line below another instruction, becomes an unparsed line holding its words, the lost indent
-/// kept in them, as Text mode writes a line under an `if` it can't read. So a lost condition's body never runs unconditionally, and
-/// the program still passes [`check_entries`]. A program whose lines all sit in their blocks
+/// a `break` with no loop left, and (524) a `var` line below another instruction, becomes an unparsed
+/// line holding its words, the lost indent kept in them, as Text mode writes a line under an `if` it
+/// can't read (619: a note stays a note, the indent kept in its text). So a lost condition's body never
+/// runs unconditionally, and the program still passes [`check_entries`]. A program whose lines all sit in their blocks
 /// is left as it is.
 pub fn settle(entries: &mut [Entry]) {
     let mut block = Block::default();
@@ -519,7 +520,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             // refusing it would refuse its program. Text typed past the most is cut
             // (`program_text::parse`).
             let max = r.p.programs.line_text_max;
-            if matches!(e.op, Op::Note { .. }) && text.trim_start().chars().count() > max {
+            if matches!(e.op, Op::Note { .. }) && crate::program_text::note_parts(text).1.chars().count() > max {
                 return Err(format!("at most {max} characters"));
             }
         }

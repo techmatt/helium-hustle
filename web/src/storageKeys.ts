@@ -7,7 +7,7 @@
 //
 // Not through this file: index.html's inline script reads `hh.theme` before the first paint,
 // and the browser scripts (web/scripts/e2e.mjs, qa.mjs, cdp.mjs) write keys as plain strings.
-// The saves themselves are in IndexedDB (savedb.ts).
+// The checkpoints, and the slots' action lists, are in IndexedDB (savedb.ts).
 
 /** (632) Slots deleted on a visit whose IndexedDB did not open: their checkpoints go on the next. */
 export const UNCLEARED_KEY = 'hh.uncleared';
@@ -25,12 +25,12 @@ export type Slot = (typeof SLOTS)[number];
 export const slotKey = (slot: Slot): string => (slot === 1 ? 'hh.save' : `hh.save.${slot}`);
 /** (632) The slot last played: the splash screen's Continue. */
 export const SLOT_KEY = 'hh.slot';
-/** Autosaves the engine couldn't load, set aside to study (save.ts, 290). */
+/** Slots' games the engine couldn't load, set aside to study (save.ts, 290). */
 export const ASIDE_KEY = 'hh.save.aside';
 /** (399) The page that last opened the game: written before it reads `hh.save`, so the tab
  * playing stops before its save is read, not after the read (store.ts `start`). */
 export const CLAIM_KEY = 'hh.claim';
-/** The debug autoplayer's named checkpoints (save.ts, 158). */
+/** The debug autoplayer's saves (save.ts `PilotSave`, 158). */
 export const CHECKPOINTS_KEY = 'hh.checkpoints';
 /** The steps the autopilot has met in this career (autoplay.ts). */
 export const PILOT_MET_KEY = 'hh.pilotMet';

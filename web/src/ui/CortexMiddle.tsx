@@ -13,7 +13,7 @@ import { color } from './cortexTree';
 const [HALF_W, HALF_H] = [300, 176];
 const R = 18;
 
-/** The talents of the first tiers up to `last`, each with its sector. */
+/** The talents of the first three tiers, each with its sector. */
 const TALENTS: { id: string; tier: number; sd: SectorDef; sp: Spec }[] = SECTOR_DEFS.flatMap((sd) => sd.specs.filter((sp) => sp.at[1] <= 3).map((sp) => ({ id: `${sd.id}-${sp.s}`, tier: sp.at[1], sd, sp })));
 
 export function CortexMiddle({ nodes }: { nodes: CortexView['nodes'] }) {

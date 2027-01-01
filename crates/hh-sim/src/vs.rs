@@ -395,7 +395,7 @@ pub fn human_floor(human: &Side, skilled: &Side, ms: &Milestones) -> Vec<String>
     for m in &ms.milestones {
         out.extend(floor_warning(&m.id, human.milestones.get(&m.id), skilled.milestones.get(&m.id), human.from));
     }
-    for q in hh_core::content().events.iter().filter(|e| e.is_chain()) {
+    for q in hh_core::content().chain() {
         out.extend(floor_warning(
             &format!("quest {}", q.id),
             human.quests.get(&q.id),
@@ -450,7 +450,7 @@ pub fn skilled_report(human: &Side, skilled: &Side, ms: &Milestones) -> String {
         row(&mut t, &format!("{} {}", m.id, m.name), human.milestones.get(&m.id), skilled.milestones.get(&m.id), true);
     }
     let c = hh_core::content();
-    for q in c.events.iter().filter(|e| e.is_chain()) {
+    for q in c.chain() {
         let (h, s) = (human.quests.get(&q.id), skilled.quests.get(&q.id));
         if !human.events && s.is_some() {
             let _ = writeln!(t, "| quest {} | not recorded | {} | - |", q.id, at(s));

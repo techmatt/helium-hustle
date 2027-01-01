@@ -82,7 +82,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   other Act 1 project uses circuits." *Default (178), Matt to confirm:* an act's other
   projects are every non-capstone project a player can open in that act, the rank-5 ideology
   projects included when the act opens them (since 288 they, Blueprint Archive and
-  Foundation Grant open only from Act 2, so Act 1's is Lunar Cartography).
+  Foundation Grant open only from Act 2, so Act 1's are Lunar Cartography and the two its Market Analysis research opens, Market Cornering Analysis and Speculator Dossier).
 - **What a project makes a day is production (Matt, Dec 24; 486; general).** A resource a project
   produces each day gets every production modifier that a building producing that resource gets,
   multipliers and percentage bonuses alike, wherever they come from; no project is a special case

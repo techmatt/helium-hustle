@@ -10,7 +10,6 @@
       "crates/hh-core/src/program_hovers.rs": "display only, no rules: word counts and how many of a list's entries a hover names (512)",
       "crates/hh-core/src/program_text.rs": "a text form, no rules: word counts and a table's length",
       "crates/hh-core/src/program_text/names.rs": "a text form, no rules: word counts and a table's length",
-      "crates/hh-core/src/program_text/write.rs": "a text form, no rules: word counts",
       "crates/hh-core/src/program_text/instructions.rs": "display only, no rules: the instruction panel's default N and a filled-in example (split from program_text.rs, 397)",
       "crates/hh-core/src/program_text/complete.rs": "display only, no rules: how many letters a completion waits for, how many matches it tries and a count's words (461)",
       "crates/hh-core/src/program_text/fix.rs": "display only, no rules: word and quote positions in a line, and two letters swapped (615)",
@@ -93,14 +92,14 @@
         "why": "a ruling, not a tunable: a `vectors` wave comes down 2 to 3 entries (Matt, 232; Pattern::entries)"
       },
       {
-        "file": "crates/hh-core/src/modules/scouts.rs",
+        "file": "crates/hh-core/src/modules/scouts/flights.rs",
         "literal": "64",
         "why": "a search bound, not a tunable: a scout's point takes up to 64 draws before a relaxed pick (241; the area validates roomy)"
       },
       {
-        "file": "crates/hh-core/src/modules/scouts.rs",
+        "file": "crates/hh-core/src/modules/scouts/flights.rs",
         "literal": "2",
-        "why": "a definition, not a tunable: a box `half` either side of Earth spans 2 x half + 1 whole field units (241, draw_point)"
+        "why": "a definition, not a tunable: a box `half` either side of Earth spans 2 x half + 1 whole field units (241, next_move)"
       },
       {
         "file": "crates/hh-core/src/battle/config.rs",
@@ -226,7 +225,7 @@
       {"file": "crates/hh-core/src/math.rs", "literal": "0.0", "why": "arithmetic: no weight, no mean (555)"},
       {"file": "crates/hh-core/src/modules/shipments.rs", "literal": "100", "why": "a unit, not a tunable: `load pads above N%` is N of 100 parts of the good's storage (561)"},
       {"file": "crates/hh-core/src/modules/shipments.rs", "literal": "1000000", "why": "arithmetic: the most of a percent counted, past any stock, so a variable of any size can't overflow (561)"},
-      {"file": "crates/hh-core/src/modules/arrival.rs", "literal": "2", "why": "arithmetic: a unit's strength goes by the square root of its hull, so a small repair adds half its share (555)"}
+      {"file": "crates/hh-core/src/modules/arrival.rs", "literal": "2", "why": "arithmetic: a unit's strength goes by the square root of its hull, so a small repair adds half its share (555); and ENDLESS_WAVE, which wave of timeline 1 comes again until the fleet is gone, is a ruling, not a tunable (625)"}
     ]
   }
 }

@@ -61,16 +61,6 @@ fn a_row_pays_with_one_entry_missing_and_not_before() {
     assert_eq!(crate::modifiers::modifier(&r, &g, "ideology_gain_mult"), f("1.1"));
 }
 
-#[test]
-fn an_old_saves_ids_count_for_nothing() {
-    let r = rules();
-    let mut g = new_game(&r);
-    for id in ["silicon_valley", "bulk_shipper", "strip_mining", "top_of_market", "stockpiler", "x"] {
-        g.career.achievements.insert(id.into());
-    }
-    assert!(content().achievement_rows.iter().all(|row| achievements::earned_in(&g, &row.id) == 0));
-}
-
 /// 321: nothing is earned in Act 1, however well its condition holds; the same holds in Act 2.
 #[test]
 fn entries_are_earned_only_from_act_2() {

@@ -77,9 +77,14 @@ impl Generalist {
     }
 }
 
+/// A Ships-group class open now (AEGIS, which doesn't repeat, is none).
+pub(super) fn open_class(x: &hh_core::view::ProjectView) -> bool {
+    x.group == Some("ships") && x.repeatable && x.unlocked
+}
+
 /// A Ships-group class is open (299).
 pub(super) fn ships_open(v: &View) -> bool {
-    v.projects.iter().any(|x| x.group == Some("ships") && x.repeatable && x.unlocked)
+    v.projects.iter().any(open_class)
 }
 
 /// A ship project's battle strength for each 1,000 of its price ([`priced`]).
@@ -96,7 +101,7 @@ pub(super) fn strength_per_1000(x: &hh_core::view::ProjectView) -> Option<Fx> {
 pub(super) fn started_ship(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView) -> bool) -> Option<&'static str> {
     v.projects
         .iter()
-        .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && super::super::fundable(x))
+        .filter(|x| open_class(x) && super::super::fundable(x))
         .filter(|x| x.progress.values().any(|n| *n > Fx::ZERO) && obtainable(v, x) && reach(x))
         .map(|x| (priced(&x.progress) * Fx::from_int(1000) / priced(&x.costs).max(Fx::ONE), x.id))
         .max_by_key(|o| o.0)
@@ -118,7 +123,7 @@ pub(super) fn ship_project(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView)
     colors.iter().find_map(|(_, color)| {
         v.projects
             .iter()
-            .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && reach(x))
+            .filter(|x| open_class(x) && reach(x))
             .filter_map(|x| Some((cfg.ship(x.id.strip_prefix("ship_")?)?, x.id)))
             .filter(|(s, _)| s.color.as_deref() == Some(*color))
             .max_by_key(|(s, _)| s.class.size == Size::Heavy)

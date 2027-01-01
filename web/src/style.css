@@ -3982,8 +3982,7 @@ button.go:hover:not(:disabled) {
   .prog-procs {
     gap: 3px;
   }
-  .prog-procs > .prog-reset,
-  .prog-procs > .prog-compact {
+  .prog-procs > .prog-reset {
     padding-inline: 2px;
   }
   .prog-procs > .prog-compact {
@@ -5031,7 +5030,7 @@ button.big.popup-pause {
 .story-modal .mechanics {
   margin: 12px 0 16px;
 }
-/* A project completion's popup (124): its card picture beside its rewards and cost. */
+/* A project completion's popup (124): its card picture beside what it gives now. */
 .project-done {
   display: flex;
   align-items: center;
@@ -5851,7 +5850,7 @@ button.big.popup-pause {
   height: 0;
   overflow: hidden;
 }
-/* The top (368): the day's total over two groups, Earth's own and Directed by you (Focus, the
+/* The top (368): two groups, Earth's own and Directed by you (Focus, the
    funnel, Other income side by side, where it goes under them). */
 .et-head {
   display: grid;
@@ -6215,7 +6214,7 @@ button.big.popup-pause {
   stroke: var(--et-hover);
   stroke-width: 2.4;
 }
-/* The label under a node: its name, threshold, and under the next node its time to go. */
+/* The label under a node: its name, the timeline it was seen in, and under the next node its time to go. */
 .et-nlabel {
   display: flex;
   flex-direction: column;

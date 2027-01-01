@@ -124,7 +124,9 @@ test*.
   server, which reloads the page when engine sources change.
 - **Deploy to GitHub Pages only when Matt asks:** `npm run deploy` in `web/` (web/README.md).
 - **Before removing or moving a name in `web/src` or a field of the engine's view**, grep
-  `experiments/results/` for it: write-up scripts there use them.
+  `experiments/results/` for it: write-up scripts there use them (`python scripts/gone.py` lists the
+  test ids, exports and `panels.json` rows the branch removed and who still names them; grep a view
+  field yourself).
 - **Before the diff review, and so the report**, `git grep` what the change may have left stale,
   which a diff doesn't show:
   - each renamed name, changed number and changed UI string (also in `web/src/ui`, `docs/ui`,

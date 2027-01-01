@@ -458,12 +458,12 @@ impl Line<'_> {
     /// now, and the card of the thing it holds.
     fn variables(&mut self, e: &Entry, from: usize, to: usize) {
         let names = e.variables();
-        let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        let word = programs::variables::word_char;
         let mut at = from;
         for piece in self.text[from..to].split_inclusive(|c: char| !word(c)) {
             let raw = piece.trim_end_matches(|c: char| !word(c));
             let inside = self.text[from..at].matches(QUOTES).count() % 2 == 1;
-            let stem = [raw, raw.strip_suffix('x').unwrap_or(raw)].into_iter().find(|n| !inside && names.contains(n));
+            let stem = Some(programs::variables::count_stem(raw)).filter(|n| !inside && names.contains(n));
             if let Some(name) = stem {
                 let (card, said) = self.variable(name);
                 self.push((at, at + name.len()), "variable", card, false, said);
@@ -960,7 +960,7 @@ impl Fill {
 }
 
 fn met_resource(g: &GameState, id: &str) -> bool {
-    content().resource(id).is_some_and(|x| economy::shown(g, x)) || g.career.unlocked.resources.contains(id)
+    content().resource(id).is_some_and(|x| economy::known(g, x))
 }
 
 fn met_building(g: &GameState, id: &str) -> bool {

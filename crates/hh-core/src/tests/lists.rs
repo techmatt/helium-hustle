@@ -292,11 +292,13 @@ fn a_saved_program_carries_its_list_and_a_later_edit_is_read_next() {
     r.advance(&mut g, 1);
     assert_eq!(holds(&g, "ACTIVE"), VarValue::named(VarType::Project, "ship_cutter").unwrap());
     // The list's line taken away in Blocks: its lookup stays, red, and an undo brings both back.
-    let lookup = g.run.programs[0].entries[1..].to_vec();
+    let whole = g.run.programs[0].entries.clone();
+    let lookup = whole[1..].to_vec();
     r.apply(&mut g, &Action::EditProgram { program: 0, entries: lookup, from: vec![Some(1)] }).unwrap();
     let p = &r.view(&g).programs[0];
     assert!(p.errors[0].as_deref().unwrap().contains("no list PROJECT_LIST"), "{:?}", p.errors);
-    r.advance(&mut g, 1);
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries: whole, from: vec![None, Some(0)] }).unwrap();
+    assert!(r.view(&g).programs[0].errors.iter().all(Option::is_none), "the list back, its lookup reads");
 }
 
 #[test]

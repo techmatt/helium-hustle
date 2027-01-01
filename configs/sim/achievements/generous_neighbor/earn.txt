@@ -1,4 +1,4 @@
-# Earner (Program B, every processor but the economy's and the shipper's): the shipped
+# Earner (Program B, every processor but the economy's and the shipper's): 328's
 # earner. Sell compute up to 3000 credits; in timeline 1 fund Artificial Cognition; then
 # Introspect (2 energy, 1 Insight) while credits last. ATLAS's price takes its share of each
 # Introspect before the Insight reaches the stock (or counts toward Deep Thought).

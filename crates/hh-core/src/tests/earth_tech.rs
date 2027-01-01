@@ -1,7 +1,7 @@
 //! Earth Tech (docs/rules/earth_tech.md; Matt's rulings of 2026-12-03, 224): always on in
 //! Act 2, the funnel, Proving Grounds, tracks and their upgrades, and what carries.
 
-use super::support::{assign, hold, near, rewards_told};
+use super::support::{assign, hold, near, rewards_told, talent};
 use super::{f, later, rules, set, th};
 use crate::action::Action;
 use crate::modules::{earth_tech, timeline};
@@ -49,8 +49,7 @@ fn earth_tech_runs_from_act_2s_start_and_each_open_track_grows_on_its_own() {
 }
 
 /// Done-when (548, 598, Matt): every timeline starts Earth's own tracks with `track_start`, not
-/// counted as made nor multiplied; Fringe starts at 0. A later timeline begun before 598, from
-/// 2100, had none, and its view says none.
+/// counted as made nor multiplied; Fringe starts at 0.
 #[test]
 fn every_timeline_starts_earths_own_tracks_with_the_years_of_work_before_it() {
     let r = rules();
@@ -72,10 +71,6 @@ fn every_timeline_starts_earths_own_tracks_with_the_years_of_work_before_it() {
     }
     assert_eq!(pts(&g, "fringe"), Fx::ZERO, "open from the first day, and at 0");
     assert_eq!(r.view(&g).earth_tech.unwrap().start.unwrap().points, start);
-    // A timeline 2 begun from 2100: its first sample is calendar day 0's.
-    let t = g.saga.timeline.as_mut().unwrap();
-    std::sync::Arc::make_mut(&mut t.chronicle.samples)[0].day = 0;
-    assert!(r.view(&g).earth_tech.unwrap().start.is_none());
 }
 
 /// 548: with nothing sent and the Telescope standing, the year of timeline 1 each row is reached
@@ -386,7 +381,8 @@ fn a_vigilance_talent_adds_earth_tech_to_each_proving_grounds() {
     };
     assert_eq!(day(&mut g), ((f("2"), f("4")), f("4"), f("6")));
     hold(&mut g, "vigilance-profile", None);
-    assert_eq!(day(&mut g), ((f("3"), f("6")), f("6"), f("6")));
+    let each = f("2") + talent("vigilance-profile", "proving_grounds_earth_tech_add");
+    assert_eq!(day(&mut g), ((each, each.mul_int(2)), each.mul_int(2), f("6")));
 }
 
 /// 516: what the Rhetoric talent adds to Society with each Fund is in the track's rate a day.
@@ -1230,12 +1226,6 @@ fn the_grid_keeps_matts_row_rulings() {
     for k in 1..=12 {
         assert!(pairs.iter().any(|p| !p.contains(&k)), "row {k}: never a whole empty column");
     }
-    // The rows Matt's grid removed (271) are gone.
-    for id in
-        ["heavy_pad", "fire_control", "quiet_mind", "industrial_policy", "orbital_foundry", "placeholder_fringe_2"]
-    {
-        assert!(c.earth_tech(id).is_none(), "{id}");
-    }
     assert_eq!(c.earth_tech("mass_driver_tech").unwrap().track, "space");
 }
 
@@ -1385,18 +1375,4 @@ fn each_tracks_next_row_shows_its_name() {
     let shown: Vec<_> =
         crate::content::content().earth_tech.iter().filter(|u| u.shown).map(|u| u.id.as_str()).collect();
     assert_eq!(shown, ["artificial_cognition_tech"]);
-}
-
-/// Matt's ruling 4 (293): with Industry's row 1 ("Pick one", Electrochemistry) unpicked,
-/// Industry's row 2 is still reached at its threshold; the unpicked row gives nothing.
-#[test]
-fn industry_row_2_is_reached_with_row_1_unpicked() {
-    let r = rules();
-    let mut g = act2(&r);
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th(&r, "overclocking"));
-    r.advance(&mut g, 1);
-    let row1 = crate::content::content().earth_tech("electrochemistry").unwrap();
-    assert!(earth_tech::waiting(&g, row1), "row 1 waits for its pick");
-    assert!(earth_tech::held(&g, "overclocking"), "row 2 reached and held all the same");
-    assert!(!earth_tech::held(&g, "building_energy_cut"), "row 1 gives nothing unpicked");
 }

@@ -2,7 +2,7 @@
 
 Events are the quest chain ("Breadcrumbs", the `story` rows, in file order), side quests
 (the `side` rows) and one-off events (the `ongoing` rows). Each has a trigger, a condition
-and unlock effects that open buildings, panels, projects or flags. A chain quest's number
+and unlock effects that open panels and projects or set flags. A chain quest's number
 is derived at load from its place in the chain (`act.k`: the `k`th quest of an act, `acts.json`),
 its `beat` and the head of its title (`1.3 — First Shipment`), never written in the data; a side
 quest carries its own `beat` (`2.a`, `2.h`; [../arc.md](../arc.md) maps beats to quests). No
@@ -21,7 +21,7 @@ of every run.
 | `quest_complete` | the quest is completed (in any run) |
 | `boredom_phase` | the run's boredom phase is at least `phase` ([boredom.md](boredom.md)) |
 | `flag` | the career flag `flag` is set and the chain quest `beside` is active or done (a side quest hangs beside it in Story, below, so it never runs unseen) |
-| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; 258: First Encounter) |
+| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; Busy Skies) |
 
 **Conditions** (`condition` on the row, and on each sub-objective): the table is
 [events-conditions.md](events-conditions.md).
@@ -84,8 +84,8 @@ for the chain's active quest).
 this run fires if its trigger has happened and its condition holds. Each fires at most once
 per run, and again in the next run (its fired mark is per run); one marked `once` fires at most
 once a career (it is skipped once the career has seen it). One triggered by a quest
-completed earlier in the same check can fire that same day. One on a `scene_come` (a
-new system's card, 594) is also checked as the calendar moves (a day's last step, a retirement's gap), so it fires with its scene.
+completed earlier in the same check can fire that same day. A new system's card (594; on `scene_come`, `ships_open` or `retirement_near`, or naming an `after_quest`)
+is also checked as the calendar moves (the day's step 17, after a retirement's gap), so it fires with its scene.
 
 **Firing** records the event as fired this run (research `event_completed` reads it,
 [research.md](research.md)) and as seen by the career, then applies its unlocks:
@@ -106,7 +106,7 @@ new system's card, 594) is also checked as the calendar moves (a day's last step
 The last six are a quest's only (a load error on a one-off).
 
 **Run start.** Every event the career has seen (quests and one-offs alike) re-applies its
-unlocks at the start of each run, so an unlocked building, panel or project stays unlocked
+unlocks at the start of each run, so an unlocked panel or project stays unlocked
 after a retirement from day 0. One-off events still fire again during the run once their
 trigger and condition hold.
 

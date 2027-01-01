@@ -171,7 +171,7 @@ pub enum Condition {
         project: String,
     },
     /// (299) Earth's yards build the warship class this timeline (`earth_tech::open_ships`:
-    /// the starting classes and each held "-class" row's).
+    /// each held "-class" row's, or the starting classes while none is held).
     EarthBuilds {
         ship: String,
     },

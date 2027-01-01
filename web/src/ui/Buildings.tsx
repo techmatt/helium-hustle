@@ -232,7 +232,8 @@ export function Card({ v, b, fresh, readOnly = false }: { v: View; b: BuildingVi
   // reads the engine's view now, not this render's, so two quick clicks buy two and a
   // double-click buys what its two clicks would, never more.
   const [hint, showHint] = useHint();
-  // The Launch Pad card turns yellow while any pad is full but short of propellant (140).
+  // The Launch Pad card turns yellow while any pad is full but short of propellant or energy (140,
+  // 405).
   const noFuel = b.id === LAUNCH_PAD ? padsShortOfFuel(v.pads) : 0;
   const buy = (times: number) => {
     // Just after a sell-out the click was meant for a Sell button that went (`sell1`).

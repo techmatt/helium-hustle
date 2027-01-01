@@ -278,7 +278,6 @@ fn other_lines_keep_their_reason() {
         let (kind, reason) = why(&g, line.clone());
         assert_eq!(kind, K::Failed, "{line:?}");
         let reason = reason.unwrap_or_else(|| panic!("no reason: {line:?}"));
-        println!("{}: {reason}", crate::program_text::entry_text(&line));
         assert!(!reason.contains("couldn't"), "{reason}");
     }
     // Past its gates, a Mass Driver line with none built names that.

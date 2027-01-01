@@ -103,7 +103,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   consistently should be a real cost.
   - *First met in a career:* a full-screen scene about him, told by HELIOS
     (Matt's text and art since 314), at his first notice, then his card
-    ([story-ui.md](story-ui.md), *A card for each new system*).
+    ([system-cards.md](system-cards.md), *A card for each new system*).
   - **Notice (Matt, Dec 9; 307):** he shows up only at epic land, when the whole world takes
     note of you specifically (many miners do well; he notices only you): the first time in a
     timeline you own more than a fixed amount (`atlas_notice_land`, 120, shown to the player).

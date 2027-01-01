@@ -239,7 +239,7 @@ pub(super) fn load_math(r: &Rules, g: &GameState) -> LineMath {
 pub(super) fn pad_math(r: &Rules, g: &GameState) -> PadMathView {
     let s = &r.p.shipments;
     let of = |base, key: &str, value| LineMath { base, factors: super::stock::key_factors(r, g, &[key]), value };
-    let days = |n: u32| crate::fx::Fx::from_int(i64::from(n));
+    let days = |n: u32| Fx::from_int(i64::from(n));
     PadMathView {
         load: load_math(r, g),
         fuel: of(s.fuel_per_pad, "launch_fuel_mult", shipments::fuel(r, g)),
@@ -250,12 +250,12 @@ pub(super) fn pad_math(r: &Rules, g: &GameState) -> PadMathView {
 
 /// Every launch pad, in pad order.
 pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
-    let credit = crate::modules::income::credit_factor(r, g);
+    let credit = income::credit_factor(r, g);
     let capacity = shipments::pad_capacity(r, g);
     (0..g.run.pads.len())
         .map(|i| {
             let p = &g.run.pads[i];
-            let full = p.good.as_deref().map_or(crate::fx::Fx::ZERO, |x| shipments::full_pay(r, g, x, capacity));
+            let full = p.good.as_deref().map_or(Fx::ZERO, |x| shipments::full_pay(r, g, x, capacity));
             PadView {
                 good: p.good.clone(),
                 paused: p.paused,
@@ -292,20 +292,21 @@ pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
     let d = &g.run.driver;
     let capacity = r.p.shipments.driver_capacity;
     let energy = shipments::driver_energy(r, g);
-    let pays = d.good.as_deref().map_or(crate::fx::Fx::ZERO, |good| {
-        shipments::full_pay(r, g, good, capacity) * crate::modules::income::credit_factor(r, g)
-    });
+    let pays = d
+        .good
+        .as_deref()
+        .map_or(Fx::ZERO, |good| shipments::full_pay(r, g, good, capacity) * income::credit_factor(r, g));
     let working = g.working(shipments::MASS_DRIVER);
     let mut load = load_math(r, g);
     if working != 1 {
         let label = format!("{working} segments working");
-        let value = crate::fx::Fx::from_int(i64::from(working));
+        let value = Fx::from_int(i64::from(working));
         load.factors.push(Factor { label, value, add: false });
     }
     load.value = shipments::driver_per_day(r, g);
     Some(DriverView {
         good: shipments::driver_good(g).map(str::to_string),
-        aboard: d.good.clone().filter(|_| d.cargo > crate::fx::Fx::ZERO),
+        aboard: d.good.clone().filter(|_| d.cargo > Fx::ZERO),
         load_math: load,
         segments,
         cargo: d.cargo,

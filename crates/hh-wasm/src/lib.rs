@@ -519,16 +519,17 @@ pub fn fingerprint(state_json: &str) -> Result<String, JsValue> {
     Ok(load(state_json)?.1.fingerprint())
 }
 
-/// An autosave from another rules revision or config, tried on this build's config (290,
+/// A stored game (a slot's, a checkpoint's) from another rules revision or config, tried on this build's config (290,
 /// Matt's *Saves* ruling): the state as it is, `config_json`'s config in place of its own.
-/// Throws when the engine can't load the result (then the page sets the save aside).
+/// Throws when the engine can't load the result (the caller says so, or sets the save aside).
 #[wasm_bindgen]
 pub fn rebase_config(state_json: &str, config_json: &str) -> Result<String, JsValue> {
     let mut g = GameState::from_json(state_json).map_err(err)?;
     g.config = std::sync::Arc::new(config(config_json)?);
     let r = rules_for(&g)?;
     r.check_state(&g).map_err(err)?;
-    // 524: a state from before the programs declared their variables has none listed.
+    // This build may read a line the older one kept as red text: the tabs' red lines and variables,
+    // read again.
     hh_core::modules::programs::variables::refresh(&r, &mut g);
     Ok(hand_out(g))
 }
@@ -688,12 +689,8 @@ fn milestones() -> Result<hh_sim::milestones::Milestones, JsValue> {
 #[wasm_bindgen]
 pub fn autopilot_info() -> Result<String, JsValue> {
     let ms = milestones()?;
-    let chain: Vec<_> = hh_core::content::content()
-        .events
-        .iter()
-        .filter(|e| e.is_chain())
-        .map(|e| serde_json::json!({ "id": e.id, "name": e.title }))
-        .collect();
+    let chain: Vec<_> =
+        hh_core::content::content().chain().map(|e| serde_json::json!({ "id": e.id, "name": e.title })).collect();
     Ok(to_json(&serde_json::json!({
         "agent": hh_sim::autopilot::DEFAULT_AGENT,
         "boost": hh_sim::autopilot::DEFAULT_BOOST,

@@ -145,7 +145,7 @@ pub struct WaveAchievement {
     /// None: a record of the win alone (the Resonator's).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reward: Option<WaveReward>,
-    /// A note for the reader: the row's numbers are placeholders. No code uses it.
+    /// The row's numbers are placeholders. Only `scripts/design_tables.py` reads it, to mark the reward in docs/tables/.
     #[serde(default)]
     pub placeholder: bool,
 }
@@ -172,7 +172,7 @@ pub struct Achievement {
 pub struct AchievementRow {
     pub id: String,
     pub name: String,
-    /// The stage it belongs to (display: "Act 1").
+    /// The stage it belongs to (display: "Act 2").
     pub stage: String,
     /// (532) A hands-free row: its entries count only in a run, or a timeline, still hands-free.
     /// Absent on an ordinary row.

@@ -11,7 +11,7 @@ the screen: [web/SCREEN.md](../../web/SCREEN.md).
 - **Nothing upcoming is telegraphed (2026-11-25).** UI for something not yet present stays
   hidden until it appears. The speculator column (Launch Pads' Markets) and the Speculators
   card's market table wait for the first speculator wave of the run (093 default:
-  per run), the Adversaries panel for the first wave of the career, Speculator Analysis for
+  per run), the Adversaries panel for the career's first adversary (a speculator wave, or ATLAS), Speculator Analysis for
   the run's (the Arbitrage Engine waits for Market Awareness: Matt, 2026-11-26). ATLAS's card and tracker row wait until he is met in the career (307: his
   first notice). Projects never shows a locked card, but for one case (Matt, Dec 21; 437): a
   faction project opened this timeline and under its funding rank shows locked, with its
@@ -110,10 +110,10 @@ the screen: [web/SCREEN.md](../../web/SCREEN.md).
   `economy::land_owned` (free plus land under bought copies; `buy land up to N`'s and ATLAS's
   count).
 - **Launch Pads short of propellant (Matt, 2026-11-28; 140).** While any pad is full but
-  can't launch for lack of propellant, the Launch Pad building card turns yellow and the
-  Launch Pads nav tile shows a yellow dot, both with the hover "N pads full, need propellant
-  to launch"; back to normal once propellant covers a launch or no pad is full.
-- **Mock views** (the Cortex mock, real since 223; Earth Tech, real since 224; the Timeline, real since 243; the space battle's mock, deleted in 372):
+  can't launch for lack of propellant or (405) energy, the Launch Pad building card turns yellow and the
+  Launch Pads nav tile shows a yellow dot, both with the hover "N pads full, short of propellant
+  or energy"; back to normal once both cover a launch or no pad is full.
+- **The Cortex, Timeline, Earth Tech, Space and battle views**:
   [ui-views.md](ui-views.md). View specs: [Timeline](../ui/timeline.md),
   [Earth Tech](../ui/earth-tech.md); the battle's: [battle](../ui/battle.md).
 - **The Menu (Options before 396) and cheats**: [ui-options.md](ui-options.md) (split in 375).

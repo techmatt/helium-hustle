@@ -183,7 +183,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
           {!compact && <EffectGroups v={v} groups={p.effects} sentences bullets={p.completions === 0 || p.repeatable} />}
           {/* 437: a faction project opened this timeline says both ranks, and the player's
               own while under the funding rank (locked then), in the milestone hover's words. */}
-          {locked && !readOnly && !p.fund_text && <p class="muted small">Locked: {p.unlock_text}</p>}
+          {locked && !readOnly && !p.fund_text && <p class="muted small">{panelText('programs.card_locked', { why: p.unlock_text })}</p>}
           {p.fund_text && !noRanks && (p.unlocked || locked) && (
             <p class="muted small" data-testid="project-fund-rank">
               {p.fund_text}

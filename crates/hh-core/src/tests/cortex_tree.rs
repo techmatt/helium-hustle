@@ -1,10 +1,11 @@
 //! The Cortex tree's shape and its newest effects (449; docs/rules/cortex.md, *The tree*):
 //! what each capstone costs by which routes, lines that work both ways (455) and bridges as
-//! crossings on a played state, 455's changed talents, and War Footing, Steady Supply, Battery Energy, the Fabricator's upkeep and Head Start in play.
+//! crossings on a played state, 455's changed talents, and War Footing, Steady Supply,
+//! Passive Thermal Regeneration, the Fabricator's upkeep and Head Start in play.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::support::{act, hold, own, put, retire};
+use super::support::{act, hold, own, put, retire, talent, talent_mult};
 use super::{f, rules, set, set_rank};
 use crate::content::{content, CortexNode, NodeKind};
 use crate::modules::{cortex, economy, projects};
@@ -308,11 +309,13 @@ fn the_proving_grounds_talent_opens_no_fund_talent() {
     assert!(!node("vigilance-profile").near.contains(&"vigilance-fund".to_string()));
 }
 
-/// 455's Logistics picks: +50% (472) on Propellant alone, and half again an Ice Extractor's Ice.
+/// 455's Logistics picks: more (472) Propellant alone, and more Ice from an Ice Extractor.
 #[test]
 fn the_logistics_picks_raise_propellant_and_ice_extractors() {
     let r = rules();
     let mut g = open(&r, "0");
+    let more = talent_mult("logistics-power#1", "propellant_output_mult");
+    let more_ice = talent_mult("logistics-stock#1", "ice_extractor_output_mult");
     g.run.buildings.clear();
     own(&mut g, "ice_extractor", 2);
     let pick = |g: &mut GameState, id: &str| {
@@ -321,8 +324,8 @@ fn the_logistics_picks_raise_propellant_and_ice_extractors() {
     pick(&mut g, "logistics-power");
     let factors =
         |g: &GameState| ["propellant", "circuits", "titanium", "ice"].map(|x| economy::resource_factor(&r, g, x));
-    assert_eq!(factors(&g), [f("1.5"), Fx::ONE, Fx::ONE, Fx::ONE]);
-    // 472: an Electrolysis Plant makes 1 a day, and half again with it.
+    assert_eq!(factors(&g), [more, Fx::ONE, Fx::ONE, Fx::ONE]);
+    // 472: an Electrolysis Plant makes 1 a day, and that much more with it.
     own(&mut g, "electrolysis", 1);
     let made = |g: &mut GameState| {
         for (res, v) in [("energy", "20"), ("ice", "20"), ("propellant", "0")] {
@@ -331,7 +334,7 @@ fn the_logistics_picks_raise_propellant_and_ice_extractors() {
         r.advance(g, 1);
         g.run.today.flows["propellant"]["building:electrolysis"].produced
     };
-    assert_eq!(made(&mut g), f("1.5"));
+    assert_eq!(made(&mut g), more);
     g.career.cortex.picks.insert("logistics-power".into(), 0);
     assert_eq!(made(&mut g), Fx::ONE);
     pick(&mut g, "logistics-power");
@@ -344,8 +347,8 @@ fn the_logistics_picks_raise_propellant_and_ice_extractors() {
     };
     assert_eq!(ice(&mut g), f("2"));
     pick(&mut g, "logistics-stock");
-    assert_eq!(ice(&mut g), f("3"));
-    assert_eq!(factors(&g), [f("1.5"), Fx::ONE, Fx::ONE, Fx::ONE], "the Extractors' own, not a gathering bonus");
+    assert_eq!(ice(&mut g), f("2") * more_ice);
+    assert_eq!(factors(&g), [more, Fx::ONE, Fx::ONE, Fx::ONE], "the Extractors' own, not a gathering bonus");
 }
 
 /// 455: 0.2 (497) Insight a day per positive ideology rank: flat (no yield bonus or Humanist rank multiplies it), on
@@ -379,7 +382,7 @@ fn insight_a_day_per_positive_rank_is_flat_and_pays_played_days() {
     assert_eq!(g.amount(cortex::INSIGHT), held, "the gap pays none");
 }
 
-/// War Footing: a project takes half as much again of every resource a day (499), by the slider's most, a
+/// War Footing: a project takes more of every resource a day (499), by the slider's most, a
 /// set rate and a `fund ... max` line alike.
 #[test]
 fn war_footing_raises_what_a_project_takes_a_day() {
@@ -391,17 +394,26 @@ fn war_footing_raises_what_a_project_takes_a_day() {
     g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
     assert!(projects::unlocked(&r, &g, p));
     let rate = |credits: Fx| Action::SetProjectRate { project: id.into(), resource: "credits".into(), rate: credits };
-    let old = projects::max_rate(&r, &g, p, "credits");
-    let raised = old * f("1.5");
+    let (old, more) = (projects::max_rate(&r, &g, p, "credits"), talent_mult("vigilance-footing", "project_rate_mult"));
+    let most_of = |g: &GameState| ["credits", "science", "energy"].map(|res| projects::max_rate(&r, g, p, res));
+    let base = &r.p.projects;
+    let plain = [base.credits_per_day, base.credits_per_day.mul_ratio(1, base.other_divisor), base.energy_per_day];
+    assert_eq!(most_of(&g), plain, "unraised");
+    let raised = old * more;
     assert!(r.apply(&mut g, &rate(old + Fx::EPSILON)).is_err());
     let energy = projects::max_rate(&r, &g, p, "energy");
     let good = raised.mul_ratio(1, r.p.projects.other_divisor);
     add(&r, &mut g, "vigilance-footing").unwrap();
-    for (res, most) in [("credits", raised), ("energy", energy * f("1.5")), ("science", good), ("titanium", good)] {
+    for (res, most) in [("credits", raised), ("energy", energy * more), ("science", good), ("titanium", good)] {
         assert_eq!(projects::max_rate(&r, &g, p, res), most, "{res}");
     }
-    let most = |g: &GameState| r.view(g).projects.iter().find(|x| x.id == id).unwrap().max_rates["credits"];
-    assert_eq!(most(&g), raised, "the slider's most");
+    let v = r.view(&g);
+    let card = v.projects.iter().find(|x| x.id == id).unwrap();
+    assert_eq!(card.max_rates["credits"], raised, "the slider's most");
+    let from: Vec<_> = card.max_factors.iter().map(|x| (x.label.as_str(), x.value)).collect();
+    assert_eq!(from, [("War Footing (Cortex)", more)], "with what raised it");
+    let live = v.active_modifiers.iter().flat_map(|x| &x.items).find(|x| x.label == "Maximum funding");
+    assert_eq!(live.map(|x| x.value), Some(more - Fx::ONE), "and in Stats");
     let paid = |g: &GameState| projects::progress(g, p).and_then(|m| m.get("credits")).copied().unwrap_or(Fx::ZERO);
     set(&mut g, "credits", "1000");
     r.apply(&mut g, &rate(raised)).unwrap();
@@ -445,7 +457,7 @@ fn passive_thermal_regeneration_makes_energy_in_batteries() {
     assert_eq!(made(&g), f("6.6"));
 }
 
-/// Cold Fabrication: a Fabricator makes 20% more and burns 4 Energy a day, not 5.
+/// Cold Fabrication: a Fabricator makes more and burns less Energy a day than its 5.
 #[test]
 fn cold_fabrication_cuts_a_fabricators_energy_and_raises_its_output() {
     let r = rules();
@@ -464,20 +476,24 @@ fn cold_fabrication_cuts_a_fabricators_energy_and_raises_its_output() {
     };
     assert_eq!(day(&mut g), (f("5"), f("1"), f("0.5")));
     hold(&mut g, "logistics-cold", None);
-    assert_eq!(day(&mut g), (f("4"), f("1"), f("0.6")));
+    let more = talent_mult("logistics-cold", "fabricator_output_mult");
+    let energy = f("5") - talent("logistics-cold", "fabricator_energy_cut");
+    assert_eq!(day(&mut g), (energy, f("1"), f("0.5") * more));
     let v = r.view(&g);
     let b = v.buildings.iter().find(|b| b.id == "fabricator").unwrap();
     let l = b.lines.iter().find(|l| l.kind == "upkeep" && l.resource == "energy").unwrap();
-    assert_eq!((l.math.base, l.math.value), (f("5"), f("4")));
-    assert_eq!(l.math.factors.iter().map(|x| (x.value, x.add)).collect::<Vec<_>>(), [(f("-1"), true)]);
+    assert_eq!((l.math.base, l.math.value), (f("5"), energy));
+    assert_eq!(l.math.factors.iter().map(|x| (x.value, x.add)).collect::<Vec<_>>(), [(energy - f("5"), true)]);
 }
 
-/// 635 (Matt): Lean Grid, on both kinds of Data Center: the price 40% less, a flat 1 off each copy's
+/// 635 (Matt): Lean Grid, on both kinds of Data Center: the price less, a flat cut off each copy's
 /// Energy before any percentage cut and never below 0, Land and the Cryo one's Ice as they were.
 #[test]
 fn lean_grid_cuts_both_data_centers_price_and_energy() {
     let r = rules();
     let both = ["data_center", "superconductive_data_center"];
+    let cheaper = talent_mult("bridge-logistics-logic", "data_center_cost_mult");
+    let cut = talent("bridge-logistics-logic", "data_center_energy_cut");
     let mut g = open(&r, "0");
     g.run.buildings.clear();
     for b in both {
@@ -501,22 +517,24 @@ fn lean_grid_cuts_both_data_centers_price_and_energy() {
     let (full, land_was) = (price(&g), land(&g));
     assert_eq!(day(&mut g), [(f("8"), Fx::ZERO), (f("4"), f("6"))]);
     hold(&mut g, "bridge-logistics-logic", None);
-    assert_eq!(day(&mut g), [(f("6"), Fx::ZERO), (f("2"), f("6"))]);
+    let left = [f("8"), f("4")].map(|x| x - cut.mul_int(2));
+    assert_eq!(day(&mut g), [(left[0], Fx::ZERO), (left[1], f("6"))]);
     for (was, now) in full.iter().zip(price(&g)) {
         for (res, &p) in was {
-            assert!((now[res] - p * f("0.6")).max(p * f("0.6") - now[res]) <= Fx::ONE, "{res}: {p} -> {}", now[res]);
+            assert!((now[res] - p * cheaper).max(p * cheaper - now[res]) <= Fx::ONE, "{res}: {p} -> {}", now[res]);
         }
     }
     assert_eq!(land(&g), land_was);
-    // Calm Industry's 15% comes off what is left: 3 x 2 x 0.85 and 1 x 2 x 0.85.
+    // Calm Industry's share comes off what is left.
     hold(&mut g, "bridge-serenity-logistics", None);
-    assert_eq!(day(&mut g).map(|x| x.0), [f("5.1"), f("1.7")]);
+    let calm = talent_mult("bridge-serenity-logistics", "building_energy_upkeep_mult");
+    assert_eq!(day(&mut g).map(|x| x.0), left.map(|x| x * calm));
     // Each card's own energy line says it.
     let v = r.view(&g);
     for (b, base) in both.into_iter().zip(["4", "2"]) {
         let card = v.buildings.iter().find(|x| x.id == b).unwrap();
         let l = card.lines.iter().find(|l| l.kind == "upkeep" && l.resource == "energy").unwrap();
-        assert_eq!((l.math.base, l.math.factors[0].value, l.math.factors[0].add), (f(base), f("-1"), true), "{b}");
+        assert_eq!((l.math.base, l.math.factors[0].value, l.math.factors[0].add), (f(base), -cut, true), "{b}");
     }
 }
 
@@ -531,42 +549,48 @@ fn the_raised_talents_work_at_their_new_strength() {
     let cost = |g: &GameState| flows(g, "fund_humanist").0["credits"];
     let was = cost(&g);
     hold(&mut g, "bridge-logic-rhetoric", None);
-    assert_eq!(cost(&g), was * f("0.6"), "Peer Review");
-    for (talent, axis) in
+    assert_eq!(cost(&g), was * talent_mult("bridge-logic-rhetoric", "fund_cost_mult"), "Peer Review");
+    for (id, axis) in
         [("serenity-humanist", "humanist"), ("logic-rational", "rationalist"), ("vigilance-nationalist", "nationalist")]
     {
         let was = crate::modules::ideology::fund_push(&r, &g, axis);
-        hold(&mut g, talent, None);
-        assert_eq!(crate::modules::ideology::fund_push(&r, &g, axis), was * f("1.3"), "{talent}");
+        hold(&mut g, id, None);
+        let more = talent_mult(id, &format!("{axis}_growth_mult"));
+        assert_eq!(crate::modules::ideology::fund_push(&r, &g, axis), was * more, "{id}");
     }
     let society = |g: &GameState| crate::modules::earth_tech::points(g, "society");
     hold(&mut g, "rhetoric-fund", None);
     let (was, gain) = (society(&g), crate::modules::earth_tech::gain_mult(&r, &g, "society"));
     crate::modules::ideology::fund(&r, &mut g, "humanist");
-    assert_eq!(society(&g) - was, gain, "Civic Investment: 1 each");
+    assert_eq!(society(&g) - was, talent("rhetoric-fund", "fund_society_add") * gain, "Civic Investment");
     // Dream and Introspect.
     let mut g = open(&r, "0");
     let was = flows(&g, "dream").0["energy"];
     hold(&mut g, "serenity-dream", None);
-    assert_eq!(flows(&g, "dream").0["energy"], was * f("0.5"), "Light Sleeper");
+    assert_eq!(
+        flows(&g, "dream").0["energy"],
+        was * talent_mult("serenity-dream", "dream_energy_mult"),
+        "Light Sleeper"
+    );
     assert!(!flows(&g, "dream").1.contains_key(cortex::INSIGHT));
     hold(&mut g, "serenity-sleep", Some(1));
-    assert_eq!(flows(&g, "dream").1[cortex::INSIGHT], f("0.25"), "Deep Sleep");
+    assert_eq!(flows(&g, "dream").1[cortex::INSIGHT], talent("serenity-sleep#1", "dream_insight_add"), "Deep Sleep");
     hold(&mut g, "logic-introspect", Some(1));
-    assert_eq!(flows(&g, "introspect").1["science"], f("0.25"), "Inner Laboratory");
+    let science = talent("logic-introspect#1", "introspect_science_add");
+    assert_eq!(flows(&g, "introspect").1["science"], science, "Inner Laboratory");
     // The swarm's intel and the storage caps.
     let intel = |g: &GameState| crate::modules::scouts::intel_after_day(&r, g, f("10"), 3) - f("10");
     let was = intel(&g);
     assert!(was > Fx::ZERO);
     hold(&mut g, "vigilance-intel", None);
-    assert_eq!(intel(&g), was * f("0.8"), "Radio Silence");
+    assert_eq!(intel(&g), was * talent_mult("vigilance-intel", "intel_growth_mult"), "Radio Silence");
     let cap = |g: &GameState| economy::cap(&r, g, "titanium").unwrap();
     let was = cap(&g);
     hold(&mut g, "logistics-stock", Some(0));
-    assert_eq!(cap(&g), was * f("1.3"), "Room to Spare");
+    assert_eq!(cap(&g), was * talent_mult("logistics-stock#0", "storage_cap_mult"), "Room to Spare");
 }
 
-/// Steady Supply: Titanium, Circuit Boards and Propellant +10%, and none of the three raw
+/// Steady Supply: more Titanium, Circuit Boards and Propellant, and none of the three raw
 /// goods `logistics-gather` raises.
 #[test]
 fn steady_supply_raises_the_three_processed_goods_alone() {
@@ -577,14 +601,14 @@ fn steady_supply_raises_the_three_processed_goods_alone() {
     };
     assert_eq!(factors(&g), [Fx::ONE; 6]);
     hold(&mut g, "logistics-steady", None);
-    let up = f("1.1");
+    let up = talent_mult("logistics-steady", "processed_output_mult");
     assert_eq!(factors(&g), [up, up, up, Fx::ONE, Fx::ONE, Fx::ONE]);
 }
 
-/// Head Start: 500 more credits at a run's start, still 100 of each other basic good (a
+/// Head Start: its credits at a run's start and as much of each other basic good as it says (a
 /// grant, over a new run's lower caps too).
 #[test]
-fn head_start_gives_500_credits_a_run() {
+fn head_start_gives_its_grant_every_run() {
     let r = rules();
     let mut g = open(&r, "0");
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
@@ -593,8 +617,9 @@ fn head_start_gives_500_credits_a_run() {
     retire(&r, &mut g);
     retire(&r, &mut plain);
     let more = |res: &str| g.amount(res) - plain.amount(res);
-    assert_eq!(more("credits"), f("500"));
-    for res in ["regolith", "ice", "he3", "titanium", "circuits", "propellant"] {
-        assert_eq!(more(res), f("100"), "{res}");
+    let grant = &content().cortex.effect("logistics-head").unwrap().grant;
+    assert_eq!(grant.len(), 7);
+    for (res, n) in grant {
+        assert_eq!(more(res), *n, "{res}");
     }
 }

@@ -198,7 +198,7 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
     // it, so they go in times it and come back divided by it.
     let tech = super::scouts::ship_tech(r, g);
     let combat_strength = super::scouts::combat_strength(r, g);
-    let levers = super::scouts::levers(r, g);
+    let levers = super::scouts::levers(r, g).expect("arrived");
     let t = g.saga.timeline.as_mut().expect("arrived");
     let rank = super::scouts::rank(r, t.swarm.intel);
     let endless = t.number == 1 && wave == ENDLESS_WAVE;

@@ -84,7 +84,7 @@ caps, economy.md, *Over-cap stock*), boredom is cut to its cap in the end-of-tic
 ([economy.md](economy.md)) from Act 2 on (in Act 1 it is only lifted to zero), and lifted to zero if below it. Between ticks boredom can sit
 above the cap (after a dome is sold or idled); the next tick's clamp cuts it back.
 
-**Forced retirement** (from Act 2 on). After the tick's last step (the run's day count has risen), if
+**Forced retirement** (from Act 2 on). Once the run's day count has risen (step 16 of [the day](day.md)), if
 `boredom >= cap` the run retires (`forced`) and the next run starts within the same tick
 ([career.md](career.md)). Because of the clamp, reaching the cap and passing it are the same.
 Lowering the cap below current boredom (selling or idling domes) retires the run on the next

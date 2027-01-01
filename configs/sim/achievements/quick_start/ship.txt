@@ -1,4 +1,4 @@
-# Shipper (Program C; the shipped set's, 317): loads and launches the He-3 pad, keeping a
+# Shipper (Program C; 328's set's, 317): loads and launches the He-3 pad, keeping a
 # launch's propellant once a pad is built. No processor until the opening ends (there is no
 # pad before then); the economy gives it one at OPENING.
 load pads he3

@@ -37,7 +37,7 @@ export function slotsOf(t: EarthTechTrackView, rows: number): (EarthTechUpgradeV
   return slots;
 }
 
-/** Days until `u` at `rate` a day (null: never at this rate; 0 when its points are in). */
+/** Days until `u` at `rate` a day (null: nothing comes in; 0 when its points are in). */
 export function etaDays(t: EarthTechTrackView, u: EarthTechUpgradeView, rate: number): number | null {
   const left = Number(u.threshold) - Number(t.points);
   if (left <= 0) return 0;
@@ -45,9 +45,8 @@ export function etaDays(t: EarthTechTrackView, u: EarthTechUpgradeView, rate: nu
   return Math.ceil(left / rate);
 }
 
-/** "140 days", "2.3 years", "never at this rate", "now". */
-export function etaText(days: number | null, daysPerYear: number): string {
-  if (days === null) return panelText('earth_tech.eta_never');
+/** "140 days", "2.3 years", "now". */
+export function etaText(days: number, daysPerYear: number): string {
   if (days === 0) return 'now';
   return span(days, daysPerYear);
 }

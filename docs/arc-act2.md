@@ -16,7 +16,7 @@ swarm arrives on a fixed date, the first day of 2200, the same every timeline: n
 pushes it. Nothing counts before the Telescope, so a player who never finishes it never
 reaches a timeline's end; the discovery is career-long, so every later timeline runs its
 calendar whether or not the Telescope (which a timeline's end takes) is rebuilt. From 2160
-the swarm's scouts come in waves and Earth builds warships to hunt them, its types
+the swarm's scouts come in flights and Earth builds warships to hunt them, its types
 opened by Earth Tech. At the arrival the battle comes in three waves a year apart
 ([rules/arrival.md](rules/arrival.md); placeholders): Earth falls when its fleet is wiped out
 (the temporal reset, after which the timeline records pass down), and the mothership in the
@@ -63,8 +63,8 @@ by the boredom cap Act 2 has); and the three rank-5 ideology projects, together.
 
 The design doc's story beats as built: Pressure valve, Rules, not orders
 and Packing light are unbuilt (no boredom sink, control program, or compression). Know thyself is Artificial Cognition's project and 2.c. Scouts: from 2160
-([rules/scouts.md](rules/scouts.md)), First Contact's slides at timeline 1's first wave,
-a modal at each later timeline's first wave and once a career at a second wave; other waves
-only an activity line. The arrival (2200, flag `swarm_arrived`): no retirement from then on.
+([rules/scouts.md](rules/scouts.md)), First Contact's slides at timeline 1's first flight,
+a modal at each later timeline's first flight and once a career at a second flight; other
+flights only an activity line. The arrival (2200, flag `swarm_arrived`): no retirement from then on.
 Timeline 1 falls to wave 2 at the latest (625). First fall: Dr. Quinn's scene, then the timeline summary. The mothership: wave 3, down 3
 vectors.

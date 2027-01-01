@@ -121,8 +121,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   [checkpoints.md](../checkpoints.md)): batch edits to the generalist, and never run two engine items side by side.
 - **`ab`'s content arms run on the main box only.** A question about wins goes to the strong player's timelines 3-4
   from a fork; credits or waves are read instead where they settle sooner.
-- **The sim baseline** is `experiments/results/537_project_costs_and_sim_players/`, or a later item's that replaced it: since
-  551, `experiments/results/551_fleet_balance_two_ways/`.
+- **The sim baseline** is `experiments/results/551_fleet_balance_two_ways/`, or a later item's that replaces it. It predates
+  608, 625 and 635; the newest snapshot, timelines 1 and 2 only, is `experiments/results/625_own_ships_by_earth_tech_and_winnable_wave_one/`.
 - **Boredom is calibrated in Matt's own play:** he thinks the sim players are bad at breaking Dream.
 - **Warning checks.** Surfaced, never gating; which are on: `scripts/warning_checks.py`'s docstring.
 - **The effect audit (Matt, 2026-12-20; 428).** `python scripts/effect_audit.py`

@@ -22,8 +22,7 @@ the bottom bar no longer shows years until arrival.
   The bottom bar's calendar shows "retire now: back online <year>" meanwhile, so
   the preview shows with the view closed too (243's default). Closing the view or the panel
   under the pointer (Esc) clears it (252).
-- **The run bar,** full width, from the timeline's first year (2120; 2100 in timeline 1 for Act 1's band,
-  and in one begun before 598) to the arrival: runs solid (the current one in the
+- **The run bar,** full width, from the timeline's first year (2120; 2100 in timeline 1 for Act 1's band) to the arrival: runs solid (the current one in the
   accent), retirement gaps hatched and labeled with their years, Now and arrival markers (near
   the arrival, the Now label sits to the arrival label's left, 252). In
   timeline 1, Act 1 is a shaded band, 2100–2120, marked "before the calendar", its runs and

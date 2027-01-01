@@ -192,7 +192,7 @@ function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: s
   }
   if (card === null) {
     const what = [name(v, id), note].filter(Boolean).join('\n');
-    return <TipCard text={locked ? `Locked: ${locked}` : what} />;
+    return <TipCard text={locked ? panelText('programs.card_locked', { why: locked }) : what} />;
   }
   return (
     <div class="hc-panel-card" data-help-kind={kind}>

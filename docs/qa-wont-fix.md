@@ -22,8 +22,6 @@ findings list before a hunt, and never re-report an item on it.
 | A tab loaded from a Library program stays saved after that program is overwritten or deleted, so a `load` line can replace lines kept nowhere else (399) | 395's rule: unsaved means differing from what was last loaded or saved; the player discarded the copy |
 | Text mode keeps an edited draft over a program changed by a `load` line or a loaded game ("changed outside the editor: Apply replaces it") (399) | The editor's rule (it says so on screen); only the Library's manual Load replaces a draft (399's default) |
 | Fringe Institute's own Earth Tech shows under *Other income* on the Earth Tech view, though it goes only to Fringe (446) | Matt (Dec 22; 448): it stays there; its hover says where it goes |
-| Timeline pins kept from before a rename show the raw id (458) | Old saves only; unpin it |
-| A run saved before revision 194 shows its speculator lines in Recent Activity as bare names (493) | Old saves only; the lines go when that run ends |
 | Sandbox freezes boredom, yet The Lunar Frontier's one-time relief still lowers it (552) | A cheats-only mode; the relief comes once a career, and would be lost otherwise |
 | The Startup hovers say the program loads "at the start of every run", though Program A's unsaved edits hold it back (552) | Text rule 19: a general line doesn't list its exceptions; the tab's yellow light gives the reason |
 | Overclock Boost bought while paused, with uses past +30%: the breakdown's note says ×1.5 for a day played at ×1.3, until the next day (584) | One day, once a run; a right note needs the day's own factor saved |

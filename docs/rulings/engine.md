@@ -67,7 +67,9 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
   last 3, exportable from Settings), never deleted, and the splash screen shows its slot empty
   with a one-line notice (632). The checkpoints (632:
   [ui-options.md](ui-options.md)) follow the same rule: tried as they are, and one that does
-  not read is marked "older version" and cannot be loaded. Named scenario starts in the Developer section (`?dev`) double as sim starting states.
+  not read is marked "older version" and cannot be loaded. Today nothing from before revision 285
+  loads (634's random streams left the state): code, tests and comments that serve an older save are
+  dead. Move this number when a change to the state ends the saves before it. Named scenario starts in the Developer section (`?dev`) double as sim starting states.
 - **No compatibility code (Matt, Dec 23; 464).** A rename, removal or change of meaning adds no
   alias, old-name reading, version branch or conversion, anywhere in the repo: such code never goes
   away on its own, and retyping a renamed keyword costs him seconds. The repo's own uses (sim

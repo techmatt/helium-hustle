@@ -3,13 +3,13 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [projects.md](projects.md) (538) when that part reached the docs size margin.
 
-- **Retirement gap (2026-11-21).** Retirement opens a gap (placeholder length) simulated
+- **Retirement gap (2026-11-21).** Retirement opens a gap (8 years: [act2.md](act2.md), *Calendar*) simulated
   day by day, unseen at Act 1's end (no calendar yet, and ideology back at 0: [act1.md](act1.md), 635), in which only slow systems run: ideology decays
   proportionally toward zero (one half-life for all three axes, placeholder
-  `ideology.half_life_days`) and ATLAS's cycle goes on. Retirement wipes buildings, resources, research
+  `ideology.half_life_days`), ATLAS's cycle goes on, Earth's own research grows its tracks, and the scouts, the alert level and Earth's shipyards run by the calendar ([../rules/career.md](../rules/career.md)). Retirement wipes buildings, resources, research
   and the markets with their speculators (Matt, Dec 23; 483); it keeps the program tabs as they are (Matt, Dec 28; 549,
   [programs-tabs.md](programs-tabs.md)), loadouts (which exist from the start and are always kept), bests
-  and firsts, achievements, storyline progress, global projects, ideology and ATLAS.
+  and firsts, achievements, storyline progress, global projects, ideology, ATLAS, Insight and the Cortex, Earth Tech, and Earth's fleet and alert level.
   Every retirement, in any act, simulates this same gap (2026-11-24): one parameter
   (`career.gap_days`), which from Act 2 on also moves the calendar; no year counter or
   calendar in Act 1. *(default, 232, overriding this for one case)* From the swarm's arrival

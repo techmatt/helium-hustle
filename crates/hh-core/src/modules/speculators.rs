@@ -87,7 +87,7 @@ pub fn met(g: &GameState) -> bool {
 /// (627) Waves can land: the career has met the speculators, or has made `first_wave_launches`
 /// launches (any launch, earlier runs' too).
 fn may_land(r: &Rules, g: &GameState) -> bool {
-    g.career.lifetime.shipments + g.run.stats.shipments >= r.p.speculators.first_wave_launches || met(g)
+    g.career_shipments() >= r.p.speculators.first_wave_launches || met(g)
 }
 
 /// A new run's waves: none landed, no credits counted, the first countdown started.

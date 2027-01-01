@@ -189,7 +189,7 @@ fn the_rules_readme_counts_the_content() {
         format!(
             "events ({}: {} the quest chain, {} side quests)",
             c.events.len(),
-            c.events.iter().filter(|e| e.is_chain()).count(),
+            c.chain().count(),
             c.events.iter().filter(|e| e.is_side()).count()
         ),
         format!("their groups ({},", c.command_groups.len()),

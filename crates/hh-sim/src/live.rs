@@ -242,34 +242,18 @@ mod tests {
         }
     }
 
-    /// 204: from Deep Space Telescope's checkpoint, the expert plays on past the reveal: an Act 2
-    /// quest done within 3,000 days. Without `acts`
-    /// (200 to 203) the planner had no goal past Act 1 and its later-act hand was off. (221:
-    /// the checkpoint is the generalist's now, run 4, and from it the expert does The Countdown, then
-    /// Act 2's first quest, alone in that time, where from the expert's own run-3 checkpoint it did
-    /// Experiments as a Service, then its second, too; the generalist
-    /// need only get through Act 1, Matt 2026-12-03. 222: the checkpoint is run 3 now, and
-    /// from it the expert does The Countdown but builds no Experiment Lab, so no Earth Tech, even in
-    /// 6,000 days; the Earth Tech clause is dropped until the expert's Act 2 hand builds labs.
-    /// 232: the control (without acts, fewer quests) is dropped, so this no longer tells the
-    /// hand's effect from the planner's: with Earth Tech growing in the gap both seats do The
-    /// Countdown alone. The Proving Grounds that made Experiments as a Service was never the
-    /// hand's goal (`agents/arc.rs`
-    /// then built them only once Fringe opened): likely the planner's, on land the hand bought
-    /// trying locked buildings. What stands: the seat with acts does an Act 2 quest.
-    /// 258: Act 2's first quest is The Lunar Frontier now, a Proving Grounds, which the hand builds
-    /// while it is active.)
+    /// 204: from Deep Space Telescope's checkpoint, the expert plays on past the reveal and does an Act 2
+    /// quest within 3,000 days of it (The Lunar Frontier, a Proving Grounds its later-act hand builds, 258).
+    /// Without `acts` the planner had no goal past Act 1. It doesn't tell the hand's effect from the
+    /// planner's (232).
     #[test]
     #[ignore = "slow lane: a career from the Telescope's checkpoint past the reveal (~2 s; it may rebuild stale checkpoints first)"]
     fn the_live_players_play_past_act_1() {
         let (r, _) = fresh(5);
         // Current first: the full lane may be rebuilding them beside this test (229).
-        let root = std::path::PathBuf::from("../..");
-        crate::checkpoints::current(&root).unwrap();
-        let dir = format!("{}/{}", root.display(), crate::checkpoints::DIR);
-        let cp = crate::checkpoints::load(&dir, "qdeep_space_telescope").unwrap();
+        let from = crate::checkpoints::test_current_game(crate::checkpoints::EXPERT_FROM);
         // The same bar the checkpoints' seed is picked by (512), so a rebuilt seed never fails it.
-        let done = expert_past_act_1(&r, &GameState::from_json(&cp.state).unwrap()).unwrap();
+        let done = expert_past_act_1(&r, &from).unwrap();
         assert!(!done.is_empty(), "with acts: an Act 2 quest done: {done:?}");
     }
 

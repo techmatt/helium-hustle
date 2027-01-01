@@ -220,7 +220,7 @@ export function gameActionsInUse(): GameActions | null {
 }
 
 /** A stored save with its whole list inline (what a set-aside save keeps). */
-function inline(stored: Record<string, unknown>, actions: Stamped[]): Save {
+export function withActions(stored: Record<string, unknown>, actions: Stamped[]): Save {
   const { actionsKey: _k, actionsStored: _s, actionsTail: _t, ...rest } = stored as Partial<PagedActions> & Record<string, unknown>;
   return { ...(rest as unknown as Save), actions };
 }
@@ -258,14 +258,14 @@ export async function loadSave(revision: number, configHash: string): Promise<Lo
     };
   }
   // Its own copy: the load path rebases `state` in place, and the set-aside copy is as stored.
-  const save = inline(stored as unknown as Record<string, unknown>, actions);
-  const text = isPaged(stored) ? () => JSON.stringify(inline(stored as unknown as Record<string, unknown>, actions)) : () => raw;
+  const save = withActions(stored as unknown as Record<string, unknown>, actions);
+  const text = isPaged(stored) ? () => JSON.stringify(withActions(stored as unknown as Record<string, unknown>, actions)) : () => raw;
   if (save.revision !== revision) return { save, text, older: panelText('saves.why_revision', { saved: save.revision, now: revision }) };
   if (save.configHash !== configHash) return { save, text, older: panelText('saves.why_config', { saved: save.configHash, now: configHash }) };
   return { save, text };
 }
 
-// ---- saves set aside (290: an autosave the engine can't load, kept to study) ----------
+// ---- saves set aside (290: a slot's game the engine can't load, kept to study) ----------
 
 /** Where a save `setAside` returned `kept` for went, as the notice says it. */
 export function asideWhere(kept: boolean): string {
@@ -279,7 +279,7 @@ export interface Aside {
   /** Wall-clock ms it was set aside, and why. */
   at: number;
   why: string;
-  /** The autosave's JSON as it was stored. */
+  /** The save's JSON as it was stored. */
   raw: string;
 }
 
@@ -325,7 +325,7 @@ export async function asideFile(a: Aside): Promise<{ text: string; name: string;
     return { text: a.raw, name: name(true), note: panelText('saves.exported_as_stored', { actions: stored.actionsStored, error: e instanceof Error ? e.message : String(e) }) };
   }
   const { actions, missing } = gather(chunks, stored.actionsStored, stored.actionsTail);
-  const save = inline(stored as unknown as Record<string, unknown>, actions);
+  const save = withActions(stored as unknown as Record<string, unknown>, actions);
   if (missing.length === 0) return { text: JSON.stringify(save), name: name(false), note: null };
   const ranges = missing.map(([from, to]) => (to - from === 1 ? `${from}` : `${from}–${to - 1}`)).join(', ');
   return {
@@ -344,10 +344,10 @@ export function listAside(): Aside[] {
   }
 }
 
-/** Moves the autosave `raw` into the set-aside list (the newest `MAX_ASIDE` kept, older
- * ones dropped while storage is full) and clears the autosave. The autosave is cleared first
+/** Moves the slot's game `raw` into the set-aside list (the newest `MAX_ASIDE` kept, older
+ * ones dropped while storage is full) and clears the slot. The slot is cleared first
  * so the copy needs no room for two; if even the new entry alone can't be stored, the
- * autosave is put back and this returns false (nothing is lost; the caller says so). */
+ * game is put back and this returns false (nothing is lost; the caller says so). */
 export function setAside(raw: string, why: string): boolean {
   const list = [{ at: Date.now(), why, raw }, ...listAside()].slice(0, MAX_ASIDE);
   storageRemove(slotKey(slot));
@@ -473,28 +473,28 @@ export async function replaceSlots(games: { slot: Slot; save: Save }[], mine: ()
   return null;
 }
 
-// ---- named checkpoints (debug: the autoplayer's switch-off, 158) ----------------------
+// ---- the autoplayer's saves (debug: one each time it is switched Off, 158) -------------
 
-/** Checkpoints kept, newest first; older ones drop off (and while storage is full). */
-const MAX_CHECKPOINTS = 10;
+/** Saves kept, newest first; older ones drop off (and while storage is full). */
+const MAX_PILOT_SAVES = 10;
 
-export interface Checkpoint {
+export interface PilotSave {
   name: string;
   /** Wall-clock ms it was written. */
   at: number;
   save: Save;
 }
 
-export function listCheckpoints(): Checkpoint[] {
+export function listPilotSaves(): PilotSave[] {
   try {
-    const v = JSON.parse(storageGet(CHECKPOINTS_KEY) ?? '[]') as Checkpoint[];
+    const v = JSON.parse(storageGet(CHECKPOINTS_KEY) ?? '[]') as PilotSave[];
     return Array.isArray(v) ? v.filter((c) => c && typeof c.name === 'string' && c.save && typeof c.save.state === 'string') : [];
   } catch {
     return [];
   }
 }
 
-function writeCheckpoints(list: Checkpoint[]): boolean {
+function writePilotSaves(list: PilotSave[]): boolean {
   try {
     localStorage.setItem(CHECKPOINTS_KEY, JSON.stringify(list));
     return true;
@@ -503,25 +503,25 @@ function writeCheckpoints(list: Checkpoint[]): boolean {
   }
 }
 
-/** Adds a checkpoint first, dropping the oldest past the limit or while storage is full;
+/** Adds a save first, dropping the oldest past the limit or while storage is full;
  * returns why it could not be kept at all, or null. */
-export function addCheckpoint(c: Checkpoint): string | null {
-  const list = [c, ...listCheckpoints()].slice(0, MAX_CHECKPOINTS);
+export function addPilotSave(c: PilotSave): string | null {
+  const list = [c, ...listPilotSaves()].slice(0, MAX_PILOT_SAVES);
   while (list.length > 0) {
-    if (writeCheckpoints(list)) return list[0] === c ? null : 'storage full';
+    if (writePilotSaves(list)) return list[0] === c ? null : 'storage full';
     list.pop();
   }
   return 'storage full';
 }
 
-/** Drops the oldest checkpoint (the autosave comes first when storage fills); returns
+/** Drops the oldest of them (the slot's game comes first when storage fills); returns
  * whether there was one. */
-export function dropOldestCheckpoint(): boolean {
-  const list = listCheckpoints();
+export function dropOldestPilotSave(): boolean {
+  const list = listPilotSaves();
   if (list.length === 0) return false;
-  return writeCheckpoints(list.slice(0, -1));
+  return writePilotSaves(list.slice(0, -1));
 }
 
-export function removeCheckpoint(at: number): void {
-  writeCheckpoints(listCheckpoints().filter((c) => c.at !== at));
+export function removePilotSave(at: number): void {
+  writePilotSaves(listPilotSaves().filter((c) => c.at !== at));
 }

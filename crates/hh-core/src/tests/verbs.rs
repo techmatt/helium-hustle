@@ -87,7 +87,11 @@ fn pad_lines_with_nothing_to_do_cost_the_step_only() {
     let mut g = game(&r);
     let mut early = g.clone();
     early.career.completed_quests.remove("qfull_load");
-    assert_eq!(run_line(&r, &mut early, pad("launch_pads", None)), None, "locked (before 1.4 is done): skipped free");
+    assert_eq!(
+        run_line(&r, &mut early, pad("launch_pads", None)),
+        None,
+        "locked (before Full Load is done): skipped free"
+    );
     own_free(&mut g, "launch_pad", 1);
     own_free(&mut g, "solar_panel", 10);
     set(&mut g, "he3", "0");
@@ -427,8 +431,8 @@ fn fund_sets_every_cost_rate_as_the_panel_does() {
     assert!(put(&r, &mut g, vec![act(Verb::Fund, None, None, None)]).is_err());
 }
 
-/// 462: a save from before a project's cost was swapped may hold a rate and progress in the
-/// resource it no longer takes (Foundation Grant's science). The rate draws nothing, the fund
+/// 462: a save may hold a rate and progress in a resource its project no longer takes (here
+/// Foundation Grant's science). The rate draws nothing, the fund
 /// line sets the costs of now and the program runs on past it, and the project completes on them.
 #[test]
 fn a_fund_line_runs_past_a_resource_its_project_no_longer_costs() {

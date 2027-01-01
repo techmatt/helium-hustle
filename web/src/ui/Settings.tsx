@@ -35,7 +35,7 @@ import {
 } from '../store';
 import { PanelLine, Section } from './common';
 import { wipeEverything } from '../saves';
-import { AutoplaySettings, Checkpoints } from './Autoplay';
+import { AutoplaySettings, PilotSaves } from './Autoplay';
 import { asideFile, downloadText, listAside, MAX_ASIDE } from '../save';
 import { savedCheckpoints } from '../checkpoints';
 import { tip } from './helpText';
@@ -158,7 +158,7 @@ function Wipe() {
               }}
             ><PanelLine id="menu.wipe_yes" /></button>
             <button type="button" onClick={() => setConfirm(false)}>
-              Cancel
+              <PanelLine id="splash.cancel" />
             </button>
           </div>
         )}
@@ -298,14 +298,14 @@ function Developer({ s }: { s: Store }) {
               <span class="muted small">Grants Insight (the Cortex open).</span>
             </p>
           )}
-          <Checkpoints />
+          <PilotSaves />
         </div>
       )}
     </Section>
   );
 }
 
-/** Saves set aside (290): autosaves this build couldn't load, kept to study (Matt's programs
+/** Saves set aside (290): slots' games this build couldn't load, kept to study (Matt's programs
  * above all); each exports as its JSON file, a paged one's stored actions read back inline
  * (429: save.ts `asideFile`), any it lacks named beside the row. */
 function AsideSaves() {
@@ -327,7 +327,7 @@ function AsideSaves() {
           <li key={a.at}>
             {new Date(a.at).toLocaleString()}: {a.why}{' '}
             <button type="button" class="tiny" data-testid="aside-export" onClick={() => exportAside(a)}>
-              Export
+              <PanelLine id="saves.export" />
             </button>
             {notes[a.at] && (
               <span class="warn" data-testid="aside-export-note">
@@ -374,7 +374,7 @@ function PlayScene() {
 }
 
 const QUEST_TIP =
-  "A quest marked checkpoint loads the skilled player's saved game at its start. Any other: a new career the skilled player plays to it in the page, then any quest it can't reach is forced complete.";
+  "A quest marked checkpoint loads a sim player's saved game at its start. Any other: a new career the skilled player plays to it in the page, then any quest it can't reach is forced complete.";
 
 /** Set current quest (Matt, 173): every main quest in chain order; picking one starts a new
  * career played on to it (store.ts `setCurrentQuest`), its progress in the autopilot's line. */

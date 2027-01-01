@@ -11,10 +11,10 @@ Three columns, a status bar:
 
 - **Left** (`Left.tsx`): the title, the nav grid (`content/nav.json`, by `navSlots.ts`; a dot marks a tile new this run or
   its panel holding something new; Launch Pads' green while a pad is ready, red while one
-  has No cargo, yellow while one is full but short of propellant), the speed buttons, Resources (amount / cap and the rate a day; "+9 CAP"
+  has No cargo, yellow while one is full but short of propellant or energy), the speed buttons, Resources (amount / cap and the rate a day; "+9 CAP"
   muted, "−7 SHORT" red; a click opens the last day's sources and sinks), the ideology
   ranks once Ideologies is unlocked, then the Adversaries tracker (`adversaries.tsx`).
-- **Middle:** a starry sky, then the active panel. Buildings (`Buildings.tsx`): the Land bar,
+- **Middle:** a starry sky, then the active panel, each in the file of its name in `ui/` but Achievements (`Story.tsx`) and Adversaries (`adversaries.tsx`). Buildings (`Buildings.tsx`): the Land bar,
   then the categories' sections packed into rows by fit (`sectionPack.ts`), one fold per
   row. A click on an affordable card (outlined in green) builds one (Shift: up to ten;
   ignored for 0.5 s after a popup closes); any other says why it can't. Lines and prices
@@ -50,15 +50,15 @@ Three columns, a status bar:
   `TalentsLibrary.tsx`, 360; planner mode, `cortexPlanner.ts`, 432: [docs/ui/cortex.md](../docs/ui/cortex.md); its nav tile, with the green point
   dot, shows once the quest Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, `EarthTechNode.tsx`, its nav tile), the
   Timeline (`TimelineView.tsx`, its nav tile), the Space screen (`SpaceView.tsx`, its nav
-  tile; arrival waves in `ArrivalBattle.tsx`; both drawn as flocks by `ui/flock/`: `world.ts`
+  tile; arrival waves in `ArrivalBattle.tsx`, replayed over the page by `WaveBattle.tsx`; both drawn as flocks by `ui/flock/`: `world.ts`
   the picture, `wave.ts` a wave's replay, `space.ts` the field's fleet; the readouts
   `BattleView.tsx`) and
   **Programs** (`Programs.tsx`):
   Text (`TextEditor.tsx`; its drafts `textDraft.ts`, its lines' statuses `textStatus.ts`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
   (`Instructions.tsx`: one entry per shape, the filter in `instructionRows.ts`, the hover
   placed by `helpPlace.ts`; docs/ui/programs-instructions.md).
-- **Modals**, each holding the clock: the run summary (the ended run's last state behind
-  it, saved with it); the story modal (`story.ts` `tellPages`, unit-checked) at a main-quest
+- **Modals**, each holding the clock: the run summary (`RunSummary.tsx`; the ended run's last state behind
+  it, saved with it); the story modal (`story.ts` `tellPages`, unit-checked; an act scene's slides `Scene.tsx`) at a main-quest
   change, a side quest's or project's completion and each one-off event, the new task last
   (a new game: the first quest's; the autopilot: none; a load: a saved chain's unread pages;
   after a summary, once closed). The fall (its battle, story and timeline summary) holds it

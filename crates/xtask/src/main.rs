@@ -250,6 +250,10 @@ fn main() {
     let own_threads = own_threads || std::env::var_os("RUST_TEST_THREADS").is_some();
     let threads = (lanes.len() > 1 && !own_threads).then(|| ALL_THREADS.to_string());
     let start = Instant::now();
+    // This run's name, for a test binary to tell what another left in it from an older run's
+    // (`checkpoints::current`).
+    let lane_id =
+        format!("{}-{}", std::process::id(), began.duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_millis()));
     let (tx, rx) = std::sync::mpsc::channel();
     let count = bins.len();
     for (lane, (name, exe, dir)) in lanes.iter().flat_map(|l| bins.iter().cloned().map(move |b| (l, b))) {
@@ -257,10 +261,12 @@ fn main() {
         let slow = lane.map(String::from);
         let test_args: Vec<String> =
             filters.iter().cloned().chain(slow).chain(threads.clone()).chain(after.iter().cloned()).collect();
-        let tx = tx.clone();
+        let (tx, lane_id) = (tx.clone(), lane_id.clone());
         std::thread::spawn(move || {
             let t = Instant::now();
-            let out = Command::new(&exe).args(&test_args).current_dir(&dir).env("CARGO_MANIFEST_DIR", &dir).output();
+            let mut test = Command::new(&exe);
+            test.args(&test_args).current_dir(&dir).env("CARGO_MANIFEST_DIR", &dir).env("HH_LANE", lane_id);
+            let out = test.output();
             tx.send((name, out, t.elapsed().as_secs_f64())).unwrap();
         });
     }

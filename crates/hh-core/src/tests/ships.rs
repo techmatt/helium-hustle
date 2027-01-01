@@ -70,7 +70,7 @@ fn a_ship_is_offered_only_once_its_class_is_open() {
 }
 
 /// 625 (Matt): the player builds exactly the classes Earth Tech has opened, in every timeline, 1
-/// included; each at a flat price. The group's card and 2.d come with the first one, and a fall closes
+/// included. The group's card and 2.d come with the first one, and a fall closes
 /// the group until a class opens again.
 #[test]
 fn a_ship_can_be_built_once_earth_tech_opens_its_class_in_any_timeline() {
@@ -127,32 +127,33 @@ fn a_ship_can_be_built_once_earth_tech_opens_its_class_in_any_timeline() {
     assert!(!card(&g), "told once a career");
 }
 
+/// Each completion adds one ship to the fleet, and the next costs the same.
 #[test]
 fn each_completion_adds_a_ship_at_a_flat_price() {
     let r = rules();
     let cutter = content().project("ship_cutter").unwrap();
-    let mut g2 = armada(&r);
-    let price = projects::costs(&r, &g2, cutter);
-    let before = cutters(&g2);
+    let mut g = armada(&r);
+    let price = projects::costs(&r, &g, cutter);
+    let before = cutters(&g);
     for n in 1..=2 {
-        nearly_paid(&r, &mut g2, "ship_cutter");
-        r.advance(&mut g2, 1);
-        assert_eq!(projects::completions(&g2, cutter), n);
-        assert!(g2.run.project_rates.contains_key("ship_cutter"), "rates stay on after a completion");
-        assert_eq!(projects::costs(&r, &g2, cutter), price, "the price never grows");
+        nearly_paid(&r, &mut g, "ship_cutter");
+        r.advance(&mut g, 1);
+        assert_eq!(projects::completions(&g, cutter), n);
+        assert!(g.run.project_rates.contains_key("ship_cutter"), "rates stay on after a completion");
+        assert_eq!(projects::costs(&r, &g, cutter), price, "the price never grows");
     }
     // Two built, two joined: A Ship of Your Own adds none (608: it gives science).
-    assert_eq!(cutters(&g2) - before, 2);
-    assert!(g2.career.completed_quests.contains("qship_of_your_own"));
+    assert_eq!(cutters(&g) - before, 2);
+    assert!(g.career.completed_quests.contains("qship_of_your_own"));
     // The view: in the Ships group, two built.
-    let v = r.view(&g2);
+    let v = r.view(&g);
     let pv = v.projects.iter().find(|p| p.id == "ship_cutter").unwrap();
     assert_eq!((pv.group, pv.completions), (Some("ships"), 2));
     // A fall takes ships and counts.
-    super::reach_arrival(&r, &mut g2);
-    assert_eq!(g2.saga.ended, 2);
-    assert_eq!(projects::completions(&g2, cutter), 0);
-    assert_eq!(cutters(&g2), 0);
+    super::reach_arrival(&r, &mut g);
+    assert_eq!(g.saga.ended, 2);
+    assert_eq!(projects::completions(&g, cutter), 0);
+    assert_eq!(cutters(&g), 0);
 }
 
 /// 608 (Matt): the career's first ship built gives 2,000 Science, once, flat, and no ship.

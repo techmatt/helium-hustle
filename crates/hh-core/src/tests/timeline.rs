@@ -296,7 +296,7 @@ fn every_arrival_is_fought_whatever_earth_tech_was_made() {
     let mut g = revealed(&r, 7);
     for n in 1..=3 {
         if n == 3 {
-            for q in crate::content::content().events.iter().filter(|e| e.is_chain()) {
+            for q in crate::content().chain() {
                 g.career.completed_quests.insert(q.id.clone());
             }
             assert_eq!(r.view(&g).no_quest, Some("story_over"));

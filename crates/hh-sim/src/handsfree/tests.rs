@@ -210,11 +210,9 @@ fn platform_votes_set_earns_it_in_a_later_timeline() {
     let set = read_set("../../configs/sim/achievements/platform_vote").unwrap();
     let dir = "../../out/hh-sim-tests/platform_vote".to_string();
     std::fs::create_dir_all(&dir).unwrap();
-    let root = std::path::PathBuf::from("../..");
-    crate::checkpoints::current(&root).unwrap();
-    let cp = crate::checkpoints::load(&format!("../../{}", crate::checkpoints::DIR), "mid_act2").unwrap();
+    let game = crate::checkpoints::test_current_game("mid_act2");
     let from = format!("{dir}/mid_act2.json");
-    std::fs::write(&from, &cp.state).unwrap();
+    std::fs::write(&from, game.to_json()).unwrap();
     let last = Opts { until: Some(ID), ..quiet(1) };
     let c = career(&config, 1, &set, &Opts { from: Some(from), ..last.clone() }).unwrap();
     assert!(!c.held.contains(&ID.to_string()), "the checkpoint's career earned it itself: this tells nothing");

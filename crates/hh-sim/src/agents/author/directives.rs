@@ -85,7 +85,8 @@ pub struct Directives {
 /// The quest Supply Line, whose completion starts Friends in High Places (rank 5 on any
 /// axis this run), content/events.json.
 pub(crate) const TRADE_QUEST: &str = "qtrade";
-/// The quest Friends in High Places (rank 5 on any axis): the quests profile's ideology stretch.
+/// The quest Friends in High Places (rank 5 on any axis): a committed player's run isn't retired as
+/// stale while it is under way.
 pub(crate) const VOICE_QUEST: &str = "qa_voice";
 /// The quest Full Load: its completion starts Double Duty, which a sim player passes at its next look, so
 /// Supply Line.
@@ -226,10 +227,9 @@ impl Directives {
         (own && left > 2) || (self.market && left > 1)
     }
 
-    /// Committed, what it banks while Supply Line is under way (Friends in High Places' start
-    /// opens Blueprint Archive and Lunar Cartography): their credits and
-    /// regolith not yet paid, so both fund at the cap from the day they open
-    /// (131). From the view's project costs (both listed before they open).
+    /// Committed with no plan, what it banks while Supply Line is under way: [`PARALLEL`]'s credits and
+    /// regolith not yet paid, so a project funds at the cap from the day it opens (131). From the
+    /// view's project costs (listed before they open).
     pub(super) fn banking(&self, v: &View) -> bool {
         let done = |q: &str| v.completed_quests.contains(&q);
         if !self.bank_for.is_empty() {

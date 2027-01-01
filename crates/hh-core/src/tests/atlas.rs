@@ -230,16 +230,16 @@ fn the_pay_atlas_line_sets_the_share() {
     r.advance(&mut g, 1);
     assert_eq!(super::outcomes(&g)[1], Some(crate::state::LineOutcome::Ran));
     assert_eq!(atlas::share(&g), 100, "capped");
-    // A line saved before 477 may ask for more: kept as text with its error, its program whole.
+    // A state's line that asks for more is kept as text with its error, its program whole.
     put_ok(&r, &mut g, line("pay atlas 90%"));
     let mut v = serde_json::to_value(&g).unwrap();
     v["run"]["programs"][0]["entries"][0]["amount"] = serde_json::json!({"n": 400});
-    let old: GameState = serde_json::from_value(v).unwrap();
-    let kept = &old.run.programs[0].entries;
+    let read: GameState = serde_json::from_value(v).unwrap();
+    let kept = &read.run.programs[0].entries;
     assert_eq!(kept[0].op, crate::state::Op::Unparsed { text: "pay atlas 400%".into() });
     let block = crate::modules::programs::Block::default();
     let lists = crate::modules::programs::lists::Lists::of(kept);
-    let why = crate::program_text::unparsed_reason(&r, &old, "pay atlas 400%", 0, &block, (&lists, 0));
+    let why = crate::program_text::unparsed_reason(&r, &read, "pay atlas 400%", 0, &block, (&lists, 0));
     assert_eq!(why, atlas::OVER);
 }
 
@@ -403,21 +403,6 @@ fn the_land_tax_takes_a_share_of_every_credit_earned() {
         g.amount(economy::CREDITS) - had
     };
     assert_eq!((grants(&g), grants(&free)), (f("5000"), f("5000")), "in full");
-}
-
-/// A save from before 594 whose next action is one he no longer has: his cycle starts again at
-/// his next day.
-#[test]
-fn a_next_action_he_no_longer_has_starts_his_cycle_again() {
-    let r = rules();
-    let mut g = cycling(&r, "300");
-    g.career.atlas.next.as_mut().unwrap().action = "gone".into();
-    let g: GameState = serde_json::from_value(serde_json::to_value(&g).unwrap()).unwrap();
-    let mut g = g;
-    r.view(&g);
-    days(&r, &mut g, 1);
-    let next = g.career.atlas.next.as_ref().unwrap();
-    assert_eq!((next.action.as_str(), next.until), (atlas::LAND_TAX, interval(&r)));
 }
 
 /// No talent weakens him; Serenity's cuts the Insight he asks for by a quarter, set when an

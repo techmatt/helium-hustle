@@ -377,7 +377,6 @@ fn step(r: &Rules, g: &mut GameState, days: u64, land: Fx) -> Option<String> {
 /// His day: in Act 2, he notices the player the first time this timeline its land owned
 /// passes the notice mark (the first time in a career he is met: the flag, his story card)
 /// and announces the Land tax, a full interval away. From the next day his cycle runs a day.
-/// A save whose next action is none of his [`ACTIONS`] (one from before 594) has his cycle start again.
 pub fn day(r: &Rules, g: &mut GameState) {
     let land = super::economy::land_owned(g);
     if active(g) && !noticed(g) && land > p(r).notice_land {
@@ -388,7 +387,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
     if !noticed(g) {
         return;
     }
-    if g.career.atlas.next.as_ref().is_none_or(|m| !ACTIONS.contains(&m.action.as_str())) {
+    if g.career.atlas.next.is_none() {
         let first = announce(r, g, ACTIONS[0], land);
         let a = &mut g.career.atlas;
         a.asked_total = a.asked_total.saturating_add(first.price);

@@ -41,8 +41,8 @@ After a loss, also:
 - **What would help** (never on timeline 1's second wave, where nothing would have been enough), after how many points short of even the fleet was, biggest first, each in
   points, so a small one reads as small. *More ships:* how many like the fleet's average make it
   even. *Less swarm intel:* what it added; the Swarm Jammer and the Vigilance talents are named only
-  when the player has met them and wasn't using them. *Ship tech, shipyard output, the alert
-  level:* the most each could still have added in the timeline (ship points made more, as the
+  when the player has met them and wasn't using them. *More of a color:* what even colors
+  would have added, naming the color or two the fleet was short of (with none short, just a color), left out below 5% of the fleet's strength. *Ship tech, shipyard output, the alert level:* the most each could still have added in the timeline (ship points made more, as the
   fleet's own points per ship point), left out below 5% of the fleet's strength. Output's is
   the Earth Tech rows not reached by the fight, as if held from the first day (one reached late counts
   as it was): launches have no most, so it leaves them out.

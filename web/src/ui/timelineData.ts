@@ -71,8 +71,7 @@ export const CHART_MODES: { id: ChartMode; name: string }[] = [
 export type TimelineRow = {
   number: number;
   current: boolean;
-  /** The first year it draws: Act 1's (timeline 1), else its first run's (598: 2120; 2100 in one
-   * begun before that). */
+  /** The first year it draws: Act 1's (timeline 1), else its first run's (598: 2120). */
   from: number;
   segments: Segment[];
   /** Timeline 1's Act 1 band (before the calendar), else null. */

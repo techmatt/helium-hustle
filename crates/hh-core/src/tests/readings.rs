@@ -1,6 +1,6 @@
 //! (431, Matt) Readings and the Fund line's target (docs/rules/programs-readings.md,
-//! programs-fund.md): Tech level, the readings a panel opens, the removed Days since a
-//! purchase, the reading list's titles and `fund <axis> up to rank K`.
+//! programs-fund.md): Tech level, the readings a panel opens, the reading list's
+//! titles and `fund <axis> up to rank K`.
 
 use super::support::{assign, own, put};
 use super::{f, logic_open, outcomes, revealed, rules, set, set_rank, th};
@@ -37,7 +37,7 @@ fn points(g: &mut GameState, track: &str, v: Fx) {
 }
 
 /// 431's bar: `if` offers Tech level with the tracks the
-/// screen shows and Ideology rank, each under its title, and no Days since a purchase.
+/// screen shows and Ideology rank, each under its title.
 #[test]
 fn rank_and_tech_level_open_with_their_panels_not_research() {
     let r = rules();
@@ -53,7 +53,6 @@ fn rank_and_tech_level_open_with_their_panels_not_research() {
     for x in v.readings.iter().filter(|x| matches!(x.group, Some("Ideology rank" | "Tech level"))) {
         assert_eq!(Some(x.section), x.group, "a per-thing gauge whose title is its entry");
     }
-    assert!(!v.readings.iter().any(|x| x.label.to_lowercase().contains("since a purchase")));
     // A line reading either runs, with no research.
     let mut g = g;
     put(&r, &mut g, vec![when(rank_of("humanist"), Cmp::Ge, "0"), when(level_of("industry"), Cmp::Eq, "0")]).unwrap();

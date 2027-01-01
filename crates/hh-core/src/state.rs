@@ -728,7 +728,7 @@ pub struct Career {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cortex_auto: Option<Vec<String>>,
     /// (598) The name of the saved setup `cortex_auto` was loaded from, for the view. Absent with no
-    /// list, and in a list loaded before 598.
+    /// list.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cortex_auto_name: Option<String>,
     /// (376) A Cortex draft is open: Cortex edits made while the game is paused (the
@@ -919,6 +919,11 @@ pub struct SentCredits {
 }
 
 impl GameState {
+    /// Launches made this career: the ended runs' and this run's.
+    pub fn career_shipments(&self) -> u32 {
+        self.career.lifetime.shipments + self.run.stats.shipments
+    }
+
     pub fn to_json(&self) -> String {
         serde_json::to_string(self).expect("state serializes")
     }

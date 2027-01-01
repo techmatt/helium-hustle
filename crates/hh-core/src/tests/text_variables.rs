@@ -4,13 +4,13 @@
 use std::collections::BTreeSet;
 
 use super::complete::tab_at;
-use super::support::{everything_open, lines, put, put_ok, red, reds, var, why, write};
+use super::support::{everything_open, lines, put, put_ok, red, reds, save, var, why, with_saved, write};
 use super::{all_lines_open, f, outcomes, rules};
 use crate::modules::career::new_run;
 use crate::modules::programs::{self, variables};
 use crate::program_text::{complete_draft, fixes, parse_draft, to_text};
 use crate::rules::Rules;
-use crate::state::{Entry, GameState, LineOutcome as O, Loadout, Op, SetValue, VarType, VarValue};
+use crate::state::{Entry, GameState, LineOutcome as O, Op, SetValue, VarType, VarValue};
 use crate::Action;
 
 /// The prompt's program, whose PhaseB declares the ideology it funds.
@@ -19,20 +19,9 @@ const MATTS: &str = "var ACTIVE_GOAL = \"max ideology\"\nvar NEXT = \"PhaseB\"\n
     if run day > 200:\n  NEXT = \"PhaseC\"\nload NEXT into B";
 const PHASE_B: &str = "var ACTIVE_IDEOLOGY = humanist\nidle";
 
-/// Saves `text`, a line that only reads beside another program's kept as its words.
-fn save(r: &Rules, g: &mut GameState, name: &str, text: &str) {
-    let entries = parse_draft(r, g, text, 0).entries;
-    g.career.library.push(Loadout::new(name, entries));
-}
-
 /// Everything open, one processor on Program A, and these saved programs.
 fn with(r: &Rules, saved: &[(&str, &str)]) -> GameState {
-    let mut g = everything_open(r, &["geopolitical_intelligence", "trade_promotion"]);
-    for (name, text) in saved {
-        save(r, &mut g, name, text);
-    }
-    g.run.programs[0].processors = 1;
-    g
+    with_saved(r, &["geopolitical_intelligence", "trade_promotion"], saved)
 }
 
 /// Each red or warned line of `text` in tab A, with what it says.

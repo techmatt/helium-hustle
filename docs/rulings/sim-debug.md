@@ -16,8 +16,8 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   behavior above.
 - **Debug checkpoints (Matt, 2026-12-01; 193;** [checkpoints.md](../checkpoints.md)**).** A
   checkpoint is a saved game at the moment a quest becomes current, made natively by the
-  skilled player (`agents::skilled`, the generalist since 221, committed to the Nationalist)
-  on one fixed seed: one career, a save as each Act 1 quest starts and at The Lunar Frontier (234; 563: owning what Act 2 start does); the seed's arc
+  generalist (221; its tier: *Default (625)*, below), committed to the Nationalist, on one fixed
+  seed: one career, a save as each Act 1 quest starts and at The Lunar Frontier (234; 563: owning what Act 2 start does); the seed's arc
   completes. Each records the rules revision, config and player it was made with; the full
   lane rebuilds them when one moves (Matt, 2026-12-03; 221), and Cheats marks one
   from another revision stale and still loads it if the save loads. A checkpoint may also
@@ -45,7 +45,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   and never the default, on its stored strategies with no rollouts, 197; *default:* with no
   ideology, the Nationalist, every tier since 200), Ideology (none or an axis, the axis it commits to); more
   parameters may come. It plays live at the speed set, through the UI's action path, with
-  no stop conditions, waiting while a modal is open. Off saves a named checkpoint that
+  no stop conditions, waiting while a modal is open. Off keeps a named save that
   reloads (372: only behind the developer switch, where they are listed). It writes its own programs into the loadouts and sets how many of each building run
   (249: the generalist idles a glutted maker; its tooltip says so). The
   player runs in wasm through `hh-wasm`, no agent logic in TypeScript. One bot: the autopilot shares its seat. Its moves are tagged `by: autoplayer`;

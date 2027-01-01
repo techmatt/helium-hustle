@@ -190,7 +190,6 @@ fn an_error_that_gives_the_exact_line_is_a_click() {
         ("SET XY = 1", "XY = 1", "XY = 1"),
         ("set xy = 1", "XY = 1", "XY = 1"),
         ("xy = 1", "XY = 1", "(XY)"),
-        ("xy = xy + 1", "XY = xy + 1", ""),
         ("var step = 3", "var STEP = 3", "(STEP)"),
         ("nums = [1, 2]", "NUMS = [1, 2]", "(NUMS)"),
         ("var NUMS = [1, 2]", "NUMS = [1, 2]", "NUMS = [a, b, c]"),
@@ -202,7 +201,6 @@ fn an_error_that_gives_the_exact_line_is_a_click() {
         ("idle 3", "3x idle", "3x idle"),
         ("sell cloud compute x4", "4x sell cloud compute", "4x sell cloud compute"),
         ("fund humanists up to 2", "fund humanists up to rank 2", "up to rank K"),
-        ("fund AXIS 5 up to 2", "", ""),
         ("if land < 5:\n  idle", "if free land < 5:\n  idle", "free land"),
         ("XY = land", "XY = free land", "free land"),
         ("if cutter not completed:\n  idle", "if cutter not complete:\n  idle", "cutter not complete"),
@@ -215,16 +213,14 @@ fn an_error_that_gives_the_exact_line_is_a_click() {
         ("while programming complete\n  idle", "while programming researched:\n  idle", "programming researched"),
     ] {
         let why = parse(&r, &g, typed).lines.remove(0).reason.unwrap_or_default();
-        if right.is_empty() || typed == "xy = xy + 1" {
-            // Still red after the one change.
-            assert_eq!(fixed(&r, &g, typed), None, "{typed:?}: {why}");
-            continue;
-        }
         assert!(why.contains(says), "{typed:?}: {why}");
         assert_eq!(fixed(&r, &g, typed).as_deref(), Some(right), "{typed:?}: {why}");
     }
-    // One that names two forms, a form to fill in, an example, or no line at all.
+    // One that names two forms, a form to fill in, an example, or no line at all, or one still red
+    // after the one change.
     for typed in [
+        "xy = xy + 1",
+        "fund AXIS 5 up to 2",
         "if processors < 2:\n  idle",
         "XY = processors",
         "set pads titanium",

@@ -11,7 +11,7 @@ import { engine, type Action, type AutopilotStatus, type AutopilotTarget, type A
 import type { Autopilot, Autoplayer } from './wasm/hh_wasm.js';
 import * as playlog from './playlog';
 import { freeQuietly, pilotStep } from './record';
-import { addCheckpoint, storageGet, storageSet, type Save } from './save';
+import { addPilotSave, storageGet, storageSet, type Save } from './save';
 import { DEV } from './dev';
 import { AUTOPLAY_KEY, CLICK_THROUGH_KEY, PILOT_MET_KEY } from './storageKeys';
 
@@ -309,8 +309,8 @@ function playToQuest(
 // A sim player handed the live game (Matt, 2026-11-28; 158): it plays at the page's speed,
 // looking when its last look said, through the action path every action takes (`applyNow`,
 // tagged `by: autoplayer` in the play log). No stop conditions: it waits while a modal
-// holds the clock, and Off hands the game back, saving a named checkpoint. It comes back
-// Off after a reload (its player's memory is not saved); its choices are kept.
+// holds the clock, and Off hands the game back, keeping a save of it (save.ts `PilotSave`). It
+// comes back Off after a reload (its player's memory is not saved); its choices are kept.
 
 /** The Player a browser with no choice kept starts on (354: `strong`, the generalist as
  * skilled since 369; hh-sim `live::PLAYERS`). */
@@ -427,7 +427,7 @@ export function setAutoplayParam(id: keyof AutoplayParams, value: string): void 
   h.emit();
 }
 
-/** Off: the game is the player's again. `keep`: save a named checkpoint of where the
+/** Off: the game is the player's again. `keep`: a save of where the
  * autoplayer left it (not when the career it played is gone; only behind `?dev`, 372). */
 export function stopAutoplay(keep: boolean): void {
   if (!live) return;
@@ -448,7 +448,7 @@ export function stopAutoplay(keep: boolean): void {
   const g = h.head();
   const name = `autoplay off · Run ${g.career.run_number} day ${g.run.day}`;
   // No recorder: a loaded checkpoint starts a new record (and log).
-  const failed = addCheckpoint({ name, at: Date.now(), save: { ...h.currentSave(), record: null, humanFrom: g.tick } });
+  const failed = addPilotSave({ name, at: Date.now(), save: { ...h.currentSave(), record: null, humanFrom: g.tick } });
   playlog.log('autoplay', { on: false, checkpoint: name });
   h.setNotice(failed ? `Autoplayer off; the checkpoint could not be kept (${failed}).` : `Autoplayer off: saved checkpoint "${name}".`);
 }

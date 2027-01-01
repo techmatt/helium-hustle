@@ -12,7 +12,7 @@ import type { BattleHelp, BattleRow, BattleSummary, Fx, Part, SwarmView, WaveFig
 import { alertPercent, held, intelMult, mixPercent, mult, num, small } from '../format';
 import { panelText } from '../panelText';
 import type { Store } from '../store';
-import { DEFS } from './battleData';
+import { typeName } from './spaceDraw';
 import { colorNames } from './FleetMix';
 import { PanelLine } from './common';
 import { Term } from './HelpCard';
@@ -31,11 +31,10 @@ export function summaryFor(s: Store, fight: WaveFight): { summary: BattleSummary
   return { summary: ended, behind: s.backdrop?.swarm ?? null };
 }
 
-const nameOf = (id: string): string => DEFS.find((d) => d.id === id)?.name ?? id;
 /** A side's ships by type, one a line: a hover. */
 const typesText = (by: Record<string, number>): string =>
   Object.entries(by)
-    .map(([id, n]) => `${n} ${nameOf(id)}`)
+    .map(([id, n]) => `${n} ${typeName(id)}`)
     .join('\n');
 /** The hull a fleet carried in, as a percent of its full strength: floored, so a hurt fleet
  * never reads 100%. */
@@ -143,7 +142,7 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
       const says = e.short.length ? panelText('battle.row_mix_help', { colors: colorNames(e.short), percent }) : panelText('battle.row_mix_help_none', { percent });
       return { label: panelText('battle.row_mix'), hover: `${says}\n${each}` };
     }
-    if (x.key === 'ship_tech') return { label: panelText('battle.ship_tech'), hover: [mult(e.ship_tech), ...(built ? [partsText(built.ship_tech_parts)] : [])].join('\n') };
+    if (x.key === 'ship_tech') return { label: panelText('battle.ship_tech'), hover: [mult(e.ship_tech), partsText(built.ship_tech_parts)].join('\n') };
     return { label: `${e.ships} ${shipsWord(e.ships)}`, hover: typesText(e.by_type) };
   };
   const swarmRow = (x: BattleRow): { label: string; hover?: string } => {
@@ -192,21 +191,19 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
       {s.unspent !== null && (
         <div data-testid="battle-summary-unspent"><PanelLine id="battle.unspent" vars={{ credits: held(s.unspent) }} /></div>
       )}
-      {built && (
-        <details class="bsum-built" data-testid="battle-summary-built">
-          <summary><PanelLine id="battle.built_by" /></summary>
-          {/* Full output (280): Space's Shipyard output card headlines it after the alert level. */}
-          <Line label={panelText('battle.full_output')} value={num(built.points_per_year, 0)} />
-          {built.shipyard_parts.map((p) => (
-            <Line key={p.label} label={p.label} value={mult(p.amount)} sub />
-          ))}
-          {/* Its parts are in the bar's own units (280: "+10 a day" read as points of the %). */}
-          <Line label={<Term id="alert" />} value={`${alertPercent(built.alert_fill)} · ${num(built.concern, 0)} of ${num(built.concern_max, 0)}`} />
-          {(behind?.concern_parts ?? []).map((p) => (
-            <Line key={p.label} label={p.label} value={`+${small(p.amount, 1)} a day`} sub />
-          ))}
-        </details>
-      )}
+      <details class="bsum-built" data-testid="battle-summary-built">
+        <summary><PanelLine id="battle.built_by" /></summary>
+        {/* Full output (280): Space's Shipyard output card headlines it after the alert level. */}
+        <Line label={panelText('battle.full_output')} value={num(built.points_per_year, 0)} />
+        {built.shipyard_parts.map((p) => (
+          <Line key={p.label} label={p.label} value={mult(p.amount)} sub />
+        ))}
+        {/* Its parts are in the bar's own units (280: "+10 a day" read as points of the %). */}
+        <Line label={<Term id="alert" />} value={`${alertPercent(built.alert_fill)} · ${num(built.concern, 0)} of ${num(built.concern_max, 0)}`} />
+        {(behind?.concern_parts ?? []).map((p) => (
+          <Line key={p.label} label={p.label} value={`+${small(p.amount, 1)} a day`} sub />
+        ))}
+      </details>
     </div>
   );
 }

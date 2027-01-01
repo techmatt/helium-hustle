@@ -51,15 +51,6 @@ fn propellant_discovery_fires_once_a_career_and_shows_the_research_every_run_aft
 }
 
 #[test]
-fn a_save_that_saw_the_discovery_counts_as_unlocked() {
-    let r = rules();
-    let mut g = r.new_game(1);
-    g.career.seen_events.insert(DISCOVERY.into());
-    with_lab(&r, &mut g);
-    assert!(research::visible(&g, content().research_item(SYNTHESIS).unwrap()));
-}
-
-#[test]
 fn foundation_grant_starts_the_base() {
     let r = rules();
     let mut g = r.new_game(1);

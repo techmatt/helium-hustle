@@ -238,8 +238,9 @@ impl Generalist {
             }
         }
         // `dream_procs` (378): with the boredom tool running, processors up to that many, so
-        // the tool's seats (Dream's: enough to meet the day's growth) leave main's and Fund's.
-        // Ahead of the cap's building: after it, a Dome was always there to buy first.
+        // the tool's seats (Dream's: enough to meet the day's growth, at most `tool_procs` where it
+        // is the axis's own tool) leave main's and Fund's. Ahead of the cap's building: after it, a
+        // Dome was always there to buy first.
         if self.dream_procs > v.processors && Self::act2(v) && !matches!(aim, Aim::Project(_)) {
             let running = self.boredom_tool(v).is_some_and(|t| command_unlocked(v, t))
                 && v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(100) >= c.mul_int(self.tool_at));
@@ -415,12 +416,6 @@ impl Generalist {
         }
         if grows {
             return growth.filter(|x| x.days <= Fx::from_int(self.slow_payback(v))).map(|x| (x.id, "slow growth"));
-        }
-        // The table's own counts (297): ahead of the bit of everything. (Act 2's are [`Self::pg_each_run`]'s.)
-        if let Some((b, _)) = cases::builds()
-            .find(|(b, upto)| owned(b) < *upto && v.building(b).is_some_and(|x| x.unlocked && reachable(v, x)))
-        {
-            return Some((b.to_string(), "a special case"));
         }
         let payback = |b: &BuildingView| Self::worth(v, b) / self.gain(v, b).max(Fx::ONE / Fx::from_int(100));
         let best = v.buildings.iter().filter(|b| useful(v, b) && (ships || b.id != pad)).min_by_key(|b| payback(b))?;

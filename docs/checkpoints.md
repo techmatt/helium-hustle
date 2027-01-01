@@ -68,7 +68,8 @@ that the index no longer lists (delete it).
 seed no longer does, `make`, and so the full lane's rebuild, tries up to the next 100 seeds (521), sets the first that fits in
 `configs/sim/checkpoints.json` and says so in one line; commit that file too. Most seeds fit (625: 20 of 24), so that search
 rarely misses.
-Only if none does it fails, the old seed's files written. `make --seed N` or `--dir D` never searches.
+Only if none does it fails, the old seed's files written; where that leaves a named checkpoint missing, the test lanes'
+other tests that need one fail with the same message in that run, searching no more. `make --seed N` or `--dir D` never searches.
 By hand, `checkpoints make --find FIRST..LAST`
 plays seeds in turn and names the first that fits; its line a seed says which timelines won which waves, the side
 quests done and why a timeline checkpoint didn't fit (501). To choose among fits, `--find

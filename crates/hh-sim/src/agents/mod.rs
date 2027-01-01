@@ -292,8 +292,8 @@ pub const RUNGS: &[(&str, &str)] = &[
 
 /// The skilled tier (Matt, 2026-12-03; 221): the generalist (`generalist.rs`) committed to
 /// the axis of `commit` (1 Nationalist, 2 Humanist, 3 Rationalist; none: the first). Every
-/// skilled read, the live autoplayer's skilled player, Set current quest and the
-/// checkpoints are this spec.
+/// skilled read, the live autoplayer's skilled player and Set current quest are this spec
+/// (the checkpoints are medium's, 625).
 pub fn skilled(commit: Option<usize>) -> String {
     format!("generalist:commit={}", commit.unwrap_or(SKILLED_AXIS))
 }

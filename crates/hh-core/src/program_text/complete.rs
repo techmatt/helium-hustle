@@ -483,7 +483,7 @@ fn is_command(text: &str) -> bool {
 /// but a space, a comma or a sign before it.
 fn last_word(body: &str) -> Option<&str> {
     let at = body
-        .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .rfind(|c: char| !programs::variables::word_char(c))
         .map_or(0, |i| i + body[i..].chars().next().map_or(0, char::len_utf8));
     let before = body[..at].chars().next_back();
     let open =
@@ -559,14 +559,14 @@ fn saved_name<'a>(
     let sample = |n: &str| format!("{lead}{n}{close}{}", if program { " into A" } else { "" });
     // Past the closing quote: the rest of ` into `.
     if let Some((name, after)) = typed.rsplit_once(close) {
-        let known = names.any(|n| variables::same_text(n, name));
+        let known = variables::name_among(names, name).is_some();
         return (known && end.starts_with(after) && reads(&sample(name)))
             .then(|| shown(end[after.len()..].to_string()))?;
     }
     let n = typed.chars().count();
     let name = names.find(|x| begins(x, typed)).filter(|x| reads(&sample(x)))?;
     let show = format!("{}{close}{end}", name.chars().skip(n).collect::<String>());
-    // A saved name is matched as it is written: its own capitals replace the ones typed.
+    // Put in with the saved name's own capitals, whatever was typed (a load finds it in any, 619).
     Some(if name.starts_with(typed) {
         Completion { insert: show.clone(), show, back: 0 }
     } else {

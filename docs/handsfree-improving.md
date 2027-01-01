@@ -8,9 +8,10 @@ passes so far. Split from [handsfree.md](handsfree.md) in 345.
 
 Structure first, then numbers. Explore with `--timelines 8` and three seeds (a wave-1
 difference under ~0.05 is noise; the fleet is often bimodal by seed, so read all six of a
-drop-one), confirm on fresh seeds. A changed copy of the set plays from `experiments/results/<item>/farm/<arm>/`
-([farming.md](farming.md)) with a fixed `hh-sim`, no rebuild: 24 careers of 8 timelines take ~2.5 minutes on 5-6 threads (619),
-and `scripts/farm_pair.py --mean 1-8` compares two. `--trace` prints the following:
+drop-one), confirm on fresh seeds. `python scripts/handsfree_arms.py ITEM ARMS.json --seed F` plays the set
+and changed copies of it (each a few lines swapped) on the same seeds and prints them paired, no
+rebuild: 24 careers of 8 timelines take ~2.5 minutes an arm on 5-6 threads (619). Play 8 seeds first and drop the clear losers.
+The copies sit in `experiments/results/<item>/farm/<arm>/`, where a farm can reach them too ([farming.md](farming.md)). `--trace` prints the following:
 
 - **A line per run:** credits on hand and earned, science, Earth Tech made (the timeline's,
   then the run's own), research done,

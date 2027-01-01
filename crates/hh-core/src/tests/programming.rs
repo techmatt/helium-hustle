@@ -2,7 +2,7 @@
 //! (111), bought once for the career (a career flag), opening the Programs nav
 //! tile (the editors) and nothing else: programs run from day 1.
 
-use super::{f, rules, set};
+use super::{complete_chain_before, f, rules, set};
 use crate::action::Action;
 use crate::modules::{career, research, timeline};
 use crate::state::Entry;
@@ -18,16 +18,12 @@ fn research_shown(r: &crate::Rules, g: &GameState, id: &str) -> bool {
     r.view(g).research.iter().any(|x| x.id == id && x.visible)
 }
 
-/// The chain quests before Friends in High Places.
-const BEFORE_FRIENDS: [&str; 6] =
-    ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qdouble_duty", "qtrade"];
-
 /// A game with the research panel open and Friends in High Places started, science to spare.
 fn past_supply_line(r: &crate::Rules) -> GameState {
     let mut g = r.new_game(7);
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     set(&mut g, "science", "500");
-    g.career.completed_quests.extend(BEFORE_FRIENDS.map(String::from));
+    complete_chain_before(&mut g, "qa_voice");
     g
 }
 
@@ -38,7 +34,7 @@ fn programming_is_sold_from_friends_in_high_places_and_bought_once_for_the_caree
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     set(&mut g, "science", "500");
     assert!(!nav_shown(&r, &g, "programs"), "a new game has no Programs tile");
-    g.career.completed_quests.extend(BEFORE_FRIENDS[..5].iter().map(|q| q.to_string()));
+    complete_chain_before(&mut g, "qtrade");
     super::support::own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
     assert!(!research_shown(&r, &g, FLAG), "not on sale before Supply Line is done, nor with the first lab");

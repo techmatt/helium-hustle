@@ -220,9 +220,6 @@ fn no_cargo_stops_the_mass_driver_and_keeps_what_is_aboard() {
     let held = g.amount("he3");
     good(&mut g, "titanium");
     assert_eq!((g.amount("he3") - held, g.run.driver.cargo), (two.mul_int(2), Fx::ZERO));
-    // A save made before 513 holds no `stopped`.
-    let old = serde_json::from_str::<crate::state::Driver>(r#"{"good":"he3","cargo":"4"}"#).unwrap();
-    assert!(!old.stopped);
 }
 
 /// 513 (Matt): Aerospace row 2 opens Buy Energy with no building at 30 credits for 20 energy; the
@@ -489,7 +486,8 @@ fn the_grids_rows_do_what_they_say() {
     assert_eq!(crate::modules::economy::price(&r, &g, excavator), crate::modules::economy::price(&r, &g0, excavator));
 }
 
-/// The rows' projects: each opens with its row and, completed, does what the row says.
+/// The rows' projects: each opens with its row and, completed, does what the row says (the Microwave
+/// Receiver's figures: the test of Buy Energy above).
 #[test]
 fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
     let r = rules();
@@ -514,13 +512,6 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
         g
     };
     let flows = |g: &GameState, cmd: &str| crate::modules::programs::flows(&r, g, c.command(cmd).unwrap());
-    // The Microwave Receiver: Buy Energy replaced.
-    let power = |g: &GameState| {
-        let (costs, out) = flows(g, "buy_energy");
-        (costs["credits"], out["energy"])
-    };
-    assert_eq!(power(&base), (f("30"), f("20")));
-    assert_eq!(power(&done("microwave_receiver")), (f("40"), f("40")));
     // Laser Uplink: Cloud Compute and Run Simulations pay double.
     let uplink = done("lunar_laser_uplink");
     for cmd in ["cloud_compute", "run_simulations"] {

@@ -1,4 +1,4 @@
-# Shipper (Program C, one processor): the shipped shipper's He-3 pad until the Mass Driver is
+# Shipper (Program C, one processor): 328's shipper's He-3 pad until the Mass Driver is
 # built; then the driver carries the He-3 (it loads from the stockpile after the day's
 # buildings, so a pad still loading would take it first).
 if mass_driver owned = 0

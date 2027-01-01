@@ -20,6 +20,10 @@
 //!   reasons), `rewards_told` (Stats' Project rewards as text), `research_cost` (a row's price),
 //!   `four_data_centers` (rules with four at every run's start), `hold` (a talent), `near`
 //!   (within a tolerance), `everything_open` (the `everything` scenario, every line open),
+//!   `own_kept` (researches kept for good, free), `LANGUAGE` (the three that open the program language),
+//!   `assign` (processors on a program), `execute` (a command run once, no day passing), `talent`,
+//!   `talent_mult` and `head_start` (a talent's number, read from content), `idle_yards` (rules where
+//!   Earth builds nothing), `save` (a program in the Library), `with_saved` (a game with some),
 //!   `Rand` (the fuzz tests' generator), `done` (a quest), `why` (a line's reason), `date` (the calendar's
 //!   day), `seeds` (a read's, from `SEEDS`).
 //!
@@ -72,6 +76,7 @@ mod inline_variables;
 mod kept_tabs;
 mod last_credits;
 mod lasting_quests;
+mod library;
 mod line_reasons;
 mod line_results;
 mod line_says_fuzz;
@@ -191,7 +196,7 @@ pub(crate) fn th(r: &crate::Rules, id: &str) -> crate::Fx {
 /// latching any (`events::skip_to` is the engine's own walk). Panics if `id` is not a chain
 /// quest.
 pub(crate) fn complete_chain_before(g: &mut crate::GameState, id: &str) {
-    let chain = crate::content::content().events.iter().filter(|e| e.is_chain());
+    let chain = crate::content().chain();
     assert!(chain.clone().any(|e| e.id == id), "{id} is not a chain quest");
     for e in chain.take_while(|e| e.id != id) {
         g.career.completed_quests.insert(e.id.clone());

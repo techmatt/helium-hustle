@@ -258,7 +258,7 @@ mod tests {
     /// Bar D (197): no source file the expert runs names a building, a command or a
     /// research of content (a string literal equal to one's id), outside its tests; nor
     /// does the generalist outside its special-case table (221).
-    /// `builder.rs` holds the `greedy` fixture's weights and the Blueprints list
+    /// `builder.rs` holds the `greedy` fixture's weights and the shared research lists
     /// (docs/planner.md, *Names*).
     #[test]
     fn the_sim_players_name_no_content() {
@@ -275,8 +275,8 @@ mod tests {
         // and the search, but these, each with its reason.
         const EXEMPT: &[&str] = &[
             "agents/generalist/cases.rs", // the generalist's special-case table: its one place for names
-            "agents/builder.rs",          // the `greedy` fixture's hand: a fixture, not a player the rule binds
-            "agents/arc.rs", // the expert's draft later-act hand (042): names its buildings (open: 229's report)
+            "agents/builder.rs", // the `greedy` fixture's weights, and the research lists the sim players share
+            "agents/arc.rs",     // the expert's draft later-act hand (042): names its buildings (open: 229's report)
         ];
         fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
             for e in std::fs::read_dir(dir).unwrap() {

@@ -234,10 +234,7 @@ fn named(gs: &[EffectGroup]) -> String {
 fn modifier_row(key: &str, f: Fx) -> Row {
     let (bs, _) = bases(key);
     let r = match bs.iter().find(|b| b.value != Fx::ZERO).or(bs.first()) {
-        Some(b) => {
-            let more = if bs.len() > 1 { format!(" (+{} more)", bs.len() - 1) } else { String::new() };
-            row(format!("{}{more}", b.what), "mult").span(b.value, b.value * f).unit(b.unit)
-        }
+        Some(b) => row(first_of(b, bs.len()), "mult").span(b.value, b.value * f).unit(b.unit),
         None => {
             let name = effects::modifier(key, f)
                 .map_or_else(|| hh_core::modifiers::display_name_or_words(key), |g| named(&[g]));
@@ -245,6 +242,15 @@ fn modifier_row(key: &str, f: Fx) -> Row {
         }
     };
     Row { key: Some(key.to_string()), ..r.value(f) }
+}
+
+/// What `b`, the first of `n` bases, is, saying how many more there are.
+fn first_of(b: &Base, n: usize) -> String {
+    if n > 1 {
+        format!("{} (+{} more)", b.what, n - 1)
+    } else {
+        b.what.clone()
+    }
 }
 
 /// The rows of one effect with the engine's lines for it: line `k` on row `k` when they
@@ -638,16 +644,16 @@ fn dump(r: &Rules, config: &Value) -> Dump {
             let rs = if MODIFIER_KEYS.contains(&term.key.as_str()) {
                 vec![modifier_row(&term.key, Fx::ONE + term.per_rank)]
             } else {
-                // A talent sum: on the command output or building rate it moves when a row
-                // names it.
+                // A talent sum: on the command output, building rate or overclock bonus it moves
+                // when a row names it.
                 let (bs, _) = bases(&term.key);
                 // A cut lowers its base.
                 let cut = bs.first().is_some_and(|b| b.unit == "cost");
                 let r = match bs.first() {
-                    Some(b) if b.unit == "cost" => {
-                        row(b.what.clone(), "add").span(b.value, (b.value - term.per_rank).max(Fx::ZERO)).unit("cost")
-                    }
-                    Some(b) => row(b.what.clone(), "add").span(b.value, b.value + term.per_rank).unit("yield"),
+                    Some(b) if b.unit == "cost" => row(first_of(b, bs.len()), "add")
+                        .span(b.value, (b.value - term.per_rank).max(Fx::ZERO))
+                        .unit("cost"),
+                    Some(b) => row(first_of(b, bs.len()), "add").span(b.value, b.value + term.per_rank).unit("yield"),
                     None => row(named(&gs), "add"),
                 };
                 let by = if cut { Fx::ZERO - term.per_rank } else { term.per_rank };

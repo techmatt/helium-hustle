@@ -11,7 +11,7 @@
 //! rounded. Addition and subtraction are exact.
 //!
 //! **The methods, by rounding:** exact: `from_int`, `mul_int`, `plus_steps`,
-//! `steps`, `+`, `-`, `parse`; floored: `*`, `/`, `mul_ratio`, `floor_int`, `floor_whole`,
+//! `steps`, `+`, `-`, `parse`; floored: `*`, `/`, `mul_ratio`, `mul_div`, `floor_int`, `floor_whole`,
 //! `checked_mul`, `checked_div`, `pow_int`, `try_from_f64`/`from_f64`, `root`; display-grade
 //! (halves away from zero, asked for by a rule): `round_to`, `round_whole`, `round_sig`;
 //! up (a count or a part that must cover the value): `ceil_int`, `split_up`; total: `saturating_add`,

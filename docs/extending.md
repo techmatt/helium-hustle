@@ -30,8 +30,8 @@ scripts/format_content.py` lays a file out so, `--check` lists files that aren't
 file-wide label such as "placeholder" goes on each row). It touches `content.rs` (`FILES`, the `Content` field, `Content::load`,
 a lookup), `content/check.rs` (the id-uniqueness chain, its own checks, and the
 "nothing sets flag" list if its rows set flags), `scripts/text_strings.py` (`SCREENS`, if it holds
-text) and the `docs/rules/README.md` count. A new nav tile (`content/nav.json`) also moves the
-hidden-tile count `tests/economy.rs` asserts when the tile is hidden in Act 1 (290).
+text) and the `docs/rules/README.md` count. A new nav tile (`content/nav.json`) hidden in Act
+1 also joins the list of hidden tiles `tests/economy.rs` asserts (290).
 
 **A new content row** the page draws (a building, project, research, nav tile or resource)
 needs its art under `web/src/assets/` (`buildings/`, `projects/`, `research/<id>.svg`, `nav/`,

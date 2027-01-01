@@ -96,7 +96,7 @@ fn story_timeline_view_has_acts_beats_and_started_side_quests() {
     assert!(v.side_quests.is_empty());
     // Act 1 has no side quest (513); at Act 2's start Big Launch (2.h) has started beside The Lunar
     // Frontier, not done, with its progress.
-    let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
+    let chain: Vec<_> = crate::content().chain().collect();
     let at = chain.iter().position(|e| e.id == "qexperiments_service").unwrap();
     for e in &chain[..at] {
         g.career.completed_quests.insert(e.id.clone());
@@ -129,7 +129,7 @@ fn story_timeline_view_has_acts_beats_and_started_side_quests() {
     }
     assert_eq!(r.view(&g).no_quest, None, "no calendar yet");
     let mut g = super::revealed(&r, 7);
-    for q in crate::content::content().events.iter().filter(|e| e.is_chain()).take_while(|e| e.id != "qearths_armada") {
+    for q in crate::content().chain().take_while(|e| e.id != "qearths_armada") {
         g.career.completed_quests.insert(q.id.clone());
     }
     let v = r.view(&g);

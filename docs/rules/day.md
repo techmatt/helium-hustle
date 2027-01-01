@@ -48,7 +48,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
     does), the run **retires as Act 1's end**, Sandbox or not. Otherwise boredom at its cap
     **forces retirement**, or a program's `retire` line that ran today retires the run voluntarily. In a timeline each sends the run's Earth Tech first. The next run starts at once (career).
 17. **Timeline** (after the reveal): Earth Tech's day (earth_tech), the calendar moves a day,
-    the swarm's scouts and Earth's warships have it (scouts), a card waiting on a scene fires (`events::fire_cards`); from the arrival date, repair
+    the swarm's scouts and Earth's warships have it (scouts), a new system's card fires if its moment has come (`events::fire_cards`); from the arrival date, repair
     and the wave due: Earth falls with its fleet, the timeline is won with the mothership (arrival).
     A win checks the quests at once, last of all, as the new timeline opens (609, `events::check_goals`),
     so Silence the Resonator's rewards land in it; after a fall they wait for step 12 of the next tick.

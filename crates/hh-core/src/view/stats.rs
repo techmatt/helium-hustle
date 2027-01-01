@@ -33,7 +33,7 @@ pub struct AchievementView {
 pub struct AchievementRowView {
     pub id: Text,
     pub name: Text,
-    /// Its stage ("Act 1").
+    /// Its stage ("Act 2").
     pub stage: Text,
     /// (532) A hands-free row, its entries done in one hands-free `run` or `timeline`.
     pub hands_free: Option<crate::content::HandsFree>,

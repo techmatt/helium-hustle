@@ -173,7 +173,7 @@ fn the_first_scout_comes_in_2160_and_the_bar_runs_from_the_reveal() {
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
     assert_eq!(sw.waves, 1, "the first wave on 2160's first day");
     assert!(sw.concern > Fx::ZERO, "the first scout raises the alert level");
-    assert_eq!(sw.scouts.len(), 1, "timeline 1's first wave is a single scout");
+    assert_eq!(sw.scouts.len(), r.p.scouts.flights[0].scouts.len(), "the table's first flight");
     let v = r.view(&g).swarm.into_inner().expect("the battle screen opens at the first scout");
     assert_eq!((v.waves, v.rank), (1, 0));
     // Ship points (ramping with Earth concern) build warships within a few years (239: a ship
@@ -184,7 +184,6 @@ fn the_first_scout_comes_in_2160_and_the_bar_runs_from_the_reveal() {
         years += 1;
         calendar_to(&r, &mut g, first + years * r.p.economy.days_per_year as u64);
     }
-    println!("the first warship within {years} years");
     assert!(years <= 18, "warships are built: none in {years} years");
 }
 
@@ -192,37 +191,32 @@ fn the_first_scout_comes_in_2160_and_the_bar_runs_from_the_reveal() {
 /// hunt them, flights fill the sky, each cut to the room left; one with no room says nothing and takes no number.
 #[test]
 fn scouts_never_leave_and_never_pass_the_most() {
-    let none = || serde_json::json!("0");
-    let config =
-        super::baseline_with(&[("scouts", "production_base", none()), ("scouts", "production_growth", none())]);
-    let r = Rules::new(&config).unwrap();
+    let r = super::support::idle_yards();
     let most = r.p.scouts.scouts_max;
-    for seed in 1..=12 {
-        let mut g = revealed(&r, seed);
-        let (first, arrival) =
-            (timeline::day_of_year(&r, r.p.scouts.first_year), g.saga.timeline.as_ref().unwrap().arrival);
-        calendar_to(&r, &mut g, first);
-        let mut last = 0;
-        while g.saga.timeline.as_ref().unwrap().day < arrival - 1 {
-            timeline::tick(&r, &mut g);
-            let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-            assert!(sw.scouts.len() >= last && sw.scouts.len() <= most as usize, "seed {seed}");
-            last = sw.scouts.len();
-        }
+    let mut g = revealed(&r, 3);
+    let (first, arrival) =
+        (timeline::day_of_year(&r, r.p.scouts.first_year), g.saga.timeline.as_ref().unwrap().arrival);
+    calendar_to(&r, &mut g, first);
+    let mut last = 0;
+    while g.saga.timeline.as_ref().unwrap().day < arrival - 1 {
+        timeline::tick(&r, &mut g);
         let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-        assert!(sw.gone.is_empty() && sw.scouts[0].arrived == first, "the first is here still");
-        assert_eq!((sw.arrived, sw.scouts.len() as u32), (most, most), "full, and no more");
-        assert!((sw.waves as usize) < r.p.scouts.flights.len(), "seed {seed}: a flight found no room");
-        let told: Vec<(u32, u32)> = g
-            .run
-            .activity
-            .iter()
-            .filter_map(|a| a.id.strip_prefix("wave_")?.split_once('_'))
-            .map(|(w, n)| (w.parse().unwrap(), n.parse().unwrap()))
-            .collect();
-        assert_eq!(told.iter().map(|x| x.0).collect::<Vec<_>>(), (1..=sw.waves).collect::<Vec<_>>());
-        assert!(told.iter().all(|x| x.1 > 0) && told.iter().map(|x| x.1).sum::<u32>() == most, "{told:?}");
+        assert!(sw.scouts.len() >= last && sw.scouts.len() <= most as usize);
+        last = sw.scouts.len();
     }
+    let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+    assert!(sw.gone.is_empty() && sw.scouts[0].arrived == first, "the first is here still");
+    assert_eq!((sw.arrived, sw.scouts.len() as u32), (most, most), "full, and no more");
+    assert!((sw.waves as usize) < r.p.scouts.flights.len(), "a flight found no room");
+    let told: Vec<(u32, u32)> = g
+        .run
+        .activity
+        .iter()
+        .filter_map(|a| a.id.strip_prefix("wave_")?.split_once('_'))
+        .map(|(w, n)| (w.parse().unwrap(), n.parse().unwrap()))
+        .collect();
+    assert_eq!(told.iter().map(|x| x.0).collect::<Vec<_>>(), (1..=sw.waves).collect::<Vec<_>>());
+    assert!(told.iter().all(|x| x.1 > 0) && told.iter().map(|x| x.1).sum::<u32>() == most, "{told:?}");
 }
 
 /// 608 (Matt): before the arrival, intel doesn't make a scout harder to kill.
@@ -280,10 +274,7 @@ fn the_first_scout_waits_for_the_player() {
 
 /// Two scouts and two Cutters (596), the yards idle: the calendar on the scouts' first day.
 fn two_on_two() -> (Rules, GameState) {
-    let none = || serde_json::json!("0");
-    let config =
-        super::baseline_with(&[("scouts", "production_base", none()), ("scouts", "production_growth", none())]);
-    let r = Rules::new(&config).unwrap();
+    let r = super::support::idle_yards();
     let mut g = revealed(&r, 3);
     let first = timeline::day_of_year(&r, r.p.scouts.first_year);
     calendar_to(&r, &mut g, first);

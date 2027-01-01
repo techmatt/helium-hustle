@@ -297,7 +297,7 @@ impl Tracker {
     pub fn met_state(&self, w: &When, g: &GameState) -> bool {
         match w {
             When::Building { building, count } => g.owned(building) >= *count,
-            When::Shipments { count } => g.career.lifetime.shipments + g.run.stats.shipments >= *count,
+            When::Shipments { count } => g.career_shipments() >= *count,
             When::Retirements { count } => g.career.retirements >= *count,
             When::CreditRate { per_day, days } => {
                 let d = *days as usize;

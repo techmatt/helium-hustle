@@ -75,8 +75,8 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 **Boredom tools**
 
 - `tool_at`: boredom, in percent of its cap, from which the axis's tool command runs.
-- `tool_procs`: the most processors the tool command takes.
-- `dream_tool` (366; on for the Humanist, 367, and the Rationalist, 498): Dream is the tool for any axis, on enough seats to meet the day's growth, and a buyable Meditation Garden replaces the Dome.
+- `tool_procs` (1): the most processors the tool command takes, `dream_tool`'s Dream included.
+- `dream_tool` (366; on for the Humanist, 367, and the Rationalist, 498): Dream is the tool for any axis, on enough seats to meet the day's growth, at most `tool_procs`, and a buyable Meditation Garden replaces the Dome.
 - `dream_any` (370, on): Dream as another axis's tool while it pays; off, a Nationalist or Rationalist without `dream_tool` never Dreams.
 - `boredom_value` (378, 300): the boredom price (the run's credits a day over the day's boredom) in percent, wherever a point is priced (Dream as another axis's tool, the credit command, a Dome's cut, a Garden).
 - `dream_procs` (378, 8): in Act 2, with the boredom tool running, processors up to this many whatever they cost, so the tool's seats come on top of main's and Fund's; 0 off.

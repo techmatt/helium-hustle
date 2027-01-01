@@ -49,7 +49,7 @@ as built: [rules/cheats.md](../rules/cheats.md); the rest as built: [ui/menu.md]
   the deploy (`npm run deploy` in `web/`, web/README.md); public but unlinked (`noindex`),
   usually stale is fine. The developer switch (`?dev`) and cheats stay there.
 - **The Settings tab (Matt, Dec 15; 372: the Options page).** What Matt sees is only what he
-  asked for or needs for play: the settings (Theme, Hide popups for events you've seen, Break
+  asked for or needs for play: the settings (Theme, Skip splash screen (632), Hide popups for events you've seen, Break
   on load failure (Dec 20; 416: [programs-status.md](programs-status.md), *Breaks*), Speed
   after retirement (Dec 21; 435, below)) and Cheats (the switch; Set current
   quest; Play scene; the autoplayer's Player and Ideology), and the saves set

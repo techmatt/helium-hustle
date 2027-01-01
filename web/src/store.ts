@@ -1,18 +1,20 @@
-// The game in play: its state, record, clock and autosave, the latest engine view, and
+// The game in play: its state, record, clock and save, the latest engine view, and
 // UI-only bookkeeping ("new" markers, the retirement summary, notices). Components read
 // it through `useStore` and change it only through the functions here. No rules: every
 // number shown comes from the engine's view, every change is an engine action.
 //
 // Sections (each under a `// ----` marker): the store and `useStore`; click through (the
-// autoplayer's modals); "new" markers; the
-// story modal (what it tells is `story.ts`'s, pure); settings; the game (`refresh`, the one
-// place a new view lands, and the libraries laid over a loaded game); the startup mark;
-// checkpoints (when the game takes one); the text editor's parse; ticking and saves; breaks (a `breakpoint`
-// line, a failed `load`); the play log (its recorder and `openLog` are `record.ts`'s);
-// actions, speed and retirement; named checkpoints; the game record and replay check; the
-// Menu's checkpoints and files; the slots and the splash screen; tabs and `start` (what a page opens on). The autopilot and the live autoplayer
-// are `autoplay.ts`'s (handed the store's internals by `initAutoplay`; re-exported here); what is
-// unread is `events.ts`'s, and the editor's `if` history `ifHistory.ts`'s.
+// autoplayer's modals); "new" markers; the story modal (what it tells is `story.ts`'s, pure);
+// settings; the game (`refresh`, the one place a new view lands, and the libraries laid over a loaded
+// game); the startup mark; checkpoints (when the game takes one); the text editor's parse; ticking and
+// saves; the play log (its recorder and `openLog` are `record.ts`'s); actions, speed and retirement;
+// the autoplayer's saves and the debug checkpoints; the game record and replay check; the Menu's
+// checkpoints and files; into the game; tabs and `start`.
+//
+// Three parts live in files of their own, are handed the store's internals (`init...`) and are
+// re-exported here: the autopilot and the live autoplayer (`autoplay.ts`), breaks at a program's line
+// (`breaks.ts`), and the slots and what a page opens on (`slots.ts`). What is unread is
+// `events.ts`'s, and the editor's `if` history `ifHistory.ts`'s.
 
 import { useEffect, useState } from 'preact/hooks';
 import baselineConfig from '../../configs/baseline.json?raw';
@@ -27,7 +29,6 @@ import {
   type LinesRun,
   type Loadout,
   type EndSummary,
-  type Entry,
   type LineFix,
   type LineHover,
   type ParsedText,
@@ -42,6 +43,7 @@ import {
   type View,
   type WaveFight,
 } from './engine';
+import { breakAt, breakWatch, forgetBroken, forgetHeld, initBreaks, noteBroken } from './breaks';
 import { baselineRead, readNow } from './events';
 import { clearIfHistory, noteIfTrue } from './ifHistory';
 import { calendarDateText, dateText } from './format';
@@ -68,7 +70,8 @@ import {
   activeSlot,
   asideWhere,
   downloadText,
-  dropOldestCheckpoint,
+  dropOldestPilotSave,
+  withActions,
   gameActionsInUse,
   isMode,
   isSlotKey,
@@ -88,12 +91,12 @@ import {
   useGameActions,
   writeLoadedSave,
   writeSave,
-  type Checkpoint,
+  type PilotSave,
   type CheckpointRef,
   type Mode,
   type Save,
 } from './save';
-import { gameActions, isPaged } from './gameActions';
+import { gameActions } from './gameActions';
 import { memoryDb, openIndexedDb, type SaveDb } from './savedb';
 import {
   BREAK_ON_LOAD_KEY,
@@ -102,7 +105,6 @@ import {
   HIDE_SEEN_POPUPS_KEY,
   LIBRARY_KEY,
   NOT_SETTINGS,
-  OPENING_KEY,
   SKIP_SPLASH_KEY,
   SLOTS,
   SPEED_AFTER_RETIREMENT_KEY,
@@ -114,7 +116,6 @@ import {
   slotKey,
   type Slot,
 } from './storageKeys';
-import { linesKey } from './ui/programEdit';
 import { markAfterChange, markAfterImport, markText, newRunSpeedOf, readAfterRetirement, readMark, type AfterRetirement } from './startupMark';
 import {
   AUTOSAVE_MS,
@@ -124,17 +125,16 @@ import {
   clashes,
   clearSlot,
   dateStamp,
-  dropActions,
   initSaves,
   leaveTo,
   markOf,
   mergeByName,
   rowId,
   savesView,
-  storeIdle,
   type LibrariesFile,
   type StartRow as StartRowOf,
 } from './saves';
+import { initSlots, reloaded, scripted, takeOpening, uncleared } from './slots';
 import { checkpointsRead, fetchCheckpoint, loadIndex, savedCheckpoints, type SavedCheckpoint } from './checkpoints';
 import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectPages, replayPages, sideQuestPages, summaryUp, tellPages, type StoryPage } from './story';
 import { panelText } from './panelText.ts';
@@ -143,7 +143,7 @@ import { saidText } from './said';
 const MAX_CHUNK = 1_000_000;
 /** What a tab that stood down (another tab plays the career) says when used. */
 const ANOTHER_TAB = () => panelText('notice.another_tab');
-/** Autosave at most this often while ticking (and always on an action or leaving). */
+/** Writes the save at most this often while ticking (and always on an action or leaving). */
 const SAVE_EVERY_MS = 1000;
 
 interface Game {
@@ -317,6 +317,41 @@ initAutoplay({
   setSpeed,
   questNow: () => engine.view(game.state).quest?.id ?? null,
   clock,
+});
+
+export { breakLine, carryBreaks, keepBreakNotice } from './breaks';
+initBreaks({
+  store: () => store,
+  emit,
+  setNotice,
+  setSpeed,
+  forgetTimeAway: () => clock.forgetTimeAway(),
+  holdPaused: () => {
+    if (!held()) return;
+    speedBeforeStory = 0;
+    // 435: not under a run or timeline summary: the run ended that day, its break is
+    // dropped at Continue (`dropBreak`), and "Keep previous" is the speed played before.
+    if (!store.summary && !store.fall) speedBeforeHold = 0;
+  },
+});
+
+export { deleteSlot, playSlot, setSkipSplash, slotsView, startNewGame, toTitle, type SlotView } from './slots';
+initSlots({
+  store: () => store,
+  emit,
+  setNotice,
+  stoodDown: () => stoodDown,
+  writeNoMore: () => {
+    stoodDown = true;
+    gameActionsInUse()?.stop();
+  },
+  saveFailed: () => saveFailed,
+  viewOfSave,
+  enterGame,
+  begin,
+  settle: () => savesHost.settle(),
+  resume: () => savesHost.resume(),
+  leavePage,
 });
 
 export const store: Store = {
@@ -709,8 +744,8 @@ function layStored(v: View, key: string, stored: string, action: (parsed: any) =
   return { v: laid, refused: false };
 }
 
-/** 344 (Matt, Dec 12; for now, a debugging special case): the program library lives in
- * browser storage too and carries across games. A game just started or loaded (`reset`) takes the
+/** 344, 396 (Matt: the library is the player's, not a save's): the program library lives
+ * in browser storage too and carries across games. A game just started or loaded (`reset`) takes the
  * stored library; every later change to the game's library is copied back to storage. 360: the
  * Talents library likewise. Returns the view after it. */
 function layLibraries(v: View, reset: boolean): View {
@@ -779,8 +814,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   const flightsBefore = store.view ? (store.view.swarm?.waves ?? 0) : undefined;
   // 416: a game loaded or begun breaks afresh.
   if (reset) {
-    broken.clear();
-    heldBroken.clear();
+    forgetBroken();
     store.programBreak = null;
   }
   let v = engine.view(game.state);
@@ -1223,129 +1257,6 @@ function runTicks(ticks: number, toQuest = true): void {
   if (broke) breakAt(broke.at, broke.reason, broke.held, broke.gone);
 }
 
-// ---- 416: breaks: a `breakpoint` line, a failed or held back `load` line ----------------------
-
-/** The `load` lines broken on (`program:line`), each with the run and its tab's lines then:
- * it breaks again only once its tab's lines or the run differ (or a game loads). */
-const broken = new Map<string, string>();
-/** (441) The same for the `load` lines broken on because unsaved edits held them back, with the
- * tab those edits are in: once it has none (`forgetHeld`), the line may break again. */
-const heldBroken = new Map<string, { was: string; tab: number }>();
-let breaks = 0;
-
-/** A run and its tab `program`'s lines, as `broken` keeps them: the run number and falls,
- * then the lines' `linesKey` (blank lines aside). */
-function brokenKey(run: number, ended: number, entries: Entry[] | undefined): string {
-  return `${run}:${ended}|${linesKey(entries ?? [])}`;
-}
-
-type ProgramsHead = StateHead & { run: { programs: { entries: Entry[] }[] } };
-
-/** `heldBy`: the tab whose unsaved edits held the load back (none: it failed). */
-function noteBroken(state: string, [program, line]: [number, number], heldBy?: number): void {
-  const g = JSON.parse(state) as ProgramsHead;
-  const was = brokenKey(g.career.run_number, g.saga?.ended ?? 0, g.run.programs[program]?.entries);
-  if (heldBy === undefined) broken.set(`${program}:${line}`, was);
-  else heldBroken.set(`${program}:${line}`, { was, tab: heldBy });
-}
-
-/** (441) Forgets the held back lines whose tab has no unsaved edits now. At every new view, an
- * action's too: edits saved and new ones made in one pause break again. */
-function forgetHeld(v: View): void {
-  for (const [k, { tab }] of [...heldBroken]) {
-    if (!v.programs[tab]?.unsaved) heldBroken.delete(k);
-  }
-}
-
-/** `advance_run`'s watch: every `breakpoint` line, and with Settings' switch on the failed and the
- * held back `load` lines but those broken on that still stand as they were (a changed tab or
- * a new run forgets its line). */
-function breakWatch(): string {
-  if (!store.breakOnLoad) return JSON.stringify({ loads: null, held: [] });
-  return JSON.stringify({ loads: stillBroken(broken, (was) => was), held: stillBroken(heldBroken, (x) => x.was) });
-}
-
-/** The lines broken on that still stand, read off the view (the wake's start: a tab a `load`
- * changes mid-wake is caught at the next one), so no wake parses the whole state. */
-function stillBroken<T>(lines: Map<string, T>, wasOf: (x: T) => string): [number, number][] {
-  if (lines.size === 0) return [];
-  const v = store.view;
-  const still: [number, number][] = [];
-  for (const [k, x] of [...lines]) {
-    const [program, line] = k.split(':').map(Number);
-    if (brokenKey(v.run, v.saga.ended, v.programs[program]?.entries) === wasOf(x)) still.push([program, line]);
-    else lines.delete(k);
-  }
-  return still;
-}
-
-/** (638) A rename (620) is no edit to the lines that load what was renamed, but it does rewrite them: call
- * this just before one, and what it returns once it is taken. The lines broken on stay so, and a
- * standing break keeps its row framed. */
-export function carryBreaks(): () => void {
-  // Only those that stand now: one whose tab was edited since is forgotten, as at a wake's start.
-  stillBroken(broken, (was) => was);
-  stillBroken(heldBroken, (x) => x.was);
-  const b = store.programBreak;
-  const stands = b !== null && breakLine(store, b.program) !== null;
-  return () => {
-    const v = store.view;
-    const now = (k: string) => brokenKey(v.run, v.saga.ended, v.programs[Number(k.split(':')[0])]?.entries);
-    for (const k of [...broken.keys()]) broken.set(k, now(k));
-    for (const [k, x] of heldBroken) x.was = now(k);
-    if (b !== null && stands && store.programBreak === b) b.entries = linesKey(v.programs[b.program]?.entries ?? []);
-    emit();
-  };
-}
-
-/** Breaks on line `line` of tab `program`: a `breakpoint` passed (`reason` null), or a `load`
- * line just failed, or (`heldBack`) was held back by unsaved edits (why). Pauses (as the space key does, but no player speed change: a Text
- * draft is not applied, and the hands-free marker never hears of it) and asks App to open
- * Programs on it, with the notice. A modal the day opened keeps the game paused when it
- * closes. `gone` (446): the tab was loaded over since, so no row is framed. */
-function breakAt([program, line]: [number, number], reason: string | null, heldBack = false, gone = false): void {
-  // The wake in progress has run its days: none more are owed at the old speed.
-  clock.forgetTimeAway();
-  setSpeed(0);
-  if (held()) {
-    speedBeforeStory = 0;
-    // 435: not under a run or timeline summary: the run ended that day, its break is
-    // dropped at Continue (`dropBreak`), and "Keep previous" is the speed played before.
-    if (!store.summary && !store.fall) speedBeforeHold = 0;
-  }
-  const p = store.view.programs[program];
-  const why = { reason: (reason ?? '').replace(/\.$/, '') };
-  const notice = reason === null ? panelText('notice.paused_breakpoint') : heldBack ? panelText('notice.paused_load_skipped', why) : panelText('notice.paused_load_failed', why);
-  store.programBreak = { id: ++breaks, program, line, reason, held: heldBack, entries: gone ? '' : linesKey(p?.entries ?? []), notice, opened: false };
-  playlog.log('program_break', { program, line, reason, ...(heldBack ? { held: true } : {}) });
-  setNotice(notice);
-  emit();
-}
-
-/** (416) The break's line in tab `program` as the view now holds it: the row Programs frames,
- * or null (no break, another tab, playing on, or its lines changed since). */
-export function breakLine(s: Store, program: number): { line: number; reason: string | null; held: boolean } | null {
-  const b = s.programBreak;
-  if (!b || b.program !== program || s.speed !== 0) return null;
-  const p = s.view.programs[program];
-  if (!p || linesKey(p.entries) !== b.entries) return null;
-  return { line: b.line, reason: b.reason, held: b.held };
-}
-
-/** (441) Runs `f`, keeping a standing break's "Paused: …" notice over it: a break may move
- * Programs off a tab with a Text draft, whose lines are then applied by actions, and an
- * accepted action clears the notice line. What `f` itself says (a draft not saved) follows it. */
-export function keepBreakNotice(f: () => void): void {
-  const b = store.programBreak;
-  if (b === null || store.notice !== b.notice) return f();
-  // Taken down meanwhile, so a refusal in `f` never reads it as its own reason.
-  store.notice = null;
-  f();
-  if (store.programBreak !== b) return;
-  if (store.notice !== null) b.notice += ` ${store.notice}`;
-  setNotice(b.notice);
-}
-
 /** (359) A program's `set speed` line: the clock takes its speed from the day it ran
  * (0 pauses; the player resumes by hand). The engine offers only speeds the player has. */
 function programSpeed(s: number): void {
@@ -1369,8 +1280,8 @@ function save(): void {
   if (sessionOpen) playedAt = Date.now();
   const s = currentSave();
   let failed = writeSave(s);
-  // Storage full: the autosave matters more than the oldest checkpoints.
-  while (failed && dropOldestCheckpoint()) failed = writeSave(s);
+  // Storage full: the game matters more than the autoplayer's oldest saves.
+  while (failed && dropOldestPilotSave()) failed = writeSave(s);
   // Said until a save lands again (an action's success clears the notice line, so a save
   // that fails again says it again): the game is no longer being kept.
   if (failed && (!saveFailed || store.notice === null)) store.notice = panelText('notice.autosave_failed', { why: failed });
@@ -1383,7 +1294,7 @@ function save(): void {
   }
 }
 
-/** The game in hand as a save (the autosave's, and a checkpoint's). */
+/** The game in hand as a save (its slot's, and a checkpoint's). */
 function currentSave(): Save {
   return {
     careerId: game.careerId,
@@ -1583,14 +1494,10 @@ export function setCurrentQuest(quest: string): void {
   });
 }
 
-/** A fresh career on a random seed. */
-export function newCareer(): void {
-  if (stoodDown) {
-    setNotice(ANOTHER_TAB());
-    return;
-  }
+/** Set current quest's fresh career, on a random seed, at 1x whatever speed the one before ran at
+ * (Matt, Dec 14). */
+function newCareer(): void {
   newGame(randomSeed(), null, 'new career');
-  // A new career plays at 1x (Matt, Dec 14): its intro resumes at 1x, not the old career's speed.
   speedBeforeStory = 1;
   speedBeforeHold = 1;
   resumeSpeed = 1;
@@ -1600,9 +1507,7 @@ export function newCareer(): void {
     store.speed = 1;
     emit();
   }
-  // Saved either way: a reload during the intro resumes it at 1x too.
   save();
-  setNotice(null);
 }
 
 /** A random game seed (the engine's u64, as text). */
@@ -1613,7 +1518,7 @@ function randomSeed(): string {
 
 /** A slot's new game's seed (297): random; a script names its own
  * with `?seed=N` in the page's address. */
-function firstSeed(): string {
+function slotSeed(): string {
   const named = new URLSearchParams(location.search).get('seed');
   return named !== null && /^\d{1,19}$/.test(named) && BigInt(named) < 2n ** 64n ? named : randomSeed();
 }
@@ -1992,25 +1897,25 @@ export function jumpAhead(days: number): void {
   save();
 }
 
-// ---- named checkpoints --------------------------------------------------------------
+// ---- the autoplayer's saves and the debug checkpoints ------------------------------
 
-/** A checkpoint this build can load: its rules revision and config are this build's. */
-export function checkpointLoads(c: Checkpoint): boolean {
+/** One of the autoplayer's saves this build can load: its rules revision and config are this build's. */
+export function pilotSaveLoads(c: PilotSave): boolean {
   return c.save.revision === engine.rulesRevision() && c.save.configHash === configHash;
 }
 
-/** Loads a named checkpoint: the career in play closes its log, and the checkpoint's game
+/** Loads one of the autoplayer's saves: the career in play closes its log, and the save's game
  * plays on under a new log (its actions so far as the header's prior actions, the human's
  * play read from where the autoplayer handed it back). The page reloads to it. */
-export function loadCheckpoint(c: Checkpoint): void {
+export function loadPilotSave(c: PilotSave): void {
   if (stoodDown) return setNotice(ANOTHER_TAB());
-  if (!checkpointLoads(c)) {
+  if (!pilotSaveLoads(c)) {
     return setNotice(`Checkpoint "${c.name}" is from another rules revision or config: it can't load.`);
   }
   // The autopilot gives way to a checkpoint's load.
   stopAutoplay(false);
   abortAutopilot();
-  void leaveTo(c.save, `checkpoint "${c.name}"`);
+  void leaveTo(c.save, c.name);
 }
 
 /** A saved debug checkpoint is stale: made on another rules revision or config. */
@@ -2065,7 +1970,7 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
             // 476: Matt's two starts; not Set current quest's checkpoints, nor a developer's.
             ...(c.named && !c.dev ? { loadStartup: true as const } : {}),
         },
-        `checkpoint "${f.name}"`,
+        f.name,
       );
     },
     (e) => setNotice(`Checkpoint "${c.name}" could not be read (${e}).`),
@@ -2077,13 +1982,13 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
  * not take it. Every load goes through saves.ts `leaveTo`, which calls this last and waits. */
 async function reloadTo(loaded: Save, name: string): Promise<boolean> {
   // No career id: the load opens a new log for it; paused, as a load after a jump. Storage
-  // full: the oldest checkpoints go first, as for the autosave (the one loading is in hand).
+  // full: the autoplayer's oldest saves go first, as in `save` (the one loading is in hand).
   // 398: its actions go to IndexedDB first, so a long game's save fits.
   loaded = { ...loaded, page: playlog.pageId, mode: store.mode, playedAt: Date.now() };
-  const failed = await writeLoadedSave(loaded, dropOldestCheckpoint, () => !stoodDown);
+  const failed = await writeLoadedSave(loaded, dropOldestPilotSave, () => !stoodDown);
   // The career in play goes on (165: its log was closed before a failed write).
   if (failed) {
-    setNotice(panelText('notice.store_failed', { what: `Loading ${name}`, why: failed }));
+    setNotice(panelText('notice.store_failed', { what: panelText('saves.what_load', { name }), why: failed }));
     return false;
   }
   playlog.log('career_end', { reason: `loaded: ${name}` });
@@ -2144,12 +2049,18 @@ export function fingerprint(): string {
 // in browser storage (`LIBRARY_KEY`, `TALENTS_KEY`) is laid over every game as it loads
 // (`refresh`), so no load, new game or slot changes them.
 
+/** A save's view, one from another revision or config tried as it is on this build's config (290);
+ * throws if the engine can't read it. */
+function viewOfSave(s: Pick<Save, 'revision' | 'configHash' | 'state'>): View {
+  const older = s.revision !== engine.rulesRevision() || s.configHash !== configHash;
+  return engine.view(older ? engine.rebaseConfig(s.state, baselineConfig) : s.state);
+}
+
 /** Why this build's engine can't read `save` (another revision's, tried as it is on this
  * build's config, 290), or null. No conversion: one that doesn't read can't be loaded. */
 function saveUnreadable(save: Pick<Save, 'revision' | 'configHash' | 'state'>): string | null {
   try {
-    const older = save.revision !== engine.rulesRevision() || save.configHash !== configHash;
-    engine.view(older ? engine.rebaseConfig(save.state, baselineConfig) : save.state);
+    viewOfSave(save);
     return null;
   } catch (e) {
     return `rules revision ${save.revision}: ${e}`;
@@ -2186,8 +2097,7 @@ const savesHost = {
       const s = slot === activeSlot() ? null : peekSlot(slot);
       const read = gameActionsInUse();
       if (!s || !read) continue;
-      const { actionsKey: _k, actionsStored: _s, actionsTail: _t, ...rest } = s as typeof s & { actionsKey?: string; actionsStored?: number; actionsTail?: Stamped[] };
-      out.push({ slot, save: { ...(rest as Save), actions: await read.read(s) } });
+      out.push({ slot, save: withActions(s as unknown as Record<string, unknown>, await read.read(s)) });
     }
     return out;
   },
@@ -2305,94 +2215,7 @@ export function importLibraries(f: LibrariesFile, overwrite: boolean): void {
   );
 }
 
-// ---- the slots and the splash screen (632) -------------------------------------------------
-// A visit opens on the splash screen (ui/Splash.tsx), the slot last played loaded behind it, its
-// clock not started. A reload of the page goes straight back into the game: the player's refresh,
-// and every one the page asks for itself (a load, a slot switched to). A page plays one slot, so
-// every way to another slot is a reload.
-
-/** What the page opens on after a reload it asks for itself (`OPENING_KEY`). */
-type Opening = { screen: 'title' } | { newGame: Slot; mode: Mode };
-
-function openNext(o: Opening): boolean {
-  try {
-    sessionStorage.setItem(OPENING_KEY, JSON.stringify(o));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** The opening asked for, read once. */
-function takeOpening(): Opening | null {
-  try {
-    const raw = sessionStorage.getItem(OPENING_KEY);
-    sessionStorage.removeItem(OPENING_KEY);
-    const o = JSON.parse(raw ?? 'null') as (Partial<Record<'screen', string>> & { newGame?: Slot; mode?: unknown }) | null;
-    if (o?.screen === 'title') return { screen: 'title' };
-    if (o && o.newGame !== undefined && SLOTS.includes(o.newGame) && isMode(o.mode)) return { newGame: o.newGame, mode: o.mode };
-  } catch {
-    // No session storage: a plain visit.
-  }
-  return null;
-}
-
-/** The page was reloaded, by the player or by itself; a visit, a link and a restored tab are not. */
-function reloaded(): boolean {
-  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  return nav?.type === 'reload';
-}
-
-/** A browser script's page (web/scripts/cdp.mjs `launch`): never the splash screen, and a new game
- * where there is none. */
-const scripted = (): boolean => (window as unknown as { hhStraight?: boolean }).hhStraight === true;
-
-export function setSkipSplash(on: boolean): void {
-  store.skipSplash = on;
-  storageSet(SKIP_SPLASH_KEY, on ? '1' : '0');
-  emit();
-}
-
-/** A slot as the splash screen shows it. */
-export interface SlotView {
-  slot: Slot;
-  /** It holds no game: New game. */
-  empty: boolean;
-  mode: Mode;
-  /** Where its game stands ("Timeline 2, 2164 · Run 5"); null: this build can't read it. */
-  progress: string | null;
-  playedAt: number | null;
-}
-
-/** Each slot's line, kept while what it was read from stands (a view plays a day on a copy). */
-const progressOf = new Map<Slot, { state: string; text: string | null }>();
-
-export function slotsView(): SlotView[] {
-  return SLOTS.map((slot) => {
-    const s = peekSlot(slot);
-    if (!s) return { slot, empty: slotEmpty(slot), mode: 'programmer', progress: null, playedAt: null };
-    let line = progressOf.get(slot);
-    if (line?.state !== s.state) {
-      line = { state: s.state, text: null };
-      try {
-        const older = s.revision !== engine.rulesRevision() || s.configHash !== configHash;
-        line.text = progressText(engine.view(older ? engine.rebaseConfig(s.state, baselineConfig) : s.state));
-      } catch {
-        // Another build's: the row says so.
-      }
-      progressOf.set(slot, line);
-    }
-    return { slot, empty: false, mode: isMode(s.mode) ? s.mode : 'programmer', progress: line.text, playedAt: s.playedAt ?? null };
-  });
-}
-
-/** Where a game stands, by the year: "Timeline 2, 2164 · Run 5", or in Act 1 "Year 2 · Run 1". */
-function progressText(v: View): string {
-  const t = v.saga.timeline;
-  const date = v.saga.revealed && t ? calendarDateText(t.day, v.saga.start_year, v.saga.days_per_year) : dateText(v.day, v.days_per_year);
-  const year = date.split(',')[0];
-  return `${v.saga.revealed && t ? `Timeline ${t.number}, ` : ''}${year} · Run ${v.run}`;
-}
+// ---- into the game (632) ------------------------------------------------------------------
 
 /** The player is in the game: its session and its clock start. */
 export function enterGame(): void {
@@ -2411,24 +2234,6 @@ export function enterGame(): void {
 /** What `start` began the session with (`session_start`'s `how`). */
 let sessionHow = 'new';
 
-/** Plays a slot's game: the one loaded behind the splash screen at once, another by a reload. */
-export function playSlot(slot: Slot): void {
-  if (stoodDown) return setNotice(ANOTHER_TAB());
-  if (slot === activeSlot() && store.loaded) return enterGame();
-  setActiveSlot(slot);
-  leavePage('another slot');
-}
-
-/** A new game in an empty slot (the mode view's Start). With another slot's game in hand the page
- * reloads to it: this page's belongs to that slot. */
-export function startNewGame(slot: Slot, mode: Mode): void {
-  if (stoodDown) return setNotice(ANOTHER_TAB());
-  if (!slotEmpty(slot)) return;
-  if (!store.loaded) return begin(slot, mode, 'new');
-  if (!openNext({ newGame: slot, mode })) return setNotice(panelText('splash.no_storage'));
-  leavePage('a new game');
-}
-
 /** Begins a career in an empty slot, and enters it. */
 function begin(slot: Slot, mode: Mode, how: string): void {
   setActiveSlot(slot);
@@ -2437,54 +2242,8 @@ function begin(slot: Slot, mode: Mode, how: string): void {
   // What an unreadable game set aside left behind; not what the player kept.
   void clearSlot(slot, true).catch((e) => console.warn('old checkpoints not cleared', e));
   sessionHow = how;
-  newGame(firstSeed(), null, how === 'new' ? 'new game' : how);
+  newGame(slotSeed(), null, how === 'new' ? 'new game' : how);
   enterGame();
-}
-
-/** The Menu's Title screen: the game is saved, and the page reloads to the splash screen. */
-export async function toTitle(): Promise<void> {
-  if (stoodDown) return setNotice(ANOTHER_TAB());
-  if (pilotRunning()) return setNotice(PILOT_PLAYING);
-  savesHost.settle();
-  // A checkpoint just made may still be on its way to the store.
-  await storeIdle();
-  // Storage would not take the game (the notice says so): leaving would lose what was played.
-  if (saveFailed || !openNext({ screen: 'title' })) {
-    if (!saveFailed) setNotice(panelText('splash.no_storage'));
-    return savesHost.resume();
-  }
-  playlog.log('session_end', { reason: 'title screen' });
-  leavePage('title screen');
-}
-
-/** The slots deleted while their checkpoints could not be reached. */
-const uncleared = (): Slot[] => SLOTS.filter((x) => (storageGet(UNCLEARED_KEY) ?? '').split(' ').includes(String(x)));
-
-/** Deletes a slot's game and its checkpoints (the player has confirmed). The one loaded behind the
- * splash screen goes from this page too, by a reload to it. */
-export async function deleteSlot(slot: Slot): Promise<void> {
-  if (stoodDown) return setNotice(ANOTHER_TAB());
-  const s = peekSlot(slot);
-  try {
-    await clearSlot(slot, false);
-    // IndexedDB did not open on this visit: its rows go once it does (`start`).
-    if (!savesView.durable) storageSet(UNCLEARED_KEY, [...new Set([...uncleared(), slot])].join(' '));
-  } catch (e) {
-    return setNotice(panelText('notice.store_failed', { what: panelText('saves.what_delete'), why: String(e) }));
-  }
-  if (stoodDown) return setNotice(ANOTHER_TAB());
-  const mine = slot === activeSlot();
-  // This page writes its game nowhere again.
-  if (mine) {
-    stoodDown = true;
-    gameActionsInUse()?.stop();
-  }
-  storageRemove(slotKey(slot));
-  if (s && isPaged(s)) await dropActions(s.actionsKey).catch((e) => console.warn('actions not dropped', e));
-  if (!mine) return emit();
-  if (s?.careerId) playlog.log('career_end', { reason: 'slot deleted' }, s.careerId);
-  openNext({ screen: 'title' });
-  leavePage('slot deleted');
 }
 
 // ---- tabs and start --------------------------------------------------------------------

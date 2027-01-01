@@ -188,15 +188,11 @@ pub struct BattleStart {
     /// The one wave this battle plays (232: each arrival wave is its own battle, the
     /// `arrival` module), 1-based; 0 (tests): every wave in turn.
     pub wave: u32,
-    /// (299, 625) Timeline 1's wave 2 (one-wave battles only): each time the wave is wiped out it
-    /// comes again, `gap_ticks` later and `again_growth` times as strong (612), until humanity's
+    /// (299) A wave that never ends (one-wave battles only; which: `arrival::ENDLESS_WAVE`): each
+    /// time it is wiped out it comes again, `gap_ticks` later and `again_growth` times as strong (612), until humanity's
     /// ships are all gone (timeline 1's fall is certain). Its repeats enter no estimate.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub endless: bool,
-}
-
-fn is_zero(n: &u32) -> bool {
-    *n == 0
 }
 
 impl BattleStart {
@@ -208,7 +204,7 @@ impl BattleStart {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Unit {
     pub id: u32,
     /// Index into `Rules::defs`.
@@ -231,14 +227,14 @@ pub struct Unit {
 }
 
 /// One ability's hit this tick on one target (the view draws it).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Shot {
     pub from: u32,
     pub to: u32,
     pub ability: u32,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Death {
     pub id: u32,
     pub def: u32,
@@ -253,7 +249,8 @@ pub enum Outcome {
     Lost,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+/// A battle under way: played and drawn, never saved (a save holds its [`BattleStart`]).
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Battle {
     pub start: BattleStart,
     pub tick: u64,
@@ -264,7 +261,7 @@ pub struct Battle {
     pub wave_size: u32,
     pub wave_killed: u32,
     /// How many times an endless wave has come again (0: its first group, and any other wave's).
-    #[serde(default, skip_serializing_if = "is_zero")]
+    #[serde(skip_serializing_if = "crate::state::is_default")]
     pub group: u32,
     /// The tick the next wave arrives; none once the last has come.
     pub next_wave_at: Option<u64>,
@@ -904,8 +901,8 @@ pub(crate) fn step_by(rules: &Rules, b: &mut Battle, look: Look) {
     } else if !b.cleared && !b.units.iter().any(|u| !u.human) {
         b.cleared = true;
         b.next_wave_at = b.next_wave_at.map(|t| t.min(b.tick + rules.cfg.waves.gap_ticks));
-        // A one-wave battle (232) is won once its wave is wiped out; an endless one (299,
-        // timeline 1's wave 2) sends the wave again instead.
+        // A one-wave battle (232) is won once its wave is wiped out; an endless one (299)
+        // sends the wave again instead.
         if b.start.wave > 0 && b.start.endless {
             b.wave = b.start.wave - 1;
             b.next_wave_at = Some(b.tick + rules.cfg.waves.gap_ticks);

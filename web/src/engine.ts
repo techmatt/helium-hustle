@@ -1679,7 +1679,7 @@ export interface EarthTechView {
    * first (`source` own), then each project's (its id), the Cortex's (448: cortex) and the
    * Rationalist rank's (515: rationalist). */
   own_sources: { source: string; name: string; per_day: Fx }[];
-  /** (548) The Earth Tech each of `tracks` (names) started the timeline with, made by `year`; null in one begun from 2100. */
+  /** (548) The Earth Tech each of `tracks` (names) started the timeline with, made by `year`; null where the config starts them with none. */
   start: { points: Fx; year: number; tracks: string[] } | null;
   from_funnel: Fx;
   from_proving_grounds: Fx;
@@ -2201,7 +2201,7 @@ export const engine = {
   /** Every panel's intro and help line (content/panels.json, display only). */
   panelTexts: (): PanelTextRow[] => JSON.parse(wasm.panel_texts()),
   newGame: (config: string, seed: string, scenario = ''): string => wasm.new_game(config, seed, scenario),
-  /** An older autosave's state on this build's config (290); throws when it can't load. */
+  /** A stored game's state from an older build (a slot's, a checkpoint's) on this build's config (290); throws when it can't load. */
   rebaseConfig: (state: string, config: string): string => wasm.rebase_config(state, config),
   /** Plays up to `ticks` days, stopping after a tick that retired the run, changed the
    * active quest, ended the timeline, fought a wave or brought a big beat (`beat`); also returns the program lines run over those ticks. `stopped`: it
@@ -2407,7 +2407,7 @@ export interface SwarmView {
     begun: boolean;
     next: number | null;
     waves: number;
-    /** (542) Each wave known (the first, and any fought) at today's intel, the first first. */
+    /** (542) Each wave fought in any timeline, at today's intel, the first first. */
     makeup: WaveMakeup[];
     /** (555) Null in timeline 1. */
     ahead: BattleAhead | null;
@@ -2440,7 +2440,6 @@ export interface BattleSummary {
     colors: ColorStrength[];
     short: ColorView[];
     ship_tech: Fx;
-    /** Null for a fight from before 528. */
     built: {
       ship_tech_parts: Part[];
       points_per_year: Fx;
@@ -2448,7 +2447,7 @@ export interface BattleSummary {
       alert_fill: Fx;
       concern: Fx;
       concern_max: Fx;
-    } | null;
+    };
   };
   swarm: {
     strength: Fx;

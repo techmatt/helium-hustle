@@ -1,6 +1,6 @@
 {
   "name": "golden_start",
-  "description": "A fresh game with Conditional Logic and Metaprogramming owned: the golden game's start, so the golden keeps pinning the interpreter and conditions (README, Rules changes).",
+  "description": "A fresh game with Conditional Logic and Metaprogramming owned: the golden game's start, so the golden keeps pinning the interpreter and conditions (docs/rules-changes.md).",
   "start": {
     "tick": 0,
     "resources": {},

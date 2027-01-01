@@ -20,7 +20,7 @@ import type { ComponentChildren } from 'preact';
 import type { FleetMixView, Part, ScoutView, SwarmView, View } from '../engine';
 import { alertPercent, heldSome, intelMult, mult, num, signedSmall, small, span, yearOf } from '../format';
 import { battleNow, playerPaused, type Store } from '../store';
-import { Bar, PanelLine, navShown, shipPoints, FromIntel } from './common';
+import { Bar, PanelLine, name, navShown, shipPoints, FromIntel } from './common';
 import { FallBattle, WaveBattle } from './WaveBattle';
 import { artUrl, typeDoes, typeName } from './spaceDraw';
 import { SpaceFleet } from './flock/space';
@@ -413,7 +413,7 @@ function Shipyards({ sw }: { sw: SwarmView }) {
   );
 }
 
-function Matchup({ sw, mix }: { sw: SwarmView; mix: FleetMixView | null }) {
+function Matchup({ sw, mix, jammer }: { sw: SwarmView; mix: FleetMixView | null; jammer: string }) {
   const rankStart = Number(sw.rank_at);
   const intelFrac = Number(sw.next_rank_at) > rankStart ? (Number(sw.intel) - rankStart) / (Number(sw.next_rank_at) - rankStart) : 0;
   const n = sw.scouts.length;
@@ -469,7 +469,7 @@ function Matchup({ sw, mix }: { sw: SwarmView; mix: FleetMixView | null }) {
           <Parts
             parts={[
               { label: panelText('space.scouts_count', { count: n, scouts: n === 1 ? 'scout' : 'scouts' }), amount: sw.intel_per_day },
-              ...(Number(sw.jammer_per_day) > 0 ? [{ label: 'Swarm Jammer', amount: `-${sw.jammer_per_day}` }] : []),
+              ...(Number(sw.jammer_per_day) > 0 ? [{ label: jammer, amount: `-${sw.jammer_per_day}` }] : []),
             ]}
             fmt={(x) => `${signedSmall(x)} a day`}
           />
@@ -568,7 +568,7 @@ export function SpaceView({ s }: { s: Store }) {
         {sw.scouts.length > 0 && <Scouts key="scouts" sw={sw} v={v} />}
         <Production key="production" sw={sw} />
         <Shipyards key="shipyards" sw={sw} />
-        <Matchup key="matchup" sw={sw} mix={v.fleet_mix} />
+        <Matchup key="matchup" sw={sw} mix={v.fleet_mix} jammer={name(v, 'swarm_jammer')} />
         {sw.scouts.length === 0 && <Scouts key="scouts" sw={sw} v={v} />}
       </div>
       <div class="space-right">

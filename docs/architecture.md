@@ -125,7 +125,7 @@ speculators' waves and crowds in `modules/speculators.rs`, what a crowd takes of
 `modules/demand.rs` ([rules/speculators.md](rules/speculators.md),
 [rules/demand.md](rules/demand.md)); ATLAS in `modules/atlas.rs`
 ([rules/atlas.md](rules/atlas.md)); scouts, intel, the
-alert level and warship output in `modules/scouts.rs` and `scouts/production.rs`
+alert level and warship output in `modules/scouts.rs`, `scouts/flights.rs` (who flies where) and `scouts/production.rs`
 ([rules/scouts.md](rules/scouts.md)); the arrival's waves in `modules/arrival.rs`, their
 threats and costs in `configs/battle.json` read by `battle/config.rs`
 ([rules/arrival.md](rules/arrival.md)).

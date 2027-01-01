@@ -78,7 +78,7 @@ whole read never used, or hardly (575); nothing when all is well:
 
 **Suspect weak play first:** a rules change moved a price or an estimate and the player stopped, as Promote did in 550;
 or its estimate was wrong, as the engines' was until 574. Look there before reading anything else. The tools, how each is counted, the least use and
-the disuse that is a finding (Promote, the Industry and Fringe tracks), each with its reason, are in
+the disuse that is a finding (the Industry and Fringe tracks), each with its reason, are in
 `timelines/tools.rs`; clear a reason there once it stops holding. What a tier knows is read off its own knobs, so `--knobs engines=0`
 warns too. A `--from` state saved mid-timeline may warn falsely. Nothing gates on it.
 

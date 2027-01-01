@@ -2,7 +2,7 @@
 // (SplashBackground.tsx), the slot last played loading behind it with its clock not started. The
 // title at the upper left, then Continue, the three slots, Settings, About and "Skip splash
 // screen". New game, in an empty slot, opens the mode view. Settings and About are the Menu's own,
-// less what needs a game. No rules here: the slots are store.ts's (`slotsView`).
+// less what needs a game. No rules here: the slots are slots.ts's (`slotsView`).
 
 import { useRef, useState } from 'preact/hooks';
 import { MODES, activeSlot, lastSlot, type Mode } from '../save';
