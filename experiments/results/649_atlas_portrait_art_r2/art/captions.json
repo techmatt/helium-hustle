@@ -1,0 +1,15 @@
+{
+ "title": "ATLAS's portrait, round 2: from his second story slide",
+ "intro": "Item 649. Seven portraits of ATLAS, all the machine of story slide atlas_2, from different views. What the card shows today comes first. Each picture: the candidate large; beneath it the slide itself (the baseline) and the speculators' portrait; at the right the game's own cards at their real size, dark and then light. Open one full size to judge the cards. All of them on one page, unscaled: art/pickers/atlas_portrait_r2/index.html.",
+ "row": {"id": "atlas", "label": "ATLAS's portrait", "note": "Pick one. A later item puts it in the game."},
+ "options": {
+  "current": "today: the Adversaries button's painting stands in",
+  "slide": "nearest the slide: its own view, made square",
+  "steep": "from a steep angle, close: the core in the middle, six iron buttresses pointing in at it",
+  "core": "close on the core: the great lit bowl and its rusted rim",
+  "rails": "low from the rails, looking up: the lit core high above three great buttresses, an ore car close by",
+  "overhead": "straight down: rings round the core, eight rails running out",
+  "rim": "from the crater's rim: the core's light rising into the black sky",
+  "quarter": "off center: the core at the upper right, three buttresses fanning out from it, a train running down"
+ }
+}
