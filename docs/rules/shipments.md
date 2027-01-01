@@ -26,14 +26,15 @@ cargo to place in all, whatever the number of pads. It goes to the active, unpau
 good that are not returning, in the loading-priority order of their goods, within a good the
 fullest pad that isn't full first (ties by pad order), each taking
 
-`take = min(what is left of the Load, pad capacity − cargo, stockpile − reserve)` (never below 0)
+`take = min(what is left of the Load, pad capacity − cargo, floor(stockpile − reserve))` (never below 0)
 
 What doesn't fit a pad, or whose good has run out, goes on to the next, so nothing is wasted. A
 line naming a good places its Load among that good's pads. Two processors on the line place two
 Loads. The **reserve** (Matt, Dec 29; 561) is a program line's `above <N | N%>`: N of each good it loads, or
-N% of that good's storage now; 0 without one. A good down to its reserve counts as run out.
+N% of that good's storage now; 0 without one. Cargo is **whole units** (Matt, Dec 31; 651): a good's
+fraction stays in the stockpile, and one with less than a whole unit over its reserve counts as run out.
 
-A Load is `load_per_execution × cargo_capacity_mult` (`shipments::load_amount`). Bought research with a
+A Load is `floor(load_per_execution × cargo_capacity_mult)` (`shipments::load_amount`; its hover shows what was rounded off). Bought research with a
 `load_per_execution` effect replaces the config value (Shipping Efficiency: 5). So a full pad of
 100 takes 20 Loads of 5 and returns in 20 days: one processor keeps two such pads busy.
 
@@ -109,7 +110,7 @@ built in segments (the `mass_driver` building), carrying one good the player pic
 holds pads off; switching to another good returns its cargo to the old good's stockpile). Each day
 after the buildings' day every working segment does one free Load: a Load Pads run's amount
 (`load_amount`, so all that raises a Load raises it) × working segments from the good's
-stockpile, up to `driver_capacity`; once full it launches when the energy on hand, counted at most to the energy cap (so
+stockpile, whole units only, up to `driver_capacity`; once full it launches when the energy on hand, counted at most to the energy cap (so
 Batteries hold the pulse; `energy_on_hand`), covers `driver_energy × driver_energy_mult` (Rapid Cycling halves it, 550), drawing that energy. No
 processor, pad, propellant, upkeep or return wait; the launch pays and counts as a pad's (steps 2-4 and 6, a full launch for
 the timeline, Big Launch and the first-launch price). On **No cargo** (`good` null, or a program's `set mass driver no cargo`) it neither loads nor launches and keeps

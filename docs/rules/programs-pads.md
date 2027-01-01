@@ -26,6 +26,13 @@ priority, but never from a named good to another. With a pad waiting and no good
 done as `build ... up to N` at N is: its day, no costs or boredom, in full for the tab's light. With no pad
 ready it is "no pad ready", as without `above`. `launch pads` takes no `above`.
 
+**No pad ready, for unpaid upkeep** (Matt, Dec 31; 651). When a `load pads` or `launch pads` line finds no pad
+ready, and one it asks for idles only because its Launch Pad's upkeep went unpaid (`shipments::held_by_upkeep`),
+the line says "a Launch Pad's upkeep was unpaid" instead. For `load pads` that pad would take cargo now; for
+`launch pads` it is full, in use and not returning. The light, its color and `until done:` are those of "no pad
+ready". A pad switched off or paused doesn't count, and after a reload it reads "no pad ready"
+([programs-results.md](programs-results.md)).
+
 ## Set pads
 
 `act` lines, as the other verbs are ([programs-verbs.md](programs-verbs.md), *Verbs*).

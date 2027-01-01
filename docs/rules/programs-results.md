@@ -38,7 +38,7 @@ shows a short form the engine sends too (`Note.short`). Each sentence is a `Said
 it (`web/src/said.ts`). It is the most specific of what is known, in this order: its lock ("locked
 (requires X)"); what it was short of ("needed 30 Titanium, had 12", or "needs more storage for 30 Titanium
 (it holds at most 20)"); a `buy` that filled up partway; the refusal's own words ("no Mass Driver built",
-"you have 3 pads, and this line asks for 5"); no pad ready; an output with no room ("would add 5
+"you have 3 pads, and this line asks for 5"); a Launch Pad's unpaid upkeep (651), else no pad ready; an output with no room ("would add 5
 Titanium, but storage has room for 2"). A line of several runs leads with how many did something. A line
 passed over names the line that sent the program on ("the if on line 3 was false"; `state::Jump`).
 

@@ -57,6 +57,8 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   it). `X = <project> completed` works; the yes-or-no two are refused on an `X = value` line (amendment
   #17491). *(defaults, 472)* The lists offer what the research and fund pickers do, and what is done;
   Research and Projects are the last titles before Variables; an inserted `while` takes the `not` form.
+- **`speculators countdown` has no value until the career has met the speculators (Matt, Dec 31; 651),** exactly as
+  `atlas countdown` has none before ATLAS notices the player: the same result for an `if` or a `while`, the same words.
 - **Group titles in the reading list (Matt, Dec 20; 431).** Every surface that lists readings
   shows the same group titles: Blocks' `if` and `while` dropdowns, the instructions panel's
   choices and any Text-mode completion that lists them (461's inline completion shows no list). A placeholder set for Matt to

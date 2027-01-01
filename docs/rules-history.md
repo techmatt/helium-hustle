@@ -15,6 +15,7 @@ cap does its item move every row but the newest ten, as they are, to a new part
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 289 | 651_whole_unit_loads_and_small_fixes | Load Pads and the Mass Driver take whole units only, a Load's size rounded down too (was: fractions; 8.8 is now 8). `speculators countdown` has no value until the career has met them (was: the number). 288 → 289. | Matt (Dec 31): cargo is counted in whole units; a typed line read a countdown that could run out with no wave. |
 | 288 | 645_retry_a_fixed_load_after_a_break | New action `retry_line`: as play goes on from a break on a `load` line, that line runs again on its program's next step if it was changed or would work now. The pointer stays. 287 → 288. | Matt (Dec 31): fixing a failed load changed nothing until the program came round again, which in a startup program may be never. |
 | 287 | 641_breakdown_hovers_and_counts | The Foundation Grant costs 6,000 energy (was 8,000). 286 → 287. | Matt (Dec 31): 8,000 is sometimes hard for a novice, and the Grant is the project that makes early runs easier. |
 | 286 | 635_talent_balance_act1_ideology_reset_and_two_cards | 13 weak talents are stronger; Lean Grid also covers Cryo Data Centers and cuts 1 Energy a copy. Act 1's end sets every ideology score, best and record to 0 (was: scores faded, bests kept). New card Retirement, at half the boredom cap. 285 → 286. | Matt (Dec 31): raise weak talents rather than cut strong ones; a long Act 1 carried ideology into Act 2. |

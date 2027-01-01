@@ -42,6 +42,11 @@ No-cargo pads and why no pad launches itself: [act1.md](act1.md); speculators an
 - **One Load, one pad (Matt, Dec 26; 513).** A Load Pads run places one Load in all, 4 cargo (541; 5 with
   Shipping Efficiency); what doesn't fit goes on to the next pad. The relation he wants: one
   processor keeps two full-size pads busy (20 Loads of 5, 20 days away).
+- **Cargo is loaded in whole units only (Matt, Dec 31; 651).** Load Pads and the Mass Driver take the whole units
+  on hand, over the line's reserve where it has one; the fraction stays in the stockpile. A Load's own size is
+  rounded down too, after everything that raises it, and so a Mass Driver segment's day. Less than one unit
+  counts as run out. What one pad can't take still goes on to the next. *Defaults (651):* the rounding shows in
+  the Load's hover as a step of its own; a pad that held a fraction before the rule takes the rest of that unit to fill.
 - **Easier early launches (Matt, Dec 28; 541).** The first launches of a run were too painful to get out. Loading and
   fuel ease there, and the late game stays about as hard as 513 made it:
 

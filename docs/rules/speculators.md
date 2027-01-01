@@ -58,7 +58,7 @@ a run's first wave.
 **Activity.** One Recent Activity line a wave, `speculator_wave`: the good that got the most, the
 wave's size and how many went to that good.
 
-**Programs** read `<good> speculators` (the good's crowd), `speculators countdown` and, with
+**Programs** read `<good> speculators` (the good's crowd), `speculators countdown` (no value until the career has met them, 651) and, with
 Threat Forecasting, `wave target <good>`: 1 for the good that would get the most of the next wave
 as it stands today, the first in id order on a tie, 0 for the others and for every good while the
 wave is too small, or a career's first too early, to land ([programs-readings.md](programs-readings.md)).

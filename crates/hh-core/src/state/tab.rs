@@ -118,7 +118,8 @@ pub struct LineResult {
     /// reason besides `short`; (581) which output had no room, for a run skipped at its cap; for a
     /// `load` held back (442), the tab whose edits held it; for a
     /// one-resource `fund` line that is done (470), that an `up to N` had ended the funding;
-    /// for a `set pads` line that did what it could (569), why its good is short of N.
+    /// for a `set pads` line that did what it could (569), why its good is short of N; for a pad line
+    /// with no pad ready (651), that a Launch Pad's upkeep went unpaid.
     pub why: Option<Said>,
     /// (581) A run of its last day failed or was skipped.
     pub troubled: bool,

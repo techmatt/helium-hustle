@@ -290,7 +290,7 @@ fn capacity_math(r: &Rules, g: &GameState) -> LineMath {
 }
 
 /// One Load's cargo and what makes it up (`shipments::load_amount`): the config's, what the
-/// research adds, the multipliers.
+/// research adds, the multipliers, and (651) the fraction rounded off.
 pub(super) fn load_math(r: &Rules, g: &GameState) -> LineMath {
     let base = r.p.shipments.load_per_execution;
     let mut factors = Vec::new();
@@ -298,7 +298,12 @@ pub(super) fn load_math(r: &Rules, g: &GameState) -> LineMath {
         factors.push(Factor { label: x.name.clone(), value: now - base, add: true });
     }
     factors.extend(super::stock::key_factors(r, g, &["cargo_capacity_mult"]));
-    LineMath { base, factors, value: shipments::load_amount(r, g) }
+    let value = shipments::load_amount(r, g);
+    let cut = value - shipments::load_exact(r, g);
+    if cut < Fx::ZERO {
+        factors.push(Factor { label: "rounded down to whole units".to_string(), value: cut, add: true });
+    }
+    LineMath { base, factors, value }
 }
 
 /// (513) What a Load places and a pad launch takes now, each with its math.
@@ -327,7 +332,7 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 good: p.good.clone(),
                 paused: p.paused,
                 active: shipments::pad_active(g, i),
-                unpaid: i < g.active(shipments::LAUNCH_PAD) as usize && !shipments::pad_active(g, i),
+                unpaid: shipments::pad_unpaid(g, i),
                 cargo: p.cargo,
                 capacity,
                 capacity_math: capacity_math(r, g),

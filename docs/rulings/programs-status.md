@@ -108,7 +108,9 @@ result this pass, the breaks, the tabs' lights and processor counts.
   launch is that skip, the old command lines too (but 561's at its reserve, above). *Matt (561, amendment
   #20569):* a pad line short of energy or propellant is that skip too, not a failure, and the light's hover and
   the line's result name what was short ("Load Pads: needed 20 Energy, had 12"; 581, *default:* was "short on
-  energy"), not "no pad ready". *Defaults (561):* no
+  energy"), not "no pad ready". *Matt (651):* so is a Launch Pad's unpaid upkeep, when a pad
+  the line asks for would have been ready but for it; *default:* to `launch pads`, a full pad short of energy or
+  propellant too is ready. *Defaults (561):* no
   note beside a line that only skipped, as with no pad ready; pads left full after a launch that ran are not named.
   *Default (293):* `pick` on a row not reached yet is gray "skipped", counted in full and
   not named as trouble in the hover.

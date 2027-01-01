@@ -117,6 +117,7 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("line.note_skipped", &["why"]),
     ("line.nothing", &[]),
     ("line.over_storage", &["cap", "need", "resource"]),
+    ("line.pad_unpaid", &[]),
     ("line.pads_none", &["n"]),
     ("line.pads_not_allowed", &["resource"]),
     ("line.pads_one", &["n"]),

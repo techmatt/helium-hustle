@@ -88,7 +88,8 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             let days = if adversary == crate::modules::adversaries::ATLAS {
                 crate::modules::atlas::countdown(g)
             } else {
-                Some(g.run.waves.left)
+                // 651 (Matt): nothing before the career has met them.
+                crate::modules::speculators::met(g).then_some(g.run.waves.left)
             };
             days.map(|d| Fx::from_int(i64::try_from(d).unwrap_or(i64::MAX)))
         }
@@ -628,8 +629,16 @@ fn note_for_page(g: &mut GameState, (program, line): (u32, u32), shown: LineOutc
 /// [good]`): with no pad to load or launch, or (561) no good over the line's reserve, done, the step
 /// only, no costs or boredom; else the command's row as the command runs it, on those pads.
 /// (561, Matt, #20569) Short of what it takes, it is done the same way, never failed, the
-/// shortage noted under `short`.
-fn pad_line(r: &Rules, g: &mut GameState, c: &Command, work: PadWork, src: &str, short: &str) -> LineOutcome {
+/// shortage noted under `short`; (651, Matt) with no pad ready as a Launch Pad's upkeep went unpaid,
+/// `why` says so.
+fn pad_line(
+    r: &Rules,
+    g: &mut GameState,
+    c: &Command,
+    work: PadWork,
+    (src, short): (&str, &str),
+    why: &mut Option<Said>,
+) -> LineOutcome {
     if !unlocked(g, c) {
         return LineOutcome::Failed;
     }
@@ -653,6 +662,10 @@ fn pad_line(r: &Rules, g: &mut GameState, c: &Command, work: PadWork, src: &str,
     };
     if let Some(s) = short_of {
         g.run.today.shorts.insert(short.to_string(), s);
+    } else if !crate::modules::shipments::at_reserve(r, g, work)
+        && crate::modules::shipments::held_by_upkeep(r, g, work, launch)
+    {
+        *why = Some(say("line.pad_unpaid", []));
     }
     LineOutcome::Done
 }
@@ -981,7 +994,7 @@ fn run_line(
                 .line_command(command, target.as_deref())
                 .expect("set_program checked; `locked` passes over a removed one");
             if c.pads() {
-                pad_line(r, g, c, PadWork { good: target.as_deref(), above: above.as_ref() }, src, short)
+                pad_line(r, g, c, PadWork { good: target.as_deref(), above: above.as_ref() }, (src, short), why)
             } else {
                 let outcome = execute(r, g, c, src, short, PadWork::default());
                 // 581: a skipped run changed nothing, so what it had no room for reads as it did then.
@@ -1090,14 +1103,17 @@ fn note_runs(
         _ => Runs::default(),
     };
     runs.add_day(day);
-    // (561) A pad line keeps an earlier day's shortage for its pass: no failure says it.
-    let earlier = match p.results.get(line) {
-        Some(was) if runs.runs > day.runs && pads_line(&p.entries[line].op) => was.short.clone(),
-        _ => None,
+    // (561) A pad line keeps an earlier day's shortage for its pass: no failure says it. (651) Its
+    // unpaid upkeep too, until a later day is skipped for another reason.
+    let (earlier, earlier_why) = match p.results.get(line) {
+        Some(was) if runs.runs > day.runs && pads_line(&p.entries[line].op) => {
+            (was.short.clone(), was.why.clone().filter(|_| day.skipped == 0))
+        }
+        _ => (None, None),
     };
     let short_of = g.run.today.shorts.get(short).cloned().or(earlier);
     // What it was short of says more than the refusal's words.
-    let why = why.filter(|_| short_of.is_none());
+    let why = why.or(earlier_why).filter(|_| short_of.is_none());
     let kind = runs.kind();
     let troubled = day.failed + day.skipped > 0;
     let result = LineResult { kind, outcome: shown, short: short_of, locked: None, why, troubled, runs };
@@ -1306,6 +1322,10 @@ pub(super) fn step_line(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u3
                 // pads left full by a Launch that ran are not named, as with one processor.
                 let short_now = pads_line(&op) && g.run.today.shorts.contains_key(&short);
                 if !short_now {
+                    // Not counted, so its reason (651) isn't the line's.
+                    if pads_line(&op) {
+                        why = None;
+                    }
                     break;
                 }
                 if !loads_pads(&op) {

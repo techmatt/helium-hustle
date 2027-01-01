@@ -1396,7 +1396,7 @@ pub enum Reading {
     Demand { good: String },
     /// (483) The speculators on a traded good's market.
     Speculators { good: String },
-    /// (306) Days until an adversary's next action (`speculators`: their next wave; `atlas`, once he has noticed the player this timeline).
+    /// (306) Days until an adversary's next action (`speculators`, once the career has met them: their next wave; `atlas`, once he has noticed the player this timeline).
     Countdown { adversary: String },
     /// (477) The Insight ATLAS still wants before his next action (nothing before he is met).
     AtlasAsk,

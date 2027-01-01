@@ -33,7 +33,7 @@ Split from [projects.md](projects.md) (538) when that part reached the docs size
 Moved from [ui-cards.md](ui-cards.md) (644). The boredom forecast's own rulings: [boredom.md](boredom.md).
 
 - **The page says what retiring now would bring (Matt, Dec 31; 650),** from the engine's own retirement played on a copy,
-  never a second formula. *Between runs:* the year you come back and how long you are away, what each of Earth's tracks gains
+  never a second formula. *Between runs:* the year you come back and how long you are away (the run summary gives the same time in the same words; Matt, 651), what each of Earth's tracks gains
   by then and the upgrades it reaches. *Next run bonuses:* for the Selene stipend and the longest run, what this run has so far
   against what would raise the bonus; once past it, the bonus as it is and as it becomes. A run can beat the best and raise nothing (the
   stipend's least, an idle run's length). Nothing about ATLAS or the scouts there: not retirement-interesting. *Default:* with no gap the

@@ -325,16 +325,14 @@ fn what_the_game_hasnt_shown_has_no_number() {
     }
     // Nor does `if` tell whether a value the interpreter has, and the game hasn't shown, passes.
     for (line, hides) in [
-        ("if speculators countdown < 60:", true),
         ("if titanium speculators < 5:", true),
-        ("while run day > 0 or speculators countdown < 60:", true),
+        ("while run day > 0 or titanium speculators < 5:", true),
         ("if returning pads > 0:", true),
         ("if run day >= 0:", false),
     ] {
         let now = said(&r, &g, line, line.split(' ').next().unwrap());
-        let told = now.contains("This condition is")
-            || now.contains("True: speculators")
-            || now.contains("False: speculators");
+        let told =
+            now.contains("This condition is") || now.contains("True: titanium") || now.contains("False: titanium");
         assert_eq!(told, !hides, "{line}: {now}");
         assert_eq!(now.contains("no value yet"), hides, "{line}: {now}");
     }

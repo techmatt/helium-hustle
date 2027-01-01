@@ -4569,9 +4569,9 @@ Earth's shipyards turn this into {points} {ship_points}.
 
 Retire and start run {run}?
 
-### `panels:retirement.time_away_for.text` ad0de211
+### `panels:retirement.time_away_for.text` 167cf591
 
-{years} {unit} (back in {back})
+{time} (back in {back})
 
 ### `panels:retirement.summary_title.text` 0dcc1111
 
@@ -6857,9 +6857,9 @@ Your libraries already hold these names: {names}. Overwrite them with the file's
 
 Replace every slot, both libraries, and the settings in this browser with the backup from {date}? The page reloads to the backup's game, paused, and the game in play is kept in that game's list, under Latest.
 
-### `panels:menu.backup_confirm_older.text` b86cf878
+### `panels:menu.backup_confirm_older.text` ef219067
 
-This version cannot read every game in the backup from {date}, and leaves out the ones it cannot. Replace every slot, both libraries, and the settings in this browser with the rest?
+This version cannot read every game in the backup from {date}, and leaves out the ones it cannot. Replace every slot, both libraries, and the settings in this browser with the rest? The page reloads to the backup's game, paused, and the game in play is kept in that game's list, under Latest.
 
 ### `panels:menu.wipe_confirm.text` d7616015
 
@@ -8412,6 +8412,10 @@ already full
 ### `panels:line.no_pad.text` 0dfe5575
 
 no pad ready
+
+### `panels:line.pad_unpaid.text` 20821e4b
+
+a Launch Pad's upkeep was unpaid
 
 ### `panels:line.at_reserve.text` 80e4601d
 

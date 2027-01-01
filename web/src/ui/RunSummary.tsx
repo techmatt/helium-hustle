@@ -3,7 +3,7 @@
 import type { View } from '../engine';
 import { capitalize, dateText, delta, num, perDay, resistanceCut, resistanceText, runDateText, signed, uptimeDays, uptimeText } from '../format';
 import { panelText } from '../panelText';
-import { continueAfterFall, continueAfterRetirement, justMoved, type Store } from '../store';
+import { continueAfterFall, continueAfterRetirement, justMoved, nextStart, type Store } from '../store';
 import { LastCredits, PanelLine, PopupPause, ResChip, Section, name, navShown } from './common';
 import { tip } from './helpText';
 import { Chip } from './icons';
@@ -55,16 +55,13 @@ export function TimelineSummary({ s }: { s: Store }) {
 }
 
 /** The retirement just taken, as the summary's first next-run row (357, Matt): the years
- * the calendar moved from the ended run's last day (the backdrop) to this run's start, and
- * the year it is back in; the view's retirement length when no backdrop is kept. None
- * without a calendar (Act 1). */
+ * the Retirement page's Between runs gave on the ended run's last day (651: the backdrop's
+ * `nextStart`), and the year it is back in; the view's retirement length when no backdrop is kept.
+ * None without a calendar (Act 1). */
 function timeAway(v: View, before: View | null): string | null {
-  const now = v.saga.timeline;
-  if (v.saga.year == null || !now) return null;
-  const from = before?.saga.timeline;
-  const years = from && from.number === now.number ? (now.day - from.day) / v.saga.days_per_year : Number(v.saga.retire_years);
-  const shown = Math.round(years * 10) / 10;
-  return panelText('retirement.time_away_for', { years: shown, unit: shown === 1 ? 'year' : 'years', back: v.saga.year });
+  if (v.saga.year == null || !v.saga.timeline) return null;
+  const days = (before && nextStart(before).away?.days) ?? Math.round(Number(v.saga.retire_years) * v.saga.days_per_year);
+  return panelText('retirement.time_away_for', { time: uptimeText(days, v.saga.days_per_year), back: v.saga.year });
 }
 
 export function Summary({ s }: { s: Store }) {

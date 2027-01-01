@@ -128,6 +128,11 @@ pub fn pad_active(g: &GameState, i: usize) -> bool {
     i < g.working(LAUNCH_PAD) as usize
 }
 
+/// Pad `i` is switched on, and idle because its Launch Pad's upkeep went unpaid.
+pub fn pad_unpaid(g: &GameState, i: usize) -> bool {
+    i < g.active(LAUNCH_PAD) as usize && !pad_active(g, i)
+}
+
 /// A pad's cargo when full: `pad_cargo_capacity` × `pad_capacity_mult` (the talents').
 pub fn pad_capacity(r: &Rules, g: &GameState) -> Fx {
     r.p.shipments.pad_cargo_capacity * modifier(r, g, "pad_capacity_mult")
@@ -135,8 +140,13 @@ pub fn pad_capacity(r: &Rules, g: &GameState) -> Fx {
 
 /// Cargo one Load places (513: one Load's in all, not each pad's), and each Mass Driver
 /// segment's a day: the research value if bought, else the config's, times
-/// `cargo_capacity_mult`.
+/// `cargo_capacity_mult`, rounded down to whole units last (651, Matt).
 pub fn load_amount(r: &Rules, g: &GameState) -> Fx {
+    load_exact(r, g).floor_whole()
+}
+
+/// [`load_amount`] before it is rounded down.
+pub fn load_exact(r: &Rules, g: &GameState) -> Fx {
     load_base(r, g).0 * modifier(r, g, "cargo_capacity_mult")
 }
 
@@ -156,7 +166,8 @@ pub fn load_base(r: &Rules, g: &GameState) -> (Fx, Option<&'static crate::conten
 /// Load Pads (513, Matt): one Load places [`load_amount`] of cargo in all. It goes to the
 /// highest-priority good's pads first (the loading priority), within a good the fullest pad
 /// that isn't full first, ties in pad order; what doesn't fit there, or whose good has run
-/// out, goes on to the next pad. Only active, unpaused pads with a good, not returning, load.
+/// out, goes on to the next pad. Cargo is whole units (651, Matt): a good's fraction stays in its
+/// stockpile. Only active, unpaused pads with a good, not returning, load.
 /// `work`: just one good's pads (`load pads <good>`), and what stays of each good (`above`).
 pub fn load(r: &Rules, g: &mut GameState, work: PadWork) {
     let mut left = load_amount(r, g);
@@ -204,18 +215,29 @@ pub fn reserve(r: &Rules, g: &GameState, good: &str, above: &Above) -> Fx {
     }
 }
 
-/// Pad `i` has room for a Load: a good, active, unpaused, not returning, not full.
-fn has_room(g: &GameState, i: usize, cap: Fx) -> bool {
+/// Pad `i` is in use, whether or not its upkeep is paid: a good, unpaused, not returning.
+fn in_use(g: &GameState, i: usize) -> bool {
     let p = &g.run.pads[i];
-    p.good.is_some() && pad_active(g, i) && !p.paused && !returning(g, i) && p.cargo < cap
+    p.good.is_some() && !p.paused && !returning(g, i)
 }
 
-/// What pad `i` takes now of the `left` a Load still has (0 with no room, or out of the good;
-/// 561: at most the stock over the line's reserve).
+/// Pad `i` has room for a Load: in use, active, not full.
+fn has_room(g: &GameState, i: usize, cap: Fx) -> bool {
+    in_use(g, i) && pad_active(g, i) && g.run.pads[i].cargo < cap
+}
+
+/// The whole units of `good` a Load may take: the stock, 561 over the line's reserve.
+fn on_hand(r: &Rules, g: &GameState, good: &str, above: Option<&Above>) -> Fx {
+    let kept = above.map_or(Fx::ZERO, |a| reserve(r, g, good, a));
+    (g.amount(good) - kept).max(Fx::ZERO).floor_whole()
+}
+
+/// What pad `i` takes now of the `left` a Load still has (0 with no room, or out of the good).
+/// `left` is rounded down too: a save from before 651 may hold a fraction aboard, and the pad it
+/// tops up takes the rest of that unit.
 fn load_take(r: &Rules, g: &GameState, i: usize, left: Fx, cap: Fx, above: Option<&Above>) -> Fx {
     let Some(good) = pad_good(g, i).filter(|_| has_room(g, i, cap)) else { return Fx::ZERO };
-    let kept = above.map_or(Fx::ZERO, |a| reserve(r, g, good, a));
-    left.min(cap - g.run.pads[i].cargo).min(g.amount(good) - kept).max(Fx::ZERO)
+    left.floor_whole().min(on_hand(r, g, good, above)).min(cap - g.run.pads[i].cargo)
 }
 
 /// Whether Load would put anything aboard `work`'s pads now (a `load pads`
@@ -234,6 +256,17 @@ pub fn at_reserve(r: &Rules, g: &GameState, work: PadWork) -> bool {
         && !would_load(r, g, work)
 }
 
+/// (651, Matt) One of `work`'s pads idles only because its Launch Pad's upkeep went unpaid: paid, it
+/// would take cargo now, or (`launch`) stand full on the pad.
+pub fn held_by_upkeep(r: &Rules, g: &GameState, work: PadWork, launch: bool) -> bool {
+    let (per, cap) = (load_amount(r, g), pad_capacity(r, g));
+    (0..g.run.pads.len()).filter(|&i| on(g, i, work.good) && pad_unpaid(g, i) && in_use(g, i)).any(|i| {
+        let full = g.run.pads[i].cargo >= cap;
+        let stocked = || pad_good(g, i).is_some_and(|good| per.min(on_hand(r, g, good, work.above)) > Fx::ZERO);
+        full == launch && (launch || stocked())
+    })
+}
+
 /// Whether Launch Pads would launch any of `only`'s pads now (a `launch
 /// pads` line with none is done).
 pub fn would_launch(r: &Rules, g: &GameState, only: Option<&str>) -> bool {
@@ -244,10 +277,7 @@ pub fn would_launch(r: &Rules, g: &GameState, only: Option<&str>) -> bool {
 /// propellant and energy; `None` with no unpaused full pad waiting on either.
 pub fn launch_short(r: &Rules, g: &GameState, only: Option<&str>) -> Option<Short> {
     let cap = pad_capacity(r, g);
-    let waits = |i: usize| {
-        let p = &g.run.pads[i];
-        on(g, i, only) && pad_active(g, i) && !p.paused && p.good.is_some() && p.cooldown == 0 && p.cargo >= cap
-    };
+    let waits = |i: usize| on(g, i, only) && pad_active(g, i) && in_use(g, i) && g.run.pads[i].cargo >= cap;
     if !(0..g.run.pads.len()).any(waits) {
         return None;
     }
@@ -629,8 +659,8 @@ pub fn driver_ready(r: &Rules, g: &GameState) -> bool {
 }
 
 /// The Mass Driver's day (271; after the buildings' day, so today's energy is in): with a
-/// good and a segment working, it loads [`driver_per_day`] from the good's stockpile up to
-/// `driver_capacity`; once full ([`driver_ready`]), it launches if the energy on hand covers its pulse
+/// good and a segment working, it loads [`driver_per_day`] from the good's stockpile, whole units
+/// only (651), up to `driver_capacity`; once full ([`driver_ready`]), it launches if the energy on hand covers its pulse
 /// ([`driver_energy`]), paying as a pad launch does (a full launch for the timeline's count).
 /// No pad, no processor, no propellant, no return wait. On No cargo ([`driver_good`]) it does
 /// neither and keeps what is aboard.
@@ -640,7 +670,7 @@ pub fn driver_day(r: &Rules, g: &mut GameState) {
         return;
     }
     let cap = r.p.shipments.driver_capacity;
-    let take = driver_per_day(r, g).min(cap - g.run.driver.cargo).min(g.amount(&good)).max(Fx::ZERO);
+    let take = driver_per_day(r, g).min(on_hand(r, g, &good, None)).min(cap - g.run.driver.cargo).max(Fx::ZERO);
     if take > Fx::ZERO {
         g.consume(MASS_DRIVER, &good, take);
         g.run.driver.cargo += take;
