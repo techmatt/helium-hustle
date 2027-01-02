@@ -161,6 +161,29 @@ fn talents_already_cut_off_block_no_removal() {
     }
 }
 
+/// (665) Loading the talents already loaded by hand ends no hands-free streak, whatever order they were
+/// taken in; loading others does.
+#[test]
+fn loading_the_same_talents_again_is_nothing_done_by_hand() {
+    use crate::modules::achievements::run_hands_free;
+    let r = rules();
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "100");
+    add(&r, &mut g, "serenity-cap", None).unwrap();
+    let one = g.career.cortex.clone();
+    add(&r, &mut g, "serenity-humanist", None).unwrap();
+    g.career.talents = vec![saved(g.career.cortex.clone()), saved(one)];
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
+    g.career.cortex.order.reverse();
+    g.run.day = 5;
+    g.run.hand = None;
+    let mut h = g.clone();
+    r.apply(&mut h, &Action::LoadTalents { setup: 0 }).unwrap();
+    assert!(h.career.cortex.order != g.career.cortex.order && run_hands_free(&h));
+    r.apply(&mut g, &Action::LoadTalents { setup: 1 }).unwrap();
+    assert!(!run_hands_free(&g));
+}
+
 /// (360) The Talents library, apart from programs: save (no cap), rename, overwrite, delete,
 /// load as a free respec; programs never touch it, and a fall keeps it.
 #[test]

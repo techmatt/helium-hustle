@@ -130,16 +130,16 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `deep_space_telescope` | circuits 500, credits 20000, science 1000, titanium 1000 | - |
 | `artificial_cognition` | circuits 1000, credits 25000, science 2000, titanium 1000 | - |
 | `science_institute_grant` | credits 25000, science 1000 | 1.25 |
-| `core_reconstruction` | credits 100000, science 3000 | 1.5 |
+| `core_reconstruction` | credits 100000, science 3000 | - |
 | `orbital_drydock` | credits 25000, propellant 2000, titanium 1300 | 1.3 |
 | `fringe_institute` | credits 15000, science 800, titanium 1000 | - |
-| `ship_tender` | credits 60000, titanium 6750 | 1 |
-| `ship_hornet` | circuits 2700, credits 60000 | 1 |
-| `ship_cutter` | credits 60000, propellant 10000 | 1 |
-| `ship_dreadnought` | credits 180000, titanium 20250 | 1 |
-| `ship_ranger` | circuits 8100, credits 180000 | 1 |
-| `ship_carrier` | credits 180000, propellant 30000 | 1 |
-| `aegis` | circuits 6750, credits 337500, energy 45000, he3 4500, titanium 9000 | - |
+| `ship_tender` | credits 53000, titanium 6000 | 1 |
+| `ship_hornet` | circuits 2400, credits 53000 | 1 |
+| `ship_cutter` | credits 53000, propellant 8800 | 1 |
+| `ship_dreadnought` | credits 159000, titanium 18000 | 1 |
+| `ship_ranger` | circuits 7200, credits 159000 | 1 |
+| `ship_carrier` | credits 159000, propellant 26400 | 1 |
+| `aegis` | circuits 6000, credits 298000, energy 40000, he3 4000, titanium 8000 | - |
 | `swarm_jammer` | circuits 1500, credits 30000, energy 8000, science 3000 | - |
 | `microwave_receiver` | circuits 1000, credits 20000, titanium 2000 | - |
 | `lunar_laser_uplink` | circuits 400, credits 6000, energy 8000 | - |

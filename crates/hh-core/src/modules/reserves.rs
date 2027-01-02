@@ -94,7 +94,7 @@ fn some(reserve: Reserve) -> Option<Reserve> {
 }
 
 /// Setting `resource`'s reserve to `reserve` would change it.
-pub fn changes(g: &GameState, resource: &str, reserve: Reserve) -> bool {
+fn changes(g: &GameState, resource: &str, reserve: Reserve) -> bool {
     g.career.reserves.amounts.get(resource).copied() != some(reserve)
 }
 

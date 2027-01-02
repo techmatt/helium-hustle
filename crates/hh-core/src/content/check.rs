@@ -494,7 +494,10 @@ impl Content {
                             ),
                         )
                     }
-                    ProjectReward::Cores { amount } => need(*amount > 0, format!("{w}: cores needs an amount")),
+                    ProjectReward::Cores { amount } => need(
+                        *amount > 0 && p.scope == Scope::Timeline && p.repeat.is_none(),
+                        format!("{w}: cores need an amount and a project of the timeline's, done once"),
+                    ),
                     ProjectReward::EarthTechPerDay { track, amount } => need(
                         self.earth_tech_track(track).is_some() && *amount > Fx::ZERO,
                         format!("{w}: earth_tech_per_day needs a known track and a positive amount"),
@@ -869,6 +872,9 @@ impl Content {
                     ),
                     TechEffect::TalentPoints { amount } => {
                         need(*amount > 0, format!("{w}: talent_points needs a positive amount"))
+                    }
+                    TechEffect::Cores { amount } => {
+                        need(*amount > 0 && t.act3, format!("{w}: cores need an amount and an act3 row"))
                     }
                 }
             }

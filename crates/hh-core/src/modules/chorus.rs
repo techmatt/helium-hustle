@@ -1,7 +1,7 @@
 //! **chorus** (variant `draft`): Chorus Tech, the first built piece of Act 3 (664; a draft:
 //! docs/rules/chorus.md). From the timeline after the career's first win over the Resonator, each
-//! timeline starts with `start_cores` cores; a global project and a research item give more, and
-//! the player spends them on picks (`content/chorus_tech.json`). Cores are never stored: what the
+//! timeline starts with `start_cores` cores; a project, a research item and an Earth Tech row each
+//! give one more, once a timeline (665), and the player spends them on picks (`content/chorus_tech.json`). Cores are never stored: what the
 //! timeline has is counted from its sources, what is left from the picks taken. The timeline
 //! holds the picks, so they last through retirements and end with it.
 
@@ -72,7 +72,7 @@ pub fn unsaid(g: &GameState, id: &str) -> bool {
     gives && !open(g)
 }
 
-/// The cores Core Reconstruction's completions gave this timeline (each project's `cores` reward).
+/// The cores projects completed this timeline gave (each one's `cores` reward).
 pub fn cores_from_projects(g: &GameState) -> u32 {
     super::projects::live_rewards_counted(g)
         .map(|(rw, n)| if let ProjectReward::Cores { amount } = rw { amount.saturating_mul(n) } else { 0 })
@@ -93,7 +93,8 @@ pub fn cores(r: &Rules, g: &GameState) -> u32 {
     if !open(g) {
         return 0;
     }
-    r.p.chorus.start_cores.saturating_add(cores_from_projects(g)).saturating_add(cores_from_research(g))
+    let given = [cores_from_projects(g), cores_from_research(g), super::earth_tech::cores(g)];
+    given.into_iter().fold(r.p.chorus.start_cores, u32::saturating_add)
 }
 
 /// The cores spent on picks this timeline.

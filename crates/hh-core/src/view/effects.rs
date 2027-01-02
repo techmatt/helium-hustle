@@ -503,6 +503,7 @@ pub fn tech(effects: &[TechEffect], id: Option<&str>) -> Vec<EffectGroup> {
                 let n = Fx::from_int(i64::from(*amount));
                 out.push(group("Cortex", vec![EffectItem::new(None, Form::Add, n, format!("Talent point{s}"), true)]));
             }
+            TechEffect::Cores { amount } => out.push(cores(*amount)),
         }
     }
     if let Some(id) = id {
@@ -559,7 +560,7 @@ pub fn research_card(r: &Rules, g: &GameState, item: &Research) -> Vec<EffectGro
     out
 }
 
-/// Cores a research item or a project gives (664).
+/// Cores a research item, a project or (665) an Earth Tech row gives (664).
 fn cores(n: u32) -> EffectGroup {
     let label = if n == 1 { "Core" } else { "Cores" };
     group("Chorus Tech", vec![EffectItem::new(None, Form::Add, Fx::from_int(i64::from(n)), label, true)])

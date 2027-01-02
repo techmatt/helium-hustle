@@ -20,7 +20,7 @@ A dash is an empty slot; "or" is a "Pick one".
 | 8 | 666,666 | Dreadnought-class (ship) | Ranger-class (ship) | Carrier-class (ship) | Lasting research (project, passive) |
 | 9 | 750,000 | Industry Axiom (Axiom, passive) | Aerospace Axiom (Axiom, passive) | Society Axiom (Axiom, passive) | Fringe Axiom I (Axiom, passive) |
 | 10 | 833,333 | — | — | Fusion Accord (project) | Fringe Axiom II (Axiom, passive) |
-| 11 | 916,666 | Fusion Plant (building) | Rapid Cycling (research) | — | — |
+| 11 | 916,666 | Fusion Plant (building) | Rapid Cycling (research) | — | Fringe Core (core; empty until Chorus Tech opens) |
 | 12 | 1,000,000 | Total Mobilization (passive) | AEGIS Program (project) | Unity (passive) | Swarm Jammer (project) |
 
 ## Tracks

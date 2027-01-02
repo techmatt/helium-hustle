@@ -125,6 +125,34 @@ fn every_row_a_line_says_is_in_the_content_with_its_placeholders() {
     }
 }
 
+/// (665) A line that names research or a project the player hasn't met shows no card;
+/// met, it has one.
+#[test]
+fn research_and_projects_not_met_have_no_card() {
+    let r = rules();
+    let mut g = game(&r);
+    g.run.research.clear();
+    (g.career.unlocked.research, g.career.unlocked.projects) = Default::default();
+    let c = crate::content::content();
+    let (mut met, mut unmet) = (0, 0);
+    let mut seen = |kind: &str, id: &str, name: &str, line: String, known: bool| {
+        let want = if known { format!("{kind}:{id}") } else { String::new() };
+        // An unmet project's line isn't locked, so its name says nothing at all.
+        let card = on(&r, &g, &line, name).map_or(String::new(), |(card, _)| card);
+        assert_eq!(card, want, "{line}");
+        *(if known { &mut met } else { &mut unmet }) += 1;
+    };
+    for x in &c.research {
+        let name = x.name.to_lowercase();
+        seen("research", &x.id, &name, format!("research {name}"), crate::modules::career::research_met(&g, x));
+    }
+    for p in &c.projects {
+        let name = p.name.to_lowercase();
+        seen("project", &p.id, &name, format!("fund {name} 1"), crate::modules::career::project_met(&r, &g, p));
+    }
+    assert!(met > 0 && unmet > 0, "{met} met, {unmet} not");
+}
+
 #[test]
 fn a_things_name_opens_its_card() {
     let r = rules();

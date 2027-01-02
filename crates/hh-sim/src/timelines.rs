@@ -225,7 +225,8 @@ fn earth_tech_read_into(r: &hh_core::Rules, g: &hh_core::GameState, out: &mut Ve
     for (t, rows) in c.earth_tech_tracks.iter().zip(rows).filter(|(t, _)| et::track_open(r, g, t)) {
         let reached =
             rows.iter().filter(|u| et::held(g, &u.id) || et::waiting(g, u) || et::picked(g, u).is_some()).count();
-        let row = (reached as u32, rows.len() as u32, et::points(g, &t.id));
+        let all = rows.iter().filter(|u| et::exists(g, u)).count();
+        let row = (reached as u32, all as u32, et::points(g, &t.id));
         match out.get_mut(k) {
             Some(e) if e.0 == t.id => (e.1, e.2, e.3) = row,
             Some(e) => *e = (t.id.clone(), row.0, row.1, row.2),

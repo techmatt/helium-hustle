@@ -37,7 +37,7 @@ the row's status above it and, when locked, "Locked: requires X" below (the view
 shows it too). A Focus or Pick row (424) shows the same way the text cards of
 what it names (`earthTechCards.tsx`): one card per named track, several ending in a sentence
 naming them all, and the part's card; while the view
-has no Earth Tech (`lineThing`), the plain hover. Other rows keep their plain hover.
+has no Earth Tech (`lineThing`), the plain hover, as for research or a project not met (665; `thingMet`). Other rows keep theirs.
 
 **`this` as a line's tab** (442): the tab dropdown of a Load or Assign processors row ends with
 `this`, and the row's hover ends with what it means now (`format.ts` `thisTabText`: "this"

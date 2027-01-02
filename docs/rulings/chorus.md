@@ -13,6 +13,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 - **"Cores" in the game (Matt, Jan 1; 664);** "resonator cores" is for story text only.
 - **Cores and picks last for the timeline (Matt, Jan 1; 664):** through retirements, gone with it however it ends. A
   timeline starts with 1 core; a spent one can't be taken back, and each pick is taken once.
+- **Every source of cores gives one a timeline, and none repeats (Matt, Jan 1; 665).** So Core Reconstruction is built once
+  a timeline, at its first price, and the next sources are other things to do: a Fringe row gives one too.
+- **Act 3's Earth Tech rows (Matt, Jan 1; 665)** take empty slots of the grid, and some existing rows will gain a second
+  thing. Before Chorus Tech opens the slot is as blank as ever: no "??", no name, and its points do nothing, the track's lever
+  included. They have a look of their own, never color alone: a hexagon in Act 3's color ([../ui/earth-tech.md](../ui/earth-tech.md)).
 - **Resonance Theory lasts a timeline (Matt, Jan 1; 664),** a deliberate exception to research lasting a run or for good
   ([game.md](game.md), *Research*; [../rules/research.md](../rules/research.md)); its card says so.
 - **The picks (Matt, Jan 1; 664):** Open Channel, Leap Ahead (four rows' worth of points to one open track, times nothing,

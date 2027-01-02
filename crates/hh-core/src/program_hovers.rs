@@ -8,7 +8,7 @@
 
 use serde::Serialize;
 
-use crate::content::{content, CommandEffect, Research};
+use crate::content::{content, CommandEffect};
 use crate::fx::Fx;
 use crate::modules::{
     adversaries, atlas, career, demand, earth_tech, economy, ideology, programs, projects, research, reserves,
@@ -501,9 +501,10 @@ impl Line<'_> {
         }
     }
 
-    /// `id`'s card, but for what Chorus Tech hasn't opened yet (664).
-    fn said_card(&self, kind: &'static str, id: &str) -> Option<Card> {
-        card(kind, id).filter(|_| !crate::modules::chorus::unsaid(self.g, id))
+    /// Research `id`'s card, for one the player has met (665).
+    fn research_card(&self, id: &str) -> Option<Card> {
+        let x = content().research_item(id)?;
+        card("research", id).filter(|_| career::research_met(self.g, x))
     }
 
     /// A resource's or project's card, for one the player has met.
@@ -657,7 +658,7 @@ impl Line<'_> {
     fn research(&mut self, target: Option<&str>, below: Option<u32>, words: &[Word]) {
         let Some(id) = target else { return };
         if id != programs::CHEAPEST {
-            return self.push(span(words), "thing", self.said_card("research", id), true, Vec::new());
+            return self.push(span(words), "thing", self.research_card(id), true, Vec::new());
         }
         let (card, said) = match (research::cheapest(self.r, self.g, below), below) {
             (Some(x), _) => (card("research", &x.id), say("now.cheapest", [("item", text(&x.name))])),
@@ -745,7 +746,7 @@ impl Line<'_> {
         let raw = |k: usize| &self.text[w[1].from..w[k - 1].to];
         let is = |k: &usize| programs::variables::is_name(raw(*k)) || thing_named(raw(*k)).as_deref() == Some(id);
         let name = if one { (2..end).rev().find(is).unwrap_or(end) } else { end };
-        self.push(span(&w[1..name]), "thing", self.said_card("project", id), true, Vec::new());
+        self.push(span(&w[1..name]), "thing", self.thing_card(id), true, Vec::new());
         if let Some(res) = resource.as_deref().filter(|_| name < end) {
             self.thing(span(&w[name..end]), res);
         }
@@ -1000,8 +1001,6 @@ enum Unread {
 fn unread(r: &Rules, g: &GameState, what: &Reading) -> Option<Unread> {
     let c = content();
     let unseen = |met: bool| (!met).then_some(Unread::Row("now.unseen"));
-    let researched =
-        |x: &Research| research::shown(g, x) || research::owned(g, x) || g.career.unlocked.research.contains(&x.id);
     match what {
         Reading::Percent { resource } if met_resource(g, resource) => {
             let cap = economy::cap(r, g, resource).filter(|c| *c > Fx::ZERO);
@@ -1012,7 +1011,9 @@ fn unread(r: &Rules, g: &GameState, what: &Reading) -> Option<Unread> {
         }
         Reading::Owned { building } => unseen(met_building(g, building)),
         Reading::IdlePads | Reading::ReturningPads => unseen(met_building(g, shipments::LAUNCH_PAD)),
-        Reading::Researched { research } => unseen(c.research_item(research).is_some_and(researched)),
+        Reading::Researched { research } => {
+            unseen(c.research_item(research).is_some_and(|x| career::research_met(g, x)))
+        }
         Reading::Complete { project } | Reading::Completed { project } => {
             unseen(c.project(project).is_some_and(|p| career::project_met(r, g, p)))
         }

@@ -72,6 +72,9 @@ only then** (`achievements::hand_act`, which sorts every action):
   production to projects, a program's Restart (377), an edit of blank lines alone (492), a
   Text draft, the startup mark, saving, renaming, deleting or importing in the Library and the talents library,
   a Cortex draft, and cheats.
+- **So does one that changes nothing** (Matt, Jan 1; 665): a rate, good, share, tick, reserve or count set to what it already is, a
+  program left with its lines, a load of what the tab holds or of the talents already loaded (a rate that drops a `fund` line's `up to N` does change something; `achievements::forget_idle` compares the game before and after;
+  `programs::same_program`, a program's lines alone, since its pointer may go back to the top).
 - What a program does is no action, so it never ends one, `load`, `load talents` and `retire`
   included. The game's speed and pauses are the page's clock, never an action either, so no speed
   change, pause or break (416) touches it; a player speed change applies a pending Text draft (391),

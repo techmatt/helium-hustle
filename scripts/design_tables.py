@@ -264,7 +264,7 @@ def tech_row(d, t):
     opens = opened(d, t["id"], t["effects"])
     kinds = [k for k, _ in opens]
     for e in t["effects"]:
-        kinds += {"ship": ["ship"], "axiom": ["Axiom"], "flag": []}.get(e["type"], ["passive"])
+        kinds += {"ship": ["ship"], "axiom": ["Axiom"], "cores": ["core"], "flag": []}.get(e["type"], ["passive"])
     if not kinds:
         raise ValueError(f"{t['id']}: no effect and nothing it opens")
     lines = []
@@ -301,7 +301,7 @@ def earth_tech(d):
             pick = " or ".join(f"{x['name']} ({', '.join(tech_row(d, x)[0])})" for x in t["parts"])
             own = t["name"] not in ("Pick one", *(x["name"] for x in t["parts"]))
             return f"{t['name']}: {pick}" if own else pick
-        return f"{t['name']} ({kinds(t)})"
+        return f"{t['name']} ({kinds(t)}{'; empty until Chorus Tech opens' if t.get('act3') else ''})"
 
     grid = table(["Row", "Earth Tech to reach", *(t["name"] for t in tracks)],
                  [[str(k), reach(k), *(slot(t, k) for t in tracks)] for k in range(1, n + 1)])
@@ -331,6 +331,7 @@ def earth_tech(d):
                 card = d.cards[f"earth_tech:{t['id']}.addon"]
                 addon = join(shown(card))
             name = t["name"] + (" (name shown from the start)" if t["shown"] else "")
+            name += " (an empty slot until Chorus Tech opens)" if t.get("act3") else ""
             if t["parts"]:
                 body.append([str(k), name, kinds(t), "Pick one of the parts below", addon])
                 for i, x in enumerate(t["parts"]):

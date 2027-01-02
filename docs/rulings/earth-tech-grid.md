@@ -13,7 +13,7 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   Civic Forum, World Congress, the Materials and Power picks, Robotic Shipwrights, Industrial
   Policy, Fire Control, Quiet Mind, Assembly Lines, the old Mass Driver cargo node, every
   Placeholder). **Layout rules:** the 12 shared rows and their thresholds stay; the empty slots are
-  Industry 6 and 10, Aerospace 10, Society 4 and 11, Fringe 3 and 11 (Matt, Dec 26; 513), scattered: never the same pair twice, never R1, R2 or R12, never a whole
+  Industry 6 and 10, Aerospace 10, Society 4 and 11, Fringe 3 and, until Chorus Tech opens, 11 (Matt, Dec 26; 513; Jan 1; 665: [chorus.md](chorus.md)), scattered: never the same pair twice, never R1, R2 or R12, never a whole
   empty column; capstones at R12, Axioms in R9-R11, second ship rows at R8 (Matt, Dec 28; 550: rows 8 and 9 swapped on all four tracks, thresholds staying by row). **Content rules:**
   buildings, projects and research come only from Earth Tech; upgrades increase scale and
   never replace a function, unless deliberately; an either/or is a tough choice, never one

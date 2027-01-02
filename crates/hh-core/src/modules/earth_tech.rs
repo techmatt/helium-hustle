@@ -358,7 +358,7 @@ pub fn tech_level(r: &Rules, g: &GameState, track: &str) -> u32 {
     let mut level = 0;
     for (th, row) in thresholds(r).iter().zip(1u32..) {
         // A node is a level once reached; an empty slot once the points come to it.
-        let node = rows.iter().find(|u| u.row == row);
+        let node = rows.iter().find(|u| u.row == row && exists(g, u));
         if pts < *th || node.is_some_and(|u| !reached(g, &u.id)) {
             break;
         }
@@ -370,7 +370,7 @@ pub fn tech_level(r: &Rules, g: &GameState, track: &str) -> u32 {
 /// (270) A row's name shows (else "??"): reached this timeline, seen in an earlier one, its open
 /// track's next row not reached, or a row shown from the start.
 pub fn row_known(r: &Rules, g: &GameState, u: &EarthTech) -> bool {
-    let next = || track_rows(&u.track).iter().find(|x| !reached(g, &x.id)).is_some_and(|x| x.id == u.id);
+    let next = || rows_now(g, &u.track).find(|x| !reached(g, &x.id)).is_some_and(|x| x.id == u.id);
     let open = || content().earth_tech_track(&u.track).is_some_and(|t| track_open(r, g, t));
     reached(g, &u.id) || g.saga.earth_tech.seen.contains_key(&u.id) || u.shown || (next() && open())
 }
@@ -582,6 +582,8 @@ struct Effects {
     axioms: Vec<(&'static str, &'static str)>,
     /// The rows giving talent points, each with how many (513).
     talent_points: Vec<(&'static str, u32)>,
+    /// The rows giving cores, each with how many (665).
+    cores: Vec<(&'static str, u32)>,
 }
 
 fn effects() -> &'static Effects {
@@ -602,6 +604,7 @@ fn effects() -> &'static Effects {
                     TechEffect::Ship { ship } => ix.ships.entry(ship.as_str()).or_default().push(id),
                     TechEffect::Axiom { sector } => ix.axioms.push((id, sector.as_str())),
                     TechEffect::TalentPoints { amount } => ix.talent_points.push((id, *amount)),
+                    TechEffect::Cores { amount } => ix.cores.push((id, *amount)),
                 }
             }
         };
@@ -627,7 +630,7 @@ pub fn headroom(g: &GameState, key: &str) -> Fx {
     let c = content();
     let mut h = Fx::ONE;
     for t in c.earth_tech_tracks.iter().filter(|t| t.lever.key == key) {
-        let full = lever_factor_at(t, track_rows(&t.id).len() as u32);
+        let full = lever_factor_at(t, rows_now(g, &t.id).count() as u32);
         let now = lever_factor(g, t);
         if now > Fx::ZERO && full > now {
             h = h * (full / now);
@@ -688,6 +691,17 @@ pub(crate) fn track_rows(track: &str) -> &'static [&'static EarthTech] {
         })
         .get(track)
         .map_or(&[], Vec::as_slice)
+}
+
+/// (665, Matt) There is such a row: one of Act 3's only once Chorus Tech is open. Before that its slot is
+/// an empty one: not shown, not counted, and never reached.
+pub fn exists(g: &GameState, u: &EarthTech) -> bool {
+    !u.act3 || super::chorus::open(g)
+}
+
+/// `track`'s rows that there are now ([`exists`]), in row order.
+pub fn rows_now<'a>(g: &'a GameState, track: &str) -> impl Iterator<Item = &'static EarthTech> + 'a {
+    track_rows(track).iter().copied().filter(move |u| exists(g, u))
 }
 
 /// The last row any track of `c` has an upgrade in (the content check's, before a config is read).
@@ -773,6 +787,14 @@ pub fn talent_points(g: &GameState) -> Vec<(&'static str, u32)> {
         return Vec::new();
     }
     effects().talent_points.iter().copied().filter(|(id, _)| reached(g, id)).collect()
+}
+
+/// The cores the held rows give this timeline (665, `chorus::cores`).
+pub fn cores(g: &GameState) -> u32 {
+    if none_held(g) {
+        return 0;
+    }
+    effects().cores.iter().filter(|(id, _)| reached(g, id)).map(|(_, n)| n).sum()
 }
 
 /// The held rows' extra output of `command`'s `resource` each execution, summed (271).
@@ -867,6 +889,9 @@ pub fn grant_row(g: &mut GameState, id: &str) -> Result<(), String> {
     let Some((row, part)) = content().earth_tech_any(id) else {
         return Err(format!("cheat: unknown Earth Tech row {id:?}"));
     };
+    if !exists(g, row) {
+        return Err(format!("cheat: Earth Tech row {id:?} opens with Chorus Tech"));
+    }
     if part.is_some() {
         reach(g, &row.id);
     }
@@ -888,7 +913,7 @@ pub fn advance(r: &Rules, g: &mut GameState) {
         }
         let pts = points(g, &track.id);
         for t in track_rows(&track.id) {
-            if reached(g, &t.id) {
+            if reached(g, &t.id) || !exists(g, t) {
                 continue;
             }
             if pts < threshold(r, t.row) {

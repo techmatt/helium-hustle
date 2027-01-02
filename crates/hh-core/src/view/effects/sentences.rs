@@ -137,9 +137,9 @@ pub(super) fn reward_sentence(
                 words(*credits)
             )
         }
-        // 664: this timeline's, to spend in Chorus Tech.
-        ProjectReward::Cores { amount: 1 } => "You get 1 core for Chorus Tech.".to_string(),
-        ProjectReward::Cores { amount } => format!("You get {amount} cores for Chorus Tech."),
+        // 664: this timeline's, to spend in Chorus Tech; 665: a project that gives them doesn't repeat.
+        ProjectReward::Cores { amount: 1 } => "Once a timeline, you get 1 core for Chorus Tech.".to_string(),
+        ProjectReward::Cores { amount } => format!("Once a timeline, you get {amount} cores for Chorus Tech."),
         ProjectReward::DemandMult { good, value } => {
             let higher = *value > Fx::ONE;
             format!("{} launches pay {} {}.", res_name(good), pct(*value), if higher { "more" } else { "less" })

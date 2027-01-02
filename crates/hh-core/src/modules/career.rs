@@ -339,6 +339,11 @@ pub fn project_met(r: &Rules, g: &GameState, p: &crate::content::Project) -> boo
     super::projects::completed(g, &p.id) || project_known(r, g, p)
 }
 
+/// (665) Research `x` is one the player has met: on sale now, bought, or on sale at any point this career.
+pub fn research_met(g: &GameState, x: &crate::content::Research) -> bool {
+    super::research::shown(g, x) || super::research::owned(g, x) || g.career.unlocked.research.contains(&x.id)
+}
+
 /// (376) The Programs editor lists Earth Tech track `t`: open at any point this career.
 pub fn track_known(r: &Rules, g: &GameState, t: &crate::content::EarthTechTrack) -> bool {
     g.career.unlocked.tracks.contains(&t.id) || super::earth_tech::track_open(r, g, t)

@@ -33,6 +33,8 @@ pub struct ResearchView {
     pub requires: Option<Text>,
     pub done: bool,
     pub visible: bool,
+    /// (665) The player has met it (`career::research_met`): a program row that names it shows its card.
+    pub met: bool,
     pub affordable: bool,
     /// (398) The science still missing for its price, none once the stock covers it
     /// (`research::short_of`).
@@ -78,6 +80,7 @@ fn card(r: &Rules, g: &GameState, item: &'static Research, skip: bool) -> Resear
         requires: item.requires.as_deref(),
         done: research::owned(g, item),
         visible: research::shown(g, item),
+        met: crate::modules::career::research_met(g, item),
         affordable: research::buyable_at(g, item, cost, &over_cap),
         short: research::short_of(g, cost),
         over_cap,

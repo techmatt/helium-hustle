@@ -164,6 +164,8 @@ pub struct UpgradeView {
     /// Its name shows (270): reached, seen in an earlier timeline, its open track's next row
     /// not reached, or a row shown from the start (`shown`). Otherwise "??".
     pub known: bool,
+    /// (665) One of Act 3's: drawn in Act 3's own look. Not sent at all until Chorus Tech is open.
+    pub act3: bool,
     /// Its "Pick one" branches, if it has any.
     pub parts: Vec<TechPartView>,
     /// What it does, as effect lines (289, `effects::tech`; a "Pick one": on its parts), and
@@ -281,12 +283,10 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
         .iter()
         .map(|tr| {
             let is_open = et::track_open(r, g, tr);
-            // The track's rows in content order (305: found once, not filtered per track).
-            let rows = et::track_rows(&tr.id);
-            let last = rows.last().map(|u| u.id.as_str());
-            let upgrades = rows
-                .iter()
-                .map(|&u| {
+            // The track's rows in content order, those there are now.
+            let last = et::track_rows(&tr.id).last().map(|u| u.id.as_str());
+            let upgrades = et::rows_now(g, &tr.id)
+                .map(|u| {
                     let capstone = last == Some(u.id.as_str());
                     let reached = day_of(&u.id).is_some();
                     let parts = u
@@ -316,6 +316,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                         seen_in: s.seen.get(&u.id).copied(),
                         capstone,
                         known: et::row_known(r, g, u),
+                        act3: u.act3,
                         parts,
                         effects: Shown::new(skip, "effects", || fx_lines::tech(&u.effects, Some(&u.id))),
                         addon_effects: Shown::new(skip, "addon_effects", || {

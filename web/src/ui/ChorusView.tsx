@@ -4,10 +4,11 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import type { ChorusPickView, ChorusView as CView, CoreSource, View } from '../engine';
-import { andList } from '../format';
+import { andList, num } from '../format';
 import { panelText } from '../panelText';
 import { saidText } from '../said';
 import { act, type Store } from '../store';
+import { Act3Mark } from './Act3';
 import { CostLine, PanelLine, navShown } from './common';
 import { thingHelp } from './helpText';
 import type { Takeover } from './Takeover';
@@ -78,18 +79,31 @@ function Cores({ c }: { c: CView }) {
   );
 }
 
-/** A project or research item that gives cores: its price now, or that it has given all it can. */
+/** What gives cores once a timeline: its price now (an Earth Tech row: the points to go), or that it is done. */
 function Source({ v, x }: { v: View; x: CoreSource }) {
-  const how = x.kind === 'research' ? 'chorus.source_research' : x.repeats ? 'chorus.source_project' : 'chorus.source_project_once';
+  const cores = coresText(x.gives);
   return (
-    <div class="ch-source" data-source={x.id} data-given={x.given}>
+    <div class="ch-source" data-source={x.id} data-done={x.done}>
       <div class="ch-source-head">
-        <b {...thingHelp(x.kind, x.id)}>{x.name}</b>
-        {x.done ? <span class="muted">{panelText('chorus.source_done')}</span> : <CostLine v={v} cost={Object.fromEntries(x.costs)} />}
+        {x.kind === 'earth_tech' ? (
+          <b>
+            <Act3Mark /> {x.name}
+          </b>
+        ) : (
+          <b {...thingHelp(x.kind, x.id)}>{x.name}</b>
+        )}
+        {x.done ? (
+          <span class="muted">{panelText('chorus.source_done')}</span>
+        ) : x.row ? (
+          <span class="muted">{panelText('chorus.source_points', { points: num(Number(x.row.left)) })}</span>
+        ) : (
+          <CostLine v={v} cost={Object.fromEntries(x.costs)} />
+        )}
       </div>
       <p class="muted small">
-        {panelText(how, { cores: coresText(x.gives) })}
-        {x.given > 0 && <span class="ch-given"> {panelText('chorus.source_given', { cores: coresText(x.given) })}</span>}
+        {x.row
+          ? panelText('chorus.source_earth_tech', { level: x.row.level, track: x.row.track, cores })
+          : panelText(x.kind === 'research' ? 'chorus.source_research' : 'chorus.source_project', { cores })}
       </p>
     </div>
   );

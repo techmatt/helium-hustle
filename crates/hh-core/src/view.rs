@@ -63,7 +63,7 @@ pub use self::adversaries::{
 pub use self::battle_ahead::{BattleAhead, WaveAhead};
 pub use self::battle_summary::{summarize as battle_summary, BattleSummary, EarthSide, Help, Row, SwarmSide};
 pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
-pub use self::chorus::{ChorusView, CoreSource, PickState, PickTrack, PickView, RowAhead};
+pub use self::chorus::{ChorusView, CoreRow, CoreSource, PickState, PickTrack, PickView, RowAhead};
 pub use self::commands::CommandView;
 #[cfg(test)]
 pub(crate) use self::cortex::build as cortex_view;

@@ -941,6 +941,8 @@ export interface ResearchView {
   requires: string | null;
   done: boolean;
   visible: boolean;
+  /** (665) The player has met it: a program row that names it shows its card. */
+  met: boolean;
   affordable: boolean;
   /** (398) The science still missing for its price; null once the stock covers it. */
   short: Fx | null;
@@ -1122,6 +1124,8 @@ export interface ProjectView {
   id: string;
   name: string;
   description: string;
+  /** (665) The player has met it: a program row that names it shows its card. */
+  met: boolean;
   /** How long its completions last: this timeline, or forever. */
   scope: 'timeline' | 'forever';
   /** (558) Unfinished, and a timeline's end loses what is paid in: its card says so. */
@@ -1723,6 +1727,8 @@ export interface EarthTechUpgradeView {
   /** Its name shows (270): reached, seen before, its open track's next row, or a row shown
    * from the start. Otherwise "??". */
   known: boolean;
+  /** (665) One of Act 3's: drawn in Act 3's own look (ui/Act3.tsx). Not sent until Chorus Tech is open. */
+  act3: boolean;
   parts: EarthTechPartView[];
   /** What it does, as effect lines (289; a "Pick one": on its parts), and its add-on's
    * (268: a second, smaller effect held with the row; empty for a row without). */
@@ -2098,20 +2104,20 @@ export interface AtlasSpike {
   full_height: Fx;
 }
 
-/** A source of cores (hh-core `view::CoreSource`): a project or a research item. */
+/** A source of cores (hh-core `view::CoreSource`), once a timeline: a project, a research item or an
+ * Earth Tech row. */
 export interface CoreSource {
-  kind: 'project' | 'research';
+  kind: 'project' | 'research' | 'earth_tech';
   id: string;
   name: string;
-  /** Cores each completion gives, and those it gave this timeline. */
+  /** Cores it gives a timeline. */
   gives: number;
-  given: number;
-  /** It can be had again this timeline, each time at a higher price. */
-  repeats: boolean;
-  /** It has given all it can this timeline. */
+  /** It has given them this timeline. */
   done: boolean;
-  /** Its price now, by resource (none once done). */
+  /** Its price now, by resource (none once done, nor for a row). */
   costs: [string, Fx][];
+  /** Where an Earth Tech row is: its track's name, its Tech level and the points still to go. */
+  row: { track: string; level: number; left: Fx } | null;
 }
 
 /** One of Chorus Tech's picks (hh-core `view::PickView`). */

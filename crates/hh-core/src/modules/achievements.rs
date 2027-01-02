@@ -42,7 +42,8 @@ impl Params {
 }
 
 /// What the player does by hand with `a` that a program line can do (532), if it is such a thing.
-/// The rest never break a hands-free run or timeline: no line can do them.
+/// The rest never break a hands-free run or timeline: no line can do them. Nor does one of these that
+/// changes nothing ([`note_hand`], [`forget_idle`]).
 pub fn hand_act(g: &GameState, a: &Action) -> Option<HandAct> {
     use HandAct as H;
     Some(match a {
@@ -60,10 +61,7 @@ pub fn hand_act(g: &GameState, a: &Action) -> Option<HandAct> {
         Action::Research { .. } => H::Research,
         Action::SetProjectRate { .. } => H::Fund,
         Action::SetAtlasShare { .. } => H::Atlas,
-        // 663: setting what is already set changes nothing.
-        Action::SetReserve { resource, reserve } if super::reserves::changes(g, resource, *reserve) => H::Reserve,
-        Action::SetReservesOn { on } if *on == g.career.reserves.off => H::Reserve,
-        Action::SetReserve { .. } | Action::SetReservesOn { .. } => return None,
+        Action::SetReserve { .. } | Action::SetReservesOn { .. } => H::Reserve,
         // A `focus` line names a track or more: none ticked is the player's alone.
         Action::SetEarthTechTrack { track, on: false } if g.saga.earth_tech.ticked.iter().all(|t| t == track) => {
             return None;
@@ -108,10 +106,11 @@ pub fn hand_act(g: &GameState, a: &Action) -> Option<HandAct> {
 /// Marks what the player action `a`, about to be applied, does to the run and the timeline (532): a
 /// [`hand_act`] after the run's first day ends a hands-free run, and one after the first day
 /// of the timeline's first run a hands-free timeline. A Retire ends the timeline's any day, the
-/// run's never (the run is over). An edit of blank lines alone (492) is no edit. The first one stands.
-pub fn note_hand(g: &mut GameState, a: &Action) {
+/// run's never (the run is over). A program left with the lines it had, blank ones aside (492, 665), is no
+/// edit. The first one stands.
+pub fn note_hand(r: &Rules, g: &mut GameState, a: &Action) {
     let Some(what) = hand_act(g, a) else { return };
-    if super::programs::blanks_only(g, a) {
+    if super::programs::same_program(r, g, a) {
         return;
     }
     let (run, first_day) = (g.career.run_number, g.run.day == 0);
@@ -124,6 +123,32 @@ pub fn note_hand(g: &mut GameState, a: &Action) {
         if retire || !(first_day && run == t.first_run) {
             t.hand.get_or_insert(step);
         }
+    }
+}
+
+/// (665, Matt) After the action: one that left the game as it was (`was`, a rate set to what it already is)
+/// did nothing by hand, so the marks [`note_hand`] made go. The order the same talents were taken in, which
+/// loading their saved list again resets, is no change.
+pub fn forget_idle(was: &GameState, g: &mut GameState) {
+    let marks = |g: &GameState| (g.run.hand, g.saga.timeline.as_ref().map(|t| t.hand));
+    fn put(g: &mut GameState, (run, timeline): (Option<HandStep>, Option<Option<HandStep>>)) {
+        g.run.hand = run;
+        if let (Some(t), Some(hand)) = (g.saga.timeline.as_mut(), timeline) {
+            t.hand = hand;
+        }
+    }
+    let made = marks(g);
+    if made == marks(was) {
+        return;
+    }
+    let mut left = g.clone();
+    put(&mut left, marks(was));
+    left.career.cortex.order.clone_from(&was.career.cortex.order);
+    if let (Some(plan), Some(before)) = (&mut left.career.cortex_plan, &was.career.cortex_plan) {
+        plan.order.clone_from(&before.order);
+    }
+    if left == *was {
+        put(g, marks(was));
     }
 }
 

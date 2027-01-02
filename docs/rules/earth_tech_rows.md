@@ -48,6 +48,11 @@ keys: Industry `earth_production_mult` ([production.md](production.md)), Aerospa
 `intel_growth_mult` ([scouts.md](scouts.md)). The view shows each open track's
 line and factor.
 
+**Act 3's rows** (Matt, Jan 1; 665): a content row with `"act3": true` exists only once Chorus Tech is open
+([chorus.md](chorus.md); `earth_tech::exists`). Until then its slot is an empty one in every way: not sent to the page,
+not reached whatever the track's points, no part of the lever, and a level as any empty slot is. The day Chorus Tech opens
+on a track past it, it is reached. Today's one is Fringe Core, which gives a core (`cores {amount}`, an `act3` row's alone).
+
 **What shows** (Matt, Dec 5; 270; `UpgradeView::known`): a row shows its name once reached, once
 seen in an earlier timeline, while it is its open track's next row not reached, or from the
 start when its content row says `"shown": true` (Artificial Cognition, 271); every other row is "??". A locked
@@ -76,7 +81,8 @@ value}`, more output on each execution (Theorize's Insight, `programs::flows`); 
 run day per swarm scout alive, under the source `scout_study` (in the run's day after the
 speculators' countdown, before Earth's share is sent and the day's rate and clamp, so the funnel counts it;
 `earth_tech::scout_science`); `talent_points {amount}` (513), talent points while the row is held
-(`earth_tech::talent_points`, in `cortex::points`).
+(`earth_tech::talent_points`, in `cortex::points`); `cores {amount}` (665), cores while the row is held
+(`earth_tech::cores`, in `chorus::cores`).
 
 ## Rows
 

@@ -14,7 +14,7 @@ import { VariableLine } from './ProgramText';
 import { lineText } from './programWords';
 import { canIndent, chainLine, depthOf, moveLines, noteLead, removeLine, rowOf, setIndent } from './programEdit';
 import { editProgram } from './programStore';
-import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
+import { tip, buttonTip, cardLockedLine, lineThing, thingHelp, thingMet } from './helpText';
 import { Grip, SlotReason, keptNote, loadBreakTip, passSentence } from './lineResult';
 import { panelText } from '../panelText';
 import { saidText } from '../said';
@@ -204,7 +204,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             const typed = varText ?? lineText(v, e);
             const said = error ? typed.trim().replace(/:$/, '') : typed;
             const thing = varText === null && !error ? lineThing(e, !!v.earth_tech, v.chorus?.picks.map((p) => p.id)) : null;
-            const card = thing && thingHelp(thing.kind, thing.id, locked ? null : capitalize(tail.slice(2)), cardLocked);
+            const card = thing && thingMet(v, thing) && thingHelp(thing.kind, thing.id, locked ? null : capitalize(tail.slice(2)), cardLocked);
             return (
               <li
                 key={`${i}-${e.op}`}

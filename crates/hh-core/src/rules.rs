@@ -140,7 +140,7 @@ impl Rules {
     pub fn apply(&self, g: &mut GameState, a: &Action) -> Result<(), String> {
         let mut h = g.clone();
         // Before the action: a Retire replaces the run and marks the timeline it is made in.
-        achievements::note_hand(&mut h, a);
+        achievements::note_hand(self, &mut h, a);
         match a {
             Action::Buy { building } => economy::buy(self, &mut h, building),
             Action::Sell { building } => economy::sell(self, &mut h, building),
@@ -205,6 +205,7 @@ impl Rules {
             Action::DeleteTalents { setup } => cortex::delete_setup(&mut h, *setup),
             Action::ImportTalents { talents } => cortex::import_setups(self, &mut h, talents),
         }?;
+        achievements::forget_idle(g, &mut h);
         programs::settle_start(self, &mut h, a);
         events::trim_activity(self, &mut h);
         *g = h;

@@ -2543,6 +2543,14 @@ Fringe Axiom II
 ### `earth_tech:fringe_axiom_2.description` e3b0c442
 
 
+### `earth_tech:fringe_core.name` 6c267eca draft
+
+Fringe Core
+
+### `earth_tech:fringe_core.description` 91b25e5a draft
+
+Dr. Quinn's group rebuilds a core by itself.
+
 ### `earth_tech:swarm_jammer_design.name` 36da86a2
 
 Swarm Jammer
@@ -5237,21 +5245,21 @@ You start each timeline with {count} cores.
 
 Earn more this timeline
 
-### `panels:chorus.source_project.text` 34696535
+### `panels:chorus.source_project.text` d420fd3c
 
-Fund this project on the Projects page. Each time you finish it, you get {cores} and its price rises.
-
-### `panels:chorus.source_project_once.text` ae6b819e
-
-Fund this project on the Projects page to get {cores}.
+Fund this project once a timeline to get {cores}.
 
 ### `panels:chorus.source_research.text` 26d1a3c2
 
 Research it once a timeline to get {cores}. You keep it until the timeline ends.
 
-### `panels:chorus.source_given.text` b9479d55
+### `panels:chorus.source_earth_tech.text` 9d060e3f
 
-{cores} this timeline
+Reach Tech level {level} on the {track} track once a timeline to get {cores}.
+
+### `panels:chorus.source_points.text` eb0de18e
+
+{points} points to go
 
 ### `panels:chorus.source_done.text` 3fabdf1d
 

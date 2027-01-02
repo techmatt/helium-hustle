@@ -2,7 +2,7 @@
 // `term_help.<id>` rows (349: the nav tiles have no card), and the attributes that give an element its card.
 // Kept apart from common.tsx so icons.tsx can read it without an import cycle.
 
-import { engine, type LineFix, type Opened, type VariableLife } from '../engine';
+import { engine, type LineFix, type Opened, type VariableLife, type View } from '../engine';
 import { panelText, type PanelTextRow } from '../panelText';
 import { isVariable } from './programEdit';
 import { multiValues } from './multiTarget';
@@ -87,6 +87,13 @@ export function lineThing(e: { op: string; building?: string; verb?: string; tar
   if (pick && picks.includes(pick)) return { kind: 'chorus', id: pick };
   if (earthTech && e.op === 'act' && e.verb === 'pick' && e.target) return { kind: 'part', id: e.target };
   return null;
+}
+
+/** (665) Research or a project the player hasn't met has no card on the line that names it; the rest do. */
+export function thingMet(v: View, { kind, id }: { kind: ThingKind; id: string }): boolean {
+  if (kind === 'research') return [...v.research, ...v.kept_research].some((x) => x.id === id && x.met);
+  if (kind === 'project') return v.projects.some((x) => x.id === id && x.met);
+  return true;
 }
 
 /** A saved program's preview card (344): the library slot's name, then its lines. */

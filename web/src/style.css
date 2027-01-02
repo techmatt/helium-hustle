@@ -81,6 +81,7 @@
   --et-space: #2f6bc9;
   --et-society: #23864a;
   --et-fringe: #7b4bc0;
+  --act3: #b3246f;
   /* (387) The Programs Text mode's colors, the palette's hues: control flow the accent text,
      verbs --info, named things the teal, numbers the violet, variables the red axis; (616) quoted
      texts the green. */
@@ -170,6 +171,7 @@
   --et-space: #8ab4f8;
   --et-society: #62d98b;
   --et-fringe: #c39bf0;
+  --act3: #ff8cc6;
   --syn-control: #f7b955;
   --syn-verb: #8ab4f8;
   --syn-thing: #4fd6dc;
@@ -6338,6 +6340,30 @@ button.big.popup-pause {
 .et-halo {
   pointer-events: none;
 }
+/* Act 3's own look (665, ui/Act3.tsx): a hexagon in its own color, as a node's socket or as the small mark
+   beside a name. */
+.act3-mark {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.3em;
+  vertical-align: -0.12em;
+  color: var(--act3);
+}
+.act3-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.act3-mark circle {
+  fill: currentColor;
+}
+.et-act3 .et-disc,
+.et-act3 .et-bezel {
+  stroke: var(--act3);
+  stroke-linejoin: round;
+}
 .et-chain {
   position: relative;
   height: 118px;
@@ -7939,9 +7965,6 @@ button.big.popup-pause {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
-}
-.ch-given {
-  color: var(--text);
 }
 .ch-cards {
   align-items: stretch;

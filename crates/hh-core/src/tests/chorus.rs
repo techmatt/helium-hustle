@@ -165,6 +165,9 @@ fn nothing_names_it_before_the_first_win() {
     for id in ["resonance_theory", "core_reconstruction"] {
         assert!(!hidden_rows.iter().any(|x| x == id), "{id} isn't sent at all: {hidden_rows:?}");
     }
+    let sent = |x: &serde_json::Value| x["upgrades"].as_array().unwrap().iter().any(|u| u["id"] == CORE_ROW);
+    let tracks = v["earth_tech"]["tracks"].as_array().unwrap();
+    assert!(tracks.len() == 4 && !tracks.iter().any(sent), "the Fringe row isn't sent at all");
     let mut said: Vec<String> = Vec::new();
     let mut walk = vec![("view".to_string(), v)];
     while let Some((at, x)) = walk.pop() {
@@ -198,7 +201,8 @@ fn nothing_names_it_before_the_first_win() {
         let lock = crate::modules::programs::locked(&r, &g, &e);
         assert_eq!(lock.as_deref(), Some("not open yet"), "{text}");
     }
-    let mut words: Vec<String> = vec!["chorus".into(), "resonance theory".into(), "core reconstruction".into()];
+    let mut words: Vec<String> =
+        vec!["chorus".into(), "resonance theory".into(), "core reconstruction".into(), "fringe core".into()];
     words.extend(content().chorus_tech.iter().map(|p| p.name.to_lowercase()));
     for s in &said {
         let low = s.to_lowercase();
@@ -208,8 +212,7 @@ fn nothing_names_it_before_the_first_win() {
     }
 }
 
-/// The two sources: a project that repeats at 1.5 times the price, and a research item bought once a
-/// timeline and held through its runs.
+/// Two of the sources: a project and a research item, each once a timeline and held through its runs.
 #[test]
 fn cores_come_from_the_project_and_the_research() {
     let r = rules();
@@ -218,9 +221,17 @@ fn cores_come_from_the_project_and_the_research() {
     assert!(projects::unlocked(&r, &g, p));
     let price = |g: &GameState| (projects::cost(&r, g, p, "credits"), projects::cost(&r, g, p, "science"));
     assert_eq!(price(&g), (f("100000"), f("3000")));
+    let fund = |g: &mut GameState| {
+        let (project, resource) = ("core_reconstruction".into(), "credits".into());
+        r.apply(g, &Action::SetProjectRate { project, resource, rate: f("1") })
+    };
+    fund(&mut g).unwrap();
     nearly_paid(&r, &mut g, "core_reconstruction");
     r.advance(&mut g, 1);
-    assert_eq!((chorus::free(&r, &g), price(&g)), (2, (f("150000"), f("4500"))));
+    assert_eq!(chorus::free(&r, &g), 2);
+    // Done for the timeline (665).
+    let done = |g: &GameState| projects::finished(g, p) && !projects::unlocked(&r, g, p);
+    assert!(done(&g) && fund(&mut g).is_err());
     // Bought in one run, held in the next, and bought again only in the next timeline.
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     set(&mut g, "science", "20000");
@@ -234,11 +245,91 @@ fn cores_come_from_the_project_and_the_research() {
     assert!(g.run.research.contains("resonance_theory"), "still bought");
     let c = panel(&r, &g);
     assert_eq!((c.free, c.spent), (2, 1));
-    let given: Vec<_> = c.sources.iter().map(|s| (s.id, s.given, s.done)).collect();
-    assert_eq!(given, [("core_reconstruction", 1, false), ("resonance_theory", 1, true)]);
+    let given: Vec<_> = c.sources.iter().map(|s| (s.id, s.gives, s.done, s.costs.len())).collect();
+    assert_eq!(given, [("core_reconstruction", 1, true, 0), ("resonance_theory", 1, true, 0), (CORE_ROW, 1, false, 0)]);
+    assert!(done(&g), "still done after a retirement");
     fall(&r, &mut g);
+    assert!(projects::unlocked(&r, &g, p), "open again in the next timeline");
     assert!(!g.run.research.contains("resonance_theory"));
     assert_eq!((chorus::free(&r, &g), chorus::spent(&g), price(&g).0), (1, 0, f("100000")));
+}
+
+/// The Fringe row that gives a core (665).
+const CORE_ROW: &str = "fringe_core";
+
+/// Puts `n` points on Fringe.
+fn fringe_at(g: &mut GameState, n: Fx) {
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("fringe".into(), n);
+}
+
+/// Reached, the row gives one core for the timeline, listed as the other sources are.
+#[test]
+fn a_fringe_row_gives_a_core() {
+    let r = rules();
+    let mut g = game(&r);
+    let at = earth_tech::threshold(&r, 11);
+    fringe_at(&mut g, at - f("10"));
+    let row = |g: &GameState| panel(&r, g).sources.into_iter().find(|s| s.id == CORE_ROW).unwrap();
+    let s = row(&g);
+    let to = s.row.as_ref().unwrap();
+    assert_eq!((s.gives, s.done, to.track, to.level, to.left), (1, false, "Fringe", 11, f("10")));
+    let node = |g: &GameState| {
+        let v = r.view(g);
+        let fringe = v.earth_tech.as_ref().unwrap().tracks.iter().find(|t| t.id == "fringe").unwrap().clone();
+        let u = fringe.upgrades.iter().find(|u| u.id == CORE_ROW).unwrap().clone();
+        (u.row, u.act3, u.reached, u.capstone)
+    };
+    assert_eq!(node(&g), (11, true, false, false));
+    r.advance(&mut g, 1);
+    assert_eq!(chorus::free(&r, &g), 1, "its other rows alone");
+    let rows = earth_tech::rows_reached(&g, "fringe");
+    fringe_at(&mut g, at);
+    r.advance(&mut g, 1);
+    assert_eq!((chorus::free(&r, &g), earth_tech::rows_reached(&g, "fringe")), (2, rows + 1));
+    assert!(row(&g).done && node(&g).2);
+    retire(&r, &mut g);
+    assert_eq!(chorus::free(&r, &g), 2);
+    fall(&r, &mut g);
+    assert!(chorus::free(&r, &g) == 1 && !row(&g).done);
+}
+
+/// Before Chorus Tech opens the slot is an empty one: no row, no lever, no name, whatever the track's points. The
+/// day it opens with the track past it, it is reached.
+#[test]
+fn the_fringe_row_is_an_empty_slot_until_chorus_tech_opens() {
+    let r = rules();
+    let mut g = later(&r, 7);
+    let end = earth_tech::threshold(&r, 12);
+    fringe_at(&mut g, end);
+    r.advance(&mut g, 1);
+    let fringe = |g: &GameState| {
+        let v = r.view(g);
+        v.earth_tech.as_ref().unwrap().tracks.iter().find(|t| t.id == "fringe").unwrap().clone()
+    };
+    let t = fringe(&g);
+    assert!(t.upgrades.len() == 10 && t.upgrades.iter().all(|u| u.reached && u.row != 11), "a blank slot");
+    assert!(t.upgrades.last().unwrap().capstone);
+    assert_eq!((t.level, t.lever_rows, t.lever), (12, 10, f("0.6")));
+    assert!(!earth_tech::reached(&g, CORE_ROW) && !g.saga.earth_tech.seen.contains_key(CORE_ROW));
+    let cheat = Action::Cheat { cheat: Cheat::EarthTechRow { upgrade: CORE_ROW.into() } };
+    assert!(r.apply(&mut g, &cheat).is_err(), "nor by a cheat");
+    open(&mut g);
+    r.advance(&mut g, 1);
+    let t = fringe(&g);
+    assert_eq!((t.level, t.lever_rows, t.lever, t.upgrades.len()), (12, 11, f("0.56"), 11));
+    assert_eq!(chorus::free(&r, &g), 2);
+}
+
+/// The sim players, the golden game and the content hold no second source that repeats (Matt, Jan 1; 665).
+#[test]
+fn every_source_gives_one_core_a_timeline() {
+    let r = rules();
+    let g = game(&r);
+    let c = panel(&r, &g);
+    assert_eq!(c.sources.len(), 3);
+    assert!(c.sources.iter().all(|s| s.gives == 1));
+    let p = content().project("core_reconstruction").unwrap();
+    assert!(p.repeat.is_none() && projects::max_rate(&r, &g, p, "credits") > Fx::ZERO);
 }
 
 /// What a pick's effect reads now.

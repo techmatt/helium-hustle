@@ -1210,7 +1210,8 @@ fn the_grid_keeps_matts_row_rulings() {
                 }
             }
         }
-        let empty: Vec<u32> = (1..=12).filter(|k| !rows.iter().any(|u| u.row == *k)).collect();
+        // An Act 3 node stands in an empty slot (665).
+        let empty: Vec<u32> = (1..=12).filter(|k| !rows.iter().any(|u| u.row == *k && !u.act3)).collect();
         let want: &[u32] = match tr.id.as_str() {
             "industry" => &[6, 10],
             "space" => &[10],

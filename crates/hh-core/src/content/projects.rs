@@ -78,8 +78,8 @@ pub enum ProjectReward {
     EarthResearchPerDay {
         amount: Fx,
     },
-    /// Each completion gives `amount` more cores this timeline (664, Core Reconstruction;
-    /// `chorus::cores`).
+    /// `amount` more cores in the timeline it is completed in (664, Core Reconstruction; `chorus::cores`):
+    /// a project of the timeline's that doesn't repeat (Matt, Jan 1; 665).
     Cores {
         amount: u32,
     },

@@ -32,6 +32,8 @@ pub struct ProjectView {
     /// Fundable now (`projects::unlocked`): its unlock holds and it isn't done; a repeatable
     /// one is never done.
     pub unlocked: bool,
+    /// (665) The player has met it (`career::project_met`): a program row that names it shows its card.
+    pub met: Shown<bool>,
     /// Completed at least once in its scope: a repeatable row (a ship class, a grant) reads true
     /// after its first build, so ask `unlocked` whether it can still be funded (299).
     pub completed: bool,
@@ -105,6 +107,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             keep: super::keep::project(g, p.scope),
             one_timeline: super::keep::one_timeline(g, p),
             unlocked: projects::unlocked(r, g, p),
+            met: Shown::new(skip, "met", || crate::modules::career::project_met(r, g, p)),
             completed: projects::completed(g, &p.id),
             completions: projects::completions(g, p),
             repeatable: p.repeat.is_some(),

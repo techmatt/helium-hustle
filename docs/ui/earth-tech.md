@@ -90,6 +90,10 @@ open, says "This track grows only from Focus, its own project, and the Earth Tec
   effect, pick options and card, and a track not open yet shows, all unmarked, as a player
   sees them once unlocked (Matt, Dec 14). Display only, from the view's `name`,
   `description` and `parts`: no action, nothing recorded as seen, not cheated.
+- **Act 3's look** (665, Matt: never color alone; `ui/Act3.tsx`): a node the engine marks `act3` has a hexagon for its
+  socket, in Act 3's own color (`--act3`) in every state, and the small hexagon mark (`Act3Mark`) before its name in the hover card.
+  The mark stands alone too, for what has no socket: Chorus Tech's list of sources has it, and it is there for a second
+  thing in an existing node. Before Chorus Tech opens the engine sends no such node, so its slot is drawn empty, cheats' reveal included.
 - **Both sides held** (664, the Chorus Tech pick Both Ways): both halves lit, both names under the node, and the card says
   what each side does.
 - **Nav dot:** the tile shows the green dot (`dot-ready`) while a branch waits for a pick.

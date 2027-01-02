@@ -4,7 +4,7 @@
 use serde::Serialize;
 
 use super::{EarthTechView, Text};
-use crate::content::{content, ChorusEffect, ChorusPick, EarthTechTrack, ProjectReward, ResearchEffect};
+use crate::content::{content, ChorusEffect, ChorusPick, EarthTechTrack, ProjectReward, ResearchEffect, TechEffect};
 use crate::fx::Fx;
 use crate::modules::{atlas, chorus, earth_tech as et, economy, projects, research};
 use crate::rules::Rules;
@@ -24,22 +24,30 @@ pub struct ChorusView {
     pub picks: Vec<PickView>,
 }
 
-/// A project or a research item that gives cores this timeline.
+/// A project, a research item or an Earth Tech row that gives cores, once a timeline (665).
 #[derive(Debug, Clone, Serialize)]
 pub struct CoreSource {
-    /// `project` or `research`.
+    /// `project`, `research` or `earth_tech`.
     pub kind: Text,
     pub id: Text,
     pub name: Text,
-    /// Cores one completion or purchase gives, and those it gave this timeline.
+    /// Cores it gives a timeline.
     pub gives: u32,
-    pub given: u32,
-    /// It can be had again this timeline, each at a higher price.
-    pub repeats: bool,
-    /// It has given all it can this timeline.
+    /// It has given them this timeline.
     pub done: bool,
-    /// Its price now, by resource id.
+    /// Its price now, by resource id (none once done, nor for a row).
     pub costs: Vec<(Text, Fx)>,
+    /// Where an Earth Tech row is, and how far its track is from it.
+    pub row: Option<CoreRow>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CoreRow {
+    pub track: Text,
+    /// Its Tech level.
+    pub level: u32,
+    /// The points its track still needs.
+    pub left: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -88,18 +96,17 @@ fn sources(r: &Rules, g: &GameState) -> Vec<CoreSource> {
     for p in &c.projects {
         let gives: u32 =
             p.rewards.iter().map(|w| if let ProjectReward::Cores { amount } = w { *amount } else { 0 }).sum();
-        if gives > 0 && projects::unlocked(r, g, p) {
-            let done = projects::finished(g, p);
+        let done = projects::finished(g, p);
+        if gives > 0 && (done || projects::unlocked(r, g, p)) {
             let costs = projects::cost_ids(p).into_iter().map(|res| (res, projects::cost(r, g, p, res)));
             out.push(CoreSource {
                 kind: "project",
                 id: &p.id,
                 name: &p.name,
                 gives,
-                given: gives.saturating_mul(projects::completions(g, p)),
-                repeats: p.repeat.is_some(),
                 done,
                 costs: if done { Vec::new() } else { costs.collect() },
+                row: None,
             });
         }
     }
@@ -113,11 +120,31 @@ fn sources(r: &Rules, g: &GameState) -> Vec<CoreSource> {
                 id: &x.id,
                 name: &x.name,
                 gives,
-                given: if done { gives } else { 0 },
-                repeats: false,
                 done,
                 costs: if done { Vec::new() } else { vec![("science", research::price(r, g, x))] },
+                row: None,
             });
+        }
+    }
+    for t in c.earth_tech_tracks.iter().filter(|t| et::track_open(r, g, t)) {
+        for u in et::rows_now(g, &t.id) {
+            let gives: u32 =
+                u.effects.iter().map(|e| if let TechEffect::Cores { amount } = e { *amount } else { 0 }).sum();
+            if gives > 0 {
+                out.push(CoreSource {
+                    kind: "earth_tech",
+                    id: &u.id,
+                    name: &u.name,
+                    gives,
+                    done: et::reached(g, &u.id),
+                    costs: Vec::new(),
+                    row: Some(CoreRow {
+                        track: &t.name,
+                        level: u.row,
+                        left: (et::threshold(r, u.row) - et::points(g, &t.id)).max(Fx::ZERO),
+                    }),
+                });
+            }
         }
     }
     out

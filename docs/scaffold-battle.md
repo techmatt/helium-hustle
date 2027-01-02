@@ -99,4 +99,5 @@ takes at its cap.
   average player's first, and wave 3's own units kept it there when wave 2 grew (559). **The last sizing (Matt, Dec 30; 608)** moved
   `m` alone, to the dearest price at which about half of medium careers have first won by timeline 4 (skilled and casual are readouts), waves, yards
   and intel's rate as they were ([read](../experiments/results/608_scouts_never_escape_and_ship_price/README.md)). `m` is a strong
-  lever: around today's light, 4,000 of its 60,000 credits (its good with them) moved that share by about 15 points. 658's rates and yards have not been read against it.
+  lever: around a light of 60,000 credits, 4,000 of them (its good with them) moved that share by about 15 points. 665 set today's price from
+  659's read, which had 658's rates and yards ([write-up](../experiments/results/659_sim_players_plan_timelines/README.md)).

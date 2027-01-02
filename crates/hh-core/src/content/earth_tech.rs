@@ -60,6 +60,13 @@ pub struct EarthTech {
     /// It shows its name from the start (270), not "??" until it is its track's next row
     /// or seen.
     pub shown: bool,
+    /// (665) One of Act 3's: there is no such row until Chorus Tech is open (`earth_tech::exists`),
+    /// and the page draws it in Act 3's own look.
+    #[serde(default, skip_serializing_if = "crate::state::is_default")]
+    pub act3: bool,
+    /// Its name and text are placeholders, as a Chorus Tech pick's are. No rule reads it.
+    #[serde(default, skip_serializing_if = "crate::state::is_default")]
+    pub draft: bool,
 }
 
 /// The name of a branch the design leaves unnamed.
@@ -122,6 +129,8 @@ pub enum TechEffect {
     Axiom { sector: String },
     /// `amount` more talent points while held (513: the Axiom nodes, `earth_tech::talent_points`).
     TalentPoints { amount: u32 },
+    /// `amount` more of the timeline's cores while held (665, `chorus::cores`): an `act3` row's alone.
+    Cores { amount: u32 },
 }
 
 /// When a held row's modifier applies (271).

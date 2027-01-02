@@ -212,9 +212,6 @@ fn each_hand_action_is_told_by_its_kind() {
         (Action::SetExcessFunding { on: false }, None),
         (Action::SetReserve { resource: s(), reserve: crate::state::Reserve::N(5) }, Some(HandAct::Reserve)),
         (Action::SetReservesOn { on: false }, Some(HandAct::Reserve)),
-        // 663: what changes no reserve is nothing done.
-        (Action::SetReserve { resource: s(), reserve: crate::state::Reserve::Percent(0) }, None),
-        (Action::SetReservesOn { on: true }, None),
         (Action::SetActive { building: s(), active: 0 }, Some(HandAct::Running)),
         (Action::SetAtlasShare { percent: 0 }, Some(HandAct::Atlas)),
         (Action::SetEarthTechFunnel { percent: 0 }, Some(HandAct::EarthTech)),
@@ -238,6 +235,82 @@ fn each_hand_action_is_told_by_its_kind() {
     // No line leaves every track unticked.
     g.saga.earth_tech.ticked = ["industry".to_string()].into();
     assert_eq!(achievements::hand_act(&g, &track(false)), None);
+}
+
+/// (665, Matt) A hand action that leaves the game as it was ends no streak; the same one to another value does.
+#[test]
+fn a_hand_action_that_changes_nothing_ends_no_streak() {
+    use super::fund_up_to::{game, CUTTER};
+    use crate::state::{Reserve, VarValue};
+    let r = rules();
+    let mut g = game(&r);
+    open_meta(&mut g);
+    for (b, n) in [("launch_pad", 2), ("mass_driver", 1), ("solar_panel", 3), ("data_center", 4), ("excavator", 2)] {
+        super::support::own(&mut g, b, n);
+    }
+    let fund = |v: &str| Action::SetProjectRate { project: CUTTER.into(), resource: "credits".into(), rate: f(v) };
+    let good = |x: Option<&str>| x.map(str::to_string);
+    let pad = |x| Action::SetPadGood { pad: 0, good: good(x) };
+    let driver = |x| Action::SetMassDriverGood { good: good(x) };
+    let reserve = |n| Action::SetReserve { resource: "credits".into(), reserve: Reserve::N(n) };
+    let track = |on| Action::SetEarthTechTrack { track: "industry".into(), on };
+    let funnel = |percent| Action::SetEarthTechFunnel { percent };
+    let run = |active| Action::SetActive { building: "excavator".into(), active };
+    let processors = |processors| Action::SetProcessors { program: 0, processors };
+    let start = |n: &str| Action::SetVariable { name: "STAGE".into(), value: VarValue::Number(f(n)) };
+    write(&r, &mut g, "var STAGE = 1\nidle\nfund cutter max up to 3\n");
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "A".into() }).unwrap();
+    for a in [&fund("5"), &pad(Some("titanium")), &driver(Some("titanium")), &reserve(5), &track(true)] {
+        r.apply(&mut g, a).unwrap();
+    }
+    r.apply(&mut g, &Action::SetEarthTechTrack { track: "space".into(), on: true }).unwrap();
+    for a in [&funnel(20), &run(1), &processors(1)] {
+        r.apply(&mut g, a).unwrap();
+    }
+    g.run.day = 5;
+    g.run.hand = None;
+    g.saga.timeline.as_mut().unwrap().hand = None;
+    let order = g.run.loading_priority.clone();
+    let back: Vec<String> = order.iter().rev().cloned().collect();
+    let lines = g.run.programs[0].entries.clone();
+    let from = |n: usize| (0..n as u32).map(Some).collect::<Vec<_>>();
+    let load = Action::LoadLoadout { loadout: 0, program: 0 };
+    let pairs = [
+        (fund("5"), fund("6")),
+        (pad(Some("titanium")), pad(None)),
+        (driver(Some("titanium")), driver(None)),
+        (reserve(5), reserve(6)),
+        (Action::SetReservesOn { on: true }, Action::SetReservesOn { on: false }),
+        (track(true), track(false)),
+        (funnel(20), funnel(30)),
+        (run(1), run(2)),
+        (processors(1), processors(2)),
+        (start("1"), start("2")),
+        (Action::SetLoadingPriority { goods: order }, Action::SetLoadingPriority { goods: back }),
+        (
+            Action::SetProgram { program: 0, entries: lines.clone() },
+            Action::SetProgram { program: 0, entries: lines[..1].to_vec() },
+        ),
+        (
+            Action::EditProgram { program: 0, entries: lines.clone(), from: from(lines.len()) },
+            Action::EditProgram { program: 0, entries: lines[..1].to_vec(), from: from(1) },
+        ),
+        (load.clone(), Action::LoadLoadout { loadout: 0, program: 1 }),
+    ];
+    // Wherever its pointer stands.
+    g.run.programs[0].entry = 1;
+    for (same, other) in pairs {
+        let mut h = g.clone();
+        r.apply(&mut h, &same).unwrap_or_else(|e| panic!("{same:?}: {e}"));
+        assert!(achievements::run_hands_free(&h) && achievements::timeline_hands_free(&h), "{same:?}");
+        let mut h = g.clone();
+        r.apply(&mut h, &other).unwrap_or_else(|e| panic!("{other:?}: {e}"));
+        assert!(!achievements::run_hands_free(&h) && !achievements::timeline_hands_free(&h), "{other:?}");
+    }
+    // The same rate by hand over a line's `up to N` takes its end off (466), which is a change.
+    g.run.project_until.entry(CUTTER.into()).or_default().insert("credits".into(), 3);
+    r.apply(&mut g, &fund("5")).unwrap();
+    assert!(g.run.project_until.is_empty() && !achievements::run_hands_free(&g));
 }
 
 /// Done-when (532): past its first day, funding a project by hand turns the run's marker off, and a

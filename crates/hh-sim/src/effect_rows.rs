@@ -466,6 +466,9 @@ fn tech_effect(e: &TechEffect) -> Vec<Row> {
         TechEffect::TalentPoints { amount } => {
             vec![row("talent points", "add").value(Fx::from_int(i64::from(*amount)))]
         }
+        TechEffect::Cores { amount } => {
+            vec![row("Chorus Tech cores", "add").value(Fx::from_int(i64::from(*amount)))]
+        }
     }
 }
 

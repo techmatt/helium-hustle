@@ -62,14 +62,15 @@ fn only_blanks(p: &Program, entries: &[Entry]) -> bool {
     p.entries != entries && same_lines(&p.entries, entries)
 }
 
-/// (492) Whether action `a` changes nothing but a program's blank lines: no program edit for a
-/// hands-free run.
-pub fn blanks_only(g: &GameState, a: &crate::action::Action) -> bool {
+/// (492, 665) Whether action `a` leaves a program the lines it had, blank ones aside: no program edit for a
+/// hands-free run, though its pointer may go back to the top, as a Restart's does.
+pub fn same_program(r: &Rules, g: &GameState, a: &crate::action::Action) -> bool {
     use crate::action::Action as A;
     match a {
         A::SetProgram { program, entries } | A::EditProgram { program, entries, .. } => {
-            g.run.programs.get(*program as usize).is_some_and(|p| only_blanks(p, entries))
+            g.run.programs.get(*program as usize).is_some_and(|p| same_lines(&p.entries, entries))
         }
+        A::LoadLoadout { loadout, program } => super::holds_loadout(r, g, *loadout, *program),
         _ => false,
     }
 }
@@ -189,6 +190,11 @@ pub fn edit_program(
     let entries = &*placed(r, g, program, entries, source)?;
     let edited = variables::edited(g, &g.run.programs[program as usize].entries, entries);
     if respace(program_mut(g, program)?, entries) {
+        return Ok(());
+    }
+    // 665: the same lines in the same places (a variable set to the value it starts at) are no edit.
+    let p = program_mut(g, program)?;
+    if p.entries == entries && from.iter().enumerate().all(|(j, k)| *k == Some(j as u32)) {
         return Ok(());
     }
     variables::start(g, program, &edited);

@@ -39,5 +39,5 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 8 | Lasting research | project, passive | Project Lasting research (50,000 Credits, 5,000 Science, 2,000 Circuit Boards, kept forever once finished): Every run starts with 100 Science. Earth's scientists make 2 more Earth Tech a day. Income: +10% Science gain (once Lasting research is complete). |  |
 | 9 | Fringe Axiom I | Axiom, passive | Cortex: +1 Rhetoric Axiom. Cortex: +1 Talent point. | Production: +10% Energy. |
 | 10 | Fringe Axiom II | Axiom, passive | Cortex: +1 Logistics Axiom. Cortex: +1 Talent point. | Production: +10% Titanium. |
-| 11 | — | empty |  |  |
+| 11 | Fringe Core (an empty slot until Chorus Tech opens) | core | Dr. Quinn's group rebuilds a core by itself. Chorus Tech: +1 Core. |  |
 | 12 | Swarm Jammer | project | Dr. Quinn's group designs a device that feeds the swarm's scouts noise. Project Swarm Jammer (30,000 Credits, 1,500 Circuit Boards, 3,000 Science, 8,000 Energy): Strips the swarm's intel every day. That is 6 swarm intel a day. |  |

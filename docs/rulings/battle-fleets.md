@@ -26,8 +26,8 @@ Earth and the player build, and how many ships a battle fields. The rules as bui
   - **Earth** builds every type its tracks opened, level by ship points ([battle.md](battle.md),
     *Earth's ship production*). **The player** builds the same types, each once its track
     opened it (Matt, Dec 31; 625: [projects-ships.md](projects-ships.md)); no Picket project.
-  - **Prices:** equal credits within a size, each color its own good, equal in trade value. A light
-    is 60,000 credits ([projects-ships.md](projects-ships.md), *Prices*), with its good equal in trade value; a
+  - **Prices:** equal credits within a size, each color its own good, equal in trade value. A light's
+    price: [projects-ships.md](projects-ships.md), *Prices*; its good is equal in trade value; a
     heavy is three times that and 3.6 as strong (Matt's answer #19889, a start; kept by 545: one open from timeline 2's first day adds nothing to
     the arrival's fleet strength and takes nothing, so Focus on one track and on two come out about even). The Picket is noticeably worse value.
   - **The screen:** a mix strip (Projects; its bar on Space's matchup card, 596), each ship card and each wave in the colors, always with a name or

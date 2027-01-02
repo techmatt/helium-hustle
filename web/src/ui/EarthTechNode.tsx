@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import type { EarthTechTrackView, EarthTechUpgradeView, EffectGroup } from '../engine';
 import { calendarDateText, num, small } from '../format';
 import { act, store } from '../store';
+import { Act3Mark, hexagon } from './Act3';
 import { PanelLine } from './common';
 import { GLYPHS } from './cortexGlyphs';
 import { EffectGroups, InHoverCard } from './effectLines';
@@ -106,7 +107,7 @@ export function Node({
   return (
     <div
       ref={el}
-      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.capstone ? ' et-capstone' : ''}${u.waiting ? ' et-click' : ''}`}
+      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.capstone ? ' et-capstone' : ''}${u.waiting ? ' et-click' : ''}${u.act3 ? ' et-act3' : ''}`}
       style={{ left }}
       data-node={u.id}
       data-state={st}
@@ -218,8 +219,18 @@ function Socket({
   } else {
     body = (
       <>
-        <circle class="et-bezel" r={R + 2.5} />
-        <circle class="et-disc" r={R} style={st === 'reached' ? { fill } : undefined} />
+        {u.act3 ? (
+          // 665: Act 3's own shape and color, in every state.
+          <>
+            <path class="et-bezel" d={hexagon(R + 6)} />
+            <path class="et-disc" d={hexagon(R + 2.5)} style={st === 'reached' ? { fill: 'currentColor' } : undefined} />
+          </>
+        ) : (
+          <>
+            <circle class="et-bezel" r={R + 2.5} />
+            <circle class="et-disc" r={R} style={st === 'reached' ? { fill } : undefined} />
+          </>
+        )}
         {known ? (
           emblem(t.id, 17)
         ) : (
@@ -236,7 +247,7 @@ function Socket({
       viewBox="-30 -30 60 60"
       width="52"
       height="52"
-      style={{ color: color(t.id) }}
+      style={{ color: u.act3 ? 'var(--act3)' : color(t.id) }}
       role="img"
       // A branch's parts take the focus, each with its own card; every other socket takes it
       // whole. Lowercase (482): on an SVG element Preact writes `tabIndex` as it is, which no
@@ -245,7 +256,7 @@ function Socket({
       aria-label={`${u.parts.length ? panelText('earth_tech.pick_one_tag') : 'Upgrade'} at ${num(u.threshold)}: ${known ? u.name : '??'}`}
       onMouseEnter={() => !u.parts.length && onPart(null)}
     >
-      {glow && <circle class="et-halo" r="29" style={{ fill: `url(#et-glow-${t.id})` }} />}
+      {glow && !u.act3 && <circle class="et-halo" r="29" style={{ fill: `url(#et-glow-${t.id})` }} />}
       {body}
     </svg>
   );
@@ -371,7 +382,10 @@ function Card({
       <span class="et-card-kind" style={{ color: `color-mix(in srgb, ${color(t.id)} var(--et-ink-mix), var(--text))` }}>
         {head}
       </span>
-      <span class="et-card-name">{name}</span>
+      <span class="et-card-name">
+        {u.act3 && <Act3Mark />}
+        {name}
+      </span>
       {branch && known && (
         <span class="et-card-parts">
           {u.parts.map((q, i) => (
