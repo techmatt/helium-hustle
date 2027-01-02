@@ -6,7 +6,7 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 
 use super::{name, ship_name, Shown, Text};
-use crate::content::{content, Amounts, Condition};
+use crate::content::{content, Amounts, Condition, Project, ProjectReward};
 use crate::fx::Fx;
 use crate::modules::career::Ending;
 use crate::modules::*;
@@ -163,6 +163,30 @@ pub struct ProjectDoneView {
     pub completion: u32,
     /// What that completion cost in total.
     pub costs: Amounts,
+    /// (667) A ship's: what its popup draws and says.
+    pub ship: Option<ShipDoneView>,
+}
+
+/// A finished ship's popup (docs/rulings/story-popups.md, *A finished ship*).
+#[derive(Debug, Clone, Serialize)]
+pub struct ShipDoneView {
+    /// Its type's id, which its picture goes by.
+    pub id: Text,
+    /// Built once a timeline (AEGIS): its popup is the larger one.
+    pub flagship: bool,
+    /// Its one sentence of story.
+    pub story: Text,
+    /// The ships in Earth's fleet with it, and the fleet's strength without it and with it, all as
+    /// they were when it joined.
+    pub ships: u32,
+    pub before: Fx,
+    pub after: Fx,
+}
+
+fn ship_done(p: &'static Project, joined: Option<&crate::state::FleetJoined>) -> Option<ShipDoneView> {
+    let id = p.rewards.iter().find_map(|w| if let ProjectReward::Ship { ship } = w { Some(ship) } else { None })?;
+    let (story, j) = (p.story.as_ref()?, joined?);
+    Some(ShipDoneView { id, flagship: p.repeat.is_none(), story, ships: j.ships, before: j.before, after: j.after })
 }
 
 /// The project completions this run, oldest first, from the career log. Each one's
@@ -202,6 +226,7 @@ pub(super) fn project_done(r: &Rules, g: &GameState) -> Vec<ProjectDoneView> {
                     .keys()
                     .map(|res| (res.clone(), projects::cost_after(r, g, p, res, completion - 1)))
                     .collect(),
+                ship: ship_done(p, e.joined.as_ref()),
             })
         })
         .collect()

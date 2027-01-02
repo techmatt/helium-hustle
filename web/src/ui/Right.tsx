@@ -27,7 +27,9 @@ import { Horizon } from './icons';
 import { atlasPercent } from './AtlasCard';
 import { openPrograms } from './views';
 import { editProgram } from './programStore';
+import { useLoadedTop } from './loadedTop';
 import { ProgramLines } from './ProgramLines';
+import { startupFlashClass } from './ProgramTabs';
 import { ProcBadge, ProcControl, hackedTip } from './Processors';
 import { typeName } from './spaceDraw';
 import { waveLine } from './speculatorText';
@@ -120,12 +122,16 @@ const COMPACT_SHARE = 1 / 3;
  * preference. `tall`: the lines are taller than that window, so the button shows. The window
  * opens on the running line (`running`; the top for -1) at a tab switch, when Compact goes on
  * and when the page loads, then stays where the player leaves it. */
-function useCompact(program: number, running: number) {
+function useCompact(program: number, running: number, loads: number) {
   const [compact, setCompact] = useState(() => storageGet(COMPACT_PROGRAM_KEY) === '1');
   const [tall, setTall] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const line = useRef(running);
   line.current = running;
+  // 667: a program loaded into the tab shown: its top, not the running line, at once or as the column
+  // next has a size.
+  const toTop = useRef(false);
+  const again = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
     const el = box.current;
     const lines = el?.firstElementChild;
@@ -141,17 +147,28 @@ function useCompact(program: number, running: number) {
       // over the page takes no room.
       el.style.setProperty('--compact-bar', `${Math.min(10, el.offsetWidth - el.clientWidth)}px`);
       setTall(lines.getBoundingClientRect().height > limit);
+      if (toTop.current) {
+        toTop.current = toLine = false;
+        el.scrollTop = 0;
+        return;
+      }
       if (!toLine) return;
       toLine = false;
       const row = lines.children[line.current]?.getBoundingClientRect();
       el.scrollTop = row ? row.top - lines.getBoundingClientRect().top - (el.clientHeight - row.height) / 2 : 0;
     };
+    toTop.current = false;
     measure();
+    again.current = measure;
     const ro = new ResizeObserver(measure);
     ro.observe(panel);
     ro.observe(lines);
     return () => ro.disconnect();
   }, [program, compact]);
+  useLoadedTop(program, loads, () => {
+    toTop.current = true;
+    again.current?.();
+  });
   const toggle = () => {
     setCompact(!compact);
     // A private window may refuse storage: the choice still applies until reload.
@@ -172,7 +189,7 @@ function Programs({
   const v = s.view;
   const p = v.programs[program];
   // The line a break holds, else the one that runs next (no frame shows it above 10x).
-  const { compact, tall, box, toggle } = useCompact(program, breakLine(s, program)?.line ?? (p && p.running > 0 ? p.entry : -1));
+  const { compact, tall, box, toggle } = useCompact(program, breakLine(s, program)?.line ?? (p && p.running > 0 ? p.entry : -1), p?.loads ?? 0);
   if (!p) return null;
   const entries = p.entries;
   const perRedraw = daysPerWake(s.speed);
@@ -187,7 +204,7 @@ function Programs({
             key={i}
             data-program={i}
             aria-selected={i === program}
-            class={q.processors > 0 ? 'running' : 'idle'}
+            class={`${q.processors > 0 ? 'running' : 'idle'}${i === 0 ? startupFlashClass() : ''}`}
             {...tip(q.hacked > 0 && !q.status ? hackedTip(v, i) : q.status ? saidText(q.status.tip, ' · ') : panelText('programs.no_processors', { program: slotLetter(i) }))}
             onClick={() => setProgram(i)}
           >

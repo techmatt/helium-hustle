@@ -221,6 +221,13 @@ export interface Store {
   /** (612) The speed an arrival wave's battle is shown at: one of `BATTLE_SPEEDS`, 1 as each starts. */
   battleSpeed: BattleSpeed;
   notice: string | null;
+  /** (667) The red notice that a run started without its startup program is up: until closed, or the
+   * engine no longer says so (`View.startup_missed`, which also words it). */
+  startupNotice: boolean;
+  /** (667) A run that started so has yet to flash Program A's tab (once nothing covers the page). */
+  startupFlashDue: boolean;
+  /** Program A's tab flashes red: which of two alike animations, so the next restarts it; 0: none. */
+  startupFlash: 0 | 1 | 2;
   /** The finished run's summary, shown until Continue (the clock is paused meanwhile). */
   summary: LastRun | null;
   /** A fall being shown (216): its battle, its story, then its timeline summary. */
@@ -369,6 +376,9 @@ export const store: Store = {
   speed: 1,
   battleSpeed: 1,
   notice: null,
+  startupNotice: false,
+  startupFlashDue: false,
+  startupFlash: 0,
   summary: null,
   fall: null,
   wave: null,
@@ -942,6 +952,13 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   // game, not from the view before: the autopilot's redraws are resets too.
   const run = `${timelineOf(v)}:${v.run}`;
   const quest = v.quest?.id ?? null;
+  if (seenRun === null || !v.startup_missed) {
+    store.startupNotice = false;
+    store.startupFlashDue = false;
+  } else if (run !== seenRun && !stoodDown && !pilotRunning()) {
+    store.startupNotice = true;
+    store.startupFlashDue = true;
+  }
   if (seenRun !== null && !stoodDown) {
     if (run !== seenRun) captureRun(v);
     // The autopilot's redraws come days after a quest opened.
@@ -1331,11 +1348,36 @@ function currentSave(): Save {
     speedBeforeStory,
     speedBeforeHold,
     ...(stayPaused ? { stayPaused } : {}),
+    ...(store.startupNotice ? { startupNotice: true } : {}),
+    ...(store.startupFlashDue ? { startupFlashDue: true } : {}),
     record: recorderJson(),
     page: playlog.pageId,
     ...(startedFrom ? { checkpoint: startedFrom } : {}),
     ...(origin ? { origin } : {}),
   };
+}
+
+/** (667) The startup notice's ×. */
+export function closeStartupNotice(): void {
+  store.startupNotice = false;
+  emit();
+}
+
+const STARTUP_FLASH_MS = 2400;
+let flashTimer: number | undefined;
+let flashes = 0;
+
+/** (667) Flashes Program A's tab, once for each run that started without its startup program. */
+export function flashStartup(): void {
+  store.startupFlashDue = false;
+  flashes += 1;
+  store.startupFlash = flashes % 2 === 0 ? 2 : 1;
+  window.clearTimeout(flashTimer);
+  flashTimer = window.setTimeout(() => {
+    store.startupFlash = 0;
+    emit();
+  }, STARTUP_FLASH_MS);
+  emit();
 }
 
 export function setNotice(text: string | null): void {
@@ -2440,6 +2482,8 @@ export async function start(): Promise<void> {
       if (s.battlePaused === true && battleNow(store)) store.battleSpeed = 0;
       putSpeed(store.speed);
       stayPaused = s.stayPaused === true && held();
+      store.startupNotice = s.startupNotice === true && !!store.view.startup_missed;
+      store.startupFlashDue = s.startupFlashDue === true && !!store.view.startup_missed;
       store.summaryBase = (store.summary && s.summaryBase) || null;
       // Behind it, the ended run's last day, as before the reload (120).
       backdropState = (held() && s.backdrop) || null;

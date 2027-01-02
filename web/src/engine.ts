@@ -646,6 +646,8 @@ export interface ProgramView {
   /** (402) The Library program (its index) the tab came from or was last saved to: a Load,
    * Save or Save-as sets it, deleting that program clears it. Absent: none. */
   source?: number | null;
+  /** (667) How many times a program was loaded into it: it then shows from its top. */
+  loads: number;
   /** (402) The tab holds unsaved edits (a draft included): the label's "*", the row's yellow. */
   unsaved: boolean;
   /** (410) The tab's lines came from an inline `load {...}` line, with no source: the label's
@@ -1280,6 +1282,20 @@ export interface ProjectDoneView {
   completion: number;
   /** What that completion cost in total. */
   costs: Amounts;
+  /** A ship's (667): what its popup draws and says. */
+  ship: ShipDoneView | null;
+}
+
+/** A finished ship's popup: its type's id, whether it is built once a timeline (AEGIS: the larger
+ * popup), its one sentence of story, and Earth's fleet as it joined: the ships with it, the
+ * strength without it and with it, as the Space screen counted them that day. */
+export interface ShipDoneView {
+  id: string;
+  flagship: boolean;
+  story: string;
+  ships: number;
+  before: Fx;
+  after: Fx;
 }
 
 /** A side quest started (its trigger happened) or completed. */
@@ -2245,6 +2261,9 @@ export interface View {
   talents: { name: string; setup: unknown }[];
   /** The startup program's library slot (293). */
   startup: number | null;
+  /** (667) Why it isn't in Program A though this run's start was to load it: the tab's unsaved
+   * edits, or lines the tab couldn't take. Null: nothing to say. */
+  startup_missed: 'unsaved' | 'refused' | null;
   /** (458) The research the career keeps for good, which `research` leaves out: its cards (535). */
   kept_research: ResearchView[];
   /** The longest name a saved program or talent setup takes (360: no cap on either library). */

@@ -32,10 +32,11 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   the calendar, what its quest opened) stays for the career, and completing it again replays no
   story. Its science bonus multiplies all the science made (499, *Made, never bought* below). *Defaults (046):* a
   repeatable row keeps its rates across completions (but a `fund ... up to N` line's, Matt, 466). **Funding cap (Matt, 2026-11-26):** a
-  project takes at most a set amount of credits a day and of each other resource (global
-  params, `projects` in `configs/baseline.json`; Matt, Dec 26, 499: another resource's is a third of the
-  credits', and War Footing's +50% raises both; 550: a ship or an Orbital Drydock copy its price ÷ `fund_days`, and a rate left at Max follows it), so a run's
-  stockpile can't be dumped in on the last day.
+  project takes at most a set amount of credits a day and of each other resource (params, `projects` in
+  `configs/baseline.json`), so a run's stockpile can't be dumped in on the last day. **One simple rule, round numbers (Matt, Jan 1; 667):**
+  40 credits, or the next copy's price ÷ `fund_days` on a row with it (550; a rate left at Max follows it); 15 of every other good; 50 energy; all ×1.5
+  with War Footing; then, last, rounded up to a multiple of 5. Only a good or energy that would outlast a `fund_days` row's credits takes more, to keep in step.
+  *(default, 667)* Max's hover doesn't mention the rounding.
 - **A funded cost line (Matt, Dec 19; 409).** A cost line paid in full shows a plain green
   "✓ Funded" in place of its rate and −/+/Max buttons, draws nothing, and excess skips it; its
   set rate is kept, so a repeatable project's next completion fills at it without re-funding.
@@ -46,7 +47,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   and AEGIS, at four each (the Dreadnought asks for two since 542).
   *Matt, 2026-12-08 (300):* energy doesn't count toward the three.
 - **Power as a price (Matt, 2026-12-08; 300).** Making more power than you use is worth
-  something to projects. A project may take up to 50 energy a day (`energy_per_day`; AEGIS more, in step with its credits, 550; the credit and other limits unchanged), and energy works like any other
+  something to projects. A project may take up to 50 energy a day (`energy_per_day`; ships too, 667), and energy works like any other
   project resource: set rates, `fund <project> max`, and excess sending (the limit covers
   set rates and excess together). **A completed Power Export Treaty sells over-cap energy before projects get
   any** (Matt, Dec 30; 613, reversing 299's default); before it, overflow may pay for the Treaty itself. **The Laser Uplink

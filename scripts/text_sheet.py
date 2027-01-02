@@ -54,7 +54,7 @@ def kind(key):
         return 'names'
     if stem == 'events':
         return 'story' if field in STORY else 'terse' if field == 'label' else 'card'
-    if stem == 'scenes':
+    if stem == 'scenes' or (stem == 'projects' and field == 'story'):
         return 'story'
     if key.startswith(TERSE_PREFIXES) or field == 'reward_description':
         return 'terse'

@@ -60,7 +60,7 @@ Three columns, a status bar:
   placed by `helpPlace.ts`; docs/ui/programs-instructions.md).
 - **Modals**, each holding the clock: the run summary (`RunSummary.tsx`; the ended run's last state behind
   it, saved with it); the story modal (`story.ts` `tellPages`, unit-checked; an act scene's slides `Scene.tsx`) at a main-quest
-  change, a side quest's or project's completion and each one-off event, the new task last
+  change, a side quest's or project's completion (a ship's with its scene, `ShipScene.tsx`, and only its class's first in a timeline) and each one-off event, the new task last
   (a new game: the first quest's; the autopilot: none; a load: a saved chain's unread pages;
   after a summary, once closed). The fall (its battle, story and timeline summary) holds it
   too; an arrival wave's battle (`store.wave`) holds none (338), only waiting behind a story

@@ -95,6 +95,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   For a rule behind a new param, set the param to its off value and run the pin tests before `set_pins.py`
   (`cargo test-fast -p hh-sim --test cli pinned -- --include-ignored`, then the same with `the_handsoff_loadout`;
   ~10 s and a rebuild): every old pin green means the rule alone moved them (627). Then set it back.
+  A change that also adds a display-only state field leaves pins red there: for that trial alone, take the field out in `GameState::fingerprint` too (667).
+  The trial leaves its own games in `out/hh-sim-tests/`: run `cargo test-all -p hh-sim` again before `set_pins.py`, or it copies those.
   A change to what a new run starts with (549: the program tabs kept) moves them with no player's code
   touched: `scripts/farm_diff.py`, then `scripts/farm_pair.py`, on a few paired seeds tells changed play from
   changed state. (`set_pins.py` prints each games file's time and warns on one older

@@ -135,14 +135,14 @@ processors (−/+) and Reset, and an **Editor** link opening the Programs view o
 view's own tabs end with the same ⚙N badge, and the open tab's "N assigned (M free) − +"
 sits beside Restart and Clear (418; `Processors.tsx`, one component for both places; what CIPHER holds: [../rules/cipher.md](../rules/cipher.md)).
 
-**Clear** (443) empties the open tab at once, running or paused, a Text draft with it; the tab
-then reads plain "Program B" and no row is tinted. In Text it deletes as typing would, so the
-browser's own undo brings the text back, and the page sends `undo_clear` with it
-(`TextEditor.tsx`, `drops`): the lines and source are back in the engine at once, running or
-paused, any text never applied a draft over them. So does undoing a deletion by hand that was
-applied. Blocks' only undo is Ctrl+Z (Cmd+Z), outside a typing field, on an emptied tab; it
-also works in Text on a tab emptied in Blocks or before the view opened. A line added from All
-instructions in Text goes in as typing too, so undo takes it back.
+**Clear** (443) empties the open tab; what undoes it: [programs-text-mode.md](programs-text-mode.md), *Clear and its undo*.
+
+**A loaded program shows from its top** (Matt, Jan 1; 667; `loadedTop.ts`) when loaded into the tab shown (by Load, a `load`
+line, a run's start), in Text, Blocks and Compact. Editing, undo and switching tabs keep their scroll.
+
+**The startup program didn't load** (Matt, Jan 1; 667): a red notice over the page's usual one, bold, with a ⚠ and its ×, names the
+program and why, and Program A's tab flashes red (here and in the right column; with reduced motion, a red outline) once the
+summary is closed. It stays until closed or no longer true (`View.startup_missed`): [rulings](../rulings/programs-startup.md).
 
 **A break on a load** (416, 645; [rulings](../rulings/programs-status.md), *Breaks*): its row stays framed through edits
 while the game is paused (`breaks.ts`), and its notice turns from "Paused: …" to "Fixed: this line runs again when you resume."

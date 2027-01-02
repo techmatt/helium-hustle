@@ -73,6 +73,10 @@ export interface Save {
   /** (475) Pause was pressed on a popup before the ones still open: the game stays paused
    * after the last. Absent otherwise. */
   stayPaused?: boolean;
+  /** (667) The red notice that the startup program didn't load was up. Absent otherwise. */
+  startupNotice?: boolean;
+  /** (667) Program A's tab has yet to flash for it (a summary or popup still covers the page). */
+  startupFlashDue?: boolean;
   /** The play record's recorder (`hh_sim::playrecord::Recorder`), so a reload keeps the
    * log's record whole. */
   record?: string | null;

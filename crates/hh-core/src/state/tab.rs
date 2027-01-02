@@ -60,6 +60,10 @@ pub struct Program {
     /// them. Gone once it has none ([`Program::settle_startup`]).
     #[serde(default, skip_serializing_if = "is_default")]
     pub startup_held: bool,
+    /// (667) Display only: how many times a program was loaded into the tab (by hand, by a `load`
+    /// line, as a run starts), so the page knows to show it from its top.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub loads: u32,
     /// (413) Display only, never saved and never compared: each line's last result this
     /// pass ([`LineResults`]).
     #[serde(skip)]
@@ -470,6 +474,15 @@ impl Program {
     pub fn mark_saved(&mut self) {
         self.saved = Saved::Same;
         self.startup_held = false;
+    }
+
+    /// (667) New lines just loaded into the tab: saved ones, its earlier clears gone.
+    pub fn mark_loaded(&mut self, source: Option<u32>) {
+        self.mark_saved();
+        self.source = source;
+        self.inline = source.is_none();
+        self.cleared.clear();
+        self.loads = self.loads.wrapping_add(1);
     }
 
     /// Back to the top with nothing done and no line's result: Restart (377), (549) a new

@@ -74,7 +74,7 @@ flat price over its strength is its cost per strength
 and filling Alert is critical. Two closed-form levers: the light's price `m` (its row's credits and good; a heavy three
 times it, AEGIS moved with them: the player's price per strength) and Earth's output `S.production_base`, `S.production_growth`:
 over a timeline from `y₀` to `y₁` years since `T.start_year` a full bar makes `(y₁ − y₀) · (S.production_base + S.production_growth · (y₀ + y₁)/2)`,
-so 658 flattened the curve at the same total by turning it about its midpoint. A ship's most a day is its price ÷ `fund_days`, so `m` never changes how long one
+so 658 flattened the curve at the same total by turning it about its midpoint. A ship's most credits a day are its price ÷ `fund_days` (rounded up to 5), so `m` never changes how long one
 takes at its cap.
 
 - **Fleet against wave** (278, 281, 555). A wave is met at the ratio `ρ = E / (T_i · W_i)` (`E` Earth's

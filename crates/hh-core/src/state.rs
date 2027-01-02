@@ -649,6 +649,10 @@ pub struct Run {
     /// the player left it there on the first day (`programs::settle_start`). Absent while not.
     #[serde(default, skip_serializing_if = "is_default")]
     pub startup_loaded: bool,
+    /// (667) Display only: why the startup program did not go into Program A at the run's start
+    /// (`programs::load_startup`), until something is loaded there or another program is marked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub startup_missed: Option<StartupMissed>,
     /// (595) The `hands_free_run` quest that was open as the run began: the run can count for no
     /// other (`events::run_standing`). Absent when none was.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -698,6 +702,30 @@ pub struct LogEntry {
     /// (`arrived`, `won_W`, `lost_W`).
     pub kind: String,
     pub id: String,
+    /// (667) A `project` entry's whose completion added a warship: the fleet it joined (display only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub joined: Option<FleetJoined>,
+}
+
+/// Why a run started without its startup program (667): the first tab's unsaved edits, or lines it
+/// couldn't take.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StartupMissed {
+    Unsaved,
+    Refused,
+}
+
+/// Earth's fleet as a ship the player built joined it, as the Space screen counts it
+/// (`scouts::fleet_strength`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FleetJoined {
+    /// The ships in the fleet, the new one among them.
+    pub ships: u32,
+    /// The fleet's strength without it and with it.
+    pub before: Fx,
+    pub after: Fx,
 }
 
 /// Everything that persists across retirements.
@@ -1227,6 +1255,7 @@ impl GameState {
             day: self.run.day,
             kind: kind.to_string(),
             id: id.to_string(),
+            joined: None,
         };
         Arc::make_mut(&mut self.career.log).push(e);
         crate::chronicle::note(self, kind, id);

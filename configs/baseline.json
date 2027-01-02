@@ -114,7 +114,7 @@
     "projects": {
       "variant": "drain",
       "params": {
-        "credits_per_day": "40", "other_divisor": 3, "energy_per_day": "50", "rank_fund_divisor": 2,
+        "credits_per_day": "40", "goods_per_day": "15", "energy_per_day": "50", "limit_step": "5", "rank_fund_divisor": 2,
         "reserve_stops": [0, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000],
         "reserve_step": 5
       }

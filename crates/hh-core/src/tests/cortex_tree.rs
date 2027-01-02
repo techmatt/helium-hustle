@@ -397,14 +397,16 @@ fn war_footing_raises_what_a_project_takes_a_day() {
     let (old, more) = (projects::max_rate(&r, &g, p, "credits"), talent_mult("vigilance-footing", "project_rate_mult"));
     let most_of = |g: &GameState| ["credits", "science", "energy"].map(|res| projects::max_rate(&r, g, p, res));
     let base = &r.p.projects;
-    let plain = [base.credits_per_day, base.credits_per_day.mul_ratio(1, base.other_divisor), base.energy_per_day];
+    let plain = [base.credits_per_day, base.goods_per_day, base.energy_per_day];
     assert_eq!(most_of(&g), plain, "unraised");
-    let raised = old * more;
+    // Each raised, then rounded up to the step (667).
+    let up = |x: Fx| (x * more).round_up_to(base.limit_step);
+    let raised = up(old);
     assert!(r.apply(&mut g, &rate(old + Fx::EPSILON)).is_err());
     let energy = projects::max_rate(&r, &g, p, "energy");
-    let good = raised.mul_ratio(1, r.p.projects.other_divisor);
+    let good = up(base.goods_per_day);
     add(&r, &mut g, "vigilance-footing").unwrap();
-    for (res, most) in [("credits", raised), ("energy", energy * more), ("science", good), ("titanium", good)] {
+    for (res, most) in [("credits", raised), ("energy", up(energy)), ("science", good), ("titanium", good)] {
         assert_eq!(projects::max_rate(&r, &g, p, res), most, "{res}");
     }
     let v = r.view(&g);

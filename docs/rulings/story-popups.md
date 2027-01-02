@@ -53,11 +53,18 @@ quest text, scenes, Story cards and quest pictures stay there.
   (`localStorage`): when on, an event whose popup this career has shown before (any earlier
   run; the set is kept in the save) doesn't pop up again but still lands in Events and Recent
   Activity. Quest completions pop up once a career anyway. **Project completions** (Matt,
-  2026-11-27; 124): every one opens a popup as a quest completion does (never hidden as seen,
+  2026-11-27; 124): every one but a later ship of its class (667, below) opens a popup as a quest completion does (never hidden as seen,
   not at a load, not under the autopilot): the project's name ("… complete"), its card's
   description under it (Matt, 2026-11-28, 150), its card picture and its rewards as bullets under one "Now:" (Matt, 357; no Cost line, the
   card keeps it), in the card's own sentences, one source for both (Matt, Dec 23; 471) and for Stats' Project rewards, amounts summed (521); it lists in Events. A project card before its first
   completion shows one "When completed:" heading over its effects as bullets (357).
+- **A finished ship (Matt, Jan 1; 667).** Building your own warship should feel like it. The popup opens on a scene, a wide band of space from
+  the Space screen's own art: the Moon below, Earth in the distance, the ship large in front with its engines lit, drifting slowly (still with
+  reduced motion); no new painted art. Under it: one sentence of story for the class, which one of its class it is this timeline, how many ships
+  Earth's fleet has now, and the fleet's strength before and after, as the Space screen counts them; no color strip. **Only the first ship of each class
+  in a timeline opens it**, an exception to 124. Each later one is a line in Events and Recent Activity, and a click on the Events line opens
+  this popup for that ship. AEGIS gets a larger one, which Act 3's flagships can use. *(defaults, 667)* A later ship's Events line says
+  "Project complete." as any project's; the story sentence never says "first", since later ships show it too. As built: [../ui/ship-popup.md](../ui/ship-popup.md).
 - **After a timeline (Matt, Dec 30; 609; replaces 602's default).** The main quest's intro told as a timeline ends
   (Busy Skies after a fall) waits for the timeline summary's Continue, the clock held, so a goal for the next
   timeline never shows over the one that ended.

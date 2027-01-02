@@ -146,6 +146,14 @@ impl Fx {
         Fx(v.clamp(Raw::MIN as Wide, Raw::MAX as Wide) as Raw)
     }
 
+    /// The next multiple of `unit` (a positive `Fx`) at or above `self`, which is 0 or more: a
+    /// rounding a rule asks for, as [`Fx::round_to`] is. Clamped to [`Fx::MAX`].
+    pub fn round_up_to(self, unit: Fx) -> Fx {
+        assert!(unit.0 > 0 && self.0 >= 0, "Fx::round_up_to: a positive unit, and nothing below 0");
+        let (a, u) = (self.0 as Wide, unit.0 as Wide);
+        Fx(((a + u - 1) / u * u).min(Raw::MAX as Wide) as Raw)
+    }
+
     /// [`Fx::round_to`] whole units.
     pub fn round_whole(self) -> Fx {
         self.round_to(Fx::ONE)

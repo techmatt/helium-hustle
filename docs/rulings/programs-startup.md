@@ -30,6 +30,13 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   Retirement panel. *Defaults (549):* the light stays yellow until A has no unsaved edits (red while
   every run fails); it doesn't pause the page as 441's break does; A holding the startup program's own lines unsaved
   (no draft over them) is not held back, as for `load`.
+- **The page says so when the startup program didn't load (Matt, Jan 1; 667).** As a run starts without it, because Program A has unsaved
+  edits (549) or for any other reason, a red notice comes up at the top of the page, in the same place and form as "Checkpoint 2 loaded", with its
+  ×, and Program A's tab flashes red briefly. It names the program and the reason: "Your startup program, Mine, didn't load: Program A has unsaved
+  edits." It stays until closed or until Program A is no longer held, one notice however many runs it happens in; the flash comes at each such
+  run's start. Red is for this alone among those notices, and never by color only. The tab's yellow light stays as 549 has it. Nothing shows with
+  no startup program marked, or when Program A already holds it. *(defaults, 667)* Closed, it comes back at the next run that starts so; the flash waits
+  until the ended run's summary and popups are closed; the other reason reads "Program A couldn't take its lines."; nothing shows under the autopilot.
 - **The startup mark belongs to the Program library, not the save (Matt, Dec 21; 435).**
   The latest-chosen startup program stays the startup program across every load (another slot's
   game, a checkpoint, "New game from…"). In a loaded

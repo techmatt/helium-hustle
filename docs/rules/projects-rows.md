@@ -39,7 +39,7 @@ research and 1% to Focus's share until the timeline ends.
 (the quest Feed the Shipyards done; then every timeline from its first day), its costs growing a step a
 completion. Each copy adds 5% to shipyard output (`earth_production_mult`; copies add to each other) until
 the timeline ends, on its own line of the Space screen's breakdown. A fall takes the copies and the grown price. Its own
-`fund_days` sets the most it takes a day. Blueprint Archive:
+`fund_days` sets the most credits it takes a day. Blueprint Archive:
 its `starting_research`
 reward has Basic and Advanced Blueprints and Propellant Synthesis (417) bought from the start of every run of the timeline,
 and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in

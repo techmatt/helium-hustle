@@ -67,14 +67,21 @@ pub(super) fn grant_land(g: &mut GameState, p: &Project) {
 
 /// A completed project's `ship` rewards join the timeline's fleet at Earth, one each a
 /// completion (248: AEGIS; 299: a Ships-group row's every completion adds one). Not rebuilt
-/// if lost; a fall takes it with the fleet.
-pub(super) fn grant_ships(g: &mut GameState, p: &Project) {
+/// if lost; a fall takes it with the fleet. Returns the fleet it joined (667), `None` when no ship did.
+pub(super) fn grant_ships(r: &Rules, g: &mut GameState, p: &Project) -> Option<crate::state::FleetJoined> {
+    use crate::modules::scouts::{fleet_strength, new_ship};
+    if !p.rewards.iter().any(|rw| matches!(rw, ProjectReward::Ship { .. })) {
+        return None;
+    }
+    let before = fleet_strength(r, g);
+    let t = g.saga.timeline.as_mut()?;
     for rw in &p.rewards {
         if let ProjectReward::Ship { ship } = rw {
-            let Some(t) = g.saga.timeline.as_mut() else { return };
-            t.swarm.ships.push(crate::modules::scouts::new_ship(ship.clone(), t.day, true));
+            t.swarm.ships.push(new_ship(ship.clone(), t.day, true));
         }
     }
+    let ships = t.swarm.ships.len() as u32;
+    Some(crate::state::FleetJoined { ships, before, after: fleet_strength(r, g) })
 }
 
 /// (666, Matt) A completed project's one-time rewards, each the amount its row gives: no talent,

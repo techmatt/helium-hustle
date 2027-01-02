@@ -41,14 +41,16 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 **Cost and the most a day.** The first completion costs `costs`. A repeatable row
 (`repeat: {cost_growth}`) multiplies every cost by `cost_growth` once per completion so
 far (`Fx::pow_int`, no float). A titanium, science or circuits cost is ÷ the Cortex's
-`project_titanium_mult`, `project_science_mult` or `project_circuits_mult` ([cortex.md](cortex.md), *Effects*). **The funding cap:** a project takes at most
-`credits_per_day` credits a day, `energy_per_day` energy (300) and, of each other resource, the
-credits' most ÷ `other_divisor` (params), each × the Cortex's `project_rate_mult` (449: War Footing, on
-ships too; divided last, so 60 and exactly 20 with it, 499). The player reads it as **Maximum funding** (the
-view's sliders, Max and `fund ... max` read the same `projects::max_rate`).
-A row with **`fund_days`** (550: the Ships group and the Orbital Drydock; 666: CIPHER's three) has its own most a day in place
-of `credits_per_day`: its next copy's credits ÷ `fund_days`, so its credits take that many days whatever
-the copy costs, its other goods and energy in the same proportion. A rate at the most a day when a copy
+`project_titanium_mult`, `project_science_mult` or `project_circuits_mult` ([cortex.md](cortex.md), *Effects*). **The funding cap** (667, Matt: one rule for every project): a project takes at most
+`credits_per_day` credits a day, `energy_per_day` energy (300) and `goods_per_day` of each other resource (params), each ×
+the Cortex's `project_rate_mult` (449: War Footing, on ships too) **and then, last, rounded up to the next multiple of
+`limit_step`**: 40, 50 and 15; with War Footing 60, 75 and 25. The player reads it as **Maximum funding** (the
+view's sliders, Max, excess production, `fund ... max` and "Done in N days" read the same `projects::max_rate`).
+A row with **`fund_days`** (550: the Ships group and the Orbital Drydock; 666: CIPHER's three) has its own most credits a day in place
+of `credits_per_day`: its next copy's credits ÷ `fund_days`, so its credits take about that many days (fewer by the rounding up:
+a light ship takes 75 a day) whatever the copy costs. Its goods and energy have the limits every project has, but where one would then take longer
+than the credits do, that one's is what keeps it in step with them, rounded up too: no cost of these rows outlasts the
+credits by more than the day. Today only a late Orbital Drydock needs it (propellant from its ninth copy, titanium from its eleventh). A rate at the most a day when a copy
 completes goes to the next copy's (`projects::funding::raise_kept`), one a `fund <project> N` line set
 and the most a day cut short included, until that line runs again; any other set rate stays.
 So a run's stockpile can't be dumped into a project on its last day.
@@ -125,8 +127,9 @@ waits. `fund <project> <resource> <N | max> [up to N]` (470) sets one cost's ([p
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `credits_per_day` | 40 | 0.000001 to 1000000 | The most credits a project takes a day (a row with `fund_days` has its own). |
-| `other_divisor` | 3 | 1 to 1000 | The most of each other resource (not credits or energy) a project takes a day is the most credits (War Footing's in it) over this. |
+| `goods_per_day` | 15 | 0.000001 to 1000000 | The most of each other resource (not credits or energy) a project takes a day. |
 | `energy_per_day` | 50 | 0.000001 to 1000000 | The most energy a project takes a day. |
+| `limit_step` | 5 | 0.000001 to 1000 | Each of a project's most a day is rounded up to the next multiple of this, last (War Footing's in it). |
 | `rank_fund_divisor` | 2 | 1 to 100 | A project opened at ideology rank N funds at rank N over this, rounded down. |
 | `reserve_stops` | 0, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000 | 0 to 1000000000 | The stops of the slider for a reserve of a resource with no storage limit (credits, science), from 0 up. |
 | `reserve_step` | 5 | 1 to 100 | The steps of every other reserve's slider, in percent of storage. |

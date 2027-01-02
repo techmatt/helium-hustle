@@ -89,6 +89,8 @@ pub struct ProgramView {
     pub inline: bool,
     /// (443) While the tab is empty, its latest clear that can be undone (`UndoClear::at`).
     pub undo_clear: Option<u32>,
+    /// (667) How many times a program was loaded into it (`Program::loads`).
+    pub loads: u32,
     /// (645) The `load` line that failed or was held back on the day just played, where it stands now.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub broke: Option<BrokeView>,
@@ -759,6 +761,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32], skip: bool) ->
                 draft: p.draft,
                 source: p.source.filter(|_| !p.entries.is_empty()),
                 unsaved: p.unsaved(),
+                loads: p.loads,
                 undo_clear: p.cleared.len().checked_sub(1).filter(|_| p.entries.is_empty()).map(|at| at as u32),
                 inline: p.inline && p.source.is_none() && !p.entries.is_empty(),
                 broke: programs::broken_line(r, g, i as u32).map(|(line, again)| BrokeView { line, again }),

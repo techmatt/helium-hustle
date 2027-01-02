@@ -19,6 +19,7 @@ Split from [projects.md](projects.md) (618). The rules as built:
   AEGIS 298,000 credits, 6,000 circuits, 40,000 energy, 4,000 Helium-3, and 8,000 titanium. The rows hold what the game charges, with no multiplier beside them: a price is discussed
   against what the player sees, not a hidden baseline. *(defaults, 299)*
   How long a ship takes at its cap (550: the cap rises with the price, so about two years for a light, as before): [rules/projects-ships.md](../rules/projects-ships.md).
+- **A finished ship's popup (Matt, Jan 1; 667).** The first ship of each class in a timeline opens it: [story-popups.md](story-popups.md), *A finished ship*.
 - **Excess production funds projects (Matt, Dec 8; 299).** One global checkbox, "Send excess
   production to projects", on by default and kept through retirements and falls. What the cap
   would cut goes to the projects the player is funding first (a rate set on any cost), and only what

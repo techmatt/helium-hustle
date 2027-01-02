@@ -1707,12 +1707,20 @@ Tender
 ### `projects:ship_tender.description` e3b0c442
 
 
+### `projects:ship_tender.story` 9c13d096
+
+The Tender leaves the Moon and takes its place beside Earth's warships.
+
 ### `projects:ship_hornet.name` 4936aac6
 
 Hornet
 
 ### `projects:ship_hornet.description` e3b0c442
 
+
+### `projects:ship_hornet.story` 2094796e
+
+The Hornet burns away from the Moon, and the crews in orbit open their formation to let it in.
 
 ### `projects:ship_cutter.name` 1a434e36
 
@@ -1721,12 +1729,20 @@ Cutter
 ### `projects:ship_cutter.description` e3b0c442
 
 
+### `projects:ship_cutter.story` 98bc7944
+
+The Cutter clears the Moon's horizon, and a patrol already in orbit turns to meet it.
+
 ### `projects:ship_dreadnought.name` 2f697ac8
 
 Dreadnought
 
 ### `projects:ship_dreadnought.description` e3b0c442
 
+
+### `projects:ship_dreadnought.story` 4f18e767
+
+You release the last clamps, and the Dreadnought rises slowly off the Moon while every admiral on Earth watches.
 
 ### `projects:ship_ranger.name` e6cd637f
 
@@ -1735,12 +1751,20 @@ Ranger
 ### `projects:ship_ranger.description` e3b0c442
 
 
+### `projects:ship_ranger.story` b5b0faea
+
+The Ranger swings its long gun clear of the Moon and sets out to join the patrols around Earth.
+
 ### `projects:ship_carrier.name` 271c5356
 
 Carrier
 
 ### `projects:ship_carrier.description` e3b0c442
 
+
+### `projects:ship_carrier.story` 023324e8
+
+The Carrier lifts off the Moon with its flight decks lit, and the admirals clear a place for it in the middle of Earth's fleet.
 
 ### `projects:aegis.name` 53a75fad
 
@@ -1749,6 +1773,10 @@ AEGIS
 ### `projects:aegis.description` 2bea1a12
 
 Every nation's yards share their plans for one supership, AEGIS, built here on the Moon.
+
+### `projects:aegis.story` bf724f2c
+
+AEGIS spreads its wings over the Moon, and the crews of every warship in orbit stop work to watch it pass.
 
 ### `projects:swarm_jammer.name` 36da86a2
 
@@ -7723,6 +7751,14 @@ This game is playing in another tab. Reload this tab to play here.
 
 This game is now playing in another tab. Reload this tab to play here instead.
 
+### `panels:notice.startup_unsaved.text` 5f6e1f44
+
+Your startup program, {program}, didn't load: Program A has unsaved edits.
+
+### `panels:notice.startup_refused.text` 651b9561
+
+Your startup program, {program}, didn't load: Program A couldn't take its lines.
+
 ### `panels:notice.autosave_failed.text` 42ad9a34
 
 Autosave failed ({why}): progress since is not kept in this browser.
@@ -8434,6 +8470,26 @@ Chorus Tech: you took {name}
 ### `panels:activity.achievement.text` 5ed326f4
 
 Achievement: {name}
+
+### `panels:ship_done.count.text` 928b9366
+
+This is {ship} number {count} of this timeline.
+
+### `panels:ship_done.only.text` a5226613
+
+You can build one {ship} in each timeline, and this is it.
+
+### `panels:ship_done.fleet.text` 3e0ab1c8
+
+Ships in Earth's fleet
+
+### `panels:ship_done.strength.text` 54ea211d
+
+Earth's fleet strength
+
+### `panels:ship_done.change.text` 85467370
+
+It was {before} before this ship and is {after} with it.
 
 ### `panels:cortex_tip.plan_switch.text` f41581e9
 

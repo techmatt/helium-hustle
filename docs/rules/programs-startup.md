@@ -26,7 +26,9 @@ draft included), it keeps and runs its own lines, and its light is yellow with "
 unsaved edits" from the run's first day until it has none (saved, loaded over, cleared or edited
 back: `Program.startup_held`); a program failing every run still shows red, with that reason too. Unsaved lines that are the startup
 program's own, with no draft over them, aren't held back, as for a `load` line. With none marked, Program A runs what it
-holds. The Retirement panel lists the startup program only where it will load. Processors are as in any new run (436: one on Program A, the rest free,
+holds. A start that left it out is the view's `startup_missed`
+(667; `loadouts::startup_missed`): `unsaved` while `startup_held`, or `refused` when the tab couldn't take its lines (`Run.startup_missed`), until something is loaded there, the
+tab holds the program after all or another is marked; else null; the page's red notice says it ([../ui/programs.md](../ui/programs.md)). The Retirement panel lists the startup program only where it will load. Processors are as in any new run (436: one on Program A, the rest free,
 [programs.md](programs.md)), so a startup program that wants more takes them with its own
 `assign processors A <N>` line, its first, say; its lines take their days like any program's. The view's `startup` and `meta_open`; the Library's Load/Save list shows a
 Startup button per saved program once Metaprogramming is researched and a "startup" tag on the marked

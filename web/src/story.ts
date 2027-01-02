@@ -4,7 +4,7 @@
 // runs it under Node; the store (`store.ts` `tell`) holds the `Told` record and opens the
 // pages.
 
-import type { ProjectDoneView, SceneView, ShowsView, SideQuestView, SlideView, Span, StoryView, View } from './engine';
+import type { ProjectDoneView, SceneView, ShipDoneView, ShowsView, SideQuestView, SlideView, Span, StoryView, View } from './engine';
 import { panelText } from './panelText.ts';
 
 /** One page of the story modal: one panel of a story or payoff (its paragraphs split by a
@@ -37,8 +37,9 @@ export interface StoryPage {
   /** The last page's button ("Begin" when absent: a main-story transition). */
   close?: string;
   /** A project completion's popup (`text` empty): the project, whose card's picture,
-   * description and effects it draws. */
-  project?: { id: string };
+   * description and effects it draws. A ship's (667): which of its class it was this timeline, and
+   * its scene, story and fleet (`ui/ShipScene.tsx`). */
+  project?: { id: string; completion?: number; ship?: ShipDoneView };
   /** (564) Ahead of Schedule's: the main quests a win skipped, and what each gave. */
   ahead?: { id: string; title: string; reward: string }[];
   /** A new system's card (594): the scene it follows. The chain's end leads where that scene's
@@ -145,7 +146,7 @@ export function eventPages(e: StoryView): StoryPage[] {
 
 /** A project completion's popup: one page, its name and what it gives. */
 export function projectPages(p: ProjectDoneView): StoryPage[] {
-  return [{ quest: p.id, title: p.name, kind: 'payoff', text: '', picture: null, close: 'OK', project: { id: p.id } }];
+  return [{ quest: p.id, title: p.name, kind: 'payoff', text: '', picture: null, close: 'OK', project: { id: p.id, completion: p.completion, ship: p.ship ?? undefined } }];
 }
 
 /** (564, Matt) Ahead of Schedule: one popup listing the main quests a win completed unplayed
@@ -343,7 +344,8 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  * 139). On load nothing is given; a brand-new game (run 1, day 0, nothing completed) gives
  * only its first quest's intro (`intro`). A completed side quest gives its completion.
  * Every one-off event fired gives its popup, unless the engine marks it `quiet` (635) or `hideSeen` is on and
- * this career has shown it before; every project completion its own. Under the autopilot (`pilot`)
+ * this career has shown it before; every project completion its own, but a ship's after its class's
+ * first in the timeline (667). Under the autopilot (`pilot`)
  * nothing is given and no popup counts as seen; the told record still moves on.
  *
  * An act scene (`scenes`) plays once a career, when a brand-new game opens Act 1 or play
@@ -429,12 +431,13 @@ export function tellPages(
     pages.push(...eventPages(e));
   }
   // A project completion pops up as a quest completion does: told once, never on a load,
-  // never hidden as already seen (each completion is new).
+  // never hidden as already seen (each completion is new). Of a ship, only the first of its class in
+  // a timeline (667): each later one is its Events line, whose click opens the popup.
   for (const p of v.project_done) {
     const key = projectKey(v, p);
     if (t.stories.has(key)) continue;
     t.stories.add(key);
-    if (mode === 'play') pages.push(...projectPages(p));
+    if (mode === 'play' && !(p.ship && p.completion > 1)) pages.push(...projectPages(p));
   }
   if (due) t.scenes.add(due.id);
   if (quest && entering) {

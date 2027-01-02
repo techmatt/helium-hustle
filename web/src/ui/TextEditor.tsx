@@ -28,6 +28,7 @@ import { backspaceKey, elseIndent, elseLine, enterKey, numberHalfTyped, indentTe
 import { ProgramTabs } from './ProgramTabs';
 import { commandHelp, fixTip, tip } from './helpText';
 import { loadBreakTip } from './lineResult';
+import { useLoadedTop } from './loadedTop';
 import { useTextHovers } from './textHovers';
 import { lineCommand, PanelLine } from './common';
 import { codeSpans } from './codeColors';
@@ -650,6 +651,16 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     a.setSelectionRange(c, c);
     a.focus();
   }, [draft]);
+
+  // 667: a program loaded into this tab shows from its top, once the draft holds it (an edited one
+  // is kept). Before the break's scroll below, which wins.
+  const toTop = useRef(false);
+  useLoadedTop(program, p.loads, () => (toTop.current = true));
+  useLayoutEffect(() => {
+    if (!toTop.current || !area.current || (currentJson !== base.entries && !dirty)) return;
+    toTop.current = false;
+    area.current.scrollTop = 0;
+  });
 
   // 416: a break's line scrolled to the middle of the text area, once per break.
   const brkShown = useRef(0);

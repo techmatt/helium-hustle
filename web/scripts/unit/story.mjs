@@ -10,6 +10,7 @@ import {
   eventPages,
   newTold,
   paragraphsOf,
+  projectPages,
   replayPages,
   scenePages,
   sideQuestPages,
@@ -355,6 +356,14 @@ tally.n += act1.length;
   assert.equal(tellPages(view(1, [], null, [pd(1), pd(2)]), 'play', pt, opts()).length, 0, 'told once');
   assert.equal(tellPages(view(2, [], null, [pd(1)]), 'play', pt, opts({ pilot: true })).length, 0, 'nothing under the pilot');
   assert.equal(tellPages(view(3, [], null, [pd(1)]), 'play', pt, opts()).length, 1, 'a run project again next run');
+  // 667: a ship's popup is its class's first in a timeline; a later one tells nothing, then or after.
+  const ship = (completion) => ({ ...pd(completion), id: 'ship_hornet', name: 'Hornet', ship: { id: 'hornet', flagship: false, story: 'S.', ships: completion, before: '0', after: '5' } });
+  const firstShip = tellPages(view(4, [], null, [ship(1)]), 'play', pt, opts());
+  assert.deepEqual(firstShip.map((p) => [p.title, p.project.completion, p.project.ship.id]), [['Hornet', 1, 'hornet']]);
+  assert.equal(tellPages(view(4, [], null, [ship(1), ship(2)]), 'play', pt, opts()).length, 0, 'the second Hornet opens nothing');
+  assert.equal(tellPages(view(5, [], null, [ship(3)]), 'play', pt, opts()).length, 0, 'nor a later run of the timeline');
+  assert.equal(tellPages(view(1, [], null, [ship(1)], 2), 'play', pt, opts()).length, 1, "the next timeline's first");
+  assert.equal(projectPages(ship(2))[0].project.completion, 2, 'its Events line opens it');
   // A new timeline starts again at run 1: its completions and events are new (134).
   assert.equal(tellPages(view(1, [], null, [pd(1)], 1), 'play', pt, opts()).length, 1, 'run 1 of the next timeline');
   assert.equal(tellPages(view(1, [ev('late')], null, [], 1), 'play', pt, opts()).length, 1, 'an event in the next timeline');

@@ -153,7 +153,7 @@ def contexts(texts):
         if stem == 'panels':
             return place(row['id'], row['place'])
         if stem == 'projects':
-            return SCOPES[row['scope']]
+            return "a finished ship's popup, again each timeline" if rest.endswith('.story') else SCOPES[row['scope']]
         if stem == 'messages':
             return FIELDS[f'messages:{row["id"]}']
         if stem == 'earth_tech_tracks':

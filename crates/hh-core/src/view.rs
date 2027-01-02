@@ -87,7 +87,7 @@ pub use self::programs::{
     reading_section, Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView,
     VariableTypeView, VariableView, VerbView, READING_SECTIONS, VARIABLES_SECTION,
 };
-pub use self::projects::{LiveRewardView, ProjectDoneView, ProjectView};
+pub use self::projects::{LiveRewardView, ProjectDoneView, ProjectView, ShipDoneView};
 pub use self::quests::{ActView, ProgressView, QuestView, SideQuestView, StoryView, SubObjectiveView};
 pub use self::requires::event_words;
 pub use self::saga::SagaView;
@@ -229,6 +229,9 @@ pub struct View {
     pub talents: Vec<crate::state::TalentSetup>,
     /// The startup program's slot (293).
     pub startup: Option<u32>,
+    /// (667) Why it isn't in Program A though this run's start was to load it
+    /// (`programs::startup_missed`): `unsaved` or `refused`.
+    pub startup_missed: Option<crate::state::StartupMissed>,
     /// (458) The research the career keeps for good ([`research::kept`]), gone from `research`:
     /// (535) its cards, for the hovers that name it.
     pub kept_research: Shown<Vec<ResearchView>>,
@@ -550,6 +553,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         library_order: Shown::new(skip, "library_order", || crate::modules::programs::library_order(g)),
         talents: g.career.talents.clone(),
         startup: g.career.startup,
+        startup_missed: program_rules::startup_missed(r, g),
         kept_research: Shown::new(skip, "kept_research", || lab::kept(r, g)),
         loadout_name_max: r.p.programs.loadout_name_max,
         readings,

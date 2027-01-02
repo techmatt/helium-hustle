@@ -127,6 +127,34 @@ fn a_ship_can_be_built_once_earth_tech_opens_its_class_in_any_timeline() {
     assert!(!card(&g), "told once a career");
 }
 
+/// (667) A finished ship's popup: which of its class it is, and the fleet with it, as the Space
+/// screen counted it on that day, whatever the fleet does later.
+#[test]
+fn a_finished_ship_tells_the_fleet_it_joined() {
+    let r = rules();
+    let mut g = armada(&r);
+    let strength = |g: &GameState| crate::modules::scouts::fleet_strength(&r, g);
+    let fleet = |g: &GameState| g.saga.timeline.as_ref().unwrap().swarm.ships.len() as u32;
+    let mut seen = Vec::new();
+    for n in 1..=2 {
+        nearly_paid(&r, &mut g, "ship_cutter");
+        r.advance(&mut g, 1);
+        let done = r.view(&g).project_done.iter().filter(|p| p.id == "ship_cutter").cloned().collect::<Vec<_>>();
+        assert_eq!(done.len(), n);
+        let (last, ship) = (&done[n - 1], done[n - 1].ship.as_ref().unwrap());
+        assert_eq!((last.completion, ship.id, ship.flagship), (n as u32, "cutter", false));
+        assert!(ship.after > ship.before && !ship.story.is_empty());
+        seen.push((ship.ships, ship.before, ship.after));
+        assert_eq!((ship.ships, ship.after), (fleet(&g), strength(&g)), "as the Space screen has it");
+    }
+    assert_eq!(seen[1].0, seen[0].0 + 1);
+    g.saga.timeline.as_mut().unwrap().swarm.ships.clear();
+    let done = r.view(&g).project_done.iter().filter_map(|p| p.ship.clone()).collect::<Vec<_>>();
+    assert_eq!(done.iter().map(|s| (s.ships, s.before, s.after)).collect::<Vec<_>>(), seen, "kept as it was");
+    let aegis = content().project("aegis").unwrap();
+    assert!(aegis.repeat.is_none() && aegis.story.is_some());
+}
+
 /// Each completion adds one ship to the fleet, and the next costs the same.
 #[test]
 fn each_completion_adds_a_ship_at_a_flat_price() {

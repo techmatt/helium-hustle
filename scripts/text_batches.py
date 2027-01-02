@@ -38,7 +38,7 @@ BATCHES = [
     ('cortex', ['cortex', 'cortex_effects', 'panels:cortex', 'panels:cortex_tip', 'panels:talents', 'chorus_tech', 'panels:chorus']),
     ('career', ['achievements', 'achievement_rows', 'wave_achievements', 'messages', 'acts', 'nav',
                 'panels:timeline', 'panels:retirement', 'panels:achievements', 'panels:story', 'panels:stats',
-                'panels:activity', 'panels:events', 'panels:menu', 'panels:saves', 'panels:splash',
+                'panels:activity', 'panels:ship_done', 'panels:events', 'panels:menu', 'panels:saves', 'panels:splash',
                 'panels:mode', 'panels:notice',
                 'panels:speed', 'panels:nav']),
 ]

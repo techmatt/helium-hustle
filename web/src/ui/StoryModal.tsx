@@ -9,6 +9,7 @@ import { projectArt } from './cardArt';
 import { CardPicture } from './CardPicture';
 import { Mechanics, PanelLine, PopupPause, onPopupPause } from './common';
 import { EffectGroups } from './effectLines';
+import { ShipDone, ShipScene } from './ShipScene';
 
 /** The story modal: one panel a page, under the quest's picture when it has one. Queued
  * pages make a chain of modals (a quest's completion, then the next one's intro: story.ts
@@ -18,6 +19,7 @@ export function StoryModal({ s }: { s: Store }) {
   const p = s.storyPages[0];
   const last = s.storyPages.length === 1;
   const next = s.storyPages[1];
+  const ship = p.project?.ship;
   const ends = !next || next.quest !== p.quest || next.kind !== p.kind;
   // Each page takes the keyboard (Enter reads on): `autoFocus` only works on a page
   // load, so the first modal of a visit had it and later ones didn't.
@@ -38,13 +40,14 @@ export function StoryModal({ s }: { s: Store }) {
     <div class="modal-back">
       <div
         key={`${p.quest}:${p.kind}`}
-        class="modal story-modal"
+        class={`modal story-modal${ship ? ` ship-modal${ship.flagship ? ' is-large' : ''}` : ''}`}
         role="dialog"
         aria-label={p.title}
         data-testid="story-modal"
         data-quest={p.quest}
         data-kind={p.kind}
       >
+        {ship && <ShipScene id={ship.id} size={ship.flagship ? 'large' : 'normal'} />}
         <h2>
           {p.title}
           {p.kind === 'payoff' && <span class="muted story-done"> complete</span>}
@@ -59,7 +62,9 @@ export function StoryModal({ s }: { s: Store }) {
         {p.panel && scenePanel(p.panel) && (
           <img class="modal-scene-panel" data-testid="modal-scene-panel" data-panel={p.panel} src={scenePanel(p.panel)} alt="" draggable={false} />
         )}
-        {p.project ? (
+        {p.project && ship ? (
+          <ShipDone name={p.title} count={p.project.completion ?? 1} ship={ship} />
+        ) : p.project ? (
           <ProjectDone v={s.view} p={p.project} />
         ) : (
           paragraphsOf(p.text).map((t, i) => (

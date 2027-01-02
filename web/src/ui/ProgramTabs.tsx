@@ -12,6 +12,10 @@ import { tip } from './helpText';
 import { ProcBadge, ProcControl } from './Processors';
 import { panelText } from '../panelText';
 
+/** (667) Program A's tab, flashing red as a run starts without its startup program (here and in the
+ * right column). */
+export const startupFlashClass = (): string => (store.startupFlash ? ` startup-flash startup-flash-${store.startupFlash}` : '');
+
 /** `at`: the program open; `testid`: each tab's test id prefix (its index appended; the
  * Restart and Clear buttons' are the prefix and `restart`, `clear`); `title`: the other tabs'
  * hover, if any; `pick`: a click on another tab; `drafted`: the open tab holds text not
@@ -32,7 +36,7 @@ export function ProgramTabs({ programs, at, testid, title, pick, drafted, clear 
             key={i}
             data-testid={`${testid}${i}`}
             aria-selected={i === at}
-            class={i === at ? 'active' : ''}
+            class={`${i === at ? 'active' : ''}${i === 0 ? startupFlashClass() : ''}`}
             data-source={named}
             data-inline={named === undefined && q.inline ? '' : undefined}
             data-unsaved={source !== undefined && q.unsaved ? '' : undefined}

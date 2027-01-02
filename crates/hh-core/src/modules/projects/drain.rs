@@ -237,8 +237,11 @@ fn complete(r: &Rules, g: &mut GameState, p: &Project) {
         raise_kept(r, g, p, &at_most);
     }
     grant_starting_research(g);
-    grant_ships(g, p);
+    let joined = grant_ships(r, g, p);
     grant_land(g, p);
     grant_fixed(r, g, p);
     g.note("project", &p.id);
+    if let Some(e) = std::sync::Arc::make_mut(&mut g.career.log).last_mut() {
+        e.joined = joined;
+    }
 }

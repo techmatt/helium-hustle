@@ -2,7 +2,7 @@
 
 use crate::action::Action;
 use crate::rules::Rules;
-use crate::state::{slot_letter, Entry, GameState, Loadout, Program, Saved, Verb};
+use crate::state::{slot_letter, Entry, GameState, Loadout, Program, Saved, StartupMissed, Verb};
 
 /// A loadout name as kept: trimmed, not empty, at most `loadout_name_max`
 /// characters.
@@ -70,13 +70,23 @@ pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) ->
     let entries = super::placed(r, g, program, &l.entries, Some(loadout))?;
     super::put_entries(g, program, &entries)?;
     // (395) Loaded lines are saved ones. (402) The loadout is the tab's source.
-    let p = &mut g.run.programs[program as usize];
-    p.mark_saved();
-    p.source = Some(loadout);
-    p.inline = false;
-    p.cleared.clear();
+    g.run.programs[program as usize].mark_loaded(Some(loadout));
+    if program == 0 {
+        g.run.startup_missed = None;
+    }
     super::variables::refresh(r, g);
     Ok(())
+}
+
+/// (667, display only) Why the startup program isn't in the first tab though this run's start was to load it:
+/// the tab's unsaved edits hold it back still (`Program::startup_held`), or its lines could not go in and
+/// nothing was loaded there since. `None` too once the tab holds it, or another program is marked.
+pub fn startup_missed(r: &Rules, g: &GameState) -> Option<StartupMissed> {
+    let (loadout, p) = (g.career.startup?, g.run.programs.first()?);
+    g.run.startup_missed.filter(|why| match why {
+        StartupMissed::Unsaved => p.startup_held && startup_blocked(r, g),
+        StartupMissed::Refused => !super::holds_loadout(r, g, loadout, 0),
+    })
 }
 
 /// (564, 573) After each player action `a`, on the run's first day (day 0): the run counts as begun
@@ -141,6 +151,7 @@ pub fn load_startup(r: &Rules, g: &mut GameState) {
             super::variables::refresh(r, g);
             if startup_blocked(r, g) {
                 g.run.programs[0].startup_held = true;
+                g.run.startup_missed = Some(StartupMissed::Unsaved);
             } else {
                 super::interpreter::held_source(r, g, &super::Loading::Library(loadout), 0);
                 g.run.startup_loaded = true;
@@ -150,6 +161,8 @@ pub fn load_startup(r: &Rules, g: &mut GameState) {
             if load_loadout(r, &mut h, loadout, 0).is_ok() {
                 h.run.startup_loaded = true;
                 *g = h;
+            } else {
+                g.run.startup_missed = Some(StartupMissed::Refused);
             }
         }
     }
@@ -167,11 +180,10 @@ pub fn load_inline(r: &Rules, g: &mut GameState, lines: &[Entry], program: u32) 
     }
     let lines = &*super::placed(r, g, program, lines, None)?;
     super::put_entries(g, program, lines)?;
-    let p = &mut g.run.programs[program as usize];
-    p.mark_saved();
-    p.source = None;
-    p.inline = true;
-    p.cleared.clear();
+    g.run.programs[program as usize].mark_loaded(None);
+    if program == 0 {
+        g.run.startup_missed = None;
+    }
     super::variables::refresh(r, g);
     Ok(())
 }
@@ -354,6 +366,10 @@ pub fn set_startup(g: &mut GameState, loadout: Option<u32>) -> Result<(), String
     }
     if let Some(l) = loadout {
         loadout_mut(g, l)?;
+    }
+    if g.career.startup != loadout {
+        // (667) No run was to start with this one yet.
+        g.run.startup_missed = None;
     }
     g.career.startup = loadout;
     Ok(())

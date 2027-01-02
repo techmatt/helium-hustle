@@ -23,6 +23,7 @@ import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { ProgramTabs } from './ProgramTabs';
 import { isUndoKey } from './saveKey';
+import { useLoadedTop } from './loadedTop';
 import type { Takeover } from './Takeover';
 import { followProgram } from './textDraft';
 import { TextEditor } from './TextEditor';
@@ -105,6 +106,9 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
   // the line. Only with focus on the page or the lines (a clicked row leaves it there): a
   // typing field, and a control elsewhere reached by keyboard, keep their Tab.
   const keys = useRef({ at: 0, selected: -1 });
+  // 667: a program loaded into the tab shown shows from its top.
+  const main = useRef<HTMLDivElement>(null);
+  useLoadedTop(Math.min(program, n - 1), p?.loads ?? 0, () => main.current?.scrollTo({ top: 0 }));
   // 416: a break's framed line scrolled into view, once per break.
   const brkShown = useRef(0);
   useEffect(() => {
@@ -183,7 +187,7 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
         <ProgramTabs programs={v.programs} at={at} testid="blocks-tab-" pick={setProgram} drafted={p.draft} clear={clear} />
       </div>
       <div class="te-main">
-        <div class="block-main">
+        <div class="block-main" ref={main}>
           <ProgramLines key={at} s={s} program={at} blocks={{ selected, picked: picked?.program === at, select: (row) => setPicked({ program: at, row }) }} />
         </div>
         <div class="te-side">

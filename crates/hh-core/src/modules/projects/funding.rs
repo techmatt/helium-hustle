@@ -8,30 +8,40 @@ pub const RATE_KEY: &str = "project_rate_mult";
 
 /// The most credits `p`'s next copy takes a day, before `project_rate_mult`: `credits_per_day`, or
 /// for a row with `fund_days` (550: the ships, Orbital Drydock) the copy's price in credits over
-/// them, so at the most a day it is paid in that many days whatever it costs. (The rules' own
+/// them, so at the most a day it is paid in about that many days whatever it costs. (The rules' own
 /// price: a debug override of it moves nothing here.)
 fn credits_a_day(r: &Rules, g: &GameState, p: &Project) -> Fx {
     match p.fund_days {
         None => r.p.projects.credits_per_day,
-        Some(days) => grown(p, row_cost(p, CREDITS), completions(g, p)).mul_ratio(1, i64::from(days)),
+        Some(days) => next_price(g, p, CREDITS).mul_ratio(1, i64::from(days)),
     }
 }
 
-/// The most of a resource project `p` may take a day, the funding cap: its credits' most
-/// ([`credits_a_day`]), `energy_per_day` for energy (300; as many times that as its credits' most is
-/// of `credits_per_day`), and for every other resource the credits' most over `other_divisor`; each
-/// × `project_rate_mult` (War Footing). Divided last (499), so 40 / 3 a day at +50% is 20 exactly,
-/// not a step under.
+/// The row's price of `p`'s next copy in one resource, no override or talent in it.
+fn next_price(g: &GameState, p: &Project, resource: &str) -> Fx {
+    grown(p, row_cost(p, resource), completions(g, p))
+}
+
+/// The most of a resource project `p` may take a day, the funding cap (667): its credits' most
+/// ([`credits_a_day`]), `energy_per_day` of energy and `goods_per_day` of every other resource, each
+/// × `project_rate_mult` (War Footing) and then, last, rounded up to a multiple of `limit_step`.
+/// On a row with `fund_days`, a cost that would take longer than the credits at that (a late Orbital
+/// Drydock's propellant) takes as much as keeps it in step with them, rounded up the same way.
 pub fn max_rate(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
     let mult = crate::modifiers::modifier(r, g, RATE_KEY);
-    let credits = credits_a_day(r, g, p);
     let ours = &r.p.projects;
-    match resource {
-        CREDITS => credits * mult,
-        ENERGY if p.fund_days.is_some() => ours.energy_per_day * (credits / ours.credits_per_day) * mult,
-        ENERGY => ours.energy_per_day * mult,
-        _ => (credits * mult).mul_ratio(1, ours.other_divisor),
+    let most = |a_day: Fx| (a_day * mult).round_up_to(ours.limit_step);
+    let own = match resource {
+        CREDITS => return most(credits_a_day(r, g, p)),
+        ENERGY => most(ours.energy_per_day),
+        _ => most(ours.goods_per_day),
+    };
+    if p.fund_days.is_none() {
+        return own;
     }
+    let credits = most(credits_a_day(r, g, p));
+    let in_step = next_price(g, p, resource).mul_div(credits, next_price(g, p, CREDITS));
+    own.max(in_step.round_up_to(ours.limit_step))
 }
 
 /// The rate set on `resource` of project `p` this run (0 when none).

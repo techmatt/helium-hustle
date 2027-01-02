@@ -44,8 +44,13 @@ These prices are independent of Earth's yard `cost` (production points, `configs
 [arrival-fleets.md](arrival-fleets.md), *Ship costs*): one is the player's price, the other
 Earth's.
 
-At the funding cap a ship takes its row's `fund_days` (550, [projects.md](projects.md), *Cost and the most a
+At the funding cap a ship takes its row's `fund_days`, a little less by the rounding (550, 667; [projects.md](projects.md), *Cost and the most a
 day*), whatever its price: about two years for a light, six for a heavy, over several runs.
+
+**A finished ship** (667; `grant_ships`, called by `complete`) writes on its career log entry the fleet it joined (`LogEntry.joined`:
+the ships in Earth's fleet with it, and `scouts::fleet_strength` without it and with it, as the Space screen counts them that day). The
+view's `project_done` gives it as `ship`, with the row's `story`, its one sentence (every Ships-group row has one, no other row; checked at
+load) and `flagship`, true for a row built once a timeline (AEGIS). Display only; the popup: [../ui/ship-popup.md](../ui/ship-popup.md).
 
 ## Excess production
 

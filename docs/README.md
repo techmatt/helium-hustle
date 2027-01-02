@@ -22,7 +22,7 @@ indexes, linked here. A new page elsewhere under `docs/` gets its line in this l
 - [text-rules.md](text-rules.md): how every player-facing sentence is worded; [text-pass.md](text-pass.md): running a text pass and its tools.
 
 **Screens** (the page's own docs: [web/README.md](../web/README.md); which file draws what: [web/SCREEN.md](../web/SCREEN.md))
-- [ui/battle.md](ui/battle.md) the battle's model, [ui/battle-view.md](ui/battle-view.md) how it is drawn, [ui/battle-summary.md](ui/battle-summary.md); [ui/space.md](ui/space.md); [ui/reserves.md](ui/reserves.md) the Projects page's Reserve panel.
+- [ui/battle.md](ui/battle.md) the battle's model, [ui/battle-view.md](ui/battle-view.md) how it is drawn, [ui/battle-summary.md](ui/battle-summary.md); [ui/space.md](ui/space.md), [ui/ship-popup.md](ui/ship-popup.md) (a finished ship's popup); [ui/reserves.md](ui/reserves.md) the Projects page's Reserve panel.
 - [ui/cortex.md](ui/cortex.md), [ui/earth-tech.md](ui/earth-tech.md), [ui/chorus.md](ui/chorus.md), [ui/timeline.md](ui/timeline.md), [ui/menu.md](ui/menu.md) (the splash screen, the Menu), [ui/saves.md](ui/saves.md) (slots, checkpoints, files, where each is kept).
 - [ui/programs.md](ui/programs.md) rows, modes and the Library; [ui/programs-text-mode.md](ui/programs-text-mode.md) typing in Text, completion, a red line's fix; [ui/programs-hovers.md](ui/programs-hovers.md), [ui/programs-instructions.md](ui/programs-instructions.md), [ui/programs-variables.md](ui/programs-variables.md).
 - [art/README.md](art/README.md): the reference looks kept in git.

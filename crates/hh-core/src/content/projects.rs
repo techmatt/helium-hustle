@@ -192,7 +192,7 @@ pub struct Project {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repeat: Option<Repeat>,
     /// (550) Days its credits take at the most a day, so its most a day follows its price
-    /// (`projects::max_rate`). Absent: the most a day is the config's, whatever it costs.
+    /// (`projects::max_rate`, which rounds it up). Absent: the most a day is the config's, whatever it costs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fund_days: Option<u32>,
     /// Live while the project counts as completed (at least once).
@@ -201,6 +201,10 @@ pub struct Project {
     /// warships built on the Moon; display, and the `ship_built` condition, only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
+    /// (667) A Ships-group row's: one sentence of story for the popup of a finished ship. Every ship
+    /// has one, and no other row.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub story: Option<String>,
     /// (666) Act 3's: until Chorus Tech is open it can't be funded, and nothing shows or names it
     /// (`projects::unsaid`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

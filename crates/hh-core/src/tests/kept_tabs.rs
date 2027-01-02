@@ -6,7 +6,7 @@ use super::{act_2_lines_open, complete_chain_before, f, later, open_meta, reach_
 use crate::action::{Action, Cheat};
 use crate::modules::programs::variables::value;
 use crate::modules::{career, programs};
-use crate::state::{Entry, GameState, Loadout, Saved, Verb};
+use crate::state::{Entry, GameState, Loadout, Saved, StartupMissed, Verb};
 use crate::view::Light;
 use crate::Rules;
 
@@ -174,6 +174,51 @@ fn the_startup_program_loads_over_a_saved_tab_only() {
     r.apply(&mut g, &Action::LoadLoadout { loadout: 1, program: 0 }).unwrap();
     retire(&r, &mut g);
     assert_eq!(g.run.programs[0].entries, idles(7));
+}
+
+/// (667) The page says so as a run starts without its startup program, and why, until Program A is
+/// no longer held; each load into a tab counts, and nothing else does.
+#[test]
+fn a_startup_program_that_did_not_load_says_why() {
+    let r = rules();
+    let mut g = marked(&r);
+    let missed = |g: &GameState| r.view(g).startup_missed;
+    let loads = |g: &GameState| r.view(g).programs[0].loads;
+    let at = loads(&g);
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 1, program: 0 }).unwrap();
+    assert_eq!((missed(&g), loads(&g)), (None, at + 1));
+    retire(&r, &mut g);
+    assert_eq!((missed(&g), loads(&g)), (None, at + 2), "the startup program's own load");
+    put(&r, &mut g, idles(3)).unwrap();
+    assert_eq!(missed(&g), None, "edits alone hold nothing back");
+    retire(&r, &mut g);
+    assert_eq!((missed(&g), loads(&g)), (Some(StartupMissed::Unsaved), at + 2));
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Mine".into() }).unwrap();
+    assert_eq!((missed(&g), loads(&g)), (None, at + 2), "saved: no longer held");
+    // Held again, until another program is marked (no run tried that one) or the edits come to the
+    // startup program's own lines.
+    put(&r, &mut g, idles(5)).unwrap();
+    let marked = g.career.startup;
+    let own = g.career.library[marked.unwrap() as usize].entries.clone();
+    retire(&r, &mut g);
+    assert_eq!(missed(&g), Some(StartupMissed::Unsaved));
+    let mut other = g.clone();
+    r.apply(&mut other, &Action::SetStartup { loadout: Some(1) }).unwrap();
+    assert_eq!(missed(&other), None);
+    r.apply(&mut g, &Action::SetStartup { loadout: marked }).unwrap();
+    assert_eq!(missed(&g), Some(StartupMissed::Unsaved), "the same mark again");
+    put(&r, &mut g, own).unwrap();
+    assert_eq!(missed(&g), None, "it holds the program now");
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Mine".into() }).unwrap();
+    // Lines the tab can't take: a program held in the Library that no tab could hold.
+    let over = r.p.programs.max_entries + 1;
+    g.career.library[0].entries = idles(1).into_iter().cycle().take(over).collect();
+    retire(&r, &mut g);
+    assert_eq!(missed(&g), Some(StartupMissed::Refused));
+    let back = GameState::from_json(&g.to_json()).unwrap();
+    assert_eq!(missed(&back), Some(StartupMissed::Refused));
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 1, program: 0 }).unwrap();
+    assert_eq!(missed(&g), None, "the player put another program there");
 }
 
 /// A Text draft alone, over saved lines, keeps the startup program out; discarded, the light is

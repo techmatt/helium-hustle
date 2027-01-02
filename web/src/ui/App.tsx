@@ -8,9 +8,12 @@ import {
   BATTLE_SPEEDS,
   battleNow,
   closeNotice,
+  closeStartupNotice,
+  flashStartup,
   justMoved,
   noteOpened,
   setAfterStory,
+  held as clockHeld,
   keepBreakNotice,
   playerSetSpeed,
   playerTogglePause,
@@ -208,10 +211,24 @@ export function App() {
     pickProgram(b.program);
     setTakeoverId(programs.id);
   }, [live.programBreak, spaceBattle]);
+  // 667: Program A's tab flashes once the ended run's summary and its popups are read.
+  useEffect(() => {
+    if (live.startupFlashDue && !clockHeld()) flashStartup();
+  });
+  const startup = live.view.startup_missed;
   // The notice: over the middle column, or over a takeover while one hides that column
-  // (a failed save mustn't wait for it to close).
+  // (a failed save mustn't wait for it to close). 667: the startup program's own stands over it.
   const banners = (
     <>
+      {live.startupNotice && startup && (
+        <p class="notice notice-bad" role="alert" data-testid="startup-notice">
+          <span aria-hidden="true">⚠ </span>
+          <b>{panelText(startup === 'unsaved' ? 'notice.startup_unsaved' : 'notice.startup_refused', { program: live.view.library[live.view.startup ?? -1]?.name ?? '' })}</b>{' '}
+          <button type="button" class="tiny" data-testid="startup-notice-close" onClick={closeStartupNotice}>
+            ×
+          </button>
+        </p>
+      )}
       {s.notice && (
         <p id="notice" class="notice">
           {s.notice}{' '}

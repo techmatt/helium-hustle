@@ -1661,6 +1661,16 @@ button.te-note-warns {
   border-radius: 4px;
   margin: 0 0 10px;
 }
+/* 667: a run started without its startup program: the one red notice, with its sign; it stays in
+   view over a panel scrolled down. */
+.notice.notice-bad {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bad-tint);
+  border: 2px solid var(--neg);
+  color: var(--neg);
+}
 .land-bar {
   display: flex;
   align-items: center;
@@ -4398,6 +4408,33 @@ button.go:hover:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 25%, transparent);
   }
 }
+/* 667: Program A's tab as a run starts without its startup program: three red beats. */
+.startup-flash-1 {
+  animation: startup-flash-1 0.8s ease-in-out 3;
+}
+.startup-flash-2 {
+  animation: startup-flash-2 0.8s ease-in-out 3;
+}
+@keyframes startup-flash-1 {
+  50% {
+    background: var(--neg);
+    border-color: var(--neg);
+    color: var(--on-neg);
+  }
+}
+@keyframes startup-flash-2 {
+  50% {
+    background: var(--neg);
+    border-color: var(--neg);
+    color: var(--on-neg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.startup-flash {
+    animation: none;
+    outline: 3px solid var(--neg);
+  }
+}
 /* The Menu (396): its tabs (the Programs view's mode toggle), and the Saves tab's lists in
    the Library's row layout, each list as long as it needs. */
 .menu-head {
@@ -5343,6 +5380,46 @@ button.big.popup-pause {
 }
 .project-done .mechanics {
   flex: 1;
+}
+
+/* A finished ship's popup (667, ShipScene.tsx): its scene across the top, edge to edge. */
+.modal.ship-modal {
+  width: min(700px, 92vw);
+}
+.modal.ship-modal.is-large {
+  width: min(980px, 94vw);
+}
+.ship-scene {
+  display: block;
+  width: calc(100% + 44px);
+  height: min(330px, 40vh);
+  margin: -18px -22px 14px;
+  background: #04060c;
+}
+.ship-scene-large {
+  height: min(500px, 52vh);
+}
+.ship-done-count {
+  margin: 10px 0 12px;
+}
+.ship-done-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 40px;
+  margin: 0 0 18px;
+}
+.ship-done-figures dt {
+  color: var(--muted);
+}
+.ship-done-figures dd {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.ship-done-before {
+  color: var(--muted);
 }
 
 /* ---- adversaries (adversaries.tsx) ---- */

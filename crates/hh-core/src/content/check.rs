@@ -461,6 +461,10 @@ impl Content {
                             && p.repeat.as_ref().is_none_or(|x| x.cost_growth == Fx::ONE))),
                 format!("{w}: group is `ships`: one ship reward, timeline scope, no cost growth"),
             );
+            need(
+                p.story.as_ref().is_some_and(|s| !s.is_empty()) == p.is_ship(),
+                format!("{w}: a ship has its `story`, and no other project does"),
+            );
             for reward in &p.rewards {
                 match reward {
                     ProjectReward::Modifier { key, .. } => need(modifier(key), format!("{w}: unknown modifier")),

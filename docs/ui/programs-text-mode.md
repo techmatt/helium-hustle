@@ -48,3 +48,14 @@ each time the text is parsed, and only with a red or warned line in it. A line w
 - **How long each kind lasts** is one text, the `variables.lasts_*` rows, in three places: that box, the hover of
   a line's `var`, `timeline var` or `forever var` ([programs-hovers.md](programs-hovers.md)), and the `var` cards of All instructions
   (`lifeLines`). Each leaves out `timeline var` before Act 2 (the view's `variable_lives`).
+
+## Clear and its undo
+
+**Clear** (443) empties the open tab at once, running or paused, a Text draft with it; the tab
+then reads plain "Program B" and no row is tinted. In Text it deletes as typing would, so the
+browser's own undo brings the text back, and the page sends `undo_clear` with it
+(`TextEditor.tsx`, `drops`): the lines and source are back in the engine at once, running or
+paused, any text never applied a draft over them. So does undoing a deletion by hand that was
+applied. Blocks' only undo is Ctrl+Z (Cmd+Z), outside a typing field, on an emptied tab; it
+also works in Text on a tab emptied in Blocks or before the view opened. A line added from All
+instructions in Text goes in as typing too, so undo takes it back.

@@ -72,7 +72,7 @@ fn a_project_takes_at_most_its_cap_of_energy_a_day() {
     assert!(projects::unlocked(&r, &g, p));
     let (most, credits) = (r.p.projects.energy_per_day, r.p.projects.credits_per_day);
     assert_eq!(projects::max_rate(&r, &g, p, "energy"), most);
-    let other = credits.mul_ratio(1, r.p.projects.other_divisor);
+    let other = r.p.projects.goods_per_day;
     assert_eq!(projects::max_rate(&r, &g, p, "circuits"), other, "other resources keep theirs");
     assert_eq!(projects::max_rate(&r, &g, p, "credits"), credits);
     let set_rate = |g: &mut GameState, rate: Fx| {

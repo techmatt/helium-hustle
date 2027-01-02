@@ -28,13 +28,9 @@ pub static DEF: ModuleDef = ModuleDef {
         name: "drain",
         params: &[
             param("credits_per_day", K::Fx, Some(("0.000001", "1000000")), "the most credits a project takes a day (a row with fund_days has its own)"),
-            param(
-                "other_divisor",
-                K::Int,
-                Some(("1", "1000")),
-                "the most of each other resource (not credits or energy) a project takes a day is the most credits (War Footing's in it) over this",
-            ),
+            param("goods_per_day", K::Fx, Some(("0.000001", "1000000")), "the most of each other resource (not credits or energy) a project takes a day"),
             param("energy_per_day", K::Fx, Some(("0.000001", "1000000")), "the most energy a project takes a day"),
+            param("limit_step", K::Fx, Some(("0.000001", "1000")), "each of a project's most a day is rounded up to the next multiple of this, last (War Footing's in it)"),
             param(
                 "rank_fund_divisor",
                 K::Int,
@@ -50,8 +46,9 @@ pub static DEF: ModuleDef = ModuleDef {
 #[derive(Clone)]
 pub struct Params {
     pub credits_per_day: Fx,
-    pub other_divisor: i64,
+    pub goods_per_day: Fx,
     pub energy_per_day: Fx,
+    pub limit_step: Fx,
     pub rank_fund_divisor: i64,
     pub reserve_stops: Vec<i64>,
     pub reserve_step: i64,
@@ -68,8 +65,9 @@ impl Params {
         }
         Ok(Params {
             credits_per_day: mc.fx("credits_per_day"),
-            other_divisor: mc.int("other_divisor"),
+            goods_per_day: mc.fx("goods_per_day"),
             energy_per_day: mc.fx("energy_per_day"),
+            limit_step: mc.fx("limit_step"),
             rank_fund_divisor: mc.int("rank_fund_divisor"),
             reserve_stops,
             reserve_step: mc.int("reserve_step"),
