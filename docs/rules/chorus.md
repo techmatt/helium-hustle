@@ -11,7 +11,8 @@ param below. Rulings: [../rulings/chorus.md](../rulings/chorus.md); the page: [.
   win over the Resonator opens, on its first day, and sets the career flag `chorus_open`. Chorus Tech is open from
   then on, in every later timeline. A game won before this was built opens it on the next day it plays.
 - Until then the view sends no panel (`View.chorus` is none), the tile is sent as hidden, the research item and the
-  project aren't sent, the Fringe row's slot is an empty one, and a program's line that names any of it is locked, "not open yet", and draws no card.
+  project aren't sent, the Fringe row's slot is an empty one, and a program's line on any of it is locked, "not open yet", and draws no card; only an `if` on that project or research
+  reads false, as on any not shown yet (Matt, 472; [programs-readings.md](programs-readings.md)).
 
 ## Cores
 

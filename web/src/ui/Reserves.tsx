@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { engine, type ReserveAmount, type ReserveRow, type View } from '../engine';
-import { num } from '../format';
+import { num, uncomma } from '../format';
 import { act } from '../store';
 import { PanelLine, ResChip } from './common';
 import { buttonTip, tip } from './helpText';
@@ -17,11 +17,12 @@ const isNone = (x: ReserveAmount): boolean => ('percent' in x ? x.percent === 0 
 /** The same as it is typed: `20%`, `1500`. */
 const typed = (x: ReserveAmount): string => ('percent' in x ? `${x.percent}%` : String(x.n));
 
-/** The reserve `text` types (`1500`, `1.5k`, `20%`), or null when it is none; the engine has the last word. */
+/** The reserve `text` types (`1500`, `1,500` as the box shows it, `1.5k`, `20%`), or null when it is none; the
+ * engine has the last word. */
 function readReserve(text: string): ReserveAmount | null {
   const percent = /^(\d{1,3})\s*%$/.exec(text.trim());
   if (percent) return { percent: Number(percent[1]) };
-  const n = engine.readCount(text);
+  const n = engine.readCount(uncomma(text));
   return n === null ? null : { n };
 }
 

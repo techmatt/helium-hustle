@@ -3511,11 +3511,11 @@ div.effect-source {
 .prog-procs > button {
   flex-shrink: 0;
 }
-/* 348: −/+ read as part of the count. */
-.prog-count-ctl > button {
-  margin-left: 4px;
+/* 348: −/+ read as part of the count, and stay side by side (668). */
+.prog-count-step {
+  white-space: nowrap;
 }
-.prog-count-ctl > button + button {
+.prog-count-step > button + button {
   margin-left: 2px;
 }
 .hint {

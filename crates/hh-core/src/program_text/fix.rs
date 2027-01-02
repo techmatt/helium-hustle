@@ -500,6 +500,10 @@ fn misspelled(body: &str, offered: &Offered, g: &GameState, names: bool) -> Vec<
     let words: Vec<Range<usize>> = words_at(body).into_iter().filter(|at| !quoted(at)).map(stem).collect();
     for (k, at) in words.iter().enumerate() {
         let word = &body[at.clone()];
+        // `50k` is a number, not `50x` misspelled: the click would drop its thousand (668).
+        if is_short(word) {
+            continue;
+        }
         let caps = well_formed(word);
         // What declares a variable names it, whatever others are called; a variable there is no slip.
         if caps && (var_text(body).is_some() || variables::known(g, word)) || names && !caps {

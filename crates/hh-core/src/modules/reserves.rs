@@ -46,15 +46,16 @@ pub fn check_percent(n: u32) -> Result<(), String> {
 /// Why `resource` can't be given `reserve`, if it can't.
 pub fn check(resource: &str, reserve: Reserve) -> Result<(), String> {
     let Some(res) = content().resource(resource) else { return Err(format!("unknown resource {resource:?}")) };
+    let many = res.name.ends_with('s');
     if !takes(resource) {
-        return Err(format!("{} takes no reserve", res.name));
+        return Err(format!("{} {} no reserve", res.name, if many { "take" } else { "takes" }));
     }
     match reserve {
         Reserve::N(_) => Ok(()),
         Reserve::Percent(_) if res.cap.is_none() => Err(format!(
             "{} {} no storage limit to take a percent of, so write an amount: reserve {} 1k",
             res.name,
-            if res.name.ends_with('s') { "have" } else { "has" },
+            if many { "have" } else { "has" },
             res.name.to_lowercase()
         )),
         Reserve::Percent(n) => check_percent(n),

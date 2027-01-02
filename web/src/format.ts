@@ -191,9 +191,16 @@ export function percentChange(factor: Fx | number): string {
 
 /** The alert level's fill as a percent to one place, a trailing .0 dropped ("37.5%",
  * "40%"): the shipyards' output is the exact fill, so a whole-percent figure didn't
- * multiply out (Space view). */
+ * multiply out (Space view). Under full it never reads "100%" (668). */
 export function alertPercent(fill: Fx | number): string {
-  return `${num(Number(fill) * 100, 1)}%`;
+  const x = Number(fill) * 100;
+  return `${num(x < 100 ? Math.min(99.9, x) : x, 1)}%`;
+}
+
+/** The alert level, whole; under `max` it never reads as it (668: "10K of 10K" a day early). */
+export function alertAmount(alert: Fx | number, max: Fx | number): string {
+  const shown = num(alert, 0);
+  return Number(alert) < Number(max) && shown === num(max, 0) ? numDown(Number(alert), 0) : shown;
 }
 
 /** What an uneven fleet's mix leaves of its strength: "67%", and under 1 never "100%" (552). */
@@ -297,6 +304,12 @@ export function decimalOf(text: string): string | null {
   if (Math.abs(n) >= 1e21) return String(n);
   const s = n.toFixed(6).replace(/\.?0+$/, '');
   return s === '-0' || s === '' ? '0' : s;
+}
+
+/** A typed number without the commas between its thousands (`1,234,567`), for a box that shows a number with
+ * them (668); any other comma stays, so it is still no number. */
+export function uncomma(text: string): string {
+  return /^\s*\d{1,3}(,\d{3})+\s*$/.test(text) ? text.replaceAll(',', '') : text;
 }
 
 /** The calendar year of a timeline's calendar day (0: `startYear`'s first day). */

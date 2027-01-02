@@ -943,13 +943,15 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
             placeholder={e.verb === 'pay_atlas' ? '100' : e.verb === 'fund' ? 'max' : ''}
             value={amountText}
             commit={(raw) => {
-              const text = raw.toLowerCase().replace(/%$/, '');
+              // 668: a short number takes no % (`1k%` reverts).
+              const text = raw.toLowerCase().replace(/^(\d+)\s*%$/, '$1');
+              const n = engine.readCount(text);
               if (text === '' && e.verb === 'pay_atlas') set({ ...e, amount: null });
               else if (ALL_WORDS.includes(text) && spec.amount !== 'count' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
-              else if (engine.readCount(text) !== null) {
+              else if (n !== null) {
                 // 466: a Fund rate of 0 stops the funding: no `up to` on it.
                 const { up_to: upTo, ...line } = e;
-                set({ ...line, ...(upTo != null && Number(text) > 0 ? { up_to: upTo } : {}), amount: { n: Number(text) } });
+                set({ ...line, ...(upTo != null && n > 0 ? { up_to: upTo } : {}), amount: { n } });
               }
             }}
           />

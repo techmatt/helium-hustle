@@ -111,6 +111,10 @@ fn no_word_is_offered_that_is_unmet_or_unsure() {
     for typed in ["sell cluod copmute", "sell clod computr", "sell clowns", "load {sell cluod compute} into B"] {
         assert_eq!(fixed(&r, &g, typed), None, "{typed:?}");
     }
+    // A count typed without its `x` is no count a thousand times smaller (668).
+    for typed in ["1k idle", "10k idle", "50k load pads", "1m idle"] {
+        assert_eq!(fixed(&r, &g, typed), None, "{typed:?}");
+    }
     // A digit is no letter: another variable of a series is a new one.
     assert_eq!(fixed(&r, &g, "STAGE_2 = 5").as_deref(), Some("var STAGE_2 = 5\nSTAGE_2 = 5"));
 }

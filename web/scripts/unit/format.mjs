@@ -1,6 +1,8 @@
 // Numbers, dates and lengths as the page writes them (format.ts, the Resources panel's order). A part of scripts/unit.mjs.
 import assert from 'node:assert/strict';
 import {
+  alertAmount,
+  alertPercent,
   signedCell,
   boredomText,
   calendarDateText,
@@ -23,6 +25,7 @@ import {
   span,
   tabText,
   thisTabText,
+  uncomma,
   uptimeDays,
   uptimeText,
 } from '../../src/format.ts';
@@ -115,6 +118,13 @@ assert.equal(calendarDateText(34 * 365 + 39, 2100, 365), '2134, day 40');
 for (const [typed, want] of [['.5', '0.5'], ['5.', '5'], ['+5', '5'], ['1e3', '1000'], ['0.1234567', '0.123457'], ['-2.25', '-2.25'], [' 100 ', '100'], ['-0', '0'], ['abc', null], ['', null], ['Infinity', null]]) {
   assert.equal(decimalOf(typed), want, typed);
 }
+// The Reserve panel's box shows `1,500`, so it takes that back (668); other commas make no number.
+for (const [typed, want] of [['1,500', '1500'], [' 1,234,567 ', ' 1234567 '], ['12,34', '12,34'], ['1,5k', '1,5k'], ['1500', '1500'], [',500', ',500'], ['', '']]) {
+  assert.equal(uncomma(typed), want, typed);
+}
+// The alert bar is full at 100% alone (668).
+assert.deepEqual(['0.374600', '0.999400', '0.999500', '0.999990', '1.000000', '0.000000'].map(alertPercent), ['37.5%', '99.9%', '99.9%', '99.9%', '100%', '0%']);
+assert.deepEqual([9995, 9999.5, 9999.99, 10000, 37.6].map((x) => alertAmount(x, 10000)), ['9,995', '9,999', '9,999', '10K', '38']);
 assert.equal(boredomText('0'), '');
 assert.equal(boredomText('-10'), '−10');
 // 423: the Ideologies fade's half-life in years, one decimal, by the game's days per year.

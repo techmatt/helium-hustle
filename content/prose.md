@@ -4383,9 +4383,9 @@ On the last day, {resource} got down to your reserve, so this project got {perce
 
 Reserve
 
-### `panels:projects.reserve_hint.text` 308f7d49
+### `panels:projects.reserve_hint.text` 10091f1d
 
-Projects, Load Pads, and the Mass Driver never take a resource below its reserve. Everything else still can, such as a building or a launch. Your reserves stay until you change them.
+Projects, Load Pads, and the Mass Driver never take a resource below its reserve. Buildings, research, commands, and launches still can. Your reserves stay until you change them.
 
 ### `panels:projects.reserve_switch.text` 6cff5db7
 
@@ -7891,17 +7891,17 @@ Hacked processors
 
 {hacked} of {all}
 
-### `panels:cipher.share.text` 1c478c6b
+### `panels:cipher.share.text` 5757a022
 
-He holds {share} of all your processors, free ones included.
+His share is {share} of all your processors, free ones included.
 
 ### `panels:cipher.share_cut.text` 487d87a6
 
 It would be {full} without your projects.
 
-### `panels:cipher.paid_for.text` 465e7a1b
+### `panels:cipher.paid_for.text` 6c949c2a
 
-You have paid him. His hold returns in {time}, and today he would take {count} of your processors ({share}).
+You have paid him. His hold returns in {time}, and today he would take {count} of your processors (his share is {share}).
 
 ### `panels:cipher.drawn.text` 8267c6cd
 

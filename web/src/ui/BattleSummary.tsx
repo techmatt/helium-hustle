@@ -9,7 +9,7 @@
 
 import type { ComponentChildren } from 'preact';
 import type { BattleHelp, BattleRow, BattleSummary, Fx, Part, SwarmView, WaveFight } from '../engine';
-import { alertPercent, held, intelMult, mixPercent, mult, num, small } from '../format';
+import { alertAmount, alertPercent, held, intelMult, mixPercent, mult, num, small } from '../format';
 import { panelText } from '../panelText';
 import type { Store } from '../store';
 import { typeName } from './spaceDraw';
@@ -199,7 +199,7 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           <Line key={p.label} label={p.label} value={mult(p.amount)} sub />
         ))}
         {/* Its parts are in the bar's own units (280: "+10 a day" read as points of the %). */}
-        <Line label={<Term id="alert" />} value={`${alertPercent(built.alert_fill)} · ${num(built.concern, 0)} of ${num(built.concern_max, 0)}`} />
+        <Line label={<Term id="alert" />} value={`${alertPercent(built.alert_fill)} · ${alertAmount(built.concern, built.concern_max)} of ${num(built.concern_max, 0)}`} />
         {(behind?.concern_parts ?? []).map((p) => (
           <Line key={p.label} label={p.label} value={`+${small(p.amount, 1)} a day`} sub />
         ))}

@@ -18,7 +18,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { FleetMixView, Part, ScoutView, SwarmView, View } from '../engine';
-import { alertPercent, heldSome, intelMult, mult, num, numsApart, signedSmall, small, span, yearOf } from '../format';
+import { alertAmount, alertPercent, heldSome, intelMult, mult, num, numsApart, signedSmall, small, span, yearOf } from '../format';
 import { battleNow, playerPaused, type Store } from '../store';
 import { Bar, PanelLine, name, navShown, shipPoints, FromIntel } from './common';
 import { FallBattle, WaveBattle } from './WaveBattle';
@@ -206,11 +206,11 @@ function ConcernMore({ sw }: { sw: SwarmView }) {
       {sw.concern_built.length > 0 && (
         <>
           <div class="muted"><PanelLine id="space.alert_built_by" /></div>
-          <Parts parts={sw.concern_built} fmt={(x) => num(x, 0)} total={['Now', num(sw.concern, 0)]} />
+          <Parts parts={sw.concern_built} fmt={(x) => num(x, 0)} total={['Now', alertAmount(sw.concern, sw.concern_max)]} />
         </>
       )}
       <div class="muted">
-        <PanelLine id="space.alert_total" vars={{ alert: num(sw.concern, 0), max: num(sw.concern_max, 0) }} /></div>
+        <PanelLine id="space.alert_total" vars={{ alert: alertAmount(sw.concern, sw.concern_max), max: num(sw.concern_max, 0) }} /></div>
     </>
   );
 }
@@ -224,7 +224,7 @@ function alertHover(sw: SwarmView): string {
   return [
     full ? panelText('space.alert_full') : still(sw) ? panelText('space.alert_still') : panelText('space.alert_rises', { per_day: num(sw.concern_per_day, 2) }),
     ...(full ? [] : day),
-    ...(built.length > 0 ? ['', panelText('space.alert_built_total', { alert: num(sw.concern, 0) }), ...built] : []),
+    ...(built.length > 0 ? ['', panelText('space.alert_built_total', { alert: alertAmount(sw.concern, sw.concern_max) }), ...built] : []),
   ].join('\n');
 }
 

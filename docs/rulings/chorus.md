@@ -33,4 +33,4 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   - A game that had already won when this came opens it on the next day it plays.
   - A leap on a track whose rows are all reached can be taken, and the question says it reaches none.
   - Silence ATLAS also sets the share of Insight he gets back to 0, and it can't be set again this timeline.
-  - A line that names any of it before it opens says only "not open yet".
+  - A line that names any of it before it opens says only "not open yet", but an `if` on its project or research (472: never locked).

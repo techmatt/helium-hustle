@@ -71,27 +71,30 @@ export function ProcControl({ v, program, testid }: { v: View; program: number; 
           </HackedMark>
         </>
       )}
-      )
-      <button
-        type="button"
-        class="tiny"
-        data-testid={`${testid}-minus`}
-        {...tip(panelText('programs.processor_less'))}
-        disabled={p.processors === 0}
-        onClick={() => procs(-1)}
-      >
-        −
-      </button>
-      <button
-        type="button"
-        class="tiny"
-        data-testid={`${testid}-plus`}
-        {...tip(panelText('programs.processor_more'))}
-        disabled={v.processors_free === 0}
-        onClick={() => procs(1)}
-      >
-        +
-      </button>
+){' '}
+      {/* One piece, so a long count wraps before the − and never between it and the + (668). */}
+      <span class="prog-count-step">
+        <button
+          type="button"
+          class="tiny"
+          data-testid={`${testid}-minus`}
+          {...tip(panelText('programs.processor_less'))}
+          disabled={p.processors === 0}
+          onClick={() => procs(-1)}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          class="tiny"
+          data-testid={`${testid}-plus`}
+          {...tip(panelText('programs.processor_more'))}
+          disabled={v.processors_free === 0}
+          onClick={() => procs(1)}
+        >
+          +
+        </button>
+      </span>
     </span>
   );
 }

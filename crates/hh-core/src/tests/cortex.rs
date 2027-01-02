@@ -172,7 +172,9 @@ fn loading_the_same_talents_again_is_nothing_done_by_hand() {
     add(&r, &mut g, "serenity-cap", None).unwrap();
     let one = g.career.cortex.clone();
     add(&r, &mut g, "serenity-humanist", None).unwrap();
-    g.career.talents = vec![saved(g.career.cortex.clone()), saved(one)];
+    let mut again = saved(g.career.cortex.clone());
+    again.name = "Again".into();
+    g.career.talents = vec![saved(g.career.cortex.clone()), saved(one), again];
     r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
     g.career.cortex.order.reverse();
     g.run.day = 5;
@@ -180,6 +182,10 @@ fn loading_the_same_talents_again_is_nothing_done_by_hand() {
     let mut h = g.clone();
     r.apply(&mut h, &Action::LoadTalents { setup: 0 }).unwrap();
     assert!(h.career.cortex.order != g.career.cortex.order && run_hands_free(&h));
+    // 668: the same talents under another name.
+    let mut h = g.clone();
+    r.apply(&mut h, &Action::LoadTalents { setup: 2 }).unwrap();
+    assert!(h.career.cortex_auto_name.as_deref() == Some("Again") && run_hands_free(&h));
     r.apply(&mut g, &Action::LoadTalents { setup: 1 }).unwrap();
     assert!(!run_hands_free(&g));
 }

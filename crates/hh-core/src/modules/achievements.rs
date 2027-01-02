@@ -129,7 +129,7 @@ pub fn note_hand(r: &Rules, g: &mut GameState, a: &Action) {
 
 /// (665, Matt) After the action: one that left the game as it was (`was`, a rate set to what it already is)
 /// did nothing by hand, so the marks [`note_hand`] made go. The order the same talents were taken in, which
-/// loading their saved list again resets, is no change.
+/// loading their saved list again resets, is no change, nor is the name that list was saved under (668).
 pub fn forget_idle(was: &GameState, g: &mut GameState) {
     let marks = |g: &GameState| (g.run.hand, g.saga.timeline.as_ref().map(|t| t.hand));
     fn put(g: &mut GameState, (run, timeline): (Option<HandStep>, Option<Option<HandStep>>)) {
@@ -145,6 +145,7 @@ pub fn forget_idle(was: &GameState, g: &mut GameState) {
     let mut left = g.clone();
     put(&mut left, marks(was));
     left.career.cortex.order.clone_from(&was.career.cortex.order);
+    left.career.cortex_auto_name.clone_from(&was.career.cortex_auto_name);
     if let (Some(plan), Some(before)) = (&mut left.career.cortex_plan, &was.career.cortex_plan) {
         plan.order.clone_from(&before.order);
     }

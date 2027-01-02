@@ -41,7 +41,7 @@ later prune folds it here.
 Guards that cover them: hh-core's tests, `npm run unit`, e2e, contrast.mjs, 398's `storage_check.mjs`, qa's checks (its header
 lists them; `HH_NEW` adds *battle* and *rows*) and the hunts' `hunt.mjs` scripts ([web/QA-HUNTS.md](../web/QA-HUNTS.md)).
 
-New fixed rows go in a table here (the next is 577): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 585): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -70,6 +70,15 @@ New fixed rows go in a table here (the next is 577): `| # | Finding | Fix | Guar
 | 574 | The Variables panel's Now showed "-0" for a small negative, and its hover the rounded figure (656) | "0", and the value in full | `npm run unit` ("-0") |
 | 575 | VERY HIGH demand, and the Library's Load asking to discard edits, in a bold the game doesn't ship, smeared by the browser (656) | 600, the boldest shipped | qa's *font not bundled* |
 | 576 | qa called the forecast's red "+0.48" and a row's "needs 12 · cap 10" beside a scrollbar faults (656) | They are left out | `npm run qa` |
+| 577 | The alert bar said "Alert 100%", and its card "10K of 10K", while Warn Earth still had some to add; so did the battle summary (668) | 99.9% and "9,999 of 10K" until it is full | `npm run unit`; 668's hunt.mjs F |
+| 578 | A reserve's box shows "1,500" but dropped "2,500" typed the same way, with no word (668) | Commas between thousands are read | `npm run unit`; hunt.mjs C |
+| 579 | At 1280 wide, with processors held by CIPHER, the processor + fell to a line below its − (668) | The two stay side by side | hunt.mjs A |
+| 580 | The click that fixes `50k load pads` (its `x` forgotten) made it `50x load pads` (668) | A short number is no misspelled word | `no_word_is_offered_that_is_unmet_or_unsure` |
+| 581 | Loading by hand the talents already loaded, saved under a second name, ended the hands-free run and timeline (668) | The name alone is no change (revision 298) | `loading_the_same_talents_again_is_nothing_done_by_hand` |
+| 582 | Blocks: `1k%` typed in an Amount box put a raw "bad action JSON" in the notice (668) | It reverts | hunt.mjs H |
+| 583 | CIPHER's card said "He holds 80% of all your processors" over a bar reading 0 of 1, since he always leaves 2 (668) | "His share is 80% …" | hunt.mjs G |
+
+Also fixed, row 584 (668), wording: the Reserve panel's hover said everything but projects and loading can take a reserve, though CIPHER's Autopay keeps it; "Processors takes no reserve"; chorus.md said an `if` on an unseen project is locked, where 472 rules it reads false.
 
 Also fixed, rows 566-569 (638), wording and rare cases: the mode cards' names over each other in a phone-width window;
 "1 scouts came in 1 flight"; a saved program `foo.` sharing `foo`'s file on disk; Your Own Warships popping up twice
