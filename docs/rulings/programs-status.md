@@ -100,7 +100,7 @@ result this pass, the breaks, the tabs' lights and processor counts.
   Regolith: needed 10 Credits, had 4"). The engine judges it (the view's `status`, from a per-day
   tally of runs); the open tab's "N assigned (M free)" line stays. *Defaults (114):* skipped
   is an output that would pass its cap or `load`/`launch pads` with no pad ready (another verb with its goal
-  met is done, in full; so is `load pads above N` with no good over N, 561); a
+  met is done, in full; so is `load pads` with no good over its reserve, 561); a
   failed run is short (no command runs part way); a locked line or a processor not running (Data Centers unpaid)
   makes it yellow too; no runs (also before the first day with processors) is red; an
   edit keeps the day's tally; the hover names the first line in trouble, in line order (581: failed or skipped,

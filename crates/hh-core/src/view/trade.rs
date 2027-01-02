@@ -53,6 +53,8 @@ pub struct PadView {
     pub powered: bool,
     /// Full and able to launch now.
     pub ready: bool,
+    /// (663) It loads nothing: its good is at the player's reserve (`shipments::pad_at_reserve`).
+    pub at_reserve: bool,
     /// (497) Boredom a full launch removes (the talents' `pad_launch_boredom_cut`; 0: none).
     pub boredom_cut: Fx,
     /// Cargo a switch to another good would return to the stockpile (the
@@ -98,6 +100,8 @@ pub struct DriverView {
     /// (398) Its cargo is full: it launches at the day's end once `powered`
     /// (`shipments::driver_ready`).
     pub ready: bool,
+    /// (663) As a pad's `at_reserve` (`shipments::driver_at_reserve`).
+    pub at_reserve: bool,
     /// The credits a full launch would pay now (the credit multipliers included).
     pub pays: Fx,
     /// (644) As a pad's `tier`.
@@ -350,6 +354,7 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 energy_on_hand: shipments::energy_on_hand(r, g),
                 powered: shipments::powered(r, g),
                 ready: shipments::ready(r, g, i),
+                at_reserve: shipments::pad_at_reserve(r, g, i),
                 boredom_cut: cortex::bonus(g, "pad_launch_boredom_cut"),
                 switch_returns: shipments::switch_returns(g, i),
             }
@@ -396,6 +401,7 @@ pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
         storage_short: economy::cap(r, g, economy::ENERGY).is_some_and(|cap| cap < energy),
         idle: working == 0,
         ready: shipments::driver_ready(r, g),
+        at_reserve: shipments::driver_at_reserve(r, g),
         pays,
         tier: pay_tier(r, g, shipments::driver_good(g), pays, true),
         top_price: top_price(r, g, shipments::driver_good(g), capacity),

@@ -6,11 +6,12 @@
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Above, Amount, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineOutcome, Note, Reading, ResultView, VariableKind, Verb, VerbView, View } from '../engine';
+import { engine } from '../engine';
+import type { Amount, Clause, ClauseView, Cmp, Condition, ConditionView, Entry, LineOutcome, Note, Reading, ReserveAmount, ResultView, VariableKind, Verb, VerbView, View } from '../engine';
 import { num, slotLetter } from '../format';
 import { inPanelOrder, panelEntries } from './resourceOrder';
 import { Bar, ResChip, commandName, lineCommand, name, PanelLine } from './common';
-import { aboveText, clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, noteParts, otherUnit, readAbove, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, textClause, withReading, yesNo } from './programEdit';
+import { clauseModulo, clauseValue, comparesNames, isYesNo, nameClause, noteParts, otherUnit, readingVariable, startId, readingEntries, readingGroups, sameEntry, takesModulo, textClause, withReading, yesNo } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip, SlotReason } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
@@ -21,8 +22,12 @@ import { nowTip, type LineAt } from './programHovers';
 import { CodeField, DeclareLine, NoteField, ReadField, VariableLine, fieldSelect, readAlone, textField } from './ProgramText';
 import { CMPS, VERB_LABELS, loadVerb, CODE, readingLabel, toggles, unit, verbLabel, targetWords, ALL_WORDS, allWord, targetLabel, sharesText, actText, thingLabel, lineText } from './programWords';
 
+/** (663) A number box's own number as a line writes it (`1M`). */
+const shortNumber = (n: number | string): string => engine.writtenNumber(String(n));
+
 /** A number field that keeps what is being typed through redraws (the game redraws
  * every day) and sends it when the field is left or Enter is pressed. `commit` checks the text and refuses what it can't use, which then reverts.
+ * (663) It gets a short number (`1.5k`) written plain, so every box reads what a line does.
  * A text input (`inputmode` numeric), not `type="number"`: a number input's selection
  * can't be set, so a press on its selected text would drag the text rather than select. */
 function NumberField({ value, commit, ...rest }: { value: string; commit: (text: string) => void } & Record<string, unknown>) {
@@ -42,7 +47,7 @@ function NumberField({ value, commit, ...rest }: { value: string; commit: (text:
         const text = ev.currentTarget.value.trim();
         setDraft(null);
         redraw((n) => n + 1);
-        commit(text);
+        commit(engine.readNumber(text) ?? text);
       }}
       onBlur={() => setDraft(null)}
     />
@@ -59,10 +64,10 @@ function UpTo({ at, value, title, set }: { at?: LineAt; value: number | string |
         inputMode="numeric"
         placeholder="any"
         aria-label="Up to"
-        value={value == null ? '' : String(value)}
+        value={value == null ? '' : typeof value === 'number' ? shortNumber(value) : value}
         commit={(text) => {
           if (text === '') set(null);
-          else if (/^\d{1,9}$/.test(text) && Number(text) >= 1) set(Number(text));
+          else if (engine.readCount(text)) set(Number(text));
         }}
       />
     </label>
@@ -80,37 +85,39 @@ function Below({ at, value, set }: { at?: LineAt; value: number | null; set: (n:
         size={5}
         placeholder="any"
         aria-label="Below"
-        value={value === null ? '' : String(value)}
+        value={value === null ? '' : shortNumber(value)}
         commit={(text) => {
           if (text === '') set(null);
-          else if (/^\d{1,9}$/.test(text) && Number(text) >= 1) set(Number(text));
+          else if (engine.readCount(text)) set(Number(text));
         }}
       />
     </label>
   );
 }
 
-/** (561) A Load Pads line's "above" box: `100`, `25%`, or empty (`null`) for no reserve; anything
- * else reverts (a variable's name, set in Text, shows as it is). */
-function Reserve({ at, value, set }: { at: LineAt; value: Above | null; set: (above: Above | null) => void }) {
+/** (663) A reserve line's number: `1.5k`, or `20%` of a resource with a storage limit (`percent`);
+ * anything else reverts. */
+function ReserveBox({ at, value, percent, set }: { at?: LineAt; value: ReserveAmount; percent: boolean; set: (x: ReserveAmount) => void }) {
   return (
-    <label class="up-to" {...nowTip(at, 'up_to', { tail: panelText('programs.above_field') })}>
-      above
+    <label class="up-to" {...nowTip(at, 'up_to', { tail: panelText(percent ? 'programs.reserve_amount_percent' : 'programs.reserve_amount') })}>
       <NumberField
         inputMode="text"
-        size={5}
-        placeholder="–"
-        aria-label="Above"
-        data-testid="load-above"
-        value={value === null ? '' : aboveText(value)}
+        size={6}
+        aria-label="Amount"
+        data-testid="reserve-amount"
+        value={'percent' in value ? `${value.percent}%` : shortNumber(value.n)}
         commit={(text) => {
-          const above = readAbove(text);
-          if (above !== undefined) set(above);
+          const share = /^(\d{1,3})\s*%$/.exec(text);
+          if (share && percent && Number(share[1]) <= 100) set({ percent: Number(share[1]) });
+          else if (engine.readCount(text) !== null) set({ n: Number(text) });
         }}
       />
     </label>
   );
 }
+
+/** A resource not met yet isn't listed, so its box takes a percent and the engine has the last word. */
+const takesPercent = (targets: VerbView['targets'], id: string | null | undefined): boolean => targets?.find((t) => t.value === id)?.percent ?? !targets?.some((t) => t.value === id);
 
 /** `e` with its `up_to` set to `n`; null drops it. */
 function withUpTo<E extends { up_to?: number | string | null }>(e: E, n: number | null): E {
@@ -254,7 +261,7 @@ function ClauseEdit({ v, c, now, set, at: line, role }: { v: View; c: Clause; no
             size={2}
             placeholder="–"
             aria-label={panelText('programs.remainder_by')}
-            value={c.modulo_var ?? (c.modulo ? String(c.modulo) : '')}
+            value={c.modulo_var ?? (c.modulo ? shortNumber(c.modulo) : '')}
             commit={(text) => apply(clauseModulo(c, text, names))}
           />
         </label>
@@ -297,7 +304,7 @@ function ClauseEdit({ v, c, now, set, at: line, role }: { v: View; c: Clause; no
             // 512: a variable's value now, as in Text, over what the box takes.
             {...(c.var ? nowTip(line, `variable=${c.var}`, { tail: takes }) : { title: takes })}
             // The engine's "500.000000" as 500; a variable by its name.
-            value={c.var ?? String(Number(c.value))}
+            value={c.var ?? shortNumber(Number(c.value))}
             // The same number written another way ("06", "500.0") is no edit.
             commit={(text) => apply(clauseValue(c, text, names))}
           />
@@ -397,8 +404,6 @@ export function ProgramLine(props: {
   setCommand?: (command: string) => void;
   /** Blocks mode, a Fund command (431): its `up to rank K` is a number field (null: none). */
   setRank?: (rank: number | null) => void;
-  /** Blocks mode, Load Pads (561): its `above` is a field (null: none). */
-  setAbove?: (above: Above | null) => void;
   /** (431) A Fund line's `up to rank K` is held now: the row's `target-met` tint, as an
    * `up to N` line's. */
   targetMet?: boolean;
@@ -406,7 +411,7 @@ export function ProgramLine(props: {
   remove: () => void;
 }) {
   const at = { program: props.program, line: props.i };
-  const { v, e, i, outcome, current, step, slot, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, setRank, setAbove, bump, remove } = props;
+  const { v, e, i, outcome, current, step, slot, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, setRank, bump, remove } = props;
   const frac = current && step > 0 ? step / e.count : outcome ? 1 : 0;
   // 351: a parameterized command's line (Buy, Promote) runs its target's row; the row's id
   // keys its card and the scripts' `data-command`.
@@ -440,9 +445,9 @@ export function ProgramLine(props: {
             inputMode="numeric"
             aria-label={panelText('programs.repeat_count')}
             data-testid="repeat-count"
-            value={String(e.count)}
+            value={shortNumber(e.count)}
             commit={(text) => {
-              if (/^\d{1,9}$/.test(text) && Number(text) >= 1) setCount(Number(text));
+              if (engine.readCount(text)) setCount(Number(text));
             }}
           />
           x
@@ -519,9 +524,8 @@ export function ProgramLine(props: {
           ) : setCount ? (
             commandName(v, e)
           ) : (
-            `${commandName(v, e)}${e.up_to_rank != null ? ` ${panelText('programs.up_to_rank', { rank: e.up_to_rank })}` : ''}${e.above ? ` above ${aboveText(e.above)}` : ''} (x${e.count})`
+            `${commandName(v, e)}${e.up_to_rank != null ? ` ${panelText('programs.up_to_rank', { rank: e.up_to_rank })}` : ''} (x${e.count})`
           )}
-          {setAbove && command?.id === 'load_pads' && (v.program_logic || e.above) && <Reserve at={at} value={e.above ?? null} set={setAbove} />}
           {setRank && command?.rank_target && (
             // 431: `fund <axis> up to rank K`: empty funds every time.
             <label class="up-to" {...nowTip(at, 'up_to', { tail: panelText('programs.up_to_rank_help') })}><PanelLine id="programs.up_to_rank_label" /><NumberField
@@ -530,11 +534,11 @@ export function ProgramLine(props: {
                 placeholder="–"
                 aria-label={panelText('programs.up_to_rank_name')}
                 data-testid="up-to-rank"
-                value={e.up_to_rank == null ? '' : String(e.up_to_rank)}
+                value={e.up_to_rank == null ? '' : shortNumber(e.up_to_rank)}
                 commit={(text) => {
                   const t = text.replace('\u2212', '-');
                   if (t === '') setRank(null);
-                  else if (/^-?\d{1,6}$/.test(t)) setRank(Number(t));
+                  else if (/^-?\d{1,9}$/.test(t)) setRank(Number(t));
                 }}
               />
             </label>
@@ -718,7 +722,9 @@ export function newAct(v: View, verb: Verb): Extract<Entry, { op: 'act' }> {
           ? { n: 0 }
           : spec?.amount === 'speed'
             ? { n: 10 }
-            : null;
+            : spec?.amount === 'reserve'
+              ? { n: 0 }
+              : null;
   return { op: 'act', verb, target, tab: spec?.tab ? 0 : null, amount };
 }
 
@@ -779,6 +785,9 @@ function amountHelp(e: Extract<Entry, { op: 'act' }>, amount: VerbView['amount']
   return panelText('programs.whole_or_all');
 }
 
+/** (663) What a `reserve` line names in a resource's place: every reserve on, or off. */
+const SWITCH = ['on', 'off'];
+
 /** The one editor of every verb: `<verb> <target> [tab] [amount]`, each slot a dropdown or a
  * number as the view's verb list says. */
 function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void; at?: LineAt }) {
@@ -789,12 +798,12 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
   const code = inline || (coding === (e.target ?? '') && e.verb === 'load_program');
   const spec = v.verbs.find((x) => x.verb === (inline ? 'load_program' : e.verb));
   const targets = spec?.targets ?? null;
-  const known = inline || !e.target || targets?.some((t) => t.value === e.target);
+  const known = inline || !e.target || targets?.some((t) => t.value === e.target) || (e.verb === 'reserve' && SWITCH.includes(e.target));
   // A line whose verb isn't on offer now (locked, kept amber) shows its target as words.
   const options: { value: string; label: string; unavailable?: boolean }[] | null =
     targets && !known && e.target ? [{ value: e.target, label: targetLabel(v, spec, e.verb, e.target) }, ...targets] : targets;
   const verbs = spec ? v.verbs : [{ verb: e.verb, label: verbLabel(v, e.verb), targets: null }, ...v.verbs];
-  const amountText = e.amount == null ? '' : e.amount === 'all' ? allWord(e.verb) : String(e.amount.n);
+  const amountText = e.amount == null ? '' : e.amount === 'all' ? allWord(e.verb) : 'percent' in e.amount ? '' : shortNumber(e.amount.n);
   // 470: the costs of the Fund line's project; one the project's choice doesn't list stays shown.
   const costs = inPanelOrder(v.resources, targets?.find((t) => t.value === e.target)?.costs ?? [], (id) => id);
   const resources = e.resource && !costs.includes(e.resource) ? [e.resource, ...costs] : costs;
@@ -829,6 +838,11 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
             // 410: "code…" shows the text box; the line changes once its code reads.
             if (value === CODE) return setCoding(e.target ?? '');
             setCoding(null);
+            // 663: the switch takes no number, and a percent only a resource with a storage limit.
+            if (e.verb === 'reserve') {
+              const keeps = e.amount && e.amount !== 'all' && (!('percent' in e.amount) || targets?.find((t) => t.value === value)?.percent);
+              return set({ ...e, target: value, amount: SWITCH.includes(value) ? null : keeps ? e.amount : { n: 0 } });
+            }
             // 466: a project built only once takes no `up to`. 470: a cost the new project lacks goes.
             const { up_to: upTo, resource, ...line } = e;
             const to = targets?.find((t) => t.value === value);
@@ -849,6 +863,7 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
             )}
           />
           {loadVerb(e.verb) && <option value={CODE}>code…</option>}
+          {e.verb === 'reserve' && SWITCH.map((x) => <option key={x} value={x}>{x}</option>)}
         </select>
       )}
       {spec && resources.length > 0 && (
@@ -915,7 +930,10 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
           ))}
         </select>
       )}
-      {spec && spec.amount !== 'none' && spec.amount !== 'speed' && (
+      {spec?.amount === 'reserve' && e.amount != null && e.amount !== 'all' && (
+        <ReserveBox at={at} value={e.amount} percent={takesPercent(targets, e.target)} set={(amount) => set({ ...e, amount })} />
+      )}
+      {spec && spec.amount !== 'none' && spec.amount !== 'speed' && spec.amount !== 'reserve' && (
         <label class="up-to" {...nowTip(at, spec.amount === 'count' ? 'up_to' : spec.amount === 'percent' ? 'thing' : 'all', { tail: amountHelp(e, spec.amount) })}>
           {/* A draft survives the daily redraws (NumberField); refused text reverts. */}
           <NumberField
@@ -928,7 +946,7 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
               const text = raw.toLowerCase().replace(/%$/, '');
               if (text === '' && e.verb === 'pay_atlas') set({ ...e, amount: null });
               else if (ALL_WORDS.includes(text) && spec.amount !== 'count' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
-              else if (/^\d{1,9}$/.test(text)) {
+              else if (engine.readCount(text) !== null) {
                 // 466: a Fund rate of 0 stops the funding: no `up to` on it.
                 const { up_to: upTo, ...line } = e;
                 set({ ...line, ...(upTo != null && Number(text) > 0 ? { up_to: upTo } : {}), amount: { n: Number(text) } });
@@ -940,7 +958,7 @@ function ActEdit({ v, e, set, at }: { v: View; e: Extract<Entry, { op: 'act' }>;
       )}
       {spec && targets?.find((t) => t.value === e.target)?.below && (
         // 523: `research cheapest below N`.
-        <Below at={at} value={e.amount != null && e.amount !== 'all' ? e.amount.n : null} set={(n) => set({ ...e, amount: n === null ? null : { n } })} />
+        <Below at={at} value={e.amount != null && e.amount !== 'all' && 'n' in e.amount ? e.amount.n : null} set={(n) => set({ ...e, amount: n === null ? null : { n } })} />
       )}
       {spec && (e.up_to != null || targets?.find((t) => t.value === e.target)?.up_to) && amountText !== '0' && (
         // 466: `fund <project> up to N`, on a project that can be built again (one not open yet

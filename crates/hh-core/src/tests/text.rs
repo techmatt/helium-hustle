@@ -302,7 +302,7 @@ fn over_long_text_and_too_many_lines_are_red() {
 fn a_colon_ends_only_a_line_that_opens_a_block() {
     let r = rules();
     let g = logic_open(&r);
-    let text = "if credits > 1000\n  idle\nelse if energy < 20% and credits > 5\n  idle\nelse\n  while credits < 5\n    idle\nuntil done\n  idle\n";
+    let text = "if credits > 1k\n  idle\nelse if energy < 20% and credits > 5\n  idle\nelse\n  while credits < 5\n    idle\nuntil done\n  idle\n";
     let plain = parse(&r, &g, text);
     assert!(plain.lines.iter().all(|l| l.status != "red"), "{:?}", plain.lines);
     let written = to_text(&plain.entries);
@@ -538,7 +538,7 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
         "nothing follows an else: {flow:?}"
     );
     assert_eq!(flow.iter().filter(|i| i.text.starts_with("while ")).count(), 1, "{flow:?}");
-    assert!(flow.iter().any(|i| i.text == "while credits < 1000:"), "{flow:?}");
+    assert!(flow.iter().any(|i| i.text == "while credits < 1k:"), "{flow:?}");
     // Only what can be used now: before program logic, nothing locked (amber) is listed.
     let fresh = r.new_game(1);
     let groups = instructions(&r, &fresh, "", 0);
@@ -570,7 +570,7 @@ fn the_instruction_panel_lists_only_the_short_forms() {
     let labels = |name: &str| group(name).items.iter().map(|i| i.label.as_str()).collect::<Vec<_>>();
     assert_eq!(
         labels("Pads"),
-        ["load pads [good] [above N | N%]", "launch pads [good]", "set pads <good | all> N", "prioritize <good>"]
+        ["load pads [good]", "launch pads [good]", "set pads <good | all> N", "prioritize <good>"]
     );
     let load = &group("Pads").items[0];
     assert_eq!((load.text.as_str(), load.card.as_deref()), ("load pads", Some("help:load_pads")));

@@ -10,9 +10,10 @@ use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::rules::Rules;
 use crate::said::{resource, say, whole, Said};
-use crate::state::{Above, GameState, Pad, Short, UpTo};
+use crate::state::{GameState, Pad, Short};
 
 use super::economy::{CREDITS, ENERGY};
+use super::reserves;
 
 pub const LAUNCH_PAD: &str = "launch_pad";
 pub const PROPELLANT: &str = "propellant";
@@ -167,17 +168,18 @@ pub fn load_base(r: &Rules, g: &GameState) -> (Fx, Option<&'static crate::conten
 /// highest-priority good's pads first (the loading priority), within a good the fullest pad
 /// that isn't full first, ties in pad order; what doesn't fit there, or whose good has run
 /// out, goes on to the next pad. Cargo is whole units (651, Matt): a good's fraction stays in its
-/// stockpile. Only active, unpaused pads with a good, not returning, load.
-/// `work`: just one good's pads (`load pads <good>`), and what stays of each good (`above`).
-pub fn load(r: &Rules, g: &mut GameState, work: PadWork) {
+/// stockpile. Only active, unpaused pads with a good, not returning, load. (663) No good is loaded
+/// below its reserve, even partway.
+/// `only`: just one good's pads (`load pads <good>`).
+pub fn load(r: &Rules, g: &mut GameState, only: Option<&str>) {
     let mut left = load_amount(r, g);
     let cap = pad_capacity(r, g);
     let rank =
         |good: Option<&str>| g.run.loading_priority.iter().position(|x| Some(x.as_str()) == good).unwrap_or(usize::MAX);
-    let mut order: Vec<usize> = (0..g.run.pads.len()).filter(|&i| on(g, i, work.good)).collect();
+    let mut order: Vec<usize> = (0..g.run.pads.len()).filter(|&i| on(g, i, only)).collect();
     order.sort_by_key(|&i| (rank(pad_good(g, i)), std::cmp::Reverse(g.run.pads[i].cargo), i));
     for i in order {
-        let take = load_take(r, g, i, left, cap, work.above);
+        let take = load_take(r, g, i, left, cap);
         if take > Fx::ZERO {
             left -= take;
             let good = pad_good(g, i).expect("only a pad with a good loads").to_string();
@@ -185,33 +187,6 @@ pub fn load(r: &Rules, g: &mut GameState, work: PadWork) {
             g.track("pads", &good, Fx::ZERO, take);
             g.run.pads[i].cargo += take;
         }
-    }
-}
-
-/// What a pad command's line narrows its run to: `good`, that good's pads alone (393); `above`, a
-/// `load pads` line's reserve (561). Neither: every pad and the whole stock.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct PadWork<'a> {
-    pub good: Option<&'a str>,
-    pub above: Option<&'a Above>,
-}
-
-/// The most of a percent reserve counted: past any stock, so a variable of any size fits.
-const PERCENT_MOST: u32 = 1_000_000;
-
-/// (561) What a `load pads ... above` line leaves of `good`: its number, or that percent of the
-/// good's storage now. A good with no cap has no percent, so all of it stays.
-pub fn reserve(r: &Rules, g: &GameState, good: &str, above: &Above) -> Fx {
-    let whole = |x: &UpTo| match x {
-        UpTo::N(n) => *n,
-        UpTo::Var(v) => super::programs::variables::count(g, v),
-    };
-    match above {
-        Above::N(x) => Fx::from_int(i64::from(whole(x))),
-        Above::Percent(x) => match super::economy::cap(r, g, good) {
-            Some(cap) => cap.mul_div(Fx::from_int(i64::from(whole(x).min(PERCENT_MOST))), Fx::from_int(100)),
-            None => g.amount(good),
-        },
     }
 }
 
@@ -226,43 +201,61 @@ fn has_room(g: &GameState, i: usize, cap: Fx) -> bool {
     in_use(g, i) && pad_active(g, i) && g.run.pads[i].cargo < cap
 }
 
-/// The whole units of `good` a Load may take: the stock, 561 over the line's reserve.
-fn on_hand(r: &Rules, g: &GameState, good: &str, above: Option<&Above>) -> Fx {
-    let kept = above.map_or(Fx::ZERO, |a| reserve(r, g, good, a));
-    (g.amount(good) - kept).max(Fx::ZERO).floor_whole()
+/// The whole units of `good` a Load may take: what is over its reserve (663).
+fn on_hand(r: &Rules, g: &GameState, good: &str) -> Fx {
+    reserves::spare(r, g, good).floor_whole()
 }
 
 /// What pad `i` takes now of the `left` a Load still has (0 with no room, or out of the good).
 /// `left` is rounded down too: a save from before 651 may hold a fraction aboard, and the pad it
 /// tops up takes the rest of that unit.
-fn load_take(r: &Rules, g: &GameState, i: usize, left: Fx, cap: Fx, above: Option<&Above>) -> Fx {
+fn load_take(r: &Rules, g: &GameState, i: usize, left: Fx, cap: Fx) -> Fx {
     let Some(good) = pad_good(g, i).filter(|_| has_room(g, i, cap)) else { return Fx::ZERO };
-    left.floor_whole().min(on_hand(r, g, good, above)).min(cap - g.run.pads[i].cargo)
+    left.floor_whole().min(on_hand(r, g, good)).min(cap - g.run.pads[i].cargo)
 }
 
-/// Whether Load would put anything aboard `work`'s pads now (a `load pads`
+/// Whether Load would put anything aboard `only`'s pads now (a `load pads`
 /// line with nothing to load is done).
-pub fn would_load(r: &Rules, g: &GameState, work: PadWork) -> bool {
+pub fn would_load(r: &Rules, g: &GameState, only: Option<&str>) -> bool {
     let (per, cap) = (load_amount(r, g), pad_capacity(r, g));
-    (0..g.run.pads.len()).any(|i| on(g, i, work.good) && load_take(r, g, i, per, cap, work.above) > Fx::ZERO)
+    (0..g.run.pads.len()).any(|i| on(g, i, only) && load_take(r, g, i, per, cap) > Fx::ZERO)
 }
 
-/// (561) A `load pads ... above` line is at its reserve: a pad has room, and no good over its
-/// reserve is left to put there. (With no such pad it waits for one, as a line without `above`.)
-pub fn at_reserve(r: &Rules, g: &GameState, work: PadWork) -> bool {
+/// (663) A whole unit of `good` is not to be had over the reserve kept of it.
+fn good_under_reserve(r: &Rules, g: &GameState, good: &str) -> bool {
+    reserves::kept(r, g, good) > Fx::ZERO && on_hand(r, g, good) == Fx::ZERO
+}
+
+/// (663) [`good_under_reserve`], and its reserve is why: there is a whole unit to load but for it.
+fn good_at_reserve(r: &Rules, g: &GameState, good: &str) -> bool {
+    good_under_reserve(r, g, good) && g.amount(good) >= Fx::ONE
+}
+
+/// (663) Pad `i` has room for a Load that its good's reserve alone keeps from it.
+pub fn pad_at_reserve(r: &Rules, g: &GameState, i: usize) -> bool {
+    has_room(g, i, pad_capacity(r, g)) && pad_good(g, i).is_some_and(|good| good_at_reserve(r, g, good))
+}
+
+/// (663) The Mass Driver works, has room for cargo and loads none as its good is at its reserve.
+pub fn driver_at_reserve(r: &Rules, g: &GameState) -> bool {
+    g.working(MASS_DRIVER) > 0 && !driver_ready(r, g) && driver_good(g).is_some_and(|good| good_at_reserve(r, g, good))
+}
+
+/// (561, 663) A Load on `only`'s pads is at a reserve: a pad has room, its good is at its reserve (or has run
+/// out under it), and nothing else is left to load. (With no such pad a `load pads` line waits for one.)
+pub fn at_reserve(r: &Rules, g: &GameState, only: Option<&str>) -> bool {
     let cap = pad_capacity(r, g);
-    work.above.is_some()
-        && (0..g.run.pads.len()).any(|i| on(g, i, work.good) && has_room(g, i, cap))
-        && !would_load(r, g, work)
+    let under = |i| has_room(g, i, cap) && pad_good(g, i).is_some_and(|good| good_under_reserve(r, g, good));
+    (0..g.run.pads.len()).any(|i| on(g, i, only) && under(i)) && !would_load(r, g, only)
 }
 
-/// (651, Matt) One of `work`'s pads idles only because its Launch Pad's upkeep went unpaid: paid, it
+/// (651, Matt) One of `only`'s pads idles only because its Launch Pad's upkeep went unpaid: paid, it
 /// would take cargo now, or (`launch`) stand full on the pad.
-pub fn held_by_upkeep(r: &Rules, g: &GameState, work: PadWork, launch: bool) -> bool {
+pub fn held_by_upkeep(r: &Rules, g: &GameState, only: Option<&str>, launch: bool) -> bool {
     let (per, cap) = (load_amount(r, g), pad_capacity(r, g));
-    (0..g.run.pads.len()).filter(|&i| on(g, i, work.good) && pad_unpaid(g, i) && in_use(g, i)).any(|i| {
+    (0..g.run.pads.len()).filter(|&i| on(g, i, only) && pad_unpaid(g, i) && in_use(g, i)).any(|i| {
         let full = g.run.pads[i].cargo >= cap;
-        let stocked = || pad_good(g, i).is_some_and(|good| per.min(on_hand(r, g, good, work.above)) > Fx::ZERO);
+        let stocked = || pad_good(g, i).is_some_and(|good| per.min(on_hand(r, g, good)) > Fx::ZERO);
         full == launch && (launch || stocked())
     })
 }
@@ -660,7 +653,7 @@ pub fn driver_ready(r: &Rules, g: &GameState) -> bool {
 
 /// The Mass Driver's day (271; after the buildings' day, so today's energy is in): with a
 /// good and a segment working, it loads [`driver_per_day`] from the good's stockpile, whole units
-/// only (651), up to `driver_capacity`; once full ([`driver_ready`]), it launches if the energy on hand covers its pulse
+/// only (651) and never below the good's reserve (663), up to `driver_capacity`; once full ([`driver_ready`]), it launches if the energy on hand covers its pulse
 /// ([`driver_energy`]), paying as a pad launch does (a full launch for the timeline's count).
 /// No pad, no processor, no propellant, no return wait. On No cargo ([`driver_good`]) it does
 /// neither and keeps what is aboard.
@@ -670,7 +663,7 @@ pub fn driver_day(r: &Rules, g: &mut GameState) {
         return;
     }
     let cap = r.p.shipments.driver_capacity;
-    let take = driver_per_day(r, g).min(on_hand(r, g, &good, None)).min(cap - g.run.driver.cargo).max(Fx::ZERO);
+    let take = driver_per_day(r, g).min(on_hand(r, g, &good)).min(cap - g.run.driver.cargo).max(Fx::ZERO);
     if take > Fx::ZERO {
         g.consume(MASS_DRIVER, &good, take);
         g.run.driver.cargo += take;

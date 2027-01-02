@@ -4,11 +4,11 @@
 import type { PadView, View } from '../engine';
 import { panelText } from '../panelText.ts';
 
-export type PadState = 'idle' | 'returning' | 'paused' | 'nocargo' | 'ready' | 'blocked' | 'loading';
+export type PadState = 'idle' | 'returning' | 'paused' | 'nocargo' | 'ready' | 'blocked' | 'at_reserve' | 'loading';
 
 /** Inactive, returning after a launch (403: its `cooldown` days, when it neither loads nor
  * launches), paused, No cargo, ready, full but short of propellant or (405) of a launch's
- * energy (`blocked`), or loading. */
+ * energy (`blocked`), held at the player's reserve of its good (663), or loading. */
 export function padState(p: PadView): PadState {
   const full = Number(p.cargo) >= Number(p.capacity);
   if (!p.active) return 'idle';
@@ -17,6 +17,7 @@ export function padState(p: PadView): PadState {
   if (p.good === null) return 'nocargo';
   if (p.ready) return 'ready';
   if (full && !(p.fueled && p.powered)) return 'blocked';
+  if (p.at_reserve) return 'at_reserve';
   return 'loading';
 }
 

@@ -11,14 +11,15 @@ use serde::Serialize;
 use crate::content::{content, CommandEffect, Research};
 use crate::fx::Fx;
 use crate::modules::{
-    adversaries, atlas, career, demand, earth_tech, economy, ideology, programs, projects, research, shipments,
+    adversaries, atlas, career, demand, earth_tech, economy, ideology, programs, projects, research, reserves,
+    shipments,
 };
 use crate::program_text::{clause_text, entry_text, inline_spans, norm, parse_line, thing_named, QUOTES};
 use crate::rules::Rules;
 use crate::said::{say, text, whole, Fill, Said};
 use crate::state::{
-    slot_letter, Above, Amount, Clause, Condition, Entry, GameState, ListKey, Op, Reading, SetValue, ShareAmount, Tab,
-    VarLife, VarValue, Verb, THIS_TAB,
+    slot_letter, Amount, Clause, Condition, Entry, GameState, ListKey, Op, Reading, Reserve, SetValue, ShareAmount,
+    Tab, VarLife, VarValue, Verb, THIS_TAB,
 };
 
 /// One hover on a line.
@@ -74,8 +75,8 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("now.have_rank", &["have", "target"]),
     ("now.have_built", &["have", "target"]),
     ("now.reserve", &["amount", "good"]),
-    ("now.reserve_each", &["amount"]),
-    ("now.reserve_each_percent", &["percent"]),
+    ("now.reserves_off", &[]),
+    ("now.reserves_on", &[]),
     ("now.any_good", &[]),
     ("now.all", &["n", "word"]),
     ("now.all_rate", &["n", "resource", "word"]),
@@ -116,6 +117,11 @@ pub fn program_line(r: &Rules, g: &GameState, program: u32, line: usize) -> Vec<
     let Some(p) = g.run.programs.get(program as usize) else { return Vec::new() };
     let Some(e) = p.entries.get(line) else { return Vec::new() };
     line_hovers(r, g, &entry_text(e), program, &|| p.entries.clone())
+}
+
+/// (663) Whether reserves are on.
+fn reserves_now(g: &GameState) -> Said {
+    say(if g.career.reserves.off { "now.reserves_off" } else { "now.reserves_on" }, [])
 }
 
 fn entry(body: &str) -> Option<Entry> {
@@ -244,17 +250,9 @@ impl Line<'_> {
         let now = programs::resolved(self.r, self.g, &e).into_owned();
         match &e.op {
             Op::If { when } | Op::ElseIf { when } | Op::While { when } => self.condition(when, &w, to),
-            Op::Command { count, target, up_to_rank, above, .. } => {
-                let end = match above {
-                    // `above 25%`, or `above 25 %`.
-                    Some(_) => w.len() - if w.last().is_some_and(|x| x.low == "%") { 3 } else { 2 },
-                    None => w.len() - if up_to_rank.is_some() { 4 } else { 0 },
-                };
-                if above.is_some() {
-                    self.above(&now, &w[end..]);
-                } else {
-                    self.up_to(&now, &w[end..], "now.have_rank");
-                }
+            Op::Command { count, target, up_to_rank, .. } => {
+                let end = w.len() - if up_to_rank.is_some() { 4 } else { 0 };
+                self.up_to(&now, &w[end..], "now.have_rank");
                 self.command(&now, target.is_some(), *count, &w[..end]);
             }
             Op::Build { building, up_to } => {
@@ -282,6 +280,17 @@ impl Line<'_> {
                         for (good, words) in target.iter().flat_map(|t| crate::state::target_names(t)).zip(pieces) {
                             self.good(Some(good), words);
                         }
+                    }
+                    // 663: the resource's stock, and what its number comes to.
+                    Verb::Reserve if amount.is_some() => {
+                        // `20%`, or `20 %`.
+                        let end = w.len() - if w.last().is_some_and(|x| x.low == "%") { 2 } else { 1 };
+                        self.reserve(&now, &w[end..]);
+                        self.good(target, &w[1..end]);
+                    }
+                    Verb::Reserve => {
+                        let said = vec![reserves_now(self.g)];
+                        self.push(span(&w[1..]), "thing", None, false, said);
                     }
                     Verb::Run => {
                         let Some(b) = target else { return };
@@ -545,27 +554,26 @@ impl Line<'_> {
         Some(parts.join(", "))
     }
 
-    /// (561) A `load pads` line's `above <N | N%>`: what it keeps of the good it names, or of each
-    /// good, and then for a percent what that is now of each good a pad carries.
-    fn above(&mut self, now: &Op, words: &[Word]) {
-        let Op::Command { target, above: Some(a), .. } = now else { return };
-        let kept = |good: &str| {
-            let name = content().resource(good).map_or(good, |x| x.name.as_str());
-            let amount = Fill::Amount(shipments::reserve(self.r, self.g, good, a));
-            say("now.reserve", [("amount", amount), ("good", text(name))])
+    /// (663) A `reserve` line's number: what it keeps of its resource now, and that reserves are off
+    /// while they are. A variable there says it after its own value.
+    fn reserve(&mut self, now: &Op, words: &[Word]) {
+        let Op::Act { target: Some(id), amount, .. } = now else { return };
+        let reserve = match amount {
+            Some(Amount::N(n)) => Reserve::N(*n),
+            Some(Amount::Percent(n)) => Reserve::Percent(*n),
+            _ => return,
         };
-        let said = match (target.as_deref(), a) {
-            (Some(good), _) => vec![kept(good)],
-            (None, Above::N(_)) => vec![say("now.reserve_each", [("amount", text(a.text()))])],
-            (None, Above::Percent(_)) => {
-                let carried = |x: &&String| shipments::pads_on(self.g, x) > 0;
-                let goods = self.g.run.loading_priority.iter().filter(carried);
-                std::iter::once(say("now.reserve_each_percent", [("percent", text(a.text()))]))
-                    .chain(goods.map(|x| kept(x)))
-                    .collect()
-            }
-        };
-        self.push(span(words), "up_to", None, false, said);
+        let Some(res) = content().resource(id).filter(|_| reserves::check(id, reserve).is_ok()) else { return };
+        let amount = Fill::Amount(reserves::amount(self.r, self.g, id, reserve));
+        let mut said = vec![say("now.reserve", [("amount", amount), ("good", text(&res.name))])];
+        if self.g.career.reserves.off {
+            said.push(reserves_now(self.g));
+        }
+        let at = span(words);
+        match self.out.iter_mut().find(|h| h.from == at.0 && h.role == "variable") {
+            Some(h) if self.locked.is_none() => h.said.extend(said),
+            _ => self.push(at, "up_to", None, false, said),
+        }
     }
 
     /// A command's name (its repeat count before it), and a pad line's good after it.

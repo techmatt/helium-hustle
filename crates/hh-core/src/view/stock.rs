@@ -44,6 +44,8 @@ pub struct ResourceView {
     /// (376) Shown now or at any point this career (`Career.unlocked`): the Programs
     /// editor's reading lists name it.
     pub known: bool,
+    /// (663) What the player's reserve keeps of it now (`reserves::kept`); 0: none, or reserves are off.
+    pub reserve: Fx,
 }
 
 /// One factor in a card line's math: `× value` (`+` when `add`: a flat
@@ -208,6 +210,7 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
             sold: if same_run { sold(next, &res.id) } else { Fx::ZERO },
             visible: economy::shown(g, res),
             known: economy::known(g, res),
+            reserve: crate::modules::reserves::kept(r, g, &res.id),
         })
         .collect()
 }
@@ -248,6 +251,7 @@ pub(super) fn resources_played(r: &Rules, g: &GameState) -> Vec<ResourceView> {
                 sold,
                 visible: economy::shown(g, res),
                 known: economy::known(g, res),
+                reserve: crate::modules::reserves::kept(r, g, &res.id),
             }
         })
         .collect()

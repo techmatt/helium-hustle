@@ -53,8 +53,10 @@ pub(super) const KEYWORDS: [&str; 41] = [
 
 /// (494) The grammar's words past [`KEYWORDS`], for a reason alone: a lowercase one before `=` is
 /// still a variable's name to write in capitals.
-pub(super) const GRAMMAR: [&str; 21] = [
-    "above",
+pub(super) const GRAMMAR: [&str; 23] = [
+    "reserve",
+    "on",
+    "off",
     "mass",
     "driver",
     "pay",
@@ -306,18 +308,10 @@ pub(super) fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>
                 }
             }
         }
-        Op::Command { count, above, .. } => {
+        Op::Command { count, .. } => {
             if let Some(v) = marked(*count, names) {
                 var = Some(v);
                 *count = 1;
-            }
-            // 561: a reserve names its own.
-            if let Some(x) = above.as_mut().map(Above::number_mut) {
-                if let UpTo::N(n) = *x {
-                    if let Some(v) = marked(n, names) {
-                        *x = UpTo::Var(v);
-                    }
-                }
             }
         }
         Op::Build { up_to: Some(n), .. } | Op::BuyLand { up_to: Some(n) } => {
@@ -327,7 +321,7 @@ pub(super) fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>
             }
         }
         Op::Act { verb, amount, up_to, .. } => {
-            if let Some(Amount::N(n)) = amount {
+            if let Some(Amount::N(n) | Amount::Percent(n)) = amount {
                 if let Some(v) = marked(*n, names) {
                     var = Some(v);
                     // A stand-in `set_program` takes: `send science` steps from 0.
@@ -429,8 +423,10 @@ fn written_value(text: &str, holder: &str, how: &str) -> Result<VarValue, String
     if let Some(text) = quoted_text(text) {
         return Ok(VarValue::Text { text: text? });
     }
-    if let Ok(v) = Fx::parse(text) {
-        return Ok(VarValue::Number(v));
+    match numeral(text) {
+        Ok(v) => return Ok(VarValue::Number(v)),
+        Err(why) if why.ends_with(numerals::TOO_LARGE) => return Err(why),
+        Err(_) => {}
     }
     let id = thing_named(text)
         .ok_or_else(|| format!("{text:?} isn't a number, or an ideology, resource, or project: {how}"))?;
@@ -494,7 +490,7 @@ fn lookup_line(var: &str, right: &str) -> Result<Op, String> {
     if key.is_empty() {
         return Err(format!("{list}[which entry?]: a number from 1, a number variable, or a reading"));
     }
-    let key = if let Ok(v) = Fx::parse(key) {
+    let key = if let Ok(v) = numeral(key) {
         ListKey::Number(v)
     } else if programs::variables::well_formed(key) && programs::variables::not_a_game_word(key) {
         ListKey::Reading(Reading::Variable { name: key.to_string() })
@@ -577,8 +573,10 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
     if right.contains(['[', ']']) {
         return lookup_line(var, right).map(|op| Some((op, None)));
     }
-    if let Ok(v) = Fx::parse(right) {
-        return set(SetValue::Number(v), None);
+    match numeral(right) {
+        Ok(v) => return set(SetValue::Number(v), None),
+        Err(why) if why.ends_with(numerals::TOO_LARGE) => return Err(why),
+        Err(_) => {}
     }
     // `NAME + N` and the like: only the variable itself (no general expressions); N a number
     // or a variable (the line's own number, `Entry.var`).
@@ -594,7 +592,13 @@ pub(super) fn assign_line(line: &str) -> Result<Option<(Op, Option<String>)>, St
         }
         let n = match step {
             Some(_) => Fx::ZERO,
-            None => Fx::parse(operand).map_err(|_| format!("{var} {} what? (a number or a variable)", &t[..1]))?,
+            None => numeral(operand).map_err(|why| {
+                if why.ends_with(numerals::TOO_LARGE) {
+                    why
+                } else {
+                    format!("{var} {} what? (a number or a variable)", &t[..1])
+                }
+            })?,
         };
         let value = match &t[..1] {
             "+" => SetValue::Add(n),

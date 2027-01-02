@@ -20,7 +20,7 @@ use crate::rules::Rules;
 use crate::said::{refused, resource, say, text, whole, within, Fill, Said};
 use crate::state::{
     same_lines, slot_letter, Amount, Clause, Cleared, Condition, Entry, GameState, Join, Joined, LineOutcome, ListKey,
-    Op, Overclock, Program, Reading, Repeat, Saved, SetValue, Share, ShareAmount, Tab, Verb, FUND,
+    Op, Overclock, Program, Reading, Repeat, Reserve, Saved, SetValue, Share, ShareAmount, Tab, Verb, FUND,
 };
 
 use super::economy::{BOREDOM, PROCESSORS};

@@ -42,6 +42,7 @@ pub mod income;
 pub mod programs;
 pub mod projects;
 pub mod research;
+pub mod reserves;
 pub mod scouts;
 pub mod shipments;
 pub mod speculators;

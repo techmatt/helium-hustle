@@ -16,7 +16,7 @@ use serde::Serialize;
 
 use crate::content::content;
 use crate::modules::programs::variables::{count_stem, not_a_game_word, well_formed};
-use crate::program_text::{inline_spans, norm, QUOTES};
+use crate::program_text::{inline_spans, is_short, norm, QUOTES};
 
 /// One colored span of a line, in UTF-16 code units (a JS string's indexes) from the
 /// line's start.
@@ -31,12 +31,13 @@ pub struct Token {
 }
 
 /// The verbs a line can start with, beside the commands' names (`program_text::parse_plain`).
-const VERBS: [&str; 19] = [
+const VERBS: [&str; 20] = [
     "build",
     "buy land",
     "launch",
     "set pads",
     "prioritize",
+    "reserve",
     "run",
     "set mass driver",
     "focus",
@@ -178,7 +179,7 @@ fn lex(line: &str) -> Vec<Word> {
                     if x == '>' {
                         return Some(j);
                     }
-                    if !(x.is_ascii_alphabetic() || x == ' ' || x == '|' || x == '_') {
+                    if !(x.is_ascii_alphabetic() || matches!(x, ' ' | '|' | '_' | '%')) {
                         return None;
                     }
                     j += 1;
@@ -203,6 +204,12 @@ fn lex(line: &str) -> Vec<Word> {
             // Part of a name: "Ice Extractors +25%".
             k += 1;
             while ch(k).is_some_and(|x| x.is_ascii_digit() || x == '.' || x == '%') {
+                k += 1;
+            }
+            // 663: `X = X +5k`.
+            if ch(k).is_some_and(|x| matches!(x.to_ascii_lowercase(), 'k' | 'm' | 'b'))
+                && !ch(k + 1).is_some_and(|x| x.is_alphanumeric())
+            {
                 k += 1;
             }
             Lex::Word
@@ -234,7 +241,7 @@ fn lex(line: &str) -> Vec<Word> {
     out
 }
 
-/// A number as a line writes one: `3000`, `0.5`, `-3`, `20%`, a repeat count `4x`, or a
+/// A number as a line writes one: `3000`, `0.5`, `-3`, `20%`, a repeat count `4x`, (663) short `1.5M`, or a
 /// shape's `N` (`N%`, `Nx`; `NX` is a variable's name).
 fn is_number(raw: &str) -> bool {
     if raw == "NX" {
@@ -245,6 +252,9 @@ fn is_number(raw: &str) -> bool {
         return true;
     }
     let s = s.strip_prefix(['-', '\u{2212}', '+']).unwrap_or(s);
+    if !raw.ends_with('%') && is_short(s) {
+        return true;
+    }
     !s.is_empty() && s.chars().all(|c| c.is_ascii_digit() || c == '.') && s.chars().any(|c| c.is_ascii_digit())
 }
 
@@ -350,7 +360,9 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
             }
             Lex::Word => {}
         }
-        if i == start {
+        // 663: `RESERVE = 3000` sets a variable, whatever line its name would start.
+        let sets = i == 0 && is_variable(&w.raw) && ws.get(1).is_some_and(|x| x.raw == "=");
+        if i == start && !sets {
             let head = |p: &str| {
                 (CONTROL.contains(&p) || v.verbs.iter().any(|x| x == p)).then(|| {
                     if CONTROL.contains(&p) {

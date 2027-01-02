@@ -2455,6 +2455,76 @@ div.effect-source {
 .cards.wide {
   grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
 }
+/* 663: the Reserve panel over the projects: one line, and a row a resource once opened. */
+.reserves {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.reserves-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.reserves-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+.reserves-switch input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.reserves-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.reserves-item {
+  white-space: nowrap;
+}
+.reserves-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 2px 24px;
+  margin-top: 6px;
+}
+.reserve-row {
+  display: grid;
+  grid-template-columns: 120px minmax(80px, 1fr) 76px 56px;
+  align-items: center;
+  gap: 8px;
+}
+.reserve-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reserve-row input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.reserve-number {
+  width: 100%;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.reserve-amount {
+  white-space: nowrap;
+}
+/* Off: the numbers stay, grayed. */
+.reserves.is-off .reserves-set,
+.reserves.is-off .reserves-rows {
+  opacity: 0.5;
+}
 .proj-row {
   display: grid;
   grid-template-columns: 120px 1fr minmax(64px, auto) auto auto auto;
@@ -4900,7 +4970,7 @@ button.big.popup-pause {
 .line-main > .line-name {
   flex: 0 1 auto;
 }
-/* 570: a command row with a target and a box after it (Load Pads' `above`, Fund's `up to rank`),
+/* 570: a command row with a target and a box after it (Fund's `up to rank`),
    set in under a block, is wider than Blocks at 1280: its dropdown gives way, never the box. */
 .block-lines .line-main > .line-name:has(> .up-to) {
   display: flex;

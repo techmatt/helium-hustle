@@ -296,6 +296,7 @@ fn skip_shown(v: &mut crate::view::View) {
     v.event_texts = Shown::Skipped("event_texts");
     v.project_done = Shown::Skipped("project_done");
     v.live_rewards = Shown::Skipped("live_rewards");
+    v.reserves = Shown::Skipped("reserves");
     v.achievements = Shown::Skipped("achievements");
     v.speculators = Shown::Skipped("speculators");
     v.modifiers = Shown::Skipped("modifiers");
@@ -341,6 +342,7 @@ fn skip_shown(v: &mut crate::view::View) {
         p.days_to_done = Shown::Skipped("days_to_done");
         p.starved = Shown::Skipped("starved");
         p.funded = Shown::Skipped("funded");
+        p.held = Shown::Skipped("held");
     }
     for x in &mut v.research {
         x.effects = Shown::Skipped("effects");

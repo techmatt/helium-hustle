@@ -210,6 +210,11 @@ fn each_hand_action_is_told_by_its_kind() {
         (Action::SetMassDriverGood { good: None }, Some(HandAct::MassDriver)),
         (Action::SetLoadingPriority { goods: Vec::new() }, Some(HandAct::LoadingPriority)),
         (Action::SetExcessFunding { on: false }, None),
+        (Action::SetReserve { resource: s(), reserve: crate::state::Reserve::N(5) }, Some(HandAct::Reserve)),
+        (Action::SetReservesOn { on: false }, Some(HandAct::Reserve)),
+        // 663: what changes no reserve is nothing done.
+        (Action::SetReserve { resource: s(), reserve: crate::state::Reserve::Percent(0) }, None),
+        (Action::SetReservesOn { on: true }, None),
         (Action::SetActive { building: s(), active: 0 }, Some(HandAct::Running)),
         (Action::SetAtlasShare { percent: 0 }, Some(HandAct::Atlas)),
         (Action::SetEarthTechFunnel { percent: 0 }, Some(HandAct::EarthTech)),

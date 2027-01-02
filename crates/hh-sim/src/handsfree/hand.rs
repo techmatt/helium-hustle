@@ -142,6 +142,21 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
             (hh_core::modules::earth_tech::active(g) && g.saga.earth_tech.funnel != *n)
                 .then_some(Action::SetEarthTechFunnel { percent: *n })
         }
+        // 663: through `check`, so a line that fails for its resource is no action the game refuses.
+        Verb::Reserve => {
+            use hh_core::modules::reserves;
+            let on = |on: bool| (g.career.reserves.off == on).then_some(Action::SetReservesOn { on });
+            let reserve = match (target?, amount) {
+                (reserves::ON, None) => return on(true),
+                (reserves::OFF, None) => return on(false),
+                (_, Some(Amount::N(n))) => Reserve::N(*n),
+                (_, Some(Amount::Percent(n))) => Reserve::Percent(*n),
+                _ => return None,
+            };
+            let resource = target?;
+            (reserves::check(resource, reserve).is_ok() && reserves::set_on(g, resource) != reserve)
+                .then(|| Action::SetReserve { resource: resource.to_string(), reserve })
+        }
         Verb::LoadProgram => {
             let at = prog::loadout_named(g, target)?;
             let program = to.map_or(tab, |t| t.at(tab));

@@ -917,8 +917,8 @@ async function programElse() {
   await freshLogicGame();
   await click('.prog-tabs button[data-program="0"]');
   await maxProcs();
-  // Free land is never 100000: the first if is true every pass, the second false.
-  const typed = 'if free land < 100000\n  idle\nelse\n  2x idle\nif free land > 100000\n  idle\nELSE\n  2x idle';
+  // Free land is never 100k: the first if is true every pass, the second false.
+  const typed = 'if free land < 100k\n  idle\nelse\n  2x idle\nif free land > 100k\n  idle\nELSE\n  2x idle';
   await openText();
   await sleep(200);
   await setValue(AREA, typed);
@@ -1400,7 +1400,7 @@ async function programsBlocks() {
   await partialDay();
   await click('.nav-tile[data-nav="programs"]');
   await prioritizeLine();
-  await loadAboveLine();
+  await reserveLine();
 }
 
 /** 560: a `prioritize` line made in Blocks with two goods in a chosen order reads the same in Text
@@ -1441,45 +1441,93 @@ async function prioritizeLine() {
   check((await order()) === ['propellant', 'titanium', ...rest].join(), `the pads screen shows the line's order: ${before} → ${await order()}`);
 }
 
-/** 561: a `load pads` line made in Blocks with and without a good, with `N` and `N%`, reads the same
- * in Text and back; a wrong number reverts. */
-async function loadAboveLine() {
+/** 663: a `reserve` line made in Blocks, for a resource with a storage limit and for credits, with an
+ * amount (short too) and a percent, and the switch, reads the same in Text and back; a wrong number
+ * reverts. */
+async function reserveLine() {
   await click('.nav-tile[data-nav="programs"]');
   await click('.prog-procs button[data-tip="Clear this program"]');
   await click('[data-testid="mode-blocks"]');
   await waitFor(`!!document.querySelector('[data-testid="block-editor"]')`, 'the Blocks mode', 3000);
-  await click('[data-group="Pads"] [data-instruction^="load pads"]');
+  await click('[data-group="Reserves"] [data-instruction^="reserve "]');
   await sleep(250);
-  const row = '[data-testid="block-lines"] [data-command="load_pads"]';
-  const now = () => evaluate(`[document.querySelector(${q(`${row} [data-testid="line-target"]`)}).value, document.querySelector(${q(`${row} [data-testid="load-above"]`)}).value]`);
+  const row = '[data-testid="block-lines"] [data-verb="reserve"]';
+  const box = `${row} [data-testid="reserve-amount"]`;
+  const now = () => evaluate(`[document.querySelector(${q(`${row} [aria-label="Target"]`)}).value, document.querySelector(${q(box)})?.value ?? ''].join(' ').trim()`);
   // As a player leaves the box: `change`, which sends it.
   const type = async (text) => {
-    await evaluate(`(() => { const el = document.querySelector(${q(`${row} [data-testid="load-above"]`)}); el.value = ${q(text)}; el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await evaluate(`(() => { const el = document.querySelector(${q(box)}); el.value = ${q(text)}; el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await sleep(250);
   };
   const seen = [];
-  for (const [good, above, text] of [
-    ['', '25%', 'load pads above 25%'],
-    ['', '100', 'load pads above 100'],
-    ['titanium', '100', 'load pads titanium above 100'],
-    ['titanium', '25%', 'load pads titanium above 25%'],
-    ['titanium', '', 'load pads titanium'],
+  for (const [resource, typed, text] of [
+    ['titanium', '20%', 'reserve titanium 20%'],
+    ['titanium', '1000', 'reserve titanium 1k'],
+    ['credits', '1.5M', 'reserve credits 1.5M'],
+    ['credits', '50k', 'reserve credits 50k'],
+    ['off', null, 'reserve off'],
+    ['on', null, 'reserve on'],
   ]) {
-    await setValue(`${row} [data-testid="line-target"]`, good);
-    await type(above);
-    if (above === '25%') {
+    await setValue(`${row} [aria-label="Target"]`, resource);
+    await sleep(250);
+    if (typed !== null) await type(typed);
+    if (typed === '50k') {
       await type('x');
-      check((await now())[1] === above, 'a reserve that is no number reverts');
-      await shot(`load-above-${good || 'any'}`);
+      await type('20%');
+      check((await now()) === 'credits 50k', 'a reserve that is no number, or a percent of credits, reverts');
+      await shot('reserve-blocks');
     }
     await openText();
     const read = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value.trim()`);
     await click('[data-testid="mode-blocks"]');
     await waitFor(`!!document.querySelector('[data-testid="block-editor"]')`, 'the Blocks mode', 3000);
-    const back = await now();
-    if (read !== text || back.join() !== [good, above].join()) seen.push(`${text}: Text ${read}, Blocks ${back.join(' above ')}`);
+    const back = `reserve ${await now()}`;
+    if (read !== text || back !== text) seen.push(`${text}: Text ${read}, Blocks ${back}`);
   }
-  check(seen.length === 0, `load pads above reads the same in Text and back${seen.length ? `: ${seen.join('; ')}` : ''}`);
+  check(seen.length === 0, `a reserve line reads the same in Text and back${seen.length ? `: ${seen.join('; ')}` : ''}`);
+}
+
+/** 663: on the Projects page, a Credits reserve set on the panel stops a project funded at Max at the
+ * reserve, its card says why, and the switch lets it go on. */
+async function reservePanel() {
+  const card = '.card.project[data-id="market_cornering"]';
+  const credits = () => evaluate(`Number(window.hhDebug.view().resources.find((x) => x.id === 'credits').amount)`);
+  check((await evaluate(`document.querySelector('[data-testid="reserves"]').innerText.replace(/\\s+/g, ' ').trim()`)).includes('None set'), 'the Reserve panel starts closed, with none set');
+  await click('[data-testid="reserves-open"]');
+  const rows = await evaluate(`[...document.querySelectorAll('[data-reserve]')].map((x) => x.dataset.reserve)`);
+  check(rows.includes('credits') && !rows.some((x) => ['land', 'processors', 'boredom'].includes(x)), `a row for each resource unlocked: ${rows.join(', ')}`);
+  const number = '[data-reserve="credits"] .reserve-number';
+  const type = async (sel, text) => {
+    const at = await evaluate(`(() => { const r = document.querySelector(${q(sel)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+    await clickAt(...at);
+    await send('Input.insertText', { text });
+    await press('Enter');
+    await sleep(250);
+  };
+  const keep = Math.floor((await credits()) / 100) * 100 - 100;
+  await type(number, String(keep));
+  const set = () => evaluate(`JSON.stringify(window.hhDebug.view().reserves.rows.find((x) => x.id === 'credits').set)`);
+  check((await set()) === JSON.stringify({ n: keep }), `an exact number sets the reserve: ${await set()}`);
+  await shot('reserves-open');
+  await speed(1);
+  await waitFor(`/at your reserve/i.test(document.querySelector(${q(card)})?.textContent ?? '')`, 'the card to say the project is at your reserve', 20000);
+  await speed(0);
+  const left = await credits();
+  check(left >= keep && left < keep + 50, `credits stop at the reserve of ${keep}: ${left}`);
+  await shot('reserves-held');
+  // The switch off: the numbers stay, and the project goes on.
+  await click('[data-testid="reserves-switch"]');
+  await speed(1);
+  await waitFor(`Number(window.hhDebug.view().resources.find((x) => x.id === 'credits').amount) < ${keep}`, 'credits to go under the reserve with reserves off', 10000);
+  await speed(0);
+  check((await set()) === JSON.stringify({ n: keep }), 'the number stays while reserves are off');
+  await click('[data-testid="reserves-switch"]');
+  // The slider goes to its stops.
+  await evaluate(`(() => { const el = document.querySelector('[data-reserve="credits"] input[type="range"]'); el.value = '3.2'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await sleep(250);
+  check((await set()) === JSON.stringify({ n: 500 }), `the slider snaps to its stops: ${await set()}`);
+  await type(number, '0');
+  await click('[data-testid="reserves-open"]');
 }
 
 /** Section 12 (492): blank lines, colons and indents in the text editor, from scenario
@@ -2108,6 +2156,7 @@ async function everyPanel() {
     return Math.max(...Object.entries(p.costs).map(([res, cost]) => Math.ceil(Number(cost) / Number(p.max_rates[res])))); })()`);
   check(new RegExp(`Done in ${days} days`).test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
   await shot('projects-funded');
+  await reservePanel();
   const tiles = await evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
   // The tiles that open a takeover (cdp.mjs's TAKEOVER_TILES: Programs, section 10, and
   // Earth Tech, Space, the Timeline and the Cortex), not a panel.

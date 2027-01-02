@@ -110,7 +110,7 @@ fn a_returning_pad_neither_loads_nor_counts_idle_until_back() {
 /// good has run out goes on to the next pad. `load pads <good>` keeps to that good's pads.
 #[test]
 fn one_load_fills_one_pad_and_passes_on_what_does_not_fit() {
-    use crate::modules::shipments::{load, PadWork};
+    use crate::modules::shipments::load;
     let r = rules();
     let mut g = r.new_game(1);
     own(&mut g, "launch_pad", 4);
@@ -132,23 +132,23 @@ fn one_load_fills_one_pad_and_passes_on_what_does_not_fit() {
     set(&mut g, "he3", "50");
     set(&mut g, "titanium", "50");
     // The fullest He-3 pad, the first of the two alike.
-    load(&r, &mut g, PadWork::default());
+    load(&r, &mut g, None);
     assert_eq!(cargo(&g), [Fx::ZERO, f("10"), f("24"), f("20")]);
     // One short of full takes 1; the other 3 go on to the next fullest.
     g.run.pads[2].cargo = cap - Fx::ONE;
-    load(&r, &mut g, PadWork::default());
+    load(&r, &mut g, None);
     assert_eq!(cargo(&g), [Fx::ZERO, f("10"), cap, f("23")]);
     // He-3 runs out after 1: the rest is Titanium's.
     set(&mut g, "he3", "1");
-    load(&r, &mut g, PadWork::default());
+    load(&r, &mut g, None);
     assert_eq!(cargo(&g), [f("3"), f("10"), cap, f("24")]);
     // Titanium first, or named.
     place(&mut g, base);
     set(&mut g, "he3", "50");
-    load(&r, &mut g, PadWork { good: Some("titanium"), above: None });
+    load(&r, &mut g, Some("titanium"));
     assert_eq!(cargo(&g)[0], f("4"));
     first(&mut g, "titanium");
-    load(&r, &mut g, PadWork::default());
+    load(&r, &mut g, None);
     assert_eq!(cargo(&g), [f("8"), f("10"), f("20"), f("20")]);
 }
 

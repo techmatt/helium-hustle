@@ -89,6 +89,22 @@ export interface ResourceView {
   visible: boolean;
   /** (376) Shown now or at any point this career: the Programs editor lists it. */
   known: boolean;
+  /** (663) What the player's reserve keeps of it now; 0: none, or reserves are off. */
+  reserve: Fx;
+}
+
+/** (663) A row of the Projects page's Reserve panel (hh-core `view::reserves`). */
+export interface ReserveRow {
+  id: string;
+  name: string;
+  /** What is set, whether or not reserves are on (`{ n: 0 }`: nothing). */
+  set: ReserveAmount;
+  /** What that comes to now. */
+  amount: Fx;
+  /** The slider's stops, lowest first. */
+  stops: ReserveAmount[];
+  /** Where `set` stands among them: 1.5 is halfway from the second to the third. */
+  at: Fx;
 }
 
 /** One factor in a card value's math: `× value` (`+` when `add`: a flat addition to the base,
@@ -357,6 +373,7 @@ export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { s
 export type Verb =
   | 'set_pads'
   | 'prioritize'
+  | 'reserve'
   | 'run'
   | 'set_mass_driver'
   | 'focus'
@@ -372,8 +389,11 @@ export type Verb =
   | 'pay_atlas'
   | 'set_game_speed';
 
-/** An `act` line's amount: N, or all. */
-export type Amount = { n: number } | 'all';
+/** (663) A resource's reserve: an amount, or a percent of its storage (hh-core `state::Reserve`). */
+export type ReserveAmount = { n: number } | { percent: number };
+
+/** An `act` line's amount: N, all, or (663, a `reserve` line's) a percent of storage. */
+export type Amount = ReserveAmount | 'all';
 
 /** A verb on offer (hh-core `view::VerbView`): its slots and their choices now. */
 export interface VerbView {
@@ -384,12 +404,14 @@ export interface VerbView {
    * (grayed, still choosable).
    * (466) `up_to`: a project that can be built again, whose `fund` line takes `up to N`.
    * (470) `costs`: a project's cost resources; its `fund` line may name one.
-   * (523) `below`: `research cheapest`, whose line takes `below N` (its `amount`). */
-  targets: { value: string; label: string; unavailable?: boolean; up_to?: boolean; costs?: string[]; below?: boolean }[] | null;
+   * (523) `below`: `research cheapest`, whose line takes `below N` (its `amount`).
+   * (663) `percent`: a resource with a storage limit, whose `reserve` line takes a percent too. */
+  targets: { value: string; label: string; unavailable?: boolean; up_to?: boolean; costs?: string[]; below?: boolean; percent?: boolean }[] | null;
   /** It takes a program tab. */
   tab: boolean;
-  /** `count`: `set pads`' exact N, 0 or more (569); `percent`: send science's funnel step (293); `speed`: one of `speeds` (359). */
-  amount: 'none' | 'n_or_all' | 'count' | 'percent' | 'speed';
+  /** `count`: `set pads`' exact N, 0 or more (569); `percent`: send science's funnel step (293); `speed`: one of `speeds` (359);
+   * `reserve`: a `ReserveAmount`, none on `reserve on` and `off` (663). */
+  amount: 'none' | 'n_or_all' | 'count' | 'percent' | 'speed' | 'reserve';
   /** `set speed`'s choices (359): the speeds the player has, `value` the amount (0: pause). */
   speeds?: { value: string; label: string }[];
   /** (420) The target names one or more of `targets` (`focus`): their values, `,` between. */
@@ -403,18 +425,13 @@ export interface Condition {
   rest: { join: 'and' | 'or'; clause: Clause } | null;
 }
 
-/** (561) What a Load Pads line keeps of each good it loads: a number, or a percent of the good's
- * storage (hh-core `state::Above`); a string is the program variable standing for it. */
-export type Above = { n: number | string } | { percent: number | string };
-
 /** A program instruction (hh-core `state::Op`). */
 export type Op =
   /** `target` (351): for a parameterized command (Buy, Promote) `command` is its group and
    * `target` the resource, which picks the row that runs. */
   /** (431) `up_to_rank`: a Fund command's line funds while its axis's rank is below it, and is
    * done at it or above (absent: it funds every time). */
-  /** (561) `above`: a Load Pads line's reserve (absent: the whole stock may go). */
-  | { op: 'command'; command: string; target?: string; count: number; up_to_rank?: number | null; above?: Above | null }
+  | { op: 'command'; command: string; target?: string; count: number; up_to_rank?: number | null }
   | { op: 'build'; building: string; up_to: number | null }
   /** (388) `up_to`: done once that much land is owned in all (absent: buy one every pass). */
   | { op: 'buy_land'; up_to?: number | null }
@@ -795,6 +812,8 @@ export interface DriverView {
   idle: boolean;
   /** (398) Its cargo is full: it launches at the day's end once `powered`. */
   ready: boolean;
+  /** (663) As a pad's `at_reserve`. */
+  at_reserve: boolean;
   pays: Fx;
   /** (644) As a pad's `tier`. */
   tier: DemandTier | null;
@@ -837,6 +856,8 @@ export interface PadView {
   powered: boolean;
   /** Full and able to launch now. */
   ready: boolean;
+  /** (663) It loads nothing: its good is at the player's reserve. */
+  at_reserve: boolean;
   /** (497) Boredom a full launch removes, by the talent; 0 without. */
   boredom_cut: Fx;
   /** Cargo a switch to another good would return (the rest is lost over its cap). */
@@ -1133,6 +1154,8 @@ export interface ProjectView {
   days_to_done: number | null;
   /** A cost still owed whose set rate gets nothing from the stock (297). */
   starved: string | null;
+  /** (663) Those of `short_percents` whose reserve kept back some of what the stock could have given. */
+  held: string[];
   /** Cost lines paid in full toward the next completion (409): each shows "✓ Funded" in place of its rate and buttons. */
   funded: string[];
   /** What opens it (the engine's text). */
@@ -1371,7 +1394,7 @@ export interface AchievementRowView {
 /** hh-core `state::HandAct`: what the player did by hand that a program line can do. */
 export type HandAct =
   | 'program' | 'load' | 'processors' | 'variable' | 'building' | 'running' | 'land' | 'research'
-  | 'fund' | 'atlas' | 'earth_tech' | 'talents' | 'launch' | 'pads' | 'loading_priority' | 'mass_driver' | 'retire';
+  | 'fund' | 'atlas' | 'earth_tech' | 'talents' | 'launch' | 'pads' | 'loading_priority' | 'mass_driver' | 'retire' | 'reserve';
 
 /** hh-core `state::HandStep`: the hand action that ended a hands-free run or timeline. */
 export interface HandStep {
@@ -2178,6 +2201,8 @@ export interface View {
   live_rewards: LiveReward[];
   /** "Send excess production to projects" is on (299). */
   excess_to_projects: boolean;
+  /** (663) The Projects page's Reserve panel. */
+  reserves: { on: boolean; rows: ReserveRow[] };
   /** (613) What completed projects sell past its cap before that switch sends any, by name (the
    * Power Export Treaty's energy). */
   excess_sales: { project: string; resource: string }[];
@@ -2309,6 +2334,12 @@ export const engine = {
   replay: (record: unknown): Replayed => JSON.parse(wasm.replay(JSON.stringify(record))),
   /** A program's lines as the text editor's text (display names, 2-space indent, `# ` notes). */
   programText: (entries: Entry[]): string => wasm.program_text(JSON.stringify(entries)),
+  /** (663) `text` as a program line reads a number, short forms too (`1.5k`), written plain; null: none. */
+  readNumber: (text: string): string | null => wasm.read_number(text) ?? null,
+  /** (663) A whole number from 0 as a program line counts with it, or null when it is none, or too large. */
+  readCount: (text: string): number | null => wasm.read_count(text) ?? null,
+  /** (663) A number as a program line writes it (`1000000` is `1M`). */
+  writtenNumber: (text: string): string => wasm.written_number(text),
   /** (387) The Text mode's colors: each line of `text` as its colored spans. */
   programTokens: (text: string): CodeToken[][] => JSON.parse(wasm.program_tokens(text)),
   /** Parses the text editor's text against the state (for what is unlocked this run), (524) as

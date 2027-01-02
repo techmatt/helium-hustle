@@ -42,7 +42,7 @@ stops the edit, and the notice line says why):
   `timeline` or `forever` before the line's `var`, or takes it away; the current value stays;
 - **start**: for a number, an editable field. Leaving it or pressing Enter sends
   `set_variable`, which sets the current value too. A typed number goes as a decimal
-  (`.5` as 0.5, `1e3` as 1000, rounded to 6 places: `decimalOf`, 329); text that isn't
+  (`.5` as 0.5, `1.5k` as 1500, rounded to 6 places: `typedNumber`, 329, 663); text that isn't
   a number is ignored. For a text (616), a text box without its quotes; the engine refuses one a line couldn't
   hold. For any other type, a dropdown of that type's `choices`;
 - **now**: the current value, live as the programs' lines change it, in bold while it

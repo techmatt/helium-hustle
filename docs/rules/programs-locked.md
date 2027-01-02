@@ -16,7 +16,7 @@ quest, research item, building or project by name, a flag by the row that grants
 event's gate by its condition ("4 shipments"), a hidden research item by the first of its
 `visible_when` and group `reveal_when` that fails. Display only (the hover card, ui-cards).
 
-**Unlock.** Every line but a plain command (a pad line naming a good or `above` isn't one), a text line and `breakpoint` needs the career flag `program_logic`: set (and logged)
+**Unlock.** Every line but a plain command (a pad line naming a good isn't one), a text line and `breakpoint` needs the career flag `program_logic`: set (and logged)
 the first day `logic_unlock_processors` processors work, as programs start to run, or held
 with Conditional Logic. Two researches open the rest, each a career flag kept for good (452;
 [research.md](research.md)). A block line or one of Metaprogramming's names its research

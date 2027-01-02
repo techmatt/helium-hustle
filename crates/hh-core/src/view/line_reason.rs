@@ -233,8 +233,9 @@ pub(super) fn reason(g: &GameState, e: &Entry, res: &ResultView) -> Option<Said>
         if res.at_cap && res.ran.unwrap_or(0) == 0 {
             return Some(so_far(res, res.why.clone().unwrap_or_else(|| say("line.full", []))));
         }
-        // 561, 570: a load at its reserve; a count of 0 asks for no load.
-        let reserve = matches!(&e.op, Op::Command { above: Some(_), .. }) && programs::line_days(g, e) > 0;
+        // 561, 570, 663: a load done for want of anything over a reserve (any other reason is no success); a
+        // count of 0 asks for no load.
+        let reserve = programs::loads_pads(&e.op) && programs::line_days(g, e) > 0;
         let target = match &e.op {
             Op::Build { up_to: Some(n), .. } | Op::BuyLand { up_to: Some(n) } => Some(n),
             _ => None,

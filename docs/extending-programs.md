@@ -70,10 +70,10 @@ the web `Cmp` (`engine.ts`) and `CMPS` (`ui/programWords.ts`), the form line in
 (`complete.rs`) and `lex` (`program_highlight.rs`). On the page, only the `SetValue` type (`engine.ts`): Blocks shows and edits
 the line as text.
 
-**A new optional field on a line** (as 561's `above` on `Op::Command`): build lines with `Op::command`, or
+**A new optional field on a line** (as 431's `up_to_rank` on `Op::Command`): build lines with `Op::command`, or
 `Op::fund_to` for an `up to rank`, never a literal, so a field is added in one place. Then `program_text.rs` and `write.rs`, `complete.rs`,
 `checks.rs`, `edit.rs`, `variables.rs`, `program_hovers.rs`, and the page files a line kind touches (above). A new box in a Blocks row: look at it at 1280 px, indented under a
-block, as well as at e2e's 1600 (561's was too wide there; 570).
+block, as well as at e2e's 1600.
 
 **A new program verb** (as 560's `prioritize`): the compiler finds the matches on `Verb`; these it doesn't.
 A verb of several targets keeps them in one string through `target_names`, `join_target` and `repeated_name` (`state/program.rs`):
@@ -87,6 +87,8 @@ A verb of several targets keeps them in one string through `target_names`, `join
 - **Page** (`web/src`): `Verb` in `engine.ts`; `ui/programWords.ts`, `ui/programEdit.ts`
   (`namesVariable`), and its card in `ui/Instructions.tsx` with a `programs.<id>_help` row in
   `content/panels.json`.
+- **Numbers:** read and written only by `program_text/numerals.rs` (the page: `engine.readCount`, `readNumber`, `writtenNumber`).
+- **Order:** completion takes the first match in the instructions' order, so a new group can take a word from an older one.
 
 **A changed form of a verb** (as 569's exact `set pads`), which no compiler error points to:
 - **Engine:** the amounts it takes and its reasons (`programs/checks.rs`), `held`, `goal_met` and `act`

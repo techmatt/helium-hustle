@@ -286,7 +286,7 @@ export function dateText(day: number, daysPerYear: number): string {
 }
 
 /** A typed number as the engine's decimal ("5", "0.5", "-2.25"), rounded to 6 places; null
- * for text that isn't a number. 329: the Variables panel sent `.5`, `5.`, `+5` or `1e3` as
+ * for text that isn't a number. 329: the Variables panel sent `.5`, `5.`, or `+5` as
  * typed, and the engine's refusal came back as a raw "bad action JSON" notice. */
 export function decimalOf(text: string): string | null {
   const t = text.trim();

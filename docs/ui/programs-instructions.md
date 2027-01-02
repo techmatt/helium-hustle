@@ -10,7 +10,7 @@ view's rows, modes and Library: [programs.md](programs.md). Ruling:
 place to add a line there: Blocks has no Add bar, nor the right column's at-a-glance program
 (348: Build is also a Commands card). The engine lists it (`program_text::instructions`, wasm
 `program_instructions`), grouped: Commands, Build, Pads, Buildings on/off, Timeline,
-Research and projects, Metaprogramming (once researched, 452), Control flow; the groups flow in two columns (359), or one where two would wrap an entry (509: below about 1800px, or 2450px with longer forms shown), a
+Research and projects, Reserves (663), Metaprogramming (once researched, 452), Control flow; the groups flow in two columns (359), or one where two would wrap an entry (509: below about 1800px, or 2450px with longer forms shown), a
 group never split between them.
 
 - **"Show all forms"** (509), a checkbox beside the filter (`hh-programs-all-forms`, a browser
@@ -19,9 +19,9 @@ group never split between them.
   `if`. The filter searches every form either way (`instructionRows.ts` `rowsFor`).
 - **One entry per instruction shape**, so the list's length doesn't grow with buildings,
   research or projects, an optional part in brackets on its one entry (359):
-  `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good] [above N | N%]` (561), `launch pads [good]` (393: each inserts the plain line, every pad),
+  `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good]`, `launch pads [good]` (393: each inserts the plain line, every pad),
   `set pads <good | all> N` (569: inserts 2), `prioritize <good>` (560; form: `prioritize <good>, <good>`), `run <building> <N | all>`, `set mass driver <good | no cargo>`,
-  `focus <track>` (form: `focus <track>, <track>`), `pick <part>`, `send science N%`, `pay atlas [N%]`,
+  `focus <track>` (form: `focus <track>, <track>`), `pick <part>`, `send science N%`, `pay atlas [N%]`, `reserve <resource> <N | N%>` and `reserve <on | off>` (663),
   `research <research>` (forms: `research cheapest`; `research cheapest below N`, 523: inserts 500),
   `fund <project>` (inserts the plain line; forms: `fund <project> <N | max> [up to N]`, which inserts `max`, 466: `up to N` on a project that can be built again, and `fund <project> <resource> <N | max> [up to N]`, 470: a choice per project and cost), `load "<program>" into <tab>` (inserts Program A; `this` is typed or picked;
   forms: `load {<lines>} into <tab>`, 410: inserts the first plain command inline, `load {idle} into A`, and `load {} into <tab>`),
@@ -35,13 +35,13 @@ group never split between them.
   commands, which are the Pads group's two entries, the Buy and Promote groups' one entry each (`buy <resource>`, `promote <good>`; `content/command_groups.json`), and a family's: `overclock <mining |
   factories>` in Commands and `fund <ideology>` (form: `fund <ideology> up to rank K`) beside `fund <project>`, each inserting its
   first command's line (`fund nationalists`). In Blocks a pad row has a good dropdown
-  (all, or one good, once program logic is open), Load Pads' with an "above" box after it (561: `100`, `25%` or empty), and a Fund or Overclock row a dropdown
+  (all, or one good, once program logic is open), a `reserve` row its resource and a box (`100`, `1.5k`, `25%`) or the switch, and a Fund or Overclock row a dropdown
   of its family's commands. The shorter forms Text reads are not listed
   ([rules/programs-text.md](../rules/programs-text.md)).
 - **Inserting a shape** adds its line filled with defaults: the first thing it can name,
   preferring one usable now (a building or research affordable, a row's part reached and
   unpicked); counts and amounts 2; `send science` at the funnel's share now; an `if` at
-  `> 0`; `while credits < 1000:`; (472) a research item or project `researched` / `complete`, with `not` in a `while`. In Blocks the row's dropdowns pick the rest; in Text, its
+  `> 0`; `while credits < 1k:`; (472) a research item or project `researched` / `complete`, with `not` in a `while`. In Blocks the row's dropdowns pick the rest; in Text, its
   words. A shape with nothing usable to name is left out, as is anything locked this run;
   a locked choice picked in a row is amber as before.
 - **The filter box** at the top matches every word typed against shapes' words and things'

@@ -17,8 +17,8 @@ use crate::fx::Fx;
 use crate::modules::programs;
 use crate::rules::Rules;
 use crate::state::{
-    quoted, same_lines, Above, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, ListKey, Op, Reading,
-    SetValue, Share, ShareAmount, Tab, UpTo, VarValue, Verb, FUND, THIS_TAB,
+    quoted, same_lines, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, ListKey, Op, Reading, SetValue,
+    Share, ShareAmount, Tab, UpTo, VarValue, Verb, FUND, THIS_TAB,
 };
 use crate::view::LineSays;
 
@@ -26,6 +26,7 @@ mod complete;
 mod fix;
 mod instructions;
 mod names;
+mod numerals;
 mod saved_names;
 mod write;
 pub use complete::{complete, complete_draft, Completion};
@@ -33,13 +34,16 @@ pub use fix::{fixes, Fix, FixKind};
 pub use instructions::{instructions, Instruction, InstructionChoice, InstructionGroup};
 use names::*;
 pub(crate) use names::{list_name, list_pieces, var_parts, var_text, QUOTES, TEXT_BESIDE};
+pub(crate) use numerals::{bad_count, is_short, SHORT_PERCENT};
+pub use numerals::{number, numeral, whole_number, written, written_count};
 pub(crate) use saved_names::{rename_lines, with_names};
 pub use write::*;
 
 /// (328) A variable's stand-in while a line naming some is read: the k-th name
 /// marked reads as this number plus k, then goes back to its name ([`parse_line`]). (487) It
-/// passes where a number goes and as the name of any ideology, resource or project.
-const MARK: u32 = 4_000_000_000;
+/// passes where a number goes and as the name of any ideology, resource or project. (663) None is a
+/// number that is written short.
+const MARK: u32 = 4_000_000_001;
 
 /// Every "Pick one" row's parts: (id, name).
 pub(crate) fn parts() -> impl Iterator<Item = (&'static String, &'static String)> {
@@ -234,19 +238,23 @@ fn good(words: &str) -> Result<Option<String>, String> {
     resource_named(words).map(Some).ok_or_else(|| format!("no good {:?}", words.trim()))
 }
 
-fn count(s: &str) -> Result<u32, String> {
-    s.parse::<u32>().map_err(|_| format!("{s:?} isn't a whole number"))
+/// A percent written out, whole, its `%` taken off.
+fn percent(s: &str) -> Result<u32, String> {
+    if is_short(s) {
+        return Err(SHORT_PERCENT.to_string());
+    }
+    whole_number(s)
 }
 
 /// A command line's leading repeat count, `Nx` (or `N×`, `N*`, `N x`), and
 /// the words after it; `None` when the line doesn't start with one.
 fn lead_count<'a, 'b>(w: &'a [&'b str]) -> Option<(u32, &'a [&'b str])> {
     let first = w.first()?;
-    if let Some(n) = first.strip_suffix(['x', '×', '*']).and_then(|n| n.parse().ok()) {
+    if let Some(n) = first.strip_suffix(['x', '×', '*']).and_then(|n| whole_number(n).ok()) {
         return Some((n, &w[1..]));
     }
     match w {
-        [n, "x" | "×" | "*", rest @ ..] => n.parse().ok().map(|n| (n, rest)),
+        [n, "x" | "×" | "*", rest @ ..] => whole_number(n).ok().map(|n| (n, rest)),
         _ => None,
     }
 }
@@ -257,7 +265,7 @@ fn trailing_count(w: &[&str]) -> Option<String> {
     let (last, rest) = w.split_last()?;
     let last = last.trim_start_matches('(').trim_end_matches(')');
     let bare = last.strip_prefix(['x', '×', '*']).unwrap_or(last);
-    if bare.parse::<u32>().is_err() {
+    if whole_number(bare).is_err() {
         return None;
     }
     let mut rest = rest.to_vec();
@@ -283,54 +291,43 @@ fn pad_words<'a, 'b>(w: &'a [&'b str]) -> Option<(bool, &'a [&'b str])> {
     })
 }
 
-/// (561) A `load pads` line's words before its `above <N | N%>`, and the reserve. A bare number at
-/// the end is told the `above` it wants.
-fn split_above<'a, 'b>(w: &'a [&'b str]) -> Result<(&'a [&'b str], Option<Above>), String> {
-    let Some((launch, rest)) = pad_words(w) else {
-        // `launch` alone is short for `launch pads`.
-        let launch = lead_count(w).map_or(w, |(_, rest)| rest).first() == Some(&"launch");
-        return if launch && w.contains(&"above") { Err(ABOVE_LINE.to_string()) } else { Ok((w, None)) };
+/// (663) Why a `load pads` line with a number at its end, or the words `above <N | N%>` before one,
+/// doesn't read: what is kept of a good is a `reserve` line's.
+fn load_keeps_none(w: &[&str]) -> Result<(), String> {
+    let Some((false, rest)) = pad_words(w) else { return Ok(()) };
+    let above = rest.iter().position(|x| *x == "above");
+    let (head, last) = match (above, rest) {
+        (Some(at), _) => (&rest[..at], rest[at + 1..].concat()),
+        (None, [head @ .., n, "%"]) => (head, format!("{n}%")),
+        (None, [head @ .., n]) => (head, n.to_string()),
+        (None, []) => return Ok(()),
     };
-    if let Some(at) = w.iter().position(|x| *x == "above") {
-        if launch {
-            return Err(ABOVE_LINE.to_string());
-        }
-        // `25 %` too, as a condition reads it.
-        let (n, percent) = match &w[at + 1..] {
-            [n, "%"] => (*n, true),
-            [n] => n.strip_suffix('%').map_or((*n, false), |n| (n, true)),
-            _ => ("", false),
-        };
-        if n.is_empty() {
-            return Err(
-                "above takes one number or percent of storage, last on the line: above 100, above 25%".to_string()
-            );
-        }
-        let n = UpTo::N(count(n)?);
-        return Ok((&w[..at], Some(if percent { Above::Percent(n) } else { Above::N(n) })));
+    let n = last.strip_suffix('%').unwrap_or(&last);
+    let counts = whole_number(n).is_ok();
+    // A variable's mark alone is the good it holds.
+    let named = head.is_empty() && mark_word(&last).is_some();
+    if above.is_none() && (!counts || named) {
+        return Ok(());
     }
-    let bare = match rest {
-        [head @ .., n, "%"] => Some((format!("{n}%"), head)),
-        [head @ .., n] => Some((n.to_string(), head)),
-        [] => None,
+    let good = match good(&head.join(" ")) {
+        Ok(g) => g,
+        Err(_) if above.is_none() => return Ok(()),
+        Err(why) => return Err(why),
     };
-    if let (false, Some((last, head))) = (launch, bare) {
-        let n = last.strip_suffix('%').unwrap_or(&last);
-        // A variable's mark alone is the good it holds.
-        let named = head.is_empty() && mark_word(&last).is_some();
-        if n.parse::<u32>().is_ok() && !named {
-            if let Ok(g) = good(&head.join(" ")) {
-                let line = command_name(&content().pad_command(false).expect("just read").id, g.as_deref());
-                let repeat = if n == last && lead_count(w).is_none() {
-                    format!("; a repeat count goes first: {n}x {line}")
-                } else {
-                    String::new()
-                };
-                return Err(format!("a number to keep in reserve goes after above: {line} above {last}{repeat}"));
-            }
-        }
+    let what = good.as_deref().map_or("<resource>".to_string(), name_of);
+    let keep = format!("reserve {what} {}", if counts { last.as_str() } else { "<N | N%>" });
+    if above.is_some() {
+        return Err(format!(
+            "write {keep} on its own line instead, which holds for projects too: load pads takes no above"
+        ));
     }
-    Ok((w, None))
+    let repeat = if n == last && lead_count(w).is_none() {
+        let line = command_name(&content().pad_command(false).expect("just read").id, good.as_deref());
+        format!("; a repeat count goes first: {n}x {line}")
+    } else {
+        String::new()
+    };
+    Err(format!("a number to keep in reserve goes on its own line: {keep}{repeat}"))
 }
 
 /// (509) The words for "as many as there are": `all` for what the player has and could count,
@@ -344,10 +341,11 @@ fn tail_amount(words: &[&str]) -> (Vec<String>, Option<Amount>) {
         Some((last, rest)) if ALL_WORDS.contains(last) => {
             (rest.iter().map(|s| s.to_string()).collect(), Some(Amount::All))
         }
-        Some((last, rest)) if last.parse::<u32>().is_ok() => {
-            (rest.iter().map(|s| s.to_string()).collect(), Some(Amount::N(last.parse().unwrap_or(0))))
-        }
-        _ => (words.iter().map(|s| s.to_string()).collect(), None),
+        Some((last, rest)) => match whole_number(last) {
+            Ok(n) => (rest.iter().map(|s| s.to_string()).collect(), Some(Amount::N(n))),
+            Err(_) => (words.iter().map(|s| s.to_string()).collect(), None),
+        },
+        None => (Vec::new(), None),
     }
 }
 
@@ -417,7 +415,7 @@ fn assign_processors(rest: &[&str]) -> Result<Op, String> {
     let share = |(tab, a)| Share {
         tab,
         amount: match a {
-            Amount::N(n) => ShareAmount::N(n),
+            Amount::N(n) | Amount::Percent(n) => ShareAmount::N(n),
             Amount::All => ShareAmount::All,
         },
     };
@@ -427,8 +425,35 @@ fn assign_processors(rest: &[&str]) -> Result<Op, String> {
 /// (431) Why a line ending `up to rank K` that is no Fund command's doesn't read.
 const RANK_LINE: &str = "only a Fund line takes up to rank: fund <ideology> up to rank K";
 
-/// (561) Why another command's line takes no `above`.
-pub(crate) const ABOVE_LINE: &str = "above belongs to load pads: load pads above 100 loads only what you hold over 100";
+/// (663) A `reserve` line's forms, the reason one written another way is red.
+pub(crate) const RESERVE_LINE: &str = "write reserve <resource> <N | N%>, reserve on, or reserve off";
+
+/// (663) `reserve`'s words after it.
+fn reserve_line(rest: &[&str]) -> Result<Op, String> {
+    use crate::modules::reserves::{OFF, ON};
+    if let [word] = rest {
+        if [ON, OFF].contains(word) {
+            return Ok(Op::act(Verb::Reserve, Some(word), None, None));
+        }
+    }
+    let (name, amount) = match rest {
+        [head @ .., n, "%"] if !head.is_empty() => (head, Amount::Percent(percent(n)?)),
+        [head @ .., n] if !head.is_empty() => match n.strip_suffix('%') {
+            Some(n) => (head, Amount::Percent(percent(n)?)),
+            None => match whole_number(n) {
+                Ok(n) => (head, Amount::N(n)),
+                Err(_) => return Err(bad_count(n).unwrap_or(RESERVE_LINE.to_string())),
+            },
+        },
+        _ => return Err(RESERVE_LINE.to_string()),
+    };
+    let name = name.join(" ");
+    if [ON, OFF].contains(&name.as_str()) {
+        return Err(RESERVE_LINE.to_string());
+    }
+    let resource = resource_named(&name).ok_or_else(|| format!("no resource {name:?}"))?;
+    Ok(Op::act(Verb::Reserve, Some(&resource), None, Some(amount)))
+}
 
 /// `pay atlas`'s offered amount: all of new Insight (477).
 const ATLAS_PERCENT: u32 = crate::modules::atlas::WHOLE;
@@ -583,7 +608,7 @@ fn clause(words: &[&str]) -> Result<Clause, String> {
         if m.is_empty() {
             return Err(format!("no number after % in {what:?}"));
         }
-        modulo = Some(count(m)?);
+        modulo = Some(whole_number(m)?);
         what = left.trim().to_string();
     }
     let mut c = clause_rest(words, at, cmp, &what)?;
@@ -610,8 +635,12 @@ fn clause_rest(words: &[&str], at: usize, cmp: Cmp, what: &str) -> Result<Clause
     if what.is_empty() {
         return Err(format!("no reading before {}", words[at]));
     }
-    let value = match Fx::parse(&raw) {
+    if pct && is_short(&raw) {
+        return Err(SHORT_PERCENT.to_string());
+    }
+    let value = match numeral(&raw) {
         Ok(v) => v,
+        Err(why) if why.ends_with(numerals::TOO_LARGE) => return Err(why),
         // 616: beside a variable alone, a text.
         Err(_) if is_text_sign(&raw) && pct => return Err("nothing goes after a text's closing quote".to_string()),
         Err(_) if is_text_sign(&raw) => {
@@ -629,7 +658,7 @@ fn clause_rest(words: &[&str], at: usize, cmp: Cmp, what: &str) -> Result<Clause
             })?;
             return Ok(Clause { name: Some(name), ..Clause::new(Reading::Variable { name: what }, cmp, Fx::ZERO) });
         }
-        Err(_) => return Err(format!("{raw:?} isn't a number")),
+        Err(why) => return Err(why),
     };
     Ok(Clause::new(reading_of(&what, pct)?, cmp, value))
 }
@@ -946,9 +975,12 @@ fn read_line(line: &str) -> Result<(Op, Option<String>), String> {
         return plain.map(|op| (op, None));
     }
     // 478: a number typed where the marks count from would come back as a variable.
-    let taken = |w: &&str| w.parse::<u32>().is_ok_and(|n| n.checked_sub(MARK).is_some_and(|k| k < 32));
-    if let Some(n) = line.split(|c: char| !programs::variables::word_char(c)).find(taken) {
-        return Err(format!("{n} can't be read on a line with a variable: write {} instead", MARK - 1));
+    let taken = |w: &&str| {
+        whole_number(w.trim_end_matches(['x', 'X'])).is_ok_and(|n| n.checked_sub(MARK).is_some_and(|k| k < 32))
+    };
+    if let Some(n) = line.split(|c: char| c != '.' && !programs::variables::word_char(c)).find(taken) {
+        let less = written_count(MARK - 1);
+        return Err(format!("{n} can't be read on a line with a variable: write {less} instead"));
     }
     // Every capital name marked first; failing that, fewer of them, most first, so a word
     // the parser knows written in capitals (IF, ATLAS) reads as itself (at most 2^6 tries). A line
@@ -1045,16 +1077,17 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             _ => Op::If { when },
         });
     }
-    // 561: a `load pads` line's `above`, its last words.
-    let (plain, above) = split_above(&w)?;
-    let w = plain.to_vec();
+    load_keeps_none(&w)?;
     // A command's name (or id), its repeat count first: `4x sell cloud compute`; one with
     // targets, its target after it (351): `promote titanium`.
     // 431: a Fund command's line may end `up to rank K` (`fund humanists up to rank 2`).
     let (cw, up_to_rank): (&[&str], Option<i32>) = match w.as_slice() {
         [head @ .., "up", "to", "rank", k] => {
             let k = k.replace('\u{2212}', "-");
-            (head, Some(k.parse::<i32>().map_err(|_| format!("{k:?} isn't a whole number for a rank"))?))
+            // 663: a short one, which may be under 0 as a plain one may.
+            let short = || numeral(&k).ok().filter(|n| n.is_whole()).and_then(|n| i32::try_from(n.floor_int()).ok());
+            let rank = k.parse::<i32>().ok().or_else(short);
+            (head, Some(rank.ok_or_else(|| format!("{k:?} isn't a whole number for a rank"))?))
         }
         all => (all, None),
     };
@@ -1066,7 +1099,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         if up_to_rank.is_some() && !fund {
             return Err(RANK_LINE.to_string());
         }
-        Ok(Op::Command { command: c, target, count, up_to_rank, above: above.clone() })
+        Ok(Op::Command { command: c, target, count, up_to_rank })
     };
     // 487: `fund AXIS` with a count or a rank is an ideology variable's; run once with no rank
     // (`1x` typed or not), it is the line a project's variable makes too.
@@ -1120,7 +1153,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
     };
     let up_to = |rest: &[&str]| -> Result<(String, Option<u32>), String> {
         match rest {
-            [b @ .., "up", "to", n] => Ok((b.join(" "), Some(count(n)?))),
+            [b @ .., "up", "to", n] => Ok((b.join(" "), Some(whole_number(n)?))),
             b => Ok((b.join(" "), None)),
         }
     };
@@ -1130,7 +1163,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             Op::Build { building: building(&b)?, up_to: n }
         }
         ["buy", "land"] => Op::BuyLand { up_to: None },
-        ["buy", "land", "up", "to", n] => Op::BuyLand { up_to: Some(count(n)?) },
+        ["buy", "land", "up", "to", n] => Op::BuyLand { up_to: Some(whole_number(n)?) },
         ["set", "pads", rest @ ..] => {
             // 569: exactly N, no `up to`.
             match tail_amount(rest) {
@@ -1151,7 +1184,8 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         ["run", rest @ ..] => {
             let (b, a) = tail_amount(rest);
             if a.is_none() {
-                return Err("run <building> <N | all>".to_string());
+                let odd = rest.last().and_then(|n| bad_count(n));
+                return Err(odd.unwrap_or("run <building> <N | all>".to_string()));
             }
             act(Verb::Run, Some(building(&b.join(" "))?), None, a)
         }
@@ -1190,8 +1224,9 @@ fn parse_plain(line: &str) -> Result<Op, String> {
                 [n, "%"] => n,
                 _ => return Err("send science <N>%".to_string()),
             };
-            act(Verb::SendScience, None, None, Some(Amount::N(count(n)?)))
+            act(Verb::SendScience, None, None, Some(Amount::N(percent(n)?)))
         }
+        ["reserve", rest @ ..] => reserve_line(rest)?,
         ["pay", "atlas"] => act(Verb::PayAtlas, None, None, None),
         ["pay", "atlas", rest @ ..] => {
             let n = match rest {
@@ -1199,14 +1234,14 @@ fn parse_plain(line: &str) -> Result<Op, String> {
                 [n, "%"] => n,
                 _ => return Err("pay atlas [N%]".to_string()),
             };
-            act(Verb::PayAtlas, None, None, Some(Amount::N(count(n)?)))
+            act(Verb::PayAtlas, None, None, Some(Amount::N(percent(n)?)))
         }
         ["research", "cheapest"] => {
             act(Verb::Research, Some(crate::modules::programs::CHEAPEST.to_string()), None, None)
         }
         // 523: only one that costs less than N science.
         ["research", "cheapest", "below", n] => {
-            let n = Some(Amount::N(count(n)?));
+            let n = Some(Amount::N(whole_number(n)?));
             act(Verb::Research, Some(crate::modules::programs::CHEAPEST.to_string()), None, n)
         }
         ["research", "cheapest", ..] => return Err("research cheapest [below N]".to_string()),
@@ -1225,8 +1260,8 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         ["set", "speed", rest @ ..] => {
             let n = match rest {
                 ["pause"] => 0,
-                [n, "x"] => count(n)?,
-                [n] => count(n.strip_suffix(['x', '\u{d7}']).unwrap_or(n))?,
+                [n, "x"] => whole_number(n)?,
+                [n] => whole_number(n.strip_suffix(['x', '\u{d7}']).unwrap_or(n))?,
                 _ => return Err("set speed <speed | pause>".to_string()),
             };
             act(Verb::SetGameSpeed, None, None, Some(Amount::N(n)))
@@ -1238,7 +1273,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         ["fund", rest @ ..] => {
             // 466: how many to complete, after the amount.
             let (rest, up_to) = match rest {
-                [head @ .., "up", "to", n] => (head, Some(UpTo::N(count(n)?))),
+                [head @ .., "up", "to", n] => (head, Some(UpTo::N(whole_number(n)?))),
                 all => (all, None),
             };
             // 405: `max` the most a day.
@@ -1247,6 +1282,9 @@ fn parse_plain(line: &str) -> Result<Op, String> {
                 Some((v, [])) if mark_word(v).is_some() => (vec![v.to_string()], None),
                 _ => tail_amount(rest),
             };
+            if let Some(why) = rest.last().filter(|_| a.is_none()).and_then(|n| bad_count(n)) {
+                return Err(why);
+            }
             let project = |w: &[String]| project(&w.join(" "));
             let (target, resource) = match project(&p) {
                 Some(id) => (id, None),

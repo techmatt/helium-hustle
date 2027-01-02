@@ -10,7 +10,7 @@ it). For a text line with the caret at its end, the rest of the word being typed
   count the commands alone) from the second letter; a thing after its verb, a reading after
   `if`, `else if`, `while`, `and` or `or`, and a further track or good after `focus`'s or `prioritize`'s comma, from the
   first; `up to ` (a Fund command's `up to rank `) once a space follows a whole thing on a line
-  that takes it (466: after a repeatable project's name or its amount), `above ` after `load pads` or its good (561); 470: a project's cost resources after its name, from the first letter; a saved program in `load "`, its quote and ` into ` with it, and a talent setup
+  that takes it (466: after a repeatable project's name or its amount); `on`, `off` or a resource after `reserve` (663); 470: a project's cost resources after its name, from the first letter; a saved program in `load "`, its quote and ` into ` with it, and a talent setup
   in `load talents "`; (616) after either, a text variable, then a `load`'s ` into `, and after a text variable's `=` the texts
   it could hold, quoted; a variable anywhere the line reads with it and its type fits; (487) after `X = `, the names X's type
   takes, or for a number what a reading may be, then the program's lists of X's type; (524) after a `var` line's `=`, any name a variable may hold; (496) inside a
@@ -34,7 +34,7 @@ with it has the line no longer red and no other line newly red, and when one way
   line gives X, else the first line that gives it one; none, and X only a number's place, 0 (selected after the click). A resource's
   name is the resource only where another line uses X as one (`promote X`), else its amount, so 0. None where X stands
   for a name nothing gives, or where its uses want different types.
-- **An error that gives the line:** `SET X = 1`, a variable's or list's name in lowercase, `load pads 100`, a repeat count
+- **An error that gives the line:** `SET X = 1`, a variable's or list's name in lowercase, a repeat count
   last, `var` before a list, `up to 2` for an ideology's `up to rank 2`, `land` for `free land`, and
   `complete`, `researched` or `not` where the other form is meant.
 In braces, only a variable's misspelling and a missing variable.

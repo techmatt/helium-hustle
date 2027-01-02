@@ -404,7 +404,7 @@ impl Offered {
     /// Adds the small words of `line`, a saved program's name in quotes aside.
     fn words(&mut self, line: &str) {
         let line = line.split('"').step_by(2).collect::<Vec<_>>().join(" ");
-        let small = |w: &&str| w.len() > 1 && !w.contains(|c: char| c.is_ascii_uppercase());
+        let small = |w: &&str| w.len() > 1 && !w.contains(|c: char| c.is_ascii_uppercase()) && !is_short(w);
         self.words.extend(words_at(&line).into_iter().map(|at| &line[at]).filter(small).map(str::to_string));
     }
 }
@@ -549,13 +549,6 @@ fn spelled_out(body: &str, why: &str) -> Vec<String> {
     // `no SET: write X = 1`.
     if let Some(line) = why.strip_prefix("no SET: write ") {
         return vec![line.to_string()];
-    }
-    // `load pads 100`: the reserve, whose line has its repeat count in front still.
-    if let Some(rest) = why.strip_prefix("a number to keep in reserve goes after above: ") {
-        let line = rest.split("; ").next().unwrap_or(rest);
-        // As typed, a variable's name or a number (617).
-        let count = words.iter().find(|at| is(at, "load")).map_or("", |at| &body[..at.start]);
-        return vec![format!("{count}{line}")];
     }
     // `idle 3`.
     if let Some(line) = why.strip_prefix("a repeat count goes first: ") {

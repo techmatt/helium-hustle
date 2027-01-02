@@ -7,7 +7,7 @@ in its part and its row here.
 
 | Part | What it holds |
 |---|---|
-| [rulings/programs.md](rulings/programs.md) | The line template, verbs safe to loop, the researches that open the language, commands only as program lines, no partial purchases, Programming, `fund`, `buy land`, no duplicate instructions, `prioritize`, `load pads ... above N` |
+| [rulings/programs.md](rulings/programs.md) | The line template, verbs safe to loop, the researches that open the language, commands only as program lines, no partial purchases, Programming, `fund`, `buy land`, no duplicate instructions, `prioritize`, `reserve` lines, short numbers |
 | [rulings/programs-running.md](rulings/programs-running.md) | Every line costs the day, processors repeat, never speed up, editing never moves the pointer, locked lines, `set pads`, pad lines never failing |
 | [rulings/programs-library.md](rulings/programs-library.md) | The program library (from programs.md, 397): loadouts (344: the Programs view's Library, kept in browser storage for now; 360: no cap; 389: a held name overwrites; 392: saves quiet, the row flashing; 620: a rename follows into the `load` lines; 621: every program a file on disk), programs persisting across runs |
 | [rulings/programs-blocks.md](rulings/programs-blocks.md) | `else`, `else if`, `while`, nested blocks, `until done:` and when a line counts as done, `fund` with `up to N` or one resource, `continue` and `break` |

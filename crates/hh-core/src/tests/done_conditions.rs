@@ -53,7 +53,7 @@ fn the_lines_read_and_write_and_hold() {
     for text in ["if foundation grant complete", "if cutter completed < 3"] {
         assert_eq!(op_text(&parse_op(text).unwrap()), coloned(text));
     }
-    let both = "while class d theorems not researched and credits > 1000";
+    let both = "while class d theorems not researched and credits > 1k";
     assert_eq!(op_text(&parse_op(both).unwrap()), coloned(both));
 
     assert!(!holds(&r, &g, "if foundation grant complete"));
@@ -263,12 +263,12 @@ fn not_completed_says_what_to_write() {
 /// (478) A number that would read as a variable's mark is refused beside one, and reads alone.
 #[test]
 fn a_number_in_the_marks_range_is_no_variable() {
-    for text in ["if credits > 4000000000 and energy < LOW", "fund cutter 4000000000 up to SHIPS"] {
+    for text in ["if credits > 4000000001 and energy < LOW", "fund cutter 4000000001 up to SHIPS"] {
         let why = crate::program_text::parse_line(text).expect_err(text);
-        assert!(why.contains("write 3999999999 instead"), "{text}: {why}");
+        assert!(why.contains("write 4B instead"), "{text}: {why}");
     }
-    assert!(crate::program_text::parse_line("if credits > 4000000000").is_ok());
-    assert!(crate::program_text::parse_line("if credits > 3999999999 and energy < LOW").is_ok());
+    assert!(crate::program_text::parse_line("if credits > 4000000001").is_ok());
+    assert!(crate::program_text::parse_line("if credits > 4B and energy < LOW").is_ok());
 }
 
 /// (478) A whole condition in capitals reads as its lowercase twin, however many words it has.

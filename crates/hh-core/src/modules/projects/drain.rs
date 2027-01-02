@@ -2,6 +2,7 @@
 //! and completion. Split from `projects.rs`, whose names it shares.
 
 use super::*;
+use crate::modules::reserves;
 
 /// One project's claim on a resource: the most it may take of it today (its rate) and all it
 /// still owes. It asks for the smaller.
@@ -87,7 +88,8 @@ fn share(asks: &[Ask], stock: Fx) -> (Vec<Fx>, Option<Fx>) {
 
 /// Each day (after programs): every funded, unlocked project asks for its rate of each
 /// resource, at most what it still owes; a stock that can't cover all it is asked for is
-/// shared by those rates ([`share`]). Then each whose every cost is met completes. (425) So does an unlocked
+/// shared by those rates ([`share`]). (663) The stock it may take is what is over the resource's reserve.
+/// Then each whose every cost is met completes. (425) So does an unlocked
 /// one with progress and no rate set: a new run (rates are the run's) or a cost that fell
 /// under what is paid (a talent's contribution factor) can leave every line paid with nothing
 /// to drain. What is open and owed is read before anything is taken, and what is paid up
@@ -95,6 +97,7 @@ fn share(asks: &[Ask], stock: Fx) -> (Vec<Fx>, Option<Fx>) {
 pub fn drain(r: &Rules, g: &mut GameState) {
     g.run.project_short.clear();
     g.run.project_share.clear();
+    g.run.project_held.clear();
     let begun = |p: &Project| g.run.project_rates.contains_key(&p.id) || progress(g, p).is_some_and(|m| !m.is_empty());
     let open: Vec<&'static Project> = by_id().iter().copied().filter(|p| begun(p) && unlocked(r, g, p)).collect();
     let mut asks: BTreeMap<String, Vec<Ask>> = BTreeMap::new();
@@ -108,13 +111,17 @@ pub fn drain(r: &Rules, g: &mut GameState) {
     }
     let mut took: BTreeMap<String, BTreeMap<String, Fx>> = BTreeMap::new();
     for (res, asks) in asks {
-        let stock = g.amount(&res).max(Fx::ZERO);
-        let total = asked(&asks);
-        let (takes, part) = share(&asks, stock);
+        let (stock, spare) = (g.amount(&res).max(Fx::ZERO), reserves::spare(r, g, &res));
+        let (takes, part) = share(&asks, spare);
         if let Some(part) = part {
-            // Funding the stock couldn't cover counts as unmet demand (the day's rate).
-            g.unmet(&res, total - stock);
+            // Funding the whole stock couldn't cover counts as unmet demand (the day's rate), but not
+            // what a reserve alone holds back (663).
+            g.unmet(&res, (asked(&asks) - stock).max(Fx::ZERO));
             g.run.project_share.insert(res.clone(), part);
+            // The reserve is why only where it kept back some of what the stock could have given.
+            if spare < asked(&asks).min(stock) {
+                g.run.project_held.insert(res.clone());
+            }
         }
         for (a, take) in asks.iter().zip(takes) {
             if take < a.ask() {
@@ -162,7 +169,7 @@ fn pay_in(g: &mut GameState, p: &Project, res: &str, take: Fx) {
 /// The funded ones (any rate set, on whatever resource) come first, and only what is past all
 /// they ask for goes on to the rest (506, Matt); too little for either group is shared in it as
 /// the drain shares a short stock ([`share`]). Never below `keep`, so never below the cap;
-/// credits and science have no cap and get none. A project paid in full completes here.
+/// credits and science have no cap and get none. No reserve holds it back (663, Matt): it would be lost. A project paid in full completes here.
 /// Nor does what a completed project sells (613: the Power Export Treaty's energy), sold before this.
 /// Returns what was taken of each resource.
 pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) -> BTreeMap<String, Fx> {

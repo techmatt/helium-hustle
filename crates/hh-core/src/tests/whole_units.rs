@@ -3,9 +3,8 @@
 
 use super::support::{assign, hold, own, write};
 use super::{all_lines_open, f, outcomes, rules, set, with_tech};
-use crate::modules::shipments::{self, PadWork};
-use crate::modules::speculators;
-use crate::state::{GameState, LineOutcome as O, ResultKind as K};
+use crate::modules::{reserves, shipments, speculators};
+use crate::state::{GameState, LineOutcome as O, Reserve, ResultKind as K};
 use crate::view::Light;
 use crate::{Fx, Rules};
 
@@ -53,13 +52,13 @@ fn a_load_takes_whole_units_and_leaves_the_fractions() {
         set(&mut g, good, n);
     }
     // A Load of 4: 1 Helium-3, 2 Titanium, no Circuit Boards, and the last 1 is Propellant.
-    shipments::load(&r, &mut g, PadWork::default());
+    shipments::load(&r, &mut g, None);
     assert_eq!(cargo(&g), [f("1"), f("2"), Fx::ZERO, f("1")]);
     assert_eq!(stocks(&g), [f("0.9"), f("0.5"), f("0.999999"), f("6.25")]);
-    shipments::load(&r, &mut g, PadWork::default());
+    shipments::load(&r, &mut g, None);
     assert_eq!(cargo(&g), [f("1"), f("2"), Fx::ZERO, f("5")]);
     // Under one unit of it is run out of it, by name too.
-    assert!(!shipments::would_load(&r, &g, PadWork { good: Some("circuits"), above: None }));
+    assert!(!shipments::would_load(&r, &g, Some("circuits")));
     assert_eq!(day(&r, &mut g, "load pads circuit boards"), O::Done);
     assert!(words(&r, &g).0.ends_with("no pad ready"), "{:?}", words(&r, &g));
 }
@@ -71,12 +70,13 @@ fn a_reserve_is_loaded_over_in_whole_units() {
     let mut g = all_lines_open(&r);
     on_pads(&mut g, &["he3"]);
     set(&mut g, "he3", "102.7");
-    assert_eq!(day(&r, &mut g, "load pads above 100"), O::Ran);
+    reserves::set(&mut g, "he3", Reserve::N(100)).unwrap();
+    assert_eq!(day(&r, &mut g, "load pads"), O::Ran);
     assert_eq!((cargo(&g)[0], g.amount("he3")), (f("2"), f("100.7")));
-    assert_eq!(day(&r, &mut g, "load pads above 100\nidle"), O::Done);
+    assert_eq!(day(&r, &mut g, "load pads\nidle"), O::Done);
     let light = r.view(&g).programs[0].status.clone().unwrap();
     assert!(light.steps == light.full && light.light == Light::Green, "{}", light.words());
-    assert!(words(&r, &g).1.contains("nothing over the reserve to load"), "{}", words(&r, &g).1);
+    assert!(words(&r, &g).1.contains("nothing over your reserve to load"), "{}", words(&r, &g).1);
 }
 
 /// Loads from a fractional stock fill a pad to exactly its capacity, with and without the Cortex's
@@ -94,7 +94,7 @@ fn a_pad_still_fills_to_exactly_its_capacity() {
         on_pads(&mut g, &["he3", "he3"]);
         set(&mut g, "he3", "400.6");
         for _ in 0..50 {
-            shipments::load(&r, &mut g, PadWork::default());
+            shipments::load(&r, &mut g, None);
             assert!(cargo(&g).iter().all(|c| c.is_whole()), "{:?}", cargo(&g));
             if cargo(&g)[0] == cap {
                 break;
@@ -105,7 +105,7 @@ fn a_pad_still_fills_to_exactly_its_capacity() {
 
         g.run.pads[0].cargo = cap - f("0.7");
         g.run.pads[1].cargo = Fx::ZERO;
-        shipments::load(&r, &mut g, PadWork::default());
+        shipments::load(&r, &mut g, None);
         assert_eq!(cargo(&g), [cap, f("3")]);
     }
 }
@@ -121,7 +121,7 @@ fn a_load_of_eight_and_a_bit_is_eight() {
     for (good, n) in GOODS.iter().zip(["1.9", "2.5", "0.999999", "27.25"]) {
         set(&mut g, good, n);
     }
-    shipments::load(&r, &mut g, PadWork::default());
+    shipments::load(&r, &mut g, None);
     assert_eq!(cargo(&g), [f("1"), f("2"), Fx::ZERO, f("5")]);
     assert_eq!(stocks(&g), [f("0.9"), f("0.5"), f("0.999999"), f("22.25")]);
 
@@ -211,7 +211,7 @@ fn a_pad_line_names_unpaid_upkeep() {
         assert_eq!(g.run.programs[0].results.get(0).unwrap().kind, K::Skipped);
     }
     let cap = shipments::pad_capacity(&r, &base);
-    for line in ["load pads", "load pads titanium", "load pads above 50", "2x load pads"] {
+    for line in ["load pads", "load pads titanium", "2x load pads"] {
         expect(&r, unpaid(&base, 2), line, UPKEEP);
     }
     let mut full = base.clone();

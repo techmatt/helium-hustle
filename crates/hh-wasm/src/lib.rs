@@ -432,6 +432,24 @@ pub fn parse_program_text(state_json: &str, text: &str, program: u32) -> Result<
     Ok(to_json(&hh_core::program_text::parse_draft(&r, &g, text, program)))
 }
 
+/// (663) A number as a program line reads it, plain or short (`1.5k`), written plain (`1500`); nothing when it is none.
+#[wasm_bindgen]
+pub fn read_number(text: &str) -> Option<String> {
+    hh_core::program_text::numeral(text).ok().map(hh_core::program_text::number)
+}
+
+/// (663) A whole number from 0 as a program line counts with it, plain or short; nothing when it is none, or too large.
+#[wasm_bindgen]
+pub fn read_count(text: &str) -> Option<u32> {
+    hh_core::program_text::whole_number(text).ok()
+}
+
+/// (663) A number as a program line writes it (`1000000` is `1M`); `text` back when it is none.
+#[wasm_bindgen]
+pub fn written_number(text: &str) -> String {
+    hh_core::program_text::numeral(text).map_or_else(|_| text.to_string(), hh_core::program_text::written)
+}
+
 /// (387) The Text mode's colors: each line of `text` as its colored spans,
 /// `[[{"from", "to", "kind", "resource"?}]]` (`hh_core::program_highlight::tokens`).
 #[wasm_bindgen]

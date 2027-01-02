@@ -65,7 +65,7 @@ run's for `run`, the timeline's for `timeline`. **An action by hand ends it if a
 only then** (`achievements::hand_act`, which sorts every action):
 
 - **Ends it:** a program edit, clear or its undo; a load; a processor change; a variable added, changed or removed;
-  buying a building, land or research; switching buildings on or off; a project's funding; the share of
+  buying a building, land or research; switching buildings on or off; a project's funding; a reserve or the reserves' switch (663); the share of
   Insight ATLAS gets; an Earth Tech funnel, focus or pick; a talent choice, respec or setup load;
   a launch; a pad's good, No cargo too (569), or the Mass Driver's; the loading priority; retiring (the timeline's only: the run is over).
 - **Leaves it:** selling a building, pausing a pad, unticking the last focused track, the switch that sends excess

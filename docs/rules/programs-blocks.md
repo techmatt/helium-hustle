@@ -97,7 +97,8 @@ Anything else is **done**:
   checked before the costs, so a buy short of credits or energy too is done (commands.md, *Running a command*). Any other command past its cap is still skipped, not
   done (none outside `buy` makes a capped output now: credits and science have no cap);
 - an `Nx` buy that fills up partway (its result partial, "bought 1 of 3, at cap");
-- a `load pads` or `launch pads` line, in every form, whatever it loaded or launched (Matt, 561: `above N` is a limit, not a goal).
+- a `load pads` or `launch pads` line, in every form, whatever it loaded or launched (Matt, 561: a reserve is a limit, not a goal);
+- a `reserve` line, as a `send science` one: a setting, no goal (663).
 
 Free lines (a locked one too) check nothing. A goal an `if` skips counts too (*Skipped goals*); lines jumped any other way don't.
 The view's `targets_met` marks an `up to` line (`build`, `buy land`, a Fund line's `up to rank`) whose target

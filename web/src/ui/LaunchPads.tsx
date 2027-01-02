@@ -72,7 +72,7 @@ export function LaunchPads({ s }: { s: Store }) {
             const state = padState(p);
             const ready = state === 'ready';
             const full = Number(p.cargo) >= Number(p.capacity);
-            const label = { idle: p.unpaid ? panelText('launch_pads.idle') : 'Inactive', paused: 'Paused', nocargo: panelText('launch_pads.no_cargo'), ready: 'Ready', blocked: !p.fueled ? (Number(propellant) > 0 ? panelText('launch_pads.no_fuel_or_energy') : panelText('launch_pads.no_fuel')) : panelText('launch_pads.needs_energy', { energy: num(p.energy) }), returning: panelText('launch_pads.returning', { days: p.cooldown, s: p.cooldown === 1 ? '' : 's' }), loading: 'Loading' }[state];
+            const label = { idle: p.unpaid ? panelText('launch_pads.idle') : 'Inactive', paused: 'Paused', nocargo: panelText('launch_pads.no_cargo'), ready: 'Ready', blocked: !p.fueled ? (Number(propellant) > 0 ? panelText('launch_pads.no_fuel_or_energy') : panelText('launch_pads.no_fuel')) : panelText('launch_pads.needs_energy', { energy: num(p.energy) }), returning: panelText('launch_pads.returning', { days: p.cooldown, s: p.cooldown === 1 ? '' : 's' }), at_reserve: panelText('launch_pads.at_reserve'), loading: 'Loading' }[state];
             return (
             <div
               class={`card pad pad-${state}${p.active ? '' : ' idle'}${ready ? ' ready' : ''}`}
@@ -84,7 +84,7 @@ export function LaunchPads({ s }: { s: Store }) {
             >
               <div class="card-head">
                 <h3>Pad {i + 1}</h3>
-                <span class={`pad-status${ready ? ' pad-ready' : p.unpaid || state === 'nocargo' ? ' neg' : state === 'idle' || state === 'loading' || state === 'returning' ? ' muted' : ''}`}>{label}</span>
+                <span class={`pad-status${ready ? ' pad-ready' : p.unpaid || state === 'nocargo' ? ' neg' : state === 'idle' || state === 'loading' || state === 'returning' ? ' muted' : ''}`} {...tip(state === 'at_reserve' && reserveTip(v, p.good))}>{label}</span>
               </div>
               <label
                 {...tip(
@@ -291,6 +291,12 @@ function TopPrice({ math }: { math: LineMath | null }) {
   );
 }
 
+/** (663) The hover of "At your reserve": what is kept of the good. */
+function reserveTip(v: View, good: string | null): string | null {
+  const r = v.resources.find((x) => x.id === good);
+  return r ? panelText('launch_pads.at_reserve_help', { amount: num(r.reserve), good: r.name }) : null;
+}
+
 /** The Mass Driver (271): one launcher however many segments; it loads by itself each day and
  * launches when full and the energy on hand covers its pulse. No pads, no propellant. On No cargo
  * (513) it does neither, and says what it keeps aboard. */
@@ -299,14 +305,14 @@ function MassDriver({ v }: { v: View }) {
   // Full: the engine's `ready` (398), never the page's own comparison.
   const full = d.ready;
   const waits = d.storage_short ? panelText('launch_pads.needs_storage_driver', { energy: num(d.energy) }) : panelText('launch_pads.needs_energy_driver');
-  const label = d.idle ? panelText('launch_pads.driver_idle') : d.good === null ? panelText('launch_pads.no_cargo') : full ? (d.powered ? panelText('launch_pads.launches_today') : waits) : 'Loading';
+  const label = d.idle ? panelText('launch_pads.driver_idle') : d.good === null ? panelText('launch_pads.no_cargo') : full ? (d.powered ? panelText('launch_pads.launches_today') : waits) : d.at_reserve ? panelText('launch_pads.at_reserve') : 'Loading';
   return (
     <Section title={panelText('launch_pads.driver', { segments: d.segments, s: d.segments === 1 ? '' : 's' })}>
       <div class="cards">
         <div class="card pad" data-driver data-cargo={d.cargo}>
           <div class="card-head">
             <h3>Mass Driver</h3>
-            <span class={`pad-status${d.idle || d.good === null || (full && !d.powered) ? ' neg' : ' muted'}`}>{label}</span>
+            <span class={`pad-status${d.idle || d.good === null || (full && !d.powered) ? ' neg' : d.at_reserve ? '' : ' muted'}`} {...tip(d.at_reserve && reserveTip(v, d.good))}>{label}</span>
           </div>
           <label>
             <CargoPick v={v} good={d.good} pick={(good) => act({ type: 'set_mass_driver_good', good })} />

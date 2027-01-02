@@ -17,6 +17,7 @@ import { projectGroups } from './pickerGroups';
 import { color } from './EarthTechNode';
 import { FleetMix, ShipColor } from './FleetMix';
 import { panelText } from '../panelText';
+import { Reserves } from './Reserves';
 
 export function Projects({ s }: { s: Store }) {
   const v = s.view;
@@ -45,6 +46,7 @@ export function Projects({ s }: { s: Store }) {
         </label>
         {hide.box}
       </PanelHeader>
+      <Reserves v={v} />
       {!v.projects.some((p) => p.unlocked) && (
         <p class="muted hint">
           <PanelLine id="projects.empty" />
@@ -217,7 +219,11 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
                 : p.starved
                   ? (
                       // 297: the resource the stock supplies none of, by name.
-                      <><PanelLine id="projects.stalled" vars={{ resource: <ResChip v={v} id={p.starved} />, is_not: name(v, p.starved) }} /></>
+                      p.held.includes(p.starved) ? (
+                        <PanelLine id="projects.stalled_reserve" vars={{ resource: <ResChip v={v} id={p.starved} />, name: name(v, p.starved) }} />
+                      ) : (
+                        <PanelLine id="projects.stalled" vars={{ resource: <ResChip v={v} id={p.starved} />, is_not: name(v, p.starved) }} />
+                      )
                     )
                   : panelText('projects.not_all_funded')}
             </p>
@@ -270,7 +276,7 @@ export function Project({ v, p, fresh, readOnly = false, noRanks = false }: { v:
                   ✓ Funded
                 </span>
               ) : short ? (
-                <span class="proj-rate" data-short {...(p.short_percents[res] !== undefined ? tip(panelText('projects.stock_short', { resource: name(v, res), percent: num(p.short_percents[res]) })) : {})}>
+                <span class="proj-rate" data-short {...(p.short_percents[res] !== undefined ? tip(panelText(p.held.includes(res) ? 'projects.reserve_short' : 'projects.stock_short', { resource: name(v, res), percent: num(p.short_percents[res]) })) : {})}>
                   <span class="neg">{num(actual)}</span> / {num(rate)} per day
                 </span>
               ) : (

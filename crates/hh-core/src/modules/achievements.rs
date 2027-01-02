@@ -60,6 +60,10 @@ pub fn hand_act(g: &GameState, a: &Action) -> Option<HandAct> {
         Action::Research { .. } => H::Research,
         Action::SetProjectRate { .. } => H::Fund,
         Action::SetAtlasShare { .. } => H::Atlas,
+        // 663: setting what is already set changes nothing.
+        Action::SetReserve { resource, reserve } if super::reserves::changes(g, resource, *reserve) => H::Reserve,
+        Action::SetReservesOn { on } if *on == g.career.reserves.off => H::Reserve,
+        Action::SetReserve { .. } | Action::SetReservesOn { .. } => return None,
         // A `focus` line names a track or more: none ticked is the player's alone.
         Action::SetEarthTechTrack { track, on: false } if g.saga.earth_tech.ticked.iter().all(|t| t == track) => {
             return None;

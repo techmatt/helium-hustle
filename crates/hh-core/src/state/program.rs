@@ -161,6 +161,14 @@ fn unread_words(v: &serde_json::Value, out: &mut Vec<String>) {
                     // A command's or a verb's line starts with its name.
                     Value::String(s) if k == "op" && matches!(s.as_str(), "command" | "act") => {}
                     Value::Number(n) if k == "count" => out.extend((n.as_u64() != Some(1)).then(|| format!("{n}x"))),
+                    Value::Number(n) if k == "percent" => out.push(format!("{n}%")),
+                    // A number of its own (`{"n": 5}`, `{"percent": 5}`) under a word the line says.
+                    Value::Object(m)
+                        if !FIRST.contains(&k.as_str()) && ["n", "percent"].iter().any(|x| m.contains_key(*x)) =>
+                    {
+                        out.push(k.replace('_', " "));
+                        unread_words(&o[k], out);
+                    }
                     x => match (k == "cmp").then(|| Cmp::deserialize(x)) {
                         Some(Ok(c)) => out.push(c.symbol().to_string()),
                         _ => unread_words(x, out),
@@ -301,9 +309,6 @@ impl Entry {
                 if let Op::Act { up_to: Some(UpTo::Var(v)), .. } = op {
                     out.push((v, Slot::Number));
                 }
-                if let Op::Command { above: Some(a), .. } = op {
-                    out.extend(a.var().map(|v| (v, Slot::Number)));
-                }
             }
         }
         out
@@ -359,11 +364,10 @@ impl Entry {
     /// The line as terse text with content ids (traces and logs, not the UI).
     pub fn describe(&self) -> String {
         let text = match &self.op {
-            Op::Command { command, target, count, up_to_rank, above } => {
+            Op::Command { command, target, count, up_to_rank } => {
                 let t = target.as_ref().map(|t| format!(" {t}")).unwrap_or_default();
                 let k = up_to_rank.map(|k| format!(" up to rank {k}")).unwrap_or_default();
-                let a = above.as_ref().map(|a| format!(" above {}", a.text())).unwrap_or_default();
-                format!("{command}{t} x{count}{k}{a}")
+                format!("{command}{t} x{count}{k}")
             }
             Op::Build { building, up_to: None } => format!("build {building}"),
             Op::Build { building, up_to: Some(n) } => format!("build {building} up to {n}"),
@@ -391,6 +395,7 @@ impl Entry {
                 }
                 match amount {
                     Some(Amount::N(n)) => t = format!("{t} {n}"),
+                    Some(Amount::Percent(n)) => t = format!("{t} {n}%"),
                     Some(Amount::All) => t = format!("{t} all"),
                     None => {}
                 }
@@ -580,10 +585,6 @@ pub enum Op {
         /// above, as `build <building> up to N` is. Absent for a line with no target.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         up_to_rank: Option<i32>,
-        /// (561) `load pads [good] above <N | N%>`, a Load Pads line's only: what it leaves of
-        /// each good it loads. Absent: the whole stock may go.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        above: Option<Above>,
     },
     /// Buy one `building` (the day; one per run, once per running processor). With `up_to`,
     /// done (the day only; mid-day the runs stop) once that many are owned.
@@ -708,7 +709,7 @@ impl Op {
     /// A Fund command's line with its `up to rank`, if any. With [`Op::command`], the one place a
     /// command line is spelled out, so a new optional field is one edit here.
     pub fn fund_to(command: impl Into<String>, target: Option<&str>, count: u32, up_to_rank: Option<i32>) -> Op {
-        Op::Command { command: command.into(), target: target.map(str::to_string), count, up_to_rank, above: None }
+        Op::Command { command: command.into(), target: target.map(str::to_string), count, up_to_rank }
     }
 
     /// An `act` line with no `up to` and no resource: the one place a plain one is spelled out.
@@ -729,6 +730,8 @@ impl Op {
             Op::Command { command, target: Some(t), .. } if command == FUND => vec![(t, Slot::Ideology)],
             Op::Command { target: Some(t), .. } => vec![(t, Slot::Resource)],
             Op::Act { verb: Verb::SetPads | Verb::SetMassDriver, target: Some(t), .. } => vec![(t, Slot::Resource)],
+            // 663: not `reserve on`, whose word is no resource.
+            Op::Act { verb: Verb::Reserve, target: Some(t), amount: Some(_), .. } => vec![(t, Slot::Resource)],
             // 560: each of its goods.
             Op::Act { verb: Verb::Prioritize, target: Some(t), .. } => {
                 target_names(t).map(|x| (x, Slot::Resource)).collect()
@@ -756,6 +759,7 @@ impl Op {
         match self {
             Op::Command { target: Some(t), .. } => put(t),
             Op::Act { verb: Verb::SetPads | Verb::SetMassDriver, target: Some(t), .. } => put(t),
+            Op::Act { verb: Verb::Reserve, target: Some(t), amount: Some(_), .. } => put(t),
             Op::Act { verb: Verb::Prioritize, target: Some(t), .. } => {
                 *t = join_target(target_names(t).map(|x| to(x).unwrap_or_else(|| x.to_string())));
             }
@@ -817,6 +821,10 @@ pub enum Verb {
     Run,
     /// `set mass driver <good>` (293): the good the Mass Driver carries (513: or `no cargo`).
     SetMassDriver,
+    /// (663) `reserve <resource> <N | N%>`: what is kept of the resource from projects, Load Pads and
+    /// the Mass Driver (`modules::reserves`); `reserve on` and `reserve off`, the target that word and
+    /// no amount: the switch for every reserve.
+    Reserve,
     /// `focus <track>[, <track>...]` (293; 420: several, the target their ids
     /// with `,` between): ticks exactly those Earth Tech tracks, unticks the rest.
     Focus,
@@ -1158,61 +1166,26 @@ impl ShareAmount {
     /// As a line writes it.
     pub fn text(&self) -> String {
         match self {
-            ShareAmount::N(n) => n.to_string(),
+            ShareAmount::N(n) => crate::program_text::written_count(*n),
             ShareAmount::Var(v) => v.clone(),
             ShareAmount::All => "all".to_string(),
         }
     }
 }
 
-/// An `act` line's amount: `N` (`{"n": 3}`; for `set pads`, exactly N) or `all`.
+/// An `act` line's amount: `N` (`{"n": 3}`; for `set pads`, exactly N), (663) `N%` on a `reserve`
+/// line that is a percent of storage (`{"percent": 20}`; `send science` and `pay atlas`, always a
+/// percent, hold `N`), or `all`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Amount {
     N(u32),
+    Percent(u32),
     All,
 }
 
-/// (561) A `load pads` line's reserve: a whole number of each good (JSON `{"n": 100}`), or a
-/// percent of the good's storage (`{"percent": 25}`), a program variable's name for either
-/// (`{"n": "RESERVE"}`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Above {
-    N(UpTo),
-    Percent(UpTo),
-}
-
-impl Above {
-    fn number(&self) -> &UpTo {
-        let (Above::N(x) | Above::Percent(x)) = self;
-        x
-    }
-
-    /// Its number, to put another in its place.
-    pub fn number_mut(&mut self) -> &mut UpTo {
-        let (Above::N(x) | Above::Percent(x)) = self;
-        x
-    }
-
-    /// The variable standing for its number, if one does.
-    pub fn var(&self) -> Option<&str> {
-        match self.number() {
-            UpTo::Var(v) => Some(v),
-            UpTo::N(_) => None,
-        }
-    }
-
-    /// As a line writes it.
-    pub fn text(&self) -> String {
-        let pct = if matches!(self, Above::Percent(_)) { "%" } else { "" };
-        format!("{}{pct}", self.number().text())
-    }
-}
-
-/// (466, 561) A `fund` line's `up to`, or the number in a `load pads` line's `above`: a whole number
-/// (JSON `3`), or the program variable standing for it (JSON `"SHIPS"`; the line's own `var` is its
-/// amount's or count's), read when the line runs.
+/// (466) A `fund` line's `up to`: a whole number (JSON `3`), or the program variable standing for it
+/// (JSON `"SHIPS"`; the line's own `var` is its amount's), read when the line runs.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum UpTo {
@@ -1224,7 +1197,7 @@ impl UpTo {
     /// As a line writes it.
     pub fn text(&self) -> String {
         match self {
-            UpTo::N(n) => n.to_string(),
+            UpTo::N(n) => crate::program_text::written_count(*n),
             UpTo::Var(v) => v.clone(),
         }
     }

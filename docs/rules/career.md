@@ -26,7 +26,7 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
   days, buildings built, research completed, launch pay as `trade_credits`), personal bests (longest run in days, most
   credits earned in a run, most shipments in a run), each axis's best ideology rank and best
   score, the ideology scores carried into the next run, ATLAS's state (the action announced, his effects, the share of new Insight set; [atlas.md](atlas.md)), the days spent in retirement gaps, peak power, career
-  flags (the program instructions' unlocks and Programming among them), the program loadout library
+  flags (the program instructions' unlocks and Programming among them), the reserves and their switch ([reserves.md](reserves.md)), the program loadout library
   and its startup mark ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests
   (side quests too) and sub-objectives completed, `timeline` (global) and `forever` project
   progress and completions, the Cortex's setup ([cortex.md](cortex.md)), achievements, the log, and the last finished run's summary

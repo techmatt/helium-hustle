@@ -2,6 +2,7 @@
 //! still locks ([`locked`]): docs/rules/programs.md, programs-locked.md.
 
 use super::*;
+use crate::modules::reserves;
 use crate::state::{repeated_name, target_names, VarValue};
 
 /// (524) Why a `var` line below another instruction can't stand there.
@@ -205,6 +206,7 @@ pub fn names_exist(op: &Op) -> bool {
         Op::Act { verb, target: Some(t), resource: one, .. } => match verb {
             Verb::SetMassDriver if t == NO_CARGO => true,
             Verb::SetPads | Verb::SetMassDriver => resource(t),
+            Verb::Reserve => [reserves::ON, reserves::OFF].contains(&t.as_str()) || resource(t),
             Verb::Prioritize => target_names(t).all(resource),
             Verb::Run => c.building(t).is_some(),
             Verb::Focus => focus_target(target_names(t)).is_some(),
@@ -408,7 +410,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err(format!("fund {t} runs 0 times"));
             }
         }
-        Op::Command { command, target, count, up_to_rank, above } => {
+        Op::Command { command, target, count, up_to_rank } => {
             // 351: a parameterized command (Buy, Promote) runs on one of its targets; the
             // rest take none.
             let x = match (c.command_group(command), target) {
@@ -436,10 +438,6 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             // 431: `up to rank K` goes on a Fund command's line only.
             if up_to_rank.is_some() && crate::modules::ideology::fund_axis(x).is_none() {
                 return Err(format!("{} takes no up to rank: only a Fund line does", x.name));
-            }
-            // 561: `above` on Load Pads' line only.
-            if above.is_some() && !matches!(x.effect, Some(crate::content::CommandEffect::LoadPads)) {
-                return Err(crate::program_text::ABOVE_LINE.to_string());
             }
         }
         Op::Build { building, up_to } => {
@@ -585,16 +583,14 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         // 416: a `breakpoint` is open as a note is: it changes no play.
         Op::Note { .. } | Op::Unparsed { .. } | Op::Breakpoint {} => return None,
         // 351: a grouped command's row is its target's.
-        Op::Command { command, target, above, .. } => {
+        Op::Command { command, target, .. } => {
             return match c.line_command(command, target.as_deref()) {
                 None => Some(format!("no command {command}")),
-                // 328: a count (561: or a reserve) from a variable is Metaprogramming's (452).
+                // 328: a count from a variable is Metaprogramming's (452).
                 Some(_) if needs_meta(e) && !meta_open(g) => Some(META_LOCKED.to_string()),
-                // 393: a pad line naming a good is program logic's (as the pad verbs were), and
-                // (561, Matt) one with a reserve; the plain command stays open before it.
-                Some(x) if x.pads() && (target.is_some() || above.is_some()) && !logic_unlocked(g) => {
-                    Some(logic_locked(r))
-                }
+                // 393: a pad line naming a good is program logic's (as the pad verbs were); the plain
+                // command stays open before it.
+                Some(x) if x.pads() && target.is_some() && !logic_unlocked(g) => Some(logic_locked(r)),
                 Some(_) => None,
             };
         }
@@ -796,6 +792,12 @@ fn check_act(
         Verb::Prioritize => (target.is_some_and(|t| target_names(t).all(traded)), false, Takes::No),
         Verb::Run => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Required),
         Verb::SetMassDriver => (target.is_some_and(|t| t == NO_CARGO || traded(t)), false, Takes::No),
+        // 663: `on` and `off` stand alone; which resources take one, and a percent, is
+        // `reserves::check`'s, below.
+        Verb::Reserve if target.is_some_and(|t| t == reserves::ON || t == reserves::OFF) => (true, false, Takes::No),
+        Verb::Reserve => {
+            (target.is_some_and(|t| variables::is_name(t) || c.resource(t).is_some()), false, Takes::Required)
+        }
         // 420: one track or several, each a track and named once.
         Verb::Focus => (
             target.is_some_and(|t| {
@@ -863,6 +865,21 @@ fn check_act(
             return Err(crate::modules::atlas::OVER.to_string());
         }
     }
+    // 663: a percent is a `reserve` line's alone; a variable's resource is looked at as the line runs
+    // (`variables::value_error`).
+    if let (Some(Amount::Percent(_)), true) = (amount, verb != Verb::Reserve) {
+        return Err(format!("{what} takes no percent of storage"));
+    }
+    if let (Verb::Reserve, Some(Amount::Percent(n))) = (verb, amount) {
+        reserves::check_percent(n)?;
+    }
+    if let (Verb::Reserve, Some(t), Some(a)) = (verb, target.filter(|t| !variables::is_name(t)), amount) {
+        match a {
+            Amount::N(n) => reserves::check(t, Reserve::N(n))?,
+            Amount::Percent(n) => reserves::check(t, Reserve::Percent(n))?,
+            Amount::All => return Err(format!("{what}: {}", crate::program_text::RESERVE_LINE)),
+        }
+    }
     match (wants_tab, tab) {
         (true, None) => return Err(format!("{what} needs a program tab")),
         // 442: `this` is whichever tab runs the line, always there.
@@ -875,12 +892,14 @@ fn check_act(
     match (amount_rule, amount) {
         (Takes::No, Some(_)) => Err(format!("{what} takes no amount")),
         (Takes::Required, None) if verb == Verb::SetPads => Err(format!("{what}: {}", crate::program_text::SET_PADS)),
+        (Takes::Required, None) if verb == Verb::Reserve => Err(crate::program_text::RESERVE_LINE.to_string()),
         (Takes::Required, None) => Err(format!("{what} needs an amount")),
         (_, Some(Amount::N(0)))
             if !matches!(
                 verb,
                 Verb::AssignProcessors
                     | Verb::SetPads
+                    | Verb::Reserve
                     | Verb::Fund
                     | Verb::Run
                     | Verb::SendScience
@@ -1003,7 +1022,7 @@ fn takes_var(op: &Op) -> bool {
         Op::Build { up_to, .. } | Op::BuyLand { up_to } => up_to.is_some(),
         // 359: a game speed is one of the speeds, never a variable.
         Op::Act { verb: Verb::SetGameSpeed, .. } => false,
-        Op::Act { amount: Some(Amount::N(_)), .. } => true,
+        Op::Act { amount: Some(Amount::N(_) | Amount::Percent(_)), .. } => true,
         Op::Act { target: None, .. } => op.loads_name(),
         Op::Set { value, .. } => value.step().is_some(),
         _ => false,

@@ -180,6 +180,11 @@ impl Rules {
                 projects::set_excess(&mut h, *on);
                 Ok(())
             }
+            Action::SetReserve { resource, reserve } => reserves::set(&mut h, resource, *reserve).map(|_| ()),
+            Action::SetReservesOn { on } => {
+                reserves::switch(&mut h, *on);
+                Ok(())
+            }
             Action::SetAtlasShare { percent } => crate::modules::atlas::set_share(&mut h, *percent),
             Action::Retire => career::retire_action(self, &mut h),
             Action::Cheat { cheat } => crate::cheat::apply(self, &mut h, cheat),

@@ -11,7 +11,7 @@ use crate::{Action, Fx};
 #[test]
 fn lines_read_and_write_their_variables() {
     for line in [
-        "RESERVE = 3000",
+        "RESERVE = 3k",
         "MODE = 2",
         "STEP = STEP + 1",
         "STEP = STEP - 2.5",

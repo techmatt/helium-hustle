@@ -36,7 +36,7 @@ later prune folds it here.
   Driver's states; breakdowns and Stats naming or leaving out a bonus; a paused talent's notice; a goal met while paused; the
   gap the arrival cuts short; two names alike; the fleet mix.
 - **Rows 540-547 (570):** the battle's odds; the first day's rules for a counted run; `set speed` as its research lands;
-  Busy Skies' bar; `load pads … above` at 0; narrow Blocks rows and ship cards.
+  Busy Skies' bar; narrow Blocks rows and ship cards.
 
 Guards that cover them: hh-core's tests, `npm run unit`, e2e, contrast.mjs, 398's `storage_check.mjs`, qa's checks (its header
 lists them; `HH_NEW` adds *battle* and *rows*) and the hunts' `hunt.mjs` scripts ([web/QA-HUNTS.md](../web/QA-HUNTS.md)).

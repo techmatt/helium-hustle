@@ -152,7 +152,7 @@ pub struct Runs {
 pub enum Idle {
     /// (417) A `buy` found its resource already full, or (658) a `warn earth` the alert level.
     Full,
-    /// (561) A `load pads ... above` line found every good at its reserve.
+    /// (561) A `load pads` line found every good at its reserve.
     AtReserve,
 }
 

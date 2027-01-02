@@ -41,6 +41,8 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("1", "100")),
                 "a project opened at ideology rank N funds at rank N over this, rounded down",
             ),
+            param("reserve_stops", K::IntList, Some(("0", "1000000000")), "the stops of the slider for a reserve of a resource with no storage limit (credits, science), from 0 up"),
+            param("reserve_step", K::Int, Some(("1", "100")), "the steps of every other reserve's slider, in percent of storage"),
         ],
     }],
 };
@@ -51,15 +53,26 @@ pub struct Params {
     pub other_divisor: i64,
     pub energy_per_day: Fx,
     pub rank_fund_divisor: i64,
+    pub reserve_stops: Vec<i64>,
+    pub reserve_step: i64,
 }
 
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
+        let reserve_stops = mc.int_list("reserve_stops");
+        if reserve_stops.first() != Some(&0)
+            || reserve_stops.last() == Some(&0)
+            || !reserve_stops.is_sorted_by(|a, b| a < b)
+        {
+            return Err("projects.reserve_stops: two stops or more, from 0, rising".into());
+        }
         Ok(Params {
             credits_per_day: mc.fx("credits_per_day"),
             other_divisor: mc.int("other_divisor"),
             energy_per_day: mc.fx("energy_per_day"),
             rank_fund_divisor: mc.int("rank_fund_divisor"),
+            reserve_stops,
+            reserve_step: mc.int("reserve_step"),
         })
     }
 }

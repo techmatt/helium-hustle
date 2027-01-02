@@ -8,7 +8,7 @@
 // Pure (type imports only), so scripts/unit.mjs runs them under Node; the store call that
 // sends an edit is in programStore.ts.
 
-import type { Above, Clause, Entry, Reading, ReadingView, VariableKind, VariableView, View } from '../engine';
+import type { Clause, Entry, Reading, ReadingView, VariableKind, VariableView, View } from '../engine';
 
 /** A typed name of one of `names` (the program variables), any case: that name; else null. */
 export function variableNamed(text: string, names: string[]): string | null {
@@ -22,29 +22,14 @@ export function isVariable(id: string | null | undefined): boolean {
   return !!id && /^[A-Z][A-Z0-9_]+$/.test(id);
 }
 
-/** (561) A Load Pads line's reserve as the line writes it (`100`, `25%`). */
-export function aboveText(above: Above): string {
-  return 'percent' in above ? `${above.percent}%` : String(above.n);
-}
-
-/** (561) The reserve `text` types: a whole number, a percent sign after it or not. `null`: empty, no
- * reserve; `undefined`: neither. */
-export function readAbove(text: string): Above | null | undefined {
-  const t = text.trim();
-  if (t === '') return null;
-  const m = /^(\d{1,9})\s*(%?)$/.exec(t);
-  if (!m) return undefined;
-  return m[2] ? { percent: Number(m[1]) } : { n: Number(m[1]) };
-}
-
 /** (487) Whether a line other than an `if` or `while` names a program variable, (524) declares one, or
  * (496) writes a list: said as the Text mode writes it. */
 export function namesVariable(e: Entry): boolean {
   if (e.op === 'var' || e.op === 'set' || e.op === 'list' || e.op === 'lookup' || e.var) return true;
-  if (e.op === 'command') return isVariable(e.target) || (e.above != null && isVariable(aboveText(e.above)?.replace('%', '')));
+  if (e.op === 'command') return isVariable(e.target);
   // 560: any of the goods it names.
   if (e.op === 'act' && e.verb === 'prioritize') return (e.target ?? '').split(',').some(isVariable);
-  if (e.op !== 'act' || (e.verb !== 'fund' && e.verb !== 'set_pads' && e.verb !== 'set_mass_driver')) return false;
+  if (e.op !== 'act' || (e.verb !== 'fund' && e.verb !== 'set_pads' && e.verb !== 'set_mass_driver' && e.verb !== 'reserve')) return false;
   return isVariable(e.target) || isVariable(e.resource) || typeof e.up_to === 'string';
 }
 
@@ -613,7 +598,7 @@ function lineKey(e: Entry): string {
   if (rest.op === 'act' && rest.verb === 'fund' && rest.target && isVariable(rest.target) && !rest.resource && !rest.amount && !rest.up_to) {
     return lineKey({ op: 'command', command: 'fund', target: rest.target, count: 1 });
   }
-  return JSON.stringify(rest.op === 'command' ? { ...rest, count: 0, var: undefined, up_to_rank: undefined, above: undefined } : rest);
+  return JSON.stringify(rest.op === 'command' ? { ...rest, count: 0, var: undefined, up_to_rank: undefined } : rest);
 }
 
 /** The old line each new line came from, for a rewrite that names none (the text editor, an

@@ -26,7 +26,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 7. **Buildings that take upkeep** resolve on what is left: all in full if the day has
    enough, else row by row ([upkeep.md](upkeep.md), *Daily resolution*), Grid disruption draining its share of the energy they made
    (atlas); the Meditation Gardens' effectiveness moves toward the share of their energy paid (dream); then what completed projects make a day (projects), then the **Cortex**'s daily credits, science and Insight (cortex).
-8. **Projects** drain their funding (projects).
+8. **Projects** drain their funding, from what is over each resource's reserve (projects, [reserves.md](reserves.md)).
 9. The **Mass Driver** loads and may launch, then returning **pads**' timers run down (shipments).
 10. The speculators' **countdown** runs a day, and a **wave** lands when it reaches 0
     (speculators); then Scout Study's science (earth_tech_rows); then, all else having spent, Earth gets its share of

@@ -115,7 +115,7 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   subject, rule 1, is for story text and doesn't reach these). The specific card
   (Focus: Industry) still shows on a line that names one: a filter match in the list.
   *Default (420):* `launch pads [good]` and `set mass driver <good>` keep
-  their card (the command's, the Mass Driver's), which is the same for every good. `load pads [good] [above N | N%]`
+  their card (the command's, the Mass Driver's), which is the same for every good. `load pads [good]`
   has a "This line…" card on the panel's entry (Matt, amendment #20528; 561), while its program lines keep the
   command's, one naming no good adding that it loads any good, in the priority's order.
   *Matt, Dec 20 (424):* `pick <part>`'s text is his, word for word; the eight entries with no

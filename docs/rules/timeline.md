@@ -70,7 +70,7 @@ rank, swarm strength and scouts. Then:
 - *Kept:* flags, owned and used
   ids, seen events, quests (completed, skipped and never opened) and sub-objectives, achievements, the log, the program library
   (programs and loadouts) and its startup mark, the program tabs as they are (549), the Talents library (saved setups, 360),
-  the excess-production setting (299), the Programs editor's unlocked lists (376), `forever` projects' completions, the
+  the excess-production setting (299), the reserves and their switch (663, [reserves.md](reserves.md)), the Programs editor's unlocked lists (376), `forever` projects' completions, the
   values of `forever var` variables (527), the longest run (`best_run_days`, 371: boredom resistance reads the career's), and the last
   run's record (display: a run retired on the fall's tick shows its summary first; 234).
 

@@ -3505,9 +3505,17 @@ This line gives a variable one entry of a list in this program: ACTIVE_PROJECT =
 
 This line gives a variable one entry of a list in this program: ACTIVE_PROJECT = PROJECT_LIST[run number] takes the first project on run 1 and the second on run 2. The counting starts at 1. When the list has no such entry, the line fails and the variable keeps the value it had. The variable must hold the same type as the list's entries.
 
-### `panels:programs.load_pads_help.text` 3b1485ef
+### `panels:programs.load_pads_help.text` dd6e8a83
 
-This line loads any good onto your pads, in the order of the loading priority. Name a good to load only that one: load pads titanium. Add above to keep some of each good in reserve: load pads above 25% keeps 25% of storage in reserve, and load pads above 100 keeps 100. With nothing over the reserve, the line loads nothing.
+This line loads any good onto your pads, in the order of the loading priority. Name a good to load only that one: load pads titanium. It never takes a good below its reserve, which you set on the Projects page or with a reserve line.
+
+### `panels:programs.reserve_help.text` 32477120
+
+This line sets how much of a resource you keep in reserve: reserve credits 1k keeps 1,000 Credits, and reserve titanium 20% keeps 20% of your Titanium storage. Projects, launch pads, and the Mass Driver leave that much alone, while buildings, research, and launches can still use it. The last reserve set for a resource counts, whether a program set it or you did on the Projects page, and it stays until it is changed.
+
+### `panels:programs.reserve_switch_help.text` 51aa4c0d
+
+This line turns all of your reserves on or off, as the switch on the Projects page does. While reserves are off, projects and pads can use everything you have. Your numbers stay for when you turn reserves back on.
 
 ### `panels:programs.prioritize_help.text` 0f4e82b4
 
@@ -3669,9 +3677,13 @@ Stop once this many are owned (empty: build one every pass)
 
 Stop once this much land is owned in all, free plus built on (empty: buy one every pass)
 
-### `panels:programs.above_field.text` f9630f50
+### `panels:programs.reserve_amount.text` a0e05ae7
 
-Keep this much in reserve: a number, or a percent of storage such as 25%. Leave it empty to keep none.
+Keep this much: a number such as 1k
+
+### `panels:programs.reserve_amount_percent.text` 918b695f
+
+Keep this much: a percent of storage such as 20%, or a number such as 1k
 
 ### `panels:programs.edit_line.text` 464c4ffd
 
@@ -3913,6 +3925,10 @@ Set speed
 
 Send science
 
+### `panels:programs.card_reserve_switch.text` 46e8983d
+
+Reserves on or off
+
 ### `panels:programs.card_load_talents_named.text` 8ef2c1f1
 
 Load talents: {name}
@@ -3980,6 +3996,14 @@ One unit pays
 ### `panels:launch_pads.idle.text` 5a6965f7
 
 Idle: upkeep unpaid
+
+### `panels:launch_pads.at_reserve.text` fd755baf
+
+At your reserve
+
+### `panels:launch_pads.at_reserve_help.text` b5bf8049
+
+Your reserve keeps {amount} {good}, so none of it loads. You set reserves on the Projects page.
 
 ### `panels:launch_pads.no_cargo.text` eac83886
 
@@ -4165,6 +4189,10 @@ Built this timeline: {count}
 
 Stalled: no {resource} {is_not} coming in
 
+### `panels:projects.stalled_reserve.text` fe390c82
+
+Stalled: at your reserve of {resource} {name}
+
 ### `panels:projects.not_all_funded.text` 559605ff
 
 Not every cost is funded
@@ -4180,6 +4208,50 @@ On the last day, this project took production that a full store would have lost.
 ### `panels:projects.stock_short.text` 041e3a2c
 
 On the last day, you were short of {resource}, so this project got {percent}% of its rate.
+
+### `panels:projects.reserve_short.text` 6531cb67
+
+On the last day, {resource} got down to your reserve, so this project got {percent}% of its rate.
+
+### `panels:projects.reserve.text` 5ae6f30c
+
+Reserve
+
+### `panels:projects.reserve_hint.text` 308f7d49
+
+Projects, Load Pads, and the Mass Driver never take a resource below its reserve. Everything else still can, such as a building or a launch. Your reserves stay until you change them.
+
+### `panels:projects.reserve_switch.text` 6cff5db7
+
+Turn all of your reserves on or off. Your numbers stay.
+
+### `panels:projects.reserve_none.text` 676eff52
+
+None set
+
+### `panels:projects.reserve_open.text` 99d76564
+
+Show a slider for each resource
+
+### `panels:projects.reserve_close.text` 217f7053
+
+Hide the sliders
+
+### `panels:projects.reserve_slider.text` ab4eeeaf
+
+{resource} reserve
+
+### `panels:projects.reserve_number.text` b95a3ce6
+
+Type a number such as 1.5k
+
+### `panels:projects.reserve_number_percent.text` c0e60d94
+
+Type a percent of storage such as 20%, or a number such as 1.5k
+
+### `panels:projects.reserve_amount.text` 6da246e3
+
+= {amount}
 
 ### `panels:projects.hide_completed.text` 2b5ec46e
 
@@ -6409,6 +6481,10 @@ did not run
 
 Click to see where it comes from and where it goes.
 
+### `panels:resources.reserve.text` 85fe82c8
+
+Your reserve keeps {amount} {resource}, which projects, Load Pads, and the Mass Driver don't take.
+
 ### `panels:resources.row.text` a99b2a30
 
 {name}: click to see where it comes from and where it goes
@@ -6696,6 +6772,10 @@ You bought research by hand
 ### `panels:achievements.hand_fund.text` ae95dca1
 
 You changed a project's funding by hand
+
+### `panels:achievements.hand_reserve.text` 73298b19
+
+You changed a reserve by hand
 
 ### `panels:achievements.hand_atlas.text` 25d64752
 
@@ -8441,9 +8521,9 @@ no pad ready
 
 a Launch Pad's upkeep was unpaid
 
-### `panels:line.at_reserve.text` 80e4601d
+### `panels:line.at_reserve.text` 3b3e884a
 
-nothing over the reserve to load
+nothing over your reserve to load
 
 ### `panels:line.already_at.text` 6a2b4f05
 
@@ -9105,17 +9185,17 @@ Rank {have} of {target} now
 
 Completed {have} of {target} now
 
-### `panels:now.reserve.text` f65f37a5
+### `panels:now.reserve.text` 88ced9f1
 
-This line keeps {amount} {good} in reserve now
+This line keeps {amount} {good} in reserve
 
-### `panels:now.reserve_each.text` 2cb2c53f
+### `panels:now.reserves_off.text` 7d165b62
 
-This line keeps {amount} of each good in reserve
+Reserves are off now
 
-### `panels:now.reserve_each_percent.text` 0d9f17cf
+### `panels:now.reserves_on.text` ec68311f
 
-This line keeps {percent} of each good's storage in reserve
+Reserves are on now
 
 ### `panels:now.any_good.text` 8288bff5
 

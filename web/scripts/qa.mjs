@@ -1212,7 +1212,7 @@ async function pass(seed, width, theme, others = []) {
       if (!(await exists('[data-testid="calendar-year"]'))) await toAct2();
       await clear();
       const PROGRAMS = [
-        ['nested3', ['while credits < 1000000:', '  if energy < 1%:', '    while science < 5:', '      sell cloud compute', '  else:', '    sell cloud compute', 'build solar panel']],
+        ['nested3', ['while credits < 1M:', '  if energy < 1%:', '    while science < 5:', '      sell cloud compute', '  else:', '    sell cloud compute', 'build solar panel']],
         ['two-whiles', ['while credits < 50:', '  sell cloud compute', 'while energy < 10:', '  buy energy']],
       ];
       for (const [name, body] of PROGRAMS) {
@@ -1278,7 +1278,7 @@ async function pass(seed, width, theme, others = []) {
       await clear();
       await panel('programs');
       if (!(await exists('[data-testid="variables-panel"]'))) return note('input', "HH_NEW variables: no Variables panel from 2.1's checkpoint");
-      for (const [name, value] of [['HALF', '.5'], ['KILO', '1e3'], ['RESERVE', '3000']]) {
+      for (const [name, value] of [['HALF', '.5'], ['KILO', '1k'], ['RESERVE', '3000']]) {
         await setValue('.variable-new-name', name);
         await setValue('.variable-new-value', value);
         await click('[data-testid="variable-add"]', 'Add variable');
@@ -1288,7 +1288,7 @@ async function pass(seed, width, theme, others = []) {
         if (!(await exists(`[data-variable="${name}"]`))) note('input', `the Variables panel: ${name} = ${value} wasn't added`);
       }
       await openText();
-      const src = ['var HALF = 0.5', 'var KILO = 1000', 'var RESERVE = 3000', 'while credits < RESERVE:', '  if science > HALF:', '    sell cloud compute', 'RESERVE = RESERVE + KILO', 'build solar panel'].join('\n') + '\n';
+      const src = ['var HALF = 0.5', 'var KILO = 1k', 'var RESERVE = 3k', 'while credits < RESERVE:', '  if science > HALF:', '    sell cloud compute', 'RESERVE = RESERVE + KILO', 'build solar panel'].join('\n') + '\n';
       await setValue('[data-testid="text-editor-area"]', src);
       await sleep(500);
       const red = await evaluate(`[...document.querySelectorAll('[data-testid="text-editor"] [data-line-status="red"]')].map((e) => Number(e.dataset.line) + 1)`);
@@ -1308,7 +1308,7 @@ async function pass(seed, width, theme, others = []) {
       await setValue('[data-variable="KILO"] .variable-life', 'forever');
       await sleep(500);
       const kept = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value`);
-      if (!kept.includes('forever var KILO = 1000')) note('text', `a lifetime picked in the panel left the line: ${JSON.stringify(kept).slice(0, 200)}`);
+      if (!kept.includes('forever var KILO = 1k')) note('text', `a lifetime picked in the panel left the line: ${JSON.stringify(kept).slice(0, 200)}`);
       await key('Escape');
     });
 

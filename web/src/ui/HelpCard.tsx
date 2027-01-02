@@ -28,6 +28,7 @@ import { helpText, termHelp } from './helpText';
 import { placeCard } from './helpPlace';
 import { Chip, chipColor, Diamond, NavIcon } from './icons';
 import { planner } from './cortexPlanner';
+import { num } from '../format';
 import { panelText } from '../panelText';
 import { hoverHelp, nowHover } from './programHovers';
 import { saidText } from '../said';
@@ -116,6 +117,11 @@ function ResourceCard({ v, id, foot, note }: { v: View; id: string; foot: boolea
     <Frame color={chipColor(id)} icon={<Chip id={id} title="" size={18} plain />} name={r?.name ?? id} kind="resource">
       {note && <p class="hc-text hc-note">{note}</p>}
       <p class="hc-text">{text}</p>
+      {r && Number(r.reserve) > 0 && (
+        <p class="hc-text hc-reserve" data-testid="res-reserve">
+          <PanelLine id="resources.reserve" vars={{ amount: num(r.reserve), resource: r.name }} />
+        </p>
+      )}
       {rows.map((row) => (
         <Row key={row.label} label={row.label}>
           {row.items.map((i) => (

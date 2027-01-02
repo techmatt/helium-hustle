@@ -77,6 +77,8 @@ export const foldKey = (panel: string) => `hh-fold-${panel}`;
 /** Hide completed, on Projects and on Research. */
 export const HIDE_COMPLETED_PROJECTS_KEY = 'hh.hideCompleted.projects';
 export const HIDE_COMPLETED_RESEARCH_KEY = 'hh.hideCompleted.research';
+/** (663) The Projects page's Reserve panel stands open ('1'). */
+export const RESERVES_OPEN_KEY = 'hh.reservesOpen';
 
 // ---- sessionStorage (this tab only; not swept by Wipe everything, never in a backup) --------
 

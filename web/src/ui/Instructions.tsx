@@ -218,6 +218,10 @@ const HELP_CARDS: Record<string, { title: string; text: string }> = {
     return panelText('programs.card_load_pads');
   }, text: 'programs.load_pads_help' },
   prioritize: { title: 'Prioritize', text: 'programs.prioritize_help' },
+  reserve: { title: 'Reserve', text: 'programs.reserve_help' },
+  reserve_switch: { get title() {
+    return panelText('programs.card_reserve_switch');
+  }, text: 'programs.reserve_switch_help' },
   prioritize_several: { get title() {
     return panelText('programs.card_prioritize_several');
   }, text: 'programs.prioritize_several_help' },

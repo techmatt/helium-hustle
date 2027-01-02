@@ -223,8 +223,7 @@ fn line_name(e: &Entry) -> String {
         _ if programs::variables::names_things(e) => crate::program_text::entry_text(e),
         // 351: a grouped command by its target's row ("Buy Ice"). 393: a pad line naming a
         // good by its text ("Load pads helium-3").
-        // 561: or with a reserve.
-        Op::Command { target, above, .. } if (target.is_none() && above.is_none()) || !programs::pads_line(&e.op) => {
+        Op::Command { target, .. } if target.is_none() || !programs::pads_line(&e.op) => {
             return name(e.command_id().unwrap_or_default())
         }
         Op::Build { building, .. } => return format!("Build {}", name(building)),
@@ -236,7 +235,7 @@ fn line_name(e: &Entry) -> String {
 }
 
 /// (393) Whether program `i`'s pad line `e`, if done today, was no pad ready: not one whose count is
-/// a variable at 0, nor (561) one whose goods are all at or under its reserve.
+/// a variable at 0, nor (561, 663) one whose goods are all at or under their reserves.
 fn unready(g: &GameState, i: usize, e: &Entry) -> bool {
     let tally = g.run.today.steps.get(&(i as u32)).copied().unwrap_or_default();
     programs::pads_line(&e.op)
@@ -974,6 +973,9 @@ pub struct Choice {
     /// (523) `research cheapest`: its line takes `below N`.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub below: bool,
+    /// (663) A resource with a storage limit: its `reserve` line takes a percent of it too.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub percent: bool,
 }
 
 impl Choice {
@@ -985,6 +987,7 @@ impl Choice {
             up_to: false,
             costs: Vec::new(),
             below: false,
+            percent: false,
         }
     }
 
@@ -996,7 +999,8 @@ impl Choice {
 
 /// A verb on offer to the editor: its label, the choices for its target slot
 /// (`None`: it takes none), whether it takes a program tab, and its amount (`none`,
-/// `n_or_all`, `count` (569: `set pads`' exact number), `percent`; 359: `speed`, one of `speeds`).
+/// `n_or_all`, `count` (569: `set pads`' exact number), `percent`, `reserve` (663: a number, or a percent for a choice that
+/// says so; none beside the targets `on` and `off`, which the editor adds); 359: `speed`, one of `speeds`).
 #[derive(Debug, Clone, Serialize)]
 pub struct VerbView {
     pub verb: Verb,
@@ -1079,6 +1083,11 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         multi: false,
         ordered: false,
     };
+    // 663: the Projects page's rows.
+    let reserved: Vec<Choice> = crate::modules::reserves::all()
+        .filter(|x| crate::modules::reserves::listed(g, x))
+        .map(|x| Choice { percent: x.cap.is_some(), ..Choice::new(x.id.clone(), x.name.clone()) })
+        .collect();
     let mut out = vec![
         v(Verb::SetPads, "Set pads", Some(goods.clone()), false, "count"),
         // 560: one good or several, in the player's order.
@@ -1087,6 +1096,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
             ordered: true,
             ..v(Verb::Prioritize, "Prioritize", Some(goods.clone()), false, "none")
         },
+        v(Verb::Reserve, "Reserve", Some(reserved), false, "reserve"),
         v(Verb::Run, "Run", Some(blds), false, "n_or_all"),
         v(Verb::Research, "Research", Some(research), false, "none"),
     ];

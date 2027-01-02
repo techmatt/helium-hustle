@@ -141,7 +141,7 @@ impl HandsOff {
         for &(t, a) in self.loadout.seat.iter().filter(|(t, _)| *t < n) {
             let k = match a {
                 Amount::All => left,
-                Amount::N(k) => k.min(left),
+                Amount::N(k) | Amount::Percent(k) => k.min(left),
             };
             want[t] += k;
             left -= k;

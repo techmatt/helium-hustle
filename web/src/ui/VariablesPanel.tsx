@@ -10,7 +10,7 @@
 
 import { useState } from 'preact/hooks';
 import type { VariableKind, VariableLife, VariableTypeView, VariableView, View } from '../engine';
-import { andList, capitalize, decimalOf, num } from '../format';
+import { andList, capitalize, num } from '../format';
 import { act, setNotice } from '../store';
 import { Term } from './HelpCard';
 import { buttonTip, tip } from './helpText';
@@ -18,7 +18,7 @@ import { FoldHead, useFold } from './SidePanel';
 import { flushDrafts } from './textDraft';
 import { panelText } from '../panelText';
 import { PanelLine } from './common';
-import { LifePick, NameStart, NumberStart, StartField, TypePick, idOf, named } from './variableFields';
+import { LifePick, NameStart, NumberStart, StartField, TypePick, idOf, named, typedNumber } from './variableFields';
 
 /** Sends a variable's edit, any open Text draft applied first: the edit is of the lines on screen. */
 function edit(action: Parameters<typeof act>[0]): boolean {
@@ -149,7 +149,7 @@ function AddVariable({ max, types, lives, program }: { max: number; types: Varia
   const shown = kind === 'number' ? number : kind === 'text' ? text : choices.find((o) => o.value === id)?.label;
   const add = () => {
     const n = name.trim().toUpperCase();
-    const value = kind === 'number' ? decimalOf(number) : kind === 'text' ? named(kind, text) : id === '' ? null : named(kind, id);
+    const value = kind === 'number' ? typedNumber(number) : kind === 'text' ? named(kind, text) : id === '' ? null : named(kind, id);
     if (n === '' || value === null) return;
     if (edit({ type: 'add_variable', program, name: n, value, life })) {
       setName('');

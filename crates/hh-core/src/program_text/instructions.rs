@@ -281,9 +281,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         let things = std::iter::once(("all".to_string(), line(None), card(&c.id), true))
             .chain(goods.iter().map(|(id, name)| (name.clone(), line(Some(id)), card(&c.id), false)))
             .collect();
-        // 561: Load Pads' optional reserve, with a text card of its own.
-        let (end, help) = if launch { ("", None) } else { (" [above N | N%]", Some("load_pads")) };
-        pads.push(shape(&format!("{} [good]{end}", norm(&c.name)), help, things));
+        pads.push(shape(&format!("{} [good]", norm(&c.name)), (!launch).then_some("load_pads"), things));
     }
     if !pads.is_empty() {
         // 569: every good (`all`) or one, exactly N; the entry inserts the first good's line.
@@ -440,6 +438,29 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     let ranked = shape("fund <ideology> up to rank K", Some("fund_ideology_rank"), ranked);
     rp.extend(with_forms(family(FUND_VERB, "ideology"), vec![ranked]));
     group("Research and projects", rp);
+
+    // 663: the reserves, each resource's with what is set on it now, or a first step up from nothing.
+    let kept = targets(Verb::Reserve)
+        .into_iter()
+        .map(|(id, name)| {
+            use crate::state::Reserve;
+            let amount = match crate::modules::reserves::set_on(g, &id) {
+                Reserve::N(0) if content().resource(&id).is_some_and(|x| x.cap.is_none()) => {
+                    Amount::N(u32::try_from(r.p.projects.reserve_stops[1]).unwrap_or(1))
+                }
+                Reserve::N(0) => Amount::Percent(u32::try_from(r.p.projects.reserve_step).unwrap_or(1)),
+                Reserve::N(n) => Amount::N(n),
+                Reserve::Percent(n) => Amount::Percent(n),
+            };
+            (name, act(Verb::Reserve, Some(&id), None, Some(amount)), None, true)
+        })
+        .collect();
+    let switch = |word: &str| {
+        plain(act(Verb::Reserve, Some(word), None, None), help("reserve_switch"))
+            .map(|i| Instruction { label: format!("reserve {word}"), ..i })
+    };
+    let switches = vec![switch(crate::modules::reserves::ON), switch(crate::modules::reserves::OFF)];
+    group("Reserves", with_forms(shape("reserve <resource> <N | N%>", Some("reserve"), kept), switches));
 
     // 360: a saved talent setup, by name.
     let setups = targets(Verb::LoadTalents)

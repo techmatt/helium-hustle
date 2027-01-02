@@ -65,7 +65,8 @@ has a rate on, for the smaller of the rate and what it still owes. Each resource
   each in order of project id, but to none that would leave one step short (such a step stays in
   stock); never more than the stock.
 
-The stock is what is on hand after programs and buildings (a hair below zero counts as zero).
+The stock is what is on hand after programs and buildings **over the resource's reserve**
+([reserves.md](reserves.md); nothing when it is at or below it).
 A take is removed from it (counted as the day's use, which [achievements.md](achievements.md)
 reads) and added to progress. A met cost (a *funded
 line*, 409) takes nothing, and excess production skips it; its rate stays set (a `fund`
@@ -74,7 +75,8 @@ start over, they fill at the kept rates. A project that is locked keeps its rate
 ask is kept until the next drain (`project_short`): the **actual rate** the Projects panel
 shows beside the set one, and the rate `days_to_done` ("Done in N days") counts (one that reads 0% counts as none: the card names the resource). Its hover gives
 the percentage (`project_share`, one for each short resource): "On the last day, you were short of
-Credits, so this project got 50% of its rate."
+Credits, so this project got 50% of its rate." When the reserve kept back some of what the stock could
+have given (the view's `held`), it says that instead.
 
 **Completion.** After the drain, every project whose progress meets every cost completes (which
 do is settled before the first completes, so one can't change another's day; an
@@ -125,6 +127,8 @@ waits. `fund <project> <resource> <N | max> [up to N]` (470) sets one cost's ([p
 | `other_divisor` | 3 | 1 to 1000 | The most of each other resource (not credits or energy) a project takes a day is the most credits (War Footing's in it) over this. |
 | `energy_per_day` | 50 | 0.000001 to 1000000 | The most energy a project takes a day. |
 | `rank_fund_divisor` | 2 | 1 to 100 | A project opened at ideology rank N funds at rank N over this, rounded down. |
+| `reserve_stops` | 0, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000 | 0 to 1000000000 | The stops of the slider for a reserve of a resource with no storage limit (credits, science), from 0 up. |
+| `reserve_step` | 5 | 1 to 100 | The steps of every other reserve's slider, in percent of storage. |
 <!-- /params -->
 
 ## Content

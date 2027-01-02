@@ -36,7 +36,7 @@ use std::sync::Arc;
 use hh_core::modules::achievements;
 use hh_core::modules::programs as prog;
 use hh_core::record::Session;
-use hh_core::state::{Amount, CortexSetup, Entry, Loadout, Op, TalentSetup, Verb};
+use hh_core::state::{Amount, CortexSetup, Entry, Loadout, Op, Reserve, TalentSetup, Verb};
 use hh_core::{Action, Fx, Rules};
 
 use crate::agents::{self, Agent, Player};

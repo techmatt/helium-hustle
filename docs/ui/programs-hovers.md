@@ -21,7 +21,7 @@ their height*.
 | A list's name | Its entries, and the one in use in a line that looks one up |
 | `up to N` | "Have 6 of 10 now", "Rank 2 of 5 now", or "Completed 1 of 3 now" |
 | The number of `set pads` (569) | One good's: "Have 3 of 5 now", though a line short of N is done. `all`'s: the split it comes to with the pads there are |
-| `above N`, `above N%` (`load pads`; 561) | What it keeps in reserve: of the good named, or of each good; for a percent, then the amount now of each good a pad carries |
+| The number of a `reserve` line, its `on` or `off` (663) | "This line keeps 1,000 Credits in reserve", and that reserves are off while they are; whether reserves are on or off now |
 | `load pads` naming no good | That it loads any good, in the loading priority's order, on the command's card |
 | `all`, `max` | The number it comes to now: runs, processors, or the daily rate of each cost |
 | A good (`set pads`, `load pads`, `prioritize`, `set mass driver`; not its `no cargo`) | Its Resource card, with its stock and its demand |

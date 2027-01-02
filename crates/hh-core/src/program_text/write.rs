@@ -38,12 +38,11 @@ pub fn entry_text(e: &Entry) -> String {
     let mut op = e.op.clone();
     match &mut op {
         // `BATCH x sell cloud compute`: the name, a spaced `x`, the command.
-        Op::Command { command, target, up_to_rank, above, .. } => {
-            let end = format!("{}{}", rank_text(*up_to_rank), above_text(above));
-            return format!("{v} x {}{end}", command_name(command, target.as_deref()));
+        Op::Command { command, target, up_to_rank, .. } => {
+            return format!("{v} x {}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank));
         }
         Op::Build { up_to: Some(n), .. } | Op::BuyLand { up_to: Some(n) } => *n = MARK,
-        Op::Act { amount: Some(Amount::N(n)), .. } => *n = MARK,
+        Op::Act { amount: Some(Amount::N(n) | Amount::Percent(n)), .. } => *n = MARK,
         // 616: a text variable in the quoted name's place.
         Op::Act { verb: Verb::LoadTalents, .. } => return format!("load talents {v}"),
         Op::Act { verb: Verb::LoadProgram, tab, .. } => {
@@ -80,20 +79,10 @@ pub(super) fn name_of(id: &str) -> String {
     name.to_lowercase()
 }
 
-/// A number as written: no trailing zeros ("20", "0.5", "-3").
-pub(crate) fn number(v: Fx) -> String {
-    let s = v.to_string();
-    let s = s.trim_end_matches('0').trim_end_matches('.');
-    if s.is_empty() || s == "-" {
-        "0".to_string()
-    } else {
-        s.to_string()
-    }
-}
-
 fn amount_text(a: Amount) -> String {
     match a {
-        Amount::N(n) => n.to_string(),
+        Amount::N(n) => written_count(n),
+        Amount::Percent(n) => format!("{n}%"),
         Amount::All => "all".to_string(),
     }
 }
@@ -139,14 +128,15 @@ pub(crate) fn clause_text(c: &Clause) -> String {
         ""
     };
     let name = c.name.as_deref().map(name_of).or_else(|| c.text.as_deref().map(quoted));
-    let v = name.or_else(|| c.var.clone()).unwrap_or_else(|| number(c.value));
+    let v =
+        name.or_else(|| c.var.clone())
+            .unwrap_or_else(|| if pct.is_empty() { written(c.value) } else { number(c.value) });
     format!("{} {} {v}{pct}", left_text(c), c.cmp.symbol())
 }
 
 /// A clause's left side: its reading, with its `% N`.
 pub(crate) fn left_text(c: &Clause) -> String {
-    let m =
-        c.modulo_var.clone().or_else(|| c.modulo.map(|m| m.to_string())).map(|m| format!(" % {m}")).unwrap_or_default();
+    let m = c.modulo_var.clone().or_else(|| c.modulo.map(written_count)).map(|m| format!(" % {m}")).unwrap_or_default();
     format!("{}{m}", reading_text(&c.reading))
 }
 
@@ -159,7 +149,7 @@ pub(crate) fn given_text(r: &Reading) -> String {
 /// (496) What stands in a lookup's brackets.
 fn key_text(key: &ListKey) -> String {
     match key {
-        ListKey::Number(v) => number(*v),
+        ListKey::Number(v) => written(*v),
         ListKey::Reading(r) => given_text(r),
     }
 }
@@ -167,12 +157,12 @@ fn key_text(key: &ListKey) -> String {
 /// (328) An `X = value` line's right side.
 fn set_text(var: &str, value: &SetValue) -> String {
     match value {
-        SetValue::Number(v) => number(*v),
+        SetValue::Number(v) => written(*v),
         SetValue::Reading(r) => given_text(r),
-        SetValue::Add(v) => format!("{var} + {}", number(*v)),
-        SetValue::Sub(v) => format!("{var} - {}", number(*v)),
-        SetValue::Mul(v) => format!("{var} * {}", number(*v)),
-        SetValue::Div(v) => format!("{var} / {}", number(*v)),
+        SetValue::Add(v) => format!("{var} + {}", written(*v)),
+        SetValue::Sub(v) => format!("{var} - {}", written(*v)),
+        SetValue::Mul(v) => format!("{var} * {}", written(*v)),
+        SetValue::Div(v) => format!("{var} / {}", written(*v)),
         SetValue::Name(id) => name_of(id),
         SetValue::Text(text) => quoted(text),
     }
@@ -181,7 +171,7 @@ fn set_text(var: &str, value: &SetValue) -> String {
 /// A value written out: its number, its thing's name, or (616) its text in quotes.
 pub(crate) fn value_text(v: &VarValue) -> String {
     match v {
-        VarValue::Number(n) => number(*n),
+        VarValue::Number(n) => written(*n),
         VarValue::Named(n) => name_of(n.id()),
         VarValue::Text { text } => quoted(text),
     }
@@ -200,26 +190,20 @@ fn condition_text(when: &Condition) -> String {
 
 /// (431) A Fund line's ` up to rank K`, empty for a line with none.
 fn rank_text(up_to_rank: Option<i32>) -> String {
-    up_to_rank.map(|k| format!(" up to rank {k}")).unwrap_or_default()
-}
-
-/// (561) A `load pads` line's ` above N`, empty for a line with none.
-fn above_text(above: &Option<Above>) -> String {
-    above.as_ref().map(|a| format!(" above {}", a.text())).unwrap_or_default()
+    up_to_rank.map(|k| format!(" up to rank {}", written(Fx::from_int(i64::from(k))))).unwrap_or_default()
 }
 
 /// One line's text, without its indent.
 pub fn op_text(op: &Op) -> String {
     match op {
-        Op::Command { command, target, count, up_to_rank, above } => {
-            let times = if *count == 1 { String::new() } else { format!("{count}x ") };
-            let name = command_name(command, target.as_deref());
-            format!("{times}{name}{}{}", rank_text(*up_to_rank), above_text(above))
+        Op::Command { command, target, count, up_to_rank } => {
+            let times = if *count == 1 { String::new() } else { format!("{}x ", written_count(*count)) };
+            format!("{times}{}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank))
         }
         Op::Build { building, up_to: None } => format!("build {}", name_of(building)),
-        Op::Build { building, up_to: Some(n) } => format!("build {} up to {n}", name_of(building)),
+        Op::Build { building, up_to: Some(n) } => format!("build {} up to {}", name_of(building), written_count(*n)),
         Op::BuyLand { up_to: None } => "buy land".to_string(),
-        Op::BuyLand { up_to: Some(n) } => format!("buy land up to {n}"),
+        Op::BuyLand { up_to: Some(n) } => format!("buy land up to {}", written_count(*n)),
         Op::Else {} => "else:".to_string(),
         Op::Continue {} => "continue".to_string(),
         Op::Break {} => "break".to_string(),
@@ -248,6 +232,7 @@ pub fn op_text(op: &Op) -> String {
                         crate::state::target_names(t).map(name_of).collect::<Vec<_>>().join(", ")
                     })
                 ),
+                Verb::Reserve => format!("reserve {}{}", t(), n()),
                 Verb::Pick => format!("pick {}", t()),
                 Verb::SendScience => format!("send science {}%", amount.map_or(String::new(), amount_text)),
                 Verb::LoadTalents => format!("load talents \"{}\"", target.as_deref().unwrap_or("")),

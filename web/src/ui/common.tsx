@@ -240,6 +240,7 @@ export const HAND_TEXT: Record<HandAct, string> = {
   loading_priority: 'achievements.hand_loading_priority',
   mass_driver: 'achievements.hand_mass_driver',
   retire: 'achievements.hand_retire',
+  reserve: 'achievements.hand_reserve',
 };
 
 /** What ended a hands-free run, when, and that the next can be one: the marker's hover (532). */

@@ -3,7 +3,7 @@
 // field). Each row's editors are ProgramLogic.tsx's; every edit goes to the engine at once.
 
 import { useState } from 'preact/hooks';
-import type { Above, Entry, Note } from '../engine';
+import type { Entry, Note } from '../engine';
 import { daysPerWake } from '../clock';
 import { capitalize, num, thisTabText } from '../format';
 import { breakLine, type Store } from '../store';
@@ -84,9 +84,6 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
   // 431: a Fund line's `up to rank K` (none: the key dropped).
   const setRank = (i: number, rank: number | null) =>
     setCommandLine(i, ({ up_to_rank: _old, ...rest }) => (rank === null ? rest : { ...rest, up_to_rank: rank }));
-  // 561: a Load Pads line's `above` (none: the key dropped).
-  const setAbove = (i: number, above: Above | null) =>
-    setCommandLine(i, ({ above: _old, ...rest }) => (above === null ? rest : { ...rest, above }));
   // 393: another command of the line's family (Fund, Overclock), its count kept.
   const setCommand = (i: number, command: string) => setCommandLine(i, (x) => ({ ...x, command }));
   return (
@@ -283,7 +280,6 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               setTarget={blocks ? (t) => setTarget(i, t) : undefined}
               setCommand={blocks ? (c) => setCommand(i, c) : undefined}
               setRank={blocks ? (k) => setRank(i, k) : undefined}
-              setAbove={blocks ? (a) => setAbove(i, a) : undefined}
               targetMet={!!p.targets_met?.[i]}
               bump={(by) => bump(i, by)}
               remove={() => remove(i)}

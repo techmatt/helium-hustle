@@ -47,6 +47,7 @@ mod programs;
 mod projects;
 mod quests;
 pub(crate) mod requires;
+mod reserves;
 mod saga;
 mod shown;
 mod stats;
@@ -297,6 +298,8 @@ pub struct View {
     pub live_rewards: Shown<Vec<LiveRewardView>>,
     /// (299) "Send excess production to projects" is on (the Projects screen's checkbox).
     pub excess_to_projects: bool,
+    /// (663) The Projects page's Reserve panel.
+    pub reserves: Shown<self::reserves::ReservesView>,
     /// (613) What completed projects sell past its cap before that switch sends any (the Power Export
     /// Treaty's energy): the switch's hover says so.
     pub excess_sales: Vec<ExcessSaleView>,
@@ -558,6 +561,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         projects: self::projects::projects(r, g, skip),
         live_rewards: Shown::new(skip, "live_rewards", || self::projects::live_rewards(r, g)),
         excess_to_projects: !g.career.excess_off,
+        reserves: Shown::new(skip, "reserves", || self::reserves::reserves(r, g)),
         excess_sales: stock::excess_sales(g),
         quest,
         no_quest: crate::modules::events::no_quest(g),

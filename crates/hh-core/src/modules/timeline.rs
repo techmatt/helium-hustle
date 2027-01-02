@@ -279,6 +279,8 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         unopened_quests: c.unopened_quests,
         // 299: a setting, kept through falls.
         excess_off: c.excess_off,
+        // 663: so are the reserves.
+        reserves: c.reserves,
         // 371: the career's longest run, kept through falls (boredom resistance reads it).
         best_run_days: c.best_run_days,
         completed_sub_objectives: c.completed_sub_objectives,

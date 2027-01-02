@@ -316,14 +316,14 @@ fn starts(full: &str, typed: &str) -> bool {
 /// A leading repeat count of `body` (its text, to put before a sample) and what `typed` holds
 /// after it.
 fn split_count<'a>(body: &'a str, typed: &'a str) -> (Option<&'a str>, &'a str) {
-    let is_count = |w: &str| w.parse::<u32>().is_ok() || well_formed(w);
+    let is_count = |w: &str| whole_number(w).is_ok() || well_formed(w);
     let sign = |c: char| matches!(c, 'x' | 'X' | '×' | '*');
     let mut words = body.split_whitespace();
     let (Some(a), b) = (words.next(), words.next()) else {
         return (None, typed);
     };
     // How many words the count takes: `4x`, or `4 x`.
-    let n = if a.strip_suffix(sign).is_some_and(|w| w.parse::<u32>().is_ok()) {
+    let n = if a.strip_suffix(sign).is_some_and(|w| whole_number(w).is_ok()) {
         1
     } else if is_count(a) && b.is_some_and(|b| b.chars().count() == 1 && b.chars().all(sign)) {
         2
@@ -408,13 +408,9 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
             continue;
         }
         let up_to = ["up to rank K", "up to N"].into_iter().find(|t| i.label.contains(t));
-        // 561: `load pads` goes on to its `above`, a good named or not.
-        let reserve = i.label.contains("[above ");
-        let tail = up_to
-            .map(|t| format!(" {} ", t.trim_end_matches([' ', 'N', 'K'])))
-            .or_else(|| reserve.then(|| " above ".to_string()));
+        let tail = up_to.map(|t| format!(" {} ", t.trim_end_matches([' ', 'N', 'K'])));
         let mut whole: Vec<String> = Vec::new();
-        if i.choices.is_empty() || reserve {
+        if i.choices.is_empty() {
             whole.push(head.to_string());
         }
         for c in &i.choices {
@@ -422,6 +418,8 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
             let full = [" up to rank 2", " up to 2", " 2", " max"]
                 .iter()
                 .find_map(|t| c.text.strip_suffix(t))
+                // 663: a reserve's number, as it is set now.
+                .or_else(|| c.text.rsplit_once(' ').filter(|_| head == "reserve").map(|(full, _)| full))
                 .unwrap_or(&c.text);
             let name = full.strip_prefix(head).map_or("", str::trim_start);
             // So are a speed and a share (`3x`, `40%`), but not a name that starts with a number.
@@ -457,7 +455,7 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
                     continue;
                 };
                 if super::ALL_WORDS.contains(&amount)
-                    || amount.parse::<u32>().is_ok()
+                    || whole_number(amount).is_ok()
                     || last_amount(body, f).is_some_and(well_formed)
                 {
                     let words: Vec<&str> = body.split_whitespace().take(f.split(' ').count() + 1).collect();

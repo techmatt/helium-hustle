@@ -224,8 +224,10 @@
       {"file": "crates/hh-core/src/modules/programs.rs", "literal": "200", "why": "359: one of the speed buttons' speeds (GAME_SPEEDS; 563: SPEED_FLAGS)"},
       {"file": "crates/hh-core/src/battle/config.rs", "literal": "10", "why": "a load check, not a tunable: `mix_power` may not go under a tenth, where its inverse overflows a mean (555)"},
       {"file": "crates/hh-core/src/math.rs", "literal": "0.0", "why": "arithmetic: no weight, no mean (555)"},
-      {"file": "crates/hh-core/src/modules/shipments.rs", "literal": "100", "why": "a unit, not a tunable: `load pads above N%` is N of 100 parts of the good's storage (561)"},
-      {"file": "crates/hh-core/src/modules/shipments.rs", "literal": "1000000", "why": "arithmetic: the most of a percent counted, past any stock, so a variable of any size can't overflow (561)"},
+      {"file": "crates/hh-core/src/modules/reserves.rs", "literal": "100", "why": "a unit, not a tunable: a reserve of N% is N of 100 parts of the resource's storage (663)"},
+      {"file": "crates/hh-core/src/program_text/numerals.rs", "literal": "3", "why": "arithmetic: the zeros k stands for in a short number (663)"},
+      {"file": "crates/hh-core/src/program_text/numerals.rs", "literal": "6", "why": "arithmetic: the zeros M stands for in a short number (663)"},
+      {"file": "crates/hh-core/src/program_text/numerals.rs", "literal": "9", "why": "arithmetic: the zeros B stands for in a short number (663)"},
       {"file": "crates/hh-core/src/modules/arrival.rs", "literal": "2", "why": "arithmetic: a unit's strength goes by the square root of its hull, so a small repair adds half its share (555); and ENDLESS_WAVE, which wave of timeline 1 comes again until the fleet is gone, is a ruling, not a tunable (625)"}
     ]
   }

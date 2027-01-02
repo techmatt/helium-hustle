@@ -274,7 +274,30 @@ pub enum HandAct {
     Pads,
     LoadingPriority,
     MassDriver,
+    /// (663) A resource's reserve, or the switch for all of them.
+    Reserve,
     Retire,
+}
+
+/// (663) What a resource's reserve keeps of it: an amount (JSON `{"n": 1000}`), or a percent of its
+/// storage as it is when read (`{"percent": 20}`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Reserve {
+    N(u32),
+    Percent(u32),
+}
+
+/// (663) The player's reserves (`modules::reserves`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Reserves {
+    /// The switch is off: none applies, the amounts kept.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub off: bool,
+    /// Each resource's, those over 0 alone.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub amounts: BTreeMap<String, Reserve>,
 }
 
 /// (532) The first thing done by hand that ended a hands-free run or timeline, and when.
@@ -551,6 +574,10 @@ pub struct Run {
     /// short of (resource -> share, under 1; the same for every project it didn't pay off).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub project_share: BTreeMap<String, Fx>,
+    /// (663) The resources whose reserve kept the last drain from giving more: what the cards say
+    /// holds their projects back. Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub project_held: BTreeSet<String>,
     /// (299) The last day's excess production each project took (project -> resource ->
     /// take; `projects::fund_excess`): the card's "from excess" line and part of its rate.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -694,6 +721,10 @@ pub struct Career {
     /// through retirements and falls).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub excess_off: bool,
+    /// (663) What the player keeps of each resource (`modules::reserves`; kept through retirements,
+    /// falls and wins). Absent while none was ever set and the switch is on.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub reserves: Reserves,
     /// `quest:sub_objective`, latched.
     pub completed_sub_objectives: BTreeSet<String>,
     /// `timeline`-scoped projects' progress and completions (a timeline's end

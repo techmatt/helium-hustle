@@ -13,7 +13,7 @@ counts two spaces), `#` for a note, `else:` alone on its line, `else if <conditi
 a command as `[Nx] <name>`, its repeat count first, a Fund command's with an optional `up to rank K` last (431: `5x fund humanists up to rank 3`; red on any other command) (351: Buy and Promote as the group and
 the target, written as the target's row's name, `buy ice`, `promote helium-3`; read also by
 the target resource's name or id, `buy energy`, `promote he3`; bare `buy` is red, and so is a
-target not its own; 393: a pad command as `load pads [good]`, `launch pads [good]`, none or `all` every pad, written without it; 561: `load pads` with an optional `above <N | N%>` last, red on `launch pads`; a bare number there, `load pads 100`, is red, its error giving the `above` form); `buy land [up to N]` as `build`'s `up to` (388); `fund <project> [N | max] [up to N]`, `up to` last (466; red on a project built once, on a rate of 0, and at 0); `fund <project> <resource> <N | max> [up to N]` (470: the longest project name that reads, then one of its costs by name or id; no project's name is another's and a resource's, a test); a trailing number is always an
+target not its own; 393: a pad command as `load pads [good]`, `launch pads [good]`, none or `all` every pad, written without it; an old `above <N | N%>` after `load pads`, or a percent there, is red, its error giving the `reserve` line, and `load pads 100` gives `100x load pads`); `buy land [up to N]` as `build`'s `up to` (388); `fund <project> [N | max] [up to N]`, `up to` last (466; red on a project built once, on a rate of 0, and at 0); `fund <project> <resource> <N | max> [up to N]` (470: the longest project name that reads, then one of its costs by name or id; no project's name is another's and a resource's, a test); a trailing number is always an
 argument (a verb's), so `sell cloud compute 10` is red:
 
 ```
@@ -42,11 +42,18 @@ alone are the same lines (`state::same_lines`) but for the tab's unsaved edits
 else: no restart, no program edit ([achievements.md](achievements.md)), no order
 ([timeline.md](timeline.md)). Code in braces has none.
 
+**Short numbers** (Matt, Jan 1; 663; `program_text/numerals.rs`, the one reader and writer). `k`, `M` and `B`, either case, stand for
+thousand, million and billion after any plain number a line takes, decimals allowed: `credits < 1M`, `fund
+X 250k`, `1kx idle`, `up to 1.5k`, `X = X + 2k`, a list's entries. Never rounded: a count must come to a whole number (`1.5k`
+is 1500, `1.5` is red), and one past the range is red. Not with `%`, and no scientific notation. Written back as the
+shorter of the plain and the short form, plain on a tie: 1000000 is `1M`, 1000 is `1k`, 1500 and 1250 stay. A
+panel's box reads them through the engine (wasm `read_number`, `written_number`).
+
 **Variables** (328, [programs-variables.md](programs-variables.md)). A word in capitals,
 digits, and underscores (two characters or more, no game name) where a number goes is a
 variable: `while credits < RESERVE`, `if energy < LOW%`, `if MODE = 2` (on the left, a
 reading), `if run day % CYCLE = 0`, `BATCH x sell cloud compute` (a count: the name, a spaced
-`x`), `build solar panel up to PANELS`, `load pads above LOW%`, `buy land up to ACRES`, `send science SHARE%`. A game name in capitals where
+`x`), `build solar panel up to PANELS`, `reserve titanium LOW%`, `buy land up to ACRES`, `send science SHARE%`. A game name in capitals where
 a number goes is red, saying so. A line is read as written first; only one that doesn't
 read so is read again with its capital words as variables: all of them, then fewer, so a
 word the parser knows in capitals (`IF`, `pay ATLAS`) still reads as itself.
@@ -92,7 +99,7 @@ braces, spaces inside or not, read and are written `load {} into B` (a `;` alone
 count required), `set pads <good> N` or `set pads all N` (569: the count required, 0 allowed; `up to`, or no number, is red, its reason giving both forms), `set mass driver <good | no cargo>`, `prioritize <good>[, <good>...]` (560: commas alone between, the order kept; a list, its name or in brackets, is red, saying to write the goods out), `focus <track>[, <track>...]` (420: a comma between tracks,
 `focus industry, society`; `+` reads as a comma, `industry + society`; written back with
 commas in the tracks' own order, a track named twice once; an empty piece is red), `pick
-<option>` (a part's name or id; the row is inferred), `send science <N>%` (the `%` optional), `pay atlas` or `pay
+<option>` (a part's name or id; the row is inferred), `send science <N>%` (the `%` optional), `reserve <resource> <N | N%>`, `reserve on`, `reserve off` (663), `pay atlas` or `pay
 atlas <N>%` (the `%` optional), `load talents "<setup>"` (quoted as `load`'s),
 `set speed <N>x` or `set speed pause` (359; `10` reads as `10x`). A command's name is tried before the `run` verb, so
 `run simulations` and `3x run simulations` are the command.

@@ -3,6 +3,13 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [game.md](game.md) (133) when that part reached the docs size margin.
 
+- **Reserves (Matt, Jan 1; 663).** An `if credits < 1000` can't hold a line for projects, which drain at step 8 at rates
+  already set. So each resource has one reserve, N or N% of its storage, with one switch for all: the project drain, Load Pads
+  and the Mass Driver's loading respect it; what the player spends by choice (building, land, research, commands), upkeep, a launch's
+  energy and propellant, science sent to Earth and excess production don't. Kept through everything until changed, by hand or by
+  program, the last to set winning. What a reserve stops says so, never "short". Land, processors and boredom take none, nor do Insight and
+  Earth Tech points; a percent variable over 100 counts as 100; what a reserve holds back is no unmet demand (Matt, #23550). The
+  rule: [rules/reserves.md](../rules/reserves.md).
 - **Project scopes (2026-11-21; 246).** A project's `scope` is `timeline` or `forever`
   (replacing `tier`; the player calls `timeline` ones **global projects**). **No run-only
   projects (Matt, 2026-12-04; 246):** every project lasts the timeline; Deep Core Survey

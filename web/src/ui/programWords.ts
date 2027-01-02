@@ -7,7 +7,7 @@ import type { AtlasAction, Clause, Cmp, Condition, Entry, Reading, Share, Verb, 
 import { ATLAS_ACTIONS } from './AtlasCard';
 import { capitalize, num, tabText } from '../format';
 import { commandName, name } from './common';
-import { aboveText, isVariable, isYesNo, namesVariable, noteParts, readingVariable, sameEntry, yesNoText } from './programEdit';
+import { isVariable, isYesNo, namesVariable, noteParts, readingVariable, sameEntry, yesNoText } from './programEdit';
 import { multiValues } from './multiTarget';
 import { panelText } from '../panelText';
 
@@ -23,6 +23,7 @@ export const CMPS: [Cmp, string][] = [
 export const VERB_LABELS: Record<Verb, string> = {
   set_pads: 'Set pads',
   prioritize: 'Prioritize',
+  reserve: 'Reserve',
   run: 'Run',
   set_mass_driver: 'Set mass driver',
   focus: 'Focus',
@@ -184,7 +185,7 @@ export function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   // 410: inline code in braces, as written.
   if (e.verb === 'load_inline') return [verbLabel(v, e.verb), `{${e.target ?? ''}}`, tab].join(' ');
   // 328: a variable standing for the amount by its name.
-  const n = e.amount != null && e.amount !== 'all' ? (e.var ?? String(e.amount.n)) : '';
+  const n = e.amount != null && e.amount !== 'all' ? (e.var ?? ('percent' in e.amount ? `${e.amount.percent}%` : String(e.amount.n))) : '';
   const amount =
     e.amount == null
       ? ''
@@ -227,7 +228,7 @@ export function lineText(v: View, e: Entry): string {
   switch (e.op) {
     case 'command': {
       // 431: a Fund line's `up to rank K`.
-      const what = `${commandName(v, e)}${e.up_to_rank != null ? ` ${panelText('programs.up_to_rank', { rank: e.up_to_rank })}` : ''}${e.above ? ` above ${aboveText(e.above)}` : ''}`;
+      const what = `${commandName(v, e)}${e.up_to_rank != null ? ` ${panelText('programs.up_to_rank', { rank: e.up_to_rank })}` : ''}`;
       return e.count > 1 ? `${e.count}x ${what}` : what;
     }
     case 'build':

@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::fx::Fx;
-use crate::state::{Entry, GameState, VarLife, VarType, VarValue};
+use crate::state::{Entry, GameState, Reserve, VarLife, VarType, VarValue};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -160,6 +160,15 @@ pub enum Action {
     },
     /// (299) "Send excess production to projects" on or off (a career setting, on by default).
     SetExcessFunding {
+        on: bool,
+    },
+    /// (663) What is kept of a resource (0: nothing); the switch stays as it is.
+    SetReserve {
+        resource: String,
+        reserve: Reserve,
+    },
+    /// (663) Every reserve on or off (on by default), their amounts kept.
+    SetReservesOn {
         on: bool,
     },
     /// (477) The percent of new Insight that goes to ATLAS until his price is met, 0 to 100.

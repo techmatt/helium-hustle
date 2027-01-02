@@ -3,6 +3,7 @@
 
 import type { InputHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
+import { engine } from '../engine';
 import type { VariableKind, VariableLife, VariableTypeView, VariableValue } from '../engine';
 import { capitalize, decimalOf } from '../format';
 
@@ -20,6 +21,9 @@ export function kindOf(x: VariableValue): VariableKind {
 export function named(kind: VariableKind, id: string): VariableValue {
   return { [kind]: id } as VariableValue;
 }
+
+/** (663) A typed number as the engine's decimal, a short one (`1.5k`) too, and `.5` or `+5`; null for other text. */
+export const typedNumber = (text: string): string | null => engine.readNumber(text) ?? (/^[-+]?[\d.]+$/.test(text.trim()) ? decimalOf(text) : null);
 
 /** A number typed for a start value. `change`: on Enter, leaving it or Ctrl+S (Library.tsx). */
 export function NumberStart({ value, label, cls, input, enter, change }: { value: string; label: string; cls: string; input: (text: string) => void; enter?: () => void; change?: (text: string) => void }) {
@@ -135,8 +139,8 @@ export function StartField({ start, startName, types, label, set, field }: { sta
   const commit = (text: string) => {
     setDraft(null);
     redraw((n) => n + 1);
-    const t = decimalOf(text);
+    const t = typedNumber(text);
     if (t !== null && Number(t) !== Number(start)) set(t);
   };
-  return <NumberStart value={draft ?? String(Number(start))} label={label} cls="variable-start" input={setDraft} change={commit} />;
+  return <NumberStart value={draft ?? engine.writtenNumber(String(Number(start)))} label={label} cls="variable-start" input={setDraft} change={commit} />;
 }

@@ -24,7 +24,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   the Launch / Load commands' rows; `retire` retires at the day's end like the button.
 - **No duplicate instructions, no extra words (Matt, Dec 17; 393).** "Extra words like
   'launch' are bad." The pad commands are **Load Pads** and **Launch Pads** (Commands page,
-  help text), one program form each: `load pads [good] [above N | N%]`, `launch pads [good]`, no good
+  help text), one program form each: `load pads [good]`, `launch pads [good]`, no good
   meaning every pad (`all` optional), with `Nx` as on any command. `set speed <speed |
   pause>`; `assign processors <tab> <N | all>` (as the Blocks row); one list entry `fund
   <ideology>` beside `fund <project>`, one `overclock <mining | factories>`. The
@@ -35,14 +35,16 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   "no pad ready": confirmed by Matt, message #14968); a good's line still
   needs program logic, the plain one opens with its command; Fund and Overclock keep one
   command each, folded in the list and in a Blocks row's dropdown.
-- **`load pads [good] above <N | N%>` keeps a reserve (Matt, Dec 29; 561).** A program that ships its surplus
-  needed an `if` for each good, and an `if` over a stock could still load past the line. The ending is optional
-  on every `load pads` line, `N%` being of the good's own storage. It is a true reserve: a Load never goes below
-  it, even partway, and its rest goes on as when a good runs out. At the line it is done as `build ... up to N` at
-  N is, its day and no resources or boredom; no text calls it free. `launch pads` takes none. It is locked until
-  program logic opens, as a named good is (Matt, amendment #20528). *Defaults (561):* whole numbers only, 0 and
-  past 100% allowed; with no pad ready the light stays "no pad ready". N is a limit, not a goal: no pad line
-  holds an `until done:` ([programs-running.md](programs-running.md)).
+- **`reserve <resource> <N | N%>`, `reserve on`, `reserve off` (Matt, Jan 1; 663, in place of 561's `load pads ... above N`).**
+  One reserve for each resource, kept from everything that drains a stock on its own ([projects.md](projects.md), *Reserves*;
+  the rule and its outcomes: [rules/reserves.md](../rules/reserves.md)). The lines follow `send science N%`: a setting, done when it
+  already is so, never holding an `until done:`, no repeat count; several processors on one set it once (Matt,
+  amendment #23550). A variable works for the number and the resource. They open with program logic. `above` is gone,
+  not converted: an old line is red, pointing to `reserve`. Plain `load pads [good]` is done at the reserve as
+  `build ... up to N` at N is, its day and no resources or boredom; no text calls it free.
+- **Short numbers: `k`, `M`, `B` (Matt, Jan 1; 663)** wherever a line takes a plain number, either case, decimals allowed; not with
+  `%`, no scientific notation. Written back as the shorter form, plain on a tie, never rounded
+  ([rules/programs-text.md](../rules/programs-text.md)); repeat counts too (`1kx idle`; Matt, #23550).
 - **`buy land [up to N]` (Matt, Dec 17; 388).** Modeled on `build ... up to N`: one purchase a
   run while the land owned in all (free plus built on) is under N; at N or more it does
   nothing and is done, inside `until done:` too (not done until N is owned). Plain `buy land`

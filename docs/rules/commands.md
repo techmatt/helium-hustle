@@ -90,9 +90,9 @@ command's id.
 
 **Pad commands (393): Load Pads and Launch Pads.** A program line may name one traded good
 after the command (`load pads helium-3`; JSON `{"command": "load_pads", "target": "he3"}`):
-it works on that good's pads alone, and runs the same row. A Load Pads line may end
-`above <N | N%>`, a reserve it never loads past (561; Launch Pads takes none). Their lines are done, the day
-only, with no pad to work on, nothing over the reserve, or too little energy (step 3's failure is not theirs:
+it works on that good's pads alone, and runs the same row. Load Pads never
+takes a good below its reserve ([reserves.md](reserves.md)). Their lines are done, the day
+only, with no pad to work on, nothing over the reserves, or too little energy (step 3's failure is not theirs:
 Matt, 561) ([programs-pads.md](programs-pads.md)).
 
 **Warn Earth** (Matt, 658): credits and a little energy for a rise in Earth's alert level, times the bar's growth

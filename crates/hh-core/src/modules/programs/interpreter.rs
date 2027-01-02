@@ -5,7 +5,6 @@
 //! edits: `edit.rs`; checks: `checks.rs`).
 
 use super::*;
-use crate::modules::shipments::PadWork;
 use crate::state::{ClauseRead, How, Idle, LineResult, Named, ResultKind, RunKind, Runs, UpTo, VarType, VarValue};
 
 /// The career flag that opens every instruction but plain commands.
@@ -633,8 +632,8 @@ fn note_for_page(g: &mut GameState, (program, line): (u32, u32), shown: LineOutc
     }
 }
 
-/// (393) One run of a pad command's program line (`load pads [good] [above N]`, `launch pads
-/// [good]`): with no pad to load or launch, or (561) no good over the line's reserve, done, the step
+/// (393) One run of a pad command's program line (`load pads [good]`, `launch pads
+/// [good]`): with no pad to load or launch, or (561, 663) no good over its reserve, done, the step
 /// only, no costs or boredom; else the command's row as the command runs it, on those pads.
 /// (561, Matt, #20569) Short of what it takes, it is done the same way, never failed, the
 /// shortage noted under `short`; (651, Matt) with no pad ready as a Launch Pad's upkeep went unpaid,
@@ -643,7 +642,7 @@ fn pad_line(
     r: &Rules,
     g: &mut GameState,
     c: &Command,
-    work: PadWork,
+    only: Option<&str>,
     (src, short): (&str, &str),
     why: &mut Option<Said>,
 ) -> LineOutcome {
@@ -652,26 +651,26 @@ fn pad_line(
     }
     let launch = matches!(c.effect, Some(CommandEffect::LaunchFullPads));
     let busy = if launch {
-        crate::modules::shipments::would_launch(r, g, work.good)
+        crate::modules::shipments::would_launch(r, g, only)
     } else {
-        crate::modules::shipments::would_load(r, g, work)
+        crate::modules::shipments::would_load(r, g, only)
     };
     let short_of = if busy {
         let (costs, _) = flows(r, g, c);
         let Some(s) = crate::modules::economy::scarcest(g, &costs) else {
-            return execute(r, g, c, src, short, work);
+            return execute(r, g, c, src, short, only);
         };
         crate::modules::economy::note_unmet(g, &costs);
         Some(s)
     } else if launch {
-        crate::modules::shipments::launch_short(r, g, work.good)
+        crate::modules::shipments::launch_short(r, g, only)
     } else {
         None
     };
     if let Some(s) = short_of {
         g.run.today.shorts.insert(short.to_string(), s);
-    } else if !crate::modules::shipments::at_reserve(r, g, work)
-        && crate::modules::shipments::held_by_upkeep(r, g, work, launch)
+    } else if (launch || !crate::modules::shipments::at_reserve(r, g, only))
+        && crate::modules::shipments::held_by_upkeep(r, g, only, launch)
     {
         *why = Some(say("line.pad_unpaid", []));
     }
@@ -859,6 +858,22 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             }
             ok(atlas::set_share(g, want))
         }
+        // 663: a resource's reserve, or the switch for all of them: the player's own settings.
+        Verb::Reserve => {
+            use crate::modules::reserves;
+            let set = match (target, amount) {
+                (Some(reserves::ON), None) => Ok(reserves::switch(g, true)),
+                (Some(reserves::OFF), None) => Ok(reserves::switch(g, false)),
+                (Some(res), Some(Amount::N(n))) => reserves::set(g, res, Reserve::N(n)),
+                (Some(res), Some(Amount::Percent(n))) => reserves::set(g, res, Reserve::Percent(n)),
+                _ => return LineOutcome::Failed,
+            };
+            match set {
+                Ok(true) => LineOutcome::Ran,
+                Ok(false) => LineOutcome::Done,
+                Err(e) => ok(Err(e)),
+            }
+        }
         Verb::Fund => {
             use crate::modules::projects;
             let Some(p) = target.and_then(|id| content().project(id)) else {
@@ -938,17 +953,17 @@ pub fn pads_line(op: &Op) -> bool {
 }
 
 /// A `load pads` line (not `launch pads`).
-fn loads_pads(op: &Op) -> bool {
+pub fn loads_pads(op: &Op) -> bool {
     matches!(op, Op::Command { command, .. }
         if content().command(command).is_some_and(|c| matches!(c.effect, Some(CommandEffect::LoadPads))))
 }
 
-/// (561) A `load pads ... above` line with every good it could load at or under its reserve: its
-/// `Done` is a run in full for the light, as `build ... up to N`'s at N is (a limit, not a goal: no
-/// pad line holds an `until done:`).
+/// (561, 663) A `load pads` line whose pads with room wait on a good at or under its reserve, with
+/// nothing else to load: its `Done` is a run in full for the light, as `build ... up to N`'s at N is
+/// (a limit, not a goal: no pad line holds an `until done:`).
 fn at_reserve(r: &Rules, g: &GameState, op: &Op) -> bool {
-    matches!(op, Op::Command { target, above: Some(a), .. }
-        if crate::modules::shipments::at_reserve(r, g, PadWork { good: target.as_deref(), above: Some(a) }))
+    matches!(op, Op::Command { target, .. }
+        if loads_pads(op) && crate::modules::shipments::at_reserve(r, g, target.as_deref()))
 }
 
 /// One run of a line that repeats (any costed line but a block line): its outcome, or
@@ -996,15 +1011,15 @@ fn run_line(
         Op::Command { count: 0, .. } => LineOutcome::Done,
         // 431: `fund <axis> up to rank K` with the axis at K or above: done, the day only.
         Op::Command { up_to_rank: Some(_), .. } if held(r, g, op) == Some(true) => LineOutcome::Done,
-        Op::Command { command, target, above, .. } => {
+        Op::Command { command, target, .. } => {
             // 351: a grouped command runs its target's row.
             let c = content()
                 .line_command(command, target.as_deref())
                 .expect("set_program checked; `locked` passes over a removed one");
             if c.pads() {
-                pad_line(r, g, c, PadWork { good: target.as_deref(), above: above.as_ref() }, (src, short), why)
+                pad_line(r, g, c, target.as_deref(), (src, short), why)
             } else {
-                let outcome = execute(r, g, c, src, short, PadWork::default());
+                let outcome = execute(r, g, c, src, short, None);
                 // 581: a skipped run changed nothing, so what it had no room for reads as it did then.
                 if outcome == LineOutcome::Skipped {
                     *why = no_room(r, g, c);
@@ -1235,7 +1250,7 @@ pub(super) fn step_line(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u3
         let idle = |g: &GameState| match &op {
             // 417: a `buy` at its cap; 658: a `warn earth` with the alert level full.
             _ if command && !at_rank(g) => Some(Idle::Full),
-            Op::Command { above: Some(_), count: 1.., .. } => Some(Idle::AtReserve),
+            Op::Command { count: 1.., .. } if loads_pads(&op) => Some(Idle::AtReserve),
             _ => None,
         };
         // Counts one run in the tab's tally and says how it went, as the line's result counts it.
@@ -1421,8 +1436,7 @@ pub(super) fn step_line(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u3
 }
 
 /// (328, 466, 487) The line's instruction with its variables' values now in it: its target's, (616) a
-/// `load` line's name's ([`variables::named`]), its own number's ([`with_var`]), a `fund` line's `up to` and (561) a
-/// `load pads` line's `above`. A
+/// `load` line's name's ([`variables::named`]), its own number's ([`with_var`]) and a `fund` line's `up to`. A
 /// condition's and an `X = value` line's readings keep theirs ([`reading`] reads them).
 pub fn resolved<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Cow<'a, Op> {
     let mut op = match variables::named(g, e) {
@@ -1437,23 +1451,16 @@ pub fn resolved<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Cow<'a, Op> {
             *up_to = Some(UpTo::N(variables::count(g, v)));
         }
     }
-    if let Op::Command { above: Some(a), .. } = &e.op {
-        if let (Some(v), Op::Command { above: Some(now), .. }) = (a.var(), op.to_mut()) {
-            *now.number_mut() = UpTo::N(variables::count(g, v));
-        }
-    }
     op
 }
 
 /// (328) The line's own number from variable `v`'s value now, whole and at least 0: a
 /// command's count, `build`'s and `buy land`'s `up to`, a verb's amount (`send science`'s down to the
-/// funnel's step, at most 100; `pay atlas`'s at most 100).
+/// funnel's step, at most 100; `pay atlas`'s and a `reserve` line's percent at most 100).
 fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
     let n = variables::count(g, v);
     match op {
-        Op::Command { command, target, up_to_rank, above, .. } => {
-            Op::Command { command, target, count: n, up_to_rank, above }
-        }
+        Op::Command { command, target, up_to_rank, .. } => Op::Command { command, target, count: n, up_to_rank },
         Op::Build { building, up_to: Some(_) } => Op::Build { building, up_to: Some(n) },
         Op::BuyLand { up_to: Some(_) } => Op::BuyLand { up_to: Some(n) },
         Op::Act { verb, target, resource, tab, amount: Some(Amount::N(_)), up_to } => {
@@ -1466,6 +1473,10 @@ fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
                 n
             };
             Op::Act { verb, target, resource, tab, amount: Some(Amount::N(n)), up_to }
+        }
+        Op::Act { verb, target, resource, tab, amount: Some(Amount::Percent(_)), up_to } => {
+            let n = n.min(crate::modules::reserves::WHOLE);
+            Op::Act { verb, target, resource, tab, amount: Some(Amount::Percent(n)), up_to }
         }
         // `X = X + STEP`: the step's value as it is (not rounded).
         Op::Set { var, mut value } => {

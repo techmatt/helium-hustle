@@ -55,7 +55,7 @@ fn a_while_checks_after_each_step_and_goes_round_from_its_bodys_end() {
     assert_eq!(at(&g), (1, 0));
     let s = r.view(&g).programs[0].status.clone().unwrap();
     assert_eq!(s.looping, Some(0));
-    assert!(s.words().contains("looping: while credits > 1000 (line 1)"), "{}", s.words());
+    assert!(s.words().contains("looping: while credits > 1k (line 1)"), "{}", s.words());
     // False after a body line: out at once, past the body, mid-body or not.
     day(&r, &mut g, false);
     assert_eq!(at(&g), (3, 0));
@@ -279,7 +279,7 @@ fn a_locked_while_passes_over_its_body_free() {
 fn a_while_reads_and_writes_as_text_nested() {
     let r = rules();
     let g = logic_open(&r);
-    let text = "while credits < 3000\n  if energy < 20%\n    idle\n  else\n    sell cloud compute\nintrospect\n";
+    let text = "while credits < 3k\n  if energy < 20%\n    idle\n  else\n    sell cloud compute\nintrospect\n";
     let p = crate::program_text::parse(&r, &g, text);
     assert!(p.lines.iter().all(|l| l.status != "red"), "{:?}", p.lines);
     assert_eq!(p.entries.iter().map(|e| e.depth).collect::<Vec<_>>(), [0, 1, 2, 1, 2, 0]);

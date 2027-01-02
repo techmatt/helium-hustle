@@ -61,6 +61,8 @@ pub struct ProjectView {
     /// A cost still owed whose set rate gets nothing from the stock (the card's "Stalled"
     /// names it, 297).
     pub starved: Shown<Option<&'static str>>,
+    /// (663) Those of `short_percents` whose reserve kept back some of what the stock could have given.
+    pub held: Shown<Vec<String>>,
     /// (409) Cost lines paid in full toward the next completion (`projects::funded_lines`):
     /// the card shows "✓ Funded" on each in place of its rate and buttons.
     pub funded: Shown<Vec<&'static str>>,
@@ -126,6 +128,10 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             }),
             days_to_done: Shown::new(skip, "days_to_done", || projects::days_to_done(r, g, p)),
             starved: Shown::new(skip, "starved", || projects::starved(r, g, p)),
+            held: Shown::new(skip, "held", || {
+                let short = g.run.project_short.get(&p.id).into_iter().flat_map(|m| m.keys());
+                short.filter(|res| g.run.project_held.contains(*res)).cloned().collect()
+            }),
             funded: Shown::new(skip, "funded", || projects::funded_lines(r, g, p)),
             unlock_text: Shown::new(skip, "unlock_text", || {
                 super::requires::apart(&p.name, condition_text(r, &p.unlock))

@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **292** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **293** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md). The page's layout: [web/SCREEN.md](../../web/SCREEN.md); its views: `docs/ui/`.
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -28,7 +28,7 @@ as are content's base costs of buildings, commands, research and projects ([cost
 | `atlas` | `cycle` | [atlas.md](atlas.md) | **Draft** ATLAS, Act 2's adversary: his notice, cycle, strength, actions, price and timeline. |
 | `programs` | `arc1` | [programs.md](programs.md), [programs-locked.md](programs-locked.md), [programs-blocks.md](programs-blocks.md), [programs-library.md](programs-library.md), [programs-verbs.md](programs-verbs.md), [programs-pads.md](programs-pads.md), [programs-startup.md](programs-startup.md), [programs-fund.md](programs-fund.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [programs-text-help.md](programs-text-help.md), [programs-variables.md](programs-variables.md), [programs-variables-text.md](programs-variables-text.md), [programs-lists.md](programs-lists.md), [programs-results.md](programs-results.md), [programs-actions.md](programs-actions.md), [commands.md](commands.md) | Programs, processors, instructions (`build`); locked lines and what unlocks them (programs-locked.md); blocks, `while` loops and `until done` (programs-blocks.md); the library and unsaved edits (programs-library.md); verbs (programs-verbs.md); the startup program (programs-startup.md); conditions and readings (programs-readings.md); the text form (programs-text.md), its completion and fixes (programs-text-help.md); variables, their types and `X = value` (programs-variables.md), text ones (programs-variables-text.md); lists and `X = LIST[key]` (programs-lists.md); line outcomes and results (programs-results.md); the actions and their refusals (programs-actions.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
-| `projects` | `drain` | [projects.md](projects.md), [projects-rewards.md](projects-rewards.md), [projects-rows.md](projects-rows.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time; the reward kinds (projects-rewards.md). |
+| `projects` | `drain` | [projects.md](projects.md), [reserves.md](reserves.md) (what the player keeps back from the drain and from loading), [projects-rewards.md](projects-rewards.md), [projects-rows.md](projects-rows.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time; the reward kinds (projects-rewards.md). |
 | `shipments` | `arc1` | [shipments.md](shipments.md) | Launch pads, loading, launching, payouts. |
 | `research` | `arc1` | [research.md](research.md), [research-rows.md](research-rows.md) | Science-bought upgrades, gated by visibility; the rows and when each shows (research-rows.md). |
 | `ideology` | `geometric` | [ideology.md](ideology.md) | Three axes, Fund commands, ranks and what each does. |

@@ -4,7 +4,6 @@
 
 use super::*;
 use crate::content::FactorOn;
-use crate::modules::shipments::PadWork;
 
 /// The command's unlock holds now.
 pub fn unlocked(g: &GameState, c: &Command) -> bool {
@@ -206,7 +205,7 @@ pub fn group_full_is_done(group: &str) -> bool {
 /// command*). `src` names the program for the breakdown; a run short of an
 /// input notes it under `short`.
 /// `work`: what a `launch pads` or `load pads` line narrows its effect to.
-pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str, work: PadWork) -> LineOutcome {
+pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str, only: Option<&str>) -> LineOutcome {
     if !unlocked(g, c) {
         return LineOutcome::Failed;
     }
@@ -269,8 +268,8 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     g.career.used_commands.insert(c.id.clone());
     match &c.effect {
         None => {}
-        Some(CommandEffect::LoadPads) => crate::modules::shipments::load(r, g, work),
-        Some(CommandEffect::LaunchFullPads) => crate::modules::shipments::launch_full(r, g, work.good),
+        Some(CommandEffect::LoadPads) => crate::modules::shipments::load(r, g, only),
+        Some(CommandEffect::LaunchFullPads) => crate::modules::shipments::launch_full(r, g, only),
         Some(CommandEffect::Dream) => crate::modules::dream::dream(r, g),
         Some(CommandEffect::Overclock { target, bonus, duration }) => {
             // Live from today's building pass (after programs).
