@@ -57,11 +57,11 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   with its first candidate, before tuning on it: the tier, autopilot, live and hands-off tests
   play Act 1's one long run and show tutorial fallout first (310 gated its levers to Act 2).
   A change to a launch pad's size, return or fuel, or to anything else the first run is played
-  by, also runs `npm run e2e`: it plays that opening (501's 80-cargo pad stalled it). e2e needs
+  by, also runs e2e (`npm run e2e:parts`, ~80 s): it plays that opening (501's 80-cargo pad stalled it). e2e needs
   a served build and no cargo beside it (web/TESTING.md).
   A change to how programs run reworks the generalist before any hands-free read: it plays
   every career up to the hand-over, so a set read behind a stalled generalist says nothing
-  about the set (430). It also runs `npm run e2e` (~2.5-3.5 min; its program sections
+  about the set (430). It also runs e2e (its program sections
   count a line's runs, and four were stale after 430) and greps the pages that state the
   rule in prose: `docs/ui/programs.md`, `docs/ui/programs-text-mode.md`, `docs/ui/programs-instructions.md`, `docs/rulings/programs-editor.md`,
   `docs/rulings/ui-cards.md` and the hovers in `web/src/ui/Commands.tsx` and

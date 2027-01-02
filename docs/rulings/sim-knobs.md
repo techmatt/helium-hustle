@@ -22,7 +22,6 @@ its other half to the generalist's `KNOBS` list: a new knob gets its line in one
 - `min_gap`, `max_gap`: the fewest and most days between looks; `min_gap` is 15 by default (433, `agents::LOOK_GAP`; 1 before), which is skilled's and medium's, and casual's is 45 (`CASUAL_GAP`), so each looks at a fixed pace.
 - `one_view` (394, on; `one_view=0` off; Matt's Dec 17 ruling: a speed-up that changes the generalist's play is kept when it is no weaker on timelines won over 48+ fresh seeds): a speed knob. A look keeps the view built before its actions (later choices read the game as it was before them), building it again only after a purchase (building, land, research), a hand launch, a pad's cargo pick, an Earth Tech pick, a Cortex point or a retirement; program seats are read from the state.
 - `no_peek` (394, off): a speed knob that changes play. Its views play no day on a copy (`Rules::agent_view_no_peek`): the resources' rates and Earth Tech's are the last played day's, a day behind and blind to the look's own actions.
-- `acts`: accepted and ignored (the live autoplayer's spec appends `acts=9`; the generalist plays every act alike).
 - `bar`: a building it never buys (content's Nth, 1-based): a measuring switch for an A/B read (277), not strategy.
 
 **Tiers** (433; `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`, `SIMPLE_KNOBS`: what a tier does not know to do)

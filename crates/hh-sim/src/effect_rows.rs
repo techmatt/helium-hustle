@@ -576,7 +576,7 @@ fn command_rows(x: &hh_core::content::Command) -> Vec<Row> {
 
 /// What an ideology rank does (515), each at rank 1: what is made of the axis's outputs, its
 /// boredom tool (a building's cap and daily cut, Dream's relief, Theorize's science), the Humanist land price,
-/// the Rationalist's Earth Tech a day and, from the config, an axis's Earth concern a day.
+/// the Rationalist's Earth Tech a day and, from the config, an axis's alert level a day.
 fn rank_rows(r: &Rules, config: &Value, axis: &str) -> Vec<Row> {
     use hh_core::modules::ideology;
     let c = content();
@@ -621,7 +621,7 @@ fn rank_rows(r: &Rules, config: &Value, axis: &str) -> Vec<Row> {
         }
     }
     if let Some(per) = fx(&param("scouts", "concern_per_rank")[axis]) {
-        v.push(row("Earth concern a day", "add").value(per));
+        v.push(row("alert level a day", "add").value(per));
     }
     v
 }

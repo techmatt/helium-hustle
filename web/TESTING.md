@@ -42,6 +42,8 @@ About 3 min (187 s in 547, a quiet box; each section prints its time): section 1
 (Act 1's opening at 10x, its fastest, through Double Duty, then the Telescope's checkpoint and the
 autopilot into Act 2), 3, 6 and 12 ~20 s each, 10 ~14 s, the rest ~1-12 s each. Game time at the
 page's speeds is most of it: what is left to cut is in 383's write-up.
+**`npm run e2e:parts` runs them all in about 80 s** (669): three browsers at once on the one served page, each
+with its own sections (`scripts/e2e-parts.mjs`). A new section goes in one of its parts.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up
 directly): a changed check's own section first. **What each section checks is `scripts/e2e.mjs`'s header**; in short, run in the
 order 1, 2, 3, 6 to 12, 5, 4. Quests are named by id in content's order, never by number.

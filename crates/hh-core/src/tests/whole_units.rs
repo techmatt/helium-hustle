@@ -1,8 +1,8 @@
 //! 651 (Matt): pads and the Mass Driver take whole units only; `speculators countdown` has no value
 //! before the career has met them; a pad line says when unpaid upkeep is why no pad was ready.
 
-use super::support::{assign, hold, own, write};
-use super::{all_lines_open, f, outcomes, rules, set, with_tech};
+use super::support::{assign, cargo, day_of as day, hold, own, write};
+use super::{all_lines_open, f, rules, set, with_tech};
 use crate::modules::{reserves, shipments, speculators};
 use crate::state::{GameState, LineOutcome as O, Reserve, ResultKind as K};
 use crate::view::Light;
@@ -19,10 +19,6 @@ fn on_pads(g: &mut GameState, goods: &[&str]) {
     set(g, "energy", "50");
 }
 
-fn cargo(g: &GameState) -> Vec<Fx> {
-    g.run.pads.iter().map(|p| p.cargo).collect()
-}
-
 fn stocks(g: &GameState) -> Vec<Fx> {
     GOODS.iter().map(|x| g.amount(x)).collect()
 }
@@ -32,14 +28,6 @@ fn words(r: &Rules, g: &GameState) -> (String, String) {
     let p = &r.view(g).programs[0];
     let pass = p.says[0].as_ref().unwrap().pass.iter().map(|s| s.plain()).collect::<Vec<_>>().join(". ");
     (p.status.as_ref().unwrap().words(), pass)
-}
-
-/// One day of `text`, by one processor.
-fn day(r: &Rules, g: &mut GameState, text: &str) -> O {
-    write(r, g, text);
-    assign(r, g, 0, 1);
-    r.advance(g, 1);
-    outcomes(g)[0].expect("ran")
 }
 
 /// Every good's fraction stays behind, and the rest of a Load goes on to the next pad.

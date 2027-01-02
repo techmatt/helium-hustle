@@ -259,8 +259,7 @@ pub(crate) fn baseline_with(edits: &[(&str, &str, serde_json::Value)]) -> Config
 /// [`all_lines_open`] adds Metaprogramming.
 pub(crate) fn logic_open(r: &crate::Rules) -> crate::GameState {
     let mut g = r.new_game(1);
-    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
-    open_if(&mut g);
+    open_logic(&mut g);
     g
 }
 
@@ -275,10 +274,20 @@ pub(crate) fn all_lines_open(r: &crate::Rules) -> crate::GameState {
 /// Act 2 ([`revealed`] on seed 7), where a run can retire, with every program line open.
 pub(crate) fn act_2_lines_open(r: &crate::Rules) -> crate::GameState {
     let mut g = revealed(r, 7);
-    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
-    open_if(&mut g);
-    open_meta(&mut g);
+    open_lines(&mut g);
     g
+}
+
+/// Opens program logic and Conditional Logic's lines on a game already begun.
+pub(crate) fn open_logic(g: &mut crate::GameState) {
+    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
+    open_if(g);
+}
+
+/// Opens every program line on a game already begun: [`open_logic`] and Metaprogramming's.
+pub(crate) fn open_lines(g: &mut crate::GameState) {
+    open_logic(g);
+    open_meta(g);
 }
 
 /// Opens `if` the way play does: the career flag Conditional Logic sets.

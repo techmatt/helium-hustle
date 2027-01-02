@@ -166,8 +166,7 @@ fn no_cargo_stops_the_mass_driver_and_keeps_what_is_aboard() {
     let mut g = with_tech(&r, &["mass_driver_tech"]);
     // Past the quests that hold launches to one good.
     crate::tests::complete_chain_before(&mut g, "qartificial_cognition");
-    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
-    g.career.flags.insert(crate::modules::programs::IF_FLAG.into());
+    super::open_logic(&mut g);
     own(&mut g, "mass_driver", 2);
     own(&mut g, "storage_depot", 5);
     let two = r.p.shipments.load_per_execution.mul_int(2);

@@ -2,7 +2,7 @@
 //! (docs/rules/programs-blocks.md, *Skipped goals*).
 
 use super::support::{at, own, own_kept, play_ready, retire, write, LANGUAGE};
-use super::{all_lines_open, logic_open, open_meta, outcomes, rules, set, set_rank};
+use super::{all_lines_open, logic_open, outcomes, rules, set, set_rank};
 use crate::state::{GameState, LineOutcome as O};
 use crate::Rules;
 
@@ -126,9 +126,7 @@ fn a_goal_under_the_run_number_counts_neither_way() {
     }
     // The timeline number likewise.
     let mut g = super::later(&r, 1);
-    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
-    open_meta(&mut g);
+    super::open_lines(&mut g);
     assert!(ends(&r, &mut g, &block("if timeline = 1")));
     assert!(!ends(&r, &mut g, &block("if timeline = 2 and credits < 1")));
 }
@@ -452,8 +450,7 @@ fn own_panels(g: &GameState) -> u32 {
 fn a_new_run_starts_with_no_mark() {
     let r = rules();
     let mut g = super::revealed(&r, 1);
-    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
+    super::open_logic(&mut g);
     write(&r, &mut g, "until done:\n  if credits < 1\n    build solar panel up to 90\n  idle");
     stock(&r, &mut g, 80);
     r.advance(&mut g, 2);

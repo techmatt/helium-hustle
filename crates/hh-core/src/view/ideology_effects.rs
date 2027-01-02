@@ -28,7 +28,7 @@ use crate::state::GameState;
 ///   Science. `value` is the rank's own factor on them, `limit` the least it ever is.
 /// - `passive`: an axis's milestone passive (283), on while its rank is at least `rank`
 ///   (`passive_rank`): `subject` × `value`.
-/// - `concern`: Earth concern + `value` a day = `step` (`concern_per_rank`) × `rank` × `factor`
+/// - `concern`: the alert level + `value` a day = `step` (`concern_per_rank`) × `rank` × `factor`
 ///   (`earth_concern_growth_mult`: Cortex talents, Society's track passive), once the concern bar has appeared.
 /// - `fade`: through the retirement gap every score halves each `value` days = `step`
 ///   (`half_life_days`) × `factor` (Friends Everywhere's modifier); no axis. Once
@@ -130,7 +130,7 @@ pub(super) fn effects(r: &Rules, g: &GameState, next: Option<&GameState>) -> Vec
                 v.push(row(Some(a), "passive", Some(passive_subject(key).to_string()), x, p.passive_rank, Fx::ZERO));
             }
         }
-        // Earth concern a day from the axis's positive ranks (its term of scouts.rs
+        // The alert level a day from the axis's positive ranks (its term of scouts.rs
         // `concern_terms`), once the bar shows: the first scout has come, or timeline 1 is over
         // (329: before it Space has no Alert card to name).
         let per = r.p.scouts.concern_per_rank.get(a).copied().unwrap_or(Fx::ZERO);

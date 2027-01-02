@@ -2,7 +2,7 @@
 //! is taken in, Silence ATLAS's silence, the `pick` line's outcomes, and that nothing names it before
 //! it opens.
 
-use super::support::{assign, cheat, nearly_paid, own, put_ok, retire, why, write};
+use super::support::{block_ends, cheat, line_day, nearly_paid, own, put_ok, retire, strings, write};
 use super::{baseline_with, f, fall, later, outcomes, rules, set};
 use crate::action::{Action, Cheat};
 use crate::content::{content, ChorusEffect};
@@ -61,9 +61,7 @@ fn eve_of_the_win() -> GameState {
 /// A later timeline with Chorus Tech open and every program line open.
 fn game(r: &Rules) -> GameState {
     let mut g = later(r, 7);
-    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
-    super::open_meta(&mut g);
+    super::open_lines(&mut g);
     g.career.flags.insert(cortex::UNLOCK_FLAG.into());
     open(&mut g);
     g
@@ -127,17 +125,13 @@ fn a_fall_opens_nothing() {
     assert!(!chorus::open(&g) && !tile(&r, &g));
 }
 
-/// Bar 4: with the game as it stands the day before the win, no word of Chorus Tech's in the view,
-/// the instructions, or what is completed from a letter. `names` (every content id with its name, for
-/// the page's lookups) holds them as it holds every name not met yet, and the Buildings panel's Core
-/// group (a `category`) is no core of these.
+/// With the game as it stands the day before the win, no word of Chorus Tech's in the view
+/// ([`strings`]), the instructions, or what is completed from a letter.
 #[test]
 fn nothing_names_it_before_the_first_win() {
     let r = rules();
     let mut g = eve_of_the_win();
-    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
-    super::open_meta(&mut g);
+    super::open_lines(&mut g);
     for p in ["research", "projects"] {
         g.run.enabled_panels.insert(p.into());
     }
@@ -168,18 +162,7 @@ fn nothing_names_it_before_the_first_win() {
     let sent = |x: &serde_json::Value| x["upgrades"].as_array().unwrap().iter().any(|u| u["id"] == CORE_ROW);
     let tracks = v["earth_tech"]["tracks"].as_array().unwrap();
     assert!(tracks.len() == 4 && !tracks.iter().any(sent), "the Fringe row isn't sent at all");
-    let mut said: Vec<String> = Vec::new();
-    let mut walk = vec![("view".to_string(), v)];
-    while let Some((at, x)) = walk.pop() {
-        match x {
-            serde_json::Value::String(s) => said.push(format!("{at}: {s}")),
-            serde_json::Value::Array(xs) => walk.extend(xs.into_iter().map(|x| (at.clone(), x))),
-            serde_json::Value::Object(m) => walk.extend(
-                m.into_iter().filter(|(k, _)| k != "names" && k != "category").map(|(k, x)| (format!("{at}.{k}"), x)),
-            ),
-            _ => {}
-        }
-    }
+    let mut said = strings(v);
     let typed = crate::program_text::instructions(&r, &g, "", 0);
     said.push(serde_json::to_string(&typed).unwrap());
     for text in ["pick ", "pick b", "pick l", "if c", "if free ", "X = c", "research r", "fund c", "buy c"] {
@@ -320,7 +303,7 @@ fn the_fringe_row_is_an_empty_slot_until_chorus_tech_opens() {
     assert_eq!(chorus::free(&r, &g), 2);
 }
 
-/// The sim players, the golden game and the content hold no second source that repeats (Matt, Jan 1; 665).
+/// Each of the three sources gives one core a timeline, and Core Reconstruction doesn't repeat (Matt, Jan 1; 665).
 #[test]
 fn every_source_gives_one_core_a_timeline() {
     let r = rules();
@@ -512,34 +495,24 @@ fn silence_atlas_ends_him_until_the_next_timeline() {
 
 // ---- the `pick` line ----
 
-/// A day of `text` in program A with `n` processors: its first line's outcome, why, and the light.
-fn day(r: &Rules, g: &mut GameState, text: &str, n: u32) -> (Option<O>, Option<String>, Light) {
+/// Data Centers and the power for them, paid up.
+fn powered(g: &mut GameState) {
     own(g, "data_center", 4);
     own(g, "solar_panel", 30);
-    write(r, g, text);
-    assign(r, g, 0, n);
-    r.advance(g, 1);
-    let light = r.view(g).programs[0].status.as_ref().unwrap().light;
-    (outcomes(g)[0], why(g, 0), light)
 }
 
-/// Whether `until done:` over `text` ends within a few passes.
+fn day(r: &Rules, g: &mut GameState, text: &str, n: u32) -> (Option<O>, Option<String>, Light) {
+    powered(g);
+    line_day(r, g, text, n)
+}
+
 fn ends(r: &Rules, g: &GameState, text: &str) -> bool {
     let mut g = g.clone();
-    own(&mut g, "data_center", 4);
-    own(&mut g, "solar_panel", 30);
-    write(r, &mut g, &format!("until done:\n  {text}\nidle"));
-    assign(r, &mut g, 0, 1);
-    for _ in 0..8 {
-        r.advance(&mut g, 1);
-        if outcomes(&g)[2].is_some() {
-            return true;
-        }
-    }
-    false
+    powered(&mut g);
+    block_ends(r, &g, text)
 }
 
-/// The report's table, a row at a time.
+/// Each outcome of the line: what it did, why, and its light.
 #[test]
 fn a_pick_line_goes_as_an_earth_tech_pick_does() {
     let r = rules();

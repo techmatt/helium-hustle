@@ -3,15 +3,12 @@
 
 use std::collections::BTreeMap;
 
-use super::support::{idle_yards, retire};
+use super::scouts::calendar_out;
+use super::support::{idle_yards, retire, swarm};
 use super::{baseline_with, revealed, rules};
 use crate::modules::{scouts, timeline};
-use crate::state::{Point, Swarm};
+use crate::state::Point;
 use crate::{Config, Fx, GameState, Rules};
-
-fn swarm(g: &GameState) -> &Swarm {
-    &g.saga.timeline.as_ref().unwrap().swarm
-}
 
 /// A scout's moves in order: its days (set off, landed, leaves), its drawn point and where it went.
 type Path = Vec<(u64, u64, u64, Point, Point)>;
@@ -142,9 +139,7 @@ fn an_extra_retirement_changes_no_later_timelines_prices() {
             retire(&r, &mut g);
             one.push(swings(&g));
         }
-        while g.saga.ended == 0 {
-            timeline::tick(&r, &mut g);
-        }
+        calendar_out(&r, &mut g);
         assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
         let mut two = vec![swings(&g)];
         for _ in 0..3 {
@@ -181,9 +176,7 @@ fn a_loaded_game_plays_as_one_never_saved() {
             r.advance(g, 60);
             retire(&r, g);
             if step == 3 {
-                while g.saga.ended == 0 {
-                    timeline::tick(&r, g);
-                }
+                calendar_out(&r, g);
             }
         }
         assert_eq!(never, saved, "step {step}");

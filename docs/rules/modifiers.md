@@ -28,7 +28,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `insight_carry_mult` | the Hands-free timelines row (532, [achievements.md](achievements.md)) | the share of the Insight record a new timeline starts with ([timeline-records.md](timeline-records.md)) |
 | `boredom_growth_mult` | the Abstract Theorems research (each tier, for its run, 367), Cortex | boredom growth |
 | `ideology_cross_mult` | Earth Tech (Unity), Cortex | Fund's cross-penalty on the other axes |
-| `credit_income_mult` | Fringe Dividends, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
+| `credit_income_mult` | Fringe Dividends, Society Axiom (Earth Tech), Cortex, Market Foresight (Chorus Tech, [chorus.md](chorus.md)) | Every credit the rules pay but a project's fixed ones |
 | `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), the Orbital Drydock's copies ([projects-rows.md](projects-rows.md)), Cortex, the Nationalist rank-10 passive ([ideology.md](ideology.md)), Achievements row 4 | Earth's warship points a year |
 | `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's ([production.md](production.md)) and the swarm's intel growth ([scouts.md](scouts.md)) |
 | `warship_strength_mult` | Earth Tech (Aerospace's track passive) | human ships' hull and fire |

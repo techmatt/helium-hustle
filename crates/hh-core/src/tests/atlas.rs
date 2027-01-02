@@ -210,8 +210,7 @@ fn the_pay_atlas_line_sets_the_share() {
     let r = rules();
     let mut g = cycling(&r, "300");
     let line = |s: &str| vec![crate::state::Entry::new(parse_line(s).unwrap().0)];
-    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
+    super::open_logic(&mut g);
     g.run.programs[0].processors = 1;
     put_ok(&r, &mut g, line("pay atlas 30%"));
     r.advance(&mut g, 1);

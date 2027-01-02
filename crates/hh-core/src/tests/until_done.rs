@@ -218,8 +218,7 @@ fn a_repeated_lines_failed_run_moves_on_in_the_block() {
 fn restart_mid_until_done_goes_to_line_one_and_keeps_the_run_hands_free() {
     let r = rules();
     let mut g = super::revealed(&r, 1);
-    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
+    super::open_logic(&mut g);
     put(
         &r,
         &mut g,

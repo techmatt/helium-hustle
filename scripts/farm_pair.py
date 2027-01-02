@@ -92,6 +92,15 @@ def days_a_run(f):
     return mean(r["days"] for r in runs[:-1] or runs) if runs else None
 
 
+def last_run(f):
+    """The days from the last run's start to the arrival, which cuts it (`days a run` leaves it out); None with no arrival fought."""
+    runs = f["end"]["chronicle"]["runs"]
+    if not runs or not f["battles"]:
+        return None
+    arrival = (f["battles"][0]["year"] - f["start_year"]) * f["days_per_year"]
+    return max(0, arrival - runs[-1]["start"]["day"])
+
+
 def a_day(*keys):
     """Runs of commands a day played: as a processor runs one a day, the processors on them."""
     return lambda f: sum(r.get(k, 0) for r in played(f) for k in keys) / sum(r["days"] for r in played(f)) if played(f) else None
@@ -129,6 +138,7 @@ MEASURES = {
     "runs": lambda f: f["runs"],
     # (657: the boredom tools, over the days played.)
     "days a run": days_a_run,
+    "last run, days": last_run,
     "Dreams a day": a_day("dreams"),
     "Dream and Theorize processors": a_day("dreams", "theorizes"),
     "Gardens a run": gardens,

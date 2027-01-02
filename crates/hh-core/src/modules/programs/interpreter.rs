@@ -1235,7 +1235,7 @@ fn note_runs(
 /// the chain's next `else if`, or into an `else`'s body, when one follows). Any other line runs once per processor, one run after
 /// another, each paying its own costs: the runs end early at a run that finds nothing
 /// left to do (done: an `up to N` at its target, a goal already held, no pad left; but a
-/// `buy` found full goes on, 417's "bought 1 of 3, at cap") or when a run cuts the
+/// `buy` found full, or 658 a `warn earth` with the alert level full, goes on, 417's "bought 1 of 3, at cap") or when a run cuts the
 /// program's processors below the runs done. Then the pointer moves once (a repeated
 /// command line after `count` days) and every `while` around the line is checked again,
 /// once ([`land`]). A whole loop of free lines idles the day. (524) The `var` lines at the top are no
@@ -1287,16 +1287,17 @@ pub(super) fn step_line(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u3
         // (413) Blocks never fail: no result of their own.
         let block = matches!(op, Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {});
         // (430) Any line but a block runs once per processor running on the program today.
-        // A command but a pad line: done with no rank to reach, it was a `buy` found full (417).
         let command = matches!(&op, Op::Command { count, .. } if *count > 0) && !pads_line(&op);
         // 431: a Fund line with `up to rank K`: done at its target ends the day's runs, as
         // an `up to N` line's does.
         let ranked = matches!(&op, Op::Command { up_to_rank: Some(_), .. });
         let at_rank = |g: &GameState| ranked && held(r, g, &op) == Some(true);
+        // A done run of a command with no rank reached was done at a cap, not at a goal: 417, a `buy` found
+        // full; 658, a `warn earth` with the alert level full.
+        let capped = |g: &GameState| command && !at_rank(g);
         // Why a done run had nothing to do, for a line that counts those apart.
         let idle = |g: &GameState| match &op {
-            // 417: a `buy` at its cap; 658: a `warn earth` with the alert level full.
-            _ if command && !at_rank(g) => Some(Idle::Full),
+            _ if capped(g) => Some(Idle::Full),
             Op::Command { count: 1.., .. } if loads_pads(&op) => Some(Idle::AtReserve),
             _ => None,
         };
@@ -1388,9 +1389,9 @@ pub(super) fn step_line(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u3
                 return None;
             };
             // Nothing left to do: the day's runs end here, a later one unmarked (the line
-            // did what there was). 417: a `buy` found full is counted, each run.
+            // did what there was). 417: one done at a cap is counted, each run.
             let spent = outcome == LineOutcome::Failed && unfit.is_some();
-            let ends = (outcome == LineOutcome::Done && (!command || at_rank(g))) || spent;
+            let ends = (outcome == LineOutcome::Done && !capped(g)) || spent;
             if ends && day.runs > 0 {
                 // 561: a Load short of energy after one that ran is a run skipped, and counted;
                 // pads left full by a Launch that ran are not named, as with one processor.
@@ -1450,9 +1451,8 @@ pub(super) fn step_line(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u3
             Op::Command { count, .. } => *count,
             _ => 1,
         };
-        // 431: at its rank the line is through, whatever days its count has left. 658: so is a
-        // `warn earth` once the alert level is full, which never falls in a timeline.
-        let met = at_rank(g) || (warns(&op) && crate::modules::scouts::alert_full(r, g));
+        // 431, 658: a repeated line whose goal is met is through, whatever days its count has left.
+        let met = count > 1 && goal_met(r, g, &op) == Some(true);
         note_runs(g, (i, line), &short, (shown, why), &day, count);
         let p = &mut g.run.programs[i];
         p.step += 1;

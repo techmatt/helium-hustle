@@ -103,7 +103,7 @@ pub const USAGE: &str = "usage:
               [--config F] [--set module.key=value]... [--threads T] [--fresh] [--window DAYS [--follow]] [--last-run N]
                                                    the ideology players (skilled: the skilled player committed to the axis; medium: the skilled player less what medium does not know to do, committed to it): run and day each first reaches rank 5, the parity bars (--fresh: medium from a new game; --window: then on to that run's retirement or DAYS, what it made; --follow: then on until the Telescope completes; --last-run N, with --window and --follow: play to run N's end, the Telescope done or not, and table what it paid and what run N made)
   hh-sim speed                                     native engine speed (ticks/s)
-  hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log, with a row a run (--today: best-effort on today's rules)
+  hh-sim playlog LOG.jsonl [--json] [--milestones F] [--today]   replay and measure a human's play log, with a row a run (--today: best-effort on today's rules)
   hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled [--agent SPEC]: the log's record beside the skilled player (or SPEC) alone, no replay]
                                                    the sim players on the log's game, beside the human
   hh-sim checkpoints make [--seed S | --find FIRST..LAST [--all] [--threads T]] [--dir D] [--root R]
@@ -457,20 +457,18 @@ fn run_game(o: &Opts) -> Result<String, Fail> {
     }
 }
 
-/// `hh-sim playlog LOG [--json] [--milestones F] [--human-models F] [--today]`: replays
+/// `hh-sim playlog LOG [--json] [--milestones F] [--today]`: replays
 /// a human's play log and measures it as the ladder measures an agent; `--today` plays
 /// its actions best-effort on today's rules instead ([`playlog::replay_today`]).
 fn playlog_cmd(args: &[String]) -> Result<String, Fail> {
     let (mut path, mut json, mut today) = (None, false, false);
     let mut milestones = MILESTONES.to_string();
-    let mut humans = HUMANS.to_string();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--json" => json = true,
             "--today" => today = true,
             "--milestones" => milestones = it.next().ok_or(Fail::Usage("--milestones needs a value".into()))?.clone(),
-            "--human-models" => humans = it.next().ok_or(Fail::Usage("--human-models needs a value".into()))?.clone(),
             f if f.starts_with("--") => return usage(format!("playlog: unknown option {f:?}")),
             f if path.is_none() => path = Some(f.to_string()),
             f => return usage(format!("playlog: one log at a time (also given {f:?})")),
@@ -489,7 +487,6 @@ fn playlog_cmd(args: &[String]) -> Result<String, Fail> {
         });
     }
     let ms = load_milestones(&milestones)?;
-    let pf = load_humans(&humans)?;
     let r = playlog::replay(&log, &ms).map_err(|e| Fail::Check(format!("{path}: replay failed: {e}")))?;
     let out = if json {
         serde_json::json!({
@@ -508,7 +505,7 @@ fn playlog_cmd(args: &[String]) -> Result<String, Fail> {
         .to_string()
             + "\n"
     } else {
-        playlog::report(&path, &log, &r, ms, pf)
+        playlog::report(&path, &log, &r, ms)
     };
     match r.matches {
         Some(false) => Err(Fail::Check(out)),

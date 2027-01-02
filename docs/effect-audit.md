@@ -32,7 +32,7 @@ same item.
 
 A card per source, a row per effect: projects, research, Earth Tech (rows, parts, add-ons
 and track levers), Cortex talents, buildings, commands, quests and events, achievements
-(their rows and the wave achievements), and each ideology's ranks and passive. `kind-unused` also covers the gates: a condition,
+(their rows and the wave achievements), each ideology's ranks and passive, and Chorus Tech's picks (their text, in `content/panels.json`, is read by hand). `kind-unused` also covers the gates: a condition,
 requirement, visibility or trigger kind no row uses.
 
 Not covered, and read by hand when their text changes: text with no effect data beside it

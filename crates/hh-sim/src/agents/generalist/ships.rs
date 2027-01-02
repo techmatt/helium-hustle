@@ -13,8 +13,8 @@ impl Generalist {
     /// the arrival (its credits earned so far over the days it has run, gaps counted), plus the credits
     /// on hand. Every class passes with the knob at 0, before the timeline has earned anything,
     /// or with no timeline. (A first form read the pace off the credits paid into ships: one
-    /// slow start held every class shut, and the ships' pace stayed at nothing.) A class not
-    /// begun asks the same of each good: that what it costs past what is on hand comes in that share of the days left,
+    /// slow start held every class shut, and the ships' pace stayed at nothing.) A class with no
+    /// credits paid yet asks the same of each good: that what it costs past what is on hand comes in that share of the days left,
     /// from what the base makes of it past what it eats and the one a day a processor buys. (The launches' fuel and the
     /// gaps aren't counted: the percent leaves room for them.) (657: casual paid all of a
     /// Cutter's credits in most timelines and never its propellant).
@@ -44,9 +44,9 @@ impl Generalist {
         };
         move |x: &hh_core::view::ProjectView| {
             // (By credits: excess production flows into every open class on its own.)
-            let begun = x.progress.get("credits").is_some_and(|n| *n > Fx::ZERO);
+            let credits_begun = x.progress.get("credits").is_some_and(|n| *n > Fx::ZERO);
             let goods = || x.costs.keys().all(|r| r == "credits" || comes(r, owed(x, r)));
-            !on || (owed(x, "credits") <= budget && (begun || goods()))
+            !on || (owed(x, "credits") <= budget && (credits_begun || goods()))
         }
     }
 
@@ -120,7 +120,7 @@ pub(super) fn started_ship(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView)
     v.projects
         .iter()
         .filter(|x| open_class(x) && super::super::fundable(x))
-        .filter(|x| x.progress.values().any(|n| *n > Fx::ZERO) && obtainable(v, x) && reach(x))
+        .filter(|x| paid_into(x) && obtainable(v, x) && reach(x))
         .map(|x| (priced(&x.progress) * Fx::from_int(1000) / priced(&x.costs).max(Fx::ONE), x.id))
         .max_by_key(|o| o.0)
         .map(|o| o.1)

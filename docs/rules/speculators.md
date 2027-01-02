@@ -4,8 +4,8 @@ The first adversary, met in Act 1: a crowd on each tradeable good's market, whic
 its launches pay ([demand.md](demand.md)). They come in waves on a fixed countdown, each sized by
 the credits the run earned lately. Nothing about them is random, and all of it is the run's: a
 retirement or a fall starts with no crowds, no credits counted and a full countdown. Matt's
-rulings: [../rulings/adversaries.md](../rulings/adversaries.md). The other adversary is
-[ATLAS](atlas.md).
+rulings: [../rulings/adversaries.md](../rulings/adversaries.md). The other adversaries are
+[ATLAS](atlas.md) and [CIPHER](cipher.md).
 
 ## Rules
 

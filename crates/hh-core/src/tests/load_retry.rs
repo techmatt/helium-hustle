@@ -1,15 +1,14 @@
 //! (645) A `load` line that broke runs again once it is fixed (docs/rules/programs-actions.md, *A broken load
 //! run again*). `resume` does what the page does as play goes on from a break.
 
-use super::support::{assign, lines, LANGUAGE};
+use super::support::{assign, at, lines, LANGUAGE};
 use super::{outcomes, rules};
-use crate::modules::{economy, programs};
+use crate::modules::programs;
 use crate::state::{Entry, GameState, LineOutcome as O, VarValue};
 use crate::{Action, Rules, Session};
 
 fn game(r: &Rules) -> GameState {
     let mut g = super::blank_lines::game(r);
-    economy::refresh(&mut g);
     // Something saved, so a missing name is a missing name.
     save(r, &mut g, "Bee", "2x idle");
     assign(r, &mut g, 0, 1);
@@ -59,10 +58,6 @@ fn resume(r: &Rules, g: &mut GameState) {
 
 fn day(r: &Rules, g: &mut GameState) {
     r.advance(g, 1);
-}
-
-fn at(g: &GameState) -> u32 {
-    g.run.programs[0].entry
 }
 
 fn holds_bee(g: &GameState, tab: usize) -> bool {

@@ -162,7 +162,7 @@ pub fn names_exist(op: &Op) -> bool {
         Reading::Owned { building } => c.building(building).is_some(),
         Reading::IdeologyRank { axis } => crate::content::AXES.contains(&axis.as_str()) || var(axis),
         Reading::TechLevel { track } => c.earth_tech_track(track).is_some(),
-        Reading::Countdown { adversary } => crate::modules::adversaries::COUNTING.contains(&adversary.as_str()),
+        Reading::Countdown { adversary } => crate::modules::adversaries::ADVERSARIES.contains(&adversary.as_str()),
         Reading::AtlasNext { action } => crate::modules::atlas::ACTIONS.contains(&action.as_str()),
         Reading::Researched { research } => c.research_item(research).is_some(),
         Reading::Complete { project } => c.project(project).is_some() || var(project),
@@ -282,7 +282,7 @@ pub(crate) fn check_reading(r: &Rules, reading: &Reading) -> Result<(), String> 
             return r.p.shipments.base_values.contains_key(good).then_some(()).ok_or_else(|| not_traded(good));
         }
         Reading::Countdown { adversary } => {
-            return crate::modules::adversaries::COUNTING
+            return crate::modules::adversaries::ADVERSARIES
                 .contains(&adversary.as_str())
                 .then_some(())
                 .ok_or_else(|| format!("unknown adversary {adversary:?}"));

@@ -15,6 +15,7 @@ pub(super) fn game(r: &Rules) -> GameState {
     let mut g = all_lines_open(r);
     g.run.buildings.insert("data_center".into(), Holding::starting(3));
     g.run.buildings.insert("solar_panel".into(), Holding::starting(10));
+    crate::modules::economy::refresh(&mut g);
     g
 }
 

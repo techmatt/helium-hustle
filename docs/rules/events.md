@@ -84,7 +84,7 @@ for the chain's active quest).
 this run fires if its trigger has happened and its condition holds. Each fires at most once
 per run, and again in the next run (its fired mark is per run); one marked `once` fires at most
 once a career (it is skipped once the career has seen it). One triggered by a quest
-completed earlier in the same check can fire that same day. A new system's card (594; on `scene_come`, `ships_open` or `retirement_near`, or naming an `after_quest`)
+completed earlier in the same check can fire that same day. A new system's card (`Event::is_card`, 594; on `scene_come`, `ships_open`, `retirement_near`, `battle_won` or `adversary_here`, or naming an `after_quest`)
 is also checked as the calendar moves (the day's step 17, after a retirement's gap), so it fires with its scene.
 
 **Firing** records the event as fired this run (research `event_completed` reads it,

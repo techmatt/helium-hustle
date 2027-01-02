@@ -49,14 +49,15 @@ fn repeated(g: &hh_core::GameState) -> [u32; REPEATED.len()] {
 }
 
 pub const USAGE: &str = "\
-  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert|simple|earth-first|own-ships] [--ideology AXIS|none] [--spec SPEC]
+  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert|simple|earth-first|own-ships] [--ideology AXIS|none] [--plan O,O,...] [--spec SPEC]
                    [--max-ticks T] [--config F] [--set module.key=value]... [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
                    [--from STATE [--row ROW]] [--save STATE] [--lean] [--stop-won]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;
                                                    --plan credits,insight,fleet (659): an objective a timeline, the last one held
                                                    (credits, insight, fleet), in place of the tier's own plan;
-                                                   --ideology AXIS holds for every timeline, none takes each objective's
+                                                   --ideology AXIS holds for every timeline, none (the default) takes each objective's;
+                                                   --spec SPEC: any agent's spec (docs/agents.md), in place of --player and --ideology (282);
                                                    --knobs: more of the player's knobs (the generalist's, `generalist::KNOBS`),
                                                    after the tier's and --earth-tech's, a later one winning;
                                                    --earth-tech: in Act 2 the player also sends PERCENT of its science and
@@ -107,7 +108,8 @@ pub struct Fall {
     /// Earth Tech at the arrival (237): each open track's rows reached and its points.
     pub earth_tech: EarthTechRead,
     /// What the timeline completed and the year (258): each quest, then each of
-    /// [`TRACKED_PROJECTS`] as `project:<id>`, and each completion of [`REPEATED`]'s (448).
+    /// [`TRACKED_PROJECTS`] as `project:<id>`, and each completion of [`REPEATED`]'s (448). Every other
+    /// project: `end.chronicle.pins`.
     pub done: Vec<(String, i64)>,
     /// The timeline's launches (each weighted by how full) as each quest completed, and
     /// `end` at its end (299: Feed the Shipyards' read).
@@ -658,16 +660,20 @@ impl Watch for Falls {
             }
             if g.career.completed_quests.len() != self.quests.len() {
                 let new: Vec<String> = g.career.completed_quests.difference(&self.quests).cloned().collect();
-                // Events check before the timeline ends within a tick, so a quest the end
-                // completes (battle_won, wave_won, fell) lands on the next tick: the ended
-                // timeline's, at its end year.
+                // The quest a win completes lands on the tick the timeline ends (609), with the next
+                // timeline begun; what else the end brings about (a fall's) lands on the next tick.
+                // Both are the ended timeline's, at its end year.
+                let over = g.saga.history.last().filter(|_| g.saga.ended > ended);
                 match self.falls.last_mut().filter(|_| self.just_fell) {
                     Some(f) => f.done.extend(new.into_iter().map(|q| (q, f.end.year))),
                     None => {
-                        let l = g.saga.timeline.as_ref().map_or(0, |t| t.launches.floor_int());
+                        let (at, l) = match over {
+                            Some(e) => (e.year, e.launches.floor_int()),
+                            None => (y, g.saga.timeline.as_ref().map_or(0, |t| t.launches.floor_int())),
+                        };
                         for q in new {
                             self.launches.push((q.clone(), l));
-                            self.done.push((q, y));
+                            self.done.push((q, at));
                         }
                     }
                 }
@@ -1188,6 +1194,23 @@ mod tests {
         };
         assert_eq!((flag(&["--json", "--lean"]), flag(&[])), (Ok(true), Ok(false)));
         assert!(flag(&["--lean"]).is_err(), "the text report prints every read: --lean is for --json");
+    }
+
+    /// (669) The quest a win completes is the won timeline's, at its end year: the next timeline has
+    /// begun by the tick the watch sees it.
+    #[test]
+    fn a_wins_quest_is_recorded_in_the_won_timeline() {
+        let mut s = Session::resume(crate::checkpoints::test_game("act2_start")).unwrap();
+        s.state.saga.timeline.as_mut().unwrap().number = 2; // Timeline 1's wave 2 can't be beaten.
+        for cheat in [hh_core::Cheat::Warships { count: 400 }, hh_core::Cheat::ToArrival] {
+            s.apply(&hh_core::Action::Cheat { cheat }).unwrap();
+        }
+        let mut agent = agents::build(&live::spec("simple", "none").unwrap(), 7).unwrap();
+        let mut w = falls(&s, 1, None);
+        drive(&mut s, agent.as_mut(), 40_000, &mut w).unwrap();
+        let f = &w.falls[0];
+        let won = f.done.iter().find(|(q, _)| q == "qsilenced").expect("the battle was won");
+        assert_eq!(won.1, f.end.year);
     }
 
     /// (375) `--from` reads its state through the farm's tree, `{seed}` naming one state a

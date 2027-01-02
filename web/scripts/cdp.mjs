@@ -9,7 +9,7 @@
 //                    opens `opts.url` as given, so pass `pageUrl()`'s for `?dev`): waitFor, load, click, panel (a panel or a takeover:
 //                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant, ownKept (the program language and fast speeds, free)...,
 //                    startScenario, readScene, noticeText, padNumbers (a launch's fuel, a Load, a pad's capacity), view (the engine's view), closeTakeover, the Programs view's openText, programTab, writeProgram and
-//                    saveProgram, a real click, pointer and keys: clickAt, hover (a hover card), press and type, clickTalent (the Cortex),
+//                    saveProgram, a real click, pointer and keys: clickAt, hover (a hover card), press and type, typeInto (a field), clickTalent (the Cortex),
 //                    and the Act 2 routes: clearModals, checkpoint (a quest id:
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
 //                    `act2_start`, `mid_act2`, `act3_start`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival,
@@ -688,6 +688,22 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await send('Input.dispatchKeyEvent', { type: typed ? 'keyDown' : 'rawKeyDown', ...p, ...(typed ? { text: typed } : {}), ...(commands ? { commands } : {}) });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', ...p });
   };
+  /** A field filled as a player does: clicked (so its focus events fire, which headless a scripted `focus()`
+   * doesn't do before any real input), `text` put in, and `key` pressed. */
+  const typeInto = async (sel, text, { key = 'Enter' } = {}) => {
+    const at = await evaluate(`(() => {
+      const e = document.querySelector(${q(sel)});
+      if (!e) return null;
+      e.scrollIntoView({ block: 'center' });
+      const r = e.getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    })()`);
+    if (!at) throw new Error(`no field ${sel}`);
+    await clickAt(...at);
+    await send('Input.insertText', { text });
+    await press(key);
+    await sleep(250);
+  };
   /** Types `s` into the focused field, a key a character. */
   const type = async (s) => {
     for (const c of s) {
@@ -848,6 +864,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     writeProgram,
     saveProgram,
     clickAt,
+    typeInto,
     hover,
     clickTalent,
     press,

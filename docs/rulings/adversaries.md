@@ -14,7 +14,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   (191) and the speculators' part of 306's timing.
   - **One kind of speculator:** a crowd on each good's market. No count of speculators present, no
     arrivals, departures or marks. "Speculators" is the only noun for them.
-  - **No Attention anywhere,** for either adversary. What ATLAS's card called Attention is his
+  - **No Attention anywhere,** for any adversary. What ATLAS's card called Attention is his
     **Strength**, read from land, in code, view, UI and help.
   - **Waves on a fixed countdown,** with no randomness and no speed-up. A wave's size follows the
     credits earned this run over the days behind it (every credit that is earned: no grants,

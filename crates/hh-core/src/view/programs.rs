@@ -28,7 +28,7 @@ pub struct ProgramView {
     pub processors: u32,
     /// (666) The processors CIPHER took out of it, which come back to it; not in `processors`.
     pub hacked: u32,
-    /// Of those, the ones running: fewer while Data Centers go unpaid.
+    /// Of `processors`, the ones running: fewer while Data Centers go unpaid.
     pub running: u32,
     /// The line the program's next day starts at, the pointer's or (645) one run again before it, and
     /// days done of it (a repeated command line).
@@ -127,7 +127,7 @@ pub struct ResultView {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub so_far: bool,
     /// (417) A `buy` that found its resource full this pass (done): "success: already full",
-    /// "partial: bought 1 of 3, at cap".
+    /// "partial: bought 1 of 3, at cap"; (658) or a `warn earth` of several runs that found the alert level full.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub at_cap: bool,
     /// (581) Its runs that were skipped, for its reason.
@@ -138,7 +138,7 @@ pub struct ResultView {
 /// (413) Program `i`'s line `l`'s result `res` (this pass's, or 543 the kept one), from its runs (`state::Runs`, 430: a
 /// line runs once per processor, a repeated command line on each of its days): every run in
 /// full, success; none that did something, failed (or skipped, with no failure; 417: success
-/// when every one was a `buy` at its cap); some, partial.
+/// when every one was done at a cap, `Idle::Full`); some, partial.
 fn result_view(r: &Rules, g: &GameState, (i, l): (usize, usize), p: &Program, res: &LineResult) -> ResultView {
     let k = format!("program:{i}:{l}");
     let mut v = ResultView {
@@ -808,6 +808,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
     // 376: every resource shown at any point this career; one not shown now is listed grayed
     // (`unavailable`), read as it is (none held reads 0).
     let shown = || resources.iter().filter(|x| x.known);
+    let traded = || shown().filter(|x| r.p.shipments.base_values.contains_key(x.id));
     let hidden: std::collections::BTreeSet<&str> = resources.iter().filter(|x| !x.visible).map(|x| x.id).collect();
     // `item`: a per-thing gauge's thing, named in its group's dropdown.
     let mut add_as = |reading: Reading, item: Option<&str>| {
@@ -895,14 +896,14 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             }
         }
         if research::reveals_demand(g) {
-            for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
+            for res in traded() {
                 let reading = Reading::Demand { good: res.id.to_string() };
                 add_as(reading, Some(res.name));
             }
         }
         // 483: once a wave has landed this run, as the Launch Pads panel shows the crowds.
         if crate::modules::speculators::landed(g) {
-            for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
+            for res in traded() {
                 let reading = Reading::Speculators { good: res.id.to_string() };
                 add_as(reading, Some(res.name));
             }
@@ -911,7 +912,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         if crate::modules::speculators::met(g) {
             add_as(Reading::Countdown { adversary: crate::modules::adversaries::SPECULATORS.to_string() }, None);
             if research::reveals_forecast(g) {
-                for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
+                for res in traded() {
                     let reading = Reading::WaveTarget { good: res.id.to_string() };
                     add_as(reading, Some(res.name));
                 }

@@ -2,7 +2,7 @@
 //! timeline's first day, it pays and raises the alert level, and with the bar full it is done at no cost.
 //! Beside it, what the Telescope alone builds by the first scout and what a full bar makes in a timeline.
 
-use super::scouts::calendar_to;
+use super::scouts::{calendar_out, calendar_to};
 use super::support::{at, execute, lines, own, until, why, write};
 use super::{baseline_with, f, outcomes, revealed, rules, set};
 use crate::fx::Fx;
@@ -16,25 +16,14 @@ const WARN: &str = "warn_earth";
 fn one(r: &Rules) -> GameState {
     let mut g = revealed(r, 3);
     g.career.completed_quests.insert("qdeep_space_telescope".into());
-    g.career.flags.insert(programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
+    super::open_logic(&mut g);
     g
-}
-
-/// The calendar on to the running timeline's end.
-fn fall(r: &Rules, g: &mut GameState) {
-    let ended = g.saga.ended;
-    while g.saga.ended == ended {
-        timeline::tick(r, g);
-    }
 }
 
 /// Timeline 2's first day, with the lines `until done` and `if` open.
 fn second(r: &Rules) -> GameState {
     let mut g = one(r);
-    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
-    calendar_to(r, &mut g, arrival);
-    fall(r, &mut g);
+    calendar_out(r, &mut g);
     g
 }
 
@@ -99,7 +88,7 @@ fn a_timeline_one_with_no_scout_still_opens_space_in_the_next() {
     let mut g = one(&r);
     let arrival = g.saga.timeline.as_ref().unwrap().arrival;
     g.saga.timeline.as_mut().unwrap().day = arrival - 1;
-    fall(&r, &mut g);
+    calendar_out(&r, &mut g);
     assert_eq!(shown(&r, &g), [true; 4]);
 }
 

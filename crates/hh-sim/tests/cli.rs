@@ -776,7 +776,7 @@ fn timelines_takes_the_players_knobs() {
     let cfg = baseline();
     let t = |k: &str| run(&args(&["timelines", "--config", &cfg, "--timelines", "0", "--json", "--knobs", k]));
     let out = t("min_gap=5").unwrap();
-    assert!(out.contains("acts=9,min_gap=5"), "{out}");
+    assert!(out.contains(",min_gap=5"), "{out}");
     assert!(matches!(t("bogus=1"), Err(Fail::Usage(_))));
 }
 
@@ -1001,13 +1001,13 @@ fn a_play_log_replays_to_its_final_state_and_measures_real_time() {
     std::fs::create_dir_all(&dir).unwrap();
     let path = format!("{dir}/play.jsonl");
     write_playlog(&path, false);
-    let (ms, pf) = (root("configs/sim/milestones.json"), root("configs/sim/humans.json"));
-    let out = run(&args(&["playlog", &path, "--milestones", &ms, "--human-models", &pf])).unwrap();
+    let ms = root("configs/sim/milestones.json");
+    let out = run(&args(&["playlog", &path, "--milestones", &ms])).unwrap();
     assert!(
         out.contains("final state reproduced") && out.contains("## Milestones") && out.contains("| paused |"),
         "{out}"
     );
-    let j = run(&args(&["playlog", &path, "--json", "--milestones", &ms, "--human-models", &pf])).unwrap();
+    let j = run(&args(&["playlog", &path, "--json", "--milestones", &ms])).unwrap();
     let v: serde_json::Value = serde_json::from_str(j.trim()).unwrap();
     assert_eq!(v["reproduced"], true);
     assert_eq!(v["game"]["ticks"], 600);
@@ -1033,7 +1033,7 @@ fn a_play_log_replays_to_its_final_state_and_measures_real_time() {
     ];
     let text = std::fs::read_to_string(&path).unwrap() + &more.map(|l| format!("{l}\n")).concat();
     std::fs::write(&moved, text).unwrap();
-    let out = run(&args(&["playlog", &moved, "--milestones", &ms, "--human-models", &pf])).unwrap();
+    let out = run(&args(&["playlog", &moved, "--milestones", &ms])).unwrap();
     assert!(
         out.contains("rules revision 9999 at tick 610") && out.contains("the state at tick 600 is reproduced"),
         "{out}"
@@ -1047,11 +1047,11 @@ fn a_play_log_replays_to_its_final_state_and_measures_real_time() {
     head["id"] = serde_json::json!("p:0");
     let rest: Vec<&str> = text.lines().skip(1).collect();
     std::fs::write(&resent, format!("{head}\n{}\n{head}\n", rest.join("\n"))).unwrap();
-    let out = run(&args(&["playlog", &resent, "--milestones", &ms, "--human-models", &pf])).unwrap();
+    let out = run(&args(&["playlog", &resent, "--milestones", &ms])).unwrap();
     assert!(out.contains("final state reproduced"), "{out}");
     let bad = format!("{dir}/play-bad.jsonl");
     write_playlog(&bad, true);
-    assert!(matches!(run(&args(&["playlog", &bad, "--milestones", &ms, "--human-models", &pf])), Err(Fail::Check(_))));
+    assert!(matches!(run(&args(&["playlog", &bad, "--milestones", &ms])), Err(Fail::Check(_))));
     // An action after the last checkpoint, at its tick: the fingerprint no longer
     // stands for the end, so nothing is checked (not a mismatch); a line written at a
     // later visit (`offline`) takes no time.
@@ -1071,7 +1071,7 @@ fn a_play_log_replays_to_its_final_state_and_measures_real_time() {
     ));
     std::fs::write(&late, text).unwrap();
     let actions = v["game"]["actions"].as_u64().unwrap();
-    let j = run(&args(&["playlog", &late, "--json", "--milestones", &ms, "--human-models", &pf])).unwrap();
+    let j = run(&args(&["playlog", &late, "--json", "--milestones", &ms])).unwrap();
     let v: serde_json::Value = serde_json::from_str(j.trim()).unwrap();
     assert_eq!(v["reproduced"], serde_json::Value::Null);
     assert_eq!(v["game"]["actions"].as_u64().unwrap(), actions + 2, "the repeated line is read once");
@@ -1157,7 +1157,7 @@ fn vs_human_sets_the_players_beside_the_human_and_finds_where_they_part() {
     let rest: Vec<&str> = text.lines().skip(1).collect();
     std::fs::write(&old, format!("{head}\n{}\n", rest.join("\n"))).unwrap();
     // Exact replay still refuses it (a patched config is another game), naming its revision...
-    match run(&args(&["playlog", &old, "--milestones", &msf, "--human-models", &hf])) {
+    match run(&args(&["playlog", &old, "--milestones", &msf])) {
         Err(Fail::Check(e)) => assert!(e.contains("rules revision 1") && e.contains("rank_figures"), "{e}"),
         other => panic!("{:?}", other.map(|_| ())),
     }

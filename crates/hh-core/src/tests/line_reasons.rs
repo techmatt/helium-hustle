@@ -129,7 +129,6 @@ fn a_line_an_if_passed_over() {
 fn a_line_that_failed() {
     let r = rules();
     let mut g = super::blank_lines::game(&r);
-    crate::modules::economy::refresh(&mut g);
     put_ok(&r, &mut g, vec![act(Verb::LoadProgram, Some("gone"), Some(1), None)]);
     r.advance(&mut g, 1);
     agree(&r, &g, 0, "no saved program named \"gone\"", Some(NoteKind::Failed));

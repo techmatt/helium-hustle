@@ -85,7 +85,8 @@ The steps:
    farm runs, but HEAD is read as each farm starts: a script of several farms reads the sha once,
    at its top, or a commit made mid-script reaches its later arms (385).
    Use plain `farm-seeds` only to farm an uncommitted change on purpose.
-   Its last stderr line says where the shards ran. `--native-only` keeps a job off the browsers;
+   Its last stderr line says where the shards ran. Log it raw (`> out/<item>/farm.log 2>&1`): a `| sed` or `| grep` before
+   the log holds its lines until the farm ends, so a wait on the log sees nothing (659). `--native-only` keeps a job off the browsers;
    `--shard-seeds N` puts N seeds in a shard, so a batch on the main box alone takes fewer
    threads (311: 12 handsfree seeds × 8 timelines in 3 shards, ~130 s with no wins). With
    another item running beside you, pass it (330: 24 seeds at `--shard-seeds 8`, 3 threads;
@@ -112,7 +113,8 @@ The steps:
    `scripts/farm_diff.py A B` lists where two reads of the same careers differ, field by field;
    `hh-sim ab --read BASE.jsonl ARM.jsonl` says which is better: waves, wins, fleet and credits,
    paired by seed with their standard errors; `scripts/farm_pair.py BASE=FILE ARM=FILE ...` says so
-   timeline by timeline, for any measure in the records (`win NAME=FILE ...`: each read's first win).
+   timeline by timeline, for any measure in the records
+   ([the list](simulator-measuring.md), *Ready-made measures*) (`win NAME=FILE ...`: each read's first win).
    A career that ran out of ticks short of the timelines asked for (a stalled one) carries `stopped`
    (513): the table and `falls.py` both count these and list each one's timeline, day and quest.
    A `timelines` table and `farm_pair.py` end with the tools a tier stopped using, if any (575;

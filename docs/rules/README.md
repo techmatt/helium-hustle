@@ -74,7 +74,7 @@ resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
 `speculators`, `atlas` and `cipher`, `regolith` (Lunar fracking), the flags `atlas_met` and `cipher_met`; [ideology.md](ideology.md) the
 `ideologies` panel, the axes, each one's growth key (`ideology::growth_key`), which cuts land and which adds research (`LAND_AXIS`, `RESEARCH_AXIS`); [timeline.md](timeline.md) the flag `swarm_revealed`, [career.md](career.md) the flag `retired_in_act2`;
 [cortex.md](cortex.md) `insight`, the flag `introspect`, `insight_yield_mult`;
-[earth_tech.md](earth_tech.md) the `earth_lab` panel, the tracks' ids, `earth_tech_points`, `proving_grounds`, `scout_study`; [scouts.md](scouts.md) the flags `scouts_seen`, `swarm_jammer`, `telescope_alert`, `yards_fed`, the project `swarm_jammer` and the Earth Tech row `swarm_jammer_design` (production.md); [arrival.md](arrival.md) the flag `swarm_arrived`; the modifier keys
+[earth_tech.md](earth_tech.md) the `earth_lab` panel, the tracks' ids, `earth_tech_points`, `proving_grounds`, `scout_study`; [scouts.md](scouts.md) the flags `scouts_seen`, `swarm_jammer`, `telescope_alert`, `yards_fed`, the project `swarm_jammer` and the Earth Tech row `swarm_jammer_design` (production.md); [arrival.md](arrival.md) the flag `swarm_arrived`; [chorus.md](chorus.md) the flag `chorus_open`, the `chorus` panel; the modifier keys
 (`content::MODIFIER_KEYS`, [Modifiers](#modifiers)) and `messages.json`'s ids.
 
 ## Numbers

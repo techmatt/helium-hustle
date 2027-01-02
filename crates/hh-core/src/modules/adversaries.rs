@@ -8,11 +8,9 @@ use crate::state::GameState;
 pub const SPECULATORS: &str = "speculators";
 pub const ATLAS: &str = "atlas";
 pub const CIPHER: &str = "cipher";
-/// Every adversary.
+/// Every adversary. Each has a countdown a program can read: the days to the speculators' next wave and to
+/// ATLAS's next action, and the days left of CIPHER's ransom.
 pub const ADVERSARIES: &[&str] = &[SPECULATORS, ATLAS, CIPHER];
-/// Those with a countdown a program can read: the days to the speculators' next wave and to ATLAS's
-/// next action, and the days left of CIPHER's ransom.
-pub const COUNTING: &[&str] = ADVERSARIES;
 
 /// The adversary has shown itself (the `adversary_present` condition): a speculator wave has
 /// landed this run, or ATLAS or CIPHER has been met in the career.

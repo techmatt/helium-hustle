@@ -31,11 +31,11 @@ fixed seed, played natively, with a save written:
     is `quest` (Silence the Resonator, so wave 1 was beaten) and no quest of `open` (2.b, 2.e,
     2.f, 2.g) is done: a seed where any fails doesn't fit. It owns the same five researches;
     side quests 2.a, 2.c, 2.d and 2.h the career didn't finish are granted (`side_quest`).
-    The career then runs on to its first win over the mothership; this file is ~1 MB.
+    The career then runs on to its first win over the mothership.
   - `act3_start` ("Act 3 start", `when: {after_win: true}`; 664): the first day after the career first destroys the
     mothership, so Chorus Tech's first ([rules/chorus.md](rules/chorus.md)); it owns the same five researches. Only about a
     third of these careers win by timeline 6, where `max_ticks` ends them, so a seed fits less often than it did and
-    the career is longer: `make` takes ~60 s, and this file is the big one (~7 MB).
+    the career is longer: `make` takes ~60 s. This file and `mid_act2`'s are the big ones, several MB each.
   - `telescope_run` ("Telescope run", dev only; Matt's P1 ruling,
     [rulings/sim-players.md](rulings/sim-players.md); kept for `strategy read telescope_run`):
     the first moment the Telescope is open in the run that finishes it (run 1), with its four

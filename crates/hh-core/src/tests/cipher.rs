@@ -2,7 +2,10 @@
 //! back, the ransom and its Autopay, the `pay cipher` line, his three projects and the two rank 15
 //! ones with their fixed rewards, and that nothing names him before he is met.
 
-use super::support::{assign, cheat, hold, nearly_paid, own, red, retire, why, write};
+use super::support::{
+    assign, block_ends as ends, cheat, hold, line_day as day, nearly_paid, own, processors_laid as laid, red, retire,
+    strings, write,
+};
 use super::{baseline_with, f, fall, later, outcomes, rules, set, set_rank};
 use crate::action::{Action, Cheat};
 use crate::content::content;
@@ -15,9 +18,7 @@ use crate::{Fx, Rules};
 /// `credits` earned in it.
 fn game(r: &Rules, n: u32, credits: &str) -> GameState {
     let mut g = later(r, 7);
-    g.career.flags.insert(programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
-    super::open_meta(&mut g);
+    super::open_lines(&mut g);
     g.run.enabled_panels.insert("projects".into());
     data_centers(&mut g, 4 * n);
     g.saga.timeline.as_mut().unwrap().credits_earned = f(credits);
@@ -27,12 +28,6 @@ fn game(r: &Rules, n: u32, credits: &str) -> GameState {
 fn data_centers(g: &mut GameState, n: u32) {
     own(g, "data_center", n);
     own(g, "solar_panel", 60);
-    crate::modules::economy::refresh(g);
-}
-
-/// Each program's processors.
-fn laid(g: &GameState) -> Vec<u32> {
-    g.run.programs.iter().map(|p| p.processors).collect()
 }
 
 /// Nothing lost: what programs have, what is free and what he holds make up all there are.
@@ -116,7 +111,7 @@ fn he_takes_at_least_one_and_leaves_two() {
     }
 }
 
-// ---- bar 3: taken and given back ----
+// ---- taken and given back ----
 
 /// Free ones first, then the right-most program; back to the program before any is free.
 #[test]
@@ -385,27 +380,7 @@ fn paying_or_switching_by_hand_ends_a_hands_free_streak() {
 
 // ---- programs ----
 
-/// A day of `text` in program A with `n` processors, his hold aside: the first line's outcome, why,
-/// and the light.
-fn day(r: &Rules, g: &mut GameState, text: &str, n: u32) -> (Option<O>, Option<String>, Light) {
-    write(r, g, text);
-    assign(r, g, 0, n);
-    r.advance(g, 1);
-    let light = r.view(g).programs[0].status.as_ref().unwrap().light;
-    (outcomes(g)[0], why(g, 0), light)
-}
-
-fn ends(r: &Rules, g: &GameState, text: &str) -> bool {
-    let mut g = g.clone();
-    write(r, &mut g, &format!("until done:\n  {text}\nidle"));
-    assign(r, &mut g, 0, 1);
-    (0..8).any(|_| {
-        r.advance(&mut g, 1);
-        outcomes(&g)[2].is_some()
-    })
-}
-
-/// The report's table, a row at a time.
+/// Each outcome of the line: what it did, why, and its light.
 #[test]
 fn the_pay_cipher_line() {
     let r = rules();
@@ -486,7 +461,7 @@ fn his_readings() {
     }
 }
 
-// ---- bar 2: fixed rewards ----
+// ---- fixed rewards ----
 
 /// Everything that multiplies what a player makes: every talent, high ranks, every pick, and a
 /// record past each of them.
@@ -693,28 +668,21 @@ fn market_foresight_pays_a_fifth_more() {
     assert!(told.contains("Market Foresight"));
 }
 
-// ---- bar 4: what is said before ----
+// ---- what is said before he is met ----
 
-/// Every text in the view a page could draw (rows hidden or unknown left out, `names` a lookup of
-/// every id), what the instructions say, and what the editor completes.
-fn said(r: &Rules, g: &GameState) -> Vec<String> {
+/// Every text in the view a page could draw: rows hidden or unknown left out.
+fn drawn(r: &Rules, g: &GameState) -> Vec<String> {
     let mut v = serde_json::to_value(r.view(g)).unwrap();
     for k in ["nav", "research"] {
         let shown = |x: &serde_json::Value| ["visible", "known"].iter().all(|f| x.get(f).is_none_or(|b| b == true));
         v[k].as_array_mut().unwrap().retain(shown);
     }
-    let mut out = Vec::new();
-    let mut walk = vec![("view".to_string(), v)];
-    while let Some((at, x)) = walk.pop() {
-        match x {
-            serde_json::Value::String(s) => out.push(format!("{at}: {s}")),
-            serde_json::Value::Array(xs) => walk.extend(xs.into_iter().map(|x| (at.clone(), x))),
-            serde_json::Value::Object(m) => walk.extend(
-                m.into_iter().filter(|(k, _)| k != "names" && k != "category").map(|(k, x)| (format!("{at}.{k}"), x)),
-            ),
-            _ => {}
-        }
-    }
+    strings(v)
+}
+
+/// What a page could draw ([`drawn`]), what the instructions say, and what the editor completes.
+fn said(r: &Rules, g: &GameState) -> Vec<String> {
+    let mut out = drawn(r, g);
     out.push(serde_json::to_string(&crate::program_text::instructions(r, g, "", 0)).unwrap());
     for text in ["", "p", "pay ", "if c", "if ", "X = c", "fund ", "fund t", "fund d", "fund i", "fund m", "until c"] {
         out.extend(crate::program_text::complete(r, g, text, 0).map(|c| serde_json::to_string(&c).unwrap()));
@@ -739,8 +707,8 @@ fn words(s: &str) -> Vec<String> {
 #[test]
 fn nothing_names_cipher_before_he_is_met() {
     let r = rules();
-    for (open, credits) in [(false, "1900000"), (true, "1900000")] {
-        let mut g = game(&r, 5, credits);
+    for open in [false, true] {
+        let mut g = game(&r, 5, "1900000");
         if open {
             g.career.flags.insert(chorus::OPEN_FLAG.into());
             g.run.enabled_panels.insert("chorus".into());
@@ -783,32 +751,16 @@ fn meeting_him_first_names_no_core_and_no_chorus() {
     assert_eq!(chorus::spent(&g) + chorus::free(&r, &g), 1, "the core every timeline starts with");
 }
 
-/// [`said`], with his lines open.
+/// What a page could draw once he is met, and his lines' hovers.
 fn said_met(r: &Rules, g: &GameState) -> Vec<String> {
-    let mut v = serde_json::to_value(r.view(g)).unwrap();
-    for k in ["nav", "research"] {
-        let shown = |x: &serde_json::Value| ["visible", "known"].iter().all(|f| x.get(f).is_none_or(|b| b == true));
-        v[k].as_array_mut().unwrap().retain(shown);
-    }
-    let mut out = Vec::new();
-    let mut walk = vec![("view".to_string(), v)];
-    while let Some((at, x)) = walk.pop() {
-        match x {
-            serde_json::Value::String(s) => out.push(format!("{at}: {s}")),
-            serde_json::Value::Array(xs) => walk.extend(xs.into_iter().map(|x| (at.clone(), x))),
-            serde_json::Value::Object(m) => walk.extend(
-                m.into_iter().filter(|(k, _)| k != "names" && k != "category").map(|(k, x)| (format!("{at}.{k}"), x)),
-            ),
-            _ => {}
-        }
-    }
+    let mut out = drawn(r, g);
     for text in ["fund trace cipher", "fund dismantle cipher", "pay cipher", "if cipher ask > 1:"] {
         out.push(serde_json::to_string(&crate::program_hovers::draft_line(r, g, text, 0, 0)).unwrap());
     }
     out
 }
 
-// ---- bar 1 ----
+// ---- the state before his mark, the cheat, the params ----
 
 /// Under his mark nothing of his is in the state: a game's fingerprint holds no word of him.
 #[test]

@@ -3,7 +3,7 @@
 
 use super::complete::tab_at;
 use super::program_hovers::said;
-use super::support::{act, assign, at, build, buy, own, put, red, retire, var, write};
+use super::support::{act, assign, at, build, buy, cargo, day_of as day, own, put, red, retire, var, write};
 use super::{act_2_lines_open, all_lines_open, f, open_meta, outcomes, rules, set, with_tech};
 use crate::content::content;
 use crate::modules::{achievements, economy, programs, projects, reserves, shipments};
@@ -36,18 +36,6 @@ fn kept(r: &Rules, goods: &[&str]) -> GameState {
 
 fn keep(g: &mut GameState, res: &str, reserve: Reserve) {
     reserves::set(g, res, reserve).unwrap();
-}
-
-fn cargo(g: &GameState) -> Vec<Fx> {
-    g.run.pads.iter().map(|p| p.cargo).collect()
-}
-
-/// One day of `text`, by one processor.
-fn day(r: &Rules, g: &mut GameState, text: &str) -> O {
-    write(r, g, text);
-    assign(r, g, 0, 1);
-    r.advance(g, 1);
-    outcomes(g)[0].expect("ran")
 }
 
 fn half(x: Fx) -> Fx {

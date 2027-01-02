@@ -138,8 +138,7 @@ export function ScopeIcon({ keep, line }: { keep: Keep; line?: string }) {
   );
 }
 
-/** What hovering a kept research item's chip says (Matt, 140; Dec 4: research lasts a run or
- * forever, never a timeline). */
+/** What hovering a kept research item's chip says (Matt, 140). */
 const KEPT_LINE = () => panelText('keep.forever');
 
 /** Kept research's gold ∞ chip: alone on a card not bought yet, `✓ ∞ Kept` once kept. Only the

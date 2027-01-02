@@ -394,6 +394,11 @@ pub(super) fn obtainable(v: &View, x: &hh_core::view::ProjectView) -> bool {
     x.costs.keys().all(|r| r == "credits" || owns_maker(v, r) || buyable(v, r) || owed(x, r) <= amount(v, r))
 }
 
+/// Project `x` has been paid something, of any resource (excess production counts).
+pub(super) fn paid_into(x: &hh_core::view::ProjectView) -> bool {
+    x.progress.values().any(|n| *n > Fx::ZERO)
+}
+
 /// The share of its `r` project `x` has been paid; 1 where it costs none.
 pub(super) fn paid_share(x: &hh_core::view::ProjectView, r: &str) -> Fx {
     let need = x.costs.get(r).copied().unwrap_or(Fx::ZERO);

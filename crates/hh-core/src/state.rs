@@ -483,8 +483,9 @@ pub struct Activity {
     /// ATLAS's `atlas_met` (he noticed the player, each timeline: amount, the land owned;
     /// the first in a career brings his story card), `atlas_land_tax`,
     /// `atlas_grid_disruption` and `atlas_lunar_fracking` (amount: the effect's size as it
-    /// landed, a share; quantity: its days), `event` (a one-off event),
-    /// and the
+    /// landed, a share; quantity: its days), CIPHER's `cipher_met` (amount: the credits that brought
+    /// him), `cipher_takes` and `cipher_gives` (amount: the processors moved, quantity: those he holds
+    /// now) and `cipher_paid` (amount: the price, quantity: its days), `event` (a one-off event), and the
     /// career log's kinds but the retirements ([`LogEntry::kind`]; `unlock`: a
     /// career first, id the flag it set).
     pub kind: String,
@@ -697,7 +698,7 @@ pub struct LogEntry {
     /// `quest`, `achievement`, `achievement_row`, `project`, `research`, `unlock`, the
     /// endings (`career::Ending`: `retired`, `forced_retirement`, `act1_end`), and the
     /// timeline's: `timeline` (id `timeline_N`), `timeline_end` (the outcome), `earth_tech` (the
-    /// tech's id), `wave_achievement`, `warships` (`launched_<type>`); the swarm's `scouts`
+    /// tech's id), `chorus` (the pick's id), `wave_achievement`, `warships` (`launched_<type>`); the swarm's `scouts`
     /// (`wave_W_N`, `destroyed_N`, `cleared_W`) and the arrival's `battle`
     /// (`arrived`, `won_W`, `lost_W`).
     pub kind: String,
@@ -1180,8 +1181,8 @@ impl GameState {
     }
 
     /// [`produce`](Self::produce) without the debug boost and without counting new Science: the cheat
-    /// building's flat amount, and the Science sent to Earth (`earth_tech::send_science`), boosted
-    /// when it was made.
+    /// building's flat amount, a project's fixed credits (`income::fixed_credits`), and the Science sent to
+    /// Earth (`earth_tech::send_science`), boosted when it was made.
     pub(crate) fn produce_unboosted(&mut self, source: &str, resource: &str, v: Fx) {
         if v <= Fx::ZERO {
             return;

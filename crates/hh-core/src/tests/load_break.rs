@@ -2,17 +2,12 @@
 //! back) on the day just played, and why (docs/rules/programs-verbs.md, *Load failures*). Display only: nothing here changes
 //! play.
 
+use super::blank_lines::game;
 use super::support::{act, assign, put};
 use super::{all_lines_open, outcomes, rules, set};
-use crate::modules::{economy, programs};
+use crate::modules::programs;
 use crate::state::{Entry, GameState, LineOutcome as O, Op, ResultKind as K, Verb};
 use crate::{Action, Rules};
-
-fn game(r: &Rules) -> GameState {
-    let mut g = super::blank_lines::game(r);
-    economy::refresh(&mut g);
-    g
-}
 
 /// Line 0 of tab A's result kind and reason now.
 fn result(r: &Rules, g: &GameState) -> (Option<K>, Option<String>) {

@@ -289,7 +289,7 @@ function Space({ list }: { list: SaveMeta[] }) {
   );
 }
 
-/** New game from… (Cheats on): the saved starts (372: Act 2 start, Mid-Act 2 (Timeline 4); a
+/** New game from… (Cheats on): the saved starts (docs/checkpoints.md; a
  * developer's one only behind `?dev`), loaded into the slot in play. */
 function NewGameFrom({ s }: { s: Store }) {
   const starts = savedCheckpoints().filter((c) => c.named && (DEV || !c.dev));

@@ -83,7 +83,7 @@ export const RESERVES_OPEN_KEY = 'hh.reservesOpen';
 // ---- sessionStorage (this tab only; not swept by Wipe everything, never in a backup) --------
 
 /** (632) What the page opens on after a reload it asks for itself, read and removed as it starts
- * (store.ts `Opening`): the splash screen (the Menu's Title screen), or a new game in a slot. */
+ * (slots.ts `Opening`): the splash screen (the Menu's Title screen), or a new game in a slot. */
 export const OPENING_KEY = 'hh.opening';
 /** (638) The slot this tab plays: a refresh stays in it, though another tab moved `hh.slot` since. */
 export const TAB_SLOT_KEY = 'hh.tab_slot';

@@ -1,5 +1,6 @@
 //! The generalist's shared numbers: program slots, prices, bars and days (strategy, not rules:
-//! docs/rulings/sim.md). One a single file uses is in that file.
+//! docs/rulings/sim.md). Some are only its knobs' defaults or an older one a single file uses;
+//! a new number one file uses goes in that file.
 
 /// Propellant's id.
 pub(super) use crate::agents::planner::model::FUEL;

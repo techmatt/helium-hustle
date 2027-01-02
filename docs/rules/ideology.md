@@ -79,7 +79,7 @@ milestones as built: [../tables/ideology.md](../tables/ideology.md).
 15, 20), each giving exactly one thing, beside the per-rank effects above. Rank 10 is an
 Act 2 goal, 15 possible but not required, 20+ end-game.
 
-The first rank opens a timeline project ([projects.md](projects.md)); at `passive_rank` a passive
+The first rank opens a timeline project ([projects.md](projects.md)), as 15 does once Chorus Tech is open (below); at `passive_rank` a passive
 holds while the current rank is at least that, in a retirement's gap by each day's faded score too (521). Which, by axis:
 [../tables/ideology.md](../tables/ideology.md).
 
@@ -159,7 +159,7 @@ Ideologies panel is open ([programs-readings.md](programs-readings.md)).
 | `land_cut_per_rank` | 0.04 | 0 to 1 | The next land purchase costs this share less per Humanist rank above 0. |
 | `land_cut_max` | 0.8 | 0 to 1 | The most Humanist ranks ever cut the land price by. |
 | `research_per_rank` | 0.5 | 0 to 1000000 | Earth Tech a day added to Earth's own research per Rationalist rank above 0. |
-| `milestone_ranks` | 5, 10, 15, 20 | 1 to 1000 | Each axis's milestone ranks, ascending: the Ideologies card's slots (a project opens at the first, a passive holds at `passive_rank`). |
+| `milestone_ranks` | 5, 10, 15, 20 | 1 to 1000 | Each axis's milestone ranks, ascending: the Ideologies card's slots (projects open at the first and, once Chorus Tech is open, the third; a passive holds at `passive_rank`). |
 | `passive_rank` | 10 | 1 to 1000 | The milestone rank whose passive is on while the axis's current rank is at least it. |
 | `passive_nationalist` | earth_production_mult 1.2 | 0 to 100 | Nationalist's milestone passive: modifier keys and their factors. |
 | `passive_humanist` | dream_he3_mult 0.5 | 0 to 100 | Humanist's milestone passive: modifier keys and their factors. |

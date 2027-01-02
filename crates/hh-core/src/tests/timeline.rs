@@ -208,7 +208,7 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
 /// Matt (219): a fall wipes research back to its starting state, the career's
 /// memory of it included (no item shows or is discounted as bought before);
 /// only the kept (eternal) career-flag items (the three program researches, the two speeds')
-/// stay: research lasts a run or forever, never a timeline (Matt, Dec 4).
+/// stay (docs/rulings/game.md, *Research*).
 #[test]
 fn a_fall_wipes_research_but_the_eternal_unlocks() {
     let r = rules();

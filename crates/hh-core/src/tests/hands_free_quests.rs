@@ -44,7 +44,6 @@ fn processors(g: &mut GameState) {
 /// `id` the main quest, Metaprogramming owned, and `opening` the startup program.
 fn at(r: &Rules, id: &str, opening: Vec<Entry>) -> GameState {
     let mut g = act_2_lines_open(r);
-    open_meta(&mut g);
     complete_chain_before(&mut g, id);
     g.career.library.push(Loadout::new("Opening", opening));
     r.apply(&mut g, &Action::SetStartup { loadout: Some(0) }).unwrap();

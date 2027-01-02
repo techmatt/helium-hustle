@@ -604,7 +604,7 @@ export interface ProgramView {
   /** Assigned processors, less those CIPHER took from it (666): `hacked`, which return to it. */
   processors: number;
   hacked: number;
-  /** Of those, the ones running: fewer while Data Centers go unpaid. */
+  /** Of `processors`, the ones running: fewer while Data Centers go unpaid. */
   running: number;
   entry: number;
   step: number;

@@ -41,17 +41,17 @@ pub struct SwarmView {
     /// (377) The calendar day the timeline's first flight of scouts comes (`first_year`'s
     /// first day, every timeline): the Adversaries card's "from" date.
     pub first_flight_day: u64,
-    /// Earth concern's bar (226): concern now, the bar when full, its fill, and what it
+    /// The alert level's bar (226): the level now, the bar when full, its fill, and what it
     /// gains a day now (0 once full).
     pub concern: Fx,
     pub concern_max: Fx,
     pub concern_fill: Fx,
     pub concern_per_day: Fx,
-    /// What concern gains a day, by source (250): the Deep Space Telescope, each axis's
+    /// What the alert level gains a day, by source (250): the Deep Space Telescope, each axis's
     /// ranks, the scouts here (those that apply), then the growth multipliers' share.
     pub concern_parts: Vec<PartView>,
     /// The alert level now by what built it (Matt, Dec 14): the opening fill, each source's
-    /// rises so far, a talent's one-off adds (`Swarm::concern_from`), largest first.
+    /// rises so far, a talent's one-off adds and Warn Earth's (`Swarm::concern_from`), largest first.
     pub concern_built: Vec<PartView>,
     /// Earth's production: Earth production's ship points a
     /// year (full), the warship output a year (production times the bar's fill), the points

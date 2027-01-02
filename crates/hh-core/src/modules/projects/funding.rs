@@ -7,7 +7,7 @@ use super::*;
 pub const RATE_KEY: &str = "project_rate_mult";
 
 /// The most credits `p`'s next copy takes a day, before `project_rate_mult`: `credits_per_day`, or
-/// for a row with `fund_days` (550: the ships, Orbital Drydock) the copy's price in credits over
+/// for a row with `fund_days` (docs/rules/projects.md) the copy's price in credits over
 /// them, so at the most a day it is paid in about that many days whatever it costs. (The rules' own
 /// price: a debug override of it moves nothing here.)
 fn credits_a_day(r: &Rules, g: &GameState, p: &Project) -> Fx {

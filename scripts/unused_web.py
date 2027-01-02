@@ -10,7 +10,7 @@ reader stays unseen (450 found ten, one grep at a time). A field counts as read 
 after a dot, in quotes or in a destructuring pattern (in engine.ts itself, after a dot), comments
 aside. `(scripts)` marks one that web/scripts or scripts/*.mjs name so, `(hh-sim)` or `(tests)`
 one that crates/hh-sim or hh-core's tests name after a dot or in quotes, so the engine side
-stays. Names shared by several interfaces hide each other: a field is listed only when no code
+stays; `(write-ups)` one an item's script under experiments/results names so, which dropping it would break. Names shared by several interfaces hide each other: a field is listed only when no code
 reads that name at all.
 
 A class counts as used when its name stands as a word in web/src's code, web/index.html or
@@ -56,6 +56,7 @@ def unread_fields():
         "(tests)": (crates / "hh-core" / "src" / "tests").rglob("*.rs"),
     }
     marks = {"(scripts)": names_read(read([p for p in files if p not in page] + sorted((ROOT / "scripts").glob("*.mjs"))))}
+    marks["(write-ups)"] = names_read(read(sorted((ROOT / "experiments" / "results").rglob("*.mjs"))))
     marks |= {k: set(re.findall(r'[."](\w+)', read(v))) for k, v in rust.items()}
     text = engine.read_text(encoding="utf-8")
     owner = None

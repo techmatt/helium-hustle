@@ -42,8 +42,8 @@ act's: after its objective) or that quest's completion popup (a quest a win skip
 Schedule), and only when both are due together. One fired on a run's last day fires again on the new run (`events::recall_cards`), as its scene shows there.
 A career already past the moment gets the event the next day, listed in Events with no popup.
 After First Contact's card the Space screen still opens, as after the scene.
-Two cards wait on the game's state instead, and pop up the day it comes: Your Own Warships (`ships_open`, 625; it
-sets `ships_opened`) and Retirement (`retirement_near`, 635). Retirement's `quiet`, in the view, says the
+Three cards wait on the game's state instead, and pop up the day it comes: Your Own Warships (`ships_open`, 625; it
+sets `ships_opened`), The Chorus (`battle_won`, 664; it sets `chorus_open`) and Retirement (`retirement_near`, 635). Retirement's `quiet`, in the view, says the
 player had retired before it fired: no popup, a line in Events. So too when a program retires on the very day
 boredom reaches half. A save already past half, never retired in Act 2, still gets its popup the next day.
 

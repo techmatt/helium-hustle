@@ -106,8 +106,7 @@ and `timelines --json` records alike: each read's careers that fell the mothersh
 (a timeline ending `won`), the first fall's median and mean (never = `--never`, default 9),
 Earth's ships and the player's own ships at it, own ships a timeline, and each arm's paired
 first fall against the first file with its SE; `--upto T` reads timelines 1-T, `--json` gives
-the rows. **Which of two reads is better**, timeline by timeline (credits, launches, strength, ships,
-Drydocks, Alert, waves, projects paid, science made and spent, research and projects done, Earth Tech rows, wave ratios, quest days), paired by seed with SEs: `python scripts/farm_pair.py BASE=F
+the rows. **Which of two reads is better**, timeline by timeline ([what it measures](simulator-measuring.md), *Ready-made measures*), paired by seed with SEs: `python scripts/farm_pair.py BASE=F
 ARM=F ...`; `farm_pair.py win NAME=F ...` tables each read's first win, over the Resonator and over waves 1 and 2;
 `farm_pair.py act1 BASE=F ARM=F ...` pairs a farmed `generalist` read's Act 1: each main quest's day by player, runs, days short. Its `MEASURES` say where each
 number sits in a `falls` record: add one there, not in a script of the item's own.

@@ -3,9 +3,7 @@
 
 use super::*;
 
-/// The knobs a generalist spec may carry. `acts` is accepted and ignored: the live
-/// autoplayer's spec appends `acts=9` to every tier (`live::spec`), and the generalist plays
-/// every act alike.
+/// The knobs a generalist spec may carry.
 pub const KNOBS: &[&str] = &[
     "commit",
     "min_gap",
@@ -18,7 +16,6 @@ pub const KNOBS: &[&str] = &[
     "fund_share",
     "tool_at",
     "tool_procs",
-    "acts",
     "et",
     "bar",
     "appease",

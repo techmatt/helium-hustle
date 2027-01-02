@@ -2,7 +2,7 @@
 
 Research items are one-time upgrades bought with science between days. Each is hidden
 until a visibility condition holds, is lost at retirement (bought again each run, but for
-the project rewards under *Buying* and the items *Kept for good*), and
+the project rewards under *Buying*, the items *Kept for good* and Resonance Theory, kept for its timeline), and
 either unlocks commands or buildings (through their own `requires`) or changes a number
 elsewhere. Buying is a player action; research has no step of its own in
 [the day](day.md), and its effects are read where they apply.

@@ -126,14 +126,16 @@ place to observe them (the chronicle's pins hook there).
 speculators' waves and crowds in `modules/speculators.rs`, what a crowd takes off demand in
 `modules/demand.rs` ([rules/speculators.md](rules/speculators.md),
 [rules/demand.md](rules/demand.md)); ATLAS in `modules/atlas.rs`
-([rules/atlas.md](rules/atlas.md)); scouts, intel, the
+([rules/atlas.md](rules/atlas.md)); CIPHER in `modules/cipher.rs` ([rules/cipher.md](rules/cipher.md)); scouts, intel, the
 alert level and warship output in `modules/scouts.rs`, `scouts/flights.rs` (who flies where) and `scouts/production.rs`
 ([rules/scouts.md](rules/scouts.md)); the arrival's waves in `modules/arrival.rs`, their
 threats and costs in `configs/battle.json` read by `battle/config.rs`
 ([rules/arrival.md](rules/arrival.md)).
 **Income:** everything the rules produce goes through `income::produce` (`modules/income.rs`: no
 module of its own, no params): the credit multipliers, ATLAS's share and the
-credits counted toward the speculators' waves.
+credits counted toward the speculators' waves. A project's fixed credits go beside it (`income::fixed_credits`).
+**Reserves:** `modules/reserves.rs` (no module of its own): `kept` is the one place that says what is held
+back ([rules/reserves.md](rules/reserves.md)). **Chorus Tech:** `modules/chorus.rs` ([rules/chorus.md](rules/chorus.md)).
 **Who plays the tick battle** (`battle/`): the game, one battle per arrival wave
 (`modules::arrival`); the page replays it (hh-wasm `BattleSession`);
 `hh-sim battle arrival` (the game's rules). From

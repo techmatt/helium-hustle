@@ -622,7 +622,7 @@ fn mins(s: f64) -> String {
 
 /// The report: the log's stamp, whether the replay reproduces it, the
 /// ladder's tables for this one career, and the time use.
-pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones, humans: Humans) -> String {
+pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones) -> String {
     let mut t = String::new();
     let _ = writeln!(
         t,
@@ -693,7 +693,8 @@ pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones, human
         scenario: None,
         objectives: None,
     };
-    let loaded = Loaded { spec, humans, milestones, objectives: Vec::new() };
+    // No human model: the one column is the log's own.
+    let loaded = Loaded { spec, humans: Humans::default(), milestones, objectives: Vec::new() };
     t.push('\n');
     t.push_str(&experiment::tables(&[sum], &loaded));
     t.push('\n');

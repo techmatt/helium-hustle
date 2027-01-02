@@ -22,8 +22,7 @@ them), `content/events.rs` (`Condition`), `content/check.rs` (`condition_ok`), `
 pursues it: the compiler can't name this one), and the tables in `docs/rules/events.md` and
 `events-conditions.md`.
 
-**A new view field no sim player reads** is a `Shown` (`view.rs`), so it also needs its line in `skip_shown`
-(`tests/view.rs`), and its place in `web/src/engine.ts`.
+**A new view field no sim player reads** is a `Shown` (`view.rs`), and needs its place in `web/src/engine.ts`.
 
 **A new content file** is a top-level array, one row per line (`parse`; `python
 scripts/format_content.py` lays a file out so, `--check` lists files that aren't; no header row, so a
@@ -98,10 +97,12 @@ default (CLAUDE.md: a missing key is a load error).
 `rules.config.module("<id>")` (its raw JSON params), or through a `pub fn` in the module where
 the value is a rule and not a number to print.
 
-**A new adversary** touches `modules/adversaries.rs` (its id const, `ADVERSARIES` and `present`), a
+**A new adversary** touches `modules/adversaries.rs` (its id const, `ADVERSARIES`, `present`, `met` and
+`here`: an id left out of those three reads as the speculators), a
 module of its own with its params (as `speculators.rs` and `atlas.rs`), its state on `Run` (as the
 speculators' `waves`) or `Career` (as ATLAS's `atlas`), its `countdown` reading
-(`programs/commands.rs`),
+(`programs/interpreter.rs`; its name and lock in `programs/checks.rs`, its label in `view/programs.rs`, its hover in
+`program_hovers.rs`),
 `view/adversaries.rs`, the web's `ui/adversaries.tsx` (its card's body in a file of its own, as
 `SpeculatorsCard.tsx`, `AtlasCard.tsx` and `CipherCard.tsx`), `ui/Right.tsx` (its activity kinds, below), its
 `--adv-<id>` colors in `style.css` with an `adv-<id>` row in `web/scripts/contrast.mjs`, its

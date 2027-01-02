@@ -1,6 +1,6 @@
 # ATLAS (module `atlas`, variant `cycle`): DRAFT
 
-**Draft.** Act 2's rival mining AI (the other adversary: [speculators.md](speculators.md)). Matt
+**Draft.** Act 2's rival mining AI (the other adversaries: [speculators.md](speculators.md), [cipher.md](cipher.md)). Matt
 set the price a day (1 to 8 Insight), the six months, the order, the shape and the Land tax's size; every other number
 is a placeholder ([../rulings/adversaries.md](../rulings/adversaries.md), *ATLAS*). His state is the
 career's, `career.atlas`.

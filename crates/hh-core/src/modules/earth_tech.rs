@@ -229,8 +229,8 @@ pub fn passive_tracks(r: &Rules, g: &GameState) -> Vec<&'static str> {
 }
 
 /// A timeline begins (548, 598, Matt; `timeline::start_timeline`): each open track with passive
-/// growth starts with `track_start`, Earth's own work in the years before 2120. Not counted as
-/// made, and no gain multiplier applies; the day's end reaches any row it comes to.
+/// growth starts with `track_start`, Earth's own work in the years before 2120 ([`add_points`]); the
+/// day's end reaches any row it comes to.
 pub fn start_tracks(r: &Rules, g: &mut GameState) {
     let start = r.p.earth_tech.track_start;
     if start <= Fx::ZERO {
@@ -239,10 +239,16 @@ pub fn start_tracks(r: &Rules, g: &mut GameState) {
     let tracks = passive_tracks(r, g);
     if let Some(t) = g.saga.timeline.as_mut() {
         for id in tracks {
-            let p = crate::state::slot(&mut t.earth_tech.tracks, id);
-            *p = p.saturating_add(start);
+            add_points(t, id, start);
         }
     }
+}
+
+/// Points put on a track as they are: no gain multiplier, and none of it counted as made, so the Earth
+/// Tech record doesn't move. The caller reaches the rows they come to.
+fn add_points(t: &mut crate::state::Timeline, track: &str, v: Fx) {
+    let p = crate::state::slot(&mut t.earth_tech.tracks, track);
+    *p = p.saturating_add(v);
 }
 
 /// One day of Earth's own research, as it lands (before each track's gain multiplier):
@@ -875,8 +881,7 @@ pub fn reach_both_sides(g: &mut GameState) {
 pub fn leap(r: &Rules, g: &mut GameState, track: &str, rows: u32) {
     let add = threshold(r, rows);
     let Some(t) = g.saga.timeline.as_mut() else { return };
-    let p = crate::state::slot(&mut t.earth_tech.tracks, track);
-    *p = p.saturating_add(add);
+    add_points(t, track, add);
     advance(r, g);
 }
 
@@ -899,8 +904,7 @@ pub fn gift(r: &Rules, g: &mut GameState, amount: Fx, to: crate::content::EarthT
     };
     let Some(t) = g.saga.timeline.as_mut() else { return };
     for (track, v) in tracks.into_iter().zip(parts) {
-        let p = crate::state::slot(&mut t.earth_tech.tracks, track);
-        *p = p.saturating_add(v);
+        add_points(t, track, v);
     }
     advance(r, g);
 }

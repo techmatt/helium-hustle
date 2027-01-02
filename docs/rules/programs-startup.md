@@ -40,8 +40,8 @@ engine's rule above unchanged). The page keeps the marked slot beside its librar
 slot's, a checkpoint, "New game from…", a backup's game),
 sends one `set_startup` when that game's mark differs. So the program chosen last stays
 the startup program, none included; what the loaded run's Program A holds stays at least until the
-next run's start, but for a **"New game from…" start** (476: Act 2 start, Mid-Act 2, Act 3 start): as it opens, before its first day, the page loads the marked program into Program A
-by one `load_loadout`, the Library's Load (the tab counts as saved); all three own
+next run's start, but for a **"New game from…" start** (476; [checkpoints.md](../checkpoints.md)): as it opens, before its first day, the page loads the marked program into Program A
+by one `load_loadout`, the Library's Load (the tab counts as saved); each owns
 Metaprogramming (563), so its lines run; with none marked,
 Program A stays as the start has it. A loaded game with no Metaprogramming takes no mark (the action is
 refused): the page's waits, its Library row still tagged and able to unmark it, moved with

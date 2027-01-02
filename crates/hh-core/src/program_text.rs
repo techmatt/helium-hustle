@@ -533,7 +533,7 @@ fn named_reading(what: &str) -> Option<Result<Reading, String>> {
     }
     // 306: `<adversary> countdown`, `atlas next <action>`, `wave target <good>`.
     if let Some(a) = what.strip_suffix(" countdown") {
-        let id = crate::modules::adversaries::COUNTING.iter().find(|x| **x == norm(a));
+        let id = crate::modules::adversaries::ADVERSARIES.iter().find(|x| **x == norm(a));
         return Some(id.map(|x| Reading::Countdown { adversary: x.to_string() }).ok_or(format!("no adversary {a:?}")));
     }
     if let Some(a) = what.strip_prefix("atlas next ") {

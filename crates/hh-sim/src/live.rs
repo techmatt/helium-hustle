@@ -65,7 +65,7 @@ pub fn ideologies() -> Vec<&'static str> {
 /// An Ideology option's tooltip: what the players play with it ([`spec`]).
 pub fn ideology_says(id: &str) -> String {
     if id == "none" {
-        return "no axis of its own: medium and skilled play the ideology of each timeline's objective, the others the Nationalist".into();
+        return "no axis of its own: medium, skilled and strong play the ideology of each timeline's objective, casual and the expert the Nationalist".into();
     }
     format!("funds {id}: every player commits to {id}")
 }
@@ -79,8 +79,9 @@ pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
         return Err(format!("autoplayer: unknown player {player:?} ({})", crate::agents::tier_names()));
     };
     // (659: with none the plan's objectives bring their own; the expert has no plan.)
-    if ideology == "none" && player != "expert" {
-        return Ok(format!("{},acts=9", tier(None)));
+    let expert = player == "expert";
+    if ideology == "none" && !expert {
+        return Ok(tier(None));
     }
     let k = if ideology == "none" {
         crate::agents::SKILLED_AXIS
@@ -90,9 +91,9 @@ pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
         };
         k + 1
     };
-    // Past Act 1 too (204): the planner's goal and its later-act hand are off unless `acts`
+    // The expert past Act 1 too (204): its planner's goal and later-act hand are off unless `acts`
     // names a later act (as the debug autopilot's drivers, 203); Act 1 play is the same.
-    Ok(format!("{},acts=9", tier(Some(k))))
+    Ok(if expert { format!("{},acts=9", tier(Some(k))) } else { tier(Some(k)) })
 }
 
 /// What a look did: the actions taken, in order, and the ticks to the next look.
@@ -224,18 +225,15 @@ mod tests {
 
     #[test]
     fn specs_name_the_plans() {
-        assert_eq!(
-            spec("skilled", "none").unwrap(),
-            format!("generalist:commit=1,plan={},acts=9", agents::SKILLED_PLAN)
-        );
+        assert_eq!(spec("skilled", "none").unwrap(), format!("generalist:commit=1,plan={}", agents::SKILLED_PLAN));
         assert_eq!(
             spec("casual", "none").unwrap(),
-            "generalist:commit=1,plan=3,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0,acts=9"
+            "generalist:commit=1,plan=3,min_gap=45,simple_ships=1,simple_talents=1,quay=0,projects=1,save=0,grid=0,act2_rank=0,plain=1,engines=0,promote=0,insight_procs=1,appease=0"
         );
         assert_eq!(
             spec("medium", "humanist").unwrap(),
             format!(
-                "generalist:commit=2,one_axis=1,plan={},simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2,acts=9",
+                "generalist:commit=2,one_axis=1,plan={},simple_ships=1,simple_talents=1,quay=0,projects=2,insight_procs=2",
                 agents::MEDIUM_PLAN
             )
         );

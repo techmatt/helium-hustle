@@ -1,10 +1,10 @@
 //! Item 526: a retiring run's last credits go to Earth's shipyards as ship points.
 
-use super::support::retire;
+use super::support::{retire, swarm};
 use super::{f, revealed, rules};
 use crate::battle::fleet::{keel_rate, Yard};
 use crate::modules::{boredom, career, scouts};
-use crate::state::{Keel, SentCredits, Swarm};
+use crate::state::{Keel, SentCredits};
 use crate::{Fx, GameState, Rules};
 
 /// Timeline 2 with the Ships group open, holding `credits`.
@@ -15,10 +15,6 @@ fn armada(r: &Rules, credits: &str) -> GameState {
     g.run.enabled_panels.insert("retirement".into());
     g.run.resources.insert("credits".into(), f(credits));
     g
-}
-
-fn swarm(g: &GameState) -> &Swarm {
-    &g.saga.timeline.as_ref().unwrap().swarm
 }
 
 fn worth(r: &Rules, credits: &str) -> SentCredits {

@@ -824,8 +824,8 @@ pub enum Verb {
     Run,
     /// `set mass driver <good>` (293): the good the Mass Driver carries (513: or `no cargo`).
     SetMassDriver,
-    /// (663) `reserve <resource> <N | N%>`: what is kept of the resource from projects, Load Pads and
-    /// the Mass Driver (`modules::reserves`); `reserve on` and `reserve off`, the target that word and
+    /// (663) `reserve <resource> <N | N%>`: what is kept of the resource from projects, Load Pads,
+    /// the Mass Driver and CIPHER's Autopay (`modules::reserves`); `reserve on` and `reserve off`, the target that word and
     /// no amount: the switch for every reserve.
     Reserve,
     /// `focus <track>[, <track>...]` (293; 420: several, the target their ids

@@ -2,9 +2,9 @@
 //! its rate ends, and what the editors say (docs/rules/programs-fund.md, *Fund up to N*).
 
 use super::support::{at, var, write};
-use super::{f, open_if, open_meta, outcomes, rules, set};
+use super::{f, outcomes, rules, set};
 use crate::content::content;
-use crate::modules::{programs, projects};
+use crate::modules::projects;
 use crate::program_text::{complete, entry_text, parse, to_text};
 use crate::state::{GameState, LineOutcome as O, Op};
 use crate::{Action, Fx, Rules};
@@ -15,9 +15,7 @@ pub(super) const CUTTER: &str = "ship_cutter";
 /// Act 2 in timeline 2: the Ships group and the grant are open.
 pub(super) fn game(r: &Rules) -> GameState {
     let mut g = super::ships::armada(r);
-    g.career.flags.insert(programs::LOGIC_FLAG.into());
-    open_if(&mut g);
-    open_meta(&mut g);
+    super::open_lines(&mut g);
     g.run.enabled_projects.insert("foundation_grant".into());
     for p in [GRANT, CUTTER, "foundation_grant"] {
         assert!(projects::unlocked(r, &g, content().project(p).unwrap()), "{p}");

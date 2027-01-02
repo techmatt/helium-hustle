@@ -13,7 +13,8 @@ Talent point `n` (0-based) costs `a·rⁿ` Insight (`a` = `cortex.point_base`, `
   Introspect every played day, no yield bonuses, makes `P·y` Insight, `y` Introspect's yield, and earns
   about 5 points: `a·(r⁵ − 1)/(r − 1) ≤ P·y < a·(r⁶ − 1)/(r − 1)`. The two free points
   (`unlock_points`, Know Thyself's) are on top, and one point for each Earth Tech Axiom node
-  held (513; up to five, gone with the timeline).
+  held (513; up to five, gone with the timeline); a player who has them also gets the Hands-free runs row's one (532) and
+  Clear Mind's three (664, gone with the timeline): [rules/cortex.md](rules/cortex.md).
 - **What more Insight buys.** Far up the curve `k ≈ log_r(I·(r − 1)/a)`, so ×`r` the Insight buys one more
   point at any income: at `r` = 1.5 a +50% yield talent about returns its own point, and twice the Insight
   buys 1.7 points. Matt's timeline 1 (69,800 Insight) buys 9, 11 with the free two.

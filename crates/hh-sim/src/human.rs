@@ -125,7 +125,7 @@ impl Clock {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Humans {
     #[serde(rename = "_doc")]

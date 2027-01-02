@@ -225,13 +225,13 @@ pub struct Swarm {
     pub scouts: Vec<Scout>,
     /// Scouts gone, in the order they went.
     pub gone: Vec<ScoutGone>,
-    /// Earth concern (226): rises each day from the timeline's first, up to `concern_max`, never
+    /// The alert level (226; its first name, kept for the saves): rises each day from the timeline's first, up to `concern_max`, never
     /// falls; its fill scales Earth's warship output.
     pub concern: Fx,
     /// `concern` by what built it (Matt, Dec 14; the Space view's alert hover): `start` (the
     /// bar's opening fill), `telescope`, `rank:<axis>`, `scouts` (each day's rise split over
-    /// that day's terms by their share, its multipliers folded in) and `talents` (a talent's
-    /// one-off add). Display only: no rule reads it.
+    /// that day's terms by their share, its multipliers folded in), `talents` (a talent's
+    /// one-off add) and `warn_earth` (658, the command's). Display only: no rule reads it.
     pub concern_from: BTreeMap<String, Fx>,
     /// Ship points made and not yet drawn by a ship under construction (250: the bank a new
     /// keel is laid from).

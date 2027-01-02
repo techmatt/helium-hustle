@@ -1,7 +1,7 @@
 //! (509) `assign processors E 1, C all`: several tabs on one line (docs/rules/programs-verbs.md),
 //! and `all` / `max` read either way and written the one right way.
 
-use super::support::{own, var, write};
+use super::support::{own, processors_laid as held, var, write};
 use super::{all_lines_open, f, outcomes, rules};
 use crate::modules::programs;
 use crate::program_highlight::tokens;
@@ -22,10 +22,6 @@ fn game(r: &Rules, held: &[u32]) -> GameState {
         p.processors = *n;
     }
     g
-}
-
-fn held(g: &GameState) -> Vec<u32> {
-    g.run.programs.iter().map(|p| p.processors).collect()
 }
 
 /// What line 0 of tab A did on one day.

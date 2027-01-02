@@ -1,7 +1,7 @@
 //! **Reserves** (663, Matt): one for each resource, which what drains a stock on its own respects: the
-//! project drain, Load Pads and the Mass Driver's loading (docs/rules/reserves.md). [`kept`] is the one place
-//! that says what is held back; building, land, research, costs, upkeep, a launch, the Science sent to Earth
-//! and excess production never ask it. Career settings: kept through retirements, falls and wins.
+//! project drain, Load Pads, the Mass Driver's loading and CIPHER's Autopay (docs/rules/reserves.md). [`kept`] is the one place
+//! that says what is held back; building, land, research, costs, upkeep, a launch, the Science sent to Earth,
+//! excess production and a ransom paid by hand or by a line never ask it. Career settings: kept through retirements, falls and wins.
 
 use super::economy::{self, BOREDOM, LAND, PROCESSORS};
 use crate::content::content;

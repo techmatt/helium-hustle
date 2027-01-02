@@ -219,7 +219,7 @@ pub fn group_full_is_done(group: &str) -> bool {
 /// Runs one execution of a command (docs/rules/commands.md, *Running a
 /// command*). `src` names the program for the breakdown; a run short of an
 /// input notes it under `short`.
-/// `work`: what a `launch pads` or `load pads` line narrows its effect to.
+/// `only`: the one good a `launch pads` or `load pads` line narrows its effect to; `None`, every pad.
 pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str, only: Option<&str>) -> LineOutcome {
     if !unlocked(g, c) {
         return LineOutcome::Failed;

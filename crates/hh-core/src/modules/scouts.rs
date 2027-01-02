@@ -3,9 +3,9 @@
 //! calendar, by one table for every timeline (`flights`, 634); each dwells at a random point
 //! round Earth, darts to another away from it (241: no named sites), and stays until it is destroyed (608); at most
 //! `scouts_max` are here at once. Earth's warship output is Earth
-//! production (ship points a year by the calendar, 255) times the fill of Earth
-//! concern's bar (226), which runs from every timeline's first day (timeline 1's: the
-//! reveal, 325), starts at `concern_start`, rises a day (more with scouts here) and never
+//! production (ship points a year by the calendar, 255) times the fill of the
+//! alert level's bar (226; `concern` in names here, as saves and the config hold it), which runs from
+//! every timeline's first day (timeline 1's: the reveal, 325), starts at `concern_start`, rises a day (more with scouts here) and never
 //! falls; the points are spent on ships, an equal part on each open type (542). Ships go after scouts automatically: each
 //! flies to its scout in one trip, then stays on it, firing every day, until it is destroyed
 //! (596); with no scout here they go home to Earth. Every scout alive raises the swarm's intel each day; each intel rank makes the
@@ -188,7 +188,7 @@ impl Params {
 }
 
 /// A new timeline's swarm: nothing yet.
-/// Earth concern's bar (and so production) runs from every timeline's first day (timeline 1's:
+/// The alert level's bar (and so production) runs from every timeline's first day (timeline 1's:
 /// the reveal, 325), at `concern_start`.
 pub fn timeline_start(r: &Rules, t: &mut Timeline) {
     t.swarm = Swarm::default();
@@ -199,7 +199,7 @@ pub fn timeline_start(r: &Rules, t: &mut Timeline) {
     start_concern(r, &mut t.swarm);
 }
 
-/// Earth concern's bar at `concern_start` of the bar.
+/// The alert level at `concern_start` of its bar.
 fn start_concern(r: &Rules, sw: &mut Swarm) {
     sw.concern = r.p.scouts.concern_max * r.p.scouts.concern_start;
     sw.concern_from = BTreeMap::from([(START_KEY.to_string(), sw.concern)]);
@@ -213,7 +213,7 @@ pub const WARN_KEY: &str = "warn_earth";
 /// The modifier on everything the alert level gains but a talent's one-off add.
 pub const GROWTH_KEY: &str = "earth_concern_growth_mult";
 
-/// A concern term's key in `Swarm::concern_from`.
+/// An alert term's key in `Swarm::concern_from`.
 fn term_key(t: &ConcernTerm) -> String {
     match t {
         ConcernTerm::Telescope => "telescope".to_string(),
@@ -238,12 +238,12 @@ fn credit_concern(sw: &mut Swarm, terms: &[(ConcernTerm, Fx)], added: Fx) {
     }
 }
 
-/// The bar's fill: concern over `concern_max` (0 to 1).
+/// The bar's fill: the alert level over `concern_max` (0 to 1).
 pub fn fill(r: &Rules, sw: &Swarm) -> Fx {
     sw.concern / r.p.scouts.concern_max
 }
 
-/// Earth concern added a day now: `telescope_concern_per_day` while the Telescope stands, each named axis's positive rank
+/// The alert level added a day now: `telescope_concern_per_day` while the Telescope stands, each named axis's positive rank
 /// times its `concern_per_rank` (none `in_gap`), and `concern_per_scout_day` per scout alive, the sum × the
 /// `earth_concern_growth_mult` (Cortex talents, Society's track passive; a retirement's days also × `gap_concern_growth_mult`:
 /// [`day`]).
@@ -252,7 +252,7 @@ pub fn concern_per_day(r: &Rules, g: &GameState, sw: &Swarm, in_gap: bool) -> Fx
         * crate::modifiers::modifier(r, g, GROWTH_KEY)
 }
 
-/// A talent's Earth concern (Fund Nationalists' `fund_nationalist_concern_add`): never past
+/// A talent's alert level (Fund Nationalists' `fund_nationalist_concern_add`): never past
 /// full.
 pub fn add_concern(r: &Rules, g: &mut GameState, v: Fx) {
     add_from(r, g, TALENTS_KEY, v);
@@ -286,7 +286,7 @@ fn add_from(r: &Rules, g: &mut GameState, key: &str, v: Fx) {
     *e = e.saturating_add(t.swarm.concern - before);
 }
 
-/// A term of Earth's concern a day, for the Space screen's breakdown (250): the rule's one
+/// A term of the alert level's rise a day, for the Space screen's breakdown (250): the rule's one
 /// home is here; `concern_per_day` sums these. (Production's terms: [`ProductionTerm`].)
 #[derive(Debug, Clone, PartialEq)]
 pub enum ConcernTerm {
@@ -435,7 +435,7 @@ pub fn send_last_credits(r: &Rules, g: &mut GameState) -> Option<SentCredits> {
     Some(SentCredits { credits, points })
 }
 
-/// The yards' day `d` (250): its points (`k` a year, Earth production, times concern's fill) go to
+/// The yards' day `d` (250): its points (`k` a year, Earth production, times the alert bar's fill) go to
 /// them, and each ship finished joins the fleet at Earth.
 fn yards(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, k: Fx) {
     let made = (k * fill(r, sw)).mul_ratio(1, r.p.economy.days_per_year);
@@ -486,8 +486,8 @@ fn fire(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64) {
 /// each day of a retirement's gap): a flight if the table has one today, before the arrival;
 /// production; scouts dart, their hunters with them; warships pick targets and set off; those
 /// on their scout fire; then intel
-/// rises by each scout alive, and Earth concern by its day's growth. `gap`: on a retirement's
-/// day, the first day of its gap (rank then adds no concern, the talents'
+/// rises by each scout alive, and the alert level by its day's growth. `gap`: on a retirement's
+/// day, the first day of its gap (rank then adds no alert level, the talents'
 /// `gap_concern_growth_mult` applies, and timeline 1's first scout, come in that gap, isn't
 /// hunted until the next run begins: 608, [`held`]).
 pub fn day(r: &Rules, g: &mut GameState, gap: Option<u64>) {
@@ -518,7 +518,7 @@ pub fn day(r: &Rules, g: &mut GameState, gap: Option<u64>) {
     }
     // The scouts' intel, less the Swarm Jammer's (248) once built, never below 0.
     sw.intel = intel_after_day(r, g, sw.intel, sw.scouts.len());
-    // Earth concern rises, never past full, never down.
+    // The alert level rises, never past full, never down.
     let gap = if in_gap { crate::modifiers::modifier(r, g, "gap_concern_growth_mult") } else { Fx::ONE };
     let before = sw.concern;
     sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw, in_gap) * gap).min(p.concern_max);

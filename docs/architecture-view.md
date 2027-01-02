@@ -45,7 +45,7 @@ reads (and unused CSS classes): run it after dropping a panel or a field's last 
 Sim players build a view at every look (about half a ladder's CPU), so it
 borrows content text (`&'static` ids, names, descriptions, content rates; `names` built
 once) instead of copying it, and answers "can it apply" with blocker functions
-(`economy::buy_blocker`, `land_blocker`, `research::blocker`), never `Rules::is_legal`'s
+(`economy::buy_blocker`, `land_blocker`, `research::blocker`), never the tests' `Rules::is_legal`'s
 state copy; the state's config is shared (`Arc`), so a state copy doesn't copy it. What's
 left is 130-270 µs natively on mimalloc (it grows with the run; about twice that on the
 Windows allocator, four to five times it in wasm): the day on a copy ~25-70 µs, the

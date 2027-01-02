@@ -15,7 +15,7 @@ await m.default({ module_or_path: readFileSync(join(pkg, 'hh_wasm_bg.wasm')) });
 
 export const config = readFileSync(join(root, 'configs', 'baseline.json'), 'utf8');
 
-/** A saved checkpoint's state (web/public/checkpoints: act2_start, mid_act2, telescope_run, a quest's id). */
+/** A saved checkpoint's state (an id of web/public/checkpoints/index.json). */
 export const start = (id) => {
   const s = JSON.parse(readFileSync(join(root, 'web', 'public', 'checkpoints', `${id}.json`), 'utf8')).state;
   return typeof s === 'string' ? s : JSON.stringify(s);

@@ -25,8 +25,7 @@ fn level_of(track: &str) -> Reading {
 /// Timeline 1 running with `if` open and both panels (Ideologies, Earth Tech).
 fn act2(r: &Rules) -> GameState {
     let mut g = revealed(r, 7);
-    g.career.flags.insert(programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
+    super::open_logic(&mut g);
     g.run.enabled_panels.insert(ideology::PANEL.into());
     g.run.enabled_panels.insert(earth_tech::PANEL.into());
     g

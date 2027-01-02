@@ -1,5 +1,5 @@
 //! **ideology**: three axes funded zero-sum by the Fund commands; geometric
-//! ranks; what each rank does (outputs, the boredom tool, land, Earth's research); milestones (a project at rank 5, a passive at 10);
+//! ranks; what each rank does (outputs, the boredom tool, land, Earth's research); milestones (projects at ranks 5 and 15, a passive at 10);
 //! the career's best ranks and the career-wide record (docs/rules/ideology.md).
 
 use std::collections::BTreeMap;
@@ -31,7 +31,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("land_cut_per_rank", K::Fx, Some(("0", "1")), "the next land purchase costs this share less per Humanist rank above 0"),
             param("land_cut_max", K::Fx, Some(("0", "1")), "the most Humanist ranks ever cut the land price by"),
             param("research_per_rank", K::Fx, Some(("0", "1000000")), "Earth Tech a day added to Earth's own research per Rationalist rank above 0"),
-            param("milestone_ranks", K::IntList, Some(("1", "1000")), "each axis's milestone ranks, ascending: the Ideologies card's slots (a project opens at the first, a passive holds at `passive_rank`)"),
+            param("milestone_ranks", K::IntList, Some(("1", "1000")), "each axis's milestone ranks, ascending: the Ideologies card's slots (projects open at the first and, once Chorus Tech is open, the third; a passive holds at `passive_rank`)"),
             param("passive_rank", K::Int, Some(("1", "1000")), "the milestone rank whose passive is on while the axis's current rank is at least it"),
             param("passive_nationalist", K::FxMap, Some(("0", "100")), "Nationalist's milestone passive: modifier keys and their factors"),
             param("passive_humanist", K::FxMap, Some(("0", "100")), "Humanist's milestone passive: modifier keys and their factors"),
@@ -395,7 +395,7 @@ pub fn growth_key(axis: &str) -> Option<&'static str> {
 /// A Fund command: `fund_push` (times the axis's growth modifier) to its
 /// axis, `fund_push × fund_cross_penalty` from each other, times that axis's
 /// timeline-record factor (timeline.md: a record rank softens it). Talents add Society
-/// Earth Tech on every Fund (`fund_society_add`) and Earth concern on Fund Nationalists
+/// Earth Tech on every Fund (`fund_society_add`) and alert level on Fund Nationalists
 /// (`fund_nationalist_concern_add`).
 pub fn fund(r: &Rules, g: &mut GameState, axis: &str) {
     let push = fund_push(r, g, axis);

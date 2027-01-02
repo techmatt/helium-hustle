@@ -40,7 +40,9 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   Your Own Warships and Retirement, on the game's state: 635's `check.mjs`. `heldJump` sets boredom to 0 first, so a
   check about boredom uses `setBoredom`, then `jump(1)`.
 - **An arrival wave:** `toArrival({ warships })` from Act 2 with Cheats on opens the battle, unclicked;
-  `clearModals()` plays it out by Skip. A chosen fleet, hull or intel rank: `eve` in `scripts/engine.mjs`, opened by
+  `clearModals()` plays it out by Skip. A won arrival: a few hundred warships, then `heldJump(100)` and `clearModals()` in
+  a loop until the timeline's number changes, as the three waves are years apart (~2.5 min; 664's `check.mjs`). Not
+  thousands: each ship is in the save, which then overfills the browser's storage ("Autosave failed"). A chosen fleet, hull or intel rank: `eve` in `scripts/engine.mjs`, opened by
   `serveState(state, { id })` (`id` the checkpoint it was built from), then `jump(1)`.
 - **A state of your own:** `editSave` changes the game in play, `serveState(state)` opens one built in Node with
   `scripts/engine.mjs` ([TESTING.md](TESTING.md)). `hhDebug.act({ type: 'set_active', building, active })` sends any
@@ -56,7 +58,7 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   the Telescope's, its quests are completed by cheat until the Telescope's ends the run); `toFirstContact({ onRetire })` jumps to 2160 with one hand retirement from
   2153; `clearModals({ until, on })` clicks away popups, scenes, summaries and the
   arrival's battle (`on`: a hook per screen, qa's captures). qa's Act 2 phase uses all four.
-  These turn Cheats on. The Lunar Frontier's checkpoint and the two Act 2 starts own the program language and both
+  These turn Cheats on. The Lunar Frontier's checkpoint and the saved starts (docs/checkpoints.md) own the program language and both
   fast speeds (563); an Act 1 checkpoint and a new game own none: the driver's `ownKept()` grants all
   five (`kept_research`), `toAct2Plain({ inAct1 })` reaches Act 2 without them. A run's own research (Geopolitical
   Intelligence, which `fund <ideology>` waits on) stays locked under that cheat: `completeResearch()` opens it.
@@ -72,6 +74,8 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
   (`build <building> [up to N]`); a row's fields are inside `.block-lines .line[data-line="N"]`.
 - **The driver's `setValue`** fires `change` on a select and `input` on a field: a NumberField commits on `change`,
   so dispatch one after it.
+- **A field that acts on focus** (the Reserve panel's numbers): the driver's `typeInto(sel, text)`, a real click, the
+  text and Enter. A scripted `el.focus()` fires no focus event headless until the page has had real input (663).
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then the driver's
   `setIdeology({ humanist: 510 })`.
 - **Buildings by count:** the driver's `own({ data_center: 5, launch_pad: 2 })`, processors and pads with them; copies

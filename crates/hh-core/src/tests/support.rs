@@ -16,7 +16,7 @@
 use crate::action::Cheat;
 use crate::content::{content, Scope};
 use crate::modules::{economy, projects};
-use crate::state::{Amount, Condition, Entry, Holding, LineOutcome, Loadout, Op, Tab, VarValue, Verb};
+use crate::state::{Amount, Condition, Entry, Holding, LineOutcome, Loadout, Op, Swarm, Tab, VarValue, Verb};
 use crate::{Action, Fx, GameState, Rules};
 
 /// A read's seeds: `SEEDS` (`1,2` or `1-200`), or `default`.
@@ -88,6 +88,103 @@ pub(crate) fn play_ready(g: &mut GameState) {
 /// Puts `n` processors on program `program`, which must take them.
 pub(crate) fn assign(r: &Rules, g: &mut GameState, program: u32, n: u32) {
     r.apply(g, &Action::SetProcessors { program, processors: n }).unwrap();
+}
+
+/// Each program's processors.
+pub(crate) fn processors_laid(g: &GameState) -> Vec<u32> {
+    g.run.programs.iter().map(|p| p.processors).collect()
+}
+
+/// What each pad holds.
+pub(crate) fn cargo(g: &GameState) -> Vec<Fx> {
+    g.run.pads.iter().map(|p| p.cargo).collect()
+}
+
+/// The running timeline's swarm.
+pub(crate) fn swarm(g: &GameState) -> &Swarm {
+    &g.saga.timeline.as_ref().unwrap().swarm
+}
+
+/// One day of `text` in program 0, by one processor: its first line's outcome.
+pub(crate) fn day_of(r: &Rules, g: &mut GameState, text: &str) -> LineOutcome {
+    write(r, g, text);
+    assign(r, g, 0, 1);
+    r.advance(g, 1);
+    super::outcomes(g)[0].expect("ran")
+}
+
+/// A day of `text` in program 0 with `n` processors: its first line's outcome, why, and the tab's light.
+pub(crate) fn line_day(
+    r: &Rules,
+    g: &mut GameState,
+    text: &str,
+    n: u32,
+) -> (Option<LineOutcome>, Option<String>, crate::view::Light) {
+    write(r, g, text);
+    assign(r, g, 0, n);
+    r.advance(g, 1);
+    let light = r.view(g).programs[0].status.as_ref().unwrap().light;
+    (super::outcomes(g)[0], why(g, 0), light)
+}
+
+/// Whether `until done:` over `text`, one line, ends within eight days.
+pub(crate) fn block_ends(r: &Rules, g: &GameState, text: &str) -> bool {
+    let mut g = g.clone();
+    write(r, &mut g, &format!("until done:\n  {text}\nidle"));
+    assign(r, &mut g, 0, 1);
+    (0..8).any(|_| {
+        r.advance(&mut g, 1);
+        super::outcomes(&g)[2].is_some()
+    })
+}
+
+/// Every text in `v`, a view as JSON, after the path it stands at. Left out: `names` (the page's lookup of
+/// every content id, met or not) and `category` (the Buildings panel's groups, one of them "Core").
+pub(crate) fn strings(v: serde_json::Value) -> Vec<String> {
+    use serde_json::Value;
+    let mut out = Vec::new();
+    let mut walk = vec![("view".to_string(), v)];
+    while let Some((at, x)) = walk.pop() {
+        match x {
+            Value::String(s) => out.push(format!("{at}: {s}")),
+            Value::Array(xs) => walk.extend(xs.into_iter().map(|x| (at.clone(), x))),
+            Value::Object(m) => walk.extend(
+                m.into_iter().filter(|(k, _)| k != "names" && k != "category").map(|(k, x)| (format!("{at}.{k}"), x)),
+            ),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// `a` and `b` read the same, but for the `Shown` fields `a` leaves out (`Skipped`) and `b` builds. A failure
+/// names the first field that differs, by the lines it stands under.
+pub(crate) fn same_but_skipped(a: &impl std::fmt::Debug, b: &impl std::fmt::Debug) {
+    let (a, b) = (format!("{a:#?}"), format!("{b:#?}"));
+    let (a, b): (Vec<&str>, Vec<&str>) = (a.lines().collect(), b.lines().collect());
+    let indent = |l: &str| l.len() - l.trim_start().len();
+    // The line after the value opened at `i`, which closes at its own indent.
+    let past = |x: &[&str], i: usize| (i + 1..x.len()).find(|&k| indent(x[k]) == indent(x[i])).unwrap() + 1;
+    let (mut i, mut j) = (0, 0);
+    while i < a.len() && j < b.len() {
+        if a[i].strip_suffix("Skipped(").is_some_and(|field| b[j].strip_suffix("Built(") == Some(field)) {
+            (i, j) = (past(&a, i), past(&b, j));
+            continue;
+        }
+        if a[i] != b[j] {
+            let (mut path, mut at) = (Vec::new(), indent(a[i]));
+            for l in a[..i].iter().rev().filter(|l| !l.trim().is_empty()) {
+                if indent(l) < at {
+                    at = indent(l);
+                    path.push(l.trim());
+                }
+            }
+            path.reverse();
+            panic!("{}\n  left:  {}\n  right: {}", path.join(" > "), a[i].trim(), b[j].trim());
+        }
+        (i, j) = (i + 1, j + 1);
+    }
+    assert_eq!((i, j), (a.len(), b.len()), "one goes on past the other");
 }
 
 /// Runs command `id` once, now, as a line of program 0: no day passes.

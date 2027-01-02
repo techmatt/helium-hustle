@@ -53,6 +53,12 @@ an `if`.
 
 `load pads ... above N` (561) is gone: a line that still has it is red, its reason giving the `reserve` line to write.
 
+## Actions
+
+- **`set_reserve`** `{"resource", "reserve"}`, a whole number or `{"percent": N}`: refused for a resource with no reserve, a
+  percent over 100, or a percent of a resource with no storage limit (`reserves::check`). The switch stays as it is.
+- **`set_reserves_on`** `{"on"}`: never refused.
+
 ## What the player sees
 
 - **The Reserve panel**, atop the Projects page ([../ui/reserves.md](../ui/reserves.md)).

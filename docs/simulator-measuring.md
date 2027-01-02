@@ -11,7 +11,7 @@ careers in game time, against the targets in [principles.md](principles.md).
 
 `$SK` below stands for a player's spec. A bare tier name is one (`skilled`, `strong`, `medium`,
 `casual`, `simple`, `earth-first`, `own-ships`, `expert`: `agents::TIERS`, each timeline's ideology its objective's): skilled is `generalist:commit=1,plan=23`,
-strong the same (369), medium with `plan=13` and `agents::MEDIUM_KNOBS`, casual plus `min_gap=45` and `agents::CASUAL_KNOBS`, the expert the author's spec (agents.md,
+strong the same (369), medium with `plan=13` and `agents::MEDIUM_KNOBS`, casual with `plan=3`, `min_gap=45` and `agents::CASUAL_KNOBS`, the expert the author's spec (agents.md,
 *Roster*). Generalist beside expert on seed S: `trace --agents skilled --first-seed S
 --retirements 3`, the same with `expert`; then `--economy --every 50` or `--at T` where they part.
 
@@ -30,9 +30,14 @@ more after wave 1, so in older reads a timeline that beat wave 1 and then fell h
 paid, and what the player reckoned they would cost against their price in credits ([generalist-insight.md](generalist-insight.md)).
 `atlas.introspect_days` are the days Introspect was open: its runs over them are the processors on it.
 
+**Ready-made measures.** `python scripts/farm_pair.py BASE=F ARM=F` pairs two farmed `timelines --json` reads, timeline by
+timeline: credits, launches, run lengths (`days a run`, and `last run, days`, the one the arrival cuts), Dream, Gardens, the fleet, the alert
+bar, Earth Tech, science, Insight, ATLAS, waves. All of them: `MEASURES` in the script; `--keys` with a word none holds prints every
+name. A new number goes there, not in an item's own script.
+
 **Every field of a timeline** (`timelines --json`, each record of `falls`): `timelines::Fall`
 (`crates/hh-sim/src/timelines.rs`; each field's comment says what it holds): `end` (the state's `TimelineEnd`:
-battles, chronicle, records), `done`, `launches`, `spent`, `fleet`, `earth_tech`, `science`, `market`, `cortex`,
+battles, chronicle, records), `done` (every quest, but only some projects: below), `launches`, `spent`, `fleet`, `earth_tech`, `science`, `market`, `cortex`,
 `ship_funding`, `projects_paid`, `projects_excess` (613: its part from excess production) and more.
 
 **A timeline's Insight** (597), in the same record: `end.insight` is what was made and kept, after ATLAS's share and
@@ -42,7 +47,9 @@ timeline's; `atlas.paid` what he took; `atlas.insight_gained` every rise in the 
 
 **When a thing was done** (613): `end.chronicle.pins[]` is `{at: {day}, kind, id}`, `day` the calendar day counted from 2100's
 first (so no timeline's first day is 0: `timeline::first_day`); a pin with `at.act1` counts Act 1's own days.
-`done` names only some projects (`timelines.rs`, `TRACKED_PROJECTS` and `REPEATED`); the pins hold the rest, the Laser Uplink among them.
+`done` has every quest, but of the projects only `TRACKED_PROJECTS` and `REPEATED` (`timelines.rs`), by year; the pins have every quest, project,
+research and Earth Tech row and each scout wave. One exception: the quest a win completes (Silence the Resonator) is pinned in the next
+timeline's record, so read it from `done` (before 669 `done` gave it the next timeline's first year).
 
 **What Focus gave a track** (447, `timelines --json` without `--lean`): each timeline's
 `falls[].earth_tech.focused`, by track, up to the arrival, gaps included; `tracks` beside it has

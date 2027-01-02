@@ -18,20 +18,22 @@ pub(super) fn calendar_to(r: &Rules, g: &mut GameState, day: u64) {
     }
 }
 
+/// Plays the calendar's step to the running timeline's end (a fall in a wave, or a win).
+pub(super) fn calendar_out(r: &Rules, g: &mut GameState) {
+    let ended = g.saga.ended;
+    while g.saga.ended == ended {
+        timeline::tick(r, g);
+    }
+}
+
 fn years(r: &Rules, s: &ScoutGone) -> f64 {
     (s.left - s.arrived) as f64 / r.p.economy.days_per_year as f64
 }
 
-/// A timeline-1 calendar to its end (a fall in a wave, or a win).
+/// A timeline-1 calendar to its end ([`calendar_out`]).
 fn timeline_one(r: &Rules, seed: u64) -> GameState {
     let mut g = revealed(r, seed);
-    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
-    let ended = g.saga.ended;
-    calendar_to(r, &mut g, arrival);
-    // The arrival begins the waves; the timeline ends when one is lost or the last is won.
-    while g.saga.ended == ended {
-        timeline::tick(r, &mut g);
-    }
+    calendar_out(r, &mut g);
     g
 }
 
@@ -176,7 +178,7 @@ fn the_first_scout_comes_in_2160_and_the_bar_runs_from_the_reveal() {
     assert_eq!(sw.scouts.len(), r.p.scouts.flights[0].scouts.len(), "the table's first flight");
     let v = r.view(&g).swarm.into_inner().expect("the battle screen opens at the first scout");
     assert_eq!((v.waves, v.rank), (1, 0));
-    // Ship points (ramping with Earth concern) build warships within a few years (239: a ship
+    // Ship points (ramping with the alert level) build warships within a few years (239: a ship
     // costs three times 238's, so the first comes later than 238's three years; 337: three
     // times again, and later again).
     let mut years = 0;

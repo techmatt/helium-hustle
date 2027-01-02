@@ -55,8 +55,7 @@ impl Generalist {
             .projects
             .iter()
             .filter(|x| crate::agents::fundable(x) && aimed_at(aim, x.id))
-            .flat_map(|x| x.costs.iter().filter(|(r, n)| x.progress.get(*r).copied().unwrap_or(Fx::ZERO) < **n))
-            .map(|(r, _)| r)
+            .flat_map(|x| x.costs.keys().filter(|r| owed(x, r) > Fx::ZERO))
             .collect();
         let mut want: BTreeMap<String, Fx> =
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
@@ -199,11 +198,11 @@ impl Generalist {
             fleet.iter().filter(ships).filter_map(|id| content().project(id)).map(|p| p.id.as_str()).collect();
         // (551: and everything already paid into: medium and casual paid a ship's credits, and a project's, and
         // sold the goods it still owed.)
-        let begun = |id: &str| v.projects.iter().any(|x| x.id == id && x.progress.values().any(|n| *n > Fx::ZERO));
+        let paid = |id: &str| v.projects.iter().any(|x| x.id == id && paid_into(x));
         let mut goods_first: Vec<&str> = lead.into_iter().filter(|_| self.lead).collect();
         if self.owed && !self.opening(v) {
             let line = first.into_iter().chain(picks.iter().copied()).chain(fleet.iter().copied());
-            goods_first.extend(line.filter(|id| Some(*id) != lead && begun(id)));
+            goods_first.extend(line.filter(|id| Some(*id) != lead && paid(id)));
         }
         let goods_first =
             goods_first.into_iter().filter_map(|id| content().project(id)).map(|p| p.id.as_str()).collect();

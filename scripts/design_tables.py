@@ -422,7 +422,7 @@ def ideology(d):
         "Land price": lambda r: f"the next land purchase costs {share('land_cut_per_rank')} less per positive rank "
                                 f"(at most {share('land_cut_max')} less)",
         "Earth's own research a day": lambda r: f"Earth's scientists make {num(r['value'])} more Earth Tech a day per positive rank",
-        "Earth concern a day": lambda r: f"the alert level rises {num(r['value'])} more a day per positive rank",
+        "alert level a day": lambda r: f"the alert level rises {num(r['value'])} more a day per positive rank",
     }
     blocks = []
     for axis in axes:

@@ -25,7 +25,7 @@ start. Cheats on gives a game no research and no speed (563): the program langua
 are bought ([research.md](research.md)).
 **Kept research** (476, `kept_research {research}`) owns one research kept for good, free, as
 one bought in an earlier run (its career flag, and `researched`; refused on any other research,
-or before the one it builds on): how the saved Act 2 starts own the five of [research.md](research.md)
+or before the one it builds on): how the saved starts ([checkpoints.md](../checkpoints.md)) own the five of [research.md](research.md)
 (*Effects*, `career_flag`), no accelerator.
 **Side quest** (501, `side_quest {quest}`) counts one side quest as completed in an earlier run:
 its lasting reward holds from now, as on a run's day 0; what a completion gives once (2.d's Science)

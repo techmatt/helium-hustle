@@ -378,8 +378,8 @@ pub const CASUAL_KNOBS: &str =
 pub const SIMPLE_KNOBS: &str =
     "simple_ships=1,simple_talents=1,quay=0,projects=1,beside=0,save=0,grid=0,act2_rank=0,plain=1,engines=0,steer=0,pads=2,cheap=100,insight_procs=1,appease=0";
 
-/// The medium tier (200, 221; by knowledge since 433): [`skilled`] less [`MEDIUM_KNOBS`], at
-/// skilled's looks.
+/// The medium tier (200, 221; by knowledge since 433): the generalist on
+/// [`MEDIUM_PLAN`] with [`MEDIUM_KNOBS`], at skilled's looks.
 pub fn medium(commit: Option<usize>) -> String {
     format!("{},{MEDIUM_KNOBS}", planning(commit, MEDIUM_PLAN))
 }
@@ -390,8 +390,8 @@ pub fn expert_medium(commit: Option<usize>) -> String {
     format!("{},min_gap={MEDIUM_GAP}", expert(commit))
 }
 
-/// The casual tier (200, 221; by knowledge since 433): [`skilled`] less [`CASUAL_KNOBS`],
-/// looking at most every [`CASUAL_GAP`] ticks.
+/// The casual tier (200, 221; by knowledge since 433): the generalist on
+/// [`CASUAL_PLAN`] with [`CASUAL_KNOBS`], looking at most every [`CASUAL_GAP`] ticks.
 pub fn casual(commit: Option<usize>) -> String {
     format!("{},min_gap={CASUAL_GAP},{CASUAL_KNOBS}", planning(commit, CASUAL_PLAN))
 }

@@ -124,6 +124,20 @@ pub(super) fn commands(r: &Rules, g: &GameState, next: Option<&GameState>, skip:
         .collect()
 }
 
+/// The keys of `cmd`'s factor rows that act on `on` of resource `res`, in content's order.
+fn factor_keys<'a>(
+    cmd: &'a crate::content::Command,
+    on: crate::content::FactorOn,
+    res: &'a str,
+) -> impl Iterator<Item = &'a str> {
+    cmd.factors.iter().filter(move |f| f.on == on && f.resource.as_deref() == Some(res)).map(|f| f.key.as_str())
+}
+
+/// What `cmd`'s talents add to the `res` a run makes (its `extra` factor rows).
+fn talents_add(g: &GameState, cmd: &crate::content::Command, res: &str) -> Fx {
+    factor_keys(cmd, crate::content::FactorOn::Extra, res).fold(Fx::ZERO, |x, key| x + cortex::bonus(g, key))
+}
+
 /// (513) What one run of Buy Energy costs and makes, as math: its content's figure, what the
 /// project that replaces it changes, then the multipliers `programs::flows` puts on it. (515) For
 /// a command that makes Insight, that Insight's ([`insight_math`]).
@@ -147,8 +161,7 @@ fn flow_math(
             let now = if on == FactorOn::Cost { c } else { m }.get(res).copied().unwrap_or(Fx::ZERO);
             factors.push(super::Factor { label: p.name.clone(), value: now - base, add: true });
         }
-        let own_keys = cmd.factors.iter().filter(|f| f.on == on && f.resource.as_ref() == Some(res)).map(|f| &f.key);
-        let keys: Vec<&str> = own_keys.map(String::as_str).collect();
+        let keys: Vec<&str> = factor_keys(cmd, on, res).collect();
         factors.extend(super::stock::key_factors(r, g, &keys));
         (res.clone(), super::LineMath { base, factors, value })
     };
@@ -172,8 +185,7 @@ fn energy_math(
     let own = projects::replaced_command(g, &cmd.id).map_or(&cmd.costs, |(_, costs, _)| costs);
     let base = *program_rules::base_costs(g, cmd, own).get(economy::ENERGY)?;
     let value = *costs.get(economy::ENERGY)?;
-    let own = cmd.factors.iter().filter(|f| f.on == crate::content::FactorOn::Cost);
-    let own = own.filter(|f| f.resource.as_deref() == Some(economy::ENERGY)).map(|f| f.key.as_str());
+    let own = factor_keys(cmd, crate::content::FactorOn::Cost, economy::ENERGY);
     let fund = matches!(cmd.effect, Some(crate::content::CommandEffect::Fund { .. })).then_some("fund_cost_mult");
     let mut factors = super::stock::key_factors(r, g, &fund.into_iter().chain(own).collect::<Vec<_>>());
     factors.extend(every);
@@ -189,18 +201,13 @@ fn insight_math(
     cmd: &crate::content::Command,
     produces: &BTreeMap<String, Fx>,
 ) -> Option<super::LineMath> {
-    use crate::content::FactorOn;
     let value = produces.get(cortex::INSIGHT).copied()?;
     let own = cmd.produces.get(cortex::INSIGHT).copied();
     let mut factors = Vec::new();
     if own.is_some() {
         factors.extend(super::stock::key_factors(r, g, &[cortex::YIELD_KEY]));
     }
-    let talents = cmd
-        .factors
-        .iter()
-        .filter(|f| f.on == FactorOn::Extra && f.resource.as_deref() == Some(cortex::INSIGHT))
-        .fold(Fx::ZERO, |x, f| x + cortex::bonus(g, &f.key));
+    let talents = talents_add(g, cmd, cortex::INSIGHT);
     let tech = earth_tech::command_add(g, &cmd.id, cortex::INSIGHT);
     let mut adds = [("Cortex", talents), ("Earth Tech", tech)].into_iter().filter(|x| x.1 > Fx::ZERO);
     // A command with no Insight of its own starts from the first thing that gives it some.
@@ -221,19 +228,16 @@ fn credit_math(
     use crate::content::FactorOn;
     let made = produces.get(economy::CREDITS).copied()?;
     let mut factors = Vec::new();
-    let on = |on: FactorOn| {
-        cmd.factors.iter().filter(move |f| f.on == on && f.resource.as_deref() == Some(economy::CREDITS))
-    };
-    for f in on(FactorOn::Output) {
-        factors.extend(super::stock::key_factors(r, g, &[&f.key]));
+    for key in factor_keys(cmd, FactorOn::Output, economy::CREDITS) {
+        factors.extend(super::stock::key_factors(r, g, &[key]));
     }
     let mut add = |label: String, value: Fx| {
         if value > Fx::ZERO {
             factors.push(super::Factor { label, value, add: true });
         }
     };
-    for f in on(FactorOn::Extra) {
-        add("Cortex".into(), cortex::bonus(g, &f.key));
+    for key in factor_keys(cmd, FactorOn::Extra, economy::CREDITS) {
+        add("Cortex".into(), cortex::bonus(g, key));
     }
     add("Earth Tech".into(), earth_tech::command_add(g, &cmd.id, economy::CREDITS));
     factors.extend(super::stock::credit_factors(r, g));
@@ -251,15 +255,10 @@ pub(super) fn science_math(
     cmd: &crate::content::Command,
     produces: &std::collections::BTreeMap<String, Fx>,
 ) -> Option<super::LineMath> {
-    use crate::content::FactorOn;
     let value = produces.get(economy::SCIENCE).copied().filter(|_| !cmd.buys())?;
     let own = cmd.produces.get(economy::SCIENCE).copied();
     let mut factors = Vec::new();
-    let extra = cmd
-        .factors
-        .iter()
-        .filter(|f| f.on == FactorOn::Extra && f.resource.as_deref() == Some(economy::SCIENCE))
-        .fold(Fx::ZERO, |x, f| x + cortex::bonus(g, &f.key));
+    let extra = talents_add(g, cmd, economy::SCIENCE);
     // A command with no science of its own starts from what its talent adds.
     let base = own.unwrap_or(extra);
     if own.is_some() && extra > Fx::ZERO {

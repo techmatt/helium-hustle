@@ -7,7 +7,7 @@ param below. Rulings: [../rulings/chorus.md](../rulings/chorus.md); the page: [.
 
 ## When it opens
 
-- The card The Chorus (`chorus_card`, trigger `battle_won`) fires as the timeline after the career's first
+- The card The Chorus (`chorus_card`, condition `battle_won`) fires as the timeline after the career's first
   win over the Resonator opens, on its first day, and sets the career flag `chorus_open`. Chorus Tech is open from
   then on, in every later timeline. A game won before this was built opens it on the next day it plays.
 - Until then the view sends no panel (`View.chorus` is none), the tile is sent as hidden, the research item and the
@@ -67,6 +67,11 @@ A leap on a track whose rows are all reached is allowed and reaches nothing; the
 With the line written twice, or several processors, the first execution takes it and the rest find it done. `3x` is for
 commands alone: `3x pick both ways` is red, as `3x pick heavy lift` is. `cores` reads the free cores
 ([programs-readings.md](programs-readings.md)). Taking a pick by hand ends a hands-free streak; a line's doesn't.
+
+## Actions
+
+- **`chorus_pick`** `{"pick", "track"}`: refused before Chorus Tech opens, for an unknown pick or one already taken, short of
+  cores, with a track on a pick that takes none, or with no track or a locked one on a pick that does (`chorus::take`).
 
 ## Params
 

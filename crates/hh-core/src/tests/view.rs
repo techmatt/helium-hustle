@@ -1,6 +1,6 @@
 //! The view: its legality flags, pads, nav tiles, the story timeline and event texts.
 
-use super::support::{buy, own};
+use super::support::{buy, own, same_but_skipped};
 use super::{f, rules, set};
 use crate::content::content;
 use crate::{Action, Fx, GameState};
@@ -267,121 +267,16 @@ fn a_source_is_named_with_its_effect_only_where_nothing_says_it() {
     assert_eq!(Source::Research("dream_amplifier").short_label(), "Self-Maintenance research");
 }
 
-/// The full view with every `Shown` field set to `Skipped`: what the sim players' view
-/// should equal.
-fn skip_shown(v: &mut crate::view::View) {
-    use crate::view::Shown;
-    v.land_math = Shown::Skipped("land_math");
-    for m in &mut v.markets {
-        m.chart = Shown::Skipped("chart");
-        m.pay = Shown::Skipped("pay");
-    }
+/// The full view `v` with the descriptions the sim players' view leaves as templates: Fund's, Promote's, Warn
+/// Earth's and Load Pads' (`view/commands.rs`, `command_description`).
+fn with_templates(mut v: crate::view::View) -> crate::view::View {
     for c in &mut v.commands {
-        c.pays = Shown::Skipped("pays");
-        c.science_math = Shown::Skipped("science_math");
-        c.promote_math = Shown::Skipped("promote_math");
-        // Fund's, Promote's and Load Pads' figures stay their placeholders in the sim players' view.
         let text = &content().command(c.id).unwrap().description;
         if text.contains("{gain}") || text.contains("{load}") {
             c.description = text.as_str().into();
         }
     }
-    v.next_run = Shown::Skipped("next_run");
-    v.timeline_runs = Shown::Skipped("timeline_runs");
-    v.kept_research = Shown::Skipped("kept_research");
-    v.verbs = Shown::Skipped("verbs");
-    v.library_order = Shown::Skipped("library_order");
-    v.variable_types = Shown::Skipped("variable_types");
-    v.story = Shown::Skipped("story");
-    v.event_texts = Shown::Skipped("event_texts");
-    v.project_done = Shown::Skipped("project_done");
-    v.live_rewards = Shown::Skipped("live_rewards");
-    v.reserves = Shown::Skipped("reserves");
-    v.chorus = Shown::Skipped("chorus");
-    v.achievements = Shown::Skipped("achievements");
-    v.speculators = Shown::Skipped("speculators");
-    v.cipher = Shown::Skipped("cipher");
-    v.modifiers = Shown::Skipped("modifiers");
-    v.active_modifiers = Shown::Skipped("active_modifiers");
-    v.ideology_effects = Shown::Skipped("ideology_effects");
-    v.ideology_funding = Shown::Skipped("ideology_funding");
-    v.nav = Shown::Skipped("nav");
-    v.help = Shown::Skipped("help");
-    v.pad_math = Shown::Skipped("pad_math");
-    v.activity = Shown::Skipped("activity");
-    v.breakdown = Shown::Skipped("breakdown");
-    v.names = Shown::Skipped("names");
-    v.swarm = Shown::Skipped("swarm");
-    v.saga.timeline = Shown::Skipped("saga.timeline");
-    v.saga.records = Shown::Skipped("saga.records");
-    v.saga.last_end = Shown::Skipped("saga.last_end");
-    v.saga.history = Shown::Skipped("saga.history");
-    v.saga.pins = Shown::Skipped("saga.pins");
-    v.saga.chart_now = Shown::Skipped("saga.chart_now");
-    v.saga.record_hints = Shown::Skipped("saga.record_hints");
-    for b in &mut v.buildings {
-        b.cost_math = Shown::Skipped("cost_math");
-        b.lines = Shown::Skipped("lines");
-        b.effects = Shown::Skipped("effects");
-        b.sell_blocked = Shown::Skipped("sell_blocked");
-        b.effectiveness_note = Shown::Skipped("effectiveness_note");
-    }
-    for p in &mut v.programs {
-        p.says = Shown::Skipped("programs.says");
-        if let Some(s) = p.status.as_mut() {
-            s.tip = Shown::Skipped("programs.status.tip");
-        }
-    }
-    for p in &mut v.projects {
-        p.ship = Shown::Skipped("ship");
-        p.met = Shown::Skipped("met");
-        p.unlock_text = Shown::Skipped("unlock_text");
-        p.fund_text = Shown::Skipped("fund_text");
-        p.effects = Shown::Skipped("effects");
-        p.max_factors = Shown::Skipped("max_factors");
-        p.actual_rates = Shown::Skipped("actual_rates");
-        p.short_percents = Shown::Skipped("short_percents");
-        p.excess_rates = Shown::Skipped("excess_rates");
-        p.days_to_done = Shown::Skipped("days_to_done");
-        p.starved = Shown::Skipped("starved");
-        p.funded = Shown::Skipped("funded");
-        p.held = Shown::Skipped("held");
-    }
-    for x in &mut v.research {
-        x.effects = Shown::Skipped("effects");
-    }
-    v.boredom.forecast = Shown::Skipped("boredom.forecast");
-    for c in &mut v.commands {
-        c.boredom_math = Shown::Skipped("boredom_math");
-        c.flow_math = Shown::Skipped("flow_math");
-    }
-    for x in &mut v.readings {
-        x.label = Shown::Skipped("label");
-        x.value = Shown::Skipped("value");
-        x.item = Shown::Skipped("item");
-    }
-    if let Some(et) = v.earth_tech.as_mut() {
-        for u in et.tracks.iter_mut().flat_map(|t| t.upgrades.iter_mut()) {
-            u.effects = Shown::Skipped("effects");
-            u.addon_effects = Shown::Skipped("addon_effects");
-            for p in &mut u.parts {
-                p.effects = Shown::Skipped("effects");
-            }
-        }
-    }
-    if let Some(c) = v.cortex.as_mut() {
-        c.talents = Shown::Skipped("talents");
-        for n in &mut c.nodes {
-            n.remove_blocked = Shown::Skipped("remove_blocked");
-            let parts = n.parts.iter_mut().filter_map(|p| p.effect.as_mut());
-            for e in n.effect.iter_mut().chain(parts) {
-                e.lines = Shown::Skipped("lines");
-            }
-        }
-        for e in c.theorems.iter_mut().filter_map(|t| t.effect.as_mut()) {
-            e.lines = Shown::Skipped("lines");
-        }
-    }
+    v
 }
 
 /// The sim players' view (`Rules::agent_view`) is the full view without its `Shown` fields:
@@ -391,10 +286,9 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     let s = super::golden_session();
     let (r, g) = (&s.rules, &s.state);
     let a = r.agent_view(g);
-    let mut v = r.view(g);
+    let v = with_templates(r.view(g));
     assert!(v.earth_tech.is_none() && v.cortex.is_none(), "an Act 1 game: no Earth Tech or Cortex lines");
-    skip_shown(&mut v);
-    assert_eq!(format!("{a:?}"), format!("{v:?}"));
+    same_but_skipped(&a, &v);
     let read = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| a.next_run.best_run_days));
     assert!(read.is_err(), "reading a left-out field panics");
     let e = serde_json::to_string(&a).unwrap_err().to_string();
@@ -419,7 +313,7 @@ fn the_view_without_a_peek_differs_only_in_its_rates() {
     assert!(b.resources.iter().any(|x| x.change_per_day != Fx::ZERO), "some stock moved the day before");
     a.resources = b.resources.clone();
     a.retires_next = false;
-    assert_eq!(format!("{a:?}"), format!("{b:?}"));
+    same_but_skipped(&a, &b);
 }
 
 /// The same in Act 2, where the Earth Tech and Cortex views and their `Shown` fields are
@@ -431,12 +325,11 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read_in_act_2()
     g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
     r.advance(&mut g, 1);
     let a = r.agent_view(&g);
-    let mut v = r.view(&g);
+    let v = with_templates(r.view(&g));
     let et = v.earth_tech.as_ref().expect("Act 2: Earth Tech");
     assert!(et.tracks.iter().flat_map(|t| &t.upgrades).any(|u| u.reached), "a row reached");
     assert!(v.cortex.is_some(), "the Cortex open");
-    skip_shown(&mut v);
-    assert_eq!(format!("{a:?}"), format!("{v:?}"));
+    same_but_skipped(&a, &v);
 }
 
 #[test]

@@ -80,8 +80,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 - **The game holds only what is designed (Matt, Dec 30; 609; replaces 219's "no draft in Act 2's reach").** The
   placeholders for later acts are deleted, not hidden; those acts live only in the design doc. The first arrival
   won plays the end of Act 2, closing on the card "To be continued", and play goes on ([story-ui.md](story-ui.md),
-  *The end of Act 2*). Every save from before revision 285 is set aside,
-  in any act (its state holds removed fields: 609's, and the random streams of 634), with no conversion.
+  *The end of Act 2*). A save whose state holds a field since removed is set
+  aside, in any act, with no conversion (which revisions still load: [engine.md](engine.md), *Saves*).
 - **Act 2 alignment (Matt, 2026-12-02; 216).** [arc-act2.md](../arc-act2.md) maps Act 2's story
   beats (the design doc's, The countdown to Silenced) to
   what phase 1 builds; a beat with no mechanic yet is marked unbuilt.

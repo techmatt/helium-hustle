@@ -124,7 +124,7 @@ const b = await launch({ width: 1600, height: 900, profileRoot: process.env.HH_P
 const { send, evaluate } = b;
 const pageErrors = b.errors;
 // settle: a dev server just after an edit may reload the page once more.
-const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, ownKept, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, toAct2, openText, clickAt, press, startScenario, readScene, noticeText, padNumbers, endRun } = driver(b, { url, settle: 700 });
+const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, ownKept, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, toAct2, openText, clickAt, typeInto, press, startScenario, readScene, noticeText, padNumbers, endRun } = driver(b, { url, settle: 700 });
 /** Past section 1's opening, story modals are clicked through as they open, after every load too. */
 let storyAuto = false;
 const load = async (u = url) => {
@@ -1497,15 +1497,8 @@ async function reservePanel() {
   const rows = await evaluate(`[...document.querySelectorAll('[data-reserve]')].map((x) => x.dataset.reserve)`);
   check(rows.includes('credits') && !rows.some((x) => ['land', 'processors', 'boredom'].includes(x)), `a row for each resource unlocked: ${rows.join(', ')}`);
   const number = '[data-reserve="credits"] .reserve-number';
-  const type = async (sel, text) => {
-    const at = await evaluate(`(() => { const r = document.querySelector(${q(sel)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
-    await clickAt(...at);
-    await send('Input.insertText', { text });
-    await press('Enter');
-    await sleep(250);
-  };
   const keep = Math.floor((await credits()) / 100) * 100 - 100;
-  await type(number, String(keep));
+  await typeInto(number, String(keep));
   const set = () => evaluate(`JSON.stringify(window.hhDebug.view().reserves.rows.find((x) => x.id === 'credits').set)`);
   check((await set()) === JSON.stringify({ n: keep }), `an exact number sets the reserve: ${await set()}`);
   await shot('reserves-open');
@@ -1526,7 +1519,7 @@ async function reservePanel() {
   await evaluate(`(() => { const el = document.querySelector('[data-reserve="credits"] input[type="range"]'); el.value = '3.2'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await sleep(250);
   check((await set()) === JSON.stringify({ n: 500 }), `the slider snaps to its stops: ${await set()}`);
-  await type(number, '0');
+  await typeInto(number, '0');
   await click('[data-testid="reserves-open"]');
 }
 

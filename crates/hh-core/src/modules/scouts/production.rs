@@ -17,7 +17,7 @@ pub fn production_before_levels(r: &Rules, sw: &Swarm, day: u64) -> Fx {
 }
 
 /// A term of Earth production a year, for the Space screen's breakdown (250; split from the
-/// concern's terms in 345): `production_terms` gives both.
+/// alert level's terms in 345): `production_terms` gives both.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ProductionTerm {
     /// Earth's base production.
@@ -41,7 +41,7 @@ pub fn output_per_year(r: &Rules, g: &GameState) -> Fx {
     points_per_year(r, g) * fill(r, &t.swarm)
 }
 
-/// Earth production's ship points a year now, before concern (255): its calendar curve
+/// Earth production's ship points a year now, before the alert level (255): its calendar curve
 /// (`production_before_levels`) times the level multipliers, `earth_production_mult`
 /// (its sources: docs/rules/production.md), at once. 0 with no timeline.
 pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {

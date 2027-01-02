@@ -215,8 +215,9 @@ impl Rules {
         Ok(())
     }
 
-    /// Whether `a` would apply now (tests and debugging: it applies to a copy; the
-    /// view uses each module's blocker functions instead).
+    /// Whether `a` would apply now, tried on a copy: for tests (the view uses each module's blocker
+    /// functions instead).
+    #[cfg(test)]
     pub fn is_legal(&self, g: &GameState, a: &Action) -> bool {
         self.apply(&mut g.clone(), a).is_ok()
     }

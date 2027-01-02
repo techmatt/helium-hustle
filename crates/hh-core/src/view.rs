@@ -185,7 +185,8 @@ pub struct View {
     /// first scout (or timeline 1's end, 658) while a timeline runs. No sim player reads it (262: its keels' ETAs
     /// were ~40% of a sim player's view).
     pub swarm: Shown<Option<SwarmView>>,
-    /// Earth's fleet by color (542), once the Ships group is open or the first scout has come.
+    /// Earth's fleet by color (542), once the Ships group is open or the first scout has come (or timeline 1's end,
+    /// 658), while a timeline runs.
     pub fleet_mix: Option<FleetMixView>,
     /// The Cortex (cortex.md), once the quest Artificial Cognition has set `cortex::UNLOCK_FLAG`.
     pub cortex: Option<CortexView>,

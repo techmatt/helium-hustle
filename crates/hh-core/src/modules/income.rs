@@ -1,5 +1,6 @@
 //! The one path everything the rules produce takes on its way to the stock ([`produce`]): what
-//! multiplies it, what is taken first and what counts it. No module of its own: it has no
+//! multiplies it, what is taken first and what counts it; beside it, a project's fixed credits, which
+//! nothing multiplies or taxes ([`fixed_credits`]). No module of its own: it has no
 //! params and no variants.
 
 use crate::fx::Fx;
@@ -32,7 +33,7 @@ pub fn fixed_credits(g: &mut GameState, source: &str, v: Fx) {
 /// [`GameState::add`], and is no production). ATLAS's Land tax is taken from every credit first
 /// (594): what is left is what the run earned, in every count. Credits earned also size the speculators' waves
 /// (`speculators::earned`); new Insight first pays ATLAS's price ([`super::atlas::pay`]).
-/// Every credit the rules pay out passes here; the debug boost on it counts, the debug
+/// Every credit the rules pay out but [`fixed_credits`]'s passes here; the debug boost on it counts, the debug
 /// cheat building's flat credits (`produce_unboosted`) don't.
 pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx) {
     let before = g.amount(resource);
