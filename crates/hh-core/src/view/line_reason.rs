@@ -152,6 +152,9 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("line.wait_cap", &[]),
     ("line.wait_project", &[]),
     ("line.wait_row", &[]),
+    ("line.wait_core", &[]),
+    ("line.wait_cores", &["count"]),
+    ("line.wait_track", &["track"]),
     ("resources.needed", &["had", "need", "resource"]),
 ];
 
@@ -213,7 +216,8 @@ fn so_far(res: &ResultView, did: Said) -> Said {
 fn waits(e: &Entry, res: &ResultView) -> Option<Said> {
     match &e.op {
         _ if res.kind != ResultKind::Success || res.outcome != LineOutcome::Skipped => None,
-        Op::Act { verb: Verb::Pick, .. } => Some(say("line.wait_row", [])),
+        // 664: a pick of Chorus Tech's says what it waited for as it ran.
+        Op::Act { verb: Verb::Pick, .. } => Some(res.why.clone().unwrap_or_else(|| say("line.wait_row", []))),
         Op::Act { verb: Verb::Fund, .. } => Some(say("line.wait_project", [])),
         _ => None,
     }
@@ -486,6 +490,7 @@ fn clause_read(g: &GameState, c: &Clause, read: &ClauseRead) -> Said {
                 | Reading::FreeProcessors
                 | Reading::TotalProcessors
                 | Reading::FreeLand
+                | Reading::Cores
                 | Reading::IdlePads
                 | Reading::ReturningPads
                 | Reading::Owned { .. }
@@ -516,6 +521,7 @@ fn many(r: &Reading) -> bool {
         Reading::Amount { .. } | Reading::Percent { .. } => reading_text(r).ends_with('s'),
         Reading::FreeProcessors
         | Reading::TotalProcessors
+        | Reading::Cores
         | Reading::IdlePads
         | Reading::ReturningPads
         | Reading::Speculators { .. } => true,

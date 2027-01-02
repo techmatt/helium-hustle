@@ -28,6 +28,7 @@ mod adversaries;
 mod battle_ahead;
 mod battle_summary;
 mod breakdown;
+mod chorus;
 mod commands;
 mod cortex;
 mod earth_tech;
@@ -62,6 +63,7 @@ pub use self::adversaries::{
 pub use self::battle_ahead::{BattleAhead, WaveAhead};
 pub use self::battle_summary::{summarize as battle_summary, BattleSummary, EarthSide, Help, Row, SwarmSide};
 pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
+pub use self::chorus::{ChorusView, CoreSource, PickState, PickTrack, PickView, RowAhead};
 pub use self::commands::CommandView;
 #[cfg(test)]
 pub(crate) use self::cortex::build as cortex_view;
@@ -176,6 +178,8 @@ pub struct View {
     pub saga: SagaView,
     /// Earth Tech (earth_tech.md), from Act 2's start.
     pub earth_tech: Option<EarthTechView>,
+    /// Chorus Tech (664), once it is open.
+    pub chorus: Shown<Option<ChorusView>>,
     /// The swarm's scouts, intel and Earth's warships (scouts.md), from the career's
     /// first scout (or timeline 1's end, 658) while a timeline runs. No sim player reads it (262: its keels' ETAs
     /// were ~40% of a sim player's view).
@@ -416,6 +420,7 @@ fn names() -> &'static BTreeMap<Text, Text> {
         // An Earth Tech upgrade's Recent Activity line names it (165: its id showed).
         c.earth_tech.iter().for_each(|x| name(&x.id, &x.label));
         c.earth_tech.iter().flat_map(|x| x.parts.iter().flatten()).for_each(|x| name(&x.id, &x.name));
+        c.chorus_tech.iter().for_each(|x| name(&x.id, &x.name));
         c.events.iter().filter(|e| !e.title.is_empty()).for_each(|x| name(&x.id, &x.title));
         names
     })
@@ -506,6 +511,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         let shown: Vec<&str> = resources.iter().filter(|x| x.visible).map(|x| x.id).collect();
         help::resources(r, g, &nav, &shown)
     });
+    let earth_tech = self::earth_tech::build(r, g, next.as_ref().filter(|_| same_run), skip);
     View {
         tick: g.tick,
         day: g.run.day,
@@ -513,7 +519,8 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         cheated: g.cheated,
         accelerated: g.accelerated,
         saga: saga::build(r, g, skip),
-        earth_tech: self::earth_tech::build(r, g, next.as_ref().filter(|_| same_run), skip),
+        chorus: Shown::new(skip, "chorus", || self::chorus::build(r, g, earth_tech.as_ref())),
+        earth_tech,
         swarm: Shown::new(skip, "swarm", || swarm::build(r, g)),
         fleet_mix: fleet_mix::build(r, g),
         cortex: self::cortex::build(r, g, skip),

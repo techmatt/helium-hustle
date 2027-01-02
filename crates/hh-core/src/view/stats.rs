@@ -305,6 +305,7 @@ pub fn next_start(r: &Rules, g: &GameState) -> NextStart {
         Origin::Buildings => "The buildings you start with".to_string(),
         Origin::Startup => "Your startup program".to_string(),
         Origin::ForGood => "Researched for good".to_string(),
+        Origin::ThisTimeline => "Kept until this timeline ends".to_string(),
     };
     let place = |p: &Part| -> usize {
         match p.kind {

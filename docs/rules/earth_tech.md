@@ -30,7 +30,7 @@ day's last step (`timeline::tick`, before the calendar moves):
   even share of what is added to Earth's total (`earth_tech::research_added`): by completed
   projects (444, `earth_research_per_day`, times completions: Deep Space Telescope 4 a day,
   Artificial Cognition 3, Laser Uplink 1, each Science Institute Grant 2 (448), the
-  timeline's as each project is; Lasting research 2 (514), kept for good) and by the Cortex's five Knowledge Exchanges (449,
+  timeline's as each project is; Lasting research 2 (514), kept for good), by Chorus Tech's Open Channel (664, [chorus.md](chorus.md)) and by the Cortex's five Knowledge Exchanges (449,
   `earth_research_add`: 3 each) and by the Rationalist rank (515,
   `ideology::research_added`: `research_per_rank` a day a positive rank). Every point a track gains
   (passive, Focus, Active, a grant, the gap) is × its Cortex gain key (`society_gain_mult`
@@ -56,6 +56,9 @@ day's last step (`timeline::tick`, before the calendar moves):
   `active_per_rank_add` × the positive ideology ranks summed over the axes, goes to Earth, split
   evenly across the **targets**: the ticked open tracks, or every open track when none is
   ticked.
+
+- **Leap Ahead** (664, [chorus.md](chorus.md)): a row's threshold in points to one track at once, times nothing and not
+  counted as made.
 
 Each split's shares round down; the last takes the remainder, so none is lost. A track's
 points never fall. What Active sent (after the multiplier; not passive or Focus) is the

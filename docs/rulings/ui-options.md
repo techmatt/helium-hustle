@@ -60,7 +60,7 @@ as built: [rules/cheats.md](../rules/cheats.md); the rest as built: [ui/menu.md]
   checks and scripts; code nothing uses is deleted (the space battle mock).
 - **A new game always plays its opening (Matt, Dec 31; 628):** Act 1's scene, then First
   Light's intro, with no setting to turn it off. Esc skips the scene's slides; to start later,
-  "New game from…" (with Cheats on) has Act 2 and Mid-Act 2.
+  "New game from…" (with Cheats on) has Act 2, Mid-Act 2 and Act 3.
 - **Speed after retirement (Matt, Dec 21; 435).** A Settings row: Pause (the default), Keep
   previous, and each game speed the speed bar offers (1x, 3x, 10x, 50x, 200x; only those
   unlocked). It applies at the start of every new run (a retirement by hand, forced, or by

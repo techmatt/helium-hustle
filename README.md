@@ -57,7 +57,7 @@ runs a job below normal already).
 
 ```sh
 cargo test-fast                              # (`--no-run` refused) the fast lane, its binaries side by side: ~7 s built, +8-13 s after a content or hh-core edit; a fresh worktree's first ~20 s (from the build cache; ~2.5 min cold)
-cargo test-all                               # the full run, slow lane too: ~22 s built, ~35 s when it rebuilds stale checkpoints
+cargo test-all                               # the full run, slow lane too: ~22 s built, ~75 s when it rebuilds stale checkpoints
 python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~10 s after a content edit
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s, a fresh worktree's first ~30 s
 cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s

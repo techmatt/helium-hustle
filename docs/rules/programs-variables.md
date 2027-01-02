@@ -75,7 +75,7 @@ least two characters (a single capital letter is a program tab's) and at most
 `variable_name_max` characters (`variables::name_ok`). A name may not be a command's,
 building's, resource's, research's, project's or Earth Tech track's id or name in any case
 (`AEGIS`), an ideology's (`HUMANIST`, `HUMANISTS`), nor a word the text form reads where a number goes: a reading (`DAY`, `YEAR`),
-`ALL` or (446) `MAX`, so a line naming one never reads two ways. **Add**
+`ALL` or (446) `MAX`, so a line naming one never reads two ways. `CORES` and `FREE_CORES` are allowed (664): refusing them would name what the player may not have met. **Add**
 refuses the name of a list in any tab (496). A name that is only a kept value's (527) is free for a list. No id is in capitals, so a
 line's JSON holds a variable where the id would go (`"target": "GOOD"`).
 

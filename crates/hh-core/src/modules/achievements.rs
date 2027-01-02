@@ -71,6 +71,7 @@ pub fn hand_act(g: &GameState, a: &Action) -> Option<HandAct> {
         Action::SetEarthTechFunnel { .. } | Action::SetEarthTechTrack { .. } | Action::EarthTechPick { .. } => {
             H::EarthTech
         }
+        Action::ChorusPick { .. } => H::ChorusTech,
         Action::CortexAdd { .. }
         | Action::CortexRemove { .. }
         | Action::CortexLearn { .. }

@@ -17,6 +17,7 @@ use crate::hash::{fnv1a64, hex};
 
 mod achievements;
 mod check;
+mod chorus;
 mod cortex;
 mod earth_tech;
 mod events;
@@ -25,6 +26,7 @@ mod projects;
 mod scenes;
 
 pub use achievements::*;
+pub use chorus::*;
 pub use cortex::*;
 pub use earth_tech::*;
 pub use events::*;
@@ -55,6 +57,7 @@ pub(crate) const FILES: &[(&str, &str)] = &[
     ("cortex_effects.json", include_str!("../../../content/cortex_effects.json")),
     ("command_groups.json", include_str!("../../../content/command_groups.json")),
     ("upkeep_order.json", include_str!("../../../content/upkeep_order.json")),
+    ("chorus_tech.json", include_str!("../../../content/chorus_tech.json")),
 ];
 
 /// The modifier keys rewards may name (docs/rules/modifiers.md).
@@ -148,6 +151,9 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "earth_tech_gain_mult",
     // 532: the Hands-free timelines row's reward, the Insight a new timeline starts with.
     "insight_carry_mult",
+    // 664: Chorus Tech's Resonant Machines, every building's output but Energy and Science (the
+    // buildings that list it).
+    "machine_output_mult",
 ];
 
 /// The ideology axes buildings, commands and projects may name; rules name one by its
@@ -475,8 +481,8 @@ pub enum ResearchEffect {
     /// forecast readings answer.
     RevealForecast,
     /// Buying it sets a career flag that retirements and a timeline's end keep
-    /// (Programming, Accelerated Scheduling: research lasts a run or forever, never a
-    /// timeline, Matt, 248); once the flag holds the item never shows again.
+    /// (Programming, Accelerated Scheduling: research lasts a run or forever, Matt, 248; Resonance
+    /// Theory alone a timeline, 664); once the flag holds the item never shows again.
     CareerFlag {
         flag: String,
     },
@@ -514,11 +520,9 @@ pub enum ResearchEffect {
         resource: String,
         value: Fx,
     },
-    /// Takes `amount` off the price step (`cost_scaling`) of every building the flat cuts
-    /// reach (`economy::growth_cut_applies`), while it is done this run
-    /// (269's Earth Tech cut, Modular Construction since 350; `research::growth_cut`).
-    BuildingGrowthCut {
-        amount: Fx,
+    /// `amount` more cores in the timeline it is bought in (664, Resonance Theory; `chorus::cores`).
+    Cores {
+        amount: u32,
     },
     /// Several effects at once, each as on its own (289: Grid Recalibration's output and
     /// surcharge). Never nested.
@@ -548,8 +552,6 @@ impl Research {
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Visibility {
     Always,
-    /// Never: a row kept in the engine but not placed in the game yet.
-    Never,
     /// The event fired this run.
     EventCompleted {
         event: String,
@@ -608,10 +610,7 @@ impl Visibility {
     /// (`Content::check`).
     fn ids_ok(&self, c: &Content) -> bool {
         match self {
-            Visibility::Always
-            | Visibility::Never
-            | Visibility::ShipmentsCompleted { .. }
-            | Visibility::Flag { .. } => true,
+            Visibility::Always | Visibility::ShipmentsCompleted { .. } | Visibility::Flag { .. } => true,
             Visibility::EventCompleted { event } | Visibility::EventSeen { event } => c.event(event).is_some(),
             Visibility::EarthTech { tech } => c.earth_tech_any(tech).is_some(),
             Visibility::ResearchPurchased { research: x } => c.research_item(x).is_some(),
@@ -637,6 +636,10 @@ pub struct Research {
     /// This run's trigger for its group: it must hold even for an item bought in an
     /// earlier run, so each run's research unfolds in the same order.
     pub reveal_when: Visibility,
+    /// (664, Matt: the one exception to research lasting a run or for good) Once bought it stays
+    /// bought until the timeline ends, its later runs included (`research::lasting`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub lasts_timeline: bool,
     pub description: String,
 }
 
@@ -731,6 +734,8 @@ pub struct Content {
     pub scenes: Vec<Scene>,
     /// The Cortex's tree (`cortex.json`) and its talents' effects (`cortex_effects.json`).
     pub cortex: Cortex,
+    /// Chorus Tech's picks, in display order (664).
+    pub chorus_tech: Vec<ChorusPick>,
     /// Each list's rows by id, for the lookups below (305: they were scans).
     #[serde(skip)]
     ids: Ids,
@@ -839,6 +844,7 @@ impl Content {
             messages: parse("messages.json")?,
             scenes: parse("scenes.json")?,
             cortex: Cortex::from_rows(parse("cortex.json")?, parse("cortex_effects.json")?),
+            chorus_tech: parse("chorus_tech.json")?,
             ids: Ids::default(),
         };
         c.number_chain()?;
@@ -1024,6 +1030,11 @@ impl Content {
 
     pub fn earth_tech(&self, id: &str) -> Option<&EarthTech> {
         by_id(&self.earth_tech, &self.ids.earth_tech, id, |x| &x.id)
+    }
+
+    /// One of Chorus Tech's picks (664).
+    pub fn chorus_pick(&self, id: &str) -> Option<&ChorusPick> {
+        self.chorus_tech.iter().find(|p| p.id == id)
     }
 
     pub fn earth_tech_track(&self, id: &str) -> Option<&EarthTechTrack> {

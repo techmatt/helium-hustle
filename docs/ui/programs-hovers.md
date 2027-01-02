@@ -11,7 +11,7 @@ their height*.
 |---|---|
 | A building's name (`build`, `run`, `set mass driver`), a research item, a project, a command | Its panel's card, with "Locked: ..." when the line is locked |
 | `sell ...`, `buy ...`, `promote ...`, `fund <axis>` | The command's card, with the stock of what it sells or buys (Promote: its demand too; Fund: the rank) as its status line |
-| A track or a part (`focus`, `pick`) | Its text card; a Focus line's tracks share one |
+| A track, a part or (664) a Chorus Tech pick (`focus`, `pick`) | Its text card; a Focus line's tracks share one |
 | A reading in an `if`, `else if` or `while`, or in a variable line | "Industry Tech level: 0 now". `owned`, `researched` and `complete` add the card of what they name |
 | A resource with a cap | "Energy: 40 of 100 now, 40% full", whichever unit the line uses |
 | `<reading> % N` | "Run day 45; 45 % 7 = 3" |

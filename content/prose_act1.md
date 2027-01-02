@@ -367,6 +367,16 @@ Your Own Warships
 
 You can now build your own warships on the Moon. They are in a new Ships section on the Projects page, and you can build every class that Earth Tech has opened in this timeline. Each one you finish joins Earth's fleet.
 
+### `events:chorus_card.title` 3483abb2
+
+The Chorus
+
+### `events:chorus_card.body` b1043d2c
+
+Earth's researchers have rebuilt the first of the alien technologies from the data you carried back from the Resonator's wreck. In the swarm's own language, they have found its name: the Chorus.
+
+Chorus Tech is open, and you start each timeline with one core.
+
 ### `events:retirement_card.title` f31f332a
 
 Retirement

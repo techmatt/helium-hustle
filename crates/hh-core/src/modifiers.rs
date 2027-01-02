@@ -2,13 +2,15 @@
 //! modifier key's value is the product of every live source naming it
 //! (earned achievements, the waves' among them, completed quests' `modifier` unlocks, completed
 //! projects, research done this run, held Earth Tech upgrades and track levers, the timeline's
-//! launches, Cortex talents, ideology milestone passives), 1 with none.
+//! launches, Cortex talents, ideology milestone passives, Chorus Tech's picks), 1 with none.
 //! Derived on demand, never stored, so it can't go stale.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use crate::content::{content, AchievementReward, Project, ProjectReward, ResearchEffect, Unlock, WaveReward};
+use crate::content::{
+    content, AchievementReward, ChorusEffect, Project, ProjectReward, ResearchEffect, Unlock, WaveReward,
+};
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::GameState;
@@ -28,6 +30,7 @@ struct Sources {
     tech: &'static [crate::modules::earth_tech::HeldModifier],
     levers: Vec<&'static crate::content::EarthTechTrack>,
     talents: Option<&'static crate::modules::cortex::Terms>,
+    chorus: Vec<(&'static str, Fx)>,
 }
 
 /// Every key's sources, found once (content is fixed for the process): `modifier`
@@ -82,6 +85,11 @@ fn sources(key: &str) -> Option<&'static Sources> {
                     }
                 }
             }
+            for p in &c.chorus_tech {
+                if let ChorusEffect::Modifier { key: k, value } = &p.effect {
+                    ix.entry(k.as_str()).or_default().chorus.push((&p.id, *value));
+                }
+            }
             for (k, s) in ix.iter_mut() {
                 s.tech = crate::modules::earth_tech::modifier_rows(k);
                 s.levers = crate::modules::earth_tech::levers_on(k);
@@ -114,6 +122,8 @@ pub enum Source {
     Cortex(&'static str),
     /// An axis's milestone passive (283: on while its rank is at least `passive_rank`).
     Ideology(&'static str),
+    /// A pick of Chorus Tech's taken this timeline (664).
+    Chorus(&'static str),
 }
 
 impl Source {
@@ -155,6 +165,7 @@ impl Source {
             Source::Ideology(axis) => {
                 format!("{} milestone passive", crate::view::numbers::capitalize(axis))
             }
+            Source::Chorus(id) => chorus_label(c.chorus_pick(id).map_or(id, |p| &p.name)),
         }
     }
 
@@ -186,6 +197,12 @@ impl Source {
             _ => self.label(),
         }
     }
+}
+
+/// A pick of Chorus Tech's as the source of a number it changes (664), as a talent's name is said
+/// with the Cortex.
+pub fn chorus_label(name: &str) -> String {
+    format!("{name} (Chorus Tech)")
 }
 
 /// Calls `f` with each live source of `key` and its factor, in the order
@@ -234,6 +251,11 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
     }
     crate::modules::cortex::sources_in(r, g, s.talents, |id, x| f(Source::Cortex(id), x));
     crate::modules::ideology::passive_sources(r, g, key, |a, x| f(Source::Ideology(a), x));
+    for &(id, value) in &s.chorus {
+        if crate::modules::chorus::is_held(g, id) {
+            f(Source::Chorus(id), value);
+        }
+    }
 }
 
 /// `key`'s live sources other than ×1, each with its factor, in product order: the

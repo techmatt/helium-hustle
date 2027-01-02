@@ -5,6 +5,7 @@
 import { engine, type LineFix, type Opened, type VariableLife } from '../engine';
 import { panelText, type PanelTextRow } from '../panelText';
 import { isVariable } from './programEdit';
+import { multiValues } from './multiTarget';
 
 let rows: Map<string, string> | null = null;
 
@@ -33,12 +34,12 @@ export function commandHelp(id: string, count = 1, note?: string | null, locked?
 /** The kinds of program row with a card: a building, research item or project (401: its
  * panel's card); a Focus line's tracks (`id` their ids, a comma between) and a Pick line's part
  * (424: the text cards of earthTechCards.tsx). */
-export type ThingKind = 'building' | 'research' | 'project' | 'track' | 'part';
+export type ThingKind = 'building' | 'research' | 'project' | 'track' | 'part' | 'chorus';
 
 /** (401) A program row's card for the building, research item or project it names: `note`
  * (the line's status, as a command line's card has it), that panel's own card, read-only,
  * then "Locked: …" from `locked` (the view's line reason). 424: a Focus line's tracks' cards
- * (all it names) and a Pick line's part's card, framed the same way. */
+ * (all it names) and a Pick line's part's (664: or Chorus Tech pick's) card, framed the same way. */
 export function thingHelp(kind: ThingKind, id: string, note?: string | null, locked?: string | null): HelpAttrs {
   return {
     'data-help': `${kind}:${id}`,
@@ -73,7 +74,7 @@ export function cardLockedLine(e: { op: string; verb?: string }, locked: string 
  * Run (512), Research or Fund line (a `research cheapest` line names none); 424: a Focus line's tracks
  * (its whole target) and a Pick line's part, only while the view has Earth Tech to draw them
  * from (`earthTech`; with none the line names nothing, so it keeps its plain hover). */
-export function lineThing(e: { op: string; building?: string; verb?: string; target?: string | null }, earthTech: boolean): { kind: ThingKind; id: string } | null {
+export function lineThing(e: { op: string; building?: string; verb?: string; target?: string | null }, earthTech: boolean, picks: string[] = []): { kind: ThingKind; id: string } | null {
   if (e.op === 'build' && e.building) return { kind: 'building', id: e.building };
   if (e.op === 'act' && e.verb === 'run' && e.target) return { kind: 'building', id: e.target };
   if (e.op === 'act' && e.verb === 'research' && e.target && e.target !== 'cheapest') return { kind: 'research', id: e.target };
@@ -81,6 +82,9 @@ export function lineThing(e: { op: string; building?: string; verb?: string; tar
   if (e.op === 'act' && e.verb === 'fund' && isVariable(e.target)) return null;
   if (e.op === 'act' && e.verb === 'fund' && e.target) return { kind: 'project', id: e.target };
   if (earthTech && e.op === 'act' && e.verb === 'focus' && e.target) return { kind: 'track', id: e.target };
+  // 664: a Chorus Tech pick's (`picks`, once it is open); the track a leap names follows a comma.
+  const pick = e.op === 'act' && e.verb === 'pick' ? multiValues(e.target)[0] : undefined;
+  if (pick && picks.includes(pick)) return { kind: 'chorus', id: pick };
   if (earthTech && e.op === 'act' && e.verb === 'pick' && e.target) return { kind: 'part', id: e.target };
   return null;
 }

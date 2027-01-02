@@ -90,7 +90,7 @@ export function Left({
   lastShown.current = shown;
   // The tiles' dots (padState.ts). Full pads short of propellant or energy: yellow (140, 405); a
   // "Pick one" Earth Tech upgrade waiting for the player (224): green, as a ready pad.
-  const { padReady, padNoCargo, padsNoFuel, etWaiting, cortexPoint } = tileFlags(v);
+  const { padReady, padNoCargo, padsNoFuel, etWaiting, cortexPoint, coreFree } = tileFlags(v);
   // 250: the Space tile pulses while scouts are here.
   const scoutsHere = (v.swarm?.scouts.length ?? 0) > 0;
   // The one resource row expanded to its breakdown, if any.
@@ -143,6 +143,7 @@ export function Left({
             {t.id === 'launch_pads' && padsNoFuel > 0 && <span class="dot dot-fuel" data-testid="pads-no-fuel" aria-label={shortOfFuelText(padsNoFuel)} {...tip(shortOfFuelText(padsNoFuel))} />}
             {t.id === 'earth_lab' && etWaiting && <span class="dot dot-ready" data-testid="et-waiting-dot" aria-label={DOT_TEXT.etWaiting} {...tip(DOT_TEXT.etWaiting)} />}
             {t.id === 'cortex' && cortexPoint && <span class="dot dot-ready" data-testid="cortex-point-dot" aria-label={DOT_TEXT.cortexPoint} {...tip(DOT_TEXT.cortexPoint)} />}
+            {t.id === 'chorus' && coreFree && <span class="dot dot-ready" data-testid="chorus-core-dot" aria-label={DOT_TEXT.coreFree} {...tip(DOT_TEXT.coreFree)} />}
           </button>
         ))}
       </nav>

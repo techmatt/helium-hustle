@@ -21,7 +21,7 @@ import { CommandFlows } from './Commands';
 import { Mechanics, name, PanelLine, sideQuestName } from './common';
 import { Project } from './Projects';
 import { ResearchCard } from './Research';
-import { PartCard, TrackCards } from './earthTechCards';
+import { ChorusCard, PartCard, TrackCards } from './earthTechCards';
 import { InHoverCard } from './effectLines';
 import { lineText } from './programWords';
 import { helpText, termHelp } from './helpText';
@@ -199,6 +199,8 @@ function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: s
     card = TrackCards({ v, target: id });
   } else if (kind === 'part') {
     card = PartCard({ v, id });
+  } else if (kind === 'chorus') {
+    card = ChorusCard({ v, id });
   }
   if (card === null) {
     const what = [name(v, id), note].filter(Boolean).join('\n');
@@ -331,7 +333,7 @@ function Body({ v, t }: { v: View; t: HTMLElement }) {
     if (kind === 'res') return <ResourceCard v={v} id={id} foot={t.matches('tr.res-row:not(.no-breakdown)')} note={d.helpNote} />;
     if (kind === 'term') return <TermCard v={v} id={id} />;
     if (kind === 'cmd') return <CommandCard v={v} id={id} count={Number(d.helpCount ?? 1)} note={d.helpNote} locked={d.helpLocked} />;
-    if (kind === 'building' || kind === 'research' || kind === 'project' || kind === 'track' || kind === 'part') return <ThingCard v={v} kind={kind} id={id} note={d.helpNote} locked={d.helpLocked} />;
+    if (kind === 'building' || kind === 'research' || kind === 'project' || kind === 'track' || kind === 'part' || kind === 'chorus') return <ThingCard v={v} kind={kind} id={id} note={d.helpNote} locked={d.helpLocked} />;
     if (kind === 'loadout') return <LoadoutCard v={v} slot={Number(id)} />;
     if (kind === 'axiom') return <AxiomCard v={v} id={id} />;
     if (kind === 'quest') return <QuestCard v={v} id={id} />;

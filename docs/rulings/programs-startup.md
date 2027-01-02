@@ -45,12 +45,12 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   library saves; a browser with no mark stored yet takes the first loaded game's that
   has Metaprogramming; no slot reorder exists to carry it through.
 - **"New game from…" starts with the startup program in Program A (Matt, Dec 23; 476).** Act 2
-  start and Mid-Act 2 (Timeline 4) load it as they open, before the first day, replacing whatever the
+  start, Mid-Act 2 (Timeline 4) and Act 3 start (664) load it as they open, before the first day, replacing whatever the
   tab held, as the Library's Load does (the tab counts as saved); the game
   still lands paused. With none marked, Program
   A stays as the start has it. Only these: a checkpoint,
   a backup and Set current quest keep the Program A they hold. **The saved Act 2 starts own the three
-  program researches and both fast speeds (Matt, Dec 29; 563)**, for good: Act 2 start, Mid-Act 2 and
+  program researches and both fast speeds (Matt, Dec 29; 563)**, for good: Act 2 start, Mid-Act 2, Act 3 start and
   Set current quest's The Lunar Frontier (the same moment as Act 2 start), so Metaprogramming's lines run on them from
   the first day. Granted on the saved game only; the generalist, its career, an Act 1 quest's
   checkpoint (it owns what its player bought) and `telescope_run` don't change. *Defaults (476):* the grant is a cheat

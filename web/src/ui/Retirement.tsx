@@ -201,13 +201,14 @@ function NextStart({ v }: { v: View }) {
 
 /** What a retirement keeps (357; cut to these by Matt, 650): `retirement.carries_over`'s items, one bullet each
  * (split at "; "); 458 (Matt): the research bought for good is one, once any is owned; 429 (Matt): Earth
- * Tech's, once its view is open; 493: ATLAS's and the swarm's each once met. */
+ * Tech's, once its view is open; 664: Chorus Tech's likewise; 493: ATLAS's (but while he is silenced, 664) and the swarm's each once met. */
 function CarriesOver({ v }: { v: View }) {
   const items = panelText('retirement.carries_over', {
     research: v.kept_research.length > 0 ? panelText('retirement.carries_research') : '',
     earth_tech: navShown(v, 'earth_lab') ? panelText('retirement.carries_earth_tech') : '',
+    chorus: v.chorus ? panelText('retirement.carries_chorus') : '',
     ideology: panelText(v.next_run.ideology_fades ? 'retirement.carries_ideology' : 'retirement.carries_ideology_whole', { min: num(v.next_run.ideology_min) }),
-    atlas: v.atlas ? panelText('retirement.carries_atlas') : '',
+    atlas: v.atlas && !v.atlas.silenced ? panelText('retirement.carries_atlas') : '',
     swarm: v.swarm ? panelText('retirement.carries_swarm') : '',
   })
     .split('; ')

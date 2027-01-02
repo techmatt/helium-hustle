@@ -163,9 +163,24 @@ pub fn noticed(g: &GameState) -> bool {
     g.career.atlas.noticed.is_some()
 }
 
-/// Act 2 is on: he can notice the player.
+/// Act 2 is on and he isn't silenced: he can notice the player.
 pub fn active(g: &GameState) -> bool {
-    g.career.flags.contains(FROM_FLAG)
+    g.career.flags.contains(FROM_FLAG) && silenced(g).is_none()
+}
+
+/// The pick of Chorus Tech's that silenced him for the rest of this timeline, if one did (664).
+pub fn silenced(g: &GameState) -> Option<&'static crate::content::ChorusPick> {
+    super::chorus::silences_atlas(g)
+}
+
+/// Silence ATLAS, as it is taken (664): his effects, his next action and the share that pays him
+/// end, and he forgets the player. [`day`] does nothing while it is held; what he was paid stays paid.
+pub fn silence(g: &mut GameState) {
+    let a = &mut g.career.atlas;
+    a.effects.clear();
+    a.next = None;
+    a.noticed = None;
+    a.share = None;
 }
 
 /// His strength at `land` owned, 0 to 1: even from 0 at `atlas_stir_land` to 1 at
@@ -294,6 +309,8 @@ pub fn share(g: &GameState) -> u32 {
 pub fn share_blocker(g: &GameState) -> Option<&'static str> {
     if !met(g) {
         Some("ATLAS has not shown himself yet")
+    } else if silenced(g).is_some() {
+        Some("ATLAS is silenced until this timeline ends")
     } else if !super::cortex::unlocked(g) {
         Some("Complete Artificial Cognition to share Insight with ATLAS")
     } else {

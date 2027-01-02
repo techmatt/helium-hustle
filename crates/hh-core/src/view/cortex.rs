@@ -43,6 +43,8 @@ pub struct CortexView {
     /// (513) Of `points`, those the Earth Tech rows held now give, each with its row's name:
     /// they go with the timeline.
     pub earth_tech_points: Vec<TechPoints>,
+    /// (664) Likewise those the picks of Chorus Tech held now give.
+    pub chorus_points: Vec<TechPoints>,
     /// A point is free in the build and some open talent could take it (290): the nav
     /// tile's green dot.
     pub spendable: bool,
@@ -402,6 +404,10 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         earth_tech_points: crate::modules::earth_tech::talent_points(g)
             .into_iter()
             .map(|(id, points)| TechPoints { name: content().earth_tech_name(id).to_string(), points })
+            .collect(),
+        chorus_points: crate::modules::chorus::talent_points(g)
+            .into_iter()
+            .map(|(p, points)| TechPoints { name: p.name.clone(), points })
             .collect(),
         spendable: cortex::spendable(r, g),
         auto: g.career.cortex_auto.as_ref().map(|l| {

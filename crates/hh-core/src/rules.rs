@@ -191,6 +191,7 @@ impl Rules {
             Action::SetEarthTechFunnel { percent } => earth_tech::set_funnel(self, &mut h, *percent),
             Action::SetEarthTechTrack { track, on } => earth_tech::set_track(self, &mut h, track, *on),
             Action::EarthTechPick { upgrade, part } => earth_tech::pick(self, &mut h, upgrade, part),
+            Action::ChorusPick { pick, track } => chorus::take(self, &mut h, pick, track.as_deref()),
             Action::SetStartup { loadout } => programs::set_startup(&mut h, *loadout),
             Action::CortexAdd { node, part } => cortex::add(self, &mut h, node, *part),
             Action::CortexRemove { node } => cortex::remove(self, &mut h, node),

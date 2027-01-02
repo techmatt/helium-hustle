@@ -341,6 +341,12 @@ function Cortex({ s }: { s: Store }) {
                   points: cx.points,
                   rows: cx.earth_tech_points.map((x) => x.name).join(', '),
                 }),
+              cx.chorus_points.length > 0 &&
+                panelText('cortex.points_chorus', {
+                  count: cx.chorus_points.reduce((n, x) => n + x.points, 0),
+                  points: cx.points,
+                  picks: cx.chorus_points.map((x) => x.name).join(', '),
+                }),
             ]
               .filter(Boolean)
               .join('\n') || undefined,

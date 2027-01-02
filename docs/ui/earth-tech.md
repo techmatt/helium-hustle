@@ -90,6 +90,8 @@ open, says "This track grows only from Focus, its own project, and the Earth Tec
   effect, pick options and card, and a track not open yet shows, all unmarked, as a player
   sees them once unlocked (Matt, Dec 14). Display only, from the view's `name`,
   `description` and `parts`: no action, nothing recorded as seen, not cheated.
+- **Both sides held** (664, the Chorus Tech pick Both Ways): both halves lit, both names under the node, and the card says
+  what each side does.
 - **Nav dot:** the tile shows the green dot (`dot-ready`) while a branch waits for a pick.
 
 **The Cortex** (268): its Available Axioms add "(N held from Earth Tech)" while Earth Tech's Axiom nodes

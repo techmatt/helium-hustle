@@ -34,6 +34,7 @@ SCREENS = [
     ('earth_tech', 'Earth Tech: upgrades'),
     ('cortex', 'Cortex: sectors, nodes and Grand Theorems'),
     ('cortex_effects', 'Cortex: talent effects'),
+    ('chorus_tech', 'Chorus Tech: picks'),
     ('resources', 'Resources'),
     ('nav', 'Navigation'),
     ('messages', 'Messages (lines the view carries: run summary, boredom, Sell)'),

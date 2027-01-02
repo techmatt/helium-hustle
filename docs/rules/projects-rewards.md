@@ -24,6 +24,7 @@ at 0), and `n` times each starting building; the two Earth Tech amounts, `focus_
   every run while live ([research.md](research.md)).
 - `earth_tech_per_day`: `amount` × completions a day to Earth Tech `track` while it is
   open, gap days too, not counted as made ([earth_tech.md](earth_tech.md); 248).
+- `cores` (664): `amount` × completions of Chorus Tech's cores this timeline ([chorus.md](chorus.md)).
 - `earth_research_per_day` (444): `amount` × completions a day more of Earth's own research in
   all, split evenly over the open tracks with passive growth: part of passive, so Focus
   redirects its share and it runs in the gaps ([earth_tech.md](earth_tech.md), *Passive*).

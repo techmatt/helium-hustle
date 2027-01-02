@@ -44,7 +44,7 @@ timeline. Nothing moves it.
 waves, the first that day. In timeline 1 the second always ends it (625: [arrival.md](arrival.md)). A timeline ends in one of two ways. Earth's fleet wiped out, **Earth
 falls**: `fell`. The mothership destroyed in the last wave: `won` (Matt, message 7409: a temporal
 reset all the same), and `battle_won` holds from then on, so Silence the
-Resonator is done as the new timeline opens, before its first day.
+Resonator is done as the new timeline opens, before its first day, and Chorus Tech opens with it (664, [chorus.md](chorus.md)).
 The web app replays each wave in the battle view ([../ui/battle-view.md](../ui/battle-view.md))
 from its record; `hh-sim timelines` reports them.
 
@@ -65,7 +65,7 @@ rank, swarm strength and scouts. Then:
   back to its start (`research::timeline_reset`, 219): the career's `researched` empties
   but for the career-flag items (Programming, Conditional Logic, Metaprogramming, Accelerated and Priority Scheduling: purchase and flag
   kept). The calendar
-  starts over in a new timeline, and with it its Earth Tech (every row, earth_tech.md) and its scouts, intel and warships ([scouts.md](scouts.md)). Funding never survives (it is the run's). The Cortex's setup goes
+  starts over in a new timeline, and with it its Earth Tech (every row, earth_tech.md), its Chorus Tech picks and cores ([chorus.md](chorus.md)) and its scouts, intel and warships ([scouts.md](scouts.md)). Funding never survives (it is the run's). The Cortex's setup goes
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).
 - *Kept:* flags, owned and used
   ids, seen events, quests (completed, skipped and never opened) and sub-objectives, achievements, the log, the program library

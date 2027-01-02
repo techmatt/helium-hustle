@@ -113,7 +113,8 @@ launches theirs ([launches.md](launches.md)).
   it is a large amount (about 400) that needs batteries to reach, and often isn't needed.
   Otherwise research costs science and the standard physical resources, within base storage
   caps; a research costing under about 100 energy is wrong.
-- **Research lasts a run or forever (Matt, Dec 4; message 8082).** No timeline-scoped research:
+- **Research lasts a run or forever (Matt, Dec 4; message 8082).** No timeline-scoped research, but for
+  Resonance Theory, a deliberate exception (Matt, Jan 1; 664: [chorus.md](chorus.md)):
   kept research is eternal (the content check refuses a kept item that isn't). The Research
   header's second half reads "research resets each run." until a completed project keeps
   research, then names that project (Matt, Dec 20; 429: [ui-nav.md](ui-nav.md)).

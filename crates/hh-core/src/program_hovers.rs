@@ -67,6 +67,7 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("now.unseen", &["reading"]),
     ("now.no_timeline", &["reading"]),
     ("now.no_atlas", &["reading"]),
+    ("now.atlas_silenced", &["reading"]),
     ("now.no_cap", &["reading"]),
     ("now.no_market", &["reading"]),
     ("now.no_remainder", &["by", "reading", "value"]),
@@ -321,7 +322,11 @@ impl Line<'_> {
                         }
                     }
                     Verb::Pick => {
-                        self.push(span(&w[1..]), "thing", target.and_then(|t| card("part", t)), true, Vec::new())
+                        let of = target.and_then(|t| match crate::modules::chorus::of_line(t) {
+                            Some((p, _)) => crate::modules::chorus::open(self.g).then(|| card("chorus", &p.id))?,
+                            None => card("part", t),
+                        });
+                        self.push(span(&w[1..]), "thing", of, true, Vec::new())
                     }
                     Verb::SendScience => {
                         let said =
@@ -496,6 +501,11 @@ impl Line<'_> {
         }
     }
 
+    /// `id`'s card, but for what Chorus Tech hasn't opened yet (664).
+    fn said_card(&self, kind: &'static str, id: &str) -> Option<Card> {
+        card(kind, id).filter(|_| !crate::modules::chorus::unsaid(self.g, id))
+    }
+
     /// A resource's or project's card, for one the player has met.
     fn thing_card(&self, id: &str) -> Option<Card> {
         if content().resource(id).is_some() {
@@ -647,7 +657,7 @@ impl Line<'_> {
     fn research(&mut self, target: Option<&str>, below: Option<u32>, words: &[Word]) {
         let Some(id) = target else { return };
         if id != programs::CHEAPEST {
-            return self.push(span(words), "thing", card("research", id), true, Vec::new());
+            return self.push(span(words), "thing", self.said_card("research", id), true, Vec::new());
         }
         let (card, said) = match (research::cheapest(self.r, self.g, below), below) {
             (Some(x), _) => (card("research", &x.id), say("now.cheapest", [("item", text(&x.name))])),
@@ -735,7 +745,7 @@ impl Line<'_> {
         let raw = |k: usize| &self.text[w[1].from..w[k - 1].to];
         let is = |k: &usize| programs::variables::is_name(raw(*k)) || thing_named(raw(*k)).as_deref() == Some(id);
         let name = if one { (2..end).rev().find(is).unwrap_or(end) } else { end };
-        self.push(span(&w[1..name]), "thing", card("project", id), true, Vec::new());
+        self.push(span(&w[1..name]), "thing", self.said_card("project", id), true, Vec::new());
         if let Some(res) = resource.as_deref().filter(|_| name < end) {
             self.thing(span(&w[name..end]), res);
         }
@@ -877,6 +887,7 @@ impl Line<'_> {
             Reading::FreeProcessors
             | Reading::TotalProcessors
             | Reading::FreeLand
+            | Reading::Cores
             | Reading::IdlePads
             | Reading::ReturningPads
             | Reading::Owned { .. }
@@ -1016,17 +1027,18 @@ fn unread(r: &Rules, g: &GameState, what: &Reading) -> Option<Unread> {
             .map(Unread::Why)
             .or_else(|| (!g.run.markets.contains_key(good)).then_some(Unread::Row("now.no_market"))),
         Reading::Countdown { adversary } if adversary == adversaries::ATLAS => {
-            unseen(atlas::met(g)).or_else(|| atlas::countdown(g).is_none().then_some(Unread::Row("now.no_atlas")))
+            unseen(atlas::met(g)).or_else(|| no_atlas(g))
         }
         // Before a wave lands `speculators` is 0.
         Reading::Countdown { .. } | Reading::Speculators { .. } => unseen(crate::modules::speculators::met(g)),
         Reading::WaveTarget { .. } => {
             unseen(crate::modules::speculators::met(g)).or_else(|| crate::view::unread(g, what).map(Unread::Why))
         }
+        Reading::Cores => unseen(crate::modules::chorus::open(g)),
         Reading::AtlasAsk => unseen(atlas::met(g)),
-        Reading::AtlasNext { .. } => unseen(atlas::met(g))
-            .or_else(|| crate::view::unread(g, what).map(Unread::Why))
-            .or_else(|| atlas::countdown(g).is_none().then_some(Unread::Row("now.no_atlas"))),
+        Reading::AtlasNext { .. } => {
+            unseen(atlas::met(g)).or_else(|| crate::view::unread(g, what).map(Unread::Why)).or_else(|| no_atlas(g))
+        }
         Reading::FreeProcessors
         | Reading::TotalProcessors
         | Reading::FreeLand
@@ -1034,6 +1046,12 @@ fn unread(r: &Rules, g: &GameState, what: &Reading) -> Option<Unread> {
         | Reading::RunNumber
         | Reading::Variable { .. } => None,
     }
+}
+
+/// Why ATLAS has no countdown: silenced (664), or he hasn't noticed the player.
+fn no_atlas(g: &GameState) -> Option<Unread> {
+    let why = if atlas::silenced(g).is_some() { "now.atlas_silenced" } else { "now.no_atlas" };
+    atlas::countdown(g).is_none().then_some(Unread::Row(why))
 }
 
 fn card(kind: &'static str, id: &str) -> Option<Card> {

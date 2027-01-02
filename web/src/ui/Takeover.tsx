@@ -1,4 +1,4 @@
-// The takeover view: a large view (the Cortex, Programs, Earth Tech, Space, the Timeline)
+// The takeover view: a large view (the Cortex, Programs, Earth Tech, Chorus Tech, Space, the Timeline)
 // that covers the middle and right columns while the left column stays.
 // Each opens from its nav tile (the Cortex's too, since 290; Programs also from the right
 // column's Editor link, App.tsx); the opener again or Esc closes it. The game keeps running

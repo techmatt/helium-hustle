@@ -60,6 +60,10 @@ pub struct Timeline {
     /// Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
     pub atlas_paid: Fx,
+    /// (664) Chorus Tech's picks taken this timeline, by id: kept through retirements, gone with
+    /// it. Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub chorus: BTreeMap<String, ChorusTaken>,
     /// Positive investment in each ideology axis this timeline, from its start (Fund
     /// pushes; what funding another axis takes is ignored): the investment
     /// record's measure (timeline.md). Absent while empty.
@@ -90,6 +94,16 @@ pub struct Timeline {
     /// timeline is no longer hands-free (`achievements::timeline_hands_free`). Absent while it is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hand: Option<HandStep>,
+}
+
+/// A pick of Chorus Tech's taken (664): the calendar day, and the Earth Tech track it named
+/// (Leap Ahead's).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChorusTaken {
+    pub day: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub track: Option<String>,
 }
 
 /// A timeline's battle at the arrival (232, the `arrival` module): one tick battle a wave,

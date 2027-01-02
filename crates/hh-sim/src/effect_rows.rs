@@ -3,7 +3,8 @@
 //! player is shown, what it modifies and that thing's value before and after. The cards are
 //! projects, research, Earth Tech rows (parts, add-ons) and track levers, Cortex talents,
 //! buildings, commands, quests and events, achievements and their rows, wave achievements
-//! and the ideology ranks and passives. A row's `shown` is what the engine prints for that
+//! the ideology ranks and passives, and Chorus Tech's picks (no text: theirs are `panels.json` rows
+//! filled with what the game is at). A row's `shown` is what the engine prints for that
 //! one effect (`view::effects`, asked with the effect alone); a card's `text` is its written
 //! description or reward. `before` and `after` are given where the base is one content number
 //! (a building's output, a command's cost, product or boredom); a modifier whose base lives in
@@ -12,7 +13,7 @@
 use std::collections::BTreeMap;
 
 use hh_core::content::{
-    content, Building, BuildingEffect, CommandEffect, FactorOn, Project, ProjectReward, RateOn, Research,
+    content, Building, BuildingEffect, ChorusEffect, CommandEffect, FactorOn, Project, ProjectReward, RateOn, Research,
     ResearchEffect, TalentEffect, TechEffect, Unlock, WaveReward, AXES,
 };
 use hh_core::content::{AchievementReward, MODIFIER_KEYS};
@@ -315,6 +316,9 @@ fn project_reward(r: &ProjectReward) -> Vec<Row> {
         ProjectReward::EarthResearchPerDay { amount } => {
             vec![row("Earth's own research a day", "add").value(*amount).unit("yield")]
         }
+        ProjectReward::Cores { amount } => {
+            vec![row("Chorus Tech cores", "add").value(Fx::from_int(i64::from(*amount)))]
+        }
         ProjectReward::FocusAdd { amount } => vec![row("Focus's share", "add").value(*amount).unit("yield")],
         ProjectReward::Ship { ship } => vec![row(format!("fleet: {}", ship_name(ship)), "add").value(Fx::ONE)],
         ProjectReward::DemandMult { good, value } => {
@@ -416,14 +420,29 @@ fn research_effect(e: &ResearchEffect) -> Vec<Row> {
                     .unit("price")
             })
             .collect(),
-        ResearchEffect::BuildingGrowthCut { amount } => {
-            let was = c.buildings.first().map_or(Fx::ZERO, |b| b.cost_scaling);
-            vec![row("every building's price growth per copy", "add")
-                .value(-*amount)
-                .span(was, was - *amount)
-                .unit("price")]
+        ResearchEffect::Cores { amount } => {
+            vec![row("Chorus Tech cores", "add").value(Fx::from_int(i64::from(*amount)))]
         }
         ResearchEffect::All { effects } => effects.iter().flat_map(research_effect).collect(),
+    }
+}
+
+/// What a Chorus Tech pick does (664).
+fn pick_row(e: &ChorusEffect) -> Row {
+    let whole = |n: u32| Fx::from_int(i64::from(n));
+    match e {
+        ChorusEffect::EarthResearchPerDay { amount } => {
+            row("Earth's own research a day", "add").value(*amount).unit("yield")
+        }
+        ChorusEffect::TrackRows { rows } => row("rows' worth of points on one track", "add").value(whole(*rows)),
+        ChorusEffect::BothSides => row("every \"Pick one\" row gives both sides", "flag"),
+        ChorusEffect::Modifier { key, value } => modifier_row(key, *value),
+        ChorusEffect::TalentPoints { amount } => row("talent points", "add").value(whole(*amount)),
+        ChorusEffect::BuildingGrowthCut { amount } => {
+            let was = content().buildings.first().map_or(Fx::ZERO, |b| b.cost_scaling);
+            row("every building's price growth per copy", "add").value(-*amount).span(was, was - *amount).unit("price")
+        }
+        ChorusEffect::SilenceAtlas => row("ATLAS silenced", "flag"),
     }
 }
 
@@ -636,6 +655,9 @@ fn dump(r: &Rules, config: &Value) -> Dump {
         let shown = lines(&effects::modifier(&t.lever.key, f).into_iter().collect::<Vec<_>>());
         let rows = with_shown(vec![modifier_row(&t.lever.key, f)], shown);
         cards.push(card("earth_tech_tracks", &format!("{}.lever", t.id), &t.name, &t.lever.text, rows, &t.lever));
+    }
+    for p in &c.chorus_tech {
+        cards.push(card("chorus_tech", &p.id, &p.name, "", vec![pick_row(&p.effect)], &p.effect));
     }
     for e in &c.cortex.effects {
         let mut rows = Vec::new();

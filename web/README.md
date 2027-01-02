@@ -123,7 +123,7 @@ keep its box.
   (435: docs/ui/menu.md), the saves set aside (when there are
   any, 401), Wipe everything; then **Cheats** (on
   by default for now, 289; `hh.cheats` '0' switches them off): with it on, the Saves tab's
-  **New game from…** starts (Act 2 start, Mid-Act 2 (Timeline 4): docs/checkpoints.md), **Set current quest** (docs/rulings/sim-debug.md), Play scene and the autoplayer's Player and Ideology, plus the Earth Tech and
+  **New game from…** starts (Act 2 start, Mid-Act 2 (Timeline 4), Act 3 start: docs/checkpoints.md), **Set current quest** (docs/rulings/sim-debug.md), Play scene and the autoplayer's Player and Ideology, plus the Earth Tech and
   Ideologies views' reveal of what's hidden (display only).
 - **Developer section** (behind the developer switch: `?dev` in the URL, `src/dev.ts`; the
   browser scripts' `pageUrl` adds it): a scenario (`scenarios/`) or a new game from a seed (a slot's new game takes `?seed=N` from the address);

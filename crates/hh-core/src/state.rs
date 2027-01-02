@@ -267,6 +267,8 @@ pub enum HandAct {
     Atlas,
     /// The funnel, the focused tracks or a "Pick one" upgrade.
     EarthTech,
+    /// (664) A pick of Chorus Tech's.
+    ChorusTech,
     /// The Cortex build: a talent, a Theorem, a saved setup.
     Talents,
     Launch,

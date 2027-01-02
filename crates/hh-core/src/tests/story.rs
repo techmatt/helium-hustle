@@ -208,9 +208,8 @@ fn unlocks_are_staggered() {
     assert!(shown(&r, &g).contains(&"geopolitical_intelligence") && shown(&r, &g).contains(&"programming"));
     g.career.completed_quests.insert("qa_voice".into());
     assert!(shown(&r, &g).contains(&"programming"));
-    // 350: Overclock Boost waits for Earth Tech's Overclocking; Modular Construction for
-    // nothing built (409).
-    assert!(!shown(&r, &g).contains(&"overclock_boost") && !shown(&r, &g).contains(&"modular_construction"));
+    // 350: Overclock Boost waits for Earth Tech's Overclocking.
+    assert!(!shown(&r, &g).contains(&"overclock_boost"));
     // 452, 563: each waits for the one it builds on alone, in Act 1 too.
     assert!(!shown(&r, &g).contains(&"conditional_logic"));
     g.career.flags.insert("programming".into());
@@ -245,31 +244,20 @@ fn stats_adds_up_a_categorys_overclocks() {
 }
 
 /// 350 (Matt): Earth Tech's Overclocking (Industry row 2) opens the overclock commands and
-/// Overclock Boost; Modular Construction (1000 science) is hidden (409: Act 3's, nothing
-/// opens it yet); an earlier run's
-/// purchase never stands in for a `research_purchased` gate this run (Efficient Dreaming).
+/// Overclock Boost; an earlier run's purchase never stands in for a `research_purchased` gate this
+/// run (Efficient Dreaming).
 #[test]
-fn overclocking_node_and_modular_construction() {
+fn overclocking_node() {
     let r = rules();
     let shown = |g: &GameState| -> Vec<&'static str> {
         r.view(g).research.into_iter().filter(|x| x.visible).map(|x| x.id).collect()
     };
     let content = crate::content::content();
     assert!(content.research_item("overclock_protocols").is_none(), "Overclock Protocols is gone");
-    let mc = content.research_item("modular_construction").unwrap();
-    assert_eq!(mc.category, "Blueprints");
-    // Act 1: the panel open, every quest to the Telescope done, no Modular Construction.
-    let mut g = r.new_game(1);
-    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
-    complete_chain_before(&mut g, "qdeep_space_telescope");
-    assert!(!shown(&g).contains(&"modular_construction"));
     // Act 2, a new run with Boost bought in an earlier one: hidden until the node is reached.
     let mut g = super::with_tech(&r, &[]);
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
     g.career.researched.insert("overclock_boost".into());
-    assert!(!shown(&g).contains(&"modular_construction"), "409: not in Act 2");
-    g.career.researched.insert("modular_construction".into());
-    assert!(!shown(&g).contains(&"modular_construction"), "409: nor through an earlier run's purchase");
     assert!(!shown(&g).contains(&"overclock_boost"));
     let cmd = |id: &str| content.command(id).unwrap();
     let open = |g: &GameState, id: &str| crate::modules::programs::unlocked(g, cmd(id));
@@ -1040,6 +1028,7 @@ fn each_system_card_says_what_its_picture_shows() {
         ("space_card", "space"),
         ("ships_card", "projects"),
         ("retirement_card", "retirement"),
+        ("chorus_card", "chorus"),
     ];
     for (id, _) in ids {
         g.run.events.insert(id.into(), g.run.day);

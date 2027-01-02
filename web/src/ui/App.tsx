@@ -48,6 +48,7 @@ import { plannerAway } from './cortexPlanner';
 import { programsTakeover } from './Programs';
 import { timelineTakeover } from './TimelineView';
 import { earthTechTakeover } from './EarthTechView';
+import { chorusTakeover } from './ChorusView';
 import { spaceTakeover } from './SpaceView';
 import { Beats } from './Beats';
 import { Summary, TimelineSummary } from './RunSummary';
@@ -171,9 +172,9 @@ export function App() {
   // The Programs view works on the program tab the right column shows; its nav tile opens it.
   const programs = programsTakeover(program, pickProgram);
   /** The takeovers; a nav tile opens each (its tile shows as active while open): Programs, Earth Tech
-   * (the engine's `earth_lab` tile, 224), Space (its `space` tile, 225), the Timeline (its
+   * (the engine's `earth_lab` tile, 224), Chorus Tech (664), Space (its `space` tile, 225), the Timeline (its
    * `timeline` tile, 243) and the Cortex (an ordinary tile since 290). */
-  const takeovers = [cortexTakeover, programs, earthTechTakeover, spaceTakeover, timelineTakeover];
+  const takeovers = [cortexTakeover, programs, earthTechTakeover, chorusTakeover, spaceTakeover, timelineTakeover];
   // A takeover whose button hides closes with it.
   const takeover = takeovers.find((t) => t.id === takeoverId && t.shown(s)) ?? null;
   // ...for good: its button showing again later doesn't reopen it.

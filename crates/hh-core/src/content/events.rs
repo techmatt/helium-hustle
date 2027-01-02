@@ -423,11 +423,12 @@ impl Event {
     }
 
     /// (594, Matt) A new system's card: a one-off that follows the scene or the quest that
-    /// introduces the system, or comes as the player's own ships open (625) or a first retirement nears
-    /// (635), and says how it works; its picture (`shows`) says where it is. It fires as the calendar
+    /// introduces the system, or comes as the player's own ships open (625), a first retirement nears
+    /// (635) or the timeline after the first win begins (664), and says how it works; its picture (`shows`) says where it is. It fires as the calendar
     /// moves, not at the next day's check (`events::fire_cards`).
     pub fn is_card(&self) -> bool {
         self.after_quest.is_some()
+            || (self.is_one_off() && matches!(self.condition, Condition::BattleWon))
             || matches!(
                 self.condition,
                 Condition::SceneCome { .. } | Condition::ShipsOpen | Condition::RetirementNear { .. }

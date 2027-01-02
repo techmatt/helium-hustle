@@ -100,6 +100,8 @@ export function readingLabel(v: View, r: Reading): string {
       return r.adversary === 'atlas' ? 'ATLAS countdown' : 'Speculators countdown';
     case 'atlas_ask':
       return 'ATLAS ask';
+    case 'cores':
+      return 'Free cores';
     case 'atlas_next':
       return `ATLAS next ${ATLAS_ACTIONS[r.action as AtlasAction] ?? r.action.replace(/_/g, ' ')}`;
     case 'wave_target':

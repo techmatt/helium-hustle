@@ -192,6 +192,12 @@
         "row_exponent": "1"
       }
     },
+    "chorus": {
+      "variant": "draft",
+      "params": {
+        "start_cores": 1
+      }
+    },
     "scouts": {
       "variant": "draft",
       "params": {

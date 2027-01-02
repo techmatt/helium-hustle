@@ -33,6 +33,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   When the seed stops fitting, the rebuild sets the next that does (512).
   *Default (625, open; it replaces 519's casual):* the checkpoints' career is the medium tier's: since wave 1 grew to 1.3
   times its strength no casual career beats it by timeline 4 (0 of 149 seeds), and 20 of 24 medium ones do without destroying the mothership.
+  **Act 3 start** (Matt, Jan 1; 664): the first day after the career first beats the Resonator.
   `telescope_run` ("Telescope run"; 255, P1, [sim-players.md](sim-players.md): the first
   moment the Telescope is open in the run that finishes it, its four costs at 20,000 each)
   stays for the tools, listed only behind the developer switch. A play log started

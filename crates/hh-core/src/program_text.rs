@@ -50,6 +50,32 @@ pub(crate) fn parts() -> impl Iterator<Item = (&'static String, &'static String)
     content().earth_tech.iter().flat_map(|t| t.parts.iter().flatten()).map(|p| (&p.id, &p.name))
 }
 
+/// (664) The pick of Chorus Tech's `words` name, as a `pick` line's target: its name or id, then the
+/// track where it takes one (`leap ahead fringe`, a comma between allowed).
+fn chorus_pick(words: &str) -> Result<Option<String>, String> {
+    let all: Vec<&str> = words.split([' ', ',']).filter(|w| !w.is_empty()).collect();
+    for n in (1..=all.len()).rev() {
+        let Some(id) = lookup(content().chorus_tech.iter().map(|p| (&p.id, &p.name)), &all[..n].join(" ")) else {
+            continue;
+        };
+        let (rest, name) = (all[n..].join(" "), all[..n].join(" "));
+        let takes = content().chorus_pick(&id).is_some_and(|p| p.takes_track());
+        if !takes && rest.is_empty() {
+            return Ok(Some(id));
+        }
+        if !takes {
+            return Err(format!("nothing goes after pick {name}"));
+        }
+        if rest.is_empty() {
+            return Err(format!("pick {name} <track>"));
+        }
+        let track = lookup(content().earth_tech_tracks.iter().map(|x| (&x.id, &x.name)), &rest);
+        let track = track.ok_or_else(|| format!("no Earth Tech track {rest:?}"))?;
+        return Ok(Some(crate::modules::chorus::line_target(&id, Some(&track))));
+    }
+    Ok(None)
+}
+
 /// "1st", "2nd", "11th".
 pub(crate) fn ordinal(n: u32) -> String {
     let end = match (n % 10, n % 100) {
@@ -458,10 +484,12 @@ fn reserve_line(rest: &[&str]) -> Result<Op, String> {
 /// `pay atlas`'s offered amount: all of new Insight (477).
 const ATLAS_PERCENT: u32 = crate::modules::atlas::WHOLE;
 
-const COUNTED: [(&str, Reading); 15] = [
+const COUNTED: [(&str, Reading); 17] = [
     ("free processors", Reading::FreeProcessors),
     ("total processors", Reading::TotalProcessors),
     ("free land", Reading::FreeLand),
+    ("cores", Reading::Cores),
+    ("free cores", Reading::Cores),
     ("idle pads", Reading::IdlePads),
     ("returning pads", Reading::ReturningPads),
     ("run day", Reading::RunDay),
@@ -1215,8 +1243,12 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             act(Verb::Focus, Some(target.ok_or("focus <track>[, <track>...]")?), None, None)
         }
         ["pick", rest @ ..] => {
-            let p = lookup(parts(), &rest.join(" "));
-            act(Verb::Pick, Some(p.ok_or_else(|| format!("no \"Pick one\" option {:?}", rest.join(" ")))?), None, None)
+            let words = rest.join(" ");
+            let p = match lookup(parts(), &words) {
+                Some(part) => Some(part),
+                None => chorus_pick(&words)?,
+            };
+            act(Verb::Pick, Some(p.ok_or_else(|| format!("no \"Pick one\" option {words:?}"))?), None, None)
         }
         ["send", "science", rest @ ..] => {
             let n = match rest {

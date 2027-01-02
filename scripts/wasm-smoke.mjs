@@ -10,10 +10,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 // Must equal GOLDEN_* in crates/hh-core/src/tests/mod.rs (a fast-lane test checks it).
-const GOLDEN_REVISION = 293;
+const GOLDEN_REVISION = 294;
 const GOLDEN_FINGERPRINT = '83391a522fbe2166';
-const GOLDEN_CONTENT_HASH = '936de40ea6a06639';
-const GOLDEN_CONFIG_HASH = '8a8c2786c6428d97';
+const GOLDEN_CONTENT_HASH = '61da1dc6bdbc852a';
+const GOLDEN_CONFIG_HASH = '02cce7bb18e7eb71';
 // The golden game (crates/hh-core/src/driver.rs): baseline, seed u64::MAX, from the
 // `golden_start` scenario (GOLDEN_SCENARIO), 2000 ticks of the scripted policy.
 const SEED = '18446744073709551615';

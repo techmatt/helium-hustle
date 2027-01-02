@@ -23,7 +23,7 @@ import { Project } from './Projects';
 import { besideList } from './helpPlace';
 import { name, PanelLine } from './common';
 import { rowsFor, type Row } from './instructionRows';
-import { PartCard, TextCard, TrackCards } from './earthTechCards';
+import { ChorusCard, PartCard, TextCard, TrackCards } from './earthTechCards';
 import { InHoverCard } from './effectLines';
 import { panelText } from '../panelText';
 import { lifeLines } from './helpText';
@@ -305,6 +305,8 @@ function cardBody(v: View, card: string) {
   } else if (kind === 'part') {
     // 293: `pick <part>`, with its "Pick one" row.
     return <PartCard v={v} id={id} />;
+  } else if (kind === 'chorus') {
+    return <ChorusCard v={v} id={id} />;
   } else if (kind === 'funnel' && v.earth_tech) {
     return (
       <TextCard title={panelText('programs.card_send_science')}>
@@ -317,6 +319,7 @@ function cardBody(v: View, card: string) {
     return (
       <TextCard title={HELP_CARDS[id].title}>
         <p>{panelText(HELP_CARDS[id].text)}</p>
+        {id === 'pick' && v.chorus && <p><PanelLine id="programs.pick_chorus_help" /></p>}
         {(id === 'var' || id === 'var_act1') && lifeLines(v.variable_lives).map((l) => <p key={l}>{l}</p>)}
       </TextCard>
     );

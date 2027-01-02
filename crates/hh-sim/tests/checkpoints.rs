@@ -1,5 +1,5 @@
 //! The debug checkpoints' rebuild, in a test binary of its own (383): `cargo test-all` starts
-//! every binary at once, so a rebuild (one generalist career to timeline 4, ~20 s) runs from
+//! every binary at once, so a rebuild (one career to its first win, ~60 s) runs from
 //! the lane's first second beside the other tests. In `tests/cli.rs` it sorted last and
 //! started after most of them, ~15-20 s later.
 
@@ -11,7 +11,7 @@ static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 /// or the player move (Matt, 2026-12-03): stale ones are written into the tree here, to be
 /// committed with the change; the stale-checkpoint warning is the backstop.
 #[test]
-#[ignore = "slow lane: rebuilds stale debug checkpoints (one generalist career to timeline 4, ~20 s)"]
+#[ignore = "slow lane: rebuilds stale debug checkpoints (one career to its first win, ~60 s)"]
 fn stale_checkpoints_are_rebuilt() {
     let root = std::path::PathBuf::from("../..");
     // Under the lock a checkpoint-reading test takes too (`checkpoints::current`).

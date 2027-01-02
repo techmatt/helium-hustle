@@ -414,6 +414,11 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
         super::projects::grant_research(g, id);
         note(g, Origin::Project(&p.id));
     }
+    let lasting: Vec<&str> = super::research::lasting(g).map(|x| x.id.as_str()).collect();
+    for id in lasting {
+        super::projects::grant_research(g, id);
+        note(g, Origin::ThisTimeline);
+    }
     super::economy::refresh(g);
     if let Some(l) = ledger.as_deref_mut() {
         l.note_processors(g);

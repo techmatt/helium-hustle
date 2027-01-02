@@ -74,6 +74,7 @@ pub(super) fn name_of(id: &str) -> String {
         .chain(c.projects.iter().map(|x| (&x.id, &x.name)))
         .chain(c.earth_tech_tracks.iter().map(|x| (&x.id, &x.name)))
         .chain(parts())
+        .chain(c.chorus_tech.iter().map(|x| (&x.id, &x.name)))
         .find(|(i, _)| i.as_str() == id)
         .map_or(id, |(_, n)| n.as_str());
     name.to_lowercase()
@@ -93,6 +94,7 @@ pub(crate) fn reading_text(r: &Reading) -> String {
         Reading::FreeProcessors => "free processors".to_string(),
         Reading::TotalProcessors => "total processors".to_string(),
         Reading::FreeLand => "free land".to_string(),
+        Reading::Cores => "cores".to_string(),
         Reading::IdlePads => "idle pads".to_string(),
         Reading::ReturningPads => "returning pads".to_string(),
         Reading::PerDay { resource } => format!("{} per day", name_of(resource)),
@@ -233,7 +235,13 @@ pub fn op_text(op: &Op) -> String {
                     })
                 ),
                 Verb::Reserve => format!("reserve {}{}", t(), n()),
-                Verb::Pick => format!("pick {}", t()),
+                // 664: a pick of Chorus Tech's, then the track it names.
+                Verb::Pick => format!(
+                    "pick {}",
+                    target.as_deref().map_or(String::new(), |t| {
+                        crate::state::target_names(t).map(name_of).collect::<Vec<_>>().join(" ")
+                    })
+                ),
                 Verb::SendScience => format!("send science {}%", amount.map_or(String::new(), amount_text)),
                 Verb::LoadTalents => format!("load talents \"{}\"", target.as_deref().unwrap_or("")),
                 // 523: `research cheapest`'s ` below N`.

@@ -126,6 +126,11 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
         }
         Verb::Pick => {
             let part = target?;
+            if let Some((p, track)) = hh_core::modules::chorus::of_line(part) {
+                return hh_core::modules::chorus::blocked(r, g, p, track)
+                    .is_none()
+                    .then(|| Action::ChorusPick { pick: p.id.clone(), track: track.map(str::to_string) });
+            }
             let c = hh_core::content::content();
             let row = c
                 .earth_tech

@@ -35,7 +35,7 @@ BATCHES = [
     ('world', ['earth_tech', 'earth_tech_tracks', 'panels:earth_tech', 'panels:adversaries', 'panels:speculators',
                'panels:atlas', 'panels:ideologies', 'panels:space', 'panels:battle', 'panels:arrival', 'panels:fleet',
                'panels:term_name', 'panels:term_help']),
-    ('cortex', ['cortex', 'cortex_effects', 'panels:cortex', 'panels:cortex_tip', 'panels:talents']),
+    ('cortex', ['cortex', 'cortex_effects', 'panels:cortex', 'panels:cortex_tip', 'panels:talents', 'chorus_tech', 'panels:chorus']),
     ('career', ['achievements', 'achievement_rows', 'wave_achievements', 'messages', 'acts', 'nav',
                 'panels:timeline', 'panels:retirement', 'panels:achievements', 'panels:story', 'panels:stats',
                 'panels:activity', 'panels:events', 'panels:menu', 'panels:saves', 'panels:splash',

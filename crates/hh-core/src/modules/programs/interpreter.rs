@@ -52,6 +52,9 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             VarValue::Named(_) | VarValue::Text { .. } => None,
         },
         Reading::FreeLand => Some(g.amount(crate::modules::economy::LAND)),
+        Reading::Cores => {
+            crate::modules::chorus::open(g).then(|| Fx::from_int(i64::from(crate::modules::chorus::free(r, g))))
+        }
         Reading::IdlePads => {
             let n = (0..g.run.pads.len()).filter(|&i| crate::modules::shipments::idle(g, i)).count();
             Some(Fx::from_int(n as i64))
@@ -466,7 +469,7 @@ fn names_nothing(g: &GameState, e: &Entry, texts: &dyn Fn() -> Rc<variables::Tex
 }
 
 /// (456) A line's goal met now, for `until done`: [`held`]'s targets, `research <item>`
-/// once researched, (592) `pick <part>` once its row is picked, either part, and (658, Matt) `warn earth`
+/// once researched, (592) `pick <part>` once its row is picked, either part (664: a pick of Chorus Tech's once taken, on any track), and (658, Matt) `warn earth`
 /// once the alert level is full; `None` for a line with no
 /// goal (a plain command, a plain `build`, a load, a pad line, 592 `set pads` among them: a setting,
 /// the other verbs, a command whose count is a variable at 0). One test for
@@ -479,6 +482,9 @@ pub(super) fn goal_met(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
             content().research_item(item).map(|it| crate::modules::research::owned(g, it))
         }
         Op::Act { verb: Verb::Pick, target: Some(part), .. } => {
+            if let Some((pick, _)) = crate::modules::chorus::of_line(part) {
+                return Some(crate::modules::chorus::taken(g, &pick.id).is_some());
+            }
             let (row, _) = content().earth_tech_any(part)?;
             Some(crate::modules::earth_tech::picked(g, row).is_some())
         }
@@ -751,6 +757,19 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
             Some(Err(e)) => ok(Err(e)),
             None => LineOutcome::Failed,
         },
+        // 664: a pick of Chorus Tech's; a skip says what it waits for.
+        Verb::Pick if target.is_some_and(|t| crate::modules::chorus::of_line(t).is_some()) => {
+            use crate::modules::chorus;
+            let (pick, track) = target.and_then(chorus::of_line).expect("checked above");
+            match chorus::pick_line(r, g, pick, track) {
+                Ok(Ok(outcome)) => outcome,
+                Ok(Err(wait)) => {
+                    *why = Some(wait);
+                    LineOutcome::Skipped
+                }
+                Err(e) => ok(Err(e)),
+            }
+        }
         Verb::Pick => match target.map(|part| crate::modules::earth_tech::pick_line(r, g, part)) {
             Some(Ok(outcome)) => outcome,
             Some(Err(e)) => ok(Err(e)),

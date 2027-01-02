@@ -563,7 +563,7 @@ pub fn reading_section(reading: &Reading) -> &'static str {
     }
     match reading {
         Reading::Amount { .. } | Reading::Percent { .. } => "Resources",
-        Reading::FreeProcessors | Reading::TotalProcessors | Reading::FreeLand => "Capacity",
+        Reading::FreeProcessors | Reading::TotalProcessors | Reading::FreeLand | Reading::Cores => "Capacity",
         Reading::IdlePads | Reading::ReturningPads => "Pads",
         Reading::RunDay | Reading::RunNumber => "Run",
         Reading::PerDay { .. } => "Daily rate",
@@ -592,6 +592,7 @@ pub(crate) fn reading_label(reading: &Reading) -> String {
         Reading::FreeProcessors => "Free processors".to_string(),
         Reading::TotalProcessors => "Total processors".to_string(),
         Reading::FreeLand => "Free land".to_string(),
+        Reading::Cores => "Free cores".to_string(),
         Reading::IdlePads => "Idle pads".to_string(),
         Reading::ReturningPads => "Returning pads".to_string(),
         Reading::PerDay { resource } => format!("{} per day", thing(resource)),
@@ -755,6 +756,28 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32], skip: bool) ->
         .collect()
 }
 
+/// (664) Chorus Tech's picks as a `pick` line's targets, once it is open: each by name, one that
+/// takes a track once for each track the Earth Tech screen knows.
+fn chorus_choices(r: &Rules, g: &GameState) -> Vec<Choice> {
+    use crate::modules::{career, chorus, earth_tech};
+    if !chorus::open(g) {
+        return Vec::new();
+    }
+    let c = content();
+    let of = |p: &'static crate::content::ChorusPick| -> Vec<Choice> {
+        if !p.takes_track() {
+            return vec![Choice::new(p.id.clone(), p.name.clone())];
+        }
+        let known = c.earth_tech_tracks.iter().filter(|t| career::track_known(r, g, t));
+        let one = |t: &crate::content::EarthTechTrack| {
+            let name = format!("{} {}", p.name, t.name);
+            Choice::new(chorus::line_target(&p.id, Some(&t.id)), name).now(earth_tech::track_open(r, g, t))
+        };
+        known.map(one).collect()
+    };
+    c.chorus_tech.iter().flat_map(of).collect()
+}
+
 /// The readings on offer, one per thing, only what the player has unlocked:
 /// the fill percent of each capped resource shown this career (376), then boredom's; the
 /// amount of each such uncapped one (credits, science); free and total
@@ -844,6 +867,10 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             for t in tracks.iter().filter(|t| crate::modules::earth_tech::track_open(r, g, t)) {
                 add_as(Reading::TechLevel { track: t.id.clone() }, Some(&t.name));
             }
+        }
+        // 664: once Chorus Tech is open.
+        if crate::modules::chorus::open(g) {
+            add_as(Reading::Cores, None);
         }
         if g.saga.timeline.is_some() {
             add_as(Reading::Year, None);
@@ -1147,6 +1174,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
             .filter(|t| g.saga.earth_tech.seen.contains_key(&t.id) || earth_tech::row_shown(r, g, t))
             .flat_map(|t| t.parts.iter().flatten())
             .map(|p| Choice::new(p.id.clone(), p.name.clone()))
+            .chain(chorus_choices(r, g))
             .collect();
         // 420: one track or several.
         out.push(VerbView { multi: true, ..v(Verb::Focus, "Focus", Some(tracks), false, "none") });

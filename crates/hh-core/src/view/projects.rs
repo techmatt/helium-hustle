@@ -94,6 +94,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
     content()
         .projects
         .iter()
+        .filter(|p| !crate::modules::chorus::unsaid(g, &p.id))
         .map(|p| ProjectView {
             id: &p.id,
             name: &p.name,

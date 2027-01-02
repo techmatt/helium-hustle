@@ -64,28 +64,27 @@ pub fn cut_step(s: Fx, m: Fx) -> Fx {
     Fx::ONE + (s - Fx::ONE) * m
 }
 
-/// Each copy's price step: [`unfloored_step`], never below `building_growth_floor` for a
-/// building the flat growth cuts reach ([`growth_cut_applies`], 269). Reaching the
-/// floor is a design bug, not a rule in play (the content test `growth_floor_never_reached`).
+/// Each copy's price step: `cost_scaling` less the flat growth cuts held (269,
+/// `chorus::growth_cut`, for a building they reach: [`growth_cut_applies`]), its growth then × the
+/// talents' `building_cost_growth_mult` ([`cut_step`]), never below `building_growth_floor` for a
+/// building the flat cuts reach. Reaching the floor is a design bug, not a rule in play (the
+/// content test `growth_floor_never_reached`).
 pub fn cost_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
-    let s = unfloored_step(r, g, b);
+    step_with(r, g, b, crate::modules::chorus::growth_cut(g))
+}
+
+/// [`cost_step`] with `flat` as the flat growth cuts held (the Chorus Tech panel's: with and without one).
+pub fn step_with(r: &Rules, g: &GameState, b: &Building, flat: Fx) -> Fx {
+    let mult = modifier(r, g, "building_cost_growth_mult");
     if growth_cut_applies(r, b) {
-        s.max(r.p.economy.building_growth_floor)
+        cut_step(b.cost_scaling - flat, mult).max(r.p.economy.building_growth_floor)
     } else {
-        s
+        cut_step(b.cost_scaling, mult)
     }
 }
 
-/// The price step before the floor: `cost_scaling` less the flat growth cuts done this run
-/// (269, `research::growth_cut`, for a building they reach), its growth then × the talents'
-/// `building_cost_growth_mult` ([`cut_step`]).
-pub fn unfloored_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
-    let flat = if growth_cut_applies(r, b) { crate::modules::research::growth_cut(g) } else { Fx::ZERO };
-    cut_step(b.cost_scaling - flat, modifier(r, g, "building_cost_growth_mult"))
-}
-
-/// The flat growth cuts (Modular Construction since 350) can reach `b` (Matt, Dec 5; 269): its `cost_scaling` is
-/// above `building_growth_floor`. The cuts done: `research::growth_cut`.
+/// The flat growth cuts (Modular Construction) can reach `b` (Matt, Dec 5; 269): its `cost_scaling` is
+/// above `building_growth_floor`. The cuts held: `chorus::growth_cut`.
 pub fn growth_cut_applies(r: &Rules, b: &Building) -> bool {
     b.cost_scaling > r.p.economy.building_growth_floor
 }

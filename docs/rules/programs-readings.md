@@ -20,6 +20,7 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 | `free_processors` | Processors active buildings grant that no program holds (`processors_free`): `> 0` exactly when `assign processors <tab> all` would add some. | |
 | `total_processors` | Processors active buildings grant, held by a program or not (615; `programs::capacity`): the sidebar row's total, so a building switched off or without power counts there as it does in the row. | |
 | `free_land` | Land not built on. | |
+| `cores`, `free cores` | Chorus Tech's free cores (664, [chorus.md](chorus.md)); locked until it opens. | |
 | `idle_pads` | Pads with no cargo aboard and not returning (a No-cargo pad counts; a pad returning from a launch does not, 403). | |
 | `returning_pads` | Pads returning from a launch (403, [shipments.md](shipments.md), *Returning*): they neither load nor launch. | |
 | `per_day` (`resource`) | The resource's day's rate of the last full day (`Run.day_net`, below); negative in a loss. Energy per day is one. | land, processors |

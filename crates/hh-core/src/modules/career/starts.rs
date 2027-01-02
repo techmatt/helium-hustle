@@ -50,6 +50,8 @@ pub enum Origin {
     Startup,
     /// Research bought for good (`research::flag_held`): every run has it.
     ForGood,
+    /// (664) Research bought until the timeline ends (`research::lasting`).
+    ThisTimeline,
 }
 
 /// `amount` of `id`, from `origin`.

@@ -1,6 +1,6 @@
 {
-  "seed": 193147,
-  "max_ticks": 90000,
+  "seed": 193148,
+  "max_ticks": 125000,
   "named": [
     {
       "id": "act2_start",
@@ -33,6 +33,18 @@
         {"kind": "side_quest", "quest": "qfull_cluster"},
         {"kind": "side_quest", "quest": "qknow_thyself"},
         {"kind": "side_quest", "quest": "qship_of_your_own"}
+      ]
+    },
+    {
+      "id": "act3_start",
+      "name": "Act 3 start",
+      "when": {"after_win": true},
+      "overrides": [
+        {"kind": "kept_research", "research": "programming"},
+        {"kind": "kept_research", "research": "conditional_logic"},
+        {"kind": "kept_research", "research": "metaprogramming"},
+        {"kind": "kept_research", "research": "accelerated_scheduling"},
+        {"kind": "kept_research", "research": "priority_scheduling"}
       ]
     },
     {

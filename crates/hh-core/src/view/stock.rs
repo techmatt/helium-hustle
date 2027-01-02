@@ -412,10 +412,20 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
         // "Counted", not "bought": a run's starting copies count too (165: "1 bought" at a
         // run's start, nothing bought); only bonus copies don't.
         let bonus = g.run.buildings.get(&b.id).map_or(0, |h| h.bonus.min(h.owned));
-        let label = if bonus > 0 {
-            format!("×{} per copy, {counted} counted; {bonus} free, not counted", trimmed(step))
+        // 664: what takes a flat cut off the step is named beside it.
+        let cuts: Vec<String> = if economy::growth_cut_applies(r, b) {
+            let held = crate::modules::chorus::growth_cuts(g);
+            held.iter()
+                .map(|(p, v)| format!(" (−{} {})", trimmed(*v), crate::modifiers::chorus_label(&p.name)))
+                .collect()
         } else {
-            format!("×{} per copy, {counted} counted", trimmed(step))
+            Vec::new()
+        };
+        let (step_text, cuts) = (trimmed(step), cuts.concat());
+        let label = if bonus > 0 {
+            format!("×{step_text} per copy{cuts}, {counted} counted; {bonus} free, not counted")
+        } else {
+            format!("×{step_text} per copy{cuts}, {counted} counted")
         };
         factors.push(Factor { label, value: step.pow_int(counted).unwrap_or(Fx::MAX), add: false });
     }

@@ -92,7 +92,6 @@
   "Own {count} {}": 2,
   "Own {} land": 2,
   "Paid to ATLAS": 2,
-  "Price growth per copy": 2,
   "Program {}, line {}: {}": 2,
   "Propellant a launch": 2,
   "Reach rank {rank} in any ideology": 2,
@@ -149,7 +148,6 @@
   "rank {rank} in any ideology": 2,
   "rank {rank} in every ideology": 2,
   "rank {rank} in the {} ideology": 2,
-  "something not in the game yet": 2,
   "speculators it removes": 2,
   "the market's own rise and fall": 3,
   "the next wave's target": 2,
@@ -192,7 +190,5 @@
   "{} years' growth since {}": 2,
   "{}% of your best run's {earned}credits this timeline, at least {}": 3,
   "{}, and {last}": 3,
-  "×{} per copy, {counted} counted": 2,
-  "×{} per copy, {counted} counted; {bonus} free, not counted": 2,
   "×{} per purchase, {bought} bought this run": 2
 }

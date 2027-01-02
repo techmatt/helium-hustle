@@ -203,7 +203,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             // 493: a red line's text without its indent and closing colon, before the reason's.
             const typed = varText ?? lineText(v, e);
             const said = error ? typed.trim().replace(/:$/, '') : typed;
-            const thing = varText === null && !error ? lineThing(e, !!v.earth_tech) : null;
+            const thing = varText === null && !error ? lineThing(e, !!v.earth_tech, v.chorus?.picks.map((p) => p.id)) : null;
             const card = thing && thingHelp(thing.kind, thing.id, locked ? null : capitalize(tail.slice(2)), cardLocked);
             return (
               <li

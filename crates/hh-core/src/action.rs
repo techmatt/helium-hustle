@@ -197,6 +197,13 @@ pub enum Action {
         upgrade: String,
         part: String,
     },
+    /// (664) Takes a pick of Chorus Tech's for its cores, for the rest of the timeline; `track`, the
+    /// Earth Tech track it is for, where the pick takes one (Leap Ahead).
+    ChorusPick {
+        pick: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        track: Option<String>,
+    },
     /// Marks a saved program as the startup program (293, Metaprogramming's; `loadout` null: none).
     SetStartup {
         loadout: Option<u32>,

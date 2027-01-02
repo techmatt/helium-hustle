@@ -151,7 +151,9 @@ fn only_science_is_made_by_commands_under_a_production_bonus() {
         for res in cmd.produces.keys().map(String::as_str).chain(extras.filter(|_| !cmd.produces.is_empty())) {
             let made = cmd.produces.contains_key(res);
             if made && res != economy::SCIENCE {
-                assert!(economy::output_keys(res).is_empty(), "{}: {res}", cmd.id);
+                // 664: a key of the buildings' own multiplies no command's.
+                let keys = economy::output_keys(res);
+                assert!(keys.iter().all(|k| *k == "machine_output_mult"), "{}: {res}", cmd.id);
             }
         }
     }

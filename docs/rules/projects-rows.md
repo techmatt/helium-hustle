@@ -24,6 +24,8 @@ In a rebuild its progress carries across a timeline's runs. **Artificial Cogniti
 row is held): its first completion completes its quest, whose `introspect` flag opens the Cortex for good
 ([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25 and 3 more Earth Tech a day of Earth's
 own research (444; the Laser Uplink adds 1).
+**Core Reconstruction** (664): repeatable, open with Chorus Tech, a core each
+time ([chorus.md](chorus.md)).
 **Science Institute Grant** (Matt, Dec 22; 448): repeatable with no limit, open while the
 `swarm_revealed` flag holds (Act 2's start, then every timeline from its first day), its
 costs growing a step a completion; each adds 2 a day to Earth's own

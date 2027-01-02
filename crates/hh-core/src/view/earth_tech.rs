@@ -34,7 +34,7 @@ pub struct EarthTechView {
     pub passive: Fx,
     /// Earth's own research a day by source, as it lands on the tracks (after the gain
     /// multipliers and the Theorem's on Focus's part): the scientists' own first, then
-    /// each project's (444), the Cortex's (448) and the Rationalist rank's (515). They add up to the tracks' `from_passive`
+    /// each project's (444), the Cortex's (448), the Rationalist rank's (515) and Chorus Tech's (664). They add up to the tracks' `from_passive`
     /// and `from_focus`.
     pub own_sources: Vec<OwnSource>,
     /// (548) The Earth Tech each of Earth's own tracks started with; none where
@@ -79,7 +79,7 @@ pub struct EarthTechView {
 }
 
 /// One source of Earth's own research (444): `source` is `own` (the scientists'), a
-/// project's id, `cortex` (448) or `rationalist` (515).
+/// project's id, `cortex` (448), `rationalist` (515) or a Chorus Tech pick's id (664).
 #[derive(Debug, Clone, Serialize)]
 pub struct OwnSource {
     pub source: Text,
@@ -200,6 +200,8 @@ fn own_sources(r: &Rules, g: &GameState, tracks: &[TrackView], base: Fx) -> Vec<
     let axis = crate::modules::ideology::RESEARCH_AXIS;
     let rank = super::stock::rank_label(axis, crate::modules::ideology::rank(r, g, axis));
     added.push((axis, rank, crate::modules::ideology::research_added(r, g)));
+    let picks = crate::modules::chorus::earth_research(g);
+    added.extend(picks.iter().map(|(p, a)| (p.id.as_str(), crate::modifiers::chorus_label(&p.name), *a)));
     for (source, name, amount) in added.into_iter().filter(|x| x.2 > Fx::ZERO) {
         let per_day = if total == base { amount } else { total * (amount / base) };
         v[0].per_day -= per_day;

@@ -297,6 +297,7 @@ fn skip_shown(v: &mut crate::view::View) {
     v.project_done = Shown::Skipped("project_done");
     v.live_rewards = Shown::Skipped("live_rewards");
     v.reserves = Shown::Skipped("reserves");
+    v.chorus = Shown::Skipped("chorus");
     v.achievements = Shown::Skipped("achievements");
     v.speculators = Shown::Skipped("speculators");
     v.modifiers = Shown::Skipped("modifiers");

@@ -78,7 +78,6 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `accelerated_scheduling` | 500 | - |
 | `priority_scheduling` | 1000 | `accelerated_scheduling` |
 | `proving_grounds_charter` | 250 | - |
-| `modular_construction` | 1000 | - |
 | `recreation_dome_blueprints` | 1500 | - |
 | `regolith_processing` | 100 | - |
 | `panel_efficiency` | 150 | - |
@@ -108,6 +107,7 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `momentum_tether` | 1000 | - |
 | `rapid_cycling` | 5000 | - |
 | `dream_amplifier` | 3000 | - |
+| `resonance_theory` | 10000 | - |
 <!-- /params -->
 
 ## Projects
@@ -130,6 +130,7 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `deep_space_telescope` | circuits 500, credits 20000, science 1000, titanium 1000 | - |
 | `artificial_cognition` | circuits 1000, credits 25000, science 2000, titanium 1000 | - |
 | `science_institute_grant` | credits 25000, science 1000 | 1.25 |
+| `core_reconstruction` | credits 100000, science 3000 | 1.5 |
 | `orbital_drydock` | credits 25000, propellant 2000, titanium 1300 | 1.3 |
 | `fringe_institute` | credits 15000, science 800, titanium 1000 | - |
 | `ship_tender` | credits 60000, titanium 6750 | 1 |

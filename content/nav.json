@@ -9,6 +9,7 @@
   {"id": "ideologies", "name": "Ideologies", "visible": {"type": "panel", "panel": "ideologies"}},
   {"id": "timeline", "name": "Timeline", "visible": {"type": "panel", "panel": "timeline"}},
   {"id": "earth_lab", "name": "Earth Tech", "visible": {"type": "panel", "panel": "earth_lab"}},
+  {"id": "chorus", "name": "Chorus Tech", "visible": {"type": "flag", "flag": "chorus_open"}},
   {"id": "space", "name": "Space", "visible": {"type": "flag", "flag": "scouts_seen"}},
   {"id": "cortex", "name": "Cortex", "visible": {"type": "flag", "flag": "introspect"}},
   {"id": "retirement", "name": "Retirement", "visible": {"type": "panel", "panel": "retirement"}},

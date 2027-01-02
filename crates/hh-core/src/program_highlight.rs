@@ -111,6 +111,9 @@ fn vocab() -> Vocab {
     for (id, name) in crate::program_text::parts() {
         add(id, name, false);
     }
+    for x in &c.chorus_tech {
+        add(&x.id, &x.name, false);
+    }
     things.retain(|n| !n.words.is_empty());
     let count = |s: &str| s.split(' ').count();
     let longest = verbs.iter().map(|v| count(v)).chain(things.iter().map(|n| count(&n.words))).max().unwrap_or(1);

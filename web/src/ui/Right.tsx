@@ -461,6 +461,8 @@ function describe(v: View, a: Activity): ComponentChildren {
       return panelText('activity.timeline_began', { number: a.id.replace(/^timeline_/, '') });
     case 'earth_tech':
       return `Earth Tech: ${name(v, a.id)}`;
+    case 'chorus':
+      return panelText('activity.chorus', { name: name(v, a.id) });
     // The swarm's scouts (225): `wave_<n>_<count>`, `destroyed_<number>`,
     // `cleared_<wave>`.
     case 'scouts': {

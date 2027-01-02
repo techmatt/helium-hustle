@@ -326,7 +326,8 @@ export type Reading =
         | 'year'
         | 'years_to_arrival'
         | 'alert_level'
-        | 'atlas_ask';
+        | 'atlas_ask'
+        | 'cores';
     }
   /** (483) The speculators on a good's market. */
   | { kind: 'speculators'; good: string }
@@ -745,7 +746,7 @@ export interface LineHover {
   from: number;
   to: number;
   role: 'if' | 'clause0' | 'clause1' | 'up_to' | 'all' | 'good' | 'tab' | 'thing' | 'variable';
-  card?: { kind: 'building' | 'research' | 'project' | 'track' | 'part' | 'cmd' | 'res' | 'loadout'; id: string; count: number };
+  card?: { kind: 'building' | 'research' | 'project' | 'track' | 'part' | 'chorus' | 'cmd' | 'res' | 'loadout'; id: string; count: number };
   main?: boolean;
   said: Said[];
 }
@@ -1394,7 +1395,7 @@ export interface AchievementRowView {
 /** hh-core `state::HandAct`: what the player did by hand that a program line can do. */
 export type HandAct =
   | 'program' | 'load' | 'processors' | 'variable' | 'building' | 'running' | 'land' | 'research'
-  | 'fund' | 'atlas' | 'earth_tech' | 'talents' | 'launch' | 'pads' | 'loading_priority' | 'mass_driver' | 'retire' | 'reserve';
+  | 'fund' | 'atlas' | 'earth_tech' | 'chorus_tech' | 'talents' | 'launch' | 'pads' | 'loading_priority' | 'mass_driver' | 'retire' | 'reserve';
 
 /** hh-core `state::HandStep`: the hand action that ended a hands-free run or timeline. */
 export interface HandStep {
@@ -1938,6 +1939,8 @@ export interface CortexView {
   bonus_points: number;
   /** (513) Of `points`, those held Earth Tech rows give this timeline, each by its row's name. */
   earth_tech_points: { name: string; points: number }[];
+  /** (664) Of `points`, those Chorus Tech's picks held now give, each by its name. */
+  chorus_points: { name: string; points: number }[];
   /** A free point some open talent could take: the nav tile's green dot (290). */
   spendable: boolean;
   /** A loaded setup's list is the plan (290): `waiting` entries not yet taken, the `next` one's name and effect,
@@ -2050,6 +2053,8 @@ export interface AtlasView {
   /** (307) He has noticed the player this timeline; the land owned at which he does, the land
    * where his strength starts and where it is full, and the land owned now. */
   noticed: boolean;
+  /** (664) The Chorus Tech pick that silenced him until this timeline ends, by name. */
+  silenced: string | null;
   notice_land: Fx;
   stir_land: Fx;
   full_land: Fx;
@@ -2091,6 +2096,51 @@ export interface AtlasSpike {
   full: Fx;
   height: Fx;
   full_height: Fx;
+}
+
+/** A source of cores (hh-core `view::CoreSource`): a project or a research item. */
+export interface CoreSource {
+  kind: 'project' | 'research';
+  id: string;
+  name: string;
+  /** Cores each completion gives, and those it gave this timeline. */
+  gives: number;
+  given: number;
+  /** It can be had again this timeline, each time at a higher price. */
+  repeats: boolean;
+  /** It has given all it can this timeline. */
+  done: boolean;
+  /** Its price now, by resource (none once done). */
+  costs: [string, Fx][];
+}
+
+/** One of Chorus Tech's picks (hh-core `view::PickView`). */
+export interface ChorusPickView {
+  id: string;
+  name: string;
+  cores: number;
+  state: 'can_take' | 'taken' | 'short';
+  /** Cores it still needs. */
+  short: number;
+  /** What it does, with the numbers as they are now. */
+  says: Said[];
+  taken_day: number | null;
+  taken_track: string | null;
+  /** The open Earth Tech tracks it can be taken on, each with the rows it would reach now (a
+   * row's name null while the Earth Tech page shows it as "??"); empty for a pick that takes none. */
+  tracks: { id: string; name: string; rows: { row: number; name: string | null }[] }[];
+}
+
+/** Chorus Tech (664; hh-core `view::ChorusView`, docs/rules/chorus.md). */
+export interface ChorusView {
+  /** Cores left to spend, those spent this timeline, and those each timeline starts with. */
+  free: number;
+  spent: number;
+  start: number;
+  /** The free cores pay for some pick not taken: the nav tile's dot. */
+  spendable: boolean;
+  sources: CoreSource[];
+  picks: ChorusPickView[];
 }
 
 /** hh-core's `View` (crates/hh-core/src/view.rs). */
@@ -2188,6 +2238,8 @@ export interface View {
   speculators: SpeculatorsView | null;
   /** ATLAS, Act 2's rival AI (306), once met in the career (null before). */
   atlas: AtlasView | null;
+  /** (664) Chorus Tech: null until it opens. */
+  chorus: ChorusView | null;
   /** Live overclocks by category, each named by its command (297): what they add together (516),
    * how many runs are in force and the day the last ends. */
   overclocks: { name: string; bonus: Fx; runs: number; until_day: number }[];

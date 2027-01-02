@@ -5,10 +5,14 @@
 // card's 96 px box, transparent around the subject. Originals are in the shared art/ folder.
 // Presentation only: a card with no file simply shows no picture.
 
-import { stems } from './assets';
+import { byName, stems } from './assets';
 
 const BUILDINGS = stems(import.meta.glob<string>('../assets/buildings/*.webp', { eager: true, query: '?url', import: 'default' }));
-const PROJECTS = stems(import.meta.glob<string>('../assets/projects/*.webp', { eager: true, query: '?url', import: 'default' }));
+// A placeholder `<id>.svg` stands in until a picture is painted (Core Reconstruction's).
+const PROJECTS = {
+  ...byName(import.meta.glob<string>('../assets/projects/*.svg', { eager: true, query: '?url', import: 'default' }), '.svg'),
+  ...stems(import.meta.glob<string>('../assets/projects/*.webp', { eager: true, query: '?url', import: 'default' })),
+};
 // The ships' own art (spaceDraw.ts), lent to their Ships-group projects below.
 const SHIPS = stems(import.meta.glob<string>('../assets/space/*.webp', { eager: true, query: '?url', import: 'default' }));
 

@@ -84,7 +84,8 @@ impl Content {
             .chain(self.earth_tech.iter().flat_map(|b| b.parts.iter().flatten().map(|p| &p.id)))
             .chain(self.earth_tech_tracks.iter().map(|b| &b.id))
             .chain(self.cortex.nodes.iter().map(|b| &b.id))
-            .chain(self.cortex.theorems.iter().map(|b| &b.id));
+            .chain(self.cortex.theorems.iter().map(|b| &b.id))
+            .chain(self.chorus_tech.iter().map(|b| &b.id));
         for id in all {
             if !ids.insert(id.as_str()) {
                 return Err(format!("content: duplicate id {id:?}"));
@@ -110,6 +111,7 @@ impl Content {
         self.check_earth_tech(&mut need);
         self.check_scenes(&mut need);
         self.check_cortex(&mut need);
+        self.check_chorus(&mut need);
         let r = crate::modules::earth_tech::EARTH_TECH_POINTS;
         need(self.resource(r).is_some(), format!("engine resource {r:?} missing from content"));
         if errors.is_empty() {
@@ -288,8 +290,8 @@ impl Content {
                             && *value > Fx::ZERO,
                         format!("{w}: building_cost_add: known buildings, a resource, a positive value"),
                     ),
-                    ResearchEffect::BuildingGrowthCut { amount } => {
-                        need(*amount > Fx::ZERO, format!("{w}: a growth cut needs a positive amount"))
+                    ResearchEffect::Cores { amount } => {
+                        need(*amount > 0 && r.lasts_timeline, format!("{w}: cores need an amount and lasts_timeline"))
                     }
                     _ => {}
                 }
@@ -492,6 +494,7 @@ impl Content {
                             ),
                         )
                     }
+                    ProjectReward::Cores { amount } => need(*amount > 0, format!("{w}: cores needs an amount")),
                     ProjectReward::EarthTechPerDay { track, amount } => need(
                         self.earth_tech_track(track).is_some() && *amount > Fx::ZERO,
                         format!("{w}: earth_tech_per_day needs a known track and a positive amount"),
@@ -640,6 +643,7 @@ impl Content {
             crate::modules::timeline::REVEAL_FLAG,
             crate::modules::boredom::BURNOUT_FLAG,
             crate::modules::cortex::UNLOCK_FLAG,
+            crate::modules::chorus::OPEN_FLAG,
             crate::modules::programs::IF_FLAG,
             crate::modules::programs::META_FLAG,
             crate::modules::scouts::JAMMER_FLAG,
@@ -868,6 +872,32 @@ impl Content {
                     }
                 }
             }
+        }
+    }
+
+    /// Chorus Tech's picks (664): each costs a core or more, its effect names real things, and its
+    /// text is a `panels.json` row.
+    fn check_chorus(&self, need: &mut impl FnMut(bool, String)) {
+        let rows = crate::modules::earth_tech::track_rows_most(self);
+        for p in &self.chorus_tech {
+            let w = format!("chorus tech {:?}", p.id);
+            need(p.cores > 0 && !p.name.trim().is_empty(), format!("{w}: needs a name and a core or more"));
+            need(
+                panel_texts().iter().any(|t| t.id == format!("chorus.pick_{}", p.id)),
+                format!("{w}: no panels.json row chorus.pick_{}", p.id),
+            );
+            need(
+                match &p.effect {
+                    ChorusEffect::EarthResearchPerDay { amount } | ChorusEffect::BuildingGrowthCut { amount } => {
+                        *amount > Fx::ZERO
+                    }
+                    ChorusEffect::TrackRows { rows: n } => *n > 0 && *n <= rows,
+                    ChorusEffect::Modifier { key, value } => MODIFIER_KEYS.contains(&key.as_str()) && *value > Fx::ZERO,
+                    ChorusEffect::TalentPoints { amount } => *amount > 0,
+                    ChorusEffect::BothSides | ChorusEffect::SilenceAtlas => true,
+                },
+                format!("{w}: bad effect"),
+            );
         }
     }
 

@@ -82,7 +82,8 @@ struct Named {
 /// `timeline` (372), the first moment of that timeline, due only if the career has not yet
 /// destroyed the mothership (no timeline won before it), and (501) the main quest then is
 /// `quest` and no quest of `open` is done, where those are given: a seed where any of that
-/// fails doesn't fit.
+/// fails doesn't fit. With `after_win` (664), the first day after the career first destroys the
+/// mothership, the first of the next timeline.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct When {
@@ -96,12 +97,25 @@ struct When {
     quest: Option<String>,
     #[serde(default)]
     open: Vec<String>,
+    #[serde(default)]
+    after_win: bool,
+}
+
+/// The career has destroyed the mothership in a timeline now over.
+fn won(g: &GameState) -> bool {
+    g.saga.history.iter().any(|h| h.outcome == "won")
+}
+
+/// The career's arc is complete: past Act 1, its win counted (664: the main quest line ends there, so
+/// no quest is current after it).
+fn arc_complete(g: &GameState) -> bool {
+    past_act_1(g) || won(g)
 }
 
 impl When {
     /// Why the career at this timeline's start is not what a `timeline` checkpoint asks for.
     fn misfit(&self, g: &GameState) -> Option<String> {
-        if g.saga.history.iter().any(|h| h.outcome == "won") {
+        if won(g) {
             return Some("the mothership is destroyed already".into());
         }
         let now = events::active_quest(g).map(|q| q.id.as_str());
@@ -248,7 +262,7 @@ impl Maker<'_> {
         }
         let run = g.career.run_number;
         for n in &self.spec.named {
-            if self.taken.contains(&n.id) || run < n.when.run {
+            if self.taken.contains(&n.id) || run < n.when.run || (n.when.after_win && !won(g)) {
                 continue;
             }
             if let Some(want) = n.when.timeline {
@@ -363,16 +377,16 @@ impl Watch for Maker<'_> {
     }
     /// The arc is complete once the main quest current is past Act 1; the career plays on
     /// until each `timeline` checkpoint is taken or can no longer come due (its timeline
-    /// passed, or the mothership fallen).
+    /// passed, or the mothership fallen), and an `after_win` one until that win.
     fn done(&self, s: &Session) -> bool {
         let g = &s.state;
         let now = g.saga.timeline.as_ref().map_or(0, |t| t.number);
-        let won = g.saga.history.iter().any(|h| h.outcome == "won");
+        let won = won(g);
         let settled = |n: &Named| {
             let over = self.taken.contains(&n.id) || self.misfits.contains_key(&n.id);
-            n.when.timeline.is_none_or(|want| over || won || now > want)
+            n.when.timeline.is_none_or(|want| over || won || now > want) && (over || !n.when.after_win)
         };
-        self.failed.is_some() || (past_act_1(g) && self.spec.named.iter().all(settled))
+        self.failed.is_some() || (arc_complete(g) && self.spec.named.iter().all(settled))
     }
 }
 
@@ -384,7 +398,7 @@ struct Played {
     marks: Vec<Mark>,
     /// The first rank 5, as (axis, run, day).
     rank5: Option<(String, u32, u64)>,
-    /// The arc completed: the main quest moved past Act 1.
+    /// The arc completed ([`arc_complete`]).
     complete: bool,
     /// The career day it stopped.
     end: u64,
@@ -431,7 +445,7 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
     let side = content().events.iter().filter(|e| e.is_side() && g.career.completed_quests.contains(&e.id));
     let side: Vec<&str> = side.map(|e| e.beat.as_deref().unwrap_or(&e.id)).collect();
     let story = format!("timelines (waves won) {past:?}, side quests {side:?}, misfits {:?}", w.misfits);
-    let complete = past_act_1(g);
+    let complete = arc_complete(g);
     let actions = s.actions().to_vec();
     Ok(Played { checkpoints: w.out, actions, marks: w.marks, rank5: w.rank5, complete, end: g.tick, story })
 }
@@ -520,7 +534,7 @@ const PLAYER_SOURCES: &[&str] = &[
 ];
 
 /// A source's lines but the blank ones, those that are only a comment, and a test module that ends
-/// the file (547: a comment or a test edited there cost the full lane a ~20 s rebuild).
+/// the file (547: a comment or a test edited there cost the full lane a rebuild).
 fn code_lines(source: &str) -> impl Iterator<Item = &str> {
     let mut lines: Vec<&str> = source.lines().collect();
     if let Some(at) = lines.windows(2).rposition(|w| w[0] == "#[cfg(test)]" && w[1].starts_with("mod ")) {

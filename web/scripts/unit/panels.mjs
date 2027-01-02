@@ -26,9 +26,9 @@ import { tally } from './setup.mjs';
   assert.equal(shortOfFuelText(2), '2 pads full, short of propellant or energy');
   assert.equal(shortOfFuelText(1), '1 pad full, short of propellant or energy');
   // The nav tiles' dots (349: each with its own hover).
-  const flags = tileFlags({ pads: [pad({ fueled: true, ready: true }), pad({ good: null })], earth_tech: { waiting: true }, cortex: null });
-  assert.deepEqual(flags, { padReady: true, padNoCargo: true, padsNoFuel: 0, etWaiting: true, cortexPoint: false });
-  assert.deepEqual(tileFlags({ pads: [], earth_tech: null, cortex: null }), { padReady: false, padNoCargo: false, padsNoFuel: 0, etWaiting: false, cortexPoint: false });
+  const flags = tileFlags({ pads: [pad({ fueled: true, ready: true }), pad({ good: null })], earth_tech: { waiting: true }, cortex: null, chorus: { spendable: true } });
+  assert.deepEqual(flags, { padReady: true, padNoCargo: true, padsNoFuel: 0, etWaiting: true, cortexPoint: false, coreFree: true });
+  assert.deepEqual(tileFlags({ pads: [], earth_tech: null, cortex: null, chorus: null }), { padReady: false, padNoCargo: false, padsNoFuel: 0, etWaiting: false, cortexPoint: false, coreFree: false });
 }
 
 // 334: the instruction panel's card goes beside the list, never over it, inside the window,
@@ -86,7 +86,7 @@ import { tally } from './setup.mjs';
     assert.deepEqual([early.name, early.right], ['Ideologies', true]);
     const last = pictureTiles(open('all'), 'stats');
     assert.equal(last.tiles.at(-1).id, 'menu');
-    assert.equal(last.tiles.length, 9, 'the last five rows');
+    assert.equal(last.tiles.length, nav.length % 2 ? 9 : 10, 'the last five rows');
   }
   // Read row by row in two columns (Matt, 124): Buildings, Research / Commands, Programs /
   // Launch Pads, Projects / ... / Achievements, Story / Stats, Menu.

@@ -440,6 +440,7 @@ impl Reading {
             Reading::FreeProcessors => "free processors".to_string(),
             Reading::TotalProcessors => "total processors".to_string(),
             Reading::FreeLand => "free land".to_string(),
+            Reading::Cores => "cores".to_string(),
             Reading::IdlePads => "idle pads".to_string(),
             Reading::ReturningPads => "returning pads".to_string(),
             Reading::PerDay { resource } => format!("{resource} per day"),
@@ -1335,6 +1336,8 @@ pub enum Reading {
     TotalProcessors,
     /// Land not built on.
     FreeLand,
+    /// (664) Chorus Tech's cores left to spend (nothing until it is open).
+    Cores,
     /// Pads with no cargo aboard that are not returning (a No-cargo pad counts; 403).
     IdlePads,
     /// Pads returning after a launch (403: `shipments::returning`), which neither load nor launch.

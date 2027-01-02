@@ -89,8 +89,8 @@ branch its `axiom` effect names (`earth_tech::axioms`, added to the tree's:
 gives one talent point while held (Matt, Dec 26; 513), which the Cortex's points tooltip names. Both go
 with the timeline (a fall wipes them with the Cortex setup). Each node also carries a placeholder bonus as its add-on, never on its track's lever key (271).
 
-**Overclocking** (Industry, 350; the price growth cut before, now Modular Construction's
-research, [research.md](research.md)): its flag opens both overclock commands ([commands.md](commands.md)),
+**Overclocking** (Industry, 350; the price growth cut before, now Modular Construction's,
+a Chorus Tech pick, [chorus.md](chorus.md)): its flag opens both overclock commands ([commands.md](commands.md)),
 and holding it shows Overclock Boost (`visible_when: earth_tech`); none of them shows in Act 1.
 
 **Capstones** (248): each track's last row, hard to reach and strong. Industry's **Total

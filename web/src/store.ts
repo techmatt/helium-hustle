@@ -1981,7 +1981,7 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
             record: null,
             humanFrom: f.tick,
             checkpoint: { id: f.id, name: f.name, rules_revision: f.rules_revision, config_hash: f.config_hash, tick: f.tick },
-            // 476: Matt's two starts; not Set current quest's checkpoints, nor a developer's.
+            // 476, 664: Matt's three starts; not Set current quest's checkpoints, nor a developer's.
             ...(c.named && !c.dev ? { loadStartup: true as const } : {}),
         },
         f.name,

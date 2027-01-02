@@ -76,6 +76,8 @@ pub struct AtlasView {
     pub stir_land: Fx,
     pub full_land: Fx,
     pub land_owned: Fx,
+    /// (664) The pick of Chorus Tech's that silenced him until this timeline ends, by name.
+    pub silenced: Option<Text>,
     /// Days until his next action.
     pub countdown: Option<u64>,
     /// His actions landed with an effect this timeline.
@@ -223,6 +225,7 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
         stir_land: r.p.atlas.stir_land,
         full_land: r.p.atlas.full_land,
         land_owned: crate::modules::economy::land_owned(g),
+        silenced: atlas::silenced(g).map(|p| p.name.as_str()),
         countdown: atlas::countdown(g),
         acted: a.landed,
         effects: atlas::ACTIONS

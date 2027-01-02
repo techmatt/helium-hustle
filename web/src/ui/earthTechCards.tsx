@@ -1,5 +1,5 @@
 // The small text cards of the Earth Tech things a program line names (293): a `focus` line's
-// tracks and a `pick` line's part. The All instructions list draws them beside a filled-in
+// tracks and a `pick` line's part, or (664) Chorus Tech pick. The All instructions list draws them beside a filled-in
 // line (Instructions.tsx) and the help card over a written Focus or Pick line (424,
 // HelpCard.tsx). Display only: every word is the view's.
 
@@ -8,6 +8,7 @@ import type { View } from '../engine';
 import { andList } from '../format';
 import { multiValues } from './multiTarget';
 import { panelText } from '../panelText';
+import { PickBody } from './ChorusView';
 import { PanelLine } from './common';
 
 /** A plain card: a title and its text. */
@@ -73,4 +74,17 @@ export function PartCard({ v, id }: { v: View; id: string }) {
         );
     }
   return null;
+}
+
+/** (664) A `pick` line's card for a Chorus Tech pick: its own, and where it stands. Null until
+ * Chorus Tech is open. */
+export function ChorusCard({ v, id }: { v: View; id: string }) {
+  const p = v.chorus?.picks.find((x) => x.id === id);
+  if (!p) return null;
+  return (
+    <div class="card ch-card">
+      <PickBody p={p} />
+      {p.state === 'taken' && <p class="muted">{p.taken_track ? panelText('chorus.taken_on', { track: p.taken_track }) : panelText('chorus.taken')}</p>}
+    </div>
+  );
 }

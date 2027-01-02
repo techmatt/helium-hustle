@@ -85,9 +85,13 @@ pub(crate) fn name_form(name: &str, what: &str) -> String {
 
 /// Neither a content row's name ([`names_content`]) nor a word the text form reads in a
 /// number's place: a reading (`DAY`, `YEAR`) or `ALL`. A variable must be one, so a line
-/// naming it never reads two ways.
+/// naming it never reads two ways. (664) But `CORES` is free: an older program's variable of that
+/// name still reads, and refusing it would name what the player may not have met.
 pub fn not_a_game_word(name: &str) -> bool {
     let lower = name.to_lowercase().replace('_', " ");
+    if matches!(lower.as_str(), "cores" | "free cores") {
+        return true;
+    }
     !names_content(name) && lower != "all" && !crate::program_text::reads_as_reading(&lower)
 }
 

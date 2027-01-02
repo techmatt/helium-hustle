@@ -13,7 +13,12 @@ is more than `atlas_notice_land` (120), he notices the player: `career.atlas.not
 that day and his cycle starts, the Land tax announced and a full interval away. The first time in
 a career he is also met: the career flag `atlas_met` is set (his story card, the scene
 `atlas_first`, then the *ATLAS* card; [events-display.md](events-display.md)). He is *present* (the
-`adversary_present` condition) once met. He stays noticed until the timeline ends.
+`adversary_present` condition) once met. He stays noticed until the timeline ends, or Silence ATLAS is taken.
+
+**Silenced** (664; the Chorus Tech pick Silence ATLAS, [chorus.md](chorus.md); `atlas::silence`). His effects, the action
+announced with its price and what is paid of it, his cycle and the share all end at once, as if he had never noticed the
+player, and he can't notice them again until the timeline ends, retirement gaps included. Insight paid isn't returned.
+His card says what silenced him; `pay atlas` is locked. `atlas_met` stays.
 
 **The cycle.** Land tax, Grid disruption, Lunar fracking, then round again, one action every
 `atlas_interval_days` (183: six months). Nothing in it is random, and land never changes how

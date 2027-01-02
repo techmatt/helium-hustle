@@ -171,6 +171,7 @@ pub fn names_exist(op: &Op) -> bool {
         Reading::FreeProcessors
         | Reading::TotalProcessors
         | Reading::FreeLand
+        | Reading::Cores
         | Reading::IdlePads
         | Reading::ReturningPads
         | Reading::RunDay
@@ -210,7 +211,7 @@ pub fn names_exist(op: &Op) -> bool {
             Verb::Prioritize => target_names(t).all(resource),
             Verb::Run => c.building(t).is_some(),
             Verb::Focus => focus_target(target_names(t)).is_some(),
-            Verb::Pick => c.earth_tech_any(t).is_some(),
+            Verb::Pick => c.earth_tech_any(t).is_some() || crate::modules::chorus::of_line(t).is_some(),
             Verb::Research => t == CHEAPEST || c.research_item(t).is_some(),
             // 470: and the one cost it names, which the project may no longer have.
             Verb::Fund if var(t) => one.as_deref().is_none_or(resource),
@@ -306,6 +307,7 @@ pub(crate) fn check_reading(r: &Rules, reading: &Reading) -> Result<(), String> 
         | Reading::TotalProcessors
         | Reading::AtlasAsk
         | Reading::FreeLand
+        | Reading::Cores
         | Reading::IdlePads
         | Reading::ReturningPads
         | Reading::RunDay
@@ -626,10 +628,16 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         }
         // 328: an `X = value` line's reading waits as an `if` reading it would.
         Op::Set { value: SetValue::Reading(w), .. } | Op::Lookup { key: ListKey::Reading(w), .. } => panel_locked(g, w),
-        Op::Act { verb: Verb::Fund, .. } => (!r.p.programs.fund_verb).then(|| "the fund verb is off".to_string()),
         Op::Act { verb: Verb::PayAtlas, .. } => crate::modules::atlas::share_blocker(g).map(str::to_string),
+        Op::Act { verb: Verb::Fund | Verb::Research, target: Some(t), .. } if crate::modules::chorus::unsaid(g, t) => {
+            chorus_locked(g)
+        }
+        Op::Act { verb: Verb::Fund, .. } => (!r.p.programs.fund_verb).then(|| "the fund verb is off".to_string()),
         // 563: Metaprogramming is on sale in Act 1, which has no retirement by choice, no timeline
         // and no Earth Tech.
+        Op::Act { verb: Verb::Pick, target: Some(t), .. } if crate::modules::chorus::of_line(t).is_some() => {
+            chorus_locked(g)
+        }
         Op::Act { verb: Verb::Retire | Verb::Focus | Verb::Pick | Verb::SendScience, .. } => act_2_locked(g),
         // Nor a value that lasts one: locked, as without Metaprogramming, the line still declares its variable.
         Op::Var { life: crate::state::VarLife::Timeline, .. } => act_2_locked(g),
@@ -680,11 +688,20 @@ fn act_2_locked(g: &GameState) -> Option<String> {
     crate::modules::career::act1(g).then(|| ACT_2_LOCKED.to_string())
 }
 
+/// (664) Why a line on Chorus Tech waits before it opens. It names nothing of it: the player may
+/// have typed the words, the game has not said them yet.
+fn chorus_locked(g: &GameState) -> Option<String> {
+    (!crate::modules::chorus::open(g)).then(|| CHORUS_LOCKED.to_string())
+}
+
 /// (431) Why a line reading `reading` is locked while its panel isn't open, if it is; (563) the
 /// timeline's number waits for Act 2, which has the first.
 fn panel_locked(g: &GameState, reading: &Reading) -> Option<String> {
     if matches!(reading, Reading::Timeline) {
         return act_2_locked(g);
+    }
+    if matches!(reading, Reading::Cores) {
+        return chorus_locked(g);
     }
     let panel = reading.panel().filter(|_| !panel_open(g, reading))?;
     let name = content().nav.iter().find(|t| t.id == panel).map_or(panel, |t| t.name.as_str());
@@ -806,7 +823,14 @@ fn check_act(
             false,
             Takes::No,
         ),
-        Verb::Pick => (target.is_some_and(|p| matches!(c.earth_tech_any(p), Some((_, Some(_))))), false, Takes::No),
+        // 664: a part of a "Pick one" row, or a pick of Chorus Tech's.
+        Verb::Pick => (
+            target.is_some_and(|p| {
+                matches!(c.earth_tech_any(p), Some((_, Some(_)))) || crate::modules::chorus::of_line(p).is_some()
+            }),
+            false,
+            Takes::No,
+        ),
         Verb::SendScience => (target.is_none(), false, Takes::Required),
         Verb::LoadTalents => (target.is_some_and(|s| !s.trim().is_empty()), false, Takes::No),
         // 523: `cheapest` alone takes one, its `below N`.
@@ -1063,6 +1087,9 @@ pub const META_LOCKED: &str = "requires Metaprogramming";
 
 /// (563) Why `retire`, `focus`, `pick`, `send science` and the timeline's number wait in Act 1.
 pub const ACT_2_LOCKED: &str = "requires Act 2";
+
+/// (664) Why a `pick` of Chorus Tech's and its cores wait until it opens.
+pub const CHORUS_LOCKED: &str = "not open yet";
 
 /// Metaprogramming is researched (452): programs run other programs and plan across runs. It
 /// opens its lines ([`needs_meta`]), the Variables panel and the startup program.

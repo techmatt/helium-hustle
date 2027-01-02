@@ -2177,11 +2177,12 @@ async function everyPanel() {
       .flatMap((e) => (e.unlocks ?? []).filter((u) => u.type === 'enable_nav_panel').map((u) => u.panel)),
   );
   // A tile shown by a later career flag is not Act 1's either: Space's `scouts_seen` (225,
-  // 227), Achievements' `act2` (set by the event `act2_opened`, 381), and any flag a later
+  // 227), Achievements' `act2` (set by the event `act2_opened`, 381), Chorus Tech's `chorus_open` (664), and any flag a later
   // quest sets (the Cortex's `introspect`, 290).
   const laterFlags = new Set([
     'scouts_seen',
     'act2',
+    'chorus_open',
     ...chain.slice(act2 - 1).flatMap((e) => (e.unlocks ?? []).filter((u) => u.type === 'set_flag').map((u) => u.flag)),
   ]);
   const act1 = content('nav.json').filter((n) => !laterFlags.has(n.visible?.flag)).map((n) => n.id).filter((id) => !laterPanels.has(id));

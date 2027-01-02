@@ -32,8 +32,8 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   effect label; **Industry row 2 is Overclocking (Matt, Dec 13; 350)**: reaching it opens
   Overclock Mining and Overclock Factories directly (Overclock Protocols research removed, so
   overclocking leaves Act 1, intended), Overclock Boost staying research shown once the
-  commands are open; its old price growth cut is Modular Construction's research
-  ([buildings.md](buildings.md)); the Mass Driver is
+  commands are open; its old price growth cut is Modular Construction's, a Chorus Tech pick since 664
+  ([chorus.md](chorus.md)); the Mass Driver is
   one launcher with a picked good (*The rebalance*, below), launching full when the
   energy on hand (at most the cap: Batteries hold it) covers its pulse, a full launch for 270's count; the Mining Charter is
   ×1.25 on every land gain (purchases, a run's starting land) and, once a completion, +25% of the land owned that day, free (Matt, 515); the Fusion Accord multiplies

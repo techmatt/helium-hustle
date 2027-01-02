@@ -32,7 +32,7 @@ export function shortOfFuelText(n: number): string {
   return panelText('dots.pads_short', { pads: n, s: n === 1 ? '' : 's' });
 }
 
-/** What the nav tiles' dots say now (the engine's pad, Earth Tech and Cortex views). */
+/** What the nav tiles' dots say now (the engine's pad, Earth Tech, Cortex and Chorus Tech views). */
 export interface TileFlags {
   padReady: boolean;
   /** A working pad with No cargo loads nothing until the player picks one. */
@@ -41,9 +41,11 @@ export interface TileFlags {
   /** A "Pick one" Earth Tech upgrade waits for the player (224). */
   etWaiting: boolean;
   cortexPoint: boolean;
+  /** A free core some Chorus Tech pick could take (664). */
+  coreFree: boolean;
 }
 
-type TileView = Pick<View, 'pads' | 'earth_tech' | 'cortex'>;
+type TileView = Pick<View, 'pads' | 'earth_tech' | 'cortex' | 'chorus'>;
 
 export function tileFlags(v: TileView): TileFlags {
   return {
@@ -52,6 +54,7 @@ export function tileFlags(v: TileView): TileFlags {
     padsNoFuel: padsShortOfFuel(v.pads),
     etWaiting: !!v.earth_tech?.waiting,
     cortexPoint: !!v.cortex?.spendable,
+    coreFree: !!v.chorus?.spendable,
   };
 }
 
@@ -68,5 +71,8 @@ export const DOT_TEXT = {
   },
   get cortexPoint() {
     return panelText('dots.talent');
+  },
+  get coreFree() {
+    return panelText('dots.core');
   },
 };

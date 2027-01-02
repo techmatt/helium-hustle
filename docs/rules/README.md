@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **293** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **294** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md). The page's layout: [web/SCREEN.md](../../web/SCREEN.md); its views: `docs/ui/`.
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -38,6 +38,7 @@ as are content's base costs of buildings, commands, research and projects ([cost
 | `timeline` | `draft` | [timeline.md](timeline.md), [timeline-records.md](timeline-records.md) | Act 2's calendar, the arrival, the temporal reset; the timeline records and their wave bonus (timeline-records.md). |
 | `cortex` | `placeholder` | [cortex.md](cortex.md), [cortex-setups.md](cortex-setups.md) | Insight from Introspect, talent points, the Cortex tree and its talents; the Talents library and the planner (cortex-setups.md). |
 | `earth_tech` | `placeholder` | [earth_tech.md](earth_tech.md), [earth_tech_rows.md](earth_tech_rows.md) | Act 2's Earth Tech: tracks, the funnel, Proving Grounds, what carries; the rows (earth_tech_rows.md): the grid, upgrades, Tech level, track levers, how the special ones work (the list: [../tables/earth-tech.md](../tables/earth-tech.md)). |
+| `chorus` | `draft` | [chorus.md](chorus.md) | Chorus Tech, the one built piece of Act 3, a draft: when it opens, cores and where they come from, the picks. |
 | `scouts` | `draft` | [scouts.md](scouts.md), [production.md](production.md) | The swarm's scouts before the arrival, its intel; the alert level, shipyard output, the shipyards and ship tech (production.md). |
 | `arrival` | `waves` | [arrival.md](arrival.md), [arrival-fleets.md](arrival-fleets.md) | The arrival's three waves, repair between them, the fall or the mothership destroyed; a fleet's strength by color and what a wave leaves of it, ship costs. |
 
@@ -51,9 +52,9 @@ The order of a tick's steps and where each lives in code: [day.md](day.md).
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (14), buildings (22), commands (24), their groups (2, `command_groups.json`: Buy and Promote, 351),
-research (35), events (44: 17 the quest chain, 9 side quests), projects (28), 6 of them the Ships group's warship classes,
+research (35), events (45: 17 the quest chain, 9 side quests), projects (29), 6 of them the Ships group's warship classes,
 achievements (36) in 6 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
-(`cortex*.json`), the UI's nav tiles (`nav.json`, 17: when each panel's tile
+(`cortex*.json`), the UI's nav tiles (`nav.json`, 18: when each panel's tile
 shows; display only) and the acts (`acts.json`, 2: each act's name and opening chain quest,
 [events.md](events.md); shown in Story). Each beat's status: [../arc.md](../arc.md). A test holds these counts to the content; other pages
 don't repeat them. Ids are unique across all files but `nav.json`, whose ids are panel names, `scenes.json` (its scenes' and slides', unique among themselves), `messages.json` and `panels.json`.

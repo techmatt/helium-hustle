@@ -31,6 +31,7 @@ pub mod arrival;
 pub mod atlas;
 pub mod boredom;
 pub mod career;
+pub mod chorus;
 pub mod cortex;
 pub mod demand;
 pub mod dream;
@@ -115,6 +116,7 @@ pub static REGISTRY: &[&ModuleDef] = &[
     &timeline::DEF,
     &cortex::DEF,
     &earth_tech::DEF,
+    &chorus::DEF,
     &scouts::DEF,
     &arrival::DEF,
 ];
@@ -139,6 +141,7 @@ pub struct Params {
     pub timeline: timeline::Params,
     pub cortex: cortex::Params,
     pub earth_tech: earth_tech::Params,
+    pub chorus: chorus::Params,
     pub scouts: scouts::Params,
     pub arrival: arrival::Params,
 }
@@ -169,6 +172,7 @@ impl Params {
             timeline: timeline::Params::new(&m("timeline"))?,
             cortex: cortex::Params::new(&m("cortex"))?,
             earth_tech: earth_tech::Params::new(&m("earth_tech"))?,
+            chorus: chorus::Params::new(&m("chorus"))?,
             scouts: scouts::Params::new(&m("scouts"))?,
             arrival: arrival::Params::new(&m("arrival"))?,
         })

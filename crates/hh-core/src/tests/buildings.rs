@@ -1,10 +1,10 @@
-//! Matt's Dec 5 building rulings (269): no switching off a building with no upkeep, Proving Grounds' growth, research's flat growth cut (Modular Construction, 350) and its floor,
+//! Matt's Dec 5 building rulings (269): no switching off a building with no upkeep, Proving Grounds' growth, Chorus Tech's flat growth cut (Modular Construction, 664) and its floor,
 //! and the Lava-Tube Vault.
 
 use super::support::{buy, own};
 use super::{f, rules, set, with_tech};
 use crate::action::Action;
-use crate::content::{content, BuildingEffect, ResearchEffect};
+use crate::content::{content, BuildingEffect, ChorusEffect};
 use crate::modules::economy;
 use crate::state::Verb;
 use crate::{Fx, Rules};
@@ -49,10 +49,11 @@ fn proving_grounds_price_grows_by_a_tenth_per_copy() {
     assert!(b.land > 0, "land stays its main cost");
 }
 
-/// Act 2 with Modular Construction done this run (350: the growth cut, research since).
+/// Act 2 with Chorus Tech's Modular Construction taken (664; research before).
 fn with_growth_cut(r: &Rules) -> crate::GameState {
     let mut g = with_tech(r, &[]);
-    g.run.research.insert("modular_construction".into());
+    super::chorus::open(&mut g);
+    r.apply(&mut g, &super::chorus::pick("modular_construction")).unwrap();
     g
 }
 
@@ -63,7 +64,7 @@ fn modular_construction_takes_a_twentieth_off_each_building_it_reaches() {
     let g = with_growth_cut(&r);
     for b in &content().buildings {
         let (before, after) = (economy::cost_step(&r, &g0, b), economy::cost_step(&r, &g, b));
-        assert_eq!(before, b.cost_scaling, "{}: no cut without the research", b.id);
+        assert_eq!(before, b.cost_scaling, "{}: no cut without the pick", b.id);
         let want = if b.cost_scaling > f("1.1") { b.cost_scaling - f("0.05") } else { b.cost_scaling };
         assert_eq!(after, want, "{}", b.id);
     }
@@ -103,11 +104,12 @@ fn the_floor_holds_a_cut_step_up() {
     let cfg = super::baseline_with(&[("economy", "building_growth_floor", serde_json::json!("1.46"))]);
     let r = Rules::new(&cfg).unwrap();
     let g = with_growth_cut(&r);
-    assert_eq!(economy::unfloored_step(&r, &g, building("storage_depot")), f("1.45"));
+    let depot = building("storage_depot");
+    assert_eq!(depot.cost_scaling - crate::modules::chorus::growth_cut(&g), f("1.45"));
     assert_eq!(economy::cost_step(&r, &g, building("storage_depot")), f("1.46"));
 }
 
-/// The ruling's check (Matt, Dec 5): with every research growth cut and every Cortex
+/// The ruling's check (Matt, Dec 5): with every flat growth cut of Chorus Tech's and every Cortex
 /// building growth cut held at full rank at once (more than any one setup can hold), no
 /// building the cuts reach comes down to the floor. Reaching it is a design bug to record,
 /// not to fix by changing content.
@@ -117,9 +119,9 @@ fn growth_floor_never_reached() {
     let c = content();
     let floor = r.p.economy.building_growth_floor;
     let mut flat = Fx::ZERO;
-    for e in c.research.iter().flat_map(|x| x.effects()) {
-        if let ResearchEffect::BuildingGrowthCut { amount } = e {
-            flat += *amount;
+    for p in &c.chorus_tech {
+        if let ChorusEffect::BuildingGrowthCut { amount } = p.effect {
+            flat += amount;
         }
     }
     assert!(flat > Fx::ZERO, "Modular Construction is in content");

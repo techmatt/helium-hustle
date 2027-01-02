@@ -59,6 +59,9 @@ const SHORT_NAMES: Record<string, string> = { 'Dreadnought-class': 'Dreadnought'
 const words = (name: string) =>
   name.split(' ').flatMap((w, i) => [i > 0 ? ' ' : null, ...w.split(/(?<=-)/).map((x, k) => <span class={x.length > 12 ? 'et-word et-tight' : 'et-word'} key={`${i}.${k}`}>{x}</span>)]);
 
+/** (664) Both Ways gave a "Pick one" row both its sides. */
+const bothSides = (u: EarthTechUpgradeView) => u.parts.length > 1 && u.parts.every((p) => p.picked);
+
 type NodeState = 'reached' | 'waiting' | 'next' | 'seen' | 'unknown' | 'locked';
 
 const stateOf = (t: EarthTechTrackView, u: EarthTechUpgradeView, isNext: boolean): NodeState =>
@@ -96,7 +99,7 @@ export function Node({
   // known, unmarked (Matt, Dec 14).
   const known = !lab.unknown || reveal;
   const picked = u.parts.findIndex((p) => p.picked);
-  const shownName = branch ? (picked >= 0 ? u.parts[picked].name : known ? u.parts.map((p) => p.name).join(' / ') : '??') : known ? u.name : lab.text;
+  const shownName = branch ? (picked >= 0 && !bothSides(u) ? u.parts[picked].name : known ? u.parts.map((p) => p.name).join(' / ') : '??') : known ? u.name : lab.text;
   const pick = (i: number) => {
     if (u.waiting) act({ type: 'earth_tech_pick', upgrade: u.id, part: u.parts[i].id });
   };
@@ -107,7 +110,7 @@ export function Node({
       style={{ left }}
       data-node={u.id}
       data-state={st}
-      data-pick={picked >= 0 ? u.parts[picked].id : ''}
+      data-pick={u.parts.filter((p) => p.picked).map((p) => p.id).join(' ')}
       onMouseEnter={enter}
       onMouseLeave={leave}
       // Keyboard focus only, as the help cards: a click leaves the focus here, and the window
@@ -177,7 +180,7 @@ function Socket({
       <>
         <circle class="et-bezel" r={R + 3} />
         {u.parts.slice(0, 2).map((pp, p) => {
-          const taken = picked === p;
+          const taken = pp.picked;
           return (
             <g
               key={pp.id}
@@ -324,7 +327,7 @@ function Card({
   part: number | null;
   cal: Cal;
 }) {
-  const pp = part !== null ? u.parts[part] : picked >= 0 ? u.parts[picked] : null;
+  const pp = part !== null ? u.parts[part] : picked >= 0 && !bothSides(u) ? u.parts[picked] : null;
   const branch = u.parts.length > 0;
   const name = !known ? `?? (${branch ? panelText('earth_tech.a_pick') : panelText('earth_tech.an_upgrade')})` : pp ? pp.name : u.name;
   // The prose lines can't say (289: a condition, story text); the effect lines below say the rest.
@@ -349,7 +352,7 @@ function Card({
     case 'reached':
       // Not "always on" (252): every row goes with a fall.
       line =
-        branch && part !== null && part !== picked
+        branch && part !== null && !u.parts[part].picked
           ? panelText('earth_tech.pick_not_taken')
           : panelText('earth_tech.reached');
       tone = 'own';
@@ -362,7 +365,7 @@ function Card({
       head = panelText('earth_tech.to_go', { track: t.name, level, time, points: small(Math.max(0, n(u.threshold) - n(t.points))) });
     }
   }
-  const pickedPart = picked >= 0 ? u.parts[picked] : null;
+  const pickedPart = picked >= 0 && !bothSides(u) ? u.parts[picked] : null;
   return (
     <>
       <span class="et-card-kind" style={{ color: `color-mix(in srgb, ${color(t.id)} var(--et-ink-mix), var(--text))` }}>

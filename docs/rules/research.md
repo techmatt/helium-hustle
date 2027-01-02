@@ -24,7 +24,6 @@ empties it, [timeline.md](timeline.md)) and each `research_purchased` or `earth_
 | Condition | Holds when |
 |---|---|
 | `always` | always |
-| `never` | never: a row kept in the engine, not placed in the game yet (an earlier run's purchase doesn't show it either, 409) |
 | `event_completed` | that event fired this run ([events.md](events.md)) |
 | `event_seen` | the career has seen that event, this run or an earlier one (401) |
 | `research_purchased` | that item was bought this run |
@@ -81,10 +80,9 @@ count as bought from day 0 of every run while the project counts as completed ([
   `fabricator_output_mult` (one buff a building: [../rulings/buildings.md](../rulings/buildings.md)).
 - `building_cost_add` (`buildings`, `resource`, `value`): each new copy of each named building
   costs `value` more of the resource, flat ([buildings.md](buildings.md), *Price*).
-- `building_growth_cut` (`amount`): Modular Construction (*Blueprints*,
-  `visible_when: never` since 409, kept for an Act 3 gate not designed yet; 350):
-  `amount` off every reached building's price step, never below the floor
-  ([buildings.md](buildings.md), *Price growth*).
+- `cores` (`amount`): that many cores of Chorus Tech's this timeline ([chorus.md](chorus.md)): Resonance
+  Theory, the one row with `lasts_timeline` (664, a deliberate exception to research lasting a run or for
+  good): bought once, it is granted to every later run of the timeline, and its card says so.
 - `all` (`effects`): several effects at once, each as on its own; never nested, never a
   `career_flag` (a flag is read only as a row's whole effect). Grid
   Recalibration (*Extraction*, shown while its Earth Tech row is held; 289):
@@ -99,7 +97,7 @@ count as bought from day 0 of every run while the project counts as completed ([
   ([economy.md](economy.md)). Rich Fuel Mix (386, placeholder name and price, *Extraction*,
   shown while Earth Tech's Fuel Cell Array part is held): Fuel Cell Arrays ×1.5.
 - `career_flag` (`flag`): buying it sets the career flag `flag`, which retirements and a
-  timeline's end keep (research lasts a run or forever, never a timeline: Matt, Dec 4;
+  timeline's end keep (research lasts a run or forever, never a timeline but for `lasts_timeline`'s one row: Matt, Dec 4;
   message 8082); while the flag holds the item never shows. Programming (visible once Friends in High
   Places starts, from then on, category *Programs*) sets `programming`. The `programming` flag shows
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the

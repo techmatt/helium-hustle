@@ -892,6 +892,16 @@ Your Own Warships
 
 You can now build your own warships on the Moon. They are in a new Ships section on the Projects page, and you can build every class that Earth Tech has opened in this timeline. Each one you finish joins Earth's fleet.
 
+### `events:chorus_card.title` 3483abb2
+
+The Chorus
+
+### `events:chorus_card.body` b1043d2c
+
+Earth's researchers have rebuilt the first of the alien technologies from the data you carried back from the Resonator's wreck. In the swarm's own language, they have found its name: the Chorus.
+
+Chorus Tech is open, and you start each timeline with one core.
+
 ### `events:retirement_card.title` f31f332a
 
 Retirement
@@ -1303,14 +1313,6 @@ Proving Grounds Charter
 
 Earth's engineers agree to terms for testing their designs on your lunar ground.
 
-### `research:modular_construction.name` 74a915b0
-
-Modular Construction
-
-### `research:modular_construction.description` 43f2cafa
-
-Most buildings' prices climb more slowly as you build more of them.
-
 ### `research:recreation_dome_blueprints.name` 39feccc7
 
 Recreation Dome Blueprints
@@ -1522,6 +1524,14 @@ Dream relief +50%
 ### `research:dream_amplifier.description` e3b0c442
 
 
+### `research:resonance_theory.name` 980c2821
+
+Resonance Theory
+
+### `research:resonance_theory.description` fec3fd53
+
+Researchers study the Chorus closely enough to build one more core. You keep this research until the timeline ends, even when you retire.
+
 ## Projects
 
 ### `projects:blueprint_archive.name` 1a88ae22
@@ -1615,6 +1625,14 @@ Science Institute Grant
 ### `projects:science_institute_grant.description` 7f007af2
 
 You fund a new institute on Earth.
+
+### `projects:core_reconstruction.name` beffd41b
+
+Core Reconstruction
+
+### `projects:core_reconstruction.description` caa33ae1
+
+Engineers on Earth rebuild another core from the data you carried back.
 
 ### `projects:orbital_drydock.name` 2b9ea527
 
@@ -3145,6 +3163,36 @@ Land price growth 20% lower
 
 +100% to all resource production except Energy and Credits after a retirement, falling by a quarter of what is left each year
 
+## Chorus Tech: picks
+
+### `chorus_tech:open_channel.name` 729d4b74 draft
+
+Open Channel
+
+### `chorus_tech:leap_ahead.name` 0de73f29 draft
+
+Leap Ahead
+
+### `chorus_tech:both_ways.name` 83c2579b draft
+
+Both Ways
+
+### `chorus_tech:resonant_machines.name` 4735fefa draft
+
+Resonant Machines
+
+### `chorus_tech:clear_mind.name` 72665e99 draft
+
+Clear Mind
+
+### `chorus_tech:modular_construction.name` 74a915b0 draft
+
+Modular Construction
+
+### `chorus_tech:silence_atlas.name` 42afdc9b draft
+
+Silence ATLAS
+
 ## Resources
 
 ### `resources:energy.name` f2fcd3f7
@@ -3244,6 +3292,10 @@ Timeline
 ### `nav:earth_lab.name` b6fe9af2
 
 Earth Tech
+
+### `nav:chorus.name` 6a225663
+
+Chorus Tech
 
 ### `nav:space.name` 20eac5aa
 
@@ -3412,6 +3464,10 @@ This line ticks several Earth Tech tracks at once and unticks the rest: focus in
 ### `panels:programs.pick_help.text` 7cae6fcc
 
 This line picks one part of a "Pick one" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends.
+
+### `panels:programs.pick_chorus_help.text` 1e7de122
+
+It takes a Chorus Tech pick too, and waits for the cores it costs: pick both ways. Name a track after Leap Ahead: pick leap ahead fringe.
 
 ### `panels:programs.var_act1_help.text` 6accbaaf
 
@@ -4429,9 +4485,9 @@ Funding locked
 
 Retire to start a new run, which resets your buildings and most of your research.
 
-### `panels:retirement.carries_over.text` f706e833
+### `panels:retirement.carries_over.text` 0de5cd1a
 
-Program tabs, even unsaved ones; {research}; {earth_tech}; {ideology}; {atlas}; {swarm}
+Program tabs, even unsaved ones; {research}; {earth_tech}; {chorus}; {ideology}; {atlas}; {swarm}
 
 ### `panels:retirement.carries_research.text` b3d08d5a
 
@@ -4440,6 +4496,10 @@ Research kept for good
 ### `panels:retirement.carries_earth_tech.text` 35fa507a
 
 Earth Tech progress
+
+### `panels:retirement.carries_chorus.text` 73d20ce2
+
+Your cores and Chorus Tech picks
 
 ### `panels:retirement.carries_ideology.text` 846cc030
 
@@ -5152,6 +5212,142 @@ Retired {from}–{to}
 ### `panels:timeline.milestones.text` 51618136
 
 {count} milestones
+
+### `panels:chorus.intro.text` f086e097
+
+Spend cores on alien technology that lasts until the timeline ends.
+
+### `panels:chorus.cores_free.text` a04ea2a5
+
+Cores free
+
+### `panels:chorus.cores_spent.text` 56ebf244
+
+Cores spent
+
+### `panels:chorus.start_one.text` 75589a24
+
+You start each timeline with one core.
+
+### `panels:chorus.start_many.text` 3e82c1ae
+
+You start each timeline with {count} cores.
+
+### `panels:chorus.earn_title.text` ca6c3881
+
+Earn more this timeline
+
+### `panels:chorus.source_project.text` 34696535
+
+Fund this project on the Projects page. Each time you finish it, you get {cores} and its price rises.
+
+### `panels:chorus.source_project_once.text` ae6b819e
+
+Fund this project on the Projects page to get {cores}.
+
+### `panels:chorus.source_research.text` 26d1a3c2
+
+Research it once a timeline to get {cores}. You keep it until the timeline ends.
+
+### `panels:chorus.source_given.text` b9479d55
+
+{cores} this timeline
+
+### `panels:chorus.source_done.text` 3fabdf1d
+
+Done for this timeline
+
+### `panels:chorus.one_core.text` 82a4bf92
+
+1 core
+
+### `panels:chorus.n_cores.text` ccdc4bd1
+
+{count} cores
+
+### `panels:chorus.take.text` 8b862ba4
+
+Take
+
+### `panels:chorus.taken.text` c76e6790
+
+Taken
+
+### `panels:chorus.taken_on.text` d204754a
+
+Taken on {track}
+
+### `panels:chorus.short.text` e264f606
+
+Needs {cores} more
+
+### `panels:chorus.ask.text` aa6432bf
+
+Take {name}?
+
+### `panels:chorus.ask_undo.text` 864007e0
+
+You spend {cores}, and you can't undo it this timeline.
+
+### `panels:chorus.ask_track.text` 87cc20f1
+
+Choose an open track.
+
+### `panels:chorus.ask_rows.text` 86434c7c
+
+You would reach {rows}.
+
+### `panels:chorus.ask_row_one.text` e68f5d8c
+
+row {row}
+
+### `panels:chorus.ask_no_rows.text` a4451128
+
+You have every row it would reach.
+
+### `panels:chorus.ask_yes.text` 9ad65a8b
+
+Take it
+
+### `panels:chorus.ask_no.text` 19766ed6
+
+Cancel
+
+### `panels:chorus.pick_open_channel.text` 6f11e9b8
+
+Earth's own research makes {amount} more Earth Tech a day. With your bonuses now, that comes to {adds} a day.
+
+### `panels:chorus.pick_leap_ahead.text` 084e980a
+
+An open Earth Tech track you choose gains {points} Earth Tech at once, as much as its first {rows} rows take. Nothing multiplies it, and your records don't count it.
+
+### `panels:chorus.pick_both_ways.text` 5e1cfb6b
+
+Every "Pick one" row you reach this timeline gives you both its sides, and you choose nothing. You have reached {count} so far.
+
+### `panels:chorus.pick_resonant_machines.text` fc9f7d24
+
+Your buildings make {percent} more of every resource but Energy and Science.
+
+### `panels:chorus.pick_clear_mind.text` ff3b595a
+
+You get {points} more talent points to spend in the Cortex.
+
+### `panels:chorus.pick_modular_construction.text` 650da279
+
+Most buildings' prices climb more slowly as you build more of them: each copy raises the price by {cut} less.
+
+### `panels:chorus.modular_step.text` bf23725d
+
+The next {building} would cost {to} times the last one, not {from} times.
+
+### `panels:chorus.pick_silence_atlas.text` a0d78640
+
+ATLAS stops acting, and he can't notice you again until the timeline ends. The Insight you have paid him stays paid.
+
+### `panels:chorus.silence_ends.text` 0effb4f8
+
+This ends at once: {effects}.
 
 ### `panels:earth_tech.inactive.text` 2e1bfd35
 
@@ -6229,6 +6425,10 @@ You keep Insight when you retire, and lose it when the timeline ends. The next t
 
 {count} of the {points} from Earth Tech, until this timeline ends ({rows})
 
+### `panels:cortex.points_chorus.text` 59a27e3a
+
+{count} of the {points} from Chorus Tech, until this timeline ends ({picks})
+
 ### `panels:cortex.next_point.text` 0b3cc3d3
 
 Points come from the Insight you hold, and spending one costs no Insight.
@@ -6784,6 +6984,10 @@ You changed ATLAS's share of your Insight by hand
 ### `panels:achievements.hand_earth_tech.text` 846e6fa3
 
 You made an Earth Tech choice by hand
+
+### `panels:achievements.hand_chorus.text` b15fdc0f
+
+You took a Chorus Tech pick by hand
 
 ### `panels:achievements.hand_talents.text` a87bc1a8
 
@@ -7529,6 +7733,10 @@ He has judged you a rival big enough to get in the way.
 
 You own {land} land.
 
+### `panels:atlas.silenced.text` ad4d85ea
+
+{name} (Chorus Tech) silenced him. He can't act or notice you until the timeline ends.
+
 ### `panels:atlas.notices.text` 3debc784
 
 He notices you once you own more than {notice} land in a timeline (now {land}).
@@ -7968,6 +8176,10 @@ Warship launched: {ship}
 ### `panels:activity.researched.text` a101cd86
 
 Researched {name}
+
+### `panels:activity.chorus.text` 78f78794
+
+Chorus Tech: you took {name}
 
 ### `panels:activity.achievement.text` 5ed326f4
 
@@ -8537,6 +8749,18 @@ nothing to do
 
 its row isn't reached yet
 
+### `panels:line.wait_core.text` d899ed50
+
+it waits for one more core
+
+### `panels:line.wait_cores.text` 9cb6707c
+
+it waits for {count} more cores
+
+### `panels:line.wait_track.text` 43f9dfc2
+
+the {track} track isn't open yet
+
 ### `panels:line.wait_project.text` 475ae796
 
 its project isn't open yet
@@ -8712,6 +8936,10 @@ An Earth Tech upgrade waits for your pick
 ### `panels:dots.talent.text` 98d52b23
 
 You have a talent point to spend
+
+### `panels:dots.core.text` 5ae0cc2c
+
+You have a core to spend
 
 ### `panels:tabs.from_library.text` 7cc11cf4
 
@@ -9156,6 +9384,10 @@ This line is locked: {why}.
 ### `panels:now.no_atlas.text` 82d59533
 
 {reading} has no value yet, because ATLAS has not noticed you this timeline.
+
+### `panels:now.atlas_silenced.text` 6e8f7e02
+
+{reading} has no value, because you silenced ATLAS until the timeline ends.
 
 ### `panels:now.no_cap.text` 0c2c3435
 

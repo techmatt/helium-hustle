@@ -12,7 +12,7 @@
 //                    saveProgram, a real click, pointer and keys: clickAt, hover (a hover card), press and type, clickTalent (the Cortex),
 //                    and the Act 2 routes: clearModals, checkpoint (a quest id:
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
-//                    `act2_start`, `mid_act2`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival,
+//                    `act2_start`, `mid_act2`, `act3_start`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival,
 //                    retire (to the run summary), endRun (either act, to the next run)
 //                    and the saved game's state changed: editSave (a function's source), setIdeology (ranks), own (buildings),
 //                    or a whole state of your own opened: serveState (one built with engine.mjs)
@@ -59,10 +59,10 @@ export const READY = `/^(Year \\d|\\d{4}$)/.test(document.getElementById('day')?
 /** `windowsVirtualKeyCode` of the named keys `driver`'s press sends. */
 const KEY_CODES = { Tab: 9, Escape: 27, Enter: 13, Backspace: 8, Delete: 46, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
 /** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel`: Programs (071),
- * Earth Tech (224), Space (225), the Timeline (243) and the Cortex (290). driver's
+ * Earth Tech (224), Chorus Tech (664), Space (225), the Timeline (243) and the Cortex (290). driver's
  * panel(id) opens either kind. The Variables and Library panels live only in the
  * Programs takeover: panel('programs') first. */
-export const TAKEOVER_TILES = ['programs', 'timeline', 'earth_lab', 'space', 'cortex'];
+export const TAKEOVER_TILES = ['programs', 'timeline', 'earth_lab', 'chorus', 'space', 'cortex'];
 
 /** The page under test: HH_URL, with no default (the dev server's watcher reloads the
  * page on any crates/ edit, so checks run against `vite preview`), opened with the developer

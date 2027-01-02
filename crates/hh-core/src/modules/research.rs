@@ -46,15 +46,12 @@ fn opened(g: &GameState, item: &Research) -> bool {
         || (g.career.researched.contains(&item.id) && research_gates_hold(g, &item.visible_when))
 }
 
-/// `v` with only its `research_purchased` and `earth_tech` gates read, `never` never met, and
-/// every other condition taken as met: what an earlier run's purchase of the item can't stand in for (350: Overclock
+/// `v` with only its `research_purchased` and `earth_tech` gates read, and every other condition
+/// taken as met: what an earlier run's purchase of the item can't stand in for (350: Overclock
 /// Boost waits for the Overclocking node that opens the commands it boosts).
 fn research_gates_hold(g: &GameState, v: &Visibility) -> bool {
     match v {
         Visibility::ResearchPurchased { .. } | Visibility::EarthTech { .. } => shows(g, v),
-        // 409: a row not placed in the game (Modular Construction) stays
-        // hidden whatever an earlier run bought.
-        Visibility::Never => false,
         Visibility::AllOf { all } => all.iter().all(|x| research_gates_hold(g, x)),
         Visibility::AnyOf { any } => any.iter().any(|x| research_gates_hold(g, x)),
         _ => true,
@@ -232,14 +229,10 @@ fn cost_add_rows() -> &'static [CostAddRow] {
     })
 }
 
-/// The flat growth cuts done this run on a building's price step, summed (269; Modular
-/// Construction since 350): each done `building_growth_cut`. Whether the cuts reach a
-/// building at all (its step above the floor) is `economy::growth_cut_applies`.
-pub fn growth_cut(g: &GameState) -> Fx {
-    live_effects(g).fold(Fx::ZERO, |sum, e| match e {
-        ResearchEffect::BuildingGrowthCut { amount } => sum + *amount,
-        _ => sum,
-    })
+/// The items bought in an earlier run of this timeline that stay bought until it ends (664,
+/// `lasts_timeline`): each later run starts with them (`career::new_run`).
+pub fn lasting(g: &GameState) -> impl Iterator<Item = &'static Research> + '_ {
+    content().research.iter().filter(|x| x.lasts_timeline && g.career.researched.contains(&x.id))
 }
 
 /// A research item revealing exact demand is done this run.

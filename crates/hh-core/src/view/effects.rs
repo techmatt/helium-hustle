@@ -559,6 +559,12 @@ pub fn research_card(r: &Rules, g: &GameState, item: &Research) -> Vec<EffectGro
     out
 }
 
+/// Cores a research item or a project gives (664).
+fn cores(n: u32) -> EffectGroup {
+    let label = if n == 1 { "Core" } else { "Cores" };
+    group("Chorus Tech", vec![EffectItem::new(None, Form::Add, Fx::from_int(i64::from(n)), label, true)])
+}
+
 /// A research item's effects and what it opens.
 pub fn research(item: &Research) -> Vec<EffectGroup> {
     let c = content();
@@ -629,12 +635,7 @@ pub fn research(item: &Research) -> Vec<EffectGroup> {
                     )],
                 ))
             }
-            // Not every one: buildings at the growth floor are left out
-            // (`economy::growth_cut_applies`).
-            ResearchEffect::BuildingGrowthCut { amount } => out.push(group(
-                "Most buildings",
-                vec![EffectItem::new(None, Form::Add, -*amount, "Price growth per copy", true)],
-            )),
+            ResearchEffect::Cores { amount } => out.push(cores(*amount)),
             ResearchEffect::All { .. } => {}
         }
     }
@@ -811,6 +812,7 @@ fn project_times(r: &Rules, p: &Project, times: u32) -> Vec<EffectGroup> {
                     out.extend(opens);
                 }
             }
+            ProjectReward::Cores { amount } => out.push(cores(*amount)),
             ProjectReward::StartingResearch { research } => out.push(group(
                 "Every run starts with",
                 research

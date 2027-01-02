@@ -352,8 +352,14 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     let parts = targets(Verb::Pick)
         .into_iter()
         .map(|(id, name)| {
-            let w = waiting(&id);
-            (name, act(Verb::Pick, Some(&id), None, None), Some(format!("part:{id}")), w)
+            // 664: a pick of Chorus Tech's has its own card; one that can be taken now is preferred.
+            let (card, w) = match crate::modules::chorus::of_line(&id) {
+                Some((p, track)) => {
+                    (format!("chorus:{}", p.id), crate::modules::chorus::blocked(r, g, p, track).is_none())
+                }
+                None => (format!("part:{id}"), waiting(&id)),
+            };
+            (name, act(Verb::Pick, Some(&id), None, None), Some(card), w)
         })
         .collect();
     tl.push(shape("pick <part>", Some("pick"), parts));

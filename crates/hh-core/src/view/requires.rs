@@ -255,7 +255,6 @@ pub fn research(r: &Rules, g: &GameState, item: &crate::content::Research) -> St
 pub fn visibility(r: &Rules, g: &GameState, v: &Visibility) -> String {
     match v {
         Visibility::Always => "nothing".to_string(),
-        Visibility::Never => "something not in the game yet".to_string(),
         Visibility::EventCompleted { event } | Visibility::EventSeen { event } => {
             content().event(event).map_or_else(|| event.clone(), |e| event_gate(r, e))
         }

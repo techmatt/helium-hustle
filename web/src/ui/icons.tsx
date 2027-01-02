@@ -87,6 +87,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   'Political Influence': '#b8323a',
   Programs: '#6a58d0',
   'Abstract Theorems': '#1593a5',
+  'Chorus Tech': '#2b7f9e',
 };
 
 /** Each research item's glyph (`src/assets/research/<id>.svg`, written by

@@ -186,10 +186,11 @@ pub fn gain_key(track: &str) -> Option<&'static str> {
 }
 
 /// What is added to Earth's own research a day (444), in all: completed projects'
-/// (`projects::earth_research`), the Cortex's (448, `earth_research_add`) and the Rationalist
-/// rank's (515, `ideology::research_added`).
+/// (`projects::earth_research`), the Cortex's (448, `earth_research_add`), the Rationalist
+/// rank's (515, `ideology::research_added`) and Chorus Tech's (664, `chorus::earth_research`).
 pub fn research_added(r: &Rules, g: &GameState) -> Fx {
     let own = cortex_research(g).saturating_add(super::ideology::research_added(r, g));
+    let own = super::chorus::earth_research(g).iter().fold(own, |a, x| a.saturating_add(x.1));
     super::projects::earth_research(g).iter().fold(own, |a, x| a.saturating_add(x.1))
 }
 
@@ -532,7 +533,7 @@ fn grow_passive(r: &Rules, g: &mut GameState, focus: Focus, added: Fx) {
 }
 
 /// The upgrade or part is reached this timeline.
-fn reached(g: &GameState, id: &str) -> bool {
+pub fn reached(g: &GameState, id: &str) -> bool {
     g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech.reached.contains_key(id))
 }
 
@@ -689,6 +690,11 @@ pub(crate) fn track_rows(track: &str) -> &'static [&'static EarthTech] {
         .map_or(&[], Vec::as_slice)
 }
 
+/// The last row any track of `c` has an upgrade in (the content check's, before a config is read).
+pub(crate) fn track_rows_most(c: &Content) -> u32 {
+    c.earth_tech.iter().map(|t| t.row).max().unwrap_or(0)
+}
+
 /// A track's lever factor (270, Matt's "track passive"): `1 + per_node × rows reached`, never
 /// below 0.
 pub fn lever_factor(g: &GameState, t: &EarthTechTrack) -> Fx {
@@ -817,6 +823,39 @@ fn reach(g: &mut GameState, id: &str) {
     let number = t.number;
     g.saga.earth_tech.seen.entry(id.to_string()).or_insert(number);
     g.note("earth_tech", id);
+    if super::chorus::both_sides(g) {
+        reach_parts(g, id);
+    }
+}
+
+/// Reaches every part of "Pick one" row `id` not reached yet (664; none for any other row).
+fn reach_parts(g: &mut GameState, id: &str) {
+    for p in content().earth_tech(id).into_iter().flat_map(|t| t.parts.iter().flatten()) {
+        if !reached(g, &p.id) {
+            reach(g, &p.id);
+        }
+    }
+}
+
+/// Chorus Tech's Both Ways taken (664): every "Pick one" row reached so far holds all its parts,
+/// picked or waiting; [`reach`] does the same for each one reached after it.
+pub fn reach_both_sides(g: &mut GameState) {
+    for t in content().earth_tech.iter().filter(|t| t.parts.is_some()) {
+        if reached(g, &t.id) {
+            reach_parts(g, &t.id);
+        }
+    }
+}
+
+/// Chorus Tech's Leap Ahead (664): `track` gains row `rows`'s threshold in points at once and
+/// reaches the rows it comes to. No gain multiplier, and none of it counted as made, so the Earth
+/// Tech record doesn't move.
+pub fn leap(r: &Rules, g: &mut GameState, track: &str, rows: u32) {
+    let add = threshold(r, rows);
+    let Some(t) = g.saga.timeline.as_mut() else { return };
+    let p = crate::state::slot(&mut t.earth_tech.tracks, track);
+    *p = p.saturating_add(add);
+    advance(r, g);
 }
 
 /// The Earth Tech row cheat (277, `Cheat::EarthTechRow`): reaches row or part `id` now (a

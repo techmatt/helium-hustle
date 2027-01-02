@@ -62,13 +62,13 @@ Center (the last one can't be sold: the view's `sellable` and `sell_blocked`, th
 
 **Price growth** (Matt, Dec 5; 269; the Ice Extractor's ×1.6 since 270, so ice runs short and
 buying ice or propellant is a steady expense). A building's step per copy is `cost_scaling` less
-the flat growth cuts done this run (`building_growth_cut` research effects, [research.md](research.md):
-Modular Construction's), its growth above ×1 then cut by the Cortex's
+the flat growth cuts held (`building_growth_cut`, [chorus.md](chorus.md): the pick
+Modular Construction's, for the timeline; 664), its growth above ×1 then cut by the Cortex's
 `building_cost_growth_mult` ([cortex.md](cortex.md)): `1 + (cost_scaling − cuts − 1) × m`.
 The flat cuts reach only a building whose `cost_scaling` is above `building_growth_floor`
 (economy.md, *Params*). For a building they reach the step never goes below the floor. Reaching the floor is a
 design bug, not a rule meant to bind: the test `growth_floor_never_reached` checks every such
-building stays above it with every research cut and every Cortex growth cut at full rank at
+building stays above it with every flat cut and every Cortex growth cut at full rank at
 once, and fails naming any that doesn't (none does now). The view's price hover shows the
 step (`cost_math`).
 

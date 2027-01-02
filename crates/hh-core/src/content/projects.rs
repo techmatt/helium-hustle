@@ -78,6 +78,11 @@ pub enum ProjectReward {
     EarthResearchPerDay {
         amount: Fx,
     },
+    /// Each completion gives `amount` more cores this timeline (664, Core Reconstruction;
+    /// `chorus::cores`).
+    Cores {
+        amount: u32,
+    },
     /// Focus's share of Earth's own research is `amount` more (0.01: a share of 20% is 21%)
     /// while the project counts as completed (448, `earth_tech::focus_share`).
     FocusAdd {

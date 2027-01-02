@@ -82,8 +82,7 @@ header. The repo's own checks, when each runs, and the driver's ground rules: [T
 - **A program on Tech levels** (438's `check.mjs`): the `mid_act2` checkpoint, then the
   cheat (it owns the program language already) `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
   row with no points; `hhDebug.program(0)` reads the pointer, outcomes and conditions per day.
-  The `cortex` scenario refuses that cheat (it has no timeline). `completeResearch` also grants the
-  hidden Modular Construction, a price growth cut: read prices before it (577).
+  The `cortex` scenario refuses that cheat (it has no timeline).
 - **A Cortex talent** is bought and given back by the driver's `clickTalent(id, { part, remove })`; while paused that is a
   draft (376), so play a day before reading `view().processors`. A forced retirement can stop on a story page: to reach the next run,
   retire by hand through `[data-testid="retire"]` (436).

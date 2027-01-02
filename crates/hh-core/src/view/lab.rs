@@ -49,7 +49,8 @@ pub struct ResearchView {
 pub(super) fn research(r: &Rules, g: &GameState, skip: bool) -> Vec<ResearchView> {
     // An item kept for good (Programming once bought, one a quest keeps) is gone from
     // the list, the run that brought it included.
-    content().research.iter().filter(|item| !research::kept(g, item)).map(|item| card(r, g, item, skip)).collect()
+    let sent = |item: &&_| !research::kept(g, item) && !crate::modules::chorus::unsaid(g, &item.id);
+    content().research.iter().filter(sent).map(|item| card(r, g, item, skip)).collect()
 }
 
 /// The items kept for good, in content order.

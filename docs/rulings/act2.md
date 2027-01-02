@@ -36,7 +36,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   2026-12-03; 219): the career forgets every item bought, kept (career-flag) items and their
   unlocks included, but for the permanent unlocks a ruling makes career-long: the three program
   researches ([programs.md](programs.md)) and the two fast speeds' (above): research lasts a run or
-  forever, never a timeline ([game.md](game.md), *Research*; Electrochemistry is an Earth Tech
+  forever, never a timeline but for Resonance Theory ([game.md](game.md), *Research*; Electrochemistry is an Earth Tech
   row since 248). If later timelines play worse, the sim's timelines play or loadouts
   may be re-tuned. What passes back in phase 1: achievements, programs and
   loadouts, and **timeline records**, the first two:

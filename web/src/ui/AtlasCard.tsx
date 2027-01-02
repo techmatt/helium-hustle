@@ -81,7 +81,9 @@ export function AtlasBody({ v }: { v: View }) {
         <Bar frac={Number(a.strength) / 100} label={`${num(a.strength, 0)}%`} />
       </div>
       <div class="muted" data-testid="atlas-notice">
-        {a.noticed
+        {a.silenced
+          ? panelText('atlas.silenced', { name: a.silenced })
+          : a.noticed
           ? panelText('atlas.noticed', { land: num(a.land_owned, 0) })
           : panelText('atlas.notices', { notice: num(a.notice_land, 0), land: num(a.land_owned, 0) })}
       </div>

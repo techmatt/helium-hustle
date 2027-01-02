@@ -221,6 +221,7 @@ fn each_hand_action_is_told_by_its_kind() {
         (track(true), Some(HandAct::EarthTech)),
         (track(false), Some(HandAct::EarthTech)),
         (Action::EarthTechPick { upgrade: s(), part: s() }, Some(HandAct::EarthTech)),
+        (Action::ChorusPick { pick: s(), track: None }, Some(HandAct::ChorusTech)),
         (Action::CortexAdd { node: s(), part: None }, Some(HandAct::Talents)),
         (Action::LoadTalents { setup: 0 }, Some(HandAct::Talents)),
         (Action::LoadLoadout { loadout: 0, program: 0 }, Some(HandAct::Load)),

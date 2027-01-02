@@ -42,15 +42,13 @@ boredom's Recreation Dome [boredom.md](boredom.md). The rules: [../rules/buildin
 - **Proving Grounds' price growth (Matt, Dec 5; 269).** ×1.1 a copy (was flat); land stays
   its main cost (Matt, Dec 24; 486: 6 land, was 8 since 299, and 600 credits; land should
   limit how many you build).
-- **The building growth cut (Matt, Dec 5; 269; research since Dec 13, 350).** Modular
-  Construction, research of 1000 science (*Blueprints*, per run as all research; an Act 3 row
-  (Matt, Dec 19; 409: Act 2 has too many new mechanics), hidden until an Act 3 gate is designed,
-  none yet; meant to be a poor buy until very late game),
+- **The building growth cut (Matt, Dec 5; 269; a Chorus Tech pick since Jan 1, 664).** Modular
+  Construction, a pick of 1 core that lasts the timeline ([chorus.md](chorus.md); hidden research from 350 to 664),
   takes 0.05 off every building's price growth (×1.5 → ×1.45), for each building whose growth is
   above ×1.1, but not Proving Grounds. It was Earth Tech's Industry row
   2 until 350 (now Overclocking, [earth-tech-grid.md](earth-tech-grid.md)). **Floor:** the price growth of a building the cut reaches never goes below ×1.1 (Proving Grounds start at ×1.1,
   so neither the cut nor the floor applies to them, and the Cortex's percentage cut still does). Hitting the floor is a
-  design bug: a check (a test) holds that no building reaches it under every research cut and
+  design bug: a check (a test) holds that no building reaches it under every flat cut and
   the full Cortex stack; if one does, record it, and don't change content to avoid it. *Defaults (269):* the flat
   cut comes before the Cortex's percentage cut (`1 + (s − 0.05 − 1) × m`); the floor is a config
   param and binds only buildings the cut reaches.

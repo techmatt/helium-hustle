@@ -16,10 +16,10 @@ fixed seed, played natively, with a save written:
   still played live in the page (`gameAtQuest`, `web/src/autoplay.ts`).
 - **for each named checkpoint** in `configs/sim/checkpoints.json`: a moment in that same
   career (`when`: the first moment of run `run` or a later one, or with `finishes` the first
-  moment that project is open in the run that completes it, whichever run that is) and its
+  moment that project is open in the run that completes it, whichever run that is, or `after_win`) and its
   **overrides**, a list of cheat actions (`Action::Cheat`'s JSON) applied to the save. The Menu
   lists it under Saves' *New game from…* (Cheats on); a row with `"dev": true` is listed only behind the
-  developer switch (`?dev` in the page's URL, `web/src/dev.ts`). Matt's two (372) and a developer's:
+  developer switch (`?dev` in the page's URL, `web/src/dev.ts`). Matt's three (372, 664) and a developer's:
   - `act2_start` ("Act 2 start", `when: {run: 2}`): right after the Telescope retires Act 1,
     at timeline 1's start. The Lunar Frontier's quest checkpoint is the same moment and takes the same
     overrides (its `as_quest`, 563). It owns the five researches kept for good that open the
@@ -31,7 +31,11 @@ fixed seed, played natively, with a save written:
     is `quest` (Silence the Resonator, so wave 1 was beaten) and no quest of `open` (2.b, 2.e,
     2.f, 2.g) is done: a seed where any fails doesn't fit. It owns the same five researches;
     side quests 2.a, 2.c, 2.d and 2.h the career didn't finish are granted (`side_quest`).
-    The career then runs on to its third fall, and `make` takes ~20 s; this file is the big one (~1 MB).
+    The career then runs on to its first win over the mothership; this file is ~1 MB.
+  - `act3_start` ("Act 3 start", `when: {after_win: true}`; 664): the first day after the career first destroys the
+    mothership, so Chorus Tech's first ([rules/chorus.md](rules/chorus.md)); it owns the same five researches. Only about a
+    third of these careers win by timeline 6, where `max_ticks` ends them, so a seed fits less often than it did and
+    the career is longer: `make` takes ~60 s, and this file is the big one (~7 MB).
   - `telescope_run` ("Telescope run", dev only; Matt's P1 ruling,
     [rulings/sim-players.md](rulings/sim-players.md); kept for `strategy read telescope_run`):
     the first moment the Telescope is open in the run that finishes it (run 1), with its four
@@ -58,7 +62,7 @@ target/debug/hh-sim.exe checkpoints make
 ```
 
 The test lanes' build (`cargo test-fast` or `test-all` makes it); a release or `build-fast`
-one takes minutes to build first (5 in 488). About 20 seconds on it (the career to timeline 4); it rewrites every file and the index, and checks each file's actions replay
+one takes minutes to build first (5 in 488). About a minute on it (the career to its first win); it rewrites every file and the index, and checks each file's actions replay
 to its state. It reports the career's first rank 5 (run and day). It names any file an earlier career left
 that the index no longer lists (delete it).
 
@@ -105,7 +109,7 @@ override is a `Cheat`.
 
 ## Playing from one, and the comparison
 
-**The startup program (Matt, Dec 23; 476).** Matt's two starts open with the player's startup
+**The startup program (Matt, Dec 23; 476).** Matt's three starts open with the player's startup
 program in Program A ([programs-startup.md](rules/programs-startup.md)): one
 `load_loadout` action, logged after the checkpoint's own. The files hold none.
 

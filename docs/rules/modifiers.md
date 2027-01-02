@@ -13,6 +13,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `excavator_output_mult` | Regolith Processing (research), Lunar Cartography (global, 538) | Excavator output |
 | `fabricator_output_mult` | Precision Lithography (research), Cortex (449: Cold Fabrication) | Fabricator output |
 | `power_plant_output_mult` | Grid Recalibration (research, from Earth Tech) | Solar Panel, Fuel Cell Array and Fusion Plant output |
+| `machine_output_mult` | Resonant Machines (Chorus Tech, 664, [chorus.md](chorus.md)) | every building's output but energy's and science's makers' |
 | `building_upkeep_mult` | Earth Tech (the Industry Axiom's add-on) | every building's upkeep |
 | `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on) | the share of its gap to `promote_level_max` a demand level closes with each Promote ([demand.md](demand.md)) |
 | `speculator_wave_interval_mult` | Speculator Dossier (global) | days between speculator waves ([speculators.md](speculators.md)) |
@@ -49,7 +50,7 @@ Science (499; `economy::as_produced`). An ideology rank's output factor (515; [i
 *What a rank does*) is no key: it multiplies beside them, on the same scope. A command lists its
 `factors`. Other keys are read in `modules/`, by name or through a const, so a grep misses some
 readers: the `keys` list of `hh-sim effect-rows` ([effect-audit.md](../effect-audit.md)) has them all. An achievement row's, a wave achievement's and a `forever` project's rewards apply from the moment they are
-earned (a row: once it pays) and in every later run, across timelines; global (`timeline`) ones for the rest of
+earned (a row: once it pays) and in every later run, across timelines; global (`timeline`) ones and Chorus Tech's picks for the rest of
 the timeline; research ones for the rest of their run.
 
 ## Talent keys
@@ -85,7 +86,7 @@ modifier key among them also takes the sources in the table above.
 | `battery_energy_add`, `fabricator_energy_cut` (449), `proving_grounds_earth_tech_add` (481), `data_center_energy_cut` (635) | a copy's own rate (`talent_rates` in `buildings.json`; [buildings.md](buildings.md), *Rates a talent changes*) |
 | `project_rate_mult` (449) | the most a project takes of every resource a day ([projects.md](projects.md), *Cost and the most a day*) |
 | `data_center_cost_mult` | the Data Center's and the Cryo Data Center's price (their `cost_modifiers`; land untouched) |
-| `building_cost_growth_mult`, `land_cost_growth_mult` | a growth cut on each building's `cost_scaling` (after research's flat cuts, [buildings.md](buildings.md)); on `land_cost_scaling` |
+| `building_cost_growth_mult`, `land_cost_growth_mult` | a growth cut on each building's `cost_scaling` (after Chorus Tech's flat cut, [buildings.md](buildings.md)); on `land_cost_scaling` |
 | `storage_cap_mult` | every cap but Energy's and boredom's ([economy.md](economy.md)) |
 | `pad_capacity_mult` | a pad's cargo when full (`shipments::pad_capacity`) |
 | `shipment_credit_mult`, `credit_income_mult` | launch pay; every credit the rules pay |
