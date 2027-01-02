@@ -115,6 +115,7 @@ impl Rules {
         earth_tech::send_science(g);
         programs::note_day_net(g, &start);
         economy::clamp(self, g);
+        crate::modules::cipher::day_end(self, g);
         events::check(self, g);
         achievements::check(self, g);
         ideology::track(self, g);
@@ -186,6 +187,8 @@ impl Rules {
                 Ok(())
             }
             Action::SetAtlasShare { percent } => crate::modules::atlas::set_share(&mut h, *percent),
+            Action::PayCipher => crate::modules::cipher::pay(self, &mut h),
+            Action::SetCipherAutopay { on } => crate::modules::cipher::set_autopay(&mut h, *on),
             Action::Retire => career::retire_action(self, &mut h),
             Action::Cheat { cheat } => crate::cheat::apply(self, &mut h, cheat),
             Action::SetEarthTechFunnel { percent } => earth_tech::set_funnel(self, &mut h, *percent),

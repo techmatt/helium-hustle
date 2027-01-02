@@ -489,6 +489,8 @@ fn clause_read(g: &GameState, c: &Clause, read: &ClauseRead) -> Said {
                 | Reading::PerDay { .. }
                 | Reading::FreeProcessors
                 | Reading::TotalProcessors
+                | Reading::CipherProcessors
+                | Reading::CipherAsk
                 | Reading::FreeLand
                 | Reading::Cores
                 | Reading::IdlePads
@@ -521,6 +523,7 @@ fn many(r: &Reading) -> bool {
         Reading::Amount { .. } | Reading::Percent { .. } => reading_text(r).ends_with('s'),
         Reading::FreeProcessors
         | Reading::TotalProcessors
+        | Reading::CipherProcessors
         | Reading::Cores
         | Reading::IdlePads
         | Reading::ReturningPads
@@ -540,6 +543,7 @@ fn many(r: &Reading) -> bool {
         | Reading::Demand { .. }
         | Reading::Countdown { .. }
         | Reading::AtlasAsk
+        | Reading::CipherAsk
         | Reading::AtlasNext { .. }
         | Reading::WaveTarget { .. }
         | Reading::Researched { .. }

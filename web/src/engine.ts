@@ -317,6 +317,8 @@ export type Reading =
       kind:
         | 'free_processors'
         | 'total_processors'
+        | 'cipher_processors'
+        | 'cipher_ask'
         | 'free_land'
         | 'idle_pads'
         | 'returning_pads'
@@ -331,8 +333,8 @@ export type Reading =
     }
   /** (483) The speculators on a good's market. */
   | { kind: 'speculators'; good: string }
-  /** Days to an adversary's next action (306). */
-  | { kind: 'countdown'; adversary: 'speculators' | 'atlas' }
+  /** Days to an adversary's next action (306), or left of CIPHER's ransom (666). */
+  | { kind: 'countdown'; adversary: 'speculators' | 'atlas' | 'cipher' }
   /** ATLAS's next action is this one (306, Threat Forecasting). */
   | { kind: 'atlas_next'; action: string }
   /** (483) This good would get the most of the next speculator wave (Threat Forecasting). */
@@ -388,6 +390,7 @@ export type Verb =
   | 'retire'
   | 'fund'
   | 'pay_atlas'
+  | 'pay_cipher'
   | 'set_game_speed';
 
 /** (663) A resource's reserve: an amount, or a percent of its storage (hh-core `state::Reserve`). */
@@ -598,8 +601,9 @@ export interface Loadout {
 
 export interface ProgramView {
   entries: Entry[];
-  /** Assigned processors. */
+  /** Assigned processors, less those CIPHER took from it (666): `hacked`, which return to it. */
   processors: number;
+  hacked: number;
   /** Of those, the ones running: fewer while Data Centers go unpaid. */
   running: number;
   entry: number;
@@ -1399,7 +1403,7 @@ export interface AchievementRowView {
 /** hh-core `state::HandAct`: what the player did by hand that a program line can do. */
 export type HandAct =
   | 'program' | 'load' | 'processors' | 'variable' | 'building' | 'running' | 'land' | 'research'
-  | 'fund' | 'atlas' | 'earth_tech' | 'chorus_tech' | 'talents' | 'launch' | 'pads' | 'loading_priority' | 'mass_driver' | 'retire' | 'reserve';
+  | 'fund' | 'atlas' | 'cipher' | 'earth_tech' | 'chorus_tech' | 'talents' | 'launch' | 'pads' | 'loading_priority' | 'mass_driver' | 'retire' | 'reserve';
 
 /** hh-core `state::HandStep`: the hand action that ended a hands-free run or timeline. */
 export interface HandStep {
@@ -1519,6 +1523,8 @@ export interface StartRow {
  * the years before it, null without a calendar (Act 1). `days` is 0 when none pass. */
 export interface NextStart {
   rows: StartRow[];
+  /** Of its processors, those CIPHER holds from the start (666). */
+  hacked: number;
   away: { days: number; year: number; tracks: { id: string; name: string; gain: Fx; reached: string[] }[] } | null;
 }
 
@@ -1541,6 +1547,8 @@ export interface NextRunView {
   starting_credits: Fx;
   starting_credits_rule: string;
   credits_to_raise: Fx | null;
+  /** What this run has earned toward it: a project's fixed credits don't count (666). */
+  credits_toward: Fx;
   ideology: AxisView[];
   /** Days would pass before the next run, so the scores fade. */
   ideology_fades: boolean;
@@ -2091,6 +2099,42 @@ export interface AtlasView {
   timeline: { days: number; spikes: AtlasSpike[] } | null;
 }
 
+/** CIPHER (hh-core `view::CipherView`, 666). */
+export interface CipherView {
+  /** He has noticed the player this timeline; the credits earned in it at which he does, those from
+   * which his share is largest, and those earned so far. */
+  noticed: boolean;
+  start_credits: Fx;
+  full_credits: Fx;
+  credits: Fx;
+  /** His share of the processors, whether or not a ransom lifts his hold, what it would be without the
+   * player's projects, and the smallest and largest that can be. */
+  share: Fx;
+  full_share: Fx;
+  share_min: Fx;
+  share_max: Fx;
+  /** The processors he holds, of all there are, the fewest he leaves the player, and those he would take if the
+   * ransom running ended now. */
+  hacked: number;
+  processors: number;
+  leaves: number;
+  returning: number;
+  /** The days left of the ransom running (0: none), and how many one lasts. */
+  ransom_left: number;
+  ransom_days: number;
+  /** The next ransom's price, the one's after it, and whether it can be paid now. */
+  price: Fx;
+  next_price: Fx;
+  can_pay: boolean;
+  /** The Autopay switch, and the credits it keeps (the Credits reserve). */
+  autopay: boolean;
+  kept: Fx;
+  /** His hold is ended until this timeline ends. */
+  ended: boolean;
+  /** The projects that weaken him, in order. */
+  projects: { id: string; name: string; done: boolean; open: boolean }[];
+}
+
 /** One spike of ATLAS's timeline: it lands `from` days from now (0: under way) at `size` and
  * falls evenly to 0 at `to`; `full`, its size with nothing paid; the heights, both as a share
  * of the most that action can be. */
@@ -2114,6 +2158,8 @@ export interface CoreSource {
   gives: number;
   /** It has given them this timeline. */
   done: boolean;
+  /** What opens it, while it is listed and not open yet (666; null: it is open). */
+  waits: string | null;
   /** Its price now, by resource (none once done, nor for a row). */
   costs: [string, Fx][];
   /** Where an Earth Tech row is: its track's name, its Tech level and the points still to go. */
@@ -2206,8 +2252,10 @@ export interface View {
   readings: ReadingView[];
   /** The verbs an `act` line may use. */
   verbs: VerbView[];
+  /** The processors programs can use: not those CIPHER holds (666), which are `processors_hacked`. */
   processors: number;
   processors_free: number;
+  processors_hacked: number;
   /** Assigned processors running today (fewer while Data Centers go unpaid). */
   processors_running: number;
   pads: PadView[];
@@ -2244,6 +2292,8 @@ export interface View {
   speculators: SpeculatorsView | null;
   /** ATLAS, Act 2's rival AI (306), once met in the career (null before). */
   atlas: AtlasView | null;
+  /** CIPHER, the rogue AI (666), once met in the career (null before). */
+  cipher: CipherView | null;
   /** (664) Chorus Tech: null until it opens. */
   chorus: ChorusView | null;
   /** Live overclocks by category, each named by its command (297): what they add together (516),

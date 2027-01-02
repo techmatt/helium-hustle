@@ -880,6 +880,31 @@ pub fn leap(r: &Rules, g: &mut GameState, track: &str, rows: u32) {
     advance(r, g);
 }
 
+/// (666, Matt) A project's one-time Earth Tech, `amount` in all over the tracks Earth Tech sent goes
+/// to ([`targets`]) or on each open track: points as [`leap`]'s are, no multiplier on them and none
+/// of it counted as made.
+pub fn gift(r: &Rules, g: &mut GameState, amount: Fx, to: crate::content::EarthTechTo) {
+    let (tracks, parts) = match to {
+        crate::content::EarthTechTo::Ticked => {
+            let tracks = targets(r, g);
+            let parts = even_split(amount, tracks.len());
+            (tracks, parts)
+        }
+        crate::content::EarthTechTo::EachOpen => {
+            let open = content().earth_tech_tracks.iter().filter(|t| track_open(r, g, t));
+            let tracks: Vec<&str> = open.map(|t| t.id.as_str()).collect();
+            let parts = vec![amount; tracks.len()];
+            (tracks, parts)
+        }
+    };
+    let Some(t) = g.saga.timeline.as_mut() else { return };
+    for (track, v) in tracks.into_iter().zip(parts) {
+        let p = crate::state::slot(&mut t.earth_tech.tracks, track);
+        *p = p.saturating_add(v);
+    }
+    advance(r, g);
+}
+
 /// The Earth Tech row cheat (277, `Cheat::EarthTechRow`): reaches row or part `id` now (a
 /// part's row with it), no points added. Refused with no timeline or an unknown id.
 pub fn grant_row(g: &mut GameState, id: &str) -> Result<(), String> {

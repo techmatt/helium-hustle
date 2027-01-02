@@ -16,7 +16,7 @@ and the parts that make it once Market Awareness is researched, its last days wi
 factors that make it, `PayView`), research, ideology (with the scores of
 this rank and the next), projects, the active quest (with countable progress and its story), quest and
 event texts (a chain quest's with its story and payoff
-for the UI's story modals), achievements, the speculators once a wave has landed in the career (countdown, each market's crowd, what leaves, the forecast), ATLAS once met, whether `if` is open, live overclocks and modifiers, boredom (cap, rate,
+for the UI's story modals), achievements, the speculators once a wave has landed in the career (countdown, each market's crowd, what leaves, the forecast), ATLAS and CIPHER once met, whether `if` is open, live overclocks and modifiers, boredom (cap, rate,
 phase, and its forecast: [rules/boredom.md](rules/boredom.md), *The forecast*), the nav tiles (`content/nav.json`), the career's bests, the timeline's best run and
 totals (`timeline_runs`), the next run's bonuses if
 the run retired now (`career::next_run_preview`: the run closed on a copy, without the new run's setup;

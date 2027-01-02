@@ -42,6 +42,10 @@ impl Content {
             Condition::AdversaryPresent { adversary } => {
                 crate::modules::adversaries::ADVERSARIES.contains(&adversary.as_str())
             }
+            Condition::AdversaryHere { adversary, after } => {
+                crate::modules::adversaries::ADVERSARIES.contains(&adversary.as_str())
+                    && after.as_deref().is_none_or(|p| self.project(p).is_some())
+            }
             Condition::QuestActive { quest } => self.is_chain_quest(quest),
             Condition::WaveWon { wave } => {
                 (1..=crate::battle::shipped().cfg.waves.list.len()).contains(&(*wave as usize))
@@ -494,9 +498,33 @@ impl Content {
                             ),
                         )
                     }
+                    // 666: and one that says nothing of them before Chorus Tech (`projects::unsaid`), or
+                    // an adversary's, whose card doesn't name them (`effects::project_now`).
                     ProjectReward::Cores { amount } => need(
-                        *amount > 0 && p.scope == Scope::Timeline && p.repeat.is_none(),
-                        format!("{w}: cores need an amount and a project of the timeline's, done once"),
+                        *amount > 0
+                            && p.scope == Scope::Timeline
+                            && p.repeat.is_none()
+                            && (p.act3 || matches!(p.unlock, Condition::AdversaryHere { .. })),
+                        format!(
+                            "{w}: cores need an amount and an act3 or adversary's project of the timeline's, done once"
+                        ),
+                    ),
+                    // 666: a fixed amount is given once: a project that doesn't repeat.
+                    ProjectReward::GiveOnce { resource, amount } => need(
+                        res(resource) && *amount > Fx::ZERO && p.repeat.is_none(),
+                        format!("{w}: give_once needs a known resource, a positive amount and a project done once"),
+                    ),
+                    ProjectReward::EarthTechOnce { amount, .. } => need(
+                        *amount > Fx::ZERO && p.repeat.is_none(),
+                        format!("{w}: earth_tech_once needs a positive amount and a project done once"),
+                    ),
+                    ProjectReward::FixedCreditsPerDay { amount } => need(
+                        *amount > Fx::ZERO && p.repeat.is_none(),
+                        format!("{w}: fixed_credits_per_day needs a positive amount and a project done once"),
+                    ),
+                    ProjectReward::WeakenCipher { part, of } => need(
+                        *part > 0 && part <= of && p.scope == Scope::Timeline,
+                        format!("{w}: weaken_cipher needs a part of its `of`, and a project of the timeline's"),
                     ),
                     ProjectReward::EarthTechPerDay { track, amount } => need(
                         self.earth_tech_track(track).is_some() && *amount > Fx::ZERO,
@@ -657,11 +685,12 @@ impl Content {
         ] {
             need(set.contains(flag), format!("engine flag {flag:?}: nothing in content sets it"));
         }
-        // The engine sets these itself (programs-locked.md, *Unlock*; scouts.md; atlas.md; career.md).
+        // The engine sets these itself (programs-locked.md, *Unlock*; scouts.md; atlas.md; cipher.md; career.md).
         set.extend([
             crate::modules::programs::LOGIC_FLAG,
             crate::modules::scouts::SEEN_FLAG,
             crate::modules::atlas::MET_FLAG,
+            crate::modules::cipher::MET_FLAG,
             crate::modules::career::ACT2_RETIRED_FLAG,
         ]);
         for b in &self.buildings {

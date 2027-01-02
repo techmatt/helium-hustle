@@ -674,7 +674,7 @@ fn every_guarded_command_factor_source_needs_the_guard() {
         {
             sources += 1;
             assert!(
-                matches!(p.unlock, Condition::EarthTech { .. }),
+                matches!(p.unlock, Condition::EarthTech { .. }) || p.act3,
                 "{key}: project {} opens outside a timeline",
                 p.id
             );

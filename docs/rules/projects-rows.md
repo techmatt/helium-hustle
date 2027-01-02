@@ -26,6 +26,11 @@ row is held): its first completion completes its quest, whose `introspect` flag 
 own research (444; the Laser Uplink adds 1).
 **Core Reconstruction** (664): once a timeline (665), open with Chorus Tech, for one
 core ([chorus.md](chorus.md)).
+**Mind-Machine Interface** and **Grand Synthesis** (666, drafts): the Humanist's and the Rationalist's rank 15 projects, once a
+timeline, in the game only while Chorus Tech is open (`act3`); funded as the rank 5 ones, at half their rank
+([projects.md](projects.md)). Each gives one core. The first cuts every command's own energy cost by 20%
+(`command_energy_cost_mult`), never a launch's; the second gives Earth Tech on every open track at once.
+**Trace, Infiltrate and Dismantle CIPHER** (666, drafts): [cipher.md](cipher.md).
 **Science Institute Grant** (Matt, Dec 22; 448): repeatable with no limit, open while the
 `swarm_revealed` flag holds (Act 2's start, then every timeline from its first day), its
 costs growing a step a completion; each adds 2 a day to Earth's own

@@ -71,7 +71,7 @@ pub struct Span {
 }
 
 impl Span {
-    fn at(self, strength: Fx) -> Fx {
+    pub(super) fn at(self, strength: Fx) -> Fx {
         self.lo + (self.hi - self.lo) * strength
     }
 }

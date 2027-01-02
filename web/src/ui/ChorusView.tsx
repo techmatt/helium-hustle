@@ -94,6 +94,8 @@ function Source({ v, x }: { v: View; x: CoreSource }) {
         )}
         {x.done ? (
           <span class="muted">{panelText('chorus.source_done')}</span>
+        ) : x.waits ? (
+          <span class="muted">{panelText('chorus.source_waits', { waits: x.waits })}</span>
         ) : x.row ? (
           <span class="muted">{panelText('chorus.source_points', { points: num(Number(x.row.left)) })}</span>
         ) : (

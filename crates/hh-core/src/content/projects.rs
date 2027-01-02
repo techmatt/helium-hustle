@@ -83,6 +83,30 @@ pub enum ProjectReward {
     Cores {
         amount: u32,
     },
+    /// Once, as it completes: `amount` of `resource`, a fixed amount (666, Matt): no multiplier
+    /// applies, and it isn't counted as made (`projects::grant_fixed`).
+    GiveOnce {
+        resource: String,
+        amount: Fx,
+    },
+    /// Once, as it completes: `amount` Earth Tech, a fixed amount as `give_once`'s is, in all or on
+    /// each open track (`earth_tech::gift`).
+    EarthTechOnce {
+        amount: Fx,
+        to: EarthTechTo,
+    },
+    /// `amount` credits each day of a run while completed, a fixed amount (666, Matt): nothing
+    /// multiplies or taxes it, and no record counts it; it counts as credits earned
+    /// (`income::fixed_credits`).
+    FixedCreditsPerDay {
+        amount: Fx,
+    },
+    /// CIPHER's share of the processors is `part` / `of` smaller while completed, the largest cut of
+    /// the completed projects' counting alone; all of it ends his hold (666, `cipher::cut`).
+    WeakenCipher {
+        part: u32,
+        of: u32,
+    },
     /// Focus's share of Earth's own research is `amount` more (0.01: a share of 20% is 21%)
     /// while the project counts as completed (448, `earth_tech::focus_share`).
     FocusAdd {
@@ -142,6 +166,17 @@ pub enum ProjectReward {
     },
 }
 
+/// Where an `earth_tech_once` goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EarthTechTo {
+    /// The amount in all, split evenly over the ticked open tracks, or every open one with none
+    /// ticked (`earth_tech::targets`).
+    Ticked,
+    /// The amount on each open track.
+    EachOpen,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Project {
@@ -166,6 +201,13 @@ pub struct Project {
     /// warships built on the Moon; display, and the `ship_built` condition, only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
+    /// (666) Act 3's: until Chorus Tech is open it can't be funded, and nothing shows or names it
+    /// (`projects::unsaid`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub act3: bool,
+    /// (666) Its name and numbers are placeholders. No rule reads it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub draft: bool,
 }
 
 /// The Ships group's id (299): its projects are the player-built warships.

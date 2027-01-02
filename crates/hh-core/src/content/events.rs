@@ -84,9 +84,16 @@ pub enum Condition {
         count: u32,
     },
     /// The adversary has shown itself (`adversaries::present`): a speculator wave has landed this
-    /// run, or ATLAS has been met.
+    /// run, or ATLAS or CIPHER has been met.
     AdversaryPresent {
         adversary: String,
+    },
+    /// (666) The adversary is after the player now (`adversaries::here`), and the project `after`, if
+    /// any, is completed in its scope: CIPHER's projects. A project with it isn't shown or named
+    /// before the adversary is met (`projects::unsaid`).
+    AdversaryHere {
+        adversary: String,
+        after: Option<String>,
     },
     /// Boredom is at least the config's `fumes_share` of its cap (Running on Fumes, 309).
     /// Never in Act 1, which has no cap.
@@ -424,14 +431,17 @@ impl Event {
 
     /// (594, Matt) A new system's card: a one-off that follows the scene or the quest that
     /// introduces the system, or comes as the player's own ships open (625), a first retirement nears
-    /// (635) or the timeline after the first win begins (664), and says how it works; its picture (`shows`) says where it is. It fires as the calendar
+    /// (635) the timeline after the first win begins (664) or an adversary notices the player (666: CIPHER), and says how it works; its picture (`shows`) says where it is. It fires as the calendar
     /// moves, not at the next day's check (`events::fire_cards`).
     pub fn is_card(&self) -> bool {
         self.after_quest.is_some()
             || (self.is_one_off() && matches!(self.condition, Condition::BattleWon))
             || matches!(
                 self.condition,
-                Condition::SceneCome { .. } | Condition::ShipsOpen | Condition::RetirementNear { .. }
+                Condition::SceneCome { .. }
+                    | Condition::ShipsOpen
+                    | Condition::RetirementNear { .. }
+                    | Condition::AdversaryHere { .. }
             )
     }
 

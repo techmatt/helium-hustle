@@ -2,11 +2,15 @@
 // `--adv-<id>`). The Adversaries view, the left column's tracker and a system card's picture
 // (CardPicture.tsx) all take them from here by id.
 
-import { stems } from './assets';
+import { byName, stems } from './assets';
 import { NavIcon } from './icons';
 import { panelText } from '../panelText';
 
-export const PORTRAITS = stems(import.meta.glob<string>('../assets/adversaries/*.webp', { eager: true, query: '?url', import: 'default' }));
+// A plain emblem `<id>.svg` stands in until a portrait is painted (CIPHER's, 666).
+export const PORTRAITS = {
+  ...byName(import.meta.glob<string>('../assets/adversaries/*.svg', { eager: true, query: '?url', import: 'default' }), '.svg'),
+  ...stems(import.meta.glob<string>('../assets/adversaries/*.webp', { eager: true, query: '?url', import: 'default' })),
+};
 
 /** The adversary's portrait (`src/assets/adversaries/<id>.webp`; speculators: Matt's pick 4,
  * huddle, adversary_art_r2; ATLAS: his pick `slide`, atlas_portrait_r2); until an adversary's art

@@ -18,6 +18,15 @@ fn untaxed_factor(r: &Rules, g: &GameState) -> Fx {
     super::timeline::credit_mult(r, g) * crate::modifiers::modifier(r, g, "credit_income_mult")
 }
 
+/// (666, Matt) `v` credits from `source` that nothing multiplies or taxes, the debug boost included:
+/// the day's pay of a project's `fixed_credits_per_day`. They count as credits earned, and so toward
+/// the speculators' waves, but not in the timeline's credit record.
+pub fn fixed_credits(g: &mut GameState, source: &str, v: Fx) {
+    g.produce_unboosted(source, super::economy::CREDITS, v);
+    g.run.stats.fixed_credits = g.run.stats.fixed_credits.saturating_add(v);
+    super::speculators::earned(g, v);
+}
+
 /// The production path for buildings, projects, commands and launches, into
 /// [`GameState::produce`] (a one-off grant such as a Cortex talent's is added to the stock,
 /// [`GameState::add`], and is no production). ATLAS's Land tax is taken from every credit first

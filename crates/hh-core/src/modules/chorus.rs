@@ -62,14 +62,11 @@ fn held(g: &GameState) -> impl Iterator<Item = &'static ChorusPick> + '_ {
     t.into_iter().flat_map(|t| content().chorus_tech.iter().filter(|p| t.chorus.contains_key(&p.id)))
 }
 
-/// The research item or project `id` gives cores, and Chorus Tech isn't open: the view leaves its row
-/// out and a line naming it waits without saying what for.
+/// The research item `id` gives cores, and Chorus Tech isn't open: the view leaves its row out and a
+/// line naming it waits without saying what for (a project's: `projects::unsaid`).
 pub fn unsaid(g: &GameState, id: &str) -> bool {
-    let c = content();
-    let gives =
-        c.research_item(id).is_some_and(|x| x.effects().iter().any(|e| matches!(e, ResearchEffect::Cores { .. })))
-            || c.project(id).is_some_and(|p| p.rewards.iter().any(|w| matches!(w, ProjectReward::Cores { .. })));
-    gives && !open(g)
+    let item = content().research_item(id);
+    !open(g) && item.is_some_and(|x| x.effects().iter().any(|e| matches!(e, ResearchEffect::Cores { .. })))
 }
 
 /// The cores projects completed this timeline gave (each one's `cores` reward).

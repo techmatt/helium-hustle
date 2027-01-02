@@ -16,7 +16,7 @@ use hh_core::content::{
     content, Building, BuildingEffect, ChorusEffect, CommandEffect, FactorOn, Project, ProjectReward, RateOn, Research,
     ResearchEffect, TalentEffect, TechEffect, Unlock, WaveReward, AXES,
 };
-use hh_core::content::{AchievementReward, MODIFIER_KEYS};
+use hh_core::content::{AchievementReward, EarthTechTo, MODIFIER_KEYS};
 use hh_core::fx::Fx;
 use hh_core::view::effects::{self, EffectGroup};
 use hh_core::Rules;
@@ -318,6 +318,23 @@ fn project_reward(r: &ProjectReward) -> Vec<Row> {
         }
         ProjectReward::Cores { amount } => {
             vec![row("Chorus Tech cores", "add").value(Fx::from_int(i64::from(*amount)))]
+        }
+        ProjectReward::GiveOnce { resource, amount } => {
+            vec![row(format!("{}, once", res(resource)), "add").value(*amount).unit("yield")]
+        }
+        ProjectReward::EarthTechOnce { amount, to } => {
+            let on = match to {
+                EarthTechTo::Ticked => "split over the ticked tracks",
+                EarthTechTo::EachOpen => "on each open track",
+            };
+            vec![row(format!("Earth Tech {on}, once"), "add").value(*amount).unit("yield")]
+        }
+        ProjectReward::FixedCreditsPerDay { amount } => {
+            vec![row("fixed credits a day", "add").value(*amount).unit("yield")]
+        }
+        ProjectReward::WeakenCipher { part, of } => {
+            let left = Fx::ONE.mul_ratio(i64::from(of - part), i64::from(*of));
+            vec![row("CIPHER's share of the processors", "mult").value(left).unit("cost")]
         }
         ProjectReward::FocusAdd { amount } => vec![row("Focus's share", "add").value(*amount).unit("yield")],
         ProjectReward::Ship { ship } => vec![row(format!("fleet: {}", ship_name(ship)), "add").value(Fx::ONE)],

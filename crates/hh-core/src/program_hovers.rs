@@ -11,7 +11,7 @@ use serde::Serialize;
 use crate::content::{content, CommandEffect};
 use crate::fx::Fx;
 use crate::modules::{
-    adversaries, atlas, career, demand, earth_tech, economy, ideology, programs, projects, research, reserves,
+    adversaries, atlas, career, cipher, demand, earth_tech, economy, ideology, programs, projects, research, reserves,
     shipments,
 };
 use crate::program_text::{clause_text, entry_text, inline_spans, norm, parse_line, thing_named, QUOTES};
@@ -68,6 +68,8 @@ pub const ROWS: &[(&str, &[&str])] = &[
     ("now.no_timeline", &["reading"]),
     ("now.no_atlas", &["reading"]),
     ("now.atlas_silenced", &["reading"]),
+    ("now.no_cipher", &["reading"]),
+    ("now.cipher_gone", &["reading"]),
     ("now.no_cap", &["reading"]),
     ("now.no_market", &["reading"]),
     ("now.no_remainder", &["by", "reading", "value"]),
@@ -336,6 +338,11 @@ impl Line<'_> {
                     Verb::PayAtlas if amount.is_some() => {
                         let said = value("Insight sent to ATLAS", whole(atlas::share(self.g)).percent());
                         self.push(span(&w[2..]), "thing", None, false, vec![said]);
+                    }
+                    Verb::PayCipher => {
+                        let price = value("CIPHER's price now", Fill::Amount(cipher::price(self.r, self.g)));
+                        let said = cipher::away(self.g).is_none().then_some(price);
+                        self.push(span(&w[1..]), "thing", None, false, said.into_iter().collect());
                     }
                     Verb::Research => {
                         let Op::Act { amount, .. } = &now else { return };
@@ -887,6 +894,8 @@ impl Line<'_> {
             Reading::Year => text(v.floor_int().to_string()),
             Reading::FreeProcessors
             | Reading::TotalProcessors
+            | Reading::CipherProcessors
+            | Reading::CipherAsk
             | Reading::FreeLand
             | Reading::Cores
             | Reading::IdlePads
@@ -1029,6 +1038,11 @@ fn unread(r: &Rules, g: &GameState, what: &Reading) -> Option<Unread> {
             .or_else(|| (!g.run.markets.contains_key(good)).then_some(Unread::Row("now.no_market"))),
         Reading::Countdown { adversary } if adversary == adversaries::ATLAS => {
             unseen(atlas::met(g)).or_else(|| no_atlas(g))
+        }
+        Reading::CipherProcessors | Reading::CipherAsk => unseen(cipher::met(g)),
+        Reading::Countdown { adversary } if adversary == adversaries::CIPHER => {
+            let why = if cipher::ended(g) { "now.cipher_gone" } else { "now.no_cipher" };
+            unseen(cipher::met(g)).or_else(|| cipher::away(g).map(|_| Unread::Row(why)))
         }
         // Before a wave lands `speculators` is 0.
         Reading::Countdown { .. } | Reading::Speculators { .. } => unseen(crate::modules::speculators::met(g)),

@@ -61,6 +61,7 @@ pub fn hand_act(g: &GameState, a: &Action) -> Option<HandAct> {
         Action::Research { .. } => H::Research,
         Action::SetProjectRate { .. } => H::Fund,
         Action::SetAtlasShare { .. } => H::Atlas,
+        Action::PayCipher | Action::SetCipherAutopay { .. } => H::Cipher,
         Action::SetReserve { .. } | Action::SetReservesOn { .. } => H::Reserve,
         // A `focus` line names a track or more: none ticked is the player's alone.
         Action::SetEarthTechTrack { track, on: false } if g.saga.earth_tech.ticked.iter().all(|t| t == track) => {

@@ -439,6 +439,8 @@ impl Reading {
             Reading::Percent { resource } => format!("{resource} %"),
             Reading::FreeProcessors => "free processors".to_string(),
             Reading::TotalProcessors => "total processors".to_string(),
+            Reading::CipherProcessors => "cipher processors".to_string(),
+            Reading::CipherAsk => "cipher ask".to_string(),
             Reading::FreeLand => "free land".to_string(),
             Reading::Cores => "cores".to_string(),
             Reading::IdlePads => "idle pads".to_string(),
@@ -856,6 +858,8 @@ pub enum Verb {
     /// (477) `pay atlas [N%]`: N% of new Insight goes to ATLAS until his price is met (at most
     /// 100); with no amount, all of it (the default).
     PayAtlas,
+    /// (666) `pay cipher`: pays CIPHER's ransom, the whole price at once; done while one runs.
+    PayCipher,
     /// (359) `set speed <speed | pause>`: the amount is the speed (1, 3, 10, 50, 200;
     /// 0 is `pause`). The clock is the client's: the engine only records that the line ran
     /// (`programs::speed_asked`); it changes no state of its own.
@@ -1331,9 +1335,14 @@ pub enum Reading {
     /// Processors the active buildings grant that no program holds: what
     /// `assign processors <tab> all` would add.
     FreeProcessors,
-    /// (615) Processors the active buildings grant, on a program or free: the Resources panel's total
-    /// (`programs::capacity`).
+    /// (615) Processors the active buildings grant, on a program or free, less those CIPHER has
+    /// hacked: the Resources panel's total (`programs::capacity`).
     TotalProcessors,
+    /// (666) Processors CIPHER holds now (nothing before he is met).
+    CipherProcessors,
+    /// (666) Credits CIPHER's next ransom costs (0 once he is gone, or before he has noticed the player
+    /// this timeline; nothing before he is met).
+    CipherAsk,
     /// Land not built on.
     FreeLand,
     /// (664) Chorus Tech's cores left to spend (nothing until it is open).
@@ -1372,7 +1381,7 @@ pub enum Reading {
     Demand { good: String },
     /// (483) The speculators on a traded good's market.
     Speculators { good: String },
-    /// (306) Days until an adversary's next action (`speculators`, once the career has met them: their next wave; `atlas`, once he has noticed the player this timeline).
+    /// (306) Days until an adversary's next action (`speculators`, once the career has met them: their next wave; `atlas`, once he has noticed the player this timeline), or (666) the days left of CIPHER's ransom (0: none runs; nothing once he is gone).
     Countdown { adversary: String },
     /// (477) The Insight ATLAS still wants before his next action (nothing before he is met).
     AtlasAsk,
@@ -1396,6 +1405,15 @@ pub enum Reading {
 }
 
 impl Reading {
+    /// (666) One of CIPHER's, unsaid until he is met.
+    pub fn is_ciphers(&self) -> bool {
+        match self {
+            Reading::CipherProcessors | Reading::CipherAsk => true,
+            Reading::Countdown { adversary } => adversary == crate::modules::adversaries::CIPHER,
+            _ => false,
+        }
+    }
+
     /// (431, Matt) The panel whose opening opens the reading, once `if` is open: an ideology
     /// rank with Ideologies, a Tech level with Earth Tech.
     pub fn panel(&self) -> Option<&'static str> {

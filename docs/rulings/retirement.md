@@ -39,7 +39,7 @@ Moved from [ui-cards.md](ui-cards.md) (644). The boredom forecast's own rulings:
   stipend's least, an idle run's length). Nothing about ATLAS or the scouts there: not retirement-interesting. *Default:* with no gap the
   card says you are back at once.
 - **What carries over lists only what a player may wonder about (Matt, Dec 31; 650):** program tabs, research kept for good,
-  Earth Tech progress, ideology, ATLAS, and the alert level with the swarm's intel, each once the player has it (Matt, 429, 458). Quests,
+  Earth Tech progress, ideology, ATLAS, CIPHER while he has noticed you (666), and the alert level with the swarm's intel, each once the player has it (Matt, 429, 458). Quests,
   achievements, global projects, career bests, saved programs, variables and the Cortex carry over too, unlisted.
 - **The Retirement panel lists what the next base starts with (Matt, Dec 24; 489),** "Your next base
   will start with…": every resource, building, research, score and program, each part by its source.

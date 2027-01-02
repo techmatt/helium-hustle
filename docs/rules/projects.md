@@ -23,7 +23,7 @@ excess production funding projects: [projects-ships.md](projects-ships.md).
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
 
-**Unlocked** (fundable): its `unlock` holds, and it is not done (a repeatable project is
+**Unlocked** (fundable): its `unlock` holds, an `act3` row (666: the two rank 15 projects) also has Chorus Tech open ([chorus.md](chorus.md); until then the game doesn't name it: `projects::exists`), and it is not done (a repeatable project is
 never done). `unlock` is an events condition ([events-conditions.md](events-conditions.md); `all_of`
 is refused), so one set of conditions serves quests and projects. Today's rows use:
 
@@ -31,6 +31,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 |---|---|
 | `project_enabled` | an event's `enable_project` enabled the project this run (seen events re-apply at run start) |
 | `ideology_rank` | never in Act 1 (288). Then opened and held (Matt, 246): this timeline's best rank on `axis` (the career's best, which a timeline's end clears; recorded at step 14, so the day after) reached `rank`, and the run's rank on it now is at least `rank / rank_fund_divisor` (2) rounded down. The faction projects open at 5 and fund at 2 or more in any run of the timeline, the opening run included; a new timeline must reach 5 again. Its card is on the Projects panel only once opened; what it and the milestone say: [ideology.md](ideology.md), *The milestone record*; under the funding rank the card stays, locked, with the player's rank ("; yours is 0"), its progress and no rate buttons. A program's `fund` row hover names the ranks in its "Locked: requires …" line |
+| `adversary_here` | the adversary has noticed the player this timeline, and the project `after`, if any, is complete this timeline (666: CIPHER's three, [cipher.md](cipher.md)) |
 | `quest_active` | the quest is active now or completed in any run |
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
 | `flag_set` | the flag holds: a career flag (the Science Institute Grant's `swarm_revealed`, 448; the Orbital Drydock's `yards_fed`, 550), a live `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` (its card reads "Needs <flag>") |
@@ -45,7 +46,7 @@ far (`Fx::pow_int`, no float). A titanium, science or circuits cost is ÷ the Co
 credits' most ÷ `other_divisor` (params), each × the Cortex's `project_rate_mult` (449: War Footing, on
 ships too; divided last, so 60 and exactly 20 with it, 499). The player reads it as **Maximum funding** (the
 view's sliders, Max and `fund ... max` read the same `projects::max_rate`).
-A row with **`fund_days`** (550: the Ships group and the Orbital Drydock) has its own most a day in place
+A row with **`fund_days`** (550: the Ships group and the Orbital Drydock; 666: CIPHER's three) has its own most a day in place
 of `credits_per_day`: its next copy's credits ÷ `fund_days`, so its credits take that many days whatever
 the copy costs, its other goods and energy in the same proportion. A rate at the most a day when a copy
 completes goes to the next copy's (`projects::funding::raise_kept`), one a `fund <project> N` line set

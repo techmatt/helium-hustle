@@ -11,7 +11,7 @@ the screen: [web/SCREEN.md](../../web/SCREEN.md).
 - **Nothing upcoming is telegraphed (2026-11-25).** UI for something not yet present stays
   hidden until it appears. The speculator column (Launch Pads' Markets) and the Speculators
   card's market table wait for the first speculator wave of the run (093 default:
-  per run), the Adversaries panel for the career's first adversary (a speculator wave, or ATLAS), Speculator Analysis for
+  per run), the Adversaries panel for the career's first adversary (a speculator wave, ATLAS or CIPHER), Speculator Analysis for
   the run's (the Arbitrage Engine waits for Market Awareness: Matt, 2026-11-26). ATLAS's card and tracker row wait until he is met in the career (307: his
   first notice). Projects never shows a locked card, but for one case (Matt, Dec 21; 437): a
   faction project opened this timeline and under its funding rank shows locked, with its

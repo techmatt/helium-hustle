@@ -300,6 +300,7 @@ fn skip_shown(v: &mut crate::view::View) {
     v.chorus = Shown::Skipped("chorus");
     v.achievements = Shown::Skipped("achievements");
     v.speculators = Shown::Skipped("speculators");
+    v.cipher = Shown::Skipped("cipher");
     v.modifiers = Shown::Skipped("modifiers");
     v.active_modifiers = Shown::Skipped("active_modifiers");
     v.ideology_effects = Shown::Skipped("ideology_effects");

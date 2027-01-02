@@ -14,6 +14,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | `fabricator_output_mult` | Precision Lithography (research), Cortex (449: Cold Fabrication) | Fabricator output |
 | `power_plant_output_mult` | Grid Recalibration (research, from Earth Tech) | Solar Panel, Fuel Cell Array and Fusion Plant output |
 | `machine_output_mult` | Resonant Machines (Chorus Tech, 664, [chorus.md](chorus.md)) | every building's output but energy's and science's makers' |
+| `command_energy_cost_mult` | Mind-Machine Interface (666) | every command's own energy cost, not a launch's energy ([commands.md](commands.md)) |
 | `building_upkeep_mult` | Earth Tech (the Industry Axiom's add-on) | every building's upkeep |
 | `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on) | the share of its gap to `promote_level_max` a demand level closes with each Promote ([demand.md](demand.md)) |
 | `speculator_wave_interval_mult` | Speculator Dossier (global) | days between speculator waves ([speculators.md](speculators.md)) |
@@ -89,7 +90,7 @@ modifier key among them also takes the sources in the table above.
 | `building_cost_growth_mult`, `land_cost_growth_mult` | a growth cut on each building's `cost_scaling` (after Chorus Tech's flat cut, [buildings.md](buildings.md)); on `land_cost_scaling` |
 | `storage_cap_mult` | every cap but Energy's and boredom's ([economy.md](economy.md)) |
 | `pad_capacity_mult` | a pad's cargo when full (`shipments::pad_capacity`) |
-| `shipment_credit_mult`, `credit_income_mult` | launch pay; every credit the rules pay |
+| `shipment_credit_mult`, `credit_income_mult` | launch pay; every credit the rules pay (also Chorus Tech's Market Foresight, 666), a fixed reward's aside |
 | `promote_speculators_add` (485) | speculators each Promote removes from its good ([speculators.md](speculators.md), *Leaving*) |
 | `project_titanium_mult`, `project_science_mult`, `project_circuits_mult` | what a unit contributes to a project: its titanium, science or circuits cost ÷ the key |
 | `research_cost_mult` | every research cost |

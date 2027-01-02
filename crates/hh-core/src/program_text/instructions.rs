@@ -376,6 +376,9 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                 .map(|i| Instruction { label: "pay atlas [N%]".into(), ..i }),
         );
     }
+    if v.verbs.iter().any(|x| x.verb == Verb::PayCipher) {
+        tl.push(plain(act(Verb::PayCipher, None, None, None), help("pay_cipher")));
+    }
     group("Timeline", tl);
 
     let cheapest = crate::modules::programs::CHEAPEST;

@@ -306,6 +306,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         max_ideology_scores: Default::default(),
         peak_power: Fx::ZERO,
         atlas: Default::default(),
+        cipher: Default::default(),
         ideology: Default::default(),
         gap_days: 0,
         cortex: Default::default(),

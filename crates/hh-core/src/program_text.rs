@@ -484,9 +484,11 @@ fn reserve_line(rest: &[&str]) -> Result<Op, String> {
 /// `pay atlas`'s offered amount: all of new Insight (477).
 const ATLAS_PERCENT: u32 = crate::modules::atlas::WHOLE;
 
-const COUNTED: [(&str, Reading); 17] = [
+const COUNTED: [(&str, Reading); 19] = [
     ("free processors", Reading::FreeProcessors),
     ("total processors", Reading::TotalProcessors),
+    ("cipher processors", Reading::CipherProcessors),
+    ("cipher ask", Reading::CipherAsk),
     ("free land", Reading::FreeLand),
     ("cores", Reading::Cores),
     ("free cores", Reading::Cores),
@@ -531,7 +533,7 @@ fn named_reading(what: &str) -> Option<Result<Reading, String>> {
     }
     // 306: `<adversary> countdown`, `atlas next <action>`, `wave target <good>`.
     if let Some(a) = what.strip_suffix(" countdown") {
-        let id = crate::modules::adversaries::ADVERSARIES.iter().find(|x| **x == norm(a));
+        let id = crate::modules::adversaries::COUNTING.iter().find(|x| **x == norm(a));
         return Some(id.map(|x| Reading::Countdown { adversary: x.to_string() }).ok_or(format!("no adversary {a:?}")));
     }
     if let Some(a) = what.strip_prefix("atlas next ") {
@@ -1259,6 +1261,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             act(Verb::SendScience, None, None, Some(Amount::N(percent(n)?)))
         }
         ["reserve", rest @ ..] => reserve_line(rest)?,
+        ["pay", "cipher"] => act(Verb::PayCipher, None, None, None),
         ["pay", "atlas"] => act(Verb::PayAtlas, None, None, None),
         ["pay", "atlas", rest @ ..] => {
             let n = match rest {

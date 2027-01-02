@@ -328,6 +328,7 @@ pub fn refresh(g: &mut GameState) {
         g.run.resources.insert(res, v);
     }
     super::shipments::sync_pads(g);
+    super::cipher::recount(g);
     super::programs::trim_processors(g);
 }
 

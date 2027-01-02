@@ -17,7 +17,8 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    `command_costs` adds to them (283: the AI Consciousness Act's circuits on Introspect). An `insight` product (Introspect)
    is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). **Science a command makes takes every production bonus on science** (499;
    `economy::as_produced`), a talent's extra included, and whatever it makes of an ideology axis's
-   resource that axis's output factor (515; [ideology.md](ideology.md), *What a rank does*); **a Buy command gives exactly its amount**
+   resource that axis's output factor (515; [ideology.md](ideology.md), *What a rank does*). An energy cost also takes
+   `command_energy_cost_mult` (666: Mind-Machine Interface), after the command's own cost factors and before a talent's flat cut; **a Buy command gives exactly its amount**
    (`Command::buys`; Buy Energy's talent is its own). A `credits`
    product pays the same however much the run has sold (Matt, 488); the credit factor every
    credit takes comes after the command's modifiers (`income::credit_factor`).

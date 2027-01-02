@@ -80,6 +80,19 @@
         "atlas_pay_cut": "0.9"
       }
     },
+    "cipher": {
+      "variant": "hold",
+      "params": {
+        "cipher_start_credits": "2000000",
+        "cipher_full_credits": "10000000",
+        "cipher_share_min": "0.1",
+        "cipher_share_max": "0.8",
+        "cipher_leaves": 2,
+        "cipher_ransom_price": "10000",
+        "cipher_ransom_growth": "1.5",
+        "cipher_ransom_days": 183
+      }
+    },
     "programs": {
       "variant": "arc1",
       "params": {

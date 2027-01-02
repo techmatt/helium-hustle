@@ -35,7 +35,7 @@ Meditation Garden's effect goes by its effectiveness instead ([buildings.md](bui
 pass that changes how many are unpaid) the processors resource is set to the sum of working
 buildings' `grant` effects (1 per working Data Center, 3 per Cryo one) plus the
 Cortex's `processors_add`; assignments are bounded by the active
-ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
+ones' grants, paid or not (programs.md), less what CIPHER holds ([cipher.md](cipher.md)). Launch Pads owned and pads are matched
 (shipments.md).
 
 **Buildings** (prices, Chorus Tech's growth cut and its floor, buying, `requires`, selling,

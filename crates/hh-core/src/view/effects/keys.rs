@@ -50,7 +50,7 @@ impl Target {
             Command(_) | Factor => "commands",
             Plain(t) => match t {
                 "Every building" | "Land" | "Storage" => "base",
-                "Promote commands" | "Fund commands" => "commands",
+                "Every command" | "Promote commands" | "Fund commands" => "commands",
                 "Income"
                 | "Launches"
                 | "Pad launches"
@@ -175,6 +175,7 @@ pub(super) const KEYS: &[KeyLine] = &[
     k("earth_tech_gain_mult", Plain("Earth Tech"), Some("earth_tech_points"), "Every gain", true),
     k("insight_carry_mult", Plain("Next timeline"), Some("insight"), "Insight carried", true),
     k("machine_output_mult", Output, None, "", true),
+    k("command_energy_cost_mult", Plain("Every command"), Some("energy"), "Energy cost", false),
 ];
 
 /// Every talent sum (`modules::cortex::TALENT_KEYS`): its target, icon, label, whether more

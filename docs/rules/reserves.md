@@ -22,6 +22,7 @@ held back now.
 |---|---|
 | The project drain, ships included, by set rates ([projects.md](projects.md), *Drain*): the stock it shares is what is on hand over the reserve | Building, land, research, commands' costs, upkeep |
 | Load Pads, by any line ([shipments.md](shipments.md), *Loading*), in whole units | A launch's energy and propellant (propellant loaded as cargo respects it) |
+| CIPHER's Autopay (666, [cipher.md](cipher.md)); a ransom paid by hand or by a line ignores it | |
 | The Mass Driver's loading | Science sent to Earth; excess production, which still funds projects with what is over a cap |
 
 So a build or a research item can take a stock below its reserve; then nothing in the first column

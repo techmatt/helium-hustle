@@ -162,7 +162,7 @@ pub fn names_exist(op: &Op) -> bool {
         Reading::Owned { building } => c.building(building).is_some(),
         Reading::IdeologyRank { axis } => crate::content::AXES.contains(&axis.as_str()) || var(axis),
         Reading::TechLevel { track } => c.earth_tech_track(track).is_some(),
-        Reading::Countdown { adversary } => crate::modules::adversaries::ADVERSARIES.contains(&adversary.as_str()),
+        Reading::Countdown { adversary } => crate::modules::adversaries::COUNTING.contains(&adversary.as_str()),
         Reading::AtlasNext { action } => crate::modules::atlas::ACTIONS.contains(&action.as_str()),
         Reading::Researched { research } => c.research_item(research).is_some(),
         Reading::Complete { project } => c.project(project).is_some() || var(project),
@@ -170,6 +170,8 @@ pub fn names_exist(op: &Op) -> bool {
         Reading::Completed { project } => c.project(project).is_some_and(|p| p.repeat.is_some()) || var(project),
         Reading::FreeProcessors
         | Reading::TotalProcessors
+        | Reading::CipherProcessors
+        | Reading::CipherAsk
         | Reading::FreeLand
         | Reading::Cores
         | Reading::IdlePads
@@ -224,6 +226,7 @@ pub fn names_exist(op: &Op) -> bool {
             | Verb::AssignProcessors
             | Verb::Retire
             | Verb::PayAtlas
+            | Verb::PayCipher
             | Verb::SetGameSpeed => true,
         },
         // 477: a share over 100% is no line any more.
@@ -279,7 +282,7 @@ pub(crate) fn check_reading(r: &Rules, reading: &Reading) -> Result<(), String> 
             return r.p.shipments.base_values.contains_key(good).then_some(()).ok_or_else(|| not_traded(good));
         }
         Reading::Countdown { adversary } => {
-            return crate::modules::adversaries::ADVERSARIES
+            return crate::modules::adversaries::COUNTING
                 .contains(&adversary.as_str())
                 .then_some(())
                 .ok_or_else(|| format!("unknown adversary {adversary:?}"));
@@ -305,6 +308,8 @@ pub(crate) fn check_reading(r: &Rules, reading: &Reading) -> Result<(), String> 
         }
         Reading::FreeProcessors
         | Reading::TotalProcessors
+        | Reading::CipherProcessors
+        | Reading::CipherAsk
         | Reading::AtlasAsk
         | Reading::FreeLand
         | Reading::Cores
@@ -629,8 +634,17 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         // 328: an `X = value` line's reading waits as an `if` reading it would.
         Op::Set { value: SetValue::Reading(w), .. } | Op::Lookup { key: ListKey::Reading(w), .. } => panel_locked(g, w),
         Op::Act { verb: Verb::PayAtlas, .. } => crate::modules::atlas::share_blocker(g).map(str::to_string),
-        Op::Act { verb: Verb::Fund | Verb::Research, target: Some(t), .. } if crate::modules::chorus::unsaid(g, t) => {
+        Op::Act { verb: Verb::PayCipher, .. } => {
+            cipher_locked(g).or_else(|| crate::modules::cipher::away(g).map(str::to_string))
+        }
+        Op::Act { verb: Verb::Research, target: Some(t), .. } if crate::modules::chorus::unsaid(g, t) => {
             chorus_locked(g)
+        }
+        // 666: nor what a project not in the game yet is.
+        Op::Act { verb: Verb::Fund, target: Some(t), .. }
+            if c.project(t).is_some_and(|p| crate::modules::projects::unsaid(g, p)) =>
+        {
+            Some(NOT_OPEN.to_string())
         }
         Op::Act { verb: Verb::Fund, .. } => (!r.p.programs.fund_verb).then(|| "the fund verb is off".to_string()),
         // 563: Metaprogramming is on sale in Act 1, which has no retirement by choice, no timeline
@@ -691,7 +705,12 @@ fn act_2_locked(g: &GameState) -> Option<String> {
 /// (664) Why a line on Chorus Tech waits before it opens. It names nothing of it: the player may
 /// have typed the words, the game has not said them yet.
 fn chorus_locked(g: &GameState) -> Option<String> {
-    (!crate::modules::chorus::open(g)).then(|| CHORUS_LOCKED.to_string())
+    (!crate::modules::chorus::open(g)).then(|| NOT_OPEN.to_string())
+}
+
+/// (666) The same for a line about CIPHER, before he is met.
+fn cipher_locked(g: &GameState) -> Option<String> {
+    (!crate::modules::cipher::met(g)).then(|| NOT_OPEN.to_string())
 }
 
 /// (431) Why a line reading `reading` is locked while its panel isn't open, if it is; (563) the
@@ -702,6 +721,9 @@ fn panel_locked(g: &GameState, reading: &Reading) -> Option<String> {
     }
     if matches!(reading, Reading::Cores) {
         return chorus_locked(g);
+    }
+    if reading.is_ciphers() {
+        return cipher_locked(g);
     }
     let panel = reading.panel().filter(|_| !panel_open(g, reading))?;
     let name = content().nav.iter().find(|t| t.id == panel).map_or(panel, |t| t.name.as_str());
@@ -845,6 +867,7 @@ fn check_act(
         Verb::Retire => (target.is_none(), false, Takes::No),
         Verb::Fund => (target.is_some_and(|p| variables::is_name(p) || c.project(p).is_some()), false, Takes::Optional),
         Verb::PayAtlas => (target.is_none(), false, Takes::Optional),
+        Verb::PayCipher => (target.is_none(), false, Takes::No),
         Verb::SetGameSpeed => (target.is_none(), false, Takes::Required),
     };
     // 359: one of the game's speeds, 0 being `pause`.
@@ -1088,8 +1111,9 @@ pub const META_LOCKED: &str = "requires Metaprogramming";
 /// (563) Why `retire`, `focus`, `pick`, `send science` and the timeline's number wait in Act 1.
 pub const ACT_2_LOCKED: &str = "requires Act 2";
 
-/// (664) Why a `pick` of Chorus Tech's and its cores wait until it opens.
-pub const CHORUS_LOCKED: &str = "not open yet";
+/// (664) Why a `pick` of Chorus Tech's and its cores wait until it opens; (666) and a `fund` line on a
+/// project the game doesn't name yet (`projects::unsaid`).
+pub const NOT_OPEN: &str = "not open yet";
 
 /// Metaprogramming is researched (452): programs run other programs and plan across runs. It
 /// opens its lines ([`needs_meta`]), the Variables panel and the startup program.

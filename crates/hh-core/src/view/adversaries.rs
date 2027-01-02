@@ -1,11 +1,12 @@
-//! The adversaries: the speculators (their countdown, crowds and next wave) and ATLAS (his
-//! countdown, effects, price and timeline).
+//! The adversaries: the speculators (their countdown, crowds and next wave), ATLAS (his
+//! countdown, effects, price and timeline) and CIPHER (the processors he holds).
 
 use serde::Serialize;
 
 use super::Text;
+use crate::content::{content, Project, ProjectReward};
 use crate::fx::Fx;
-use crate::modules::{atlas, research, shipments, speculators as waves};
+use crate::modules::{atlas, cipher, programs, projects, research, shipments, speculators as waves};
 use crate::rules::Rules;
 use crate::state::GameState;
 
@@ -207,6 +208,98 @@ pub(super) fn speculators(r: &Rules, g: &GameState) -> Option<SpeculatorsView> {
         removed: waves::removed_a_day(r, g),
         promote_removed: waves::promote_removal(g),
         forecast,
+    })
+}
+
+/// CIPHER (666, cipher.md), once met in the career.
+#[derive(Debug, Clone, Serialize)]
+pub struct CipherView {
+    /// He has noticed the player this timeline; the credits earned in it at which he does, those
+    /// from which his share is largest, and those earned so far.
+    pub noticed: bool,
+    pub start_credits: Fx,
+    pub full_credits: Fx,
+    pub credits: Fx,
+    /// His share of the processors now, whether or not a ransom lifts his hold, what it would be with
+    /// none of his projects done, and the smallest and the largest that can be (shares).
+    pub share: Fx,
+    pub full_share: Fx,
+    pub share_min: Fx,
+    pub share_max: Fx,
+    /// The processors he holds, of all there are, the fewest he leaves the player, and those he would take if the
+    /// ransom running ended now.
+    pub hacked: u32,
+    pub processors: u32,
+    pub leaves: u32,
+    pub returning: u32,
+    /// The days left of the ransom running (0: none), and how many one lasts.
+    pub ransom_left: u64,
+    pub ransom_days: u64,
+    /// The next ransom's price, and the one's after it.
+    pub price: Fx,
+    pub next_price: Fx,
+    /// It can be paid now.
+    pub can_pay: bool,
+    /// The Autopay switch is on, and the credits it keeps (the Credits reserve).
+    pub autopay: bool,
+    pub kept: Fx,
+    /// His hold is ended until this timeline ends.
+    pub ended: bool,
+    /// The projects that weaken him, in content order.
+    pub projects: Vec<CipherProjectView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CipherProjectView {
+    pub id: Text,
+    pub name: Text,
+    pub done: bool,
+    /// It can be funded now.
+    pub open: bool,
+}
+
+pub(super) fn cipher(r: &Rules, g: &GameState) -> Option<CipherView> {
+    if !cipher::met(g) {
+        return None;
+    }
+    let p = &r.p.cipher;
+    let noticed = cipher::noticed(g);
+    let now = |v: Fx| if noticed { v } else { Fx::ZERO };
+    let weakens = |x: &&Project| x.rewards.iter().any(|w| matches!(w, ProjectReward::WeakenCipher { .. }));
+    Some(CipherView {
+        noticed,
+        start_credits: p.start_credits,
+        full_credits: p.full_credits,
+        credits: cipher::credits(g),
+        share: now(cipher::share(r, g)),
+        full_share: now(cipher::full_share(r, g)),
+        share_min: p.share.lo,
+        share_max: p.share.hi,
+        hacked: cipher::hacked(g),
+        processors: programs::owned_processors(g),
+        leaves: p.leaves,
+        returning: cipher::returning(r, g),
+        ransom_left: cipher::ransom_left(g),
+        ransom_days: p.ransom_days,
+        price: cipher::price(r, g),
+        next_price: cipher::next_price(r, g),
+        can_pay: cipher::away(g).is_none()
+            && cipher::ransom_left(g) == 0
+            && g.amount(crate::modules::economy::CREDITS) >= cipher::price(r, g),
+        autopay: g.career.cipher.autopay,
+        kept: crate::modules::reserves::kept(r, g, crate::modules::economy::CREDITS),
+        ended: cipher::ended(g),
+        projects: content()
+            .projects
+            .iter()
+            .filter(weakens)
+            .map(|x| CipherProjectView {
+                id: &x.id,
+                name: &x.name,
+                done: projects::completed(g, &x.id),
+                open: projects::unlocked(r, g, x),
+            })
+            .collect(),
     })
 }
 

@@ -32,6 +32,7 @@ pub mod atlas;
 pub mod boredom;
 pub mod career;
 pub mod chorus;
+pub mod cipher;
 pub mod cortex;
 pub mod demand;
 pub mod dream;
@@ -104,6 +105,7 @@ pub static REGISTRY: &[&ModuleDef] = &[
     &demand::DEF,
     &speculators::DEF,
     &atlas::DEF,
+    &cipher::DEF,
     &programs::DEF,
     &dream::DEF,
     &projects::DEF,
@@ -129,6 +131,7 @@ pub struct Params {
     pub demand: demand::Params,
     pub speculators: speculators::Params,
     pub atlas: atlas::Params,
+    pub cipher: cipher::Params,
     pub programs: programs::Params,
     pub dream: dream::Params,
     pub projects: projects::Params,
@@ -160,6 +163,7 @@ impl Params {
             demand: demand::Params::new(&m("demand"))?,
             speculators: speculators::Params::new(&m("speculators"))?,
             atlas: atlas::Params::new(&m("atlas"))?,
+            cipher: cipher::Params::new(&m("cipher"))?,
             programs: programs::Params::new(&m("programs"))?,
             dream: dream::Params::new(&m("dream"))?,
             projects: projects::Params::new(&m("projects"))?,

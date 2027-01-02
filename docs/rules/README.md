@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **295** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **296** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md). The page's layout: [web/SCREEN.md](../../web/SCREEN.md); its views: `docs/ui/`.
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -38,7 +38,8 @@ as are content's base costs of buildings, commands, research and projects ([cost
 | `timeline` | `draft` | [timeline.md](timeline.md), [timeline-records.md](timeline-records.md) | Act 2's calendar, the arrival, the temporal reset; the timeline records and their wave bonus (timeline-records.md). |
 | `cortex` | `placeholder` | [cortex.md](cortex.md), [cortex-setups.md](cortex-setups.md) | Insight from Introspect, talent points, the Cortex tree and its talents; the Talents library and the planner (cortex-setups.md). |
 | `earth_tech` | `placeholder` | [earth_tech.md](earth_tech.md), [earth_tech_rows.md](earth_tech_rows.md) | Act 2's Earth Tech: tracks, the funnel, Proving Grounds, what carries; the rows (earth_tech_rows.md): the grid, upgrades, Tech level, track levers, how the special ones work (the list: [../tables/earth-tech.md](../tables/earth-tech.md)). |
-| `chorus` | `draft` | [chorus.md](chorus.md) | Chorus Tech, the one built piece of Act 3, a draft: when it opens, cores and where they come from, the picks. |
+| `chorus` | `draft` | [chorus.md](chorus.md) | Chorus Tech, a draft piece of Act 3: when it opens, cores and where they come from, the picks. |
+| `cipher` | `hold` | [cipher.md](cipher.md) | **Draft** CIPHER, the adversary who holds processors: his notice, his share, the ransom and Autopay, his projects, what each processor count shows. |
 | `scouts` | `draft` | [scouts.md](scouts.md), [production.md](production.md) | The swarm's scouts before the arrival, its intel; the alert level, shipyard output, the shipyards and ship tech (production.md). |
 | `arrival` | `waves` | [arrival.md](arrival.md), [arrival-fleets.md](arrival-fleets.md) | The arrival's three waves, repair between them, the fall or the mothership destroyed; a fleet's strength by color and what a wave leaves of it, ship costs. |
 
@@ -52,7 +53,7 @@ The order of a tick's steps and where each lives in code: [day.md](day.md).
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (14), buildings (22), commands (24), their groups (2, `command_groups.json`: Buy and Promote, 351),
-research (35), events (45: 17 the quest chain, 9 side quests), projects (29), 6 of them the Ships group's warship classes,
+research (35), events (46: 17 the quest chain, 9 side quests), projects (34), 6 of them the Ships group's warship classes,
 achievements (36) in 6 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), Earth Tech upgrades (42, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 18: when each panel's tile
 shows; display only) and the acts (`acts.json`, 2: each act's name and opening chain quest,
@@ -69,8 +70,8 @@ resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
 [shipments.md](shipments.md) `launch_pad`, `propellant`, `mass_driver`; [career.md](career.md) the
 `retirement` panel; [research.md](research.md) the `research` panel, the flags `fast_speeds`, `fastest_speed` (`programs::SPEED_FLAGS`); [projects-ships.md](projects-ships.md) the group `ships`;
 [programs-locked.md](programs-locked.md) the flags `program_logic`, `logic_if`, `metaprogramming`, [research.md](research.md) `programming`;
-[boredom.md](boredom.md) the flag `burnout`; [speculators.md](speculators.md) and [atlas.md](atlas.md) the adversaries
-`speculators` and `atlas`, `regolith` (Lunar fracking), the flag `atlas_met`; [ideology.md](ideology.md) the
+[boredom.md](boredom.md) the flag `burnout`; [speculators.md](speculators.md), [atlas.md](atlas.md) and [cipher.md](cipher.md) the adversaries
+`speculators`, `atlas` and `cipher`, `regolith` (Lunar fracking), the flags `atlas_met` and `cipher_met`; [ideology.md](ideology.md) the
 `ideologies` panel, the axes, each one's growth key (`ideology::growth_key`), which cuts land and which adds research (`LAND_AXIS`, `RESEARCH_AXIS`); [timeline.md](timeline.md) the flag `swarm_revealed`, [career.md](career.md) the flag `retired_in_act2`;
 [cortex.md](cortex.md) `insight`, the flag `introspect`, `insight_yield_mult`;
 [earth_tech.md](earth_tech.md) the `earth_lab` panel, the tracks' ids, `earth_tech_points`, `proving_grounds`, `scout_study`; [scouts.md](scouts.md) the flags `scouts_seen`, `swarm_jammer`, `telescope_alert`, `yards_fed`, the project `swarm_jammer` and the Earth Tech row `swarm_jammer_design` (production.md); [arrival.md](arrival.md) the flag `swarm_arrived`; the modifier keys

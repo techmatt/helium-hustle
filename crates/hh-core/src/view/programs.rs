@@ -26,6 +26,8 @@ pub struct ProgramView {
     pub entries: Vec<Entry>,
     /// Assigned processors.
     pub processors: u32,
+    /// (666) The processors CIPHER took out of it, which come back to it; not in `processors`.
+    pub hacked: u32,
     /// Of those, the ones running: fewer while Data Centers go unpaid.
     pub running: u32,
     /// The line the program's next day starts at, the pointer's or (645) one run again before it, and
@@ -563,7 +565,8 @@ pub fn reading_section(reading: &Reading) -> &'static str {
     }
     match reading {
         Reading::Amount { .. } | Reading::Percent { .. } => "Resources",
-        Reading::FreeProcessors | Reading::TotalProcessors | Reading::FreeLand | Reading::Cores => "Capacity",
+        Reading::FreeProcessors | Reading::TotalProcessors => "Capacity",
+        Reading::FreeLand | Reading::Cores => "Capacity",
         Reading::IdlePads | Reading::ReturningPads => "Pads",
         Reading::RunDay | Reading::RunNumber => "Run",
         Reading::PerDay { .. } => "Daily rate",
@@ -571,7 +574,11 @@ pub fn reading_section(reading: &Reading) -> &'static str {
         Reading::IdeologyRank { .. } => "Ideology rank",
         Reading::TechLevel { .. } => "Tech level",
         Reading::Demand { .. } | Reading::Speculators { .. } | Reading::WaveTarget { .. } => "Markets",
-        Reading::Countdown { .. } | Reading::AtlasAsk | Reading::AtlasNext { .. } => "Adversaries",
+        Reading::Countdown { .. }
+        | Reading::AtlasAsk
+        | Reading::AtlasNext { .. }
+        | Reading::CipherAsk
+        | Reading::CipherProcessors => "Adversaries",
         Reading::Year | Reading::YearsToArrival | Reading::AlertLevel | Reading::Timeline => "Calendar",
         Reading::Researched { .. } => "Research",
         Reading::Complete { .. } | Reading::Completed { .. } => "Projects",
@@ -591,6 +598,8 @@ pub(crate) fn reading_label(reading: &Reading) -> String {
         Reading::Amount { resource } | Reading::Percent { resource } => thing(resource),
         Reading::FreeProcessors => "Free processors".to_string(),
         Reading::TotalProcessors => "Total processors".to_string(),
+        Reading::CipherProcessors => "CIPHER processors".to_string(),
+        Reading::CipherAsk => "CIPHER ask".to_string(),
         Reading::FreeLand => "Free land".to_string(),
         Reading::Cores => "Free cores".to_string(),
         Reading::IdlePads => "Idle pads".to_string(),
@@ -608,6 +617,7 @@ pub(crate) fn reading_label(reading: &Reading) -> String {
         Reading::Demand { good } => format!("{} demand", thing(good)),
         Reading::Speculators { good } => format!("{} speculators", thing(good)),
         Reading::Countdown { adversary } if adversary == adversaries::ATLAS => "ATLAS countdown".to_string(),
+        Reading::Countdown { adversary } if adversary == adversaries::CIPHER => "CIPHER countdown".to_string(),
         Reading::Countdown { adversary } => format!("{} countdown", capitalize(adversary)),
         Reading::AtlasAsk => "ATLAS ask".to_string(),
         Reading::AtlasNext { action } => format!("ATLAS next {}", capitalize(&action.replace('_', " "))),
@@ -706,6 +716,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32], skip: bool) ->
             ProgramView {
                 entries: p.entries.clone(),
                 processors: p.processors,
+                hacked: cipher::hacked_from(g, i as u32),
                 running: running[i],
                 entry: p.next().0,
                 step: p.next().1,
@@ -912,6 +923,12 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
                     add_as(Reading::AtlasNext { action: a.to_string() }, None);
                 }
             }
+        }
+        // 666: CIPHER's, once he is met.
+        if crate::modules::cipher::met(g) {
+            add_as(Reading::Countdown { adversary: crate::modules::adversaries::CIPHER.to_string() }, None);
+            add_as(Reading::CipherAsk, None);
+            add_as(Reading::CipherProcessors, None);
         }
     }
     // 472: every research item and project the pickers list (shown now or earlier this career),
@@ -1184,6 +1201,10 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     // 306: ATLAS's share of new Insight, once he is met and Insight is open.
     if crate::modules::atlas::share_blocker(g).is_none() {
         out.push(v(Verb::PayAtlas, "Pay ATLAS", None, false, "percent"));
+    }
+    // 666: CIPHER's ransom, once he is met.
+    if crate::modules::cipher::met(g) {
+        out.push(v(Verb::PayCipher, "Pay CIPHER", None, false, "none"));
     }
     // 360: `load talents`, Metaprogramming's too, once the Cortex is open: each saved
     // talent setup's name.

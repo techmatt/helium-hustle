@@ -58,7 +58,8 @@ mod swarm;
 mod trade;
 
 pub use self::adversaries::{
-    AtlasEffectView, AtlasSpikeView, AtlasTimelineView, AtlasView, CrowdView, SpeculatorsView, WaveShareView, WaveView,
+    AtlasEffectView, AtlasSpikeView, AtlasTimelineView, AtlasView, CipherProjectView, CipherView, CrowdView,
+    SpeculatorsView, WaveShareView, WaveView,
 };
 pub use self::battle_ahead::{BattleAhead, WaveAhead};
 pub use self::battle_summary::{summarize as battle_summary, BattleSummary, EarthSide, Help, Row, SwarmSide};
@@ -237,9 +238,11 @@ pub struct View {
     pub readings: Vec<ReadingView>,
     /// The verbs an `act` line may use, with their slots' choices now.
     pub verbs: Shown<Vec<VerbView>>,
-    /// Processors the active buildings grant (what can be assigned).
+    /// Processors the active buildings grant, less those CIPHER holds (what can be assigned).
     pub processors: u32,
     pub processors_free: u32,
+    /// (666) Those CIPHER holds, in none of the counts beside it.
+    pub processors_hacked: u32,
     /// Assigned processors running today: fewer than assigned while Data
     /// Centers go unpaid (the shortfall off the last programs first).
     pub processors_running: u32,
@@ -283,6 +286,8 @@ pub struct View {
     pub speculators: Shown<Option<SpeculatorsView>>,
     /// ATLAS (306), once met in the career.
     pub atlas: Option<AtlasView>,
+    /// CIPHER (666), once met in the career.
+    pub cipher: Shown<Option<CipherView>>,
     /// Live overclocks by category, each named by its command (297: Stats showed the category's
     /// key; 516: one row a category, its bonus in all).
     pub overclocks: Vec<OverclockView>,
@@ -551,6 +556,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         verbs,
         processors: procs,
         processors_free: program_rules::free(g),
+        processors_hacked: crate::modules::cipher::hacked(g),
         processors_running: running.iter().sum(),
         pads: trade::pads(r, g),
         pad_math: Shown::new(skip, "pad_math", || trade::pad_math(r, g)),
@@ -581,6 +587,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         achievements: Shown::new(skip, "achievements", || stats::achievements(r, g)),
         speculators: Shown::new(skip, "speculators", || adversaries::speculators(r, g)),
         atlas: adversaries::atlas(r, g),
+        cipher: Shown::new(skip, "cipher", || adversaries::cipher(r, g)),
         overclocks: overclock_views(r, g),
         modifiers: Shown::new(skip, "modifiers", || MODIFIER_KEYS.iter().map(|&k| (k, modifier(r, g, k))).collect()),
         active_modifiers: Shown::new(skip, "active_modifiers", || effects::active_modifiers(r, g)),

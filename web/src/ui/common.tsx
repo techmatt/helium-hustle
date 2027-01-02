@@ -233,6 +233,7 @@ export const HAND_TEXT: Record<HandAct, string> = {
   research: 'achievements.hand_research',
   fund: 'achievements.hand_fund',
   atlas: 'achievements.hand_atlas',
+  cipher: 'achievements.hand_cipher',
   earth_tech: 'achievements.hand_earth_tech',
   chorus_tech: 'achievements.hand_chorus',
   talents: 'achievements.hand_talents',

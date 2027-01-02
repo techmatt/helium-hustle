@@ -27,7 +27,7 @@ Every per-rank effect is linear in the rank; a passive line does nothing at a ne
 |---|---|---|
 | 5 | project | AI Consciousness Act (15,000 Credits, 500 Circuit Boards, 1,000 Helium-3; funding it needs rank 2): Introspect makes 25% more Insight. Introspect relieves 0.1 boredom. Introspect costs 0.2 more Circuit Boards. |
 | 10 | passive | Dream Helium-3 cost −50%, while the rank is at least 10 |
-| 15 |  | Requires Act 3 |
+| 15 | project | Mind-Machine Interface (50,000 Credits, 1,500 Circuit Boards; funding it needs rank 7): Every command costs 20% less energy. Once a timeline, you get 1 core for Chorus Tech. |
 | 20 |  | Requires Act 4 |
 
 ## Rationalist
@@ -40,7 +40,7 @@ Every per-rank effect is linear in the rank; a passive line does nothing at a ne
 |---|---|---|
 | 5 | project | Universal Research Archive (30,000 Credits, 2,000 Science, 2,000 Ice; funding it needs rank 2): Research you bought earlier this timeline costs 50% less. +2 Science/day. |
 | 10 | passive | Earth Tech: Every gain +20%, while the rank is at least 10 |
-| 15 |  | Requires Act 3 |
+| 15 | project | Grand Synthesis (50,000 Credits, 1,500 Science; funding it needs rank 7): Every open Earth Tech track gets 40,000 Earth Tech, once. Once a timeline, you get 1 core for Chorus Tech. |
 | 20 |  | Requires Act 4 |
 
 ## The score each rank starts at

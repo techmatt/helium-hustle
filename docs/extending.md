@@ -103,12 +103,16 @@ module of its own with its params (as `speculators.rs` and `atlas.rs`), its stat
 speculators' `waves`) or `Career` (as ATLAS's `atlas`), its `countdown` reading
 (`programs/commands.rs`),
 `view/adversaries.rs`, the web's `ui/adversaries.tsx` (its card's body in a file of its own, as
-`SpeculatorsCard.tsx` and `AtlasCard.tsx`), `ui/Right.tsx` (its activity kinds, below), its
+`SpeculatorsCard.tsx`, `AtlasCard.tsx` and `CipherCard.tsx`), `ui/Right.tsx` (its activity kinds, below), its
 `--adv-<id>` colors in `style.css` with an `adv-<id>` row in `web/scripts/contrast.mjs`, its
 `content/panels.json` rows (its name, `adversaries.name_<id>`; a `term_help` for each labeled term), its
 portrait (`web/src/assets/adversaries/<id>.webp`), its system card with `shows` (docs/rules/events-display.md,
 *Cards*: the picture comes from the portrait, name and color), a page under `docs/rules/` and
-`docs/rulings/adversaries.md`. **A new activity kind** (`GameState::activity`) gets its
+`docs/rulings/adversaries.md`. Easily missed: its verb in `program_highlight.rs` (`VERBS`), what it uses or makes in
+`view/help.rs`, and the pages that name every adversary (`docs/rulings/retirement.md`, `docs/rulings/ui.md`, `docs/rules/events.md`,
+`docs/architecture-view.md`). Something that holds processors (666, `cipher.rs`) also meets `programs::{capacity, processors, free}` and the web's `Processors.tsx`. **A new kind of project
+reward** is a `ProjectReward` in `content/projects.rs` with its content check, its effect in `modules/projects/rewards.rs`, its sentence in
+`view/effects/sentences.rs`, an arm in `hh-sim`'s `effect_rows.rs` and a line in `docs/rules/projects-rewards.md`. **A new activity kind** (`GameState::activity`) gets its
 wording in `ui/Right.tsx`'s `describe` and its group and tone in `ACTIVITY_KINDS` (a new group
 also joins `ACTIVITY_GROUPS`); nothing checks either, and a kind with neither shows just its
 id's name under Other.

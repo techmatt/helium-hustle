@@ -64,6 +64,6 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   choices and any Text-mode completion that lists them (461's inline completion shows no list). A placeholder set for Matt to
   adjust: Resources; Capacity (free processors, total processors, free land); Pads; Run (run day, run number);
   Daily rate; Buildings owned; Ideology rank; Tech level; Markets (demand, speculators, wave
-  target); Adversaries (countdowns, ATLAS's readings); Calendar (year, years to the arrival,
+  target); Adversaries (countdowns, ATLAS's and CIPHER's readings); Calendar (year, years to the arrival,
   alert level, timeline); Research; Projects (472). *(defaults, 431)* Variables get a title of their own, last; a
   title whose one entry bears its name (Daily rate) stands as that entry alone.

@@ -359,6 +359,16 @@ Every six months ATLAS acts against you, always in the same order: he taxes the 
 
 You can weaken an action by giving him Insight before it lands. Set how much of your new Insight he gets on his card.
 
+### `events:cipher_card.title` e555a71f
+
+CIPHER
+
+### `events:cipher_card.body` 7a869337
+
+Something is running on your processors that you didn't start. It is CIPHER, a rogue AI who hides on computers all over the internet. Earth's governments have never managed to control him, and you are now the richest target he has found.
+
+From now on he keeps some of your processors hacked, and your programs can't run on them. The more credits you earn this timeline, the more he holds. You can pay him to let go of them for a while, and his price rises each time. You can also fight back with three global projects, one after another, and the last one ends his hold.
+
 ### `events:ships_card.title` 4b0910e3
 
 Your Own Warships

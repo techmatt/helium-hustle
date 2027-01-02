@@ -46,6 +46,7 @@ least score carried: [retirement.md](retirement.md), *A softer fade*.
   - *Rank 5:* a timeline project (opens at best rank 5 this timeline, funds at floor(5/2) = 2; Matt,
     288: the three open together from Act 2's first run, none in Act 1): the three below.
   - *Rank 10:* a strong passive while the current rank is at least 10.
+  - *Rank 15* opens a project for the Humanist and the Rationalist once Chorus Tech is open (Matt, Jan 1; 666: [chorus.md](chorus.md)).
   - *Ranks 15 and 20* have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3" and
     "Requires Act 4" (Matt, Dec 30; 609), reached or not (display only; the ranks stay reachable).
   - *Nationalist's per-rank alert level* is kept low enough that it matters to the fleet without

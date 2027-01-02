@@ -96,7 +96,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
     content()
         .projects
         .iter()
-        .filter(|p| !crate::modules::chorus::unsaid(g, &p.id))
+        .filter(|p| !projects::unsaid(g, p))
         .map(|p| ProjectView {
             id: &p.id,
             name: &p.name,
@@ -255,6 +255,12 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::FlagSet { flag } => format!("Needs {}", super::requires::flag(r, flag)),
         Condition::Retirements { count } => format!("Retire {count} times"),
         Condition::AdversaryPresent { adversary } => format!("Meet the {adversary}"),
+        Condition::AdversaryHere { after: Some(project), .. } => {
+            format!("Complete {} this timeline", name(project))
+        }
+        Condition::AdversaryHere { adversary, after: None } => {
+            format!("{} must notice you this timeline", super::requires::adversary(adversary))
+        }
         Condition::BoredomNearCap => {
             format!("Bring boredom to {}% of its cap", n(r.p.boredom.fumes_share * Fx::from_int(100)))
         }

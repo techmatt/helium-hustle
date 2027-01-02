@@ -131,6 +131,11 @@ titanium, science and circuit costs ([projects.md](projects.md), *Cost and the m
 | `artificial_cognition` | circuits 1000, credits 25000, science 2000, titanium 1000 | - |
 | `science_institute_grant` | credits 25000, science 1000 | 1.25 |
 | `core_reconstruction` | credits 100000, science 3000 | - |
+| `mind_machine_interface` | circuits 1500, credits 50000 | - |
+| `grand_synthesis` | credits 50000, science 1500 | - |
+| `trace_cipher` | circuits 1000, credits 50000, science 3000 | - |
+| `infiltrate_cipher` | circuits 2000, credits 100000, science 6000 | - |
+| `dismantle_cipher` | circuits 4000, credits 200000, science 12000 | - |
 | `orbital_drydock` | credits 25000, propellant 2000, titanium 1300 | 1.3 |
 | `fringe_institute` | credits 15000, science 800, titanium 1000 | - |
 | `ship_tender` | credits 53000, titanium 6000 | 1 |

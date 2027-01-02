@@ -31,7 +31,7 @@ pub struct Token {
 }
 
 /// The verbs a line can start with, beside the commands' names (`program_text::parse_plain`).
-const VERBS: [&str; 20] = [
+const VERBS: [&str; 21] = [
     "build",
     "buy land",
     "launch",
@@ -44,6 +44,7 @@ const VERBS: [&str; 20] = [
     "pick",
     "send science",
     "pay atlas",
+    "pay cipher",
     "research",
     "load",
     "load talents",

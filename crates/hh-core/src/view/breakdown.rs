@@ -203,6 +203,8 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             crate::modules::shipments::MASS_DRIVER => "Mass Driver",
             // (398) ATLAS's share of new Insight (`atlas::pay`), as the funnel's for Science.
             crate::modules::atlas::PAID_SOURCE => "Paid to ATLAS",
+            // (666) CIPHER's ransoms.
+            crate::modules::cipher::RANSOM_SOURCE => "Paid to CIPHER",
             // (594) What his Land tax took of the credits earned (`income::produce`).
             crate::modules::atlas::TAX_SOURCE => super::stock::LAND_TAX,
             crate::cheat::CHEAT_SOURCE => "Cheat Fountain",
@@ -344,6 +346,7 @@ mod tests {
             crate::modules::shipments::MASS_DRIVER,
             crate::modules::atlas::PAID_SOURCE,
             crate::modules::atlas::TAX_SOURCE,
+            crate::modules::cipher::RANSOM_SOURCE,
             crate::cheat::CHEAT_SOURCE,
         ];
         for key in bare {

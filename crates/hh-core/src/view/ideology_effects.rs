@@ -229,7 +229,9 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
         .map(|&m| {
             let revealed = ideology::revealed(g, axis, m);
             let project = content().projects.iter().find(|x| {
-                matches!(&x.unlock, crate::content::Condition::IdeologyRank { axis: a, rank: n } if a == axis && *n == m)
+                // 666: one that waits for Chorus Tech leaves its slot as an empty one until then.
+                crate::modules::projects::exists(g, x)
+                    && matches!(&x.unlock, crate::content::Condition::IdeologyRank { axis: a, rank: n } if a == axis && *n == m)
             });
             let designed = project.is_some() || m == p.passive_rank;
             let (text, label) = if let Some(x) = project {

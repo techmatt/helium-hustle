@@ -4,7 +4,9 @@
 use serde::Serialize;
 
 use super::{EarthTechView, Text};
-use crate::content::{content, ChorusEffect, ChorusPick, EarthTechTrack, ProjectReward, ResearchEffect, TechEffect};
+use crate::content::{
+    content, ChorusEffect, ChorusPick, Condition, EarthTechTrack, ProjectReward, ResearchEffect, TechEffect,
+};
 use crate::fx::Fx;
 use crate::modules::{atlas, chorus, earth_tech as et, economy, projects, research};
 use crate::rules::Rules;
@@ -37,6 +39,9 @@ pub struct CoreSource {
     pub done: bool,
     /// Its price now, by resource id (none once done, nor for a row).
     pub costs: Vec<(Text, Fx)>,
+    /// (666) What it still waits for, where it is listed before it opens (Dismantle CIPHER, once he
+    /// is met).
+    pub waits: Option<String>,
     /// Where an Earth Tech row is, and how far its track is from it.
     pub row: Option<CoreRow>,
 }
@@ -97,7 +102,10 @@ fn sources(r: &Rules, g: &GameState) -> Vec<CoreSource> {
         let gives: u32 =
             p.rewards.iter().map(|w| if let ProjectReward::Cores { amount } = w { *amount } else { 0 }).sum();
         let done = projects::finished(g, p);
-        if gives > 0 && (done || projects::unlocked(r, g, p)) {
+        let open = projects::unlocked(r, g, p);
+        // 666: an adversary's is listed from the day he is met.
+        let met = matches!(p.unlock, Condition::AdversaryHere { .. }) && !projects::unsaid(g, p);
+        if gives > 0 && (done || open || met) {
             let costs = projects::cost_ids(p).into_iter().map(|res| (res, projects::cost(r, g, p, res)));
             out.push(CoreSource {
                 kind: "project",
@@ -106,6 +114,7 @@ fn sources(r: &Rules, g: &GameState) -> Vec<CoreSource> {
                 gives,
                 done,
                 costs: if done { Vec::new() } else { costs.collect() },
+                waits: (!done && !open).then(|| super::projects::condition_text(r, &p.unlock)),
                 row: None,
             });
         }
@@ -122,6 +131,7 @@ fn sources(r: &Rules, g: &GameState) -> Vec<CoreSource> {
                 gives,
                 done,
                 costs: if done { Vec::new() } else { vec![("science", research::price(r, g, x))] },
+                waits: None,
                 row: None,
             });
         }
@@ -138,6 +148,7 @@ fn sources(r: &Rules, g: &GameState) -> Vec<CoreSource> {
                     gives,
                     done: et::reached(g, &u.id),
                     costs: Vec::new(),
+                    waits: None,
                     row: Some(CoreRow {
                         track: &t.name,
                         level: u.row,
@@ -186,7 +197,11 @@ fn says(r: &Rules, g: &GameState, tech: Option<&EarthTechView>, p: &ChorusPick) 
             vec![say("chorus.pick_both_ways", [("count", whole(met as i64))])]
         }
         ChorusEffect::Modifier { value, .. } => {
-            vec![say("chorus.pick_resonant_machines", [("percent", hundred(*value - Fx::ONE))])]
+            let percent = hundred(*value - Fx::ONE);
+            // Each has its own row (`Content::check_chorus`).
+            let row = format!("chorus.pick_{}", p.id);
+            let row = crate::content::panel_texts().iter().find(|t| t.id == row);
+            row.map(|t| say(&t.id, [("percent", percent)])).into_iter().collect()
         }
         ChorusEffect::TalentPoints { amount } => vec![say("chorus.pick_clear_mind", [("points", whole(*amount))])],
         ChorusEffect::BuildingGrowthCut { amount } => {

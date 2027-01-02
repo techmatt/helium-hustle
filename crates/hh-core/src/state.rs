@@ -184,6 +184,10 @@ pub(crate) fn slot<'m, V: Default>(map: &'m mut BTreeMap<String, V>, key: &str) 
 #[serde(deny_unknown_fields)]
 pub struct RunStats {
     pub credits_earned: Fx,
+    /// (666) Those of them paid as a fixed amount (`income::fixed_credits`), which move no record. Absent
+    /// while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub fixed_credits: Fx,
     pub shipments: u32,
     pub buildings_built: u32,
     pub research_completed: u32,
@@ -265,6 +269,8 @@ pub enum HandAct {
     Fund,
     /// The share of Insight that goes to ATLAS.
     Atlas,
+    /// (666) CIPHER's ransom, paid, or the Autopay switch.
+    Cipher,
     /// The funnel, the focused tracks or a "Pick one" upgrade.
     EarthTech,
     /// (664) A pick of Chorus Tech's.
@@ -647,6 +653,10 @@ pub struct Run {
     /// other (`events::run_standing`). Absent when none was.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quest_at_start: Option<String>,
+    /// (666) The processors CIPHER holds: a run's, so a new one starts with its own share taken.
+    /// Absent while he holds none.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub hacked: Hacked,
 }
 
 /// One scope's projects: progress toward the next completion, and how many
@@ -800,6 +810,10 @@ pub struct Career {
     /// untouched.
     #[serde(default, skip_serializing_if = "is_default")]
     pub atlas: Atlas,
+    /// CIPHER, the third adversary (666, cipher.md): whether he has noticed the player, and his ransom. Kept across
+    /// retirements, cleared as a timeline ends. Absent until he does.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub cipher: Cipher,
 }
 
 /// (376) What has been unlocked at any point this career, by kind (content ids), noted each
@@ -820,6 +834,48 @@ pub struct Unlocked {
     pub tracks: BTreeSet<String>,
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub resources: BTreeSet<String>,
+}
+
+/// CIPHER's state (666, docs/rules/cipher.md), all of it the timeline's; the processors he holds are the
+/// run's ([`Hacked`]).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Cipher {
+    /// The timeline day he noticed the player; absent before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub noticed: Option<u64>,
+    /// The days left of the ransom running (0: none).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub ransom: u64,
+    /// The ransoms paid this timeline, each making the next one dearer.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub paid: u32,
+    /// The player's Autopay switch.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub autopay: bool,
+}
+
+/// The processors CIPHER holds, each to go back where it was.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Hacked {
+    /// Program -> the processors taken out of it.
+    pub taken: BTreeMap<u32, u32>,
+    /// Those taken that no program held.
+    pub free: u32,
+    /// The processors there were as they were last counted: more now are new ones (`cipher::recount`).
+    pub of: u32,
+    /// His share before his projects' cut, as of the last day's end (0: he isn't holding any).
+    pub share: Fx,
+    /// Those he leaves the player, whatever his share (`cipher_leaves` as he took it).
+    pub leaves: u32,
+}
+
+impl Hacked {
+    /// The processors he holds.
+    pub fn count(&self) -> u32 {
+        self.taken.values().fold(self.free, |a, n| a.saturating_add(*n))
+    }
 }
 
 /// ATLAS's state (477, docs/rules/atlas.md).

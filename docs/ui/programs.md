@@ -133,7 +133,7 @@ Blocks' Build, Research and Fund dropdowns list their choices under `<optgroup>`
 the Buildings, Research and Projects panels' sections in their order (`pickerGroups.ts`). The game screen's right column keeps the running program, its
 processors (−/+) and Reset, and an **Editor** link opening the Programs view on its tab, once Programming opens that view. The
 view's own tabs end with the same ⚙N badge, and the open tab's "N assigned (M free) − +"
-sits beside Restart and Clear (418; `Processors.tsx`, one component for both places).
+sits beside Restart and Clear (418; `Processors.tsx`, one component for both places; what CIPHER holds: [../rules/cipher.md](../rules/cipher.md)).
 
 **Clear** (443) empties the open tab at once, running or paused, a Text draft with it; the tab
 then reads plain "Program B" and no row is tinted. In Text it deletes as typing would, so the

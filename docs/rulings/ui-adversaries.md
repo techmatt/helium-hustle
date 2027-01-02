@@ -68,6 +68,11 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   the slider; the later ones at today's land and the share of the last price paid, or this one's
   once higher. Overlapping spikes stay readable in both themes. *Default (477):* three colors of
   his own (`--atlas-land`, `--atlas-grid`, `--atlas-frack`), told apart by the color-blind too.
+- **CIPHER's card (Matt, Jan 1; 666, a draft).** It shows how many processors he holds and his share, what the share grows with, the
+  price now and the next one, the days left of a ransom, a Pay button, and the Autopay switch, whose text says plainly that every
+  payment raises the next price. Held processors show greyed with his mark wherever processors are counted, and "free" never
+  includes one. No painted art: a plain emblem for now, in rose (`--adv-cipher`). Before he is met nothing hints at him.
+  *Defaults (666):* the tracker's row shows the days left of a ransom, else how many he holds; his three projects are listed on the card.
 - **Active adversaries first (Matt, Dec 20; 418).** The view lists the cards whose status
   reads Active first (scouts here; ATLAS has noticed you this timeline;
   speculators are on some market), then the rest (Gathering, Away); each group keeps the standing

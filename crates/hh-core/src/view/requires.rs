@@ -138,6 +138,12 @@ pub fn event_words(r: &Rules, e: &Event) -> Vec<String> {
     vec![event_gate(r, e), condition(r, &e.condition), super::projects::condition_text(r, &e.condition)]
 }
 
+/// An adversary's name, as its card has it (`adversaries.name_<id>`).
+pub(super) fn adversary(id: &str) -> String {
+    let row = format!("adversaries.name_{id}");
+    crate::content::panel_texts().iter().find(|t| t.id == row).map_or(id.to_string(), |t| t.text.clone())
+}
+
 /// A condition's words: the common ones short, the rest as a project card says them.
 pub fn condition(r: &Rules, c: &Condition) -> String {
     match c {
@@ -163,7 +169,11 @@ pub fn condition(r: &Rules, c: &Condition) -> String {
         Condition::AdversaryPresent { adversary } if adversary == crate::modules::adversaries::SPECULATORS => {
             "a wave of speculators this run".to_string()
         }
-        Condition::AdversaryPresent { .. } => "ATLAS noticing you".to_string(),
+        Condition::AdversaryPresent { adversary } => format!("{} noticing you", self::adversary(adversary)),
+        Condition::AdversaryHere { after: Some(project), .. } => name(project),
+        Condition::AdversaryHere { adversary, after: None } => {
+            format!("{} noticing you this timeline", self::adversary(adversary))
+        }
         // 493: a ship by the Earth Tech row that opens it.
         Condition::EarthBuilds { ship } => {
             let opens = |e: &TechEffect| matches!(e, TechEffect::Ship { ship: s } if s == ship);

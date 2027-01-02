@@ -14,7 +14,7 @@ stand against the Library, its source or inline mark, its draft flag and its und
 from its top (`Program::rewind`: no days done, no pass results or notes), `start_processors` go on
 the first (436) and the rest start free. A kept line this run has locked is skipped as any locked line.
 
-**Processors.** All programs together may hold at most the processors the *active* Data
+**Processors.** (What CIPHER holds of them runs nothing and is counted apart: [cipher.md](cipher.md).) All programs together may hold at most the processors the *active* Data
 Centers grant (1 each, a Cryo Data Center 3, paid or not) plus the Cortex's `processors_add`. When that drops (a Data Center sold or set inactive),
 assignments are cut from the last program first. A processor gained mid-run (a new Data
 Center) starts unassigned. Each day at most the processors resource (economy.md: 1 per

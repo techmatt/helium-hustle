@@ -152,6 +152,8 @@ pub struct NextRunView {
     /// Their rule with this run counted, as [`CareerView::starting_credits_rule`] is without it.
     pub starting_credits_rule: String,
     pub credits_to_raise: Option<Fx>,
+    /// (666) What this run has earned toward them: a project's fixed credits don't count.
+    pub credits_toward: Fx,
     /// Each axis's starting score and rank (carried through the gap).
     pub ideology: Vec<AxisView>,
     /// (521) Days would pass before the next run, so the scores fade: false on the arrival's
@@ -175,6 +177,7 @@ pub(super) fn next_run(r: &Rules, g: &GameState) -> NextRunView {
         starting_credits: career::starting_credits(r, &after),
         starting_credits_rule: stipend_rule(r, after.career.best_run_credits),
         credits_to_raise: career::credits_to_raise(r, g),
+        credits_toward: career::record_credits(&g.run.stats),
         ideology: axes(r, &after),
         ideology_fades: career::gap_passes(r, g) > 0,
         ideology_min: r.p.ideology.carry_min,
@@ -227,6 +230,8 @@ pub struct StartRow {
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct NextStart {
     pub rows: Vec<StartRow>,
+    /// (666) Of its processors, those CIPHER holds from the start.
+    pub hacked: u32,
     /// The years between the runs; none without a calendar (Act 1).
     pub away: Option<AwayView>,
 }
@@ -278,7 +283,7 @@ pub(crate) const STIPEND: &str = "Selene stipend";
 pub fn next_start(r: &Rules, g: &GameState) -> NextStart {
     use career::starts::{Kind, Origin, Part};
     let c = content();
-    let best = g.career.best_run_credits.max(g.run.stats.credits_earned);
+    let best = g.career.best_run_credits.max(career::record_credits(&g.run.stats));
     let label = |p: &Part| match &p.origin {
         Origin::EveryRun => "Every run".to_string(),
         // 493: with no days to pass before the arrival, or from it on, nothing fades.
@@ -345,7 +350,7 @@ pub fn next_start(r: &Rules, g: &GameState) -> NextStart {
         row.amount += p.amount;
         row.parts.push(super::swarm::PartView { label: label(p), amount: p.amount });
     }
-    NextStart { rows, away: away(r, g, &after) }
+    NextStart { rows, hacked: crate::modules::cipher::hacked(&after), away: away(r, g, &after) }
 }
 
 /// A row's reward as the player reads it (534): `{share}` and `{was}` are the share of Insight

@@ -25,6 +25,14 @@ at 0), and `n` times each starting building; the two Earth Tech amounts, `focus_
 - `earth_tech_per_day`: `amount` × completions a day to Earth Tech `track` while it is
   open, gap days too, not counted as made ([earth_tech.md](earth_tech.md); 248).
 - `cores` (664): `amount` of Chorus Tech's cores this timeline, from a project done once in it ([chorus.md](chorus.md)).
+- **Fixed rewards** (666, Matt): each is the amount its row gives, and nothing multiplies it: no talent, rank, pick, record or
+  Theorem. None moves a record, and each card says it as one plain number (`projects::grant_fixed`).
+  - `give_once`: `amount` of `resource` at the completion, added to the stock and counted as nothing made.
+  - `earth_tech_once`: `amount` points of Earth Tech at the completion, `to` the `ticked` tracks, split evenly (every open one
+    with none ticked), or `each_open` track, that much on each; not counted as made.
+  - `fixed_credits_per_day`: `amount` credits each day of a run while complete, from the day after. They count as credits
+    earned, so toward speculators and CIPHER, but not in the credit record or the career's best run; ATLAS's Land tax doesn't touch them.
+- `weaken_cipher` (666): CIPHER holds `part`/`of` less, at once ([cipher.md](cipher.md)).
 - `earth_research_per_day` (444): `amount` × completions a day more of Earth's own research in
   all, split evenly over the open tracks with passive growth: part of passive, so Focus
   redirects its share and it runs in the gaps ([earth_tech.md](earth_tech.md), *Passive*).

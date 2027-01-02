@@ -162,6 +162,12 @@ pub fn starting_credits(r: &Rules, g: &GameState) -> Fx {
     stipend_for(r, g.career.best_run_credits)
 }
 
+/// The credits of a run that count toward the career's best run: all it earned but the fixed ones
+/// (666, Matt: a fixed reward moves no record).
+pub fn record_credits(s: &crate::state::RunStats) -> Fx {
+    s.credits_earned - s.fixed_credits
+}
+
 /// The stipend a best run of `credits` gives ([`starting_credits`]).
 fn stipend_for(r: &Rules, credits: Fx) -> Fx {
     (credits * r.p.career.credits_bonus_fraction).floor_whole().max(r.p.career.credits_bonus_min)
@@ -432,6 +438,8 @@ fn new_run_noted(r: &Rules, g: &mut GameState, mut ledger: Option<&mut Ledger>) 
     // (`start_processors`), the rest free.
     let procs = super::programs::start_processors(r, g);
     g.run.programs = super::programs::new_programs(r, programs, procs);
+    // 666: CIPHER's share of a new base, the free ones first.
+    super::cipher::run_start(r, g);
     super::demand::init(r, g);
     super::speculators::init(r, g);
     g.run.boredom_phase = super::boredom::phase(r, 0);
@@ -575,7 +583,7 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     // Act 1's one run sets no best-run record (288).
     if !act1_end {
         c.best_run_days = c.best_run_days.max(day);
-        c.best_run_credits = c.best_run_credits.max(s.credits_earned);
+        c.best_run_credits = c.best_run_credits.max(record_credits(&s));
         c.best_run_shipments = c.best_run_shipments.max(s.shipments);
         c.peak_power = c.peak_power.max(s.peak_energy);
     }
@@ -648,7 +656,9 @@ fn gap(r: &Rules, g: &mut GameState) {
         }
     }
     // ATLAS's cycle runs on only with a calendar (`timeline::on_retire` moves it, after this).
-    super::atlas::gap_days(r, g, if g.saga.timeline.is_some() { days } else { 0 });
+    let calendar = if g.saga.timeline.is_some() { days } else { 0 };
+    super::atlas::gap_days(r, g, calendar);
+    super::cipher::pass(g, calendar);
     g.career.gap_days += days;
 }
 

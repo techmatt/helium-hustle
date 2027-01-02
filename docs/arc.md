@@ -15,7 +15,7 @@ and in some tests, web/scripts, and scenario descriptions: a renumbering greps e
 
 The acts, by name (`content/acts.json`, display only: Story's chapter bands and the scene cards):
 Act 1 First Light (1.1) and Act 2 The Arrival (2.1 The Lunar Frontier). Later acts live only in the
-design doc, in its *Act 3* and *Acts 4-5* tabs ([storyline.md](storyline.md) links it), but for one piece of Act 3: see the end.
+design doc, in its *Act 3* and *Acts 4-5* tabs ([storyline.md](storyline.md) links it), but for the pieces of Act 3 at the end.
 
 ## Act 1: the lunar operation (draft-playable)
 
@@ -61,7 +61,7 @@ summary.
 Placeholder choices (049), all for Matt to keep or replace:
 
 - **Milestones (Matt, Dec 7; 283, replacing the rank-5 major ranks).** Each axis's milestone ranks give
-  one thing each, ranks 15 and 20 nothing yet ([rules/ideology.md](rules/ideology.md), *Milestones*). Every
+  one thing each, rank 15 a draft project on two axes (*Act 3* below) and rank 20 nothing yet ([rules/ideology.md](rules/ideology.md), *Milestones*). Every
   rank also moves the axis's outputs, boredom tool and passive ([rules/ideology.md](rules/ideology.md)).
 - **Techniques.** Speculators: Arbitrage Engines remove some from every market a day (more with
   Speculator Analysis), Speculator Dossier spaces their waves out, and Promote answers
@@ -86,9 +86,11 @@ run.
 The calendar, the main quest line (2.1-2.9) and side quests (2.a-2.i), what Act 2's first run
 opens and the story's beats as built: [arc-act2.md](arc-act2.md).
 
-## Act 3: one piece built (draft)
+## Act 3: the pieces built (drafts)
 
-**Chorus Tech** (664, [rules/chorus.md](rules/chorus.md)) is the one built piece of Act 3: from the timeline after the
-career's first win over the Resonator, cores buy a few strong picks for the timeline. Its card, The Chorus, is the act's
-only text in the game. The act has no quest, scene or chapter band: the main quest line still ends at "To be continued",
-and the arrival still ends with wave 3.
+**Chorus Tech** (664, [rules/chorus.md](rules/chorus.md)): from the timeline after the
+career's first win over the Resonator, cores buy a few strong picks for the timeline. Its card, The Chorus, and
+its projects' are all the act's text. The act has no quest, scene or chapter band: the main quest line still ends at "To be continued",
+and the arrival still ends with wave 3. With it come the Humanist's and the Rationalist's rank 15 projects (666).
+
+**CIPHER** (666, [rules/cipher.md](rules/cipher.md)), the third adversary, comes in any timeline, from Act 2 on, that earns enough credits.

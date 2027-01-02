@@ -28,7 +28,7 @@ import { atlasPercent } from './AtlasCard';
 import { openPrograms } from './views';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
-import { ProcBadge, ProcControl } from './Processors';
+import { ProcBadge, ProcControl, hackedTip } from './Processors';
 import { typeName } from './spaceDraw';
 import { waveLine } from './speculatorText';
 import { questHelp, tip } from './helpText';
@@ -188,7 +188,7 @@ function Programs({
             data-program={i}
             aria-selected={i === program}
             class={q.processors > 0 ? 'running' : 'idle'}
-            {...tip(q.status ? saidText(q.status.tip, ' · ') : panelText('programs.no_processors', { program: slotLetter(i) }))}
+            {...tip(q.hacked > 0 && !q.status ? hackedTip(v, i) : q.status ? saidText(q.status.tip, ' · ') : panelText('programs.no_processors', { program: slotLetter(i) }))}
             onClick={() => setProgram(i)}
           >
             {/* The light: how yesterday's runs went (the engine's judgment and hover, which
@@ -196,7 +196,7 @@ function Programs({
                 slot with no processors shows its letter alone, so the active ones stand out. */}
             {q.status && <span class={`prog-light ${q.status.light}`} data-light={q.status.light} />}
             {slotLetter(i)}
-            <ProcBadge n={q.processors} />
+            <ProcBadge v={v} program={i} />
           </button>
         ))}
       </div>
@@ -269,6 +269,10 @@ const ACTIVITY_KINDS: Record<string, { group: string; tone?: 'bad' | 'info' | 'p
   atlas_land_tax: { group: 'adversaries', tone: 'bad' },
   atlas_grid_disruption: { group: 'adversaries', tone: 'bad' },
   atlas_lunar_fracking: { group: 'adversaries', tone: 'bad' },
+  cipher_met: { group: 'adversaries', tone: 'bad' },
+  cipher_takes: { group: 'adversaries', tone: 'bad' },
+  cipher_gives: { group: 'adversaries' },
+  cipher_paid: { group: 'adversaries', tone: 'plain' },
   // The swarm (619): its scouts and its waves.
   scouts: { group: 'adversaries', tone: 'bad', good: /^(destroyed|cleared)_/ },
   battle: { group: 'adversaries', tone: 'bad', good: /^won_/ },
@@ -411,6 +415,11 @@ function tone(a: Activity): 'good' | 'bad' | 'info' | 'plain' {
   return kind?.good?.test(a.id) ? 'good' : (kind?.tone ?? 'good');
 }
 
+/** A number of processors, in CIPHER's lines (666). */
+function processorsText(n: string | null | undefined): string {
+  return Number(n) === 1 ? panelText('activity.processors_one') : panelText('activity.processors_many', { count: num(n ?? '0', 0) });
+}
+
 /** An ATLAS action's size as it landed (477), as his card says it. */
 function atlasSize(a: Activity): string {
   return atlasPercent(a.amount ?? '0');
@@ -439,6 +448,15 @@ function describe(v: View, a: Activity): ComponentChildren {
       return panelText('activity.atlas_grid', { share: atlasSize(a), days: num(a.quantity ?? '0', 0) });
     case 'atlas_lunar_fracking':
       return panelText('activity.atlas_fracking', { share: atlasSize(a), days: num(a.quantity ?? '0', 0) });
+    // CIPHER (666): met, each time he holds more or fewer processors, and each ransom.
+    case 'cipher_met':
+      return panelText('activity.cipher_notices', { credits: num(a.amount ?? '0', 0) });
+    case 'cipher_takes':
+      return panelText('activity.cipher_takes', { count: processorsText(a.amount), total: num(a.quantity ?? '0', 0) });
+    case 'cipher_gives':
+      return panelText('activity.cipher_gives', { count: processorsText(a.amount), total: num(a.quantity ?? '0', 0) });
+    case 'cipher_paid':
+      return panelText('activity.cipher_paid', { price: num(a.amount ?? '0', 0), days: num(a.quantity ?? '0', 0) });
     case 'quest':
       return panelText('activity.quest_complete', { name: name(v, a.id) });
     case 'achievement':

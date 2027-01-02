@@ -60,6 +60,7 @@ const PAIRS = [
   ['axis-rationalist', ['panel', 'card']],
   ['adv-speculators', ['panel', 'card', 'hover']],
   ['adv-atlas',['panel', 'card', 'hover']],
+  ['adv-cipher', ['panel', 'card', 'hover']],
   // 477: ATLAS's timeline's lines, marks and not text: 3:1.
   ...['land', 'grid', 'frack'].map((k) => [`atlas-${k}`, ['card'], 3]),
   ['adv-swarm', ['panel', 'card', 'hover']],

@@ -44,6 +44,14 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
         }
         Reading::FreeProcessors => Some(Fx::from_int(i64::from(free(g)))),
         Reading::TotalProcessors => Some(Fx::from_int(i64::from(capacity(g)))),
+        Reading::CipherProcessors => {
+            use crate::modules::cipher;
+            cipher::met(g).then(|| Fx::from_int(i64::from(cipher::hacked(g))))
+        }
+        Reading::CipherAsk => {
+            use crate::modules::cipher;
+            cipher::met(g).then(|| if cipher::away(g).is_none() { cipher::price(r, g) } else { Fx::ZERO })
+        }
         // 328: a variable's current value (nothing for one not in the table); 487: a resource's
         // stock, no number for another name.
         Reading::Variable { name } => match g.run.variables.get(name)? {
@@ -89,6 +97,8 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
         Reading::Countdown { adversary } => {
             let days = if adversary == crate::modules::adversaries::ATLAS {
                 crate::modules::atlas::countdown(g)
+            } else if adversary == crate::modules::adversaries::CIPHER {
+                crate::modules::cipher::away(g).is_none().then(|| crate::modules::cipher::ransom_left(g))
             } else {
                 // 651 (Matt): nothing before the career has met them.
                 crate::modules::speculators::met(g).then_some(g.run.waves.left)
@@ -282,6 +292,10 @@ fn held(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
     }
     if let Op::Act { verb: Verb::Research, target: Some(item), amount, .. } = op {
         return (item == CHEAPEST).then(|| crate::modules::research::cheapest(r, g, below(*amount)).is_none());
+    }
+    // 666: `pay cipher`'s goal is a ransom running.
+    if let Op::Act { verb: Verb::PayCipher, .. } = op {
+        return Some(crate::modules::cipher::ransom_left(g) > 0);
     }
     let Progress { have, target } = progress(r, g, op)?;
     // 470: a one-resource `fund` line's own ends.
@@ -876,6 +890,20 @@ fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str, why: &mut O
                 return LineOutcome::Done;
             }
             ok(atlas::set_share(g, want))
+        }
+        // 666: the ransom, once: done while one runs; short of it, as a command short of its cost.
+        Verb::PayCipher => {
+            use crate::modules::{cipher, economy};
+            if cipher::ransom_left(g) > 0 {
+                return LineOutcome::Done;
+            }
+            let needs = BTreeMap::from([(economy::CREDITS.to_string(), cipher::price(r, g))]);
+            if let Some(s) = economy::scarcest(g, &needs) {
+                g.run.today.shorts.insert(short.to_string(), s);
+                economy::note_unmet(g, &needs);
+                return LineOutcome::Failed;
+            }
+            ok(cipher::pay(r, g))
         }
         // 663: a resource's reserve, or the switch for all of them: the player's own settings.
         Verb::Reserve => {

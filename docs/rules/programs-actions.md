@@ -13,7 +13,7 @@ Part of the `programs` module ([programs.md](programs.md): lines, processors,
 | `restart_program {program}` (377, the Programs view's Restart) | no such program |
 | `retry_line {program, line}` (645, *A broken load run again*) | no such program or line; a block line, a free one or one locked now |
 | `undo_clear {program, at}` (443: an emptied tab's lines back, from the top, with the source or inline mark they had: clear `at` of its list, null its latest; that clear and any after it leave the list) | no such program; a tab with lines; no clear to undo ([programs-library.md](programs-library.md)) |
-| `set_processors {program, processors}` | no such program, or the other programs' processors plus this number exceed what the active Data Centers grant |
+| `set_processors {program, processors}` | no such program, or the other programs' processors plus this number exceed what the active Data Centers grant, less those CIPHER holds ([cipher.md](cipher.md)) |
 | `save_loadout {program, slot, name}` (`slot` null: a new slot, or the first of that name) | no such program or slot; an empty program; a blank or overlong name |
 | `load_loadout {loadout, program}` | no such loadout or program; lines `set_program` refuses |
 | `rename_loadout {loadout, name}` / `delete_loadout {loadout}` | no such loadout; a blank or overlong name, or one another loadout has (620: a rename follows into the `load` lines, [programs-library.md](programs-library.md), *Renaming*; deleting moves later slots up) |

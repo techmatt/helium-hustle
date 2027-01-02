@@ -1,14 +1,15 @@
 // The adversaries: the Adversaries view (one card per adversary seen in the career) and
-// the left column's tracker (a row for the speculators once seen, for ATLAS once met and for
-// the scouts here). The engine counts (docs/rules/speculators.md, atlas.md, scouts.md); this
-// file only words and lays out what the view sends. The speculators' and ATLAS's card bodies:
-// `SpeculatorsCard.tsx`, `AtlasCard.tsx`.
+// the left column's tracker (a row for the speculators once seen, for ATLAS and CIPHER once
+// met and for the scouts here). The engine counts (docs/rules/speculators.md, atlas.md, cipher.md,
+// scouts.md); this file only words and lays out what the view sends. The card bodies:
+// `SpeculatorsCard.tsx`, `AtlasCard.tsx`, `CipherCard.tsx`.
 
 import { Fragment, type ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { View } from '../engine';
 import { intelMult, yearOf } from '../format';
 import { AtlasBody } from './AtlasCard';
+import { CipherBody } from './CipherCard';
 import { SpeculatorsBody } from './SpeculatorsCard';
 import { AdvStatus, PanelHeader, PanelLine, Section } from './common';
 import { PORTRAITS, Portrait, adversaryName, toneOf } from './adversaryLook';
@@ -33,7 +34,7 @@ function SpeculatorsCard({ v }: { v: View }) {
 /** The Adversaries view: a card for each adversary seen in the career, kept once seen;
  * nothing unseen is telegraphed (ui.md). 418: the cards whose status reads Active come first
  * (scouts here, ATLAS has noticed you, speculators on some market), then the rest; each group
- * keeps the standing order (the swarm, ATLAS, the speculators).
+ * keeps the standing order (the swarm, ATLAS, CIPHER, the speculators).
  * 429: while the pointer is over the panel the cards keep their places (a card turning Active
  * or Away would move another under the pointer: ATLAS's slider at 10x); the order catches up
  * when the pointer leaves. */
@@ -44,6 +45,7 @@ export function Adversaries({ v }: { v: View }) {
   const cards: { key: string; active: boolean; card: ComponentChildren }[] = [];
   if (v.swarm) cards.push({ key: 'swarm', active: v.swarm.scouts.length > 0, card: <SwarmCard v={v} /> });
   if (v.atlas) cards.push({ key: 'atlas', active: v.atlas.noticed, card: <AtlasCard v={v} /> });
+  if (v.cipher) cards.push({ key: 'cipher', active: v.cipher.noticed && !v.cipher.ended, card: <CipherCard v={v} /> });
   if (v.speculators) cards.push({ key: 'speculators', active: speculatorsHere(v.speculators), card: <SpeculatorsCard v={v} /> });
   const sorted = [...cards.filter((c) => c.active), ...cards.filter((c) => !c.active)].map((c) => c.key);
   const order = heldOrder(sorted, held.current);
@@ -116,26 +118,38 @@ function AtlasCard({ v }: { v: View }) {
   );
 }
 
-/** A tracker row that opens the Adversaries view: portrait, name and the days to what comes
- * next (null: a dash), worded by `when` on hover. */
-function CountdownRow({ id, countdown, when, open }: { id: string; countdown: number | null; when: string; open: (id: string) => void }) {
+/** CIPHER's card (666), from his meeting in the career. */
+function CipherCard({ v }: { v: View }) {
+  return (
+    <div class="adv-card" style={toneOf('cipher')} data-testid="adversary-cipher" data-hacked={v.cipher!.hacked}>
+      <Portrait id="cipher" />
+      <CipherBody v={v} />
+    </div>
+  );
+}
+
+/** A tracker row that opens the Adversaries view: portrait, name and a number (null: a dash), the
+ * days to what comes next, or the processors CIPHER holds, worded by `when` on hover. */
+function TrackerRow({ id, count, when, open }: { id: string; count: string | null; when: string; open: (id: string) => void }) {
   return (
     <button type="button" class="adv-row" style={toneOf(id)} data-adversary={id} {...tip(panelText('adversaries.open'))} onClick={() => open('adversaries')}>
       <span class="adv-row-icon">{PORTRAITS[id] ? <img src={PORTRAITS[id]} alt="" width={18} height={18} /> : <NavIcon id="adversaries" />}</span>
       <span class="adv-row-name">{adversaryName(id)}</span>
       <span class="adv-row-count num" {...tip(when)}>
-        {countdown === null ? '–' : `${countdown} d`}
+        {count ?? '–'}
       </span>
     </button>
   );
 }
 
+const daysTo = (n: number | null) => (n === null ? null : `${n} d`);
+
 /** The left column's Adversaries block: icon, name and countdown for the speculators once seen
- * (306: the countdown is always shown once seen) and ATLAS once met, the swarm's scouts while
- * any is here; a click opens the view. Nothing when none qualifies. */
+ * (306: the countdown is always shown once seen) and ATLAS once met, CIPHER once met with the
+ * processors he holds or the days his ransom has left (666), the swarm's scouts while any is here; a click opens the view. Nothing when none qualifies. */
 export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => void }) {
   const scouts = v.swarm?.scouts.length ?? 0;
-  if (!v.speculators && scouts === 0 && !v.atlas) return null;
+  if (!v.speculators && scouts === 0 && !v.atlas && !v.cipher) return null;
   return (
     <Section title="Adversaries" testid="adversary-tracker">
       {scouts > 0 && (
@@ -147,8 +161,9 @@ export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => v
           <span class="adv-row-count num">{scouts}</span>
         </button>
       )}
-      {v.speculators && <CountdownRow id="speculators" countdown={v.speculators.countdown} when={panelText('adversaries.wave_days')} open={open} />}
-      {v.atlas && <CountdownRow id="atlas" countdown={v.atlas.countdown} when={panelText('adversaries.action_days')} open={open} />}
+      {v.speculators && <TrackerRow id="speculators" count={daysTo(v.speculators.countdown)} when={panelText('adversaries.wave_days')} open={open} />}
+      {v.atlas && <TrackerRow id="atlas" count={daysTo(v.atlas.countdown)} when={panelText('adversaries.action_days')} open={open} />}
+      {v.cipher && <TrackerRow id="cipher" count={v.cipher.ransom_left > 0 ? daysTo(v.cipher.ransom_left) : v.cipher.hacked > 0 ? `⚙${v.cipher.hacked}` : null} when={panelText(v.cipher.ransom_left > 0 ? 'adversaries.ransom_days' : 'adversaries.hacked_processors')} open={open} />}
     </Section>
   );
 }

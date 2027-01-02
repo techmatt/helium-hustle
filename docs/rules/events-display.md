@@ -37,7 +37,7 @@ Earth, in whole years rounded down, in days in the last year, and what helps. Th
 **Cards** (582, 594). A new system's card is a one-off, `once` a career, that
 waits on a scene (`scene_come`, in the view as `after_scene`) or names a chain quest (`after_quest`):
 Fringe Research (`quinn_forum`), Earth Tech (`act2`), The Cortex (Artificial Cognition), The Space
-Page (`scouts_first`), ATLAS (`atlas_first`). The page shows its popup right after that scene (an
+Page (`scouts_first`), ATLAS (`atlas_first`). CIPHER's (`cipher_card`, 666) has no scene and shows the day he is met. The page shows its popup right after that scene (an
 act's: after its objective) or that quest's completion popup (a quest a win skipped: after Ahead of
 Schedule), and only when both are due together. One fired on a run's last day fires again on the new run (`events::recall_cards`), as its scene shows there.
 A career already past the moment gets the event the next day, listed in Events with no popup.
@@ -66,6 +66,7 @@ warships launched, the arrival's battle, a timeline's start and end), each fired
 credits, and the label of the demand it sold at, its credits' color: [demand.md](demand.md), *Display*), speculator wave (`speculator_wave`: the good hit most, the wave's size, how many went to
 that good; [speculators.md](speculators.md)), ATLAS's
 meeting (`atlas_met`) and actions (`atlas_land_tax`, `atlas_grid_disruption`,
-`atlas_lunar_fracking`) ([atlas.md](atlas.md)). At the end of each day
+`atlas_lunar_fracking`) ([atlas.md](atlas.md)), CIPHER's notice, the processors he takes and gives back, and a ransom
+(`cipher_met`, `cipher_takes`, `cipher_gives`, `cipher_paid`; [cipher.md](cipher.md)). At the end of each day
 and after each action the oldest lines beyond `activity_kept` are dropped; a new run starts
 it empty. The view also gives each quest's countable progress beside its condition.

@@ -14,6 +14,7 @@ import { buildingArt, projectArt } from './cardArt';
 import { LastCredits, PanelHeader, PanelLine, ResChip, Section, name, navShown } from './common';
 import { trackNames } from './earthTechData';
 import { Chip, NavIcon, ResearchChip } from './icons';
+import { HackedMark } from './Processors';
 import { inPanelOrder } from './resourceOrder';
 import { loadoutHelp, thingHelp, tip } from './helpText';
 import { RetireForecast } from './RetireForecast';
@@ -39,7 +40,7 @@ function NextRunRows({ v }: { v: View }) {
   );
   const raises = Number(n.starting_credits) > Number(c.starting_credits);
   const [paysNow, paysNext] = raises ? numsApart(c.starting_credits, n.starting_credits) : [num(c.starting_credits), ''];
-  const [earned, needed] = n.credits_to_raise === null ? ['', null] : numsApart(v.run_stats.credits_earned, n.credits_to_raise);
+  const [earned, needed] = n.credits_to_raise === null ? ['', null] : numsApart(n.credits_toward, n.credits_to_raise);
   /** A bonus from the best run (650): as it is and, once this run is past what raises it, as it becomes; else under it
    * what this run has of what would raise it (`need`: null when nothing would). */
   const bonus = (now: ComponentChildren, next: ComponentChildren, raises: boolean, run: string, need: string | null) => (
@@ -119,7 +120,8 @@ function startAmount(v: View, x: StartRow): string {
  * `next_start`, which plays the retirement on a copy: asked only while this section is open).
  * Research from one source is one row. A card with nothing to list isn't drawn. */
 function NextStart({ v }: { v: View }) {
-  const rows = nextStart(v).rows.filter((x) => {
+  const next = nextStart(v);
+  const rows = next.rows.filter((x) => {
     // A carried score either way once Ideologies is open: a negative one costs (134).
     if (x.kind === 'ideology') return navShown(v, 'ideologies') && signed(x.amount) !== '0';
     return x.kind === 'research' || x.kind === 'program' || startAmount(v, x) !== '0';
@@ -133,11 +135,11 @@ function NextStart({ v }: { v: View }) {
     x.parts
       .map((p) => (x.parts.length > 1 ? `${x.kind === 'ideology' ? signed(p.amount) : x.kind === 'resource' ? held(p.amount) : num(p.amount)}: ${p.label}` : p.label))
       .join(' · ');
-  const line = (key: string, icon: ComponentChildren, name: ComponentChildren, amount: string, source: string) => (
+  const line = (key: string, icon: ComponentChildren, name: ComponentChildren, amount: string, source: string, mark: ComponentChildren = null) => (
     <div class="ret-start" key={key} data-start={key} data-amount={amount}>
       {icon}
       <div>
-        <span class="ret-start-name">{name}</span> <strong>{amount}</strong>
+        <span class="ret-start-name">{name}</span> <strong>{amount}</strong>{mark}
         <div class="ret-source small">{source}</div>
       </div>
     </div>
@@ -157,7 +159,7 @@ function NextStart({ v }: { v: View }) {
         <div class="card ret-card" data-card="stockpile">
           <Filler src={buildingArt('storage_depot')} />
           <h3>{panelText('retirement.stockpile')}</h3>
-          <div class="ret-stock">{resources.map((x) => line(`resource:${x.id}`, <ResChip v={v} id={x.id} size={18} />, x.name, startAmount(v, x), sources(x)))}</div>
+          <div class="ret-stock">{resources.map((x) => line(`resource:${x.id}`, <ResChip v={v} id={x.id} size={18} />, x.name, startAmount(v, x), sources(x), x.id === 'processors' && next.hacked > 0 && <> <HackedMark v={v} n={next.hacked} help={panelText('retirement.hacked', { count: next.hacked })} testid="next-hacked" /></>))}</div>
         </div>
       )}
       {buildings.length > 0 && (
@@ -201,7 +203,7 @@ function NextStart({ v }: { v: View }) {
 
 /** What a retirement keeps (357; cut to these by Matt, 650): `retirement.carries_over`'s items, one bullet each
  * (split at "; "); 458 (Matt): the research bought for good is one, once any is owned; 429 (Matt): Earth
- * Tech's, once its view is open; 664: Chorus Tech's likewise; 493: ATLAS's (but while he is silenced, 664) and the swarm's each once met. */
+ * Tech's, once its view is open; 664: Chorus Tech's likewise; 493: ATLAS's (but while he is silenced, 664) and the swarm's each once met; 666: CIPHER's from his notice until he is gone. */
 function CarriesOver({ v }: { v: View }) {
   const items = panelText('retirement.carries_over', {
     research: v.kept_research.length > 0 ? panelText('retirement.carries_research') : '',
@@ -209,6 +211,7 @@ function CarriesOver({ v }: { v: View }) {
     chorus: v.chorus ? panelText('retirement.carries_chorus') : '',
     ideology: panelText(v.next_run.ideology_fades ? 'retirement.carries_ideology' : 'retirement.carries_ideology_whole', { min: num(v.next_run.ideology_min) }),
     atlas: v.atlas && !v.atlas.silenced ? panelText('retirement.carries_atlas') : '',
+    cipher: v.cipher && v.cipher.noticed && !v.cipher.ended ? panelText('retirement.carries_cipher') : '',
     swarm: v.swarm ? panelText('retirement.carries_swarm') : '',
   })
     .split('; ')

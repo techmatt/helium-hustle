@@ -1,8 +1,8 @@
 # Chorus Tech (module `chorus`, variant `draft`)
 
-The one built piece of Act 3 (664; [../arc.md](../arc.md)): each timeline the player spends **cores** on a few very
+A piece of Act 3 (664; [../arc.md](../arc.md)): each timeline the player spends **cores** on a few very
 strong picks. It is a draft to play with: every name and number is a placeholder, in
-`content/chorus_tech.json` (each row's `"draft": true`, which no rule reads), the three sources' content rows and the
+`content/chorus_tech.json` (each row's `"draft": true`, which no rule reads), the sources' content rows and the
 param below. Rulings: [../rulings/chorus.md](../rulings/chorus.md); the page: [../ui/chorus.md](../ui/chorus.md).
 
 ## When it opens
@@ -21,6 +21,10 @@ param below. Rulings: [../rulings/chorus.md](../rulings/chorus.md); the page: [.
   `cores` effect of the research bought and of the Earth Tech rows reached. The free ones are those less the cost of the
   picks taken.
 - **Core Reconstruction** is a project of the timeline's ([projects.md](projects.md)), completed once.
+- **Mind-Machine Interface and Grand Synthesis** (666, drafts) are the Humanist's and the Rationalist's rank 15 projects
+  ([projects-rows.md](projects-rows.md)).
+- **Dismantle CIPHER** (666, a draft) is listed among the sources once he has been met; it can be completed before Chorus Tech opens
+  ([cipher.md](cipher.md)).
 - **Fringe Core** (665, a draft) is an Earth Tech row, Fringe's, of the kind that exists only once Chorus Tech is open
   ([earth_tech_rows.md](earth_tech_rows.md), *Act 3's rows*).
 - **Resonance Theory** (research) is the one item kept for a timeline (`lasts_timeline`): once bought it is
@@ -39,7 +43,7 @@ taken; whatever it changes names it "<name> (Chorus Tech)" in its breakdown.
 | `earth_research_per_day` | Added to Earth's own research before its multipliers, as the Telescope's is | `earth_tech::research_added` |
 | `track_rows` | The named open track gains the threshold of row `rows` in points at once and reaches what they come to. Nothing multiplies them and they don't count as Earth Tech made, so no record moves | `earth_tech::leap` |
 | `both_sides` | A "Pick one" row reached this timeline, before or after, holds all its parts; there is nothing to choose | `earth_tech::reach` |
-| `modifier` | Multiplies its key. `machine_output_mult` is on each building that makes something other than energy or science | [modifiers.md](modifiers.md) |
+| `modifier` | Multiplies its key. `machine_output_mult` is on each building that makes something other than energy or science; `credit_income_mult` (Market Foresight, 666) is on every credit the rules pay but a fixed reward's | [modifiers.md](modifiers.md) |
 | `talent_points` | Added to the points Insight and the quests gave | [cortex.md](cortex.md) |
 | `building_growth_cut` | Off the price step of every building the flat cuts reach | [buildings.md](buildings.md) |
 | `silence_atlas` | His effects, countdown, price and share end; he neither acts nor notices the player until the timeline ends. Insight paid isn't returned | [atlas.md](atlas.md) |
@@ -73,5 +77,5 @@ commands alone: `3x pick both ways` is red, as `3x pick heavy lift` is. `cores` 
 
 ## Content
 
-`content/chorus_tech.json` (the picks), `content/projects.json` (`core_reconstruction`), `content/research.json`
+`content/chorus_tech.json` (the picks), `content/projects.json` (`core_reconstruction`, `mind_machine_interface`, `grand_synthesis`, `dismantle_cipher`), `content/research.json`
 (`resonance_theory`), `content/earth_tech.json` (`fringe_core`), `content/events.json` (`chorus_card`), and `chorus.*` in `content/panels.json`.

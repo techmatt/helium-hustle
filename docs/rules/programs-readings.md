@@ -17,8 +17,8 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 |---|---|---|
 | `percent` (`resource`) | Fill: `amount / cap × 100` (`amount` as below), past 100 over the cap. A capped resource or boredom (of its cap, boredom.md; Act 1 has none, so a boredom percent reads nothing until Act 2: the editor offers boredom's amount there). | an uncapped resource |
 | `amount` (`resource`) | What the day's clamp would leave (`economy::kept`): today's production at most to the cap. Energy leaves out the morning's (*Energy*, below). | land, processors |
-| `free_processors` | Processors active buildings grant that no program holds (`processors_free`): `> 0` exactly when `assign processors <tab> all` would add some. | |
-| `total_processors` | Processors active buildings grant, held by a program or not (615; `programs::capacity`): the sidebar row's total, so a building switched off or without power counts there as it does in the row. | |
+| `free_processors` | Processors active buildings grant that neither a program nor CIPHER holds (`processors_free`): `> 0` exactly when `assign processors <tab> all` would add some. | |
+| `total_processors` | Processors active buildings grant, held by a program or not (615; `programs::capacity`), less those CIPHER holds ([cipher.md](cipher.md)): the sidebar row's total, so a building switched off or without power counts there as it does in the row. | |
 | `free_land` | Land not built on. | |
 | `cores`, `free cores` | Chorus Tech's free cores (664, [chorus.md](chorus.md)); locked until it opens. | |
 | `idle_pads` | Pads with no cargo aboard and not returning (a No-cargo pad counts; a pad returning from a launch does not, 403). | |
@@ -31,9 +31,10 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 | `alert_level` | The alert level as a percent of its bar (`scouts::fill` × 100); nothing before the calendar. | |
 | `demand` (`good`) | The good's demand as a percent (demand × 100), the speculators on the good counted (Launch Pads shows it without them, its hover both); nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
 | `speculators` (`good`) | The speculators on the good's market ([speculators.md](speculators.md)), 0 before a wave. | a good not traded |
-| `countdown` (`adversary`) | Days until the adversary's next action: `speculators` their next wave ([speculators.md](speculators.md)), nothing until the career has met them (651); `atlas` his next action ([atlas.md](atlas.md)), nothing until he has noticed the player this timeline. | an unknown adversary |
+| `countdown` (`adversary`) | Days until the adversary's next action: `speculators` their next wave ([speculators.md](speculators.md)), nothing until the career has met them (651); `atlas` his next action ([atlas.md](atlas.md)), nothing until he has noticed the player this timeline; `cipher` the days left of a ransom, 0 with none (666). | an unknown adversary |
 | `atlas_ask` | Insight ATLAS still wants before his next action (0 once his price is met, or with no price); nothing before he is met. | |
 | `atlas_next` (`action`) | 1 when ATLAS's next action is `action` (`land_tax`, `grid_disruption`, `lunar_fracking`), else 0; nothing before he is met or without Threat Forecasting this run (`research::reveals_forecast`). | an unknown action |
+| `cipher_processors`, `cipher_ask` | (666, [cipher.md](cipher.md)) The processors CIPHER holds; the next ransom's price in credits. They and his countdown are locked until he is met. Before he notices the player this timeline, and once he is gone, both read 0 and his countdown has no value. | |
 | `wave_target` (`good`) | 1 when the good would get the most of the next speculator wave as it stands today (`speculators::wave`), else 0; 0 for every good while the wave is too small, or a career's first too early, to land; nothing without Threat Forecasting this run. | a good not traded |
 
 **Energy** (614, Matt; `economy::read_by_programs`). Upkeep-free buildings make their energy before
@@ -107,14 +108,14 @@ earlier this career (`Career.owned_buildings`), the ideology ranks once the Ideo
 is open and a Tech level for each track the Earth Tech screen shows once that panel is open;
 Year and Years to the arrival once there is a timeline; Alert level with the alert bar (658: from timeline 1's first scout, then from each timeline's first day; typed earlier, it reads all the same); demand once it is shown; each traded good's speculators once a wave has landed this run; the speculators' countdown once
 one has landed in the career, with Threat Forecasting a wave target per traded good; ATLAS's countdown and ask once
-he is met, with Threat Forecasting his next action per action; with Metaprogramming, from Act 2, Run number, and Timeline with a timeline; (472) each research item and project shown now, done, or shown earlier this career (grayed when neither shown nor done), a repeatable project also by its completions. **A per-thing
+he is met, with Threat Forecasting his next action per action; CIPHER's three once he is met; with Metaprogramming, from Act 2, Run number, and Timeline with a timeline; (472) each research item and project shown now, done, or shown earlier this career (grayed when neither shown nor done), a repeatable project also by its completions. **A per-thing
 gauge is one entry** (295): each reading carries its group (`view::reading_group`: Daily
 rate, Buildings owned, Ideology rank, Tech level, Demand, Speculators, Wave target, Research, Project, Times completed) and the thing's name; Blocks' reading list
 shows the group once, with a dropdown of its things. **Each reading carries a section** (431;
 `view::reading_section`, in `READING_SECTIONS`' order, the list sorted by it): Resources;
 Capacity (free processors, total processors, free land); Pads; Run (run day, run number); Daily rate; Buildings
 owned; Ideology rank; Tech level; Markets (demand, speculators, wave target); Adversaries
-(countdowns, ATLAS's readings); Calendar (year, years to the arrival, alert level, timeline);
+(countdowns, ATLAS's and CIPHER's readings); Calendar (year, years to the arrival, alert level, timeline);
 Research; Projects (complete, times completed); Variables. Blocks' `if` and `while` lists show the sections as titles (a section whose one
 entry bears its name, as Daily rate, stands untitled), and the instructions panel's choices
 lead with them. The instructions panel (334) lists one

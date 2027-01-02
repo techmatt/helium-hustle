@@ -77,6 +77,23 @@ pub(super) fn grant_ships(g: &mut GameState, p: &Project) {
     }
 }
 
+/// (666, Matt) A completed project's one-time rewards, each the amount its row gives: no talent,
+/// rank, pick, record or Theorem changes it, and it is counted in no record and as nothing made. A
+/// `weaken_cipher` gives processors back at once.
+pub(super) fn grant_fixed(r: &Rules, g: &mut GameState, p: &Project) {
+    for rw in &p.rewards {
+        match rw {
+            ProjectReward::GiveOnce { resource, amount } => {
+                g.add(resource, *amount);
+                g.track(&format!("project:{}", p.id), resource, *amount, Fx::ZERO);
+            }
+            ProjectReward::EarthTechOnce { amount, to } => crate::modules::earth_tech::gift(r, g, *amount, *to),
+            ProjectReward::WeakenCipher { .. } => crate::modules::cipher::weakened(r, g),
+            _ => {}
+        }
+    }
+}
+
 /// Ships-group completions this timeline (299; the `ship_built` condition).
 pub fn ships_built(g: &GameState) -> u32 {
     content().projects.iter().filter(|p| p.is_ship()).map(|p| completions(g, p)).sum()
@@ -197,11 +214,14 @@ pub fn sells_excess(g: &GameState, resource: &str) -> bool {
 /// What completed projects make this day (486, `produce_per_day`), each its amount times its
 /// completions through a building's multipliers (`economy::as_produced`), as production under
 /// the project's name (`project:<id>`). Energy passes ATLAS's Grid disruption as buildings'
-/// does. After the buildings, so from the day after the completion; a retirement's gap plays no
+/// does. (666) A `fixed_credits_per_day` is paid as it stands. After the buildings, so from the day after the completion; a retirement's gap plays no
 /// days.
 pub fn day(r: &Rules, g: &mut GameState) {
     for (p, n) in completed_in_order(g) {
         for reward in &p.rewards {
+            if let ProjectReward::FixedCreditsPerDay { amount } = reward {
+                crate::modules::income::fixed_credits(g, &format!("project:{}", p.id), *amount);
+            }
             let ProjectReward::ProducePerDay { resource, amount } = reward else { continue };
             let made = crate::modules::economy::as_produced(r, g, resource, amount.mul_int(i64::from(n)));
             crate::modules::income::produce(r, g, &format!("project:{}", p.id), resource, made);

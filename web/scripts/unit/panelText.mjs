@@ -26,11 +26,13 @@ import { tally } from './setup.mjs';
   // 603: an adversary's name, by its id (adversaryLook.tsx).
   // 615: how long each kind of variable lasts, by its kind (helpText.ts); the hover's title is the engine's.
   // 664: what each Chorus Tech pick does, by its id: the engine names them (view/chorus.rs).
+  // 666: what a project gives that has no name yet: the engine says it (view/effects.rs).
   // 632: a mode's name and what it is, by its id (Splash.tsx).
   const byPrefix = (id) =>
     (/^mode\.(relaxed|hands_on|programmer|ultraviolet)(_text)?$/.test(id) && src.includes('`mode.${m}`') && src.includes('`mode.${m}_text`')) ||
     (/^chorus\.(pick_|modular_step|silence_ends)/.test(id) && src.includes('saidText([x])')) ||
     id === 'variables.lasts' ||
+    id === 'projects.unknown_gift' ||
     (/^variables\.lasts_(run|timeline|forever)$/.test(id) && src.includes('`variables.lasts_${life}`')) ||
     (id.startsWith('adversaries.name_') && src.includes('`adversaries.name_${id}`')) ||
     ['resource_help', 'term_help'].some((p) => id.startsWith(`${p}.`) && src.includes(`\`${p}.\${`)) || (/^(now|line|light)\./.test(id) && src.includes('panelText(s.row, vars)'));

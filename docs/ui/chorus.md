@@ -6,7 +6,7 @@ Tech's. It draws `view.chorus` (`crates/hh-core/src/view/chorus.rs`; the rules:
 state and sentence is the engine's; the words are `chorus.*` in `content/panels.json`.
 
 - **The top.** Cores free and cores spent, and what each timeline starts with. Beside them, each source of more cores, all once
-  a timeline (665): its name (a project's or research's hover: its own card), its price now, or "Done for this timeline", and how it is
+  a timeline (665): its name (a project's or research's hover: its own card), its price now, or "Done for this timeline", or what it waits for ("Not open yet: …"), and how it is
   got. An Earth Tech row has Act 3's mark before its name and, in the price's place, the points its track still needs.
 - **The picks,** a compact card each: its name and cores, what it does with the numbers as they would be now, and its
   state: a Take button, "Needs 1 core more" beside a button that is off, or "Taken" (a leap: on which track), its border

@@ -169,7 +169,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   Act 1's end fires at once, as it fires every one-off event then holding, 297;
   `a_voice_projects`: Projects with Lunar Cartography); the first meetings with
   the speculators (their first wave of the run) and ATLAS (his, silent, opens the Adversaries panel once
-  he is met); Burnout (`boredom_bites`: boredom phase 2, `once`, setting the `burnout` flag
+  he is met) and CIPHER (`cipher_card`, a popup that opens it too); Burnout (`boredom_bites`: boredom phase 2, `once`, setting the `burnout` flag
   that starts boredom, [boredom.md](boredom.md)); Political Currents; propellant discovery (`once`,
   401: Propellant Synthesis's `event_seen`, [research-rows.md](research-rows.md));
   Running on Fumes (`running_on_fumes`, 309: once a run, the day boredom reaches the

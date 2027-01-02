@@ -16,6 +16,8 @@ pub(super) fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
         // 428: Introspect's alone (`cortex::YIELD_KEY` scales a command's own Insight; a talent's
         // extra Insight is added after it).
         "insight_yield_mult" => format!("{} makes {p} {more} Insight.", cmd("introspect")),
+        // 666: each command's own energy cost, never a launch's.
+        "command_energy_cost_mult" => format!("Every command costs {p} {more} energy."),
         "land_cost_mult" => format!("Land costs {p} {more}."),
         // Every land gain (`economy::land_gain`): a purchase's and a run's starting land.
         "land_gain_mult" => {
@@ -64,6 +66,15 @@ pub(super) fn stopped(s: &str) -> String {
         s.to_string()
     } else {
         format!("{s}.")
+    }
+}
+
+/// `part` of `of` in words: "a third", "two thirds"; any but a third, as a percent.
+fn fraction(part: u32, of: u32) -> String {
+    match (part, of) {
+        (1, 3) => "a third".to_string(),
+        (2, 3) => "two thirds".to_string(),
+        _ => format!("{}%", words(Fx::from_int(i64::from(part) * 100) / Fx::from_int(i64::from(of)))),
     }
 }
 
@@ -140,6 +151,24 @@ pub(super) fn reward_sentence(
         // 664: this timeline's, to spend in Chorus Tech; 665: a project that gives them doesn't repeat.
         ProjectReward::Cores { amount: 1 } => "Once a timeline, you get 1 core for Chorus Tech.".to_string(),
         ProjectReward::Cores { amount } => format!("Once a timeline, you get {amount} cores for Chorus Tech."),
+        // 666 (Matt): one plain number each, which nothing multiplies.
+        ProjectReward::GiveOnce { resource, amount } => format!("You get {} {}, once.", words(*amount), res_name(resource)),
+        ProjectReward::EarthTechOnce { amount, to: EarthTechTo::Ticked } => format!(
+            "You get {} Earth Tech, once, split evenly over the tracks you have ticked, or over every open track if you have ticked none.",
+            words(*amount)
+        ),
+        ProjectReward::EarthTechOnce { amount, to: EarthTechTo::EachOpen } => {
+            format!("Every open Earth Tech track gets {} Earth Tech, once.", words(*amount))
+        }
+        ProjectReward::FixedCreditsPerDay { amount } => {
+            format!("You earn {} credits each day of every run until the timeline ends.", words(*amount))
+        }
+        ProjectReward::WeakenCipher { part, of } if part >= of => {
+            "CIPHER loses his hold on your processors until the timeline ends.".to_string()
+        }
+        ProjectReward::WeakenCipher { part, of } => {
+            format!("CIPHER holds {} fewer of your processors.", fraction(*part, *of))
+        }
         ProjectReward::DemandMult { good, value } => {
             let higher = *value > Fx::ONE;
             format!("{} launches pay {} {}.", res_name(good), pct(*value), if higher { "more" } else { "less" })

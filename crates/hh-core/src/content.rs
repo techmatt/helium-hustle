@@ -154,6 +154,8 @@ pub const MODIFIER_KEYS: &[&str] = &[
     // 664: Chorus Tech's Resonant Machines, every building's output but Energy and Science (the
     // buildings that list it).
     "machine_output_mult",
+    // 666: the Mind-Machine Interface, the energy every command costs (not a launch's).
+    "command_energy_cost_mult",
 ];
 
 /// The ideology axes buildings, commands and projects may name; rules name one by its

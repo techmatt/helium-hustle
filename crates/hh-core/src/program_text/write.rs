@@ -93,6 +93,8 @@ pub(crate) fn reading_text(r: &Reading) -> String {
         Reading::Amount { resource } | Reading::Percent { resource } => name_of(resource),
         Reading::FreeProcessors => "free processors".to_string(),
         Reading::TotalProcessors => "total processors".to_string(),
+        Reading::CipherProcessors => "cipher processors".to_string(),
+        Reading::CipherAsk => "cipher ask".to_string(),
         Reading::FreeLand => "free land".to_string(),
         Reading::Cores => "cores".to_string(),
         Reading::IdlePads => "idle pads".to_string(),
@@ -268,6 +270,7 @@ pub fn op_text(op: &Op) -> String {
                     Some(a) => format!("pay atlas {}%", amount_text(*a)),
                     None => "pay atlas".to_string(),
                 },
+                Verb::PayCipher => "pay cipher".to_string(),
                 Verb::SetGameSpeed => match amount {
                     Some(Amount::N(0)) => "set speed pause".to_string(),
                     Some(a) => format!("set speed {}x", amount_text(*a)),

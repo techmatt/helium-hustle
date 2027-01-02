@@ -218,9 +218,11 @@ pub fn revealed(g: &GameState, axis: &str, rank: i64) -> bool {
     record(g, axis) >= rank
 }
 
-/// (495) Project `p` is one an axis's milestone opens, and that milestone is [`revealed`].
+/// (495) Project `p` is one an axis's milestone opens, and that milestone is [`revealed`]; (666) a rank
+/// 15 one also waits for Chorus Tech.
 pub fn milestone_shown(r: &Rules, g: &GameState, p: &crate::content::Project) -> bool {
-    matches!(&p.unlock, crate::content::Condition::IdeologyRank { axis, rank }
+    super::projects::exists(g, p)
+        && matches!(&p.unlock, crate::content::Condition::IdeologyRank { axis, rank }
         if r.p.ideology.milestone_ranks.contains(rank) && revealed(g, axis, *rank))
 }
 

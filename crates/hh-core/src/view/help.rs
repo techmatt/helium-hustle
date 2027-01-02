@@ -198,7 +198,7 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
     for p in m.projects().into_iter().filter(|p| projects::completed(m.g, &p.id)) {
         let gives = |x: &ProjectReward| match x {
             ProjectReward::ProducePerDay { resource, .. } => resource == id,
-            ProjectReward::SellExcess { .. } => id == economy::CREDITS,
+            ProjectReward::SellExcess { .. } | ProjectReward::FixedCreditsPerDay { .. } => id == economy::CREDITS,
             _ => false,
         };
         if p.rewards.iter().any(gives) {
@@ -253,6 +253,8 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
                 used.extend(m.tile("adversaries"));
             }
         }
+        // CIPHER's ransom, once he is met (666).
+        economy::CREDITS if crate::modules::cipher::met(m.g) => used.extend(m.tile("adversaries")),
         _ => {}
     }
 

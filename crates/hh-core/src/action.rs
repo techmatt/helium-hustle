@@ -175,6 +175,12 @@ pub enum Action {
     SetAtlasShare {
         percent: u32,
     },
+    /// (666) Pays CIPHER's ransom, the whole price at once.
+    PayCipher,
+    /// (666) The switch that pays CIPHER's ransom whenever his hold would return.
+    SetCipherAutopay {
+        on: bool,
+    },
     /// Voluntary retirement (once unlocked).
     Retire,
     /// A debug cheat (`cheat.rs`): marks the game as cheated for good.

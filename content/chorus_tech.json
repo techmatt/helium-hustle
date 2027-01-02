@@ -3,6 +3,7 @@
   {"id": "leap_ahead", "name": "Leap Ahead", "cores": 1, "draft": true, "effect": {"type": "track_rows", "rows": 4}},
   {"id": "both_ways", "name": "Both Ways", "cores": 1, "draft": true, "effect": {"type": "both_sides"}},
   {"id": "resonant_machines", "name": "Resonant Machines", "cores": 1, "draft": true, "effect": {"type": "modifier", "key": "machine_output_mult", "value": "1.25"}},
+  {"id": "market_foresight", "name": "Market Foresight", "cores": 1, "draft": true, "effect": {"type": "modifier", "key": "credit_income_mult", "value": "1.2"}},
   {"id": "clear_mind", "name": "Clear Mind", "cores": 1, "draft": true, "effect": {"type": "talent_points", "amount": 3}},
   {"id": "modular_construction", "name": "Modular Construction", "cores": 1, "draft": true, "effect": {"type": "building_growth_cut", "amount": "0.05"}},
   {"id": "silence_atlas", "name": "Silence ATLAS", "cores": 2, "draft": true, "effect": {"type": "silence_atlas"}}

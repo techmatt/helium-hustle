@@ -125,10 +125,24 @@ pub fn finished(g: &GameState, p: &Project) -> bool {
     p.repeat.is_none() && completions(g, p) > 0
 }
 
-/// Fundable now: its `unlock` holds and it is not done (a repeatable one is
+/// The game doesn't say yet that the project exists: an `act3` row before Chorus Tech opens, or
+/// (666) an adversary's before that adversary is met. The view leaves it out, and a line naming it
+/// waits without saying what for.
+pub fn unsaid(g: &GameState, p: &Project) -> bool {
+    let unmet = matches!(&p.unlock, crate::content::Condition::AdversaryHere { adversary, .. }
+        if !super::adversaries::met(g, adversary));
+    unmet || !exists(g, p)
+}
+
+/// An `act3` project is in the game once Chorus Tech is open, any other always.
+pub fn exists(g: &GameState, p: &Project) -> bool {
+    !p.act3 || super::chorus::open(g)
+}
+
+/// Fundable now: it is in the game, its `unlock` holds and it is not done (a repeatable one is
 /// never done).
 pub fn unlocked(r: &Rules, g: &GameState, p: &Project) -> bool {
-    (p.repeat.is_some() || completions(g, p) == 0) && super::events::holds(r, g, &p.id, &p.unlock)
+    (p.repeat.is_some() || completions(g, p) == 0) && exists(g, p) && super::events::holds(r, g, &p.id, &p.unlock)
 }
 
 /// The warship classes fundable now (AEGIS, built once a timeline, aside), in content order.

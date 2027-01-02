@@ -214,6 +214,8 @@ fn each_hand_action_is_told_by_its_kind() {
         (Action::SetReservesOn { on: false }, Some(HandAct::Reserve)),
         (Action::SetActive { building: s(), active: 0 }, Some(HandAct::Running)),
         (Action::SetAtlasShare { percent: 0 }, Some(HandAct::Atlas)),
+        (Action::PayCipher, Some(HandAct::Cipher)),
+        (Action::SetCipherAutopay { on: true }, Some(HandAct::Cipher)),
         (Action::SetEarthTechFunnel { percent: 0 }, Some(HandAct::EarthTech)),
         (track(true), Some(HandAct::EarthTech)),
         (track(false), Some(HandAct::EarthTech)),

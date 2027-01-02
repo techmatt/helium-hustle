@@ -15,13 +15,18 @@ pub fn visible(g: &GameState, c: &Command) -> bool {
     unlocked(g, c) || g.career.used_commands.contains(&c.id)
 }
 
+/// (666) Every command's energy cost × this, whatever it is called by: its own price, never what a
+/// launch takes (`shipments`).
+pub const ENERGY_KEY: &str = "command_energy_cost_mult";
+
 /// The modifier keys [`flows`] reads only behind [`command_factors_may_be_live`]:
-/// `fund_cost_mult` and the commands' cost and output factors' keys (content's `factors`,
-/// 398; its test's list).
+/// `fund_cost_mult`, [`ENERGY_KEY`] and the commands' cost and output factors' keys (content's
+/// `factors`, 398; its test's list).
 #[cfg(test)]
 pub(crate) fn guarded_factor_keys() -> impl Iterator<Item = &'static str> {
     let factors = crate::content::content().commands.iter().flat_map(|c| &c.factors);
-    std::iter::once("fund_cost_mult")
+    ["fund_cost_mult", ENERGY_KEY]
+        .into_iter()
         .chain(factors.filter(|f| matches!(f.on, FactorOn::Cost | FactorOn::Output)).map(|f| f.key.as_str()))
 }
 
@@ -51,16 +56,10 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
     flows_of(r, g, c, costs, produces)
 }
 
-/// [`flows`] were `c`'s own amounts `costs` and `produces` (a project that replaces them, before it
-/// is done).
-pub fn flows_of(
-    r: &Rules,
-    g: &GameState,
-    c: &Command,
-    costs: &BTreeMap<String, Fx>,
-    produces: &BTreeMap<String, Fx>,
-) -> (BTreeMap<String, Fx>, BTreeMap<String, Fx>) {
-    let (mut costs, mut produces) = (costs.clone(), produces.clone());
+/// `c`'s own costs `costs` before any factor: with its research cost overrides and what completed
+/// projects add (666: a cost's math starts from it).
+pub fn base_costs(g: &GameState, c: &Command, costs: &BTreeMap<String, Fx>) -> BTreeMap<String, Fx> {
+    let mut costs = costs.clone();
     // Each command's research cost overrides (research, resource, value) in content order,
     // found once (305: asked at every command a program runs).
     type Overrides = BTreeMap<&'static str, Vec<(&'static str, &'static str, Fx)>>;
@@ -86,6 +85,19 @@ pub fn flows_of(
     for (res, v) in crate::modules::projects::command_costs(g, &c.id) {
         *costs.entry(res).or_insert(Fx::ZERO) += v;
     }
+    costs
+}
+
+/// [`flows`] were `c`'s own amounts `costs` and `produces` (a project that replaces them, before it
+/// is done).
+pub fn flows_of(
+    r: &Rules,
+    g: &GameState,
+    c: &Command,
+    costs: &BTreeMap<String, Fx>,
+    produces: &BTreeMap<String, Fx>,
+) -> (BTreeMap<String, Fx>, BTreeMap<String, Fx>) {
+    let (mut costs, mut produces) = (base_costs(g, c, costs), produces.clone());
     // Insight yield (cortex.md): on what it makes only, not its costs.
     if let Some(v) = produces.get_mut(crate::modules::cortex::INSIGHT) {
         *v = *v * modifier(r, g, crate::modules::cortex::YIELD_KEY);
@@ -102,6 +114,9 @@ pub fn flows_of(
             if let Some(v) = f.resource.as_deref().and_then(|res| costs.get_mut(res)) {
                 *v = *v * modifier(r, g, &f.key);
             }
+        }
+        if let Some(v) = costs.get_mut(crate::modules::economy::ENERGY) {
+            *v = *v * modifier(r, g, ENERGY_KEY);
         }
         // 500: a talent's flat cut, off the factored cost, never below 0.
         for f in factors(FactorOn::Cut) {

@@ -82,11 +82,12 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
 - **Adversaries by act (Matt, Dec 6; 273).** Adversaries stay light in Act 2 and are a real
   threat from Act 3. ATLAS at epic land is the exception (Matt, Dec 9; 307): ignoring him then
   is genuinely painful.
-- **Every adversary acts on a countdown (Matt, Dec 9; 306; design doc's Adversaries tab).**
+- **Every adversary but CIPHER (Matt, Jan 1; 666: [cipher.md](cipher.md), a constant hold no player can ignore) acts on a
+  countdown (Matt, Dec 9; 306; design doc's Adversaries tab).**
   For every adversary, speculators included: it acts on a countdown that is always shown
   while it runs (377: ATLAS's card shows no line before his starts). Both countdowns are fixed:
   nothing the player does speeds one up and nothing is rolled (Matt, Dec 23; 477 for ATLAS, 483 for
-  the speculators). **Balance rule:** a player who ignores an adversary still does okay, not great;
+  the speculators). **Balance rule** (not CIPHER's): a player who ignores an adversary still does okay, not great;
   beating it takes work, and beating it at least partly always pays (its read:
   [experiments-costs-careers.md](../experiments-costs-careers.md), *An adversary's cost*). What an adversary does
   grows with your success: credits for the speculators, land for ATLAS. Act 1 is a

@@ -84,7 +84,8 @@ holds while the current rank is at least that, in a retirement's gap by each day
 [../tables/ideology.md](../tables/ideology.md).
 
 Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3" and
-"Requires Act 4" (609), reached or not (display only). A rank-5
+"Requires Act 4" (609), reached or not (display only). With Chorus Tech open, rank 15 opens the Humanist's and the Rationalist's
+projects (666); the Nationalist's slot stays as it was. A rank-5
 project opens and funds as every `ideology_rank` project ([projects.md](projects.md)): never
 in Act 1, so the three open together from Act 2's first run (288), and meanwhile the card's
 rank-5 milestone reads "Opens the X project once you reach this rank in Act 2" (635). A

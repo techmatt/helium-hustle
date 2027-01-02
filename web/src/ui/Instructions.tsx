@@ -228,6 +228,9 @@ const HELP_CARDS: Record<string, { title: string; text: string }> = {
   pay_atlas: { get title() {
     return panelText('programs.card_pay_atlas');
   }, text: 'programs.pay_atlas_help' },
+  pay_cipher: { get title() {
+    return panelText('programs.card_pay_cipher');
+  }, text: 'programs.pay_cipher_help' },
   load_program: { get title() {
     return panelText('programs.card_load_program');
   }, text: 'programs.load_program_help' },

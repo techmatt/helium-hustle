@@ -36,7 +36,8 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
     cap funds open projects, those with a rate set before the rest
    ([projects-ships.md](projects-ships.md#excess-production)), then today's production past a cap is cut (a stock over its cap keeps what it
     held without it), energy and boredom cut to their caps (boredom has none in Act 1), the cut counted as overflow, and
-    every resource lifted to zero (economy, *Over-cap stock*).
+    every resource lifted to zero (economy, *Over-cap stock*). Then **CIPHER**'s day: he notices the player once the
+    credits earned reach his mark, a ransom runs a day, Autopay may pay the next, and he holds his share ([cipher.md](cipher.md)).
 12. **Quests, side quests and events** check their conditions (events).
 13. **Achievements** check the day's flows, the run's and the timeline's totals (achievements).
 14. **Ideology** bests are recorded in the career (ideology); a queued **Cortex** addition
@@ -61,7 +62,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 `programs::run`; 7 `economy::resolve` (its own `atlas::drain`), `dream::settle_gardens`, `projects::day`, `cortex::day`; 8
 `projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `speculators::waves`,
 `earth_tech::scout_science`, `earth_tech::send_science`; 11 `programs::note_day_net`,
-`economy::clamp` (`sell_excess`, whose income is added to the day's rate, `projects::fund_excess`, the cut); 12
+`economy::clamp` (`sell_excess`, whose income is added to the day's rate, `projects::fund_excess`, the cut), `cipher::day_end`; 12
 `events::check`; 13 `achievements::check`; 14
 `ideology::track`, `cortex::promote`, `career::note_unlocked`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,
 `timeline::on_retire` for the gap, `new_run`); 17 `timeline::tick` (a win's `events::check_goals` inside
@@ -79,10 +80,10 @@ ticks (a hand Launch) counts in the day just ended.
 2. `earth_tech::send`, in a timeline not won: the run's Earth Tech reaches Earth, before the gap is measured.
 3. `close_run`: `ideology::track`, `note_unlocked`, the chronicle's and the log's ending,
    `scouts::send_last_credits`, `career.last_run`, the lifetime totals, the bests, the retirement and run counts, the
-   scores into the career (Act 1's end: all to 0, 635), then `gap`: those scores fade and ATLAS's cycle runs on (`atlas::gap_days`).
+   scores into the career (Act 1's end: all to 0, 635), then `gap`: those scores fade, ATLAS's cycle runs on (`atlas::gap_days`) and CIPHER's ransom runs down (`cipher::pass`).
 4. `timeline::on_retire`, in a timeline not won: each day of the gap the ended run's scores fade,
    `earth_tech::gap_day`, the calendar moves, `scouts::day`.
-5. `new_run_noted`: the new run ([career.md](career.md), *A new run*).
+5. `new_run_noted`: the new run ([career.md](career.md), *A new run*), CIPHER taking his share of it once the programs are laid out (`cipher::run_start`).
 6. What steps 1 and 4 told opens the new run's feed, dated its day 0.
 7. At Act 1's end only, `events::fire_one_offs`; then, after any retirement, `events::fire_cards` (a
    card whose scene the gap or the ended run's last day brought).

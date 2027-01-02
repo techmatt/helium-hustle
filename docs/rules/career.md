@@ -25,7 +25,7 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
 - *Career (persists):* run number, retirements, lifetime totals (credits earned, shipments,
   days, buildings built, research completed, launch pay as `trade_credits`), personal bests (longest run in days, most
   credits earned in a run, most shipments in a run), each axis's best ideology rank and best
-  score, the ideology scores carried into the next run, ATLAS's state (the action announced, his effects, the share of new Insight set; [atlas.md](atlas.md)), the days spent in retirement gaps, peak power, career
+  score, the ideology scores carried into the next run, ATLAS's state (the action announced, his effects, the share of new Insight set; [atlas.md](atlas.md)), CIPHER's (that he has noticed, the ransom, its price, Autopay; [cipher.md](cipher.md)), the days spent in retirement gaps, peak power, career
   flags (the program instructions' unlocks and Programming among them), the reserves and their switch ([reserves.md](reserves.md)), the program loadout library
   and its startup mark ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests
   (side quests too) and sub-objectives completed, `timeline` (global) and `forever` project
@@ -69,7 +69,8 @@ it; only the slow systems run, a day at a time:
 - Earth's own research grows the tracks, Focus as the run left it ([earth_tech.md](earth_tech.md), *What carries*);
 - the swarm's scouts and Earth's warships have their days ([scouts.md](scouts.md));
 - ATLAS's cycle runs on, his effects falling as on a played day and each action he announces there an empty one
-  (no land owned: [atlas.md](atlas.md)).
+  (no land owned: [atlas.md](atlas.md));
+- CIPHER's ransom runs down ([cipher.md](cipher.md)).
 
 The career counts the gap's days. It is the one gap of every act: at Act 1's end, with no calendar yet, it is
 unseen and nothing is left to fade; from Act 2 on the same days move the calendar. From the swarm's arrival (232,
@@ -109,7 +110,7 @@ first day. A forced retirement and a program's `retire` follow the day's own che
 9. Derived resources and pads refreshed (processors from Data Centers, a pad per Launch Pad).
 10. The program tabs stay as they were (549, [programs.md](programs.md), *Across runs*), each
     from its top, with one processor on Program A (`start_processors`) and the rest free
-    (436), in every new run: a retirement by hand, forced or by
+    (436), less what CIPHER holds ([cipher.md](cipher.md)), in every new run: a retirement by hand, forced or by
     a program's `retire`, a fall, a won timeline, Act 2's first run. Program variables start
     over (328), each taking its `var` line's value, but (527) a
     `timeline var`'s and a `forever var`'s value stays

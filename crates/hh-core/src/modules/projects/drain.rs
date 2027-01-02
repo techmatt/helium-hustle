@@ -239,5 +239,6 @@ fn complete(r: &Rules, g: &mut GameState, p: &Project) {
     grant_starting_research(g);
     grant_ships(g, p);
     grant_land(g, p);
+    grant_fixed(r, g, p);
     g.note("project", &p.id);
 }

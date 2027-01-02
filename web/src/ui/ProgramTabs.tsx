@@ -59,7 +59,7 @@ export function ProgramTabs({ programs, at, testid, title, pick, drafted, clear 
               </>
             )}
             {/* 418: the right column's badge, "● Program A (PhaseB) ⚙1"; none without processors. */}
-            <ProcBadge n={q.processors} />
+            {store.view && <ProcBadge v={store.view} program={i} />}
           </button>
           );
         })}

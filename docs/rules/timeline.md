@@ -58,7 +58,7 @@ rank, swarm strength and scouts. Then:
 
 - *Wiped:* everything a retirement wipes, and the career hard-resets to run 1: retirements,
   lifetime totals, bests but the longest run, ideology (bests and carried scores),
-  ATLAS's state (not his `atlas_met` flag), gap days, peak power, and `timeline`
+  ATLAS's and CIPHER's state (not their `atlas_met` and `cipher_met` flags), gap days, peak power, and `timeline`
   (persistent, global) projects with every reward and building they give, the
   Archive's Blueprints included, and a `forever` project's unfinished progress (558), and the values of
   `timeline var` variables with them (527). Research goes

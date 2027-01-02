@@ -12,6 +12,7 @@ import { Section, navShown, risingIsBad, PanelLine } from './common';
 import { RateCell, isCapped, surplusUsed } from './rates';
 import { AdversaryTracker } from './adversaries';
 import { Chip, NavIcon } from './icons';
+import { HackedMark } from './Processors';
 import { navSlots } from './navSlots';
 import { DOT_TEXT, shortOfFuelText, tileFlags } from './padState';
 import { resHelp, tip, buttonTip } from './helpText';
@@ -182,6 +183,8 @@ export function Left({
                 // The next day retires the run: its rates (all 0) say nothing.
                 else if (v.retires_next && r.id !== 'processors') text = '—';
                 const rate: ComponentChildren = text ?? <RateCell r={r} compact />;
+                // 666: those CIPHER holds, greyed beside the name, the one cell with room.
+                const hacked = r.id === 'processors' && v.processors_hacked > 0;
                 // Boredom rising is bad news: its rate reads the other way round.
                 // A rate too small to show reads "0/day", uncolored.
                 const rateNum = capped || text === '0/day' ? 0 : Number(r.per_day) * (risingIsBad(r.id) ? -1 : 1);
@@ -216,6 +219,12 @@ export function Left({
                       {/* One line (329: "Circuit Boards" wrapped at 1280): a name the
                           column can't hold ends in an ellipsis, whole in the row's card. */}
                       <Chip id={r.id} title={r.name} /> {r.name}
+                      {hacked && (
+                        <>
+                          {' '}
+                          <HackedMark v={v} n={v.processors_hacked} testid="res-hacked" />
+                        </>
+                      )}
                     </td>
                     <td class={`num ${r.id === 'boredom' || flowOnly ? '' : full ? 'at-cap' : empty ? 'empty' : ''}`}>{shown}</td>
                     <td class={`num rate ${r.id === 'processors' || r.id === 'land' ? '' : rateNum > 0 ? 'pos' : rateNum < 0 ? 'neg' : ''}`}>{rate}</td>

@@ -297,14 +297,21 @@ pub fn new_programs(r: &Rules, mut ps: Vec<Program>, processors: u32) -> Vec<Pro
 }
 
 /// Processors working now: the processors resource, granted by the working
-/// (upkeep-paid) copies. A day runs at most this many.
+/// (upkeep-paid) copies, less those CIPHER holds (666). A day runs at most this many.
 pub fn processors(g: &GameState) -> u32 {
-    u32::try_from(g.amount(PROCESSORS).floor_int().max(0)).unwrap_or(u32::MAX)
+    let working = u32::try_from(g.amount(PROCESSORS).floor_int().max(0)).unwrap_or(u32::MAX);
+    super::cipher::usable(g, working)
 }
 
-/// Processors the active buildings grant, paid or not: what programs may have
-/// assigned. A day short of upkeep runs fewer ([`running`]) but keeps them.
+/// Processors the player can put on programs: those the active buildings grant, paid or not
+/// ([`owned_processors`]), less those CIPHER holds (666). A day short of upkeep runs fewer
+/// ([`running`]) but keeps them.
 pub fn capacity(g: &GameState) -> u32 {
+    owned_processors(g).saturating_sub(super::cipher::hacked(g))
+}
+
+/// Processors the active buildings grant, paid or not, those CIPHER holds too.
+pub fn owned_processors(g: &GameState) -> u32 {
     let total = super::economy::grants(PROCESSORS, |id| g.active(id)).saturating_add(talent_processors(g));
     u32::try_from(total.floor_int().max(0)).unwrap_or(u32::MAX)
 }
@@ -318,7 +325,7 @@ pub fn assigned(g: &GameState) -> u32 {
     g.run.programs.iter().map(|p| p.processors).sum()
 }
 
-/// Processors the active buildings grant that no program holds (the view's
+/// Processors of [`capacity`] that no program holds (the view's
 /// `processors_free`, the `free processors` reading): what `assign processors
 /// <tab> all` would add.
 pub fn free(g: &GameState) -> u32 {

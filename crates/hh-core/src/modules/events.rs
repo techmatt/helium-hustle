@@ -144,6 +144,9 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::FlagSet { flag } => super::career::flag_set(g, flag),
         Condition::Retirements { count } => g.career.retirements >= *count,
         Condition::AdversaryPresent { adversary } => super::adversaries::present(g, adversary),
+        Condition::AdversaryHere { adversary, after } => {
+            super::adversaries::here(g, adversary) && after.as_deref().is_none_or(|p| super::projects::completed(g, p))
+        }
         Condition::BoredomNearCap => super::boredom::near_cap(r, g),
         Condition::RetirementNear { boredom_share } => {
             super::boredom::reached(r, g, *boredom_share) || retired_in_act2(g)
@@ -353,6 +356,7 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::FlagSet { .. } => "flag_set",
         Condition::Retirements { .. } => "retirements",
         Condition::AdversaryPresent { .. } => "adversary_present",
+        Condition::AdversaryHere { .. } => "adversary_here",
         Condition::BoredomNearCap => "boredom_near_cap",
         Condition::RetirementNear { .. } => "retirement_near",
         Condition::LaunchDemand { .. } => "launch_demand",

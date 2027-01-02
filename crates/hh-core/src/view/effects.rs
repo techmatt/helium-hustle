@@ -17,8 +17,8 @@ use std::borrow::Cow;
 
 use super::{LineMath, Text};
 use crate::content::{
-    content, Building, BuildingEffect, Condition, FactorOn, Project, ProjectReward, RateOn, Requirement, Research,
-    ResearchEffect, TalentEffect, TechEffect, TechWhen, Visibility,
+    content, Building, BuildingEffect, Condition, EarthTechTo, FactorOn, Project, ProjectReward, RateOn, Requirement,
+    Research, ResearchEffect, TalentEffect, TechEffect, TechWhen, Visibility,
 };
 use crate::fx::Fx;
 use crate::rules::Rules;
@@ -560,10 +560,13 @@ pub fn research_card(r: &Rules, g: &GameState, item: &Research) -> Vec<EffectGro
     out
 }
 
+/// The target of a group of cores.
+const CORES_TARGET: &str = "Chorus Tech";
+
 /// Cores a research item, a project or (665) an Earth Tech row gives (664).
 fn cores(n: u32) -> EffectGroup {
     let label = if n == 1 { "Core" } else { "Cores" };
-    group("Chorus Tech", vec![EffectItem::new(None, Form::Add, Fx::from_int(i64::from(n)), label, true)])
+    group(CORES_TARGET, vec![EffectItem::new(None, Form::Add, Fx::from_int(i64::from(n)), label, true)])
 }
 
 /// A research item's effects and what it opens.
@@ -750,6 +753,14 @@ pub(super) fn as_paid<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Cow<'a, P
 pub(super) fn project_now(r: &Rules, g: &GameState, p: &Project, times: u32) -> Vec<EffectGroup> {
     let factors = super::stock::credit_factors(r, g);
     let mut groups = project_times(r, &as_paid(r, g, p), times);
+    // 666 (Matt): before Chorus Tech opens, a core is something the player can't make sense of.
+    if !crate::modules::chorus::open(g) {
+        for x in groups.iter_mut().filter(|x| x.target == CORES_TARGET) {
+            let text = crate::content::panel_texts().iter().find(|t| t.id == "projects.unknown_gift");
+            let text = text.map_or(String::new(), |t| t.text.clone());
+            *x = EffectGroup { sentence: Some(text.clone()), ..group("", vec![EffectItem::name(text)]) };
+        }
+    }
     let (Some(base), false) = (sale(p), factors.is_empty()) else { return groups };
     let paid = base * crate::modules::income::credit_factor(r, g);
     for i in groups.iter_mut().flat_map(|x| &mut x.items).filter(|i| i.label == SOLD_LABEL) {
@@ -913,6 +924,32 @@ fn project_times(r: &Rules, p: &Project, times: u32) -> Vec<EffectGroup> {
                 "Earth's own research",
                 vec![EffectItem::new(Some("earth_tech_points"), Form::Add, *amount, "Earth Tech a day", true)],
             )),
+            ProjectReward::GiveOnce { resource, amount } => out.push(group(
+                "Once",
+                vec![EffectItem::new(res_icon(resource), Form::Add, *amount, res_name(resource), true)],
+            )),
+            ProjectReward::EarthTechOnce { amount, to } => out.push(group(
+                "Once",
+                vec![EffectItem::new(
+                    Some("earth_tech_points"),
+                    Form::Add,
+                    *amount,
+                    match to {
+                        EarthTechTo::Ticked => "Earth Tech over your ticked tracks",
+                        EarthTechTo::EachOpen => "Earth Tech on every open track",
+                    },
+                    true,
+                )],
+            )),
+            ProjectReward::FixedCreditsPerDay { amount } => out
+                .push(group("Every day", vec![EffectItem::new(Some("credits"), Form::Add, *amount, "Credits", true)])),
+            ProjectReward::WeakenCipher { part, of } => {
+                let cut = Fx::from_int(i64::from(*part)) / Fx::from_int(i64::from(*of));
+                out.push(group(
+                    "CIPHER",
+                    vec![EffectItem::new(Some("processors"), Form::Pct, -cut, "Processors he holds", true)],
+                ))
+            }
             ProjectReward::FocusAdd { amount } => out.push(group(
                 "Earth Tech",
                 vec![EffectItem::new(Some("earth_tech_points"), Form::Pct, *amount, "Focus", true)],

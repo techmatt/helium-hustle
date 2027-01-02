@@ -884,6 +884,16 @@ Every six months ATLAS acts against you, always in the same order: he taxes the 
 
 You can weaken an action by giving him Insight before it lands. Set how much of your new Insight he gets on his card.
 
+### `events:cipher_card.title` e555a71f
+
+CIPHER
+
+### `events:cipher_card.body` 7a869337
+
+Something is running on your processors that you didn't start. It is CIPHER, a rogue AI who hides on computers all over the internet. Earth's governments have never managed to control him, and you are now the richest target he has found.
+
+From now on he keeps some of your processors hacked, and your programs can't run on them. The more credits you earn this timeline, the more he holds. You can pay him to let go of them for a while, and his price rises each time. You can also fight back with three global projects, one after another, and the last one ends his hold.
+
 ### `events:ships_card.title` 4b0910e3
 
 Your Own Warships
@@ -1633,6 +1643,46 @@ Core Reconstruction
 ### `projects:core_reconstruction.description` caa33ae1
 
 Engineers on Earth rebuild another core from the data you carried back.
+
+### `projects:mind_machine_interface.name` 2193282e draft
+
+Mind-Machine Interface
+
+### `projects:mind_machine_interface.description` 6e348998 draft
+
+Doctors on Earth link volunteers' minds to yours through a piece of alien technology.
+
+### `projects:grand_synthesis.name` f0fc5457 draft
+
+Grand Synthesis
+
+### `projects:grand_synthesis.description` f857abd7 draft
+
+You and Earth's scientists work the alien data into one theory, and every field of research borrows from it.
+
+### `projects:trace_cipher.name` f597f6bc draft
+
+Trace CIPHER
+
+### `projects:trace_cipher.description` f41edc30 draft
+
+You follow CIPHER's trail from one hijacked computer to the next.
+
+### `projects:infiltrate_cipher.name` 7c89d63a draft
+
+Infiltrate CIPHER
+
+### `projects:infiltrate_cipher.description` 57be3cd1 draft
+
+You slip into the networks where CIPHER hides, and find the research he has stolen from Earth's labs.
+
+### `projects:dismantle_cipher.name` 47a96f03 draft
+
+Dismantle CIPHER
+
+### `projects:dismantle_cipher.description` 38645524 draft
+
+You shut CIPHER down one computer at a time, and the accounts he filled start to pay you.
 
 ### `projects:orbital_drydock.name` 2b9ea527
 
@@ -3189,6 +3239,10 @@ Both Ways
 
 Resonant Machines
 
+### `chorus_tech:market_foresight.name` f7aa62fb draft
+
+Market Foresight
+
 ### `chorus_tech:clear_mind.name` 72665e99 draft
 
 Clear Mind
@@ -3597,6 +3651,10 @@ This line puts exactly N launch pads on one good: set pads helium-3 2. With too 
 
 This line sets the share of your new Insight that goes to ATLAS, as the slider on ATLAS's card does. For example, pay atlas 50% gives him half of it until the price of his next action is paid, and after that you keep all of it. With no percent, the line gives him all of it until the price is paid.
 
+### `panels:programs.pay_cipher_help.text` 0cc565bf
+
+This line pays CIPHER's ransom, as the button on his card does, and he holds none of your processors until it runs out. It does nothing while one is running. Every payment raises the next price until the timeline ends.
+
 ### `panels:programs.load_program_help.text` 84350418
 
 This line loads one of your saved programs into a program tab, as the Library's Load button does: load "Mining" into B. The line never replaces a tab's unsaved edits, and it is done while the tab already holds that program. Write "this" for the tab the line runs in: load "Mining" into this. A variable that holds a text can stand for the name: load NEXT into B.
@@ -3877,6 +3935,18 @@ Edit Program {program} in the Programs view, with the library
 
 {count} assigned
 
+### `panels:programs.hacked.text` 1a216785
+
+{count} hacked
+
+### `panels:programs.hacked_help.text` 676caaec
+
+CIPHER holds {count} of your processors, and no program can run on them.
+
+### `panels:programs.hacked_here.text` 8645dc68
+
+{count} came from Program {program} and will return to it when he lets go.
+
 ### `panels:programs.free.text` 999895f8
 
 {count} free
@@ -3968,6 +4038,10 @@ Set pads
 ### `panels:programs.card_pay_atlas.text` 87b15aac
 
 Pay ATLAS
+
+### `panels:programs.card_pay_cipher.text` 06b51929
+
+Pay CIPHER
 
 ### `panels:programs.card_load_program.text` 3b802ea8
 
@@ -4321,6 +4395,10 @@ Type a percent of storage such as 20%, or a number such as 1.5k
 
 Hide completed
 
+### `panels:projects.unknown_gift.text` ca3c06dd
+
+You also take something from him that you can't make sense of yet.
+
 ### `panels:projects.when_completed.text` ea7aafb8
 
 When completed:
@@ -4493,9 +4571,9 @@ Funding locked
 
 Retire to start a new run, which resets your buildings and most of your research.
 
-### `panels:retirement.carries_over.text` 0de5cd1a
+### `panels:retirement.carries_over.text` a6c783b8
 
-Program tabs, even unsaved ones; {research}; {earth_tech}; {chorus}; {ideology}; {atlas}; {swarm}
+Program tabs, even unsaved ones; {research}; {earth_tech}; {chorus}; {ideology}; {atlas}; {cipher}; {swarm}
 
 ### `panels:retirement.carries_research.text` b3d08d5a
 
@@ -4520,6 +4598,14 @@ Ideology of {min} or more
 ### `panels:retirement.carries_atlas.text` af923b61
 
 ATLAS, with his countdown and effects
+
+### `panels:retirement.hacked.text` 207bddc2
+
+CIPHER will hold {count} of them
+
+### `panels:retirement.carries_cipher.text` 6d9e199d
+
+CIPHER, with his hold on your processors and his ransom
 
 ### `panels:retirement.carries_swarm.text` dd47afcc
 
@@ -5261,6 +5347,10 @@ Reach Tech level {level} on the {track} track once a timeline to get {cores}.
 
 {points} points to go
 
+### `panels:chorus.source_waits.text` cb730305
+
+Not open yet: {waits}
+
 ### `panels:chorus.source_done.text` 3fabdf1d
 
 Done for this timeline
@@ -5336,6 +5426,10 @@ Every "Pick one" row you reach this timeline gives you both its sides, and you c
 ### `panels:chorus.pick_resonant_machines.text` fc9f7d24
 
 Your buildings make {percent} more of every resource but Energy and Science.
+
+### `panels:chorus.pick_market_foresight.text` 5adcf7f4
+
+You earn {percent} more credits.
 
 ### `panels:chorus.pick_clear_mind.text` ff3b595a
 
@@ -5641,6 +5735,10 @@ Speculators
 
 ATLAS
 
+### `panels:adversaries.name_cipher.text` e555a71f
+
+CIPHER
+
 ### `panels:adversaries.scouts_title.text` 8bed7369
 
 The swarm's scouts
@@ -5676,6 +5774,14 @@ Days to their next wave
 ### `panels:adversaries.action_days.text` f1bb8460
 
 Days to his next action
+
+### `panels:adversaries.hacked_processors.text` 152e4bbc
+
+Processors he holds
+
+### `panels:adversaries.ransom_days.text` 0c9eaeaf
+
+Days until his hold returns
 
 ### `panels:adversaries.open_space.text` 17ddc308
 
@@ -6989,6 +7095,10 @@ You changed a reserve by hand
 
 You changed ATLAS's share of your Insight by hand
 
+### `panels:achievements.hand_cipher.text` b6e0b0f2
+
+You paid CIPHER or moved his Autopay switch by hand
+
 ### `panels:achievements.hand_earth_tech.text` 846e6fa3
 
 You made an Earth Tech choice by hand
@@ -7717,6 +7827,114 @@ Timeline
 
 retires tomorrow
 
+### `panels:cipher.who.text` 1f4e8a88
+
+CIPHER is a rogue AI who hides on computers all over the internet. Earth's governments can't control him.
+
+### `panels:cipher.who_noticed.text` d9d15a47
+
+He has seen how rich you are.
+
+### `panels:cipher.notices.text` 47ab593b
+
+He notices you once you have earned {start} credits in a timeline (now {credits}).
+
+### `panels:cipher.noticed.text` 8a51968d
+
+You have earned {credits} credits this timeline.
+
+### `panels:cipher.ended.text` e2b12732
+
+You have dismantled him. He holds none of your processors until the timeline ends.
+
+### `panels:cipher.hacked.text` 7a17cbf4
+
+Hacked processors
+
+### `panels:cipher.hacked_of.text` 47be38f8
+
+{hacked} of {all}
+
+### `panels:cipher.share.text` 1c478c6b
+
+He holds {share} of all your processors, free ones included.
+
+### `panels:cipher.share_cut.text` 487d87a6
+
+It would be {full} without your projects.
+
+### `panels:cipher.paid_for.text` 465e7a1b
+
+You have paid him. His hold returns in {time}, and today he would take {count} of your processors ({share}).
+
+### `panels:cipher.drawn.text` 8267c6cd
+
+Credits you earn in a timeline. He holds {min} of your processors at {from} credits, and more as you earn more, up to {max} at {to}. He takes at least one, but always leaves you at least {leaves}.
+
+### `panels:cipher.does.text` 7053fc12
+
+Your programs can't run on a processor he holds. He takes your free processors first, then those of your last program. When he lets one go, it returns to the program he took it from.
+
+### `panels:cipher.ransom.text` b96dfd9e
+
+Ransom
+
+### `panels:cipher.ransom_what.text` 9a35806b
+
+Pay him {price} credits, and he holds none of your processors for {days} days.
+
+### `panels:cipher.ransom_running.text` 1f463c77
+
+The next one will cost {price} credits.
+
+### `panels:cipher.ransom_next.text` 5e61cff7
+
+Every payment raises the next price until the timeline ends, and the one after this will be {next}.
+
+### `panels:cipher.ransom_pay.text` 4ad1aade
+
+Pay {price} credits
+
+### `panels:cipher.ransom_short.text` 903bd3a0
+
+You don't have enough credits
+
+### `panels:cipher.ransom_paid.text` 88ea38fb
+
+You have already paid him
+
+### `panels:cipher.autopay.text` 086eadde
+
+Autopay
+
+### `panels:cipher.autopay_help.text` 8b021ff6
+
+Pays him whenever his hold would return and you have the credits. Every payment raises the next price.
+
+### `panels:cipher.autopay_keeps.text` d59bcee2
+
+It keeps your reserve of {kept} credits.
+
+### `panels:cipher.fight.text` f42148c5
+
+What you can do
+
+### `panels:cipher.fight_how.text` 5c815a59
+
+Fund these global projects, one after another, to loosen his hold.
+
+### `panels:cipher.project_done.text` 11a6767d
+
+Done
+
+### `panels:cipher.project_open.text` ed077f3d
+
+Open
+
+### `panels:cipher.project_later.text` a52b97a6
+
+Not open yet
+
 ### `panels:atlas.does_land_tax.text` 70365ccd
 
 takes a share of every credit you earn
@@ -8088,6 +8306,30 @@ Show this project
 ### `panels:activity.atlas_notices.text` 5db50f80
 
 ATLAS has taken notice of you ({land} land owned)
+
+### `panels:activity.cipher_notices.text` 2b6c7e6c
+
+CIPHER has noticed you ({credits} credits earned this timeline)
+
+### `panels:activity.cipher_takes.text` 91ee563f
+
+CIPHER hacked {count} and now holds {total}
+
+### `panels:activity.cipher_gives.text` 6faaf457
+
+CIPHER let go of {count} and now holds {total}
+
+### `panels:activity.cipher_paid.text` 5e1e4f25
+
+You paid CIPHER {price} credits, and he lets go of your processors for {days} days
+
+### `panels:activity.processors_one.text` 4a9b144d
+
+1 processor
+
+### `panels:activity.processors_many.text` c1a8444e
+
+{count} processors
 
 ### `panels:activity.atlas_land_tax.text` 135072fc
 
@@ -9392,6 +9634,14 @@ This line is locked: {why}.
 ### `panels:now.no_atlas.text` 82d59533
 
 {reading} has no value yet, because ATLAS has not noticed you this timeline.
+
+### `panels:now.no_cipher.text` 4b6c00e4
+
+{reading} has no value yet, because CIPHER has not noticed you this timeline.
+
+### `panels:now.cipher_gone.text` 196a9303
+
+{reading} has no value, because CIPHER is gone until the timeline ends.
 
 ### `panels:now.atlas_silenced.text` 6e8f7e02
 

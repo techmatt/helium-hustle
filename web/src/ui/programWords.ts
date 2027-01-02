@@ -37,6 +37,7 @@ export const VERB_LABELS: Record<Verb, string> = {
   retire: 'Retire',
   fund: 'Fund',
   pay_atlas: 'Pay ATLAS',
+  pay_cipher: 'Pay CIPHER',
   set_game_speed: 'Set speed',
 };
 
@@ -66,6 +67,10 @@ export function readingLabel(v: View, r: Reading): string {
       return 'Free processors';
     case 'total_processors':
       return 'Total processors';
+    case 'cipher_processors':
+      return 'CIPHER processors';
+    case 'cipher_ask':
+      return 'CIPHER ask';
     case 'free_land':
       return 'Free land';
     case 'idle_pads':
@@ -97,7 +102,7 @@ export function readingLabel(v: View, r: Reading): string {
     case 'speculators':
       return `${name(v, r.good)} speculators`;
     case 'countdown':
-      return r.adversary === 'atlas' ? 'ATLAS countdown' : 'Speculators countdown';
+      return r.adversary === 'atlas' ? 'ATLAS countdown' : r.adversary === 'cipher' ? 'CIPHER countdown' : 'Speculators countdown';
     case 'atlas_ask':
       return 'ATLAS ask';
     case 'cores':

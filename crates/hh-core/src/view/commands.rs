@@ -47,7 +47,8 @@ pub struct CommandView {
     /// math; none before Market Awareness and for every other command.
     pub promote_math: Shown<Option<LineMath>>,
     /// (513) Buy Energy's credits and energy a run, each with its math; (515) the Insight any
-    /// command makes, with the Humanist rank on it. Empty for every other.
+    /// command makes, with the Humanist rank on it; (666) any command's energy cost, while something cuts
+    /// every command's. Empty for every other.
     pub flow_math: Shown<BTreeMap<String, LineMath>>,
     /// The axis whose boredom tool it is, if any.
     pub ideology: Option<Text>,
@@ -134,7 +135,9 @@ fn flow_math(
 ) -> BTreeMap<String, super::LineMath> {
     use crate::content::FactorOn;
     if !cmd.fills_cap {
-        return insight_math(r, g, cmd, produces).map(|m| (cortex::INSIGHT.to_string(), m)).into_iter().collect();
+        let insight = insight_math(r, g, cmd, produces).map(|m| (cortex::INSIGHT.to_string(), m));
+        let energy = energy_math(r, g, cmd, costs).map(|m| (economy::ENERGY.to_string(), m));
+        return insight.into_iter().chain(energy).collect();
     }
     let replaced = projects::replaced_command(g, &cmd.id);
     let line = |on: FactorOn, own: &crate::content::Amounts, res: &String, value: Fx| {
@@ -152,6 +155,29 @@ fn flow_math(
     let cost = costs.iter().map(|(res, &v)| line(FactorOn::Cost, &cmd.costs, res, v));
     let made = produces.iter().map(|(res, &v)| line(FactorOn::Output, &cmd.produces, res, v));
     cost.chain(made).collect()
+}
+
+/// The energy one run of `cmd` costs, as math (666), once something cuts every command's: its cost
+/// before any factor × its own factors, then `command_energy_cost_mult`'s, as `programs::flows` takes them.
+fn energy_math(
+    r: &Rules,
+    g: &GameState,
+    cmd: &crate::content::Command,
+    costs: &BTreeMap<String, Fx>,
+) -> Option<super::LineMath> {
+    let every = super::stock::key_factors(r, g, &[program_rules::ENERGY_KEY]);
+    if every.is_empty() {
+        return None;
+    }
+    let own = projects::replaced_command(g, &cmd.id).map_or(&cmd.costs, |(_, costs, _)| costs);
+    let base = *program_rules::base_costs(g, cmd, own).get(economy::ENERGY)?;
+    let value = *costs.get(economy::ENERGY)?;
+    let own = cmd.factors.iter().filter(|f| f.on == crate::content::FactorOn::Cost);
+    let own = own.filter(|f| f.resource.as_deref() == Some(economy::ENERGY)).map(|f| f.key.as_str());
+    let fund = matches!(cmd.effect, Some(crate::content::CommandEffect::Fund { .. })).then_some("fund_cost_mult");
+    let mut factors = super::stock::key_factors(r, g, &fund.into_iter().chain(own).collect::<Vec<_>>());
+    factors.extend(every);
+    Some(super::LineMath { base, factors, value })
 }
 
 /// The Insight one run of `cmd` makes, as math (515), as `programs::flows` takes it: its content

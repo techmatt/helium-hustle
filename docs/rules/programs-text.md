@@ -100,7 +100,7 @@ count required), `set pads <good> N` or `set pads all N` (569: the count require
 `focus industry, society`; `+` reads as a comma, `industry + society`; written back with
 commas in the tracks' own order, a track named twice once; an empty piece is red), `pick
 <option>` (a part's name or id; the row is inferred), `send science <N>%` (the `%` optional), `reserve <resource> <N | N%>`, `reserve on`, `reserve off` (663), `pay atlas` or `pay
-atlas <N>%` (the `%` optional), `load talents "<setup>"` (quoted as `load`'s),
+atlas <N>%` (the `%` optional), `pay cipher`, `load talents "<setup>"` (quoted as `load`'s),
 `set speed <N>x` or `set speed pause` (359; `10` reads as `10x`). A command's name is tried before the `run` verb, so
 `run simulations` and `3x run simulations` are the command.
 
@@ -118,7 +118,7 @@ a percent, `20` an amount), `free processors`, `total processors` (615: bare `pr
 `<building> owned` (or `owned <building>`), `run day` (or `day`),
 `year`, `years to the arrival` (or `years to arrival`), `alert level` (a percent, its `%`
 optional), `<axis> rank` (`humanist rank`), `<track> tech level` (431: `industry tech level`, the track by name or id), `<good> demand` (a percent, its `%` optional), `<good> speculators`,
-`speculators countdown`, `atlas countdown`, `atlas ask`, `atlas next <action>` (`atlas next
+`speculators countdown`, `atlas countdown`, `cipher countdown`, `cipher ask`, `cipher processors`, `atlas ask`, `atlas next <action>` (`atlas next
 land tax`, `grid disruption`, `lunar fracking`), `wave target <good>`,
 `run number` (or `run`), `timeline` (or `timeline number`), `<project> completed` (472: a repeatable one). A count with `%` is
 red. `<reading> % N` before the comparison is the remainder (`if run day % 7 = 0`); red on
